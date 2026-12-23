@@ -1,7 +1,7 @@
 @model VirtualEconomyIndex.Web.Pages.Play.HigherOrLower.HigherOrLowerModel
 @if (Model.OtherGameTiles.Count > 0)
 {
-    <nav class="mt-16" aria-labelledby="other-games-heading">
+    <nav aria-labelledby="other-games-heading">
         <h2 id="other-games-heading">@Model.Text["OtherGamesHeading"]</h2>
         <ul class="item-grid item-grid--games">
             @foreach (var tile in Model.OtherGameTiles)

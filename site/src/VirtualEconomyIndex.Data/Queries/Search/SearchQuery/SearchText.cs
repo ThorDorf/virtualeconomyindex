@@ -10,6 +10,8 @@ internal sealed record SearchText(string Value, IReadOnlyList<string> Words)
 {
     internal const int MaximumWords = 8;
 
+    private const int MinimumPluralLength = 4;
+
     /// <summary>Left out wherever they stand.</summary>
     private static readonly string[] IgnoredCharacters = ["-", "'", "\u2019", ".", ":", ",", "(", ")", "\u2122"];
 
@@ -22,22 +24,19 @@ internal sealed record SearchText(string Value, IReadOnlyList<string> Words)
     /// </summary>
     private static readonly string[] FillerWords = ["and", "price", "prices", "skin", "skins", "stattrak"];
 
-    /// <summary>Names players use that share too few letters with the title.</summary>
-    private static readonly Dictionary<string, string[]> Nicknames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["deagle"] = ["desert", "eagle"],
-    };
-
     public static SearchText Parse(string text)
     {
         var words = RemovePunctuation(text)
-            .SelectMany(word => Nicknames.TryGetValue(word, out var names) ? names : [word])
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
         var meaningful = words.Where(word => !FillerWords.Contains(word, StringComparer.OrdinalIgnoreCase)).ToList();
         var kept = (meaningful.Count > 0 ? meaningful : words).Take(MaximumWords).ToList();
         return new SearchText(string.Join(' ', kept), kept);
     }
+
+    /// <summary>The word without the s of a plural or a possessive: "sharks" means "Shark", and "necrons" means "Necron".</summary>
+    public static string Stem(string word) =>
+        word.Length >= MinimumPluralLength && word.EndsWith('s') && !word.EndsWith("ss", StringComparison.Ordinal) ? word[..^1] : word;
 
     /// <summary>The words of a text without the ignored punctuation.</summary>
     public static List<string> RemovePunctuation(string text) => IgnoredCharacters

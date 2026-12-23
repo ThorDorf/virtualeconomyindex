@@ -5,7 +5,7 @@
       "IntervalSeconds": 240
     },
     "PriceNewsPostJob": {
-      "Enabled": true,
+      "Enabled": false,
       "IntervalSeconds": 2700
     }
   },

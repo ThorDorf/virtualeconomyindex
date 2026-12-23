@@ -1882,10 +1882,10 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 **Goal.** A visitor who only came for one price stays to play: two items, one price shown, does the other cost more or less? Added 2026-12-22 (project manager, growth plan "fun to browse", item 2). No stakes, prizes or virtual money (POS-5).
 
 **Steps.**
-1. `/play/higher-or-lower/` starts the daily round: ten questions, the same for everybody, drawn from the closing prices of the newest finished day by a fixed calculation seeded with that day. Free games use the same prices and another number, and end at the first mistake.
-2. Neighbouring items differ by at least `MinimumPriceDifferencePercent` and, while possible, by at most `MaximumPriceRatio` times. Every limit is in `Web.HigherOrLower.json`.
+1. `/play/higher-or-lower/` starts the daily round: ten questions, the same for everybody, drawn from the closing prices of the newest finished day by a fixed calculation seeded with that day. Free games use the same prices and another number, and have ten questions too.
+2. A round starts with prices far apart and ends with prices close together (`HigherOrLower:Difficulty`). Every limit is in `Web.HigherOrLower.json`.
 3. No cookie, POST form or stored state (HOST-2): a `GET` form carries `round` (the day of the prices), `game` (free games) and `answers`. The page never contains the price or the page link of the item it asks about. Positions are `noindex` and are not stored in the output cache; an impossible position is 404; a round that is over redirects to the bare page.
-4. The finished daily round shows a plain-text result without the items, and every finished round lists its items with links to their pages.
+4. A finished round shows the score and its ten items with links to their pages, and can be shared without giving the answers away.
 5. Footer entry under `/learn/`, because `/cs2/` has no footer column yet; sitemap entry only while there is a round.
 6. Tests: the draw, the rules, the whole round played through the form, impossible addresses, too few items, one integration test and one smoke test.
 

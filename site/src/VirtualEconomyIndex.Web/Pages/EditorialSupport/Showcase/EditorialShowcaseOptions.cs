@@ -14,9 +14,15 @@ public sealed class EditorialShowcaseOptions
     /// <summary>A line shorter than this many days shows no change beside the number.</summary>
     public int MinimumChangeDays { get; set; } = 7;
 
-    /// <summary>Our own drawing, such as <c>coins-gold</c>, for a text that shows no item, and for a glossary term even when it names items, by the last part of its address.</summary>
-    public Dictionary<string, string> Drawings { get; } = new(StringComparer.Ordinal);
+    /// <summary>The address of a picture for a text that shows no item, by the last part of the address of the text.</summary>
+    public Dictionary<string, string> Pictures { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>Our own drawing for a text about a game that has none in <see cref="Drawings"/>, by the slug of the game.</summary>
-    public Dictionary<string, string> GameDrawings { get; } = new(StringComparer.Ordinal);
+    /// <summary>
+    /// The addresses of pictures of famous items for the texts that have none in <see cref="Pictures"/>, by the slug of the
+    /// game, or <see cref="EveryGame"/>. Which one a text gets follows from its address, so it is the same on every page.
+    /// </summary>
+    public Dictionary<string, string[]> GamePictures { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The key in <see cref="GamePictures"/> of a text about no game in particular.</summary>
+    public const string EveryGame = "all";
 }

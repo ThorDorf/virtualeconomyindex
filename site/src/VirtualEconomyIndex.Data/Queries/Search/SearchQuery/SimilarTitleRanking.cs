@@ -8,12 +8,15 @@ namespace VirtualEconomyIndex.Data.Queries.Search;
 /// </summary>
 internal static class SimilarTitleRanking
 {
-    private const double MinimumWordSimilarity = 0.6;
+    private const double MinimumWordSimilarity = 0.7;
 
-    /// <summary>People rarely mistype the first letter, so a word with another one must be closer ("deagle", "Eagle").</summary>
+    /// <summary>People rarely mistype the first letter, so a word with another one must be closer.</summary>
     private const double MinimumWordSimilarityWithOtherFirstLetter = 0.85;
 
-    private const double MinimumScore = 0.6;
+    /// <summary>From this length a word may be the misspelt start of a longer one: a suggestion is wanted before the word is complete.</summary>
+    private const int MinimumStartLength = 5;
+
+    private const double MinimumScore = 0.7;
     private const double MaximumDistanceToBest = 0.05;
 
     public static List<SearchResultRow> Rank(IReadOnlyList<SearchResultRow> candidates, SearchText searchText)
@@ -25,6 +28,8 @@ internal static class SimilarTitleRanking
             .ToList();
         return scored
             .Where(entry => entry.Score >= scored[0].Score - MaximumDistanceToBest)
+            .OrderByDescending(entry => Math.Round(entry.Score, 2))
+            .ThenByDescending(entry => entry.Row.Weight)
             .Select(entry => entry.Row)
             .ToList();
     }
@@ -53,19 +58,16 @@ internal static class SimilarTitleRanking
         }
 
         var best = 0.0;
-        var pairs = LetterPairs(word);
-        foreach (var candidate in titleWords)
+        var typed = word.ToLowerInvariant();
+        foreach (var candidate in titleWords.Select(titleWord => titleWord.ToLowerInvariant()))
         {
-            var candidatePairs = LetterPairs(candidate);
-            if (pairs.Count + candidatePairs.Count == 0)
+            var similarity = Similarity(typed, candidate);
+            if (typed.Length >= MinimumStartLength && candidate.Length > typed.Length)
             {
-                continue;
+                similarity = Math.Max(similarity, Similarity(typed, candidate[..typed.Length]));
             }
 
-            var similarity = 2.0 * pairs.Intersect(candidatePairs, StringComparer.Ordinal).Count() / (pairs.Count + candidatePairs.Count);
-            var minimum = char.ToLowerInvariant(word[0]) == char.ToLowerInvariant(candidate[0])
-                ? MinimumWordSimilarity
-                : MinimumWordSimilarityWithOtherFirstLetter;
+            var minimum = typed[0] == candidate[0] ? MinimumWordSimilarity : MinimumWordSimilarityWithOtherFirstLetter;
             if (similarity >= minimum)
             {
                 best = Math.Max(best, similarity);
@@ -73,5 +75,35 @@ internal static class SimilarTitleRanking
         }
 
         return best;
+    }
+
+    /// <summary>1 for equal words, less for each letter that must be added, removed, replaced or swapped with its neighbour.</summary>
+    private static double Similarity(string first, string second)
+    {
+        var distances = new int[first.Length + 1, second.Length + 1];
+        for (var row = 0; row <= first.Length; row++)
+        {
+            for (var column = 0; column <= second.Length; column++)
+            {
+                if (row == 0 || column == 0)
+                {
+                    distances[row, column] = row + column;
+                    continue;
+                }
+
+                var isSame = first[row - 1] == second[column - 1];
+                var distance = Math.Min(
+                    Math.Min(distances[row - 1, column], distances[row, column - 1]) + 1,
+                    distances[row - 1, column - 1] + (isSame ? 0 : 1));
+                if (row > 1 && column > 1 && first[row - 1] == second[column - 2] && first[row - 2] == second[column - 1])
+                {
+                    distance = Math.Min(distance, distances[row - 2, column - 2] + 1);
+                }
+
+                distances[row, column] = distance;
+            }
+        }
+
+        return 1.0 - ((double)distances[first.Length, second.Length] / Math.Max(first.Length, second.Length));
     }
 }

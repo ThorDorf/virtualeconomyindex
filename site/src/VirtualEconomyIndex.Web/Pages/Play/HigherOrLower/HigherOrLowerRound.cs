@@ -13,55 +13,99 @@ public static class HigherOrLowerRound
         ((ulong)(uint)freeGameNumber << 32) | (uint)priceDate.DayNumber;
 
     /// <summary>
-    /// Draws at most <paramref name="questionCount"/> + 1 items. Neighbours differ by at least
-    /// <paramref name="minimumPriceDifferencePercent"/>, and by at most <paramref name="maximumPriceRatio"/> times while such an
-    /// item is left. The dearest items of a game are often all of one kind, such as knives: among the items that fit, one of the
-    /// top-level category drawn least so far comes first. The list is shorter when no further item differs enough.
+    /// Draws at most <paramref name="questionCount"/> + 1 items. The first one has a price from the middle half. Every next one is
+    /// chosen by <paramref name="difficulty"/>: dearer or cheaper as the seed says, and by a smaller step each time. Among the
+    /// items that fit equally well, one of the top-level category drawn least so far comes first, because the dearest items of a
+    /// game are often all of one kind. The list is shorter when no further item differs enough.
     /// </summary>
     public static IReadOnlyList<HigherOrLowerItemReadModel> Draw(
         IReadOnlyList<HigherOrLowerItemReadModel> items,
         ulong seed,
         int questionCount,
-        decimal minimumPriceDifferencePercent,
-        decimal maximumPriceRatio)
+        HigherOrLowerDifficulty difficulty)
     {
         ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(difficulty);
         ArgumentOutOfRangeException.ThrowIfLessThan(questionCount, 1);
 
         var remaining = items
             .OrderBy(item => Mix(Mix(seed) ^ (uint)item.VariantIdentifier))
             .ThenBy(item => item.VariantIdentifier)
             .ToList();
-        var minimumRatio = 1m + (minimumPriceDifferencePercent / 100m);
         var drawn = new List<HigherOrLowerItemReadModel>(questionCount + 1);
+        var sameAnswers = 0;
+        var lastWasDearer = false;
 
         while (remaining.Count > 0 && drawn.Count <= questionCount)
         {
-            var position = drawn.Count == 0 ? 0 : FindNext(remaining, drawn, minimumRatio, maximumPriceRatio);
+            int position;
+            if (drawn.Count == 0)
+            {
+                position = FindFirst(remaining);
+            }
+            else
+            {
+                var wantsDearer = sameAnswers >= difficulty.SameAnswerAtMost
+                    ? !lastWasDearer
+                    : (Mix(Mix(seed ^ (uint)drawn[0].VariantIdentifier) + (ulong)drawn.Count) & 1) == 0;
+                var progress = questionCount == 1 ? 0m : (drawn.Count - 1m) / (questionCount - 1m);
+                position = FindNext(remaining, drawn, difficulty, progress, wantsDearer);
+            }
+
             if (position < 0)
             {
                 break;
             }
 
-            drawn.Add(remaining[position]);
+            var next = remaining[position];
+            if (drawn.Count > 0)
+            {
+                var isDearer = next.ClosePrice > drawn[^1].ClosePrice;
+                sameAnswers = isDearer == lastWasDearer ? sameAnswers + 1 : 1;
+                lastWasDearer = isDearer;
+            }
+
+            drawn.Add(next);
             remaining.RemoveAt(position);
         }
 
         return drawn;
     }
 
-    private static int FindNext(List<HigherOrLowerItemReadModel> remaining, List<HigherOrLowerItemReadModel> drawn, decimal minimumRatio, decimal maximumRatio)
+    /// <summary>From the middle half of the prices, so that the second item can be dearer as well as cheaper.</summary>
+    private static int FindFirst(List<HigherOrLowerItemReadModel> remaining)
+    {
+        var prices = remaining.Select(item => item.ClosePrice).Order().ToList();
+        var (lowest, highest) = (prices[prices.Count / 4], prices[prices.Count * 3 / 4]);
+        return remaining.FindIndex(item => item.ClosePrice >= lowest && item.ClosePrice <= highest);
+    }
+
+    private static int FindNext(
+        List<HigherOrLowerItemReadModel> remaining,
+        List<HigherOrLowerItemReadModel> drawn,
+        HigherOrLowerDifficulty difficulty,
+        decimal progress,
+        bool wantsDearer)
     {
         var price = drawn[^1].ClosePrice;
+        var minimumRatio = Between(difficulty.FirstMinimumRatio, difficulty.LastMinimumRatio, progress);
+        var maximumRatio = Between(difficulty.FirstMaximumRatio, difficulty.LastMaximumRatio, progress);
         var drawnOfCategory = drawn.CountBy(CategoryOf).ToDictionary();
         var candidates = remaining
-            .Select((item, position) => (Position: position, Ratio: RatioOf(item.ClosePrice, price), Drawn: drawnOfCategory.GetValueOrDefault(CategoryOf(item))))
-            .Where(candidate => candidate.Ratio >= minimumRatio)
-            .ToList();
-        return candidates.Count == 0
-            ? -1
-            : candidates.OrderBy(candidate => candidate.Ratio > maximumRatio).ThenBy(candidate => candidate.Drawn).ThenBy(candidate => candidate.Position).First().Position;
+            .Select((item, position) => (Item: item, Position: position, Ratio: RatioOf(item.ClosePrice, price)))
+            .Where(candidate => candidate.Ratio >= difficulty.LastMinimumRatio)
+            .OrderBy(candidate => MissesOf(candidate.Item.ClosePrice, candidate.Ratio))
+            .ThenBy(candidate => drawnOfCategory.GetValueOrDefault(CategoryOf(candidate.Item)))
+            .ThenBy(candidate => candidate.Position)
+            .Select(candidate => (int?)candidate.Position);
+        return candidates.FirstOrDefault() ?? -1;
+
+        // First the step, then the direction: a pair that is far too easy is worse than the same answer once more.
+        int MissesOf(decimal candidatePrice, decimal ratio) =>
+            (ratio > difficulty.FirstMaximumRatio ? 4 : ratio < minimumRatio || ratio > maximumRatio ? 2 : 0) + ((candidatePrice > price) == wantsDearer ? 0 : 1);
     }
+
+    private static decimal Between(decimal first, decimal last, decimal progress) => first + ((last - first) * progress);
 
     /// <summary>The top-level category, such as "rifles" of "rifles/ak-47".</summary>
     private static string CategoryOf(HigherOrLowerItemReadModel item) => item.CategoryPath?.Split('/')[0] ?? string.Empty;

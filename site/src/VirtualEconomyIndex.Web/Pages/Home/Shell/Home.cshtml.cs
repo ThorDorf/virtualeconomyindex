@@ -61,6 +61,7 @@ public sealed class HomeModel : PublicPageModel
     private readonly IGameShowpieceQuery gameShowpieceQuery;
     private readonly IEditorialShowcaseBuilder showcaseBuilder;
     private readonly IDisplayFormatter formatter;
+    private readonly PlacePictureOptions placePictures;
 
     public HomeModel(
         IGameListQuery gameListQuery,
@@ -84,7 +85,8 @@ public sealed class HomeModel : PublicPageModel
         IItemPictureColour pictureColour,
         IGameShowpieceQuery gameShowpieceQuery,
         IEditorialShowcaseBuilder showcaseBuilder,
-        IDisplayFormatter formatter)
+        IDisplayFormatter formatter,
+        IOptions<PlacePictureOptions> placePictures)
     {
         this.gameListQuery = gameListQuery;
         this.homePageQuery = homePageQuery;
@@ -108,6 +110,7 @@ public sealed class HomeModel : PublicPageModel
         this.gameShowpieceQuery = gameShowpieceQuery;
         this.showcaseBuilder = showcaseBuilder;
         this.formatter = formatter;
+        this.placePictures = placePictures.Value;
     }
 
     public string Heading => text["Heading"].Value;
@@ -204,7 +207,7 @@ public sealed class HomeModel : PublicPageModel
     private HomeGame CreateGameLink(GameListEntryReadModel game, GameShowpieceReadModel? showpiece)
     {
         var drawing = gamePictures.Value.Games.GetValueOrDefault(game.Slug);
-        var picture = string.IsNullOrWhiteSpace(showpiece?.ImageSourceUrl) ? drawing?.ImageKey : showpiece.ImageSourceUrl;
+        var picture = string.IsNullOrWhiteSpace(showpiece?.ImageSourceUrl) ? drawing?.Picture : showpiece.ImageSourceUrl;
         return new HomeGame(
             game.Name,
             GameHubPath(game.Slug),
@@ -308,7 +311,7 @@ public sealed class HomeModel : PublicPageModel
         }
 
         var texts = localizerFactory.Create(tools[0].ResourceType);
-        return new HomeTool(QuestionOf(tools[0]), texts[tools[0].SummaryResourceKey].Value, null, tools[0].ImageKey);
+        return new HomeTool(QuestionOf(tools[0]), texts[tools[0].SummaryResourceKey].Value, null, placePictures.Find(tools[0].ToolSlug));
     }
 
     /// <summary>What a visitor would ask, else the title of the tool.</summary>

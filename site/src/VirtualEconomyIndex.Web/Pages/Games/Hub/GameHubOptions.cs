@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using VirtualEconomyIndex.Domain.Catalogue;
 
 namespace VirtualEconomyIndex.Web.Pages.Games.Hub;
 
@@ -109,13 +108,9 @@ public sealed class GameHubOptions
     [Range(2, 60)]
     public int BudgetItemCount { get; set; } = 24;
 
-    /// <summary>The picture of the "Surprise me" stage by game slug, one of our own drawings, for a game whose items give none.</summary>
-    public Dictionary<string, string> SurpriseDrawings { get; } = new(StringComparer.Ordinal)
-    {
-        ["mtg"] = ItemDrawing.KeyOf("pack", "teal"),
-        ["osrs"] = ItemDrawing.KeyOf("potion", "red"),
-        ["rs3"] = ItemDrawing.KeyOf("crown", "blue"),
-    };
+    /// <summary>The "Surprise me" stage shows the item with this rank by listed value, so not one the page opens with.</summary>
+    [Range(1, 200)]
+    public int SurprisePictureRank { get; set; } = 8;
 
     /// <summary>With fewer items than this the hub has no budget row.</summary>
     [Range(2, 60)]

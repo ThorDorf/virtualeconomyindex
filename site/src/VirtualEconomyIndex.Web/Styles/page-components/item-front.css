@@ -77,10 +77,10 @@
   object-fit: contain;
 }
 
-/* A card from one item to the next: the old picture becomes the new one. */
-.item-front__picture,
+/* The picture that was tapped grows into this one (picture-morph.js). */
+.item-front__picture:not(dialog *),
 .item-front__card {
-  view-transition-name: item-front-picture;
+  view-transition-name: item-picture;
 }
 
 /* 96 dots across, each a whole number of pixels. */
@@ -191,12 +191,14 @@
   transition: color 500ms;
 }
 
-.item-front [data-counting="up"] .price-display[class] .price-display__value {
+.item-front [data-counting="up"] .price-display[class] .price-display__value,
+.item-front[data-arriving] .price-display[class]:has(.price-display__change--gain) .price-display__value {
   color: var(--color-gain);
   transition: none;
 }
 
-.item-front [data-counting="down"] .price-display[class] .price-display__value {
+.item-front [data-counting="down"] .price-display[class] .price-display__value,
+.item-front[data-arriving] .price-display[class]:has(.price-display__change--loss) .price-display__value {
   color: var(--color-loss);
   transition: none;
 }
@@ -241,7 +243,7 @@
   display: block;
 }
 
-.item-front[data-reading] .price-display__change {
+.item-front:is([data-reading], [data-arriving]) .price-display__change {
   display: flex;
   visibility: hidden;
 }

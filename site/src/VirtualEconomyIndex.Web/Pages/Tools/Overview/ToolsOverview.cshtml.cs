@@ -96,6 +96,6 @@ public sealed class ToolsOverviewModel(
     private GamesMenuGame LinkOf(GameListEntryReadModel game, string path)
     {
         var picture = gamePictures.Value.Games.GetValueOrDefault(game.Slug);
-        return new GamesMenuGame(game.Name, path, picture is null ? null : imageUrlProvider.GetUrl(picture.ImageKey, GamePictureWidthPixels), ItemTintColour.AttributeValue(picture?.Tint));
+        return new GamesMenuGame(game.Name, path, imageUrlProvider.GetUrl(picture?.Picture, GamePictureWidthPixels), ItemTintColour.AttributeValue(picture?.Tint));
     }
 }

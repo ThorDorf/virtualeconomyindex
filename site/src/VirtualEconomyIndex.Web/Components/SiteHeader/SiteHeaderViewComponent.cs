@@ -102,7 +102,7 @@ public sealed class SiteHeaderViewComponent : ViewComponent
     {
         var picture = gamePictures.Value.Games.GetValueOrDefault(entry.Path.Trim('/'));
         var name = NavigationLabel.Resolve(entry, localizerFactory);
-        return new GamesMenuGame(name, entry.Path, picture is null ? null : imageUrlProvider.GetUrl(picture.ImageKey, GamePictureWidthPixels), ItemTintColour.AttributeValue(picture?.Tint));
+        return new GamesMenuGame(name, entry.Path, imageUrlProvider.GetUrl(picture?.Picture, GamePictureWidthPixels), ItemTintColour.AttributeValue(picture?.Tint));
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 @model VirtualEconomyIndex.Web.Components.ItemGraphTile.ItemGraphTileViewModel
+<require-script name="picture-morph" />
 <a class="item-graph-tile" href="@Model.Url" data-item-tint="@Model.Tint">
   @if (Model.Caption is null && Model.Note is null)
   {
