@@ -1,0 +1,86 @@
+@* What narrows the list down, in plain sight: pictures of its groups, chips, the price and the order. Every choice is a link; the script swaps the list in place and turns the price ranges into a slider. *@
+@model VirtualEconomyIndex.Web.Pages.ItemLists.List.ItemListBodyModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ItemListText> Text
+<require-style name="item-list-filter" />
+<require-script name="item-list-filter" />
+@{
+  var bar = Model.FilterBar;
+  var isChosen = bar.ClearUrl is not null;
+}
+<div class="item-list-filter" data-list-part="filters">
+  @if (bar.Pictures.Any(item => item.ImageKey is not null))
+  {
+    <vc:picture-navigation label="@bar.PicturesLabel" items="@bar.Pictures" />
+  }
+  else if (bar.Pictures.Count > 0)
+  {
+    <nav class="choice-control" aria-label="@bar.PicturesLabel">
+      <ul class="choice-control__list">
+        @foreach (var item in bar.Pictures)
+        {
+          <li><a class="choice-control__link" href="@item.Url" rel="@item.Relation" aria-current="@(item.IsCurrent ? "page" : null)">@item.Text</a></li>
+        }
+      </ul>
+    </nav>
+  }
+  @if (bar.Chips.Count > 0)
+  {
+    <div class="item-list-filter__chips">
+      @foreach (var row in bar.Chips)
+      {
+        <ul class="item-list-filter__row" aria-label="@row.Label">
+          @foreach (var chip in row.Chips)
+          {
+            <li>
+              <a class="item-list-filter__chip" href="@chip.Url" rel="nofollow" aria-current="@(chip.IsCurrent ? "true" : null)" aria-disabled="@(chip.Url is null ? "true" : null)" role="@(chip.Url is null ? "link" : null)">
+                @if (chip.ColourHex is not null)
+                {
+                  <svg class="item-list-filter__dot" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><circle cx="5" cy="5" r="5" fill="@chip.ColourHex" /></svg>
+                }
+                @chip.Text</a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+  @if (bar.Price is { } price)
+  {
+    var highest = Math.Max(1, price.Bars.Max());
+    <div class="item-list-price" data-base="@price.BaseUrl" data-any="@Text["PriceAny"]" data-under="@Text["PriceUnder"]" data-over="@Text["PriceOver"]" data-between="@Text["PriceBetween"]">
+      <vc:choice-control label="@Text["PriceLabel"].Value" items="@price.Bands" />
+      <div class="item-list-price__slider" role="group" aria-label="@Text["PriceLabel"]" hidden>
+        <p class="item-list-price__chosen numeric">@price.ChosenText</p>
+        <svg class="item-list-price__bars" viewBox="0 0 @price.Bars.Count 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          @for (var index = 0; index < price.Bars.Count; index++)
+          {
+            var height = price.Bars[index] == 0 ? 0 : Math.Max(4, price.Bars[index] * 100 / highest);
+            <rect x="@index" y="@(100 - height)" width="1" height="@height" data-count="@price.Bars[index]" />
+          }
+        </svg>
+        <div class="item-list-price__track">
+          <input type="range" min="0" max="@(price.Stops.Count - 1)" step="1" value="@price.FromIndex" aria-label="@Text["PriceFromLabel"]">
+          <input type="range" min="0" max="@(price.Stops.Count - 1)" step="1" value="@price.ToIndex" aria-label="@Text["PriceToLabel"]">
+        </div>
+        <ol hidden>
+          @foreach (var stop in price.Stops)
+          {
+            <li data-value="@stop.Value">@stop.Text</li>
+          }
+        </ol>
+      </div>
+    </div>
+  }
+</div>
+<div class="item-list-controls">
+  <p class="item-list-controls__count"><span class="numeric" role="status" data-list-part="count">@bar.ResultText</span>
+    <span data-list-part="clear">@if (isChosen)
+    {<a href="@bar.ClearUrl" rel="nofollow">@Text["ClearFilters"]</a>}</span></p>
+  <div class="item-list-controls__choices" data-list-part="order">
+    @if (Model.Rows.Count > 0)
+    {
+      <vc:choice-control label="@Text["SortLabel"].Value" items="@Model.SortChoices" />
+      <vc:choice-control label="@Text["ViewLabel"].Value" items="@Model.ViewChoices" />
+    }
+  </div>
+</div>

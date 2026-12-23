@@ -1,8 +1,5 @@
 @model VirtualEconomyIndex.Web.Pages.ItemLists.List.ItemListBodyModel
 @using Microsoft.AspNetCore.Html
-@using Microsoft.AspNetCore.Mvc.ModelBinding
-@using Microsoft.AspNetCore.Mvc.Rendering
-@using Microsoft.AspNetCore.Mvc.ViewFeatures
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.Formatting
@@ -11,7 +8,6 @@
 @using VirtualEconomyIndex.Web.Pages.Items.Item
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ItemListText> Text
 @inject IDisplayFormatter Formatter
-@inject IModelMetadataProvider MetadataProvider
 @{
   var request = Model.Request;
   var rows = new List<DataTableRow>();
@@ -47,51 +43,9 @@
 {
   <vc:colour-wall content="@Model.ColourWall" />
 }
-<div class="page-section item-list-controls">
-  @if (Model.Rows.Count > 0)
-  {
-    <vc:choice-control label="@Text["SortLabel"].Value" items="@Model.SortChoices" />
-    <vc:choice-control label="@Text["ViewLabel"].Value" items="@Model.ViewChoices" />
-  }
-  <details class="item-list-controls__filters" open="@request.IsFiltered">
-    <summary>@Text["FiltersSummary"]</summary>
-    <form class="flex flex-wrap items-end gap-4" method="get" action="@Model.BarePath">
-      @foreach (var filter in request.Filters)
-      {
-        var value = request.FilterValues.GetValueOrDefault(filter.ParameterName, string.Empty);
-        var expression = new ModelExpression(filter.ParameterName, MetadataProvider.GetModelExplorerForType(typeof(string), value));
-        if (filter.Control == ItemListFilterControl.Select)
-        {
-          var options = filter.AllowedValues
-            .Select(allowed => new SelectListItem(filter.ValueLabel(allowed), allowed))
-            .Prepend(new SelectListItem(Text["AnyValue"].Value, string.Empty))
-            .ToList();
-          @await Component.InvokeAsync("Select", new { @for = expression, label = filter.Label, options })
-        }
-        else if (filter.Control == ItemListFilterControl.Checkbox)
-        {
-          <vc:checkbox name="@filter.ParameterName" label="@filter.Label" is-checked="@(value.Length > 0)" />
-        }
-        else
-        {
-          @await Component.InvokeAsync("FormField", new { @for = expression, label = filter.Label })
-        }
-      }
-      @if (request.Sort != ItemListSortChoice.Default)
-      {
-        <input type="hidden" name="sort" value="@request.Sort.Sort">
-        <input type="hidden" name="direction" value="@request.Sort.Direction">
-      }
-      @if (request.ShowAllColumns)
-      {
-        <input type="hidden" name="columns" value="all">
-      }
-      <button type="submit" button-variant="Secondary">@Text["ApplyFilters"]</button>
-      <a href="@Model.BarePath" rel="nofollow">@Text["ClearFilters"]</a>
-    </form>
-  </details>
-</div>
-<section aria-labelledby="item-list-items-heading">
+<div class="item-list-region" id="@ItemListFilterBarBuilder.Anchor" data-enhance="item-list-filter">
+<partial name="_ItemListFilterBar" model="Model" />
+<section aria-labelledby="item-list-items-heading" data-list-part="items">
   <h2 class="visually-hidden" id="item-list-items-heading">@Text["ItemsHeading"]</h2>
   @if (Model.Rows.Count == 0)
   {
@@ -124,6 +78,7 @@
     <vc:data-table caption="@Model.Heading" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="true" caption-hidden="true" />
   }
 </section>
+</div>
 @if (Model.Pockets.Count > 0 && Model.SetName is { } setName)
 {
   <vc:trading-card-set-worth game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" category-name="@setName" />

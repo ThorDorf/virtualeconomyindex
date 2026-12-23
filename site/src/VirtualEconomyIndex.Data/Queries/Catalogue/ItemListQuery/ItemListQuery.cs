@@ -56,9 +56,9 @@ internal sealed class ItemListQuery(
             return null;
         }
 
-        // Visitors can type any price and combine the name filters in thousands of ways, so those lists are not cached.
-        var nameFilterCount = new[] { filter.NameSubject, filter.NameFinish, filter.NameEnding }.Count(value => value is not null);
-        if (!filter.IsFixed && (filter.MinimumPrice is not null || filter.MaximumPrice is not null || filter.OnlyWeeklyGainers || nameFilterCount > 1))
+        // Visitors can choose any price and combine the other filters in thousands of ways, so those lists are not cached.
+        var chosenCount = new[] { filter.NameSubject, filter.NameFinish, filter.NameEnding, filter.VariantSlug, filter.RarityKey }.Count(value => value is not null);
+        if (!filter.IsFixed && (filter.MinimumPrice is not null || filter.MaximumPrice is not null || filter.OnlyWeeklyGainers || chosenCount > 1))
         {
             return await ReadAsync(scope, filter, sort, page, cancellationToken);
         }
@@ -132,13 +132,19 @@ internal sealed class ItemListQuery(
     {
         var gameIdentifier = scope.GameIdentifier;
         // An item without a variant is the second record of a skin the source lists twice (DATA-8); its page is never served.
+        var listed = context.Set<Item>().AsNoTracking().Where(item => item.GameIdentifier == gameIdentifier && item.DefaultVariantIdentifier != null);
+        var shown = filter.VariantSlug is { } variantSlug
+            ? from item in listed
+              join variant in context.Set<ItemVariant>().AsNoTracking() on item.Identifier equals variant.ItemIdentifier
+              where variant.Slug == variantSlug
+              select new ItemListShownVariant { Item = item, VariantIdentifier = (int?)variant.Identifier }
+            : listed.Select(item => new ItemListShownVariant { Item = item, VariantIdentifier = item.DefaultVariantIdentifier });
         var items =
-            from item in context.Set<Item>().AsNoTracking()
+            from row in shown
             join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
-                on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
+                on row.VariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
             from referencePrice in referencePrices.DefaultIfEmpty()
-            where item.GameIdentifier == gameIdentifier && item.DefaultVariantIdentifier != null
-            select new ItemListFilterRow { Item = item, ReferencePrice = referencePrice };
+            select new ItemListFilterRow { Item = row.Item, VariantIdentifier = row.VariantIdentifier, ReferencePrice = referencePrice };
 
         if (scope.CategoryPath is { } categoryPath)
         {
@@ -155,7 +161,11 @@ internal sealed class ItemListQuery(
 
         if (filter.RarityKey is { } rarityKey)
         {
-            items = items.Where(row => row.Item!.Rarity!.RarityKey == rarityKey);
+            // Only a trading card can have its rarity in the attributes; no other game writes that field.
+            items = TradingCardRarity.PatternOf(rarityKey) is { } pattern
+                ? items.Where(row => row.Item!.Rarity!.RarityKey == rarityKey
+                    || (row.Item.Rarity == null && row.Item.Game!.EconomyType == EconomyType.TradingCards && EF.Functions.Like(row.Item.AttributesJson!, pattern)))
+                : items.Where(row => row.Item!.Rarity!.RarityKey == rarityKey);
         }
 
         if (filter.NameSubject is { } subject)
@@ -224,7 +234,7 @@ internal sealed class ItemListQuery(
             RarityName = row.Item.Rarity!.Name,
             RarityColourHex = row.Item.Rarity.ColourHex,
             AttributesJson = row.Item.Game!.EconomyType == EconomyType.TradingCards ? row.Item.AttributesJson : null,
-            DefaultVariantIdentifier = row.Item.DefaultVariantIdentifier,
+            DefaultVariantIdentifier = row.VariantIdentifier,
             ReferencePrice = row.ReferencePrice!.Price,
             CalculatedAtUtc = (DateTime?)row.ReferencePrice.CalculatedAtUtc,
             ChangePercent24Hours = row.ReferencePrice.ChangePercent24Hours,
@@ -364,9 +374,18 @@ internal sealed class ItemListQuery(
         return breadcrumb;
     }
 
+    private sealed class ItemListShownVariant
+    {
+        public Item? Item { get; init; }
+
+        public int? VariantIdentifier { get; init; }
+    }
+
     private sealed class ItemListFilterRow
     {
         public Item? Item { get; init; }
+
+        public int? VariantIdentifier { get; init; }
 
         public ReferencePrice? ReferencePrice { get; init; }
     }

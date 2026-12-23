@@ -1,0 +1,236 @@
+/* ItemListFilter: what narrows a list down. Pictures, chips and the price stand open above the list; on a phone the chips are one row that swipes. */
+
+.item-list-region {
+  scroll-margin-block-start: calc(var(--spacing) * 20);
+}
+
+.item-list-region[aria-busy="true"] > section {
+  opacity: 0.45;
+  transition: opacity var(--duration-base) var(--ease-standard) 120ms;
+}
+
+.item-list-filter {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+  margin-block-start: calc(var(--spacing) * 8);
+}
+
+/* A grid item is as wide as its content unless told otherwise; the rows inside swipe instead. */
+.item-list-filter > * {
+  min-width: 0;
+}
+
+.item-list-filter .picture-navigation__list {
+  margin-inline: 0;
+}
+
+/* To the edges of the screen, so a cut chip shows that there is more. */
+.item-list-filter__chips {
+  display: flex;
+  gap: calc(var(--spacing) * 6);
+  margin-inline: calc(var(--spacing) * -4);
+  padding-inline: calc(var(--spacing) * 4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.item-list-filter__row {
+  display: flex;
+  flex: none;
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The link is a full thumb target; the filled shape inside it is lower. */
+.item-list-filter__chip {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-height: 44px;
+  padding-inline: calc(var(--spacing) * 3.5);
+  color: var(--color-ink);
+  font-size: var(--text-data);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  scroll-margin-inline: calc(var(--spacing) * 4);
+}
+
+.item-list-filter__chip::before {
+  content: "";
+  position: absolute;
+  inset: 5px 0;
+  z-index: -1;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklch, var(--color-ink) 7%, transparent);
+}
+
+.item-list-filter__chip[aria-current] {
+  color: var(--color-canvas);
+  scroll-initial-target: nearest;
+}
+
+.item-list-filter__chip[aria-current]::before {
+  background: var(--color-ink);
+}
+
+.item-list-filter__chip[aria-disabled] {
+  color: var(--color-ink-muted);
+}
+
+.item-list-filter__chip[aria-disabled]::before {
+  background: none;
+}
+
+.item-list-filter__chip[aria-disabled] .item-list-filter__dot {
+  opacity: 0.35;
+}
+
+.item-list-filter__chip:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-full);
+}
+
+@media (hover: hover) {
+  .item-list-filter__chip[href]:not([aria-current]):hover::before {
+    background: color-mix(in oklch, var(--color-ink) 14%, transparent);
+  }
+}
+
+@media (width >= 48rem) {
+  .item-list-filter__chips {
+    flex-wrap: wrap;
+    gap: var(--spacing) calc(var(--spacing) * 8);
+  }
+
+  .item-list-filter__row {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+  }
+}
+
+/* Side by side the filters take half the height, so the list itself starts sooner. */
+@media (width >= 64rem) {
+  .item-list-filter:has(> .item-list-filter__chips) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+    column-gap: calc(var(--spacing) * 10);
+  }
+
+  .item-list-filter > :is(.picture-navigation, .choice-control) {
+    grid-column: 1 / -1;
+  }
+
+  .item-list-filter__chips {
+    align-content: start;
+  }
+}
+
+/* The price: how many items cost what, over a slider with two ends. */
+.item-list-price__slider {
+  max-width: 36rem;
+}
+
+.item-list-price__slider[hidden] {
+  display: none;
+}
+
+.item-list-price__chosen {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-heading-3);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.item-list-price__bars {
+  display: block;
+  width: calc(100% - var(--spacing) * 7);
+  height: calc(var(--spacing) * 14);
+  margin: calc(var(--spacing) * 3) calc(var(--spacing) * 3.5) 0;
+}
+
+.item-list-price__bars rect {
+  fill: var(--color-ink);
+  stroke: var(--color-canvas);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.item-list-price__bars rect[data-out] {
+  fill: var(--color-border);
+}
+
+.item-list-price__track {
+  position: relative;
+  height: 44px;
+  margin-block-start: calc(var(--spacing) * -5.5);
+}
+
+.item-list-price__track::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) calc(var(--spacing) * 3.5) auto;
+  height: 2px;
+  background: var(--color-border);
+}
+
+/* The two inputs lie on each other; only their thumbs take the finger. */
+.item-list-price__track input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  outline: none;
+  pointer-events: none;
+}
+
+.item-list-price__track input::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  appearance: none;
+  border: 3px solid var(--color-canvas);
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.item-list-price__track input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  border: 3px solid var(--color-canvas);
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.item-list-price__track input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--color-focus);
+}
+
+.item-list-price__track input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--color-focus);
+}
+
+/* On a phone the view stands beside the number of results and the order has a row of its own. */
+@media (width < 48rem) {
+  .item-list-region .item-list-controls__choices {
+    display: contents;
+  }
+
+  .item-list-region .item-list-controls__choices > :first-child {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

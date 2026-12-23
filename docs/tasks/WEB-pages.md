@@ -2141,3 +2141,28 @@ What was built without a task of its own, and the gaps that are known.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** Comparing two marketplaces (WEB-038).
+
+### WEB-076 The filters of the item lists in plain sight
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: feature:item-list-filter-bar
+- Depends on: WEB-019, WEB-025, DES-047
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Queries/Catalogue/ItemListRowQuery/`, `site/src/VirtualEconomyIndex.Web/Pages/ItemLists/List/ItemListFilterBar.cs`, `site/src/VirtualEconomyIndex.Web/Pages/ItemLists/List/ItemListFilterBarBuilder.cs`, `site/src/VirtualEconomyIndex.Web/Pages/ItemLists/List/ItemListFilterValue.cs`, `site/src/VirtualEconomyIndex.Web/Pages/ItemLists/List/ExteriorFilterDefinition.cs`, `site/src/VirtualEconomyIndex.Web/Pages/ItemLists/List/_ItemListFilterBar.cshtml`, `site/src/VirtualEconomyIndex.Web/Styles/page-components/item-list-filter.css`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/item-list-filter.js`
+- Read first: `docs/01-decisions.md` URL-4, TECH-6; `docs/02-product-specification.md` section 3.3; `docs/09-interface-design-system.md` section 7
+
+**Goal.** On every item list of every game a visitor narrows the list by tapping: groups, teams and factions as pictures, rarities with their colour, wears, and the price on a slider with two ends. Nothing is folded away and nothing is typed. Added 2026-12-23 (project manager).
+
+**Steps.**
+1. The choices come from the items of the list. A choice the list has nothing for is not shown; one that finds nothing beside the other filters stays in its place without a link, so no choice leads to a 404.
+2. The parameter `exterior` shows the price of every skin in one wear. `rarity` takes the rarity printed on a trading card where the game has no row in `rarities`.
+3. Without JavaScript every choice, and a few price ranges, are links. The script swaps the list in place, keeps the address and turns the ranges into the slider.
+4. Tests: the rules for the choices agree with the SQL of the list, the chips, the slider, and refused values.
+
+**Acceptance.**
+- [ ] Works without JavaScript, in every game, also in one without pictures.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Filters for StatTrak and collection.

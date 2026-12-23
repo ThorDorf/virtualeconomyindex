@@ -40,7 +40,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
     {
         var options = services.Options.Value;
         var text = services.Text;
-        var request = ItemListRequest.Parse(Request.Query, categoryPath, FiltersOf(gameSlug));
+        var request = ItemListRequest.Parse(Request.Query, categoryPath, services.Filters);
         if (request is null)
         {
             return NotFound();
@@ -48,6 +48,13 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
 
         var offset = (long)(request.PageNumber - 1) * options.PageSize;
         if (offset > int.MaxValue - options.ReadBlockSize)
+        {
+            return NotFound();
+        }
+
+        // A filter that finds nothing ends here, so an invented one never reaches the list query or its cache.
+        var family = await services.FilterBars.ReadFamilyAsync(gameSlug, categoryPath, cancellationToken);
+        if (request.IsFiltered && !ItemListFilterBarBuilder.RowsOf(family, categoryPath).Any(row => row.Matches(request.Filter)))
         {
             return NotFound();
         }
@@ -181,6 +188,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         {
             GameSlug = list.Game.Slug,
             CategoryPath = list.Category.Path,
+            FilterBar = await services.FilterBars.BuildAsync(request, list.Game.Slug, list.Category.Path, family, list.TotalCount, cancellationToken),
             SetName = request.IsFiltered || request.PageNumber > 1 ? null : list.Category.Name,
         };
 
@@ -208,11 +216,6 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         Price: item.ReferencePrice?.Amount,
         ChangePercent: item.ChangePercent30Days,
         DailyCloses: item.Sparkline.Select(point => point.Value).ToList());
-
-    private IEnumerable<IItemListFilterDefinition> FiltersOf(string gameSlug) =>
-        services.Options.Value.GamesWithRarityFilter.Contains(gameSlug, StringComparer.Ordinal)
-            ? services.Filters
-            : services.Filters.Where(filter => filter is not RarityFilterDefinition);
 
     /// <summary>The opening of the page: the heading beside the item that moved most in 24 hours, on its own line.</summary>
     private StageContent BuildStage(ItemListReadModel list, string heading, string introduction, DateTime? dataUpdated, bool showMove, bool isWholeList)

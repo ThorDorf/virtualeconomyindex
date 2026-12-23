@@ -17,16 +17,21 @@ public abstract class PriceFilterDefinition(IStringLocalizer<ItemListText> text,
 
     public ItemListFilterControl Control => ItemListFilterControl.PriceRange;
 
-    /// <summary>The label names the unit, so a game with several coins has its own (<c>PriceFromLabel.gwcopper</c>).</summary>
-    public string Label => formatter.GameCurrencyCode is { } currency && text[LabelKey + "." + currency.ToLowerInvariant()] is { ResourceNotFound: false } ofCurrency
-        ? ofCurrency.Value
-        : text[formatter.PricesAreConvertible ? LabelKey : LabelKey + ItemListText.InGameCurrencySuffix].Value;
-
-    public IReadOnlyList<string> AllowedValues => [];
+    public string Label => text[LabelKey].Value;
 
     protected abstract string LabelKey { get; }
 
-    public string ValueLabel(string value) => value;
+    /// <summary>
+    /// How many stored units one unit of the address is. Copper is how the prices of Guild Wars 2 are stored; nobody thinks of
+    /// 250 gold as 2,500,000 copper.
+    /// </summary>
+    public static decimal UnitOf(IDisplayFormatter formatter)
+    {
+        ArgumentNullException.ThrowIfNull(formatter);
+        return formatter.GameCurrencyCode == DisplayFormatter.CopperCode ? DisplayFormatter.CopperPerGold : 1m;
+    }
+
+    public IReadOnlyList<ItemListFilterValue> ChoicesFor(IReadOnlyList<ItemListRowReadModel> rows) => [];
 
     public bool AppliesTo(string categoryPath) => true;
 
@@ -39,8 +44,7 @@ public abstract class PriceFilterDefinition(IStringLocalizer<ItemListText> text,
             return false;
         }
 
-        // Copper is how the prices are stored; nobody thinks of 250 gold as 2,500,000 copper.
-        updated = Apply(filter, formatter.GameCurrencyCode == DisplayFormatter.CopperCode ? amount * DisplayFormatter.CopperPerGold : amount);
+        updated = Apply(filter, amount * UnitOf(formatter));
         return true;
     }
 
