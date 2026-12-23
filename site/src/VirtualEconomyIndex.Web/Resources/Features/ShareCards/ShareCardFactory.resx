@@ -13,6 +13,12 @@
   <data name="HigherOrLowerScore" xml:space="preserve">
     <value>{0} of {1} right</value>
   </data>
+  <data name="OnePriceIsALieGames" xml:space="preserve">
+    <value>Counter-Strike 2, Rust, Team Fortress 2 and RuneScape</value>
+  </data>
+  <data name="OnePriceIsALieTitle" xml:space="preserve">
+    <value>One price is a lie</value>
+  </data>
   <data name="ThisOrThatGames" xml:space="preserve">
     <value>Counter-Strike 2, Rust and Team Fortress 2</value>
   </data>

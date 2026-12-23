@@ -44,7 +44,7 @@ else
             {
                 var question = Model.Questions[Model.Position];
                 var hues = Model.HuesOf(question);
-                <form class="price-game__track@(Model.IsShown ? " this-or-that__pair--taken" : null)" method="post" asp-antiforgery="false" action="@Model.AddressOf(Model.Answers)" aria-label="@text["Question"]">
+                <form class="price-game__track@(Model.IsShown ? " this-or-that__pair--taken" : null)" method="post" asp-antiforgery="false" action="@Model.AddressOf(Model.Answers)" aria-label="@text["Question"]" data-answer="@ThisOrThatModel.AnswerOf(question)">
                     @foreach (var (side, letter, hue) in new[] { (question.First, ThisOrThatModel.First, hues.First), (question.Second, ThisOrThatModel.Second, hues.Second) })
                     {
                         var name = HigherOrLowerItemName.Of(side.Item);
@@ -104,6 +104,7 @@ else
                                     <a class="price-game__button price-game__button--quiet" href="@HigherOrLowerPaths.Default">@text["HigherOrLower"]</a>
                                 }
                             </div>
+                            <a class="this-or-that__other" href="@VirtualEconomyIndex.Web.Pages.Play.OnePriceIsALie.OnePriceIsALieModel.PagePath">@text["OtherGame"]</a>
                         </div>
                         <div>
                             <ol class="price-game__played">

@@ -5023,6 +5023,45 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("link_graph_reports", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.OnePriceIsALieItem", b =>
+                {
+                    b.Property<int>("RoundIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("round_identifier");
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint")
+                        .HasColumnName("position");
+
+                    b.Property<short>("Slot")
+                        .HasColumnType("smallint")
+                        .HasColumnName("slot");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("price");
+
+                    b.Property<decimal>("ShownPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("shown_price");
+
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<int>("VoteCount")
+                        .HasColumnType("int")
+                        .HasColumnName("vote_count");
+
+                    b.HasKey("RoundIdentifier", "Position", "Slot");
+
+                    b.HasIndex("VariantIdentifier");
+
+                    b.ToTable("one_price_is_a_lie_items", (string)null);
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.PageIndexState", b =>
                 {
                     b.Property<int>("Identifier")
@@ -6572,6 +6611,15 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasForeignKey("TargetPageIdentifier")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_internal_links_target_page_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.OnePriceIsALieItem", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.PageIndexState", b =>
