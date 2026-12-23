@@ -5,8 +5,6 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
-using VirtualEconomyIndex.Web.Seo.DescriptiveText.Engine;
-using VirtualEconomyIndex.Web.Seo.DescriptiveText.Group;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.QueryParameters;
@@ -22,8 +20,7 @@ public sealed record ItemListPageServices(
     IPagePatternBuilder Patterns,
     ICanonicalPathBuilder CanonicalPaths,
     IItemListNodeBuilder StructuredData,
-    IDataSummaryBuilder<GroupSummaryFacts> Summaries,
-    ItemListLinks Links,
+    ItemListNeighbours Neighbours,
     IDisplayFormatter Formatter,
     IItemPictureColour PictureColour,
     TradingCardFactory TradingCards,

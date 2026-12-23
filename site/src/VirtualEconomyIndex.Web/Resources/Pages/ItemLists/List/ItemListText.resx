@@ -26,8 +26,8 @@
   <data name="Rarity.rarity_ancient_weapon" xml:space="preserve"><value>Covert</value></data>
   <data name="Rarity.rarity_contraband_weapon" xml:space="preserve"><value>Contraband</value></data>
   <data name="ItemsHeading" xml:space="preserve"><value>Items</value></data>
-  <data name="SummaryHeading" xml:space="preserve"><value>Group summary</value></data>
-  <data name="RelatedHeading" xml:space="preserve"><value>Where to go next</value></data>
+  <data name="NeighboursHeading" xml:space="preserve"><value>More from {0}</value></data>
+  <data name="NeighbourTopPrice" xml:space="preserve"><value>Up to {0}</value></data>
   <data name="SortLabel" xml:space="preserve"><value>Sort by</value></data>
   <data name="SortMarketCapitalisation" xml:space="preserve"><value>Market value</value></data>
   <data name="SortPriceAscending" xml:space="preserve"><value>Price: low to high</value></data>
@@ -46,15 +46,8 @@
   <data name="EmptyTitle" xml:space="preserve"><value>No items yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>This list has no items yet.</value></data>
   <data name="EmptyActionText" xml:space="preserve"><value>Go up one level</value></data>
-  <data name="LinkCategory" xml:space="preserve"><value>{1}</value></data>
-  <data name="LinkCategoryInGameCurrency" xml:space="preserve"><value>{0}</value></data>
-  <data name="LinkGameHub" xml:space="preserve"><value>{0} skin prices</value></data>
-  <data name="LinkCategory.Magic" xml:space="preserve"><value>{0}</value></data>
-  <data name="LinkGameHub.Magic" xml:space="preserve"><value>{0} card prices</value></data>
   <data name="Introduction.Magic" xml:space="preserve"><value>{1}: {0} cards with prices.</value></data>
   <data name="IntroductionWithRange.Magic" xml:space="preserve"><value>{1}: {0} cards, priced from {2} to {3}.</value></data>
-  <data name="LinkGameHubInGameCurrency" xml:space="preserve"><value>{0} item prices</value></data>
-  <data name="LinkAllItems" xml:space="preserve"><value>All {0} items</value></data>
   <data name="ViewLabel" xml:space="preserve"><value>View</value></data>
   <data name="ViewPictures" xml:space="preserve"><value>Pictures</value></data>
   <data name="ViewTable" xml:space="preserve"><value>Table</value></data>
@@ -72,7 +65,6 @@
   <data name="ViewLines" xml:space="preserve"><value>Price lines</value></data>
   <data name="CardPeriod30Days" xml:space="preserve"><value>Change in 30 days</value></data>
   <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
-  <data name="LinkAllItems.Magic" xml:space="preserve"><value>All {0} cards</value></data>
   <data name="ListName" xml:space="preserve"><value>{0} Skins</value></data>
   <data name="UnitName" xml:space="preserve"><value>Skins</value></data>
   <data name="ListPhrase" xml:space="preserve"><value>{0} skins</value></data>
@@ -112,18 +104,12 @@
   <data name="DescriptionWithoutRange" xml:space="preserve"><value>Prices of all {0} {1}, with the change of each over a day, a week and a month and the number of listings on the marketplaces.</value></data>
   <data name="DescriptionWithoutRangeInGameCurrency" xml:space="preserve"><value>Prices of all {0} items in this group in the game's own currency, with the change of each over a day, a week and a month.</value></data>
   <data name="DescriptionWithoutRange.Magic" xml:space="preserve"><value>Prices of {0} Magic: The Gathering cards of this group, with the change of each card over a day, a week and a month.</value></data>
-  <data name="LinkCategory.Pokémon" xml:space="preserve"><value>{0}</value></data>
-  <data name="LinkGameHub.Pokémon" xml:space="preserve"><value>Pokémon card prices</value></data>
   <data name="Introduction.Pokémon" xml:space="preserve"><value>The {0} most valuable cards of {1}.</value></data>
   <data name="IntroductionWithRange.Pokémon" xml:space="preserve"><value>The {0} most valuable cards of {1}, from {2} to {3}.</value></data>
   <data name="StageAction.Pokémon" xml:space="preserve"><value>See this card</value></data>
-  <data name="LinkAllItems.Pokémon" xml:space="preserve"><value>All Pokémon cards</value></data>
-  <data name="LinkCategory.Yu-Gi-Oh!" xml:space="preserve"><value>{0}</value></data>
-  <data name="LinkGameHub.Yu-Gi-Oh!" xml:space="preserve"><value>Yu-Gi-Oh! card prices</value></data>
   <data name="Introduction.Yu-Gi-Oh!" xml:space="preserve"><value>The {0} most valuable cards of {1}.</value></data>
   <data name="IntroductionWithRange.Yu-Gi-Oh!" xml:space="preserve"><value>The {0} most valuable cards of {1}, from {2} to {3}.</value></data>
   <data name="StageAction.Yu-Gi-Oh!" xml:space="preserve"><value>See this card</value></data>
-  <data name="LinkAllItems.Yu-Gi-Oh!" xml:space="preserve"><value>All Yu-Gi-Oh! cards</value></data>
   <data name="DescriptionWithoutRange.Pokémon" xml:space="preserve"><value>Prices of {0} Pokémon cards of this set, with the change of each card over a day, a week and a month.</value></data>
   <data name="DescriptionWithoutRange.Yu-Gi-Oh!" xml:space="preserve"><value>Prices of {0} Yu-Gi-Oh! cards of this set, with the change of each card over a day, a week and a month.</value></data>
   <data name="Introduction.Pokémon.Sealed" xml:space="preserve"><value>{0} sealed products, the most valuable first.</value></data>

@@ -6,7 +6,6 @@ using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Pagination;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCardBinder;
-using VirtualEconomyIndex.Web.Seo.LinkModules;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
 
@@ -25,7 +24,6 @@ public sealed record ItemListBodyModel(
     string CardPeriod,
     IReadOnlyList<ColumnDefinition> Columns,
     PaginationModel Pagination,
-    IReadOnlyList<string> Summary,
-    LinkModule? RelatedGroups,
-    LinkModule? Tools,
+    string GameName,
+    IReadOnlyList<ItemListNeighbour> Neighbours,
     string ParentListPath);

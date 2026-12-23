@@ -12,11 +12,23 @@ public sealed class ItemListOptions : IValidatableObject
     public int PageSize { get; set; } = 50;
 
     /// <summary>
-    /// Rows read from the query at once. A list no longer than this is read whole, so its price range and group summary can
-    /// be told; a longer one has neither, because <c>ItemListReadModel</c> holds no aggregates. A multiple of <see cref="PageSize"/>.
+    /// Rows read from the query at once. A list no longer than this is read whole, so its price range can
+    /// be told; a longer one has none, because <c>ItemListReadModel</c> holds no aggregates. A multiple of <see cref="PageSize"/>.
     /// </summary>
     [Range(1, 500)]
     public int ReadBlockSize { get; set; } = 500;
+
+    /// <summary>Other lists of the game at the end of a list.</summary>
+    [Range(1, 12)]
+    public int NeighbourCount { get; set; } = 4;
+
+    /// <summary>At most this many categories are looked at to find them, because each one is a read of its own.</summary>
+    [Range(1, 50)]
+    public int NeighbourCandidateCount { get; set; } = 8;
+
+    /// <summary>The most valuable items read of each: enough for a fan of cards, or to find one with a picture.</summary>
+    [Range(1, 50)]
+    public int NeighbourItemCount { get; set; } = 5;
 
     /// <summary>The catalogue rarity keys the rarity filter offers, lowest grade first.</summary>
     public IList<string> RarityKeys { get; init; } =
