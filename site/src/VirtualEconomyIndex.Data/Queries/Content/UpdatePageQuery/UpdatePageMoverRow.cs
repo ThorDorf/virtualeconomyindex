@@ -21,4 +21,10 @@ internal sealed class UpdatePageMoverRow
     public decimal CurrentPrice { get; init; }
 
     public DateTime CalculatedAtUtc { get; init; }
+
+    /// <summary>The path of the page, or null when it is not served.</summary>
+    public string? UrlPath { get; init; }
+
+    /// <summary>The source address of the item's picture, or null.</summary>
+    public string? ImageSourceUrl { get; init; }
 }
