@@ -23,8 +23,8 @@ public sealed class GameShowpieceQueryTests(DatabaseFixture fixture)
     [Fact]
     public async Task Without_a_configured_item_the_dearest_one_with_a_picture_does()
     {
-        // The sample data has no pictures, so without this one the dearest item of all would stand for the game.
-        await SetPictureAsync("ak-47-redline");
+        // Only this item has a picture, so it goes before dearer ones without.
+        await SetOnlyPictureAsync("ak-47-redline");
         try
         {
             var showpiece = Assert.Single(await GetAsync("no-such-item"), entry => entry.GameSlug == "cs2");
@@ -38,11 +38,11 @@ public sealed class GameShowpieceQueryTests(DatabaseFixture fixture)
         }
     }
 
-    private async Task SetPictureAsync(string itemSlug)
+    private async Task SetOnlyPictureAsync(string itemSlug)
     {
         await using var connection = fixture.CreateBulkConnection();
         await connection.OpenAsync();
-        await using var command = new MySqlCommand("UPDATE items SET image_source_url = 'a-picture' WHERE slug = @slug", connection);
+        await using var command = new MySqlCommand("UPDATE items SET image_source_url = IF(slug = @slug, 'a-picture', NULL)", connection);
         command.Parameters.AddWithValue("@slug", itemSlug);
         await command.ExecuteNonQueryAsync();
     }

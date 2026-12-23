@@ -3,6 +3,7 @@
     "DefaultGameSlug": "cs2",
     "UnmatchedNamesLogged": 20,
     "MaximumPrices": {
+      "ffxiv": 300000000,
       "rust": 5000,
       "dota2": 6000,
       "tf2": 5000

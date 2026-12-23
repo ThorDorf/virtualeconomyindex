@@ -2,7 +2,7 @@
 title: "About Virtual Economy Index"
 working-title: ""
 slug: "about"
-description: "Virtual Economy Index is an independent price index for virtual items and game currencies. It sells nothing and names the source of every price."
+description: "Virtual Economy Index is a price index for virtual items and game currencies. It sells nothing and names the source of every price."
 type: page
 status: published
 game: all

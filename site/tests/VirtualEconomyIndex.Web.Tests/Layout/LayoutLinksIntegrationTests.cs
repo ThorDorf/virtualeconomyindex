@@ -42,7 +42,7 @@ public sealed class LayoutLinksIntegrationTests : IAsyncLifetime, IDisposable
         ---
         title: "About Virtual Economy Index"
         slug: "about"
-        description: "Virtual Economy Index is an independent price index for virtual items. It sells nothing, owns no marketplace and says where every figure comes from."
+        description: "Virtual Economy Index is a price index for virtual items. It sells nothing, owns no marketplace and says where every figure comes from."
         type: page
         status: published
         game: all

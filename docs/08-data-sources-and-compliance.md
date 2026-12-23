@@ -409,7 +409,7 @@ Section 2.2 applies: hot-linked, replaceable, never in advertising, merchandise,
 
 ### 5.4 Footer disclaimer (exact text, on every page)
 
-> virtualeconomyindex.com is an independent price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.
+> virtualeconomyindex.com is a price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.
 
 When a new game launches, one sentence is added per publisher using that publisher's own fan-content wording where it publishes one (Jagex, CCP Games, Blizzard, ArenaNet, Square Enix: Verify each).
 
