@@ -31,8 +31,7 @@ Production is the simply.com suite, published by the workflow `.github/workflows
 | `src/VirtualEconomyIndex.Worker` | Class library: schedule reader, step-based job runner, `/jobs/run`, all jobs |
 | `src/VirtualEconomyIndex.Api` | Class library: public data endpoints under `/api/` and embeds under `/embed/` |
 | `src/VirtualEconomyIndex.Web` | The one deployable application and the only `Program.cs`: Razor Pages, `/health`, features |
-| `tests/<Project>.Tests` | Unit tests and integration tests (`Category=Integration`, Testcontainers MySQL) of one project |
-| `tests/VirtualEconomyIndex.EndToEnd` | Playwright smoke tests (`Category=EndToEnd`) against the running site and the local database |
+| `tests/<Project>.Tests` | The few tests that guard prices, fees, data, database upgrades and closed owner pages; `dotnet test site/VirtualEconomyIndex.slnx` runs all of them in about a minute |
 
 A new feature copies the pattern folder `src/VirtualEconomyIndex.Web/Features/PlaceholderHomePage/` and registers itself with a module (`docs/06-architecture.md` section 2.3); nobody edits `Program.cs`.
 
