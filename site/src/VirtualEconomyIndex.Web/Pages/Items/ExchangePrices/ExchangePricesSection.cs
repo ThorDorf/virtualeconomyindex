@@ -55,14 +55,18 @@ public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLo
 
         columns.Add(new("updated", text["ColumnUpdated"].Value, Numeric: true, Priority: 2));
         var map = routeMaps.Build(gameSlug, comparison.Rows, context.SelectedVariant?.ReferencePrice?.Amount);
-        var actions = new List<ItemFrontAction> { new(text["BuyAction", map?.From?.AskText ?? rows[0].LowestPrice].Value, text["BuyActionNote", map?.From?.Name ?? rows[0].Market].Value, HeadingIdentifier) };
-        if (map is { To: { } target, ProfitText: { } profit })
+        var actions = new List<ItemFrontAction> { new(text["BuyAction", map?.From?.AskText ?? rows[0].LowestPrice].Value, Place(text["BuyActionNote", map?.From?.Name ?? rows[0].Market].Value, map?.From), HeadingIdentifier) };
+        // A price that players saw long ago promises nothing; the map below still shows the trip.
+        if (map is { From.IsFaint: false, To: { IsFaint: false } target, ProfitText: { } profit })
         {
-            actions.Add(new(text["TripAction", profit].Value, text["TripActionNote", target.Name].Value, HeadingIdentifier));
+            actions.Add(new(text["TripAction", profit].Value, Place(text.ForGame("TripActionNote", gameSlug, target.Name), target), HeadingIdentifier));
         }
 
         return ValueTask.FromResult<object?>(new ExchangePricesSectionModel(text["Heading." + gameSlug].Value, text["Note." + gameSlug].Value, columns, rows, actions, map));
     }
+
+    /// <summary>The place, and how long ago a player saw its price where players report them.</summary>
+    private static string Place(string place, RouteMapHub? hub) => hub?.AgeText is { } age ? place + ", " + age : place;
 }
 
 /// <summary>The model of <c>_ExchangePrices.cshtml</c>.</summary>

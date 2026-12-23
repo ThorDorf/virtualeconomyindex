@@ -100,6 +100,7 @@ const answer = async (button) => {
   const arriving = result ?? next.querySelector(".price-game__panel:last-child");
   const score = result?.querySelector("[data-score]");
   const points = score?.textContent;
+  if (result) dispatchEvent(new CustomEvent("round-finished", { detail: result }));
   track.append(arriving);
   track.offsetWidth; // Places the new half before the movement starts.
   asked.classList.remove("price-game__panel--right", "price-game__panel--wrong");
@@ -115,7 +116,8 @@ const answer = async (button) => {
   bar.append(marks);
   game.querySelector(".price-game__bar").replaceWith(bar);
   pages.clear();
-  history.replaceState(null, "", address);
+  // On a page that only lends the game its place, the address stays.
+  if (!game.closest("[data-game]")) history.replaceState(null, "", address);
   isBusy = false;
   if (result) {
     const more = document.querySelector("#play-more");

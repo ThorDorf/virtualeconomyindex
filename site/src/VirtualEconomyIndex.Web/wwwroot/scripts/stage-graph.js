@@ -1,5 +1,5 @@
 /* size-budget-bytes: 2304 */
-// When the page opens, the line draws itself and the price runs through its days to today; touching the page ends it at once.
+// When the page opens, the line draws itself; the price stands there from the start. Moving over the graph ends the drawing at once.
 // Moving over the graph shows the price of that day in place of the current price; leaving it brings the current price back.
 const enhance = (graph) => {
   const stage = graph.closest("[data-stage]");
@@ -14,8 +14,7 @@ const enhance = (graph) => {
   const points = graph.querySelector("polyline").getAttribute("points").split(" ").map((pair) => Number(pair.split(",")[1]));
   const height = graph.querySelector("svg").viewBox.baseVal.height;
   const right = parseFloat(dot.getAttribute("cx"));
-  // The price may be counting on from another wear: the number it ends at is the current one.
-  const current = [price.dataset.countText ?? price.innerHTML, note.textContent];
+  const current = [price.innerHTML, note.textContent];
 
   // Copper is counted in gold, silver and copper: 20999 is "2g 9s 99c", and from a hundred gold on only the gold is shown.
   const coin = (count, metal) => `${count}<span class="coin coin--${metal}">${metal[0]}</span>`;
@@ -64,33 +63,27 @@ const enhance = (graph) => {
     show(values.length - 1, ...current);
   });
 
-  arrive(stage, graph.querySelector(".stage-graph__plot"), values.length - 1, (index) => show(index, textOf(values[index]), current[1]), () => show(values.length - 1, ...current));
+  arrive(stage, graph.querySelector(".stage-graph__plot"), values.length - 1);
 };
 
 // Only for the opening of a page, and not again when the visitor changes the wear or the range of the same page.
-const arrive = (stage, plot, last, showDay, finish) => {
-  const isSamePage = "counted" in stage.dataset || document.referrer.split("?")[0] === location.href.split("?")[0];
+const arrive = (stage, plot, last) => {
+  const isSamePage = document.referrer.split("?")[0] === location.href.split("?")[0];
   if (!stage.querySelector("h1") || stage.closest("dialog") || last < 6 || isSamePage || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   let start;
   let isOver = false;
   arrive.end = () => {
-    if (isOver) return;
     isOver = true;
     plot.style.clipPath = "";
-    stage.removeAttribute("data-arriving");
-    finish();
   };
   const step = (now) => {
     if (isOver) return;
     start ??= now;
     const time = (now - start) / 900;
     if (time >= 1) return arrive.end();
-    const share = 1 - (1 - time) ** 3;
-    plot.style.clipPath = `inset(-1rem ${100 - share * 100}% -1rem 0)`;
-    showDay(Math.round(share * last));
+    plot.style.clipPath = `inset(-1rem ${(1 - time) ** 3 * 100}% -1rem 0)`;
     requestAnimationFrame(step);
   };
-  stage.toggleAttribute("data-arriving", true);
   requestAnimationFrame(step);
   addEventListener("pagehide", arrive.end, { once: true });
 };

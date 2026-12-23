@@ -18,6 +18,7 @@
   <data name="ColumnUpdated" xml:space="preserve"><value>Checked</value></data>
   <data name="BuyAction" xml:space="preserve"><value>Buy for {0}</value></data>
   <data name="BuyActionNote" xml:space="preserve"><value>in {0}</value></data>
-  <data name="TripAction" xml:space="preserve"><value>Resell, +{0}</value></data>
-  <data name="TripActionNote" xml:space="preserve"><value>in {0}, after tax</value></data>
+  <data name="TripAction" xml:space="preserve"><value>+{0}</value></data>
+  <data name="TripActionNote.albion" xml:space="preserve"><value>if it sells in {0}</value></data>
+  <data name="TripActionNote" xml:space="preserve"><value>resold in {0}, after tax</value></data>
 </root>

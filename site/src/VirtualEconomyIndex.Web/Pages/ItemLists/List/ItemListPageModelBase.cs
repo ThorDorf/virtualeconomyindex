@@ -90,6 +90,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
 
         var names = ItemListNames.For(text, list.Category.Path, list.Category.Name);
         var wording = GameText.WordingOf(list.Game.ShortName, list.Items.Count == 0 ? null : list.Items[0].AttributesJson);
+        var league = services.Leagues.Of(list.Game.Slug);
+        var kind = SingularOf(list.Category.Name);
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["wording"] = wording,
@@ -100,6 +102,9 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             ["sentenceStart"] = names.SentenceStart,
             ["count"] = list.TotalCount.ToString(CultureInfo.InvariantCulture),
             ["gameTag"] = list.Game.ShortName,
+            ["league"] = league,
+            ["kind"] = kind,
+            ["kindLowerCase"] = kind.ToLowerInvariant(),
         };
         var isInGameCurrency = !services.Formatter.PricesAreConvertible;
 
@@ -108,7 +113,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var pattern = isInGameCurrency || isWholeCategory ? PagePatternType.ItemListInGameCurrency : PagePatternType.ItemList;
         var textSuffix = isInGameCurrency ? ItemListText.InGameCurrencySuffix : string.Empty;
         var heading = services.Patterns.BuildHeading(pattern, values);
-        var introduction = BuildIntroduction(ItemListFilterBarBuilder.RowsOf(family, categoryPath), wording, list.Category.Name, names.ListPhrase, textSuffix);
+        var introduction = BuildIntroduction(ItemListFilterBarBuilder.RowsOf(family, categoryPath), wording, list.Category.Name, names.ListPhrase, league, textSuffix);
         DateTime? dataUpdated = list.Items.Max(item => item.ReferencePrice?.ObservedAtUtc);
 
         this.SetPageType(WebPageTypes.ItemList);
@@ -123,7 +128,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         }
         else if (!request.IsFiltered && facts is null)
         {
-            Metadata.Description = text.ForGame("DescriptionWithoutRange" + textSuffix, wording, count, names.ListPhrase);
+            Metadata.Description = text.ForGame("DescriptionWithoutRange" + textSuffix, wording, count, names.ListPhrase, list.Category.Name, list.Game.ShortName);
         }
 
         Metadata.CanonicalPath = services.CanonicalPaths.Build(barePath, Request.Query);
@@ -215,7 +220,13 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         DailyCloses: item.Sparkline.Select(point => point.Value).ToList());
 
     /// <summary>The sentence under the heading tells the whole list; how many items a filter leaves stands above them.</summary>
-    private string BuildIntroduction(IReadOnlyList<ItemListRowReadModel> items, string wording, string categoryName, string listPhrase, string textSuffix)
+    /// <summary>
+    /// "Omen" for "Omens", as in "omen prices". Only the texts of games whose groups all form their plural with an s use it.
+    /// </summary>
+    private static string SingularOf(string categoryName) =>
+        string.Join(' ', categoryName.Split(' ').Select(word => word.EndsWith('s') && !word.EndsWith("ss", StringComparison.Ordinal) ? word[..^1] : word));
+
+    private string BuildIntroduction(IReadOnlyList<ItemListRowReadModel> items, string wording, string categoryName, string listPhrase, string league, string textSuffix)
     {
         var count = services.Formatter.FormatCount(items.Count, CountContext.Table);
         return items.Min(item => item.Price) is { } lowest && items.Max(item => item.Price) is { } highest
@@ -226,7 +237,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
                 categoryName,
                 services.Formatter.FormatPrice(lowest),
                 services.Formatter.FormatPrice(highest),
-                listPhrase)
+                listPhrase,
+                league)
             : services.Text.ForGame("Introduction" + textSuffix, wording, count, categoryName, string.Empty, string.Empty, listPhrase);
     }
 

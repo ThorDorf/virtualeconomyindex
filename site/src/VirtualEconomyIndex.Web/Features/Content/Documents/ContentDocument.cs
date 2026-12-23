@@ -10,4 +10,8 @@ namespace VirtualEconomyIndex.Web.Features.Content.Documents;
 /// Universal Time). Immutable, so that <c>HybridCache</c> keeps the instance instead of serialising it.
 /// </summary>
 [ImmutableObject(true)]
-public sealed record ContentDocument(ContentFrontMatter FrontMatter, ContentBody Body, string UrlPath, DateTime ModifiedAtUtc);
+public sealed record ContentDocument(ContentFrontMatter FrontMatter, ContentBody Body, string UrlPath, DateTime ModifiedAtUtc)
+{
+    /// <summary>The document without its body.</summary>
+    public ContentOutline ToOutline() => new(FrontMatter, Body.WordCount, UrlPath, ModifiedAtUtc);
+}

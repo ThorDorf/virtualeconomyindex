@@ -5,7 +5,7 @@
       "DisplayEnabled": false,
       "BaseAddress": "https://steamcommunity.com/",
       "PollingIntervalSeconds": 86400,
-      "RateLimit": { "TokenLimit": 2, "TokensPerPeriod": 1, "PeriodSeconds": 6 },
+      "RateLimit": { "TokenLimit": 4, "TokensPerPeriod": 1, "PeriodSeconds": 30 },
       "Backoff": { "InitialPauseSeconds": 300, "MaximumPauseSeconds": 3600, "PauseOnForbidden": false },
       "IncludeInReferencePrice": false,
       "PriceBasis": "BuyerPays",
@@ -17,7 +17,7 @@
   "SteamInventory": {
     "PageSize": 2000,
     "MaximumPages": 5,
-    "MaximumReadSeconds": 20,
+    "MaximumReadSeconds": 180,
     "Games": {
       "cs2": { "ApplicationIdentifier": 730, "ContextIdentifier": 2 },
       "rust": { "ApplicationIdentifier": 252490, "ContextIdentifier": 2 },

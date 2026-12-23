@@ -4,11 +4,11 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Title" xml:space="preserve"><value>Free CS2 price data as JSON</value></data>
+  <data name="Title" xml:space="preserve"><value>Free game item price data as JSON</value></data>
   <data name="Heading" xml:space="preserve"><value>Free price data</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
-  <data name="Description" xml:space="preserve"><value>Counter-Strike 2 item prices, daily closes and index values as JSON or CSV. Free, without a key, for your site, spreadsheet or bot.</value></data>
-  <data name="Lead" xml:space="preserve"><value>Counter-Strike 2 item prices, daily closes and index values as JSON, for your site, spreadsheet or bot. Free, no key and no sign-up.</value></data>
+  <data name="Description" xml:space="preserve"><value>Item prices of Counter-Strike 2, Rust, Dota 2 and Team Fortress 2, daily closes and index values as JSON or CSV. Free for your site, spreadsheet or bot.</value></data>
+  <data name="Lead" xml:space="preserve"><value>Prices from Counter-Strike 2, Rust, Dota 2 and Team Fortress 2 for your bot, site or spreadsheet.</value></data>
   <data name="Number" xml:space="preserve"><value>{0} requests</value></data>
   <data name="NumberNote" xml:space="preserve"><value>free every {0} minutes</value></data>
   <data name="OpenExample" xml:space="preserve"><value>Open a live answer</value></data>
@@ -41,13 +41,20 @@
   <data name="CreditText" xml:space="preserve"><value>Show this line where you use the figures. If you show one item or index, link to its page: every answer has its address in "pageAddress".</value></data>
   <data name="LicenceBefore" xml:space="preserve"><value>Index values and daily closes are free for any use, paid work included, under</value></data>
   <data name="LicenceLink" xml:space="preserve"><value>Creative Commons Attribution 4.0</value></data>
-  <data name="CurrentPricesText" xml:space="preserve"><value>Current item prices are free for private, editorial and other non-commercial use. Write to us first if you want to sell something built on them.</value></data>
+  <data name="CurrentPricesText" xml:space="preserve"><value>Without a key, current item prices are free for private, editorial and other non-commercial use. Anything else, ask us.</value></data>
   <data name="ContactLink" xml:space="preserve"><value>Contact us</value></data>
   <data name="LimitsHeading" xml:space="preserve"><value>Limits</value></data>
-  <data name="LimitsText" xml:space="preserve"><value>You can make {0} requests every {1} minutes from one internet address. After that the answer is 429, and the Retry-After header says how many seconds to wait. Keep the answers for a while: item prices change about once an hour.</value></data>
+  <data name="LimitsText" xml:space="preserve"><value>Without a key you can make {0} requests every {1} minutes from one internet address. After that the answer is 429, and the Retry-After header says how many seconds to wait. Keep the answers for a while: item prices change about once an hour.</value></data>
   <data name="ErrorsText" xml:space="preserve"><value>An unknown name gives 404 and a wrong date or page gives 400. If our own database is away, the answer is 503. The answer says what is wrong in "detail".</value></data>
   <data name="TermsLink" xml:space="preserve"><value>Terms of Use</value></data>
   <data name="MissingHeading" xml:space="preserve"><value>What is not here</value></data>
   <data name="MissingText" xml:space="preserve"><value>Prices of single marketplaces are on the item pages only, because they belong to the marketplaces. Daily closes of items start when we began to collect prices ourselves; the older history on our charts comes from others, so it is left out.</value></data>
   <data name="MethodologyLink" xml:space="preserve"><value>How we work out prices and indexes</value></data>
+  <data name="KeyNumberNote" xml:space="preserve"><value>a day with a free key</value></data>
+  <data name="GetKey" xml:space="preserve"><value>Get a free key</value></data>
+  <data name="KeyHeading" xml:space="preserve"><value>Use your key</value></data>
+  <data name="KeyText" xml:space="preserve"><value>Send the key with every request. Keep it on your server: anyone who sees it can use up your day.</value></data>
+  <data name="KeyUseText" xml:space="preserve"><value>With a free key you may also use current prices in a product that makes money, such as a paid bot or a site with advertising. You may not sell the prices themselves or pass them on as a price list or data interface of your own.</value></data>
+  <data name="KeyLimitsText" xml:space="preserve"><value>With a free key you can make {0} requests a day and {1} a minute. The day starts at 00:00 UTC. The RateLimit-Remaining header says how many are left.</value></data>
+  <data name="LaunchText" xml:space="preserve"><value>These are launch limits and they can get smaller. We say so here at least {0} days before, and email everyone with a key. Index values and daily closes stay free.</value></data>
 </root>

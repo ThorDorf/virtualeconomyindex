@@ -6,13 +6,9 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
-using VirtualEconomyIndex.Web.Components.Breadcrumb;
-using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.ItemGrid;
-using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Features.Images;
-using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -25,8 +21,8 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
 namespace VirtualEconomyIndex.Web.Pages.Movers.Overview;
 
 /// <summary>
-/// <c>/movers/</c>, "What moved today": the largest rises and falls of the last 24 hours in every released game, or of the last 7 or 30 days in a game that was quiet (product
-/// specification section 3.9; address: owner decision of 2026-12-22). The rows are those of the stored lists of the games.
+/// <c>/movers/</c>, "What moved today": per released game the rise and the fall with the most money in them, and a few more, of the last 24 hours, or of the last 7 or 30
+/// days in a game that was quiet (product specification section 3.9; address: owner decision of 2026-12-22). The rows are those of the stored lists of the games.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.ItemList)]
 public sealed class MoversOverviewModel(
@@ -36,19 +32,22 @@ public sealed class MoversOverviewModel(
     IItemListNodeBuilder itemListNodeBuilder,
     IDisplayFormatter displayFormatter,
     IItemPictureColour pictureColour,
-    MarketMapBuilder marketMapBuilder,
+    IItemImageUrlProvider imageUrls,
     IOptions<MoversListOptions> options,
     IStringLocalizer<MoversOverviewModel> text) : PublicPageModel
 {
     public const string PagePath = "/movers/";
 
-    /// <summary>The opening of the page: the largest rise of the day.</summary>
-    public StageContent Stage { get; private set; } = null!;
+    private const string NameBar = " | ";
+
+    /// <summary>The items of a game that stand large.</summary>
+    public const int LargeTileCount = 2;
+
+    private const string MixedWindows = "Mixed";
+
+    public string Heading { get; private set; } = string.Empty;
 
     public IReadOnlyList<MoversOverviewGame> Games { get; private set; } = [];
-
-    /// <summary>The way to each game of the page; empty while there is one game.</summary>
-    public IReadOnlyList<ChoiceItem> GameChoices => Games.Count < 2 ? [] : [.. Games.Select(game => new ChoiceItem(game.Name, "#" + game.SectionIdentifier, false))];
 
     public string MethodologyPath => options.Value.MethodologyPath;
 
@@ -58,72 +57,63 @@ public sealed class MoversOverviewModel(
     {
         var overview = await overviewQuery.GetAsync(options.Value.OverviewItemsPerDirection, options.Value.OverviewWallItemCount, cancellationToken);
         var games = new List<MoversOverviewGame>();
-        foreach (var game in overview.Games)
+        foreach (var game in overview.Games.Where(game => game.WallItems.Count >= LargeTileCount))
         {
             games.Add(new MoversOverviewGame(
                 game.Slug,
                 game.Name,
-                [.. game.Gainers.Select(item => CardOf(game, item))],
-                [.. game.Losers.Select(item => CardOf(game, item))],
-                WallOf(game),
-                game.WindowKey,
+                text["Window." + game.WindowKey].Value,
+                [.. ShownItemsOf(game).Select(item => TileOf(game, item))],
                 await LinksOfAsync(game, cancellationToken)));
         }
 
         Games = games;
+        Heading = text[HeadingKey(overview)].Value;
         FillMetadata(overview);
-        Stage = BuildStage(overview);
     }
 
     private static string PathOf(MoversOverviewGameReadModel game, MoversOverviewItemReadModel item) =>
         item.ContainerPagePath ?? ItemPageBodyBuilder.ItemPath(game.Slug, item.ItemSlug);
 
-    private ItemGridEntry CardOf(MoversOverviewGameReadModel game, MoversOverviewItemReadModel item) => new(
-        item.ItemName,
-        PathOf(game, item),
-        item.ImageSourceUrl,
-        item.Price,
-        item.ChangePercent,
-        text["Window." + game.WindowKey].Value,
-        Note: VariantLabels.Shown(item.VariantLabel),
-        Tint: pictureColour.GetHueStep(item.ImageSourceUrl, game.Slug),
-        CurrencyCode: game.NativeCurrencyCode);
+    /// <summary>First the rise and the fall with the most money in them, those with a picture before the others; then the rest by money.</summary>
+    private List<MoversOverviewItemReadModel> ShownItemsOf(MoversOverviewGameReadModel game)
+    {
+        var items = game.WallItems.OrderBy(item => !imageUrls.HasPicture(item.ImageSourceUrl)).ToList();
+        var large = new[] { items.Find(item => item.ChangePercent > 0m), items.Find(item => item.ChangePercent < 0m) }.OfType<MoversOverviewItemReadModel>().ToList();
+        return [.. large.Concat(items.Except(large)).Take(options.Value.OverviewItemsPerGame)];
+    }
 
-    /// <summary>The longest window of the page once no game has one of 24 hours, so that "today" is never untrue.</summary>
+    private MoversOverviewTile TileOf(MoversOverviewGameReadModel game, MoversOverviewItemReadModel item)
+    {
+        var name = item.ItemName.TrimStart('★', ' ');
+        var bar = name.IndexOf(NameBar, StringComparison.Ordinal);
+        var kind = string.Join(", ", new[] { bar > 0 ? name[..bar] : null, VariantLabels.Shown(item.VariantLabel) }.OfType<string>());
+        var hasPicture = imageUrls.HasPicture(item.ImageSourceUrl);
+        return new MoversOverviewTile(
+            kind.Length == 0 ? null : kind,
+            bar > 0 ? name[(bar + NameBar.Length)..].Replace(NameBar, ", ", StringComparison.Ordinal) : name,
+            PathOf(game, item),
+            hasPicture ? item.ImageSourceUrl : null,
+            ItemTintColour.AttributeValue(hasPicture ? pictureColour.GetHueStep(item.ImageSourceUrl) : ItemTintColour.OfName(name)),
+            item.ChangePercent > 0m,
+            displayFormatter.FormatChangePercent(item.ChangePercent),
+            displayFormatter.FormatShortPrice(item.Price, game.NativeCurrencyCode));
+    }
+
+    /// <summary>The window of the page: that of its games, or <see cref="MixedWindows"/> when they differ, so that "today" is never untrue.</summary>
     private static string WindowOf(MoversOverviewReadModel overview) =>
-        overview.Games.Count == 0 || overview.Games.Any(game => game.WindowKey == MoversWindowKeys.Hours24)
-            ? MoversWindowKeys.Hours24
-            : MoversWindowKeys.All.Last(key => overview.Games.Any(game => game.WindowKey == key));
+        overview.Games.Select(game => game.WindowKey).Distinct(StringComparer.Ordinal).Take(2).ToList() is [var only] ? only : MixedWindows;
 
     private static string HeadingKey(MoversOverviewReadModel overview) => "Heading." + WindowOf(overview);
 
-    private bool HasWall(MoversOverviewGameReadModel game) => game.WallItems.Count >= options.Value.OverviewWallItemCount;
-
     private string NameOf(MoversOverviewItemReadModel item) =>
         VariantLabels.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName;
-
-    private MarketMapModel? WallOf(MoversOverviewGameReadModel game) => !HasWall(game)
-        ? null
-        : new MarketMapModel(
-            [
-                .. game.WallItems.Select(item => marketMapBuilder.CreateTile(
-                    NameOf(item),
-                    PathOf(game, item),
-                    item.ImageSourceUrl,
-                    item.ChangePercent,
-                    displayFormatter.FormatShortPrice(item.Price, game.NativeCurrencyCode))),
-            ],
-            [],
-            text[game.NativeCurrencyCode is null ? "WallCaption" : "WallCaptionTraded", text["Window." + game.WindowKey].Value].Value,
-            Identifier: MoversOverviewGame.SectionPrefix + game.Slug,
-            Heading: game.Name);
 
     private async Task<List<MoversOverviewLink>> LinksOfAsync(MoversOverviewGameReadModel game, CancellationToken cancellationToken)
     {
         var links = new List<MoversOverviewLink>();
         await AddIfServedAsync(text["AllGainers"].Value, MoversPaths.Gainers(game.Slug), game.WindowKey);
         await AddIfServedAsync(text["AllLosers"].Value, MoversPaths.Losers(game.Slug), game.WindowKey);
-        links.Add(new MoversOverviewLink(text["GameLink", game.Name].Value, $"/{game.Slug}/"));
         return links;
 
         async Task AddIfServedAsync(string linkText, string path, string windowKey)
@@ -135,36 +125,6 @@ public sealed class MoversOverviewModel(
         }
     }
 
-    /// <summary>The largest rise of an item with a picture leads the page, else the largest of all.</summary>
-    private StageContent BuildStage(MoversOverviewReadModel overview)
-    {
-        var stage = new StageContent(
-            text[HeadingKey(overview)].Value,
-            UpdatedAt: overview.CalculatedAtUtc is { } calculated ? new DateTimeOffset(calculated, TimeSpan.Zero) : null,
-            Trail: [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))]);
-        var largest = overview.Games
-            .SelectMany(game => game.Gainers.Take(1).Select(item => (Game: game, Item: item)))
-            .OrderBy(rise => string.IsNullOrWhiteSpace(rise.Item.ImageSourceUrl))
-            .ThenByDescending(rise => rise.Item.ChangePercent)
-            .FirstOrDefault();
-        if (largest.Item is not { } item)
-        {
-            return stage;
-        }
-
-        var name = NameOf(item);
-        return stage with
-        {
-            ImageKey = string.IsNullOrWhiteSpace(item.ImageSourceUrl) ? null : item.ImageSourceUrl,
-            ImageAlternativeText = name,
-            Tint = pictureColour.GetHueStep(item.ImageSourceUrl, largest.Game.Slug),
-            Number = displayFormatter.FormatChangePercent(item.ChangePercent),
-            Note = text["StageNote", name, largest.Game.Name, displayFormatter.FormatPrice(item.Price, largest.Game.NativeCurrencyCode), text["Window." + largest.Game.WindowKey].Value].Value,
-            ActionText = text["StageAction"].Value,
-            ActionUrl = PathOf(largest.Game, item),
-        };
-    }
-
     private void FillMetadata(MoversOverviewReadModel overview)
     {
         this.SetPageType(WebPageTypes.Movers);
@@ -172,7 +132,7 @@ public sealed class MoversOverviewModel(
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle." + WindowOf(overview)].Value);
         Metadata.Description = text["PageDescription"].Value;
         Metadata.CanonicalPath = PagePath;
-        Metadata.IndexState = overview.Games.Count > 0 ? IndexState.Indexable : IndexState.NoIndex;
+        Metadata.IndexState = Games.Count > 0 ? IndexState.Indexable : IndexState.NoIndex;
         Metadata.ContentModifiedAtUtc = overview.CalculatedAtUtc;
         Metadata.Breadcrumb =
         [
@@ -180,7 +140,8 @@ public sealed class MoversOverviewModel(
             new BreadcrumbEntry(text[HeadingKey(overview)].Value, null),
         ];
         var entries = overview.Games
-            .SelectMany(game => (HasWall(game) ? game.WallItems : game.Gainers.Concat(game.Losers)).Select(item => new ItemListEntry(NameOf(item), PathOf(game, item))))
+            .Where(game => game.WallItems.Count >= LargeTileCount)
+            .SelectMany(game => ShownItemsOf(game).Select(item => new ItemListEntry(NameOf(item), PathOf(game, item))))
             .ToList();
         foreach (var node in itemListNodeBuilder.Build(Metadata, text[HeadingKey(overview)].Value, entries.Count, entries))
         {

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
+using VirtualEconomyIndex.Api.Keys;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
 using VirtualEconomyIndex.Web.Seo;
@@ -34,6 +35,7 @@ public sealed class IndexModel : PublicPageModel
     private readonly IOptions<OwnerStatusOptions> options;
     private readonly IOptions<JobRunnerOptions> jobRunnerOptions;
     private readonly IOptions<RateLimitingOptions> rateLimitingOptions;
+    private readonly IOptions<ApiKeyOptions> keyOptions;
     private readonly IStringLocalizer<IndexModel> text;
 
     public IndexModel(
@@ -44,6 +46,7 @@ public sealed class IndexModel : PublicPageModel
         IOptions<OwnerStatusOptions> options,
         IOptions<JobRunnerOptions> jobRunnerOptions,
         IOptions<RateLimitingOptions> rateLimitingOptions,
+        IOptions<ApiKeyOptions> keyOptions,
         IStringLocalizer<IndexModel> text)
     {
         this.reader = reader;
@@ -53,8 +56,11 @@ public sealed class IndexModel : PublicPageModel
         this.options = options;
         this.jobRunnerOptions = jobRunnerOptions;
         this.rateLimitingOptions = rateLimitingOptions;
+        this.keyOptions = keyOptions;
         this.text = text;
     }
+
+    public ApiKeyOptions KeyLimits => keyOptions.Value;
 
     /// <summary>The number of days the page views and the clicks cover.</summary>
     public int PageViewDays => options.Value.PageViewDays;

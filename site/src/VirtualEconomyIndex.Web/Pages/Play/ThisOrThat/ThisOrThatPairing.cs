@@ -37,7 +37,7 @@ public static class ThisOrThatPairing
                     .SelectMany(pair => new[] { (Winner(pair.First, pair.Second).Group, Points: 1), (Loser(pair.First, pair.Second).Group, Points: -1) })
                     .GroupBy(entry => entry.Group, entry => entry.Points)
                     .ToDictionary(group => group.Key, group => group.Sum());
-                var order = Mix(seed + (ulong)((round * questionCount) + question));
+                var order = DailyRounds.Mix(seed + (ulong)((round * questionCount) + question));
                 if (FindPair(byPrice.GetRange(start, end - start), drawnOfGroup, wins, order) is not { } pair)
                 {
                     break;
@@ -61,7 +61,7 @@ public static class ThisOrThatPairing
             var free = part
                 .Where(candidate => !used.Contains(candidate.VariantIdentifier))
                 .OrderBy(candidate => drawnOfGroup.GetValueOrDefault(candidate.Group))
-                .ThenBy(candidate => Mix(order ^ (uint)candidate.VariantIdentifier))
+                .ThenBy(candidate => DailyRounds.Mix(order ^ (uint)candidate.VariantIdentifier))
                 .ToList();
             (ThisOrThatCandidate First, ThisOrThatCandidate Second)? ofOneGame = null;
             (ThisOrThatCandidate First, ThisOrThatCandidate Second)? ofFrequentWinner = null;
@@ -98,14 +98,5 @@ public static class ThisOrThatPairing
             && Math.Max(first.Price, second.Price) <= Math.Min(first.Price, second.Price) * maximumPriceRatio
             && Math.Max(first.SaleCount, second.SaleCount) >= Math.Min(first.SaleCount, second.SaleCount) * minimumSaleCountRatio
             && Math.Max(first.SaleCount, second.SaleCount) <= Math.Min(first.SaleCount, second.SaleCount) * maximumSaleCountRatio;
-    }
-
-    /// <summary>The finalising step of SplitMix64. The framework promises no stable order for its own random numbers and hash codes.</summary>
-    private static ulong Mix(ulong value)
-    {
-        value += 0x9E3779B97F4A7C15UL;
-        value = (value ^ (value >> 30)) * 0xBF58476D1CE4E5B9UL;
-        value = (value ^ (value >> 27)) * 0x94D049BB133111EBUL;
-        return value ^ (value >> 31);
     }
 }

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Extensions.Options;
 using MySqlConnector;
+using VirtualEconomyIndex.Api.Keys;
 using VirtualEconomyIndex.Web.Features.Analytics;
 
 namespace VirtualEconomyIndex.Web.Pages.Owner.Status;
@@ -15,10 +16,11 @@ namespace VirtualEconomyIndex.Web.Pages.Owner.Status;
 public sealed class OwnerStatusReader(
     MySqlDataSource dataSource,
     IOptions<OwnerStatusOptions> options,
+    IOptions<ApiKeyOptions> keyOptions,
     TimeProvider timeProvider) : IOwnerStatusReader
 {
     /// <summary>The budget of statements per read; a test counts them.</summary>
-    public const int MaximumStatementCount = 11;
+    public const int MaximumStatementCount = 12;
 
     /// <summary>The reserved <c>job_state</c> row that holds the last call of <c>/jobs/run</c>.</summary>
     public const string JobRunEndpointName = "JobRunEndpoint";
@@ -61,6 +63,13 @@ public sealed class OwnerStatusReader(
         + "JOIN marketplaces m ON m.identifier = c.marketplace_identifier WHERE c.clicked_at_utc >= @sinceDate "
         + "GROUP BY m.identifier, m.name ORDER BY COUNT(*) DESC, m.name";
 
+    // One row per account, because a replaced key is still the same user. No address: the page needs only the name of the project.
+    private const string DataKeyStatement =
+        "SELECT MAX(k.name), MIN(k.created_at_utc), MAX(k.last_used_on), COALESCE(SUM(u.request_count), 0), COALESCE(SUM(u.rejected_count), 0), "
+        + "COALESCE(SUM(u.request_count > @busyRequests), 0) FROM api_keys k "
+        + "LEFT JOIN api_usage_counters u ON u.api_key_identifier = k.identifier AND u.usage_date >= @sinceDate "
+        + "GROUP BY k.user_identifier HAVING SUM(k.revoked_at_utc IS NULL) > 0 ORDER BY 4 DESC, 2";
+
     private const string DatabaseFactsStatement =
         "SELECT VERSION(), @@local_infile, @@max_connections, @@max_user_connections";
 
@@ -87,6 +96,7 @@ public sealed class OwnerStatusReader(
             ? await ReadVisitCountsAsync(connection, firstDay, cancellationToken).ConfigureAwait(false)
             : null;
         var outboundClicks = await ReadOutboundClicksAsync(connection, firstDay, cancellationToken).ConfigureAwait(false);
+        var dataKeys = await ReadDataKeysAsync(connection, DateOnly.FromDateTime(nowUtc).AddDays(1 - keyOptions.Value.BusyWindowDays), cancellationToken).ConfigureAwait(false);
         var facts = await ReadDatabaseFactsAsync(connection, cancellationToken).ConfigureAwait(false);
 
         var endpointState = jobStates.FirstOrDefault(state => string.Equals(state.JobName, JobRunEndpointName, StringComparison.Ordinal));
@@ -103,6 +113,9 @@ public sealed class OwnerStatusReader(
             visitCounts is null ? null : BuildPageViewRows(visitCounts, firstDay, settings.PageViewDays),
             visitCounts is null ? [] : BuildVisitPageTypeRows(visitCounts),
             outboundClicks,
+            dataKeys,
+            visitCounts is null ? 0 : SumOf(visitCounts, ApiUsageCounters.WithoutKeySource),
+            visitCounts is null ? 0 : SumOf(visitCounts, ApiUsageCounters.WithoutKeyRefusedSource),
             tableSizes,
             facts,
             ReadProcessFacts());
@@ -269,7 +282,8 @@ public sealed class OwnerStatusReader(
                 counts.GetValueOrDefault((date, VisitCounterKeys.Entries)),
                 counts.GetValueOrDefault((date, VisitCounterKeys.Pages)),
                 counts.GetValueOrDefault((date, VisitCounterKeys.GamesStarted)),
-                counts.GetValueOrDefault((date, VisitCounterKeys.QuestionsAnswered))))
+                counts.GetValueOrDefault((date, VisitCounterKeys.QuestionsAnswered)),
+                counts.GetValueOrDefault((date, VisitCounterKeys.ReturnedForAnswer))))
             .ToList();
 
     private static List<VisitPageTypeRow> BuildVisitPageTypeRows(Dictionary<(DateOnly Date, string SourceKey), long> counts)
@@ -296,6 +310,30 @@ public sealed class OwnerStatusReader(
                 reader.GetString(0),
                 reader.GetInt64(1),
                 Convert.ToInt64(reader.GetValue(2), CultureInfo.InvariantCulture)));
+        }
+
+        return rows;
+    }
+
+    private static long SumOf(Dictionary<(DateOnly Date, string SourceKey), long> counts, string sourceKey) =>
+        counts.Where(count => string.Equals(count.Key.SourceKey, sourceKey, StringComparison.Ordinal)).Sum(count => count.Value);
+
+    private async Task<IReadOnlyList<DataKeyRow>> ReadDataKeysAsync(MySqlConnection connection, DateOnly sinceDate, CancellationToken cancellationToken)
+    {
+        var rows = new List<DataKeyRow>();
+        await using var command = CreateCommand(connection, DataKeyStatement);
+        command.Parameters.AddWithValue("@sinceDate", sinceDate.ToDateTime(TimeOnly.MinValue));
+        command.Parameters.AddWithValue("@busyRequests", keyOptions.Value.BusyRequestsPerDay);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            rows.Add(new DataKeyRow(
+                reader.GetString(0),
+                ReadUtc(reader, 1)!.Value,
+                reader.IsDBNull(2) ? null : DateOnly.FromDateTime(reader.GetDateTime(2)),
+                Convert.ToInt64(reader.GetValue(3), CultureInfo.InvariantCulture),
+                Convert.ToInt64(reader.GetValue(4), CultureInfo.InvariantCulture),
+                Convert.ToInt32(reader.GetValue(5), CultureInfo.InvariantCulture)));
         }
 
         return rows;

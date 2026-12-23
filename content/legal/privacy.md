@@ -31,7 +31,7 @@ We collect only what is in this table. We do not collect your date of birth, you
 
 | What we store | Why | Legal basis | How long |
 |---|---|---|---|
-| Account record: internal identifier, sign-in method, creation time | Provide the account | Contract (article 6(1)(b)) | Until the account is deleted. Accounts unused for 24 months are deleted after a warning email 30 days before |
+| Account record: internal identifier, sign-in method, creation time, the last two days you opened your account | Provide the account, show what changed since your last visit | Contract (article 6(1)(b)) | Until the account is deleted. Accounts unused for 24 months are deleted after a warning email 30 days before |
 | Email address | Sign-in by magic link, alerts, service messages | Contract | Same as the account |
 | Email address for the newsletter | Marketing email | Consent (article 6(1)(a)), given on its own form, apart from signing in, and confirmed by a second email | Until you unsubscribe. Proof of consent is kept 2 years after |
 | Steam identifier, display name, avatar URL | Sign-in through Steam; reading your inventory | Contract | Same as the account. Display name and avatar are refreshed, not archived |
@@ -39,6 +39,9 @@ We collect only what is in this table. We do not collect your date of birth, you
 | Inventory contents and inventory value history | The inventory-value feature you asked for | Contract | Until you disconnect the inventory or delete the account |
 | Watchlists, portfolios, alert rules | Features you use | Contract | Same as the account |
 | Your watchlist without an account: the items you starred and when. It is kept in your own browser. We receive it only to look up the prices when you open the list, and do not store it unless you are signed in | Show the items you follow | The feature you asked for | Until you clear your browser data |
+| The days you opened the front page while something is starred: the last two. Kept in your own browser; we receive the earlier one with your watchlist and do not store it | Show what changed since your last visit | The feature you asked for | Until you clear your browser data |
+| Your guess about tomorrow's price, the days you played and how many guesses were right. Kept in your own browser. We receive only the guess when you come back, and do not store it | Give you the answer and your days in a row | The feature you asked for | Until you clear your browser data |
+| Key for the public API: the name you give your project, the first characters of the key, a hash of the key, and how many requests it makes each day | Give access, keep the limits, tell you before the limits change | Contract | Same as the account |
 | Alert channels: Telegram chat identifier, Discord user identifier or webhook URL, web push subscription | Deliver your alerts | Contract | Until you remove the channel. Push subscriptions are deleted on the first permanent delivery failure |
 | Public profile (name, inventory value, holdings) | Opt-in public pages and leaderboards | Consent | Until you turn it off. The page then returns 404 within one hour |
 | Subscription status and the payment provider's customer identifier | Give access to paid features | Contract | Bookkeeping records: 5 years after the end of the financial year |

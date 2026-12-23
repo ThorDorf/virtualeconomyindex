@@ -6,13 +6,10 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
 using VirtualEconomyIndex.Domain.Site;
-using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.ItemGraphTile;
-using VirtualEconomyIndex.Web.Components.ShareBars;
-using VirtualEconomyIndex.Web.Components.Stage;
-using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Components.GamesMenu;
+using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Pages.Marketplaces.Comparison;
 using VirtualEconomyIndex.Web.Pages.Marketplaces.Profile;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -27,8 +24,20 @@ namespace VirtualEconomyIndex.Web.Pages.Marketplaces.List;
 /// <summary>One marketplace of the list. <paramref name="ProfilePath"/> is <c>null</c> while the profile page is not served.</summary>
 public sealed record MarketplaceListRow(MarketplaceListEntryReadModel Marketplace, string? ProfilePath);
 
-/// <summary>A game sold on several marketplaces: the one with the most lowest prices on a stage, and all of them as bars.</summary>
-public sealed record MarketplaceListGame(string Slug, StageContent Stage, IReadOnlyList<ShareBar> Bars);
+/// <summary>A game sold on several marketplaces, with the share of its items that are cheapest on each.</summary>
+/// <param name="Slug">The slug of the game, which is the identifier of its card.</param>
+/// <param name="Name">The name of the game.</param>
+/// <param name="ImageKey">The picture the game has in the menu, or null.</param>
+/// <param name="Tint">The value of <c>data-item-tint</c>: the colour of the leading marketplace.</param>
+/// <param name="Places">The marketplaces that are cheapest for some item, the most often cheapest first.</param>
+public sealed record MarketplaceListGame(string Slug, string Name, string? ImageKey, string Tint, IReadOnlyList<MarketplaceListPlace> Places);
+
+/// <summary>One marketplace of a game.</summary>
+/// <param name="Name">The name.</param>
+/// <param name="ShareText">The share of items that are cheapest there, as printed.</param>
+/// <param name="BarPercent">The length of its bar: 100 for the first of the game.</param>
+/// <param name="Path">Its profile, or null while that is not served.</param>
+public sealed record MarketplaceListPlace(string Name, string ShareText, decimal BarPercent, string? Path);
 
 /// <summary>One link to the comparison of two marketplaces, drawn as its two halves.</summary>
 public sealed record MarketplaceListComparison(MarketplaceListComparisonHalf First, MarketplaceListComparisonHalf Second, string Path);
@@ -37,17 +46,16 @@ public sealed record MarketplaceListComparison(MarketplaceListComparisonHalf Fir
 public sealed record MarketplaceListComparisonHalf(string Name, int? Tint, string ShareText);
 
 /// <summary>
-/// The marketplace list <c>/marketplaces/</c> (task WEB-035): where the items of every released game are traded, which
-/// marketplace has the lowest prices of each game with several, and the fees for the first game. The order never depends on affiliate status (decision MON-5):
+/// The marketplace list <c>/marketplaces/</c> (task WEB-035): which marketplace has the lowest prices of each
+/// released game with several, and the fees for the first game. The order never depends on affiliate status (decision MON-5):
 /// the page does not read it.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Marketplace)]
 public sealed class MarketplaceListModel(
     IMarketplaceListQuery marketplaceListQuery,
     IGameMarketplacesQuery gameMarketplacesQuery,
-    IGameShowpieceQuery gameShowpieceQuery,
+    GameFaces gameFaces,
     IGameListQuery gameListQuery,
-    IItemPictureColour pictureColour,
     IPageIndexStateResolver indexStates,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
@@ -56,9 +64,6 @@ public sealed class MarketplaceListModel(
     IStringLocalizer<MarketplaceListModel> text) : PublicPageModel
 {
     private const decimal Hundred = 100m;
-
-    /// <summary>The blue of the name mark; every game below has the colour of its own marketplace or item.</summary>
-    private const int StageTint = 8;
 
     /// <summary>The headers of the table are the links, so no choice needs a text of its own.</summary>
     private static readonly IReadOnlyList<SortChoice> Choices =
@@ -76,11 +81,6 @@ public sealed class MarketplaceListModel(
     public IReadOnlyList<MarketplaceListRow> Rows { get; private set; } = [];
 
     public ListSort Sort { get; private set; } = null!;
-
-    public StageContent Stage { get; private set; } = null!;
-
-    /// <summary>One tile per game, with an item of the game and the place it is traded; empty while there is only one game.</summary>
-    public IReadOnlyList<ItemGraphTileContent> GameTiles { get; private set; } = [];
 
     /// <summary>The games with several marketplaces, in the order of the game list; empty before the first prices.</summary>
     public IReadOnlyList<MarketplaceListGame> ComparedGames { get; private set; } = [];
@@ -162,8 +162,6 @@ public sealed class MarketplaceListModel(
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata, description: Metadata.Description));
 
         ComparedGames = await BuildComparedGamesAsync(games, cancellationToken);
-        GameTiles = await BuildGameTilesAsync(games, cancellationToken);
-        BuildStage(games, places.Count);
         Comparisons = await BuildComparisonsAsync(rows, cancellationToken);
 
         return Page();
@@ -182,75 +180,37 @@ public sealed class MarketplaceListModel(
             .Select(entry => counts.TryGetValue(entry.MarketplaceIdentifier, out var count) ? entry with { ItemCoverage = count } : entry)]);
     }
 
-    private void BuildStage(IReadOnlyList<GameMarketplacesReadModel> games, int placeCount)
-    {
-        var priceCount = games.Sum(game => game.Marketplaces.Sum(place => (long)place.PriceCount));
-        Stage = new StageContent(
-            Heading,
-            Tint: StageTint,
-            Number: priceCount == 0 ? null : formatter.FormatCount(priceCount, CountContext.Table),
-            Unit: priceCount == 0 ? null : text["StageUnit"].Value,
-            Note: priceCount == 0 ? null : GameTiles.Count > 0 ? text["StageNote", placeCount, games.Count].Value : text["StageNoteOneGame", placeCount, games[0].GameName].Value,
-            UpdatedAt: Metadata.ContentModifiedAtUtc is { } updatedAt ? new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)) : null,
-            Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
-    }
-
-    /// <summary>A game with several marketplaces leads to its bars on this page, one with a single exchange to its start page.</summary>
-    private async Task<IReadOnlyList<ItemGraphTileContent>> BuildGameTilesAsync(IReadOnlyList<GameMarketplacesReadModel> games, CancellationToken cancellationToken)
-    {
-        if (games.Count < 2)
-        {
-            return [];
-        }
-
-        var pictures = (await gameShowpieceQuery.GetAsync(cancellationToken)).ToDictionary(showpiece => showpiece.GameSlug, showpiece => showpiece.ImageSourceUrl);
-        var compared = ComparedGames.Select(game => game.Slug).ToHashSet();
-        return [.. games.Select(game =>
-        {
-            var picture = pictures.GetValueOrDefault(game.GameSlug);
-            return new ItemGraphTileContent(
-                game.GameName,
-                compared.Contains(game.GameSlug) ? "#" + game.GameSlug : $"/{game.GameSlug}/",
-                picture,
-                pictureColour.GetHueStep(picture, game.GameSlug))
-            {
-                Note = game.Marketplaces.Count == 1 ? game.Marketplaces[0].Name : text["TileMarketplaces", game.Marketplaces.Count].Value,
-                ValueText = text["TilePrices", formatter.FormatCount(game.Marketplaces.Sum(place => place.PriceCount), CountContext.Table)].Value,
-            };
-        })];
-    }
-
     private async Task<IReadOnlyList<MarketplaceListGame>> BuildComparedGamesAsync(IReadOnlyList<GameMarketplacesReadModel> games, CancellationToken cancellationToken)
     {
+        var faces = await gameFaces.GetAsync(cancellationToken);
         var compared = new List<MarketplaceListGame>();
         foreach (var game in games)
         {
-            var ranked = game.Marketplaces.OrderByDescending(place => place.CheapestShare).ThenBy(place => place.Name, StringComparer.Ordinal).ToList();
-            if (ranked.Count < 2 || ranked[0].CheapestCount == 0)
+            // Where one place has every lowest price there is nothing to compare.
+            var ranked = game.Marketplaces.Where(place => place.CheapestCount > 0)
+                .OrderByDescending(place => place.CheapestShare).ThenBy(place => place.Name, StringComparer.Ordinal).ToList();
+            if (ranked.Count < 2)
             {
                 continue;
             }
 
-            var bars = new List<ShareBar>();
+            var places = new List<MarketplaceListPlace>();
             foreach (var place in ranked)
             {
                 var path = MarketplaceProfileModel.MarketplaceListPath + place.Slug + "/";
-                bars.Add(new ShareBar(
+                places.Add(new MarketplaceListPlace(
                     place.Name,
-                    place.CheapestShare * Hundred,
                     formatter.FormatSharePercent(place.CheapestShare * Hundred),
+                    place.CheapestShare / ranked[0].CheapestShare * Hundred,
                     await indexStates.ResolveAsync(path, cancellationToken) == IndexState.Hidden ? null : path));
             }
 
             compared.Add(new MarketplaceListGame(
                 game.GameSlug,
-                new StageContent(
-                    text["GameHeading", game.GameName].Value,
-                    Tint: profileOptions.Value.StageHue(ranked[0].Slug),
-                    Number: bars[0].ValueText,
-                    Note: text["LeaderNote", ranked[0].Name].Value,
-                    Identifier: game.GameSlug),
-                bars));
+                game.GameName,
+                (faces.GetValueOrDefault(game.GameSlug) ?? GameFace.None).ImageKey,
+                ItemTintColour.AttributeValue(profileOptions.Value.StageHue(ranked[0].Slug)),
+                places));
         }
 
         return compared;

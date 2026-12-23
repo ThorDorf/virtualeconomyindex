@@ -15,11 +15,12 @@ public sealed record MoverCandidate(
     MoverPriceRanges? Ranges = null,
     MoversRules? Rules = null,
     decimal? HighestBuyOrderPrice = null,
-    decimal? UnitsTradedPerDay = null)
+    decimal? UnitsTradedPerDay = null,
+    decimal? LowestPrice = null)
 {
     /// <summary>
     /// The change in a window, or null when it is unknown, too large, its prices do not hold (<see cref="MoverPriceRanges"/>), too
-    /// little is traded at the price before the move, or the buy orders do not follow it.
+    /// little is traded at the price before the move, or the buy orders or the offers do not follow it.
     /// </summary>
     public decimal? ChangeFor(string windowKey) =>
         StoredChangeFor(windowKey) is { } change
@@ -28,6 +29,7 @@ public sealed record MoverCandidate(
             && (Ranges is null || IsSteady(windowKey))
             && IsTradedEnough(change)
             && IsConfirmedByBuyOrders(change)
+            && IsConfirmedByOffers(windowKey, change)
                 ? change
                 : null;
 
@@ -58,6 +60,34 @@ public sealed record MoverCandidate(
 
         var halfway = (Price + MoversRanking.PreviousPrice(Price, change)) / 2m;
         return change > 0m ? HighestBuyOrderPrice >= halfway : HighestBuyOrderPrice <= halfway;
+    }
+
+    /// <summary>
+    /// The cheapest offer has risen at least half of the way, and the price of the longer window lies on the side the move started from:
+    /// the end of an odd price that stood for a day is no fall, and the other way round no rise.
+    /// </summary>
+    private bool IsConfirmedByOffers(string windowKey, decimal change)
+    {
+        if (Rules?.ConfirmedByOffersAbovePercent is not { } limit || Math.Abs(change) <= limit)
+        {
+            return true;
+        }
+
+        var halfway = (Price + MoversRanking.PreviousPrice(Price, change)) / 2m;
+        if (change > 0m && !(LowestPrice >= halfway))
+        {
+            return false;
+        }
+
+        if (windowKey == MoversWindowKeys.Days30)
+        {
+            return true;
+        }
+
+        var longerChange = windowKey == MoversWindowKeys.Hours24 ? ChangePercent7Days : ChangePercent30Days;
+        return longerChange is { } longer && longer > -100m
+            && MoversRanking.PreviousPrice(Price, longer) is var olderPrice
+            && (change > 0m ? olderPrice <= halfway : olderPrice >= halfway);
     }
 
     private decimal? StoredChangeFor(string windowKey) => windowKey switch

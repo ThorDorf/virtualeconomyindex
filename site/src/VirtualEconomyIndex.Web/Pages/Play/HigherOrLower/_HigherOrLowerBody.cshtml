@@ -15,11 +15,13 @@
 else
 {
     <require-style name="price-game" />
+    <require-style name="daily-game" />
     <require-script name="copy-link" />
+    <require-script name="daily-game" />
     <require-script name="price-game" />
     var outcome = progress.AnswerCount == 0 ? null : progress.Outcomes[^1] ? "right" : "wrong";
     <p class="visually-hidden" id="play-status" role="status"></p>
-    <section class="price-game" id="play" aria-labelledby="play-heading" data-outcome="@outcome" data-price="@(outcome is null ? null : Model.PriceOf(progress.KnownItem))">
+    <section class="price-game" id="play" aria-labelledby="play-heading" data-new-round-hour="@Model.NewRoundHourUtc" data-outcome="@outcome" data-price="@(outcome is null ? null : Model.PriceOf(progress.KnownItem))">
         <div class="price-game__bar@(progress.IsFinished ? " price-game__bar--result" : null)">
             <h1 class="price-game__heading" id="play-heading">@text["BreadcrumbGame"]@if (Model.GameName is not null)
                 {<span class="price-game__of">: @Model.GameName</span>}</h1>
@@ -65,10 +67,11 @@ else
                 }
                 else
                 {
-                    <div class="price-game__result" data-result="@progress.CorrectCount">
+                    <div class="price-game__result" data-result="@progress.CorrectCount" data-daily="@Model.Daily?.Game" data-day="@Model.Daily?.Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" data-next="@Model.Daily?.NextRoundAtUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture)">
                         <div class="price-game__score">
                             <h2 tabindex="-1"><span data-score>@progress.CorrectCount</span> <small>@text["ScoreOf", progress.QuestionCount]</small></h2>
                             <p>@Model.Verdict</p>
+                            <partial name="~/Pages/Play/TomorrowPrice/_DaysInARow.cshtml" />
                             <div class="price-game__actions">
                                 <a class="price-game__button" href="@Model.FreeGamePath" rel="nofollow">@text["PlayAgain"]</a>
                                 <form method="get" action="@Model.PagePath">
@@ -79,6 +82,10 @@ else
                                 </form>
                             </div>
                         </div>
+                        @if (Model.Daily is not null)
+                        {
+                            <partial name="~/Pages/Play/TomorrowPrice/_TomorrowPrice.cshtml" model="Model.Daily" />
+                        }
                         <div>
                             <ol class="price-game__played">
                                 @for (var position = 1; position <= progress.QuestionCount; position++)
@@ -106,6 +113,7 @@ else
         </div>
     </section>
     <div id="play-more" class="price-game-more">
+        <partial name="~/Pages/Play/MySteamItems/_MySteamItemsInvite.cshtml" />
         <partial name="_HigherOrLowerOtherGames" model="Model" />
     </div>
 }

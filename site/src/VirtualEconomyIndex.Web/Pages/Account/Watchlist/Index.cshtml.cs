@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Localization;
@@ -38,6 +39,9 @@ public sealed class IndexModel(
 
     /// <summary>Where <c>watchlist-account.js</c> sends the list.</summary>
     public const string AccountAddress = PagePath + "?handler=Account";
+
+    /// <summary>Where <c>daily-game.js</c> sends the list to show on the front page what changed since the last visit.</summary>
+    public const string SinceAddress = PagePath + "?handler=Since";
 
     /// <summary>Room for a full list of the longest addresses.</summary>
     private const int MaximumRequestBytes = 512 * 1024;
@@ -98,6 +102,31 @@ public sealed class IndexModel(
             .ToList();
         var items = await watchedItemsQuery.GetAsync(requests, options.Value.HistoryDays, cancellationToken);
         return Partial("_WatchedItems", viewBuilder.Build(items, requests.Select(request => request.Path).ToList()));
+    }
+
+    /// <summary>
+    /// The starred items that changed most since <paramref name="since"/>, the day of the last visit, which the browser keeps; without
+    /// it, over 24 hours. No content while there is nothing to show.
+    /// </summary>
+    public async Task<IActionResult> OnPostSinceAsync([FromBody] WatchlistRequest? list, [FromQuery] string? since, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid || list?.Entries is null)
+        {
+            return BadRequest();
+        }
+
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        DateOnly? lastVisit = DateOnly.TryParseExact(since, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day) && day < today ? day : null;
+        var requests = list.Entries
+            .Where(entry => WatchedAddress.IsValid(entry?.Path))
+            .DistinctBy(entry => entry.Path, StringComparer.Ordinal)
+            .Take(options.Value.MaximumEntries)
+            .Select(entry => new WatchedItemRequest(entry.Path!, lastVisit ?? today))
+            .ToList();
+        var items = await watchedItemsQuery.GetAsync(requests, 1, cancellationToken);
+        return viewBuilder.BuildSince(items, lastVisit, options.Value.FrontPageItemCount) is { Items.Count: > 0 } view
+            ? Partial("_SinceLastVisit", view)
+            : new NoContentResult();
     }
 
     public async Task<IActionResult> OnPostAccountAsync([FromBody] AccountWatchlistRequest? list, CancellationToken cancellationToken)

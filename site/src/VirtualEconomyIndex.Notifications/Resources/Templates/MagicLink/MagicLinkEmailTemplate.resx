@@ -5,12 +5,11 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Subject" xml:space="preserve"><value>Your sign-in link for Virtual Economy Index</value></data>
-  <data name="SubjectAlert" xml:space="preserve"><value>Confirm your price alert</value></data>
-  <data name="Heading" xml:space="preserve"><value>Sign in</value></data>
-  <data name="HeadingAlert" xml:space="preserve"><value>Confirm your price alert</value></data>
-  <data name="AlertSummary" xml:space="preserve"><value>You asked for an email when this happens: {0}.</value></data>
-  <data name="Expiry" xml:space="preserve"><value>The link works once, for {0} minutes.</value></data>
+  <data name="SubjectAlert" xml:space="preserve"><value>Turn on your alert for {0}</value></data>
+  <data name="Heading" xml:space="preserve"><value>Your sign-in link</value></data>
+  <data name="HeadingAlert" xml:space="preserve"><value>One press to turn it on</value></data>
+  <data name="Expiry" xml:space="preserve"><value>Works once, for {0} minutes.</value></data>
   <data name="Action" xml:space="preserve"><value>Sign in</value></data>
-  <data name="ActionAlert" xml:space="preserve"><value>Confirm the alert</value></data>
-  <data name="Footer" xml:space="preserve"><value>If you did not ask for this email, ignore it. Nothing happens until the link is used.</value></data>
+  <data name="ActionAlert" xml:space="preserve"><value>Turn on alert</value></data>
+  <data name="Footer" xml:space="preserve"><value>You did not ask for this? Then ignore it, and nothing happens.</value></data>
 </root>

@@ -1,0 +1,25 @@
+{
+  "OnePriceIsALie": {
+    "Games": {
+      "cs2": { "SaleSourceName": "SteamListingHistory", "MinimumPrice": 2.00, "MinimumMarketplaceCount": 2 },
+      "rust": { "SaleSourceName": "SteamListingHistory", "MinimumPrice": 2.00, "MinimumMarketplaceCount": 1 },
+      "tf2": { "SaleSourceName": "SteamListingHistory", "MinimumPrice": 2.00, "MinimumMarketplaceCount": 1 },
+      "osrs": { "SaleSourceName": "RuneScapeWiki", "MinimumPrice": 100000, "MinimumMarketplaceCount": 1 }
+    },
+    "MaximumItemsPerGame": 600,
+    "KnownItemsPerGame": 70,
+    "MaximumNameLength": 34,
+    "MaximumPriceAgeHours": 24,
+    "SaleDayCount": 45,
+    "MaximumDistanceFromSales": 1.5,
+    "QuestionCount": 10,
+    "ChoiceCount": 4,
+    "RoundsPerDay": 3,
+    "FirstLieFactor": 9,
+    "LastLieFactor": 3,
+    "MaximumLiesPerGame": 3,
+    "MinimumVoteCount": 20,
+    "NewRoundsFromHourUtc": 3,
+    "MaximumRoundCount": 60
+  }
+}

@@ -1,5 +1,5 @@
 /* size-budget-bytes: 1440 */
-// Every slot leafs through its skins by its buttons or a swipe, "Surprise me" fills all of them, and the total counts along.
+// Every slot leafs through its skins by its buttons or a swipe, "Surprise me" fills all of them, and the total follows.
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 for (const kit of document.querySelectorAll('[data-enhance="game-kit"]')) {
   const total = kit.querySelector(".game-kit__total");
@@ -13,23 +13,13 @@ for (const kit of document.querySelectorAll('[data-enhance="game-kit"]')) {
     return { row, items: [...row.children], buttons: [...slot.querySelectorAll("[data-step]")], index: 0, target: 0 };
   });
   const sumOf = () => slots.reduce((sum, { items, index }) => sum + Number(items[index].dataset.amount), 0);
-  let shown = sumOf();
-  let frame;
   let latest = "";
 
-  const count = () => {
-    const from = shown;
-    const to = sumOf();
-    const start = performance.now();
-    cancelAnimationFrame(frame);
-    const step = (now) => {
-      const time = still.matches ? 1 : Math.min(Math.max(now - start, 0) / 500, 1);
-      shown = from + (to - from) * (1 - (1 - time) ** 3);
-      total.textContent = format(shown);
-      if (time < 1) frame = requestAnimationFrame(step);
-      else spoken.textContent = latest + ", " + total.textContent;
-    };
-    frame = requestAnimationFrame(step);
+  const add = () => {
+    total.textContent = format(sumOf());
+    // Said only once the slots stand still, not for every item that passes.
+    clearTimeout(kit.speech);
+    kit.speech = setTimeout(() => (spoken.textContent = latest + ", " + total.textContent), 500);
   };
   const choose = (slot, index) => {
     slot.index = index;
@@ -58,7 +48,7 @@ for (const kit of document.querySelectorAll('[data-enhance="game-kit"]')) {
       load(slot, index - 1);
       load(slot, index + 1);
       label.textContent = slots.every((other) => other.index === 0) ? cheapest : kit.dataset.ownKit;
-      count();
+      add();
     }, { passive: true });
     slot.row.addEventListener("scrollend", () => (slot.target = slot.index));
     choose(slot, 0);

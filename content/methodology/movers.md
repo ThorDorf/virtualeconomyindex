@@ -18,6 +18,8 @@ changelog:  # list of date and change
     change: "First publication"  # what changed
   - date: 2026-12-22
     change: "Some games have limits of their own, and all games share the page What moved today"
+  - date: 2026-12-23
+    change: "Large moves need the cheapest offer to follow"
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
 related-items: []  # optional list of item slugs, unknown slug fails the build
 related-terms:  # optional list of glossary slugs, unknown slug fails the build
@@ -46,6 +48,7 @@ A game with a single price source has limits of its own, because there one carel
 
 ## Edge cases
 
+- **One odd offer.** With several marketplaces, a move of more than 20 percent counts when the cheapest offer moved along and the price does not merely return to that of the week or month before.
 - **No earlier price.** The item is left out.
 - **Impossible changes.** Where an exchange gives no trade counts for past days, a rise to more than about five times the price and a fall of the same size are left out. They usually come from one odd trade.
 - **Your own filters.** They shorten the list and never change its order.

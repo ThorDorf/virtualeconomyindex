@@ -153,7 +153,7 @@ public sealed class ArticleModel(
             return null;
         }
 
-        var document = await contentDocuments.GetByUrlPathAsync(LearnPaths.Author(authorSlug), cancellationToken);
+        var document = await contentDocuments.GetOutlineAsync(LearnPaths.Author(authorSlug), cancellationToken);
         return document?.FrontMatter;
     }
 

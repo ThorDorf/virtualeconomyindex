@@ -10,7 +10,7 @@ public sealed class PressSitemapPathSource(IContentDocumentService contentDocume
 {
     protected override async ValueTask<IReadOnlyList<SitemapUrl>> GetPathsAsync(CancellationToken cancellationToken)
     {
-        var document = await contentDocumentService.GetByUrlPathAsync(PressPaths.Press, cancellationToken);
+        var document = await contentDocumentService.GetOutlineAsync(PressPaths.Press, cancellationToken);
         return document is { FrontMatter.Status: ContentStatus.Published } ? [new SitemapUrl(PressPaths.Press, document.ModifiedAtUtc)] : [];
     }
 }

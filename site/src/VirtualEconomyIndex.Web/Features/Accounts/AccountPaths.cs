@@ -15,6 +15,9 @@ public static class AccountPaths
     public const string Delete = "/account/delete/";
     public const string Deleted = "/account/deleted/";
 
+    /// <summary>The free key of the data interface.</summary>
+    public const string DataKey = "/account/api-keys/";
+
     public const string Newsletter = "/account/newsletter/";
 
     public const string NewsletterConfirm = "/account/newsletter/confirm/";

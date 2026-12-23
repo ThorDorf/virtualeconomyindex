@@ -5,13 +5,14 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Newsletter;
+using VirtualEconomyIndex.Web.Features.Accounts.Scene;
 using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
 
 namespace VirtualEconomyIndex.Web.Pages.Account.Newsletter;
 
 /// <summary><c>/account/newsletter/</c>: the sign-up for the weekly email, above the moves that it would hold today.</summary>
 [AccountPage(AllowsSignedOut = true, NeedsNewsletter = true)]
-public sealed class IndexModel(INewsletterService newsletterService, WeeklyEmailContentReader contentReader, IStringLocalizer<IndexModel> text) : AccountPageModel
+public sealed class IndexModel(INewsletterService newsletterService, WeeklyEmailContentReader contentReader, AccountSceneBuilder sceneBuilder, IStringLocalizer<IndexModel> text) : AccountPageModel
 {
     public const string SentParameter = "sent";
 
@@ -22,7 +23,7 @@ public sealed class IndexModel(INewsletterService newsletterService, WeeklyEmail
     public bool IsSent { get; private set; }
 
     /// <summary>The move that the email would open with today, or null.</summary>
-    public WeeklyMoveReadModel? Lead { get; private set; }
+    public AccountScene? Scene { get; private set; }
 
     public IReadOnlyList<WeeklyMoveReadModel> Moves { get; private set; } = [];
 
@@ -36,8 +37,9 @@ public sealed class IndexModel(INewsletterService newsletterService, WeeklyEmail
         if (!IsSent)
         {
             Email = User.FindFirstValue(ClaimTypes.Email);
-            await ReadMovesAsync(cancellationToken);
         }
+
+        await ReadMovesAsync(cancellationToken);
 
         return Page();
     }
@@ -65,10 +67,8 @@ public sealed class IndexModel(INewsletterService newsletterService, WeeklyEmail
 
     private async Task ReadMovesAsync(CancellationToken cancellationToken)
     {
-        if (await contentReader.ReadAsync(cancellationToken) is { } content)
-        {
-            Lead = content.Lead;
-            Moves = [.. content.Up.Take(MovesPerDirection), .. content.Down.Take(MovesPerDirection)];
-        }
+        var content = await contentReader.ReadAsync(cancellationToken);
+        Scene = await sceneBuilder.ForMoveAsync(content?.Lead, cancellationToken);
+        Moves = content is null ? [] : [.. content.Up.Take(MovesPerDirection), .. content.Down.Take(MovesPerDirection)];
     }
 }

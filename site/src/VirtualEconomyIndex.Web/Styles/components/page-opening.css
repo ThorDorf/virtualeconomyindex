@@ -1,0 +1,18 @@
+/* PageOpening: the name of a page in the middle of one short line, so that what the page is about stands on the first screen. */
+
+.page-opening {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  justify-items: center;
+  padding-block: calc(var(--spacing) * 7) calc(var(--spacing) * 3);
+  text-align: center;
+}
+
+.page-opening h1 {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.breadcrumb + .page-opening {
+  padding-block: calc(var(--spacing) * 4) calc(var(--spacing) * 1);
+}
