@@ -25,11 +25,8 @@ disclosure: none
 
 ## Figures to quote
 
-- As of {{statistic:most-expensive-cs2-skins.as-of}}, the most expensive Counter-Strike 2 skin sold on several marketplaces is the {{statistic:most-expensive-cs2-skins.top-item-name}}, at a typical asking price of {{statistic:most-expensive-cs2-skins.top-price}}.
-- The version that costs most is {{statistic:most-expensive-cs2-skins.top-item-version}}.
-- The number of skins, knives and gloves with at least one version above ten thousand dollars is {{statistic:most-expensive-cs2-skins.items-above-10000}}.
-- The number with a version above one thousand dollars is {{statistic:most-expensive-cs2-skins.items-above-1000}}.
-- The number with a version above one hundred dollars is {{statistic:most-expensive-cs2-skins.items-above-100}}.
+- As of {{statistic:most-expensive-cs2-skins.as-of}}, the number of Counter-Strike 2 skins, knives and gloves that cost more than $1,000 is {{statistic:most-expensive-cs2-skins.items-above-1000}}.
+- The most expensive one sold on several marketplaces is the {{statistic:most-expensive-cs2-skins.top-item-name}} ({{statistic:most-expensive-cs2-skins.top-item-version}}), at a typical asking price of {{statistic:most-expensive-cs2-skins.top-price}}.
 
 ## How we count
 

@@ -15,7 +15,7 @@ public sealed class StatisticsTopicIntegrationTests(DatabaseFixture fixture) : I
     public static TheoryData<string, int, int, int> Topics => new()
     {
         { "cs2-case-prices", 6, 3, 1 },
-        { "most-expensive-cs2-skins", 5, 3, 1 },
+        { "most-expensive-cs2-skins", 2, 3, 1 },
         { "cs2-marketplace-fees", 2, 3, 0 },
         { "cs2-skin-price-trends", 4, 3, 2 },
     };
