@@ -6,29 +6,31 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>Virtual Economy Index: Virtual Item Prices and Indexes</value></data>
   <data name="Description" xml:space="preserve"><value>Neutral prices, price history and indexes for items from many games, compared across marketplaces. See what moved today and what anything is worth.</value></data>
-  <data name="Heading" xml:space="preserve"><value>The index of virtual economies.</value></data>
-  <data name="GamesHeading" xml:space="preserve"><value>Games</value></data>
-  <data name="ToolsHeading" xml:space="preserve"><value>Tools</value></data>
-  <data name="ArticlesHeading" xml:space="preserve"><value>Latest articles</value></data>
-  <data name="GameItemCount" xml:space="preserve"><value>{0:N0} items tracked</value></data>
-  <data name="Lead" xml:space="preserve"><value>Live prices for {0} game items, compared across {1} marketplaces.</value></data>
-  <data name="LeadForGames" xml:space="preserve"><value>We follow {0} items in {1} games.</value></data>
-  <data name="CardWindow24Hours" xml:space="preserve"><value>24 hours</value><comment>The card reads "in {0}" to screen readers.</comment></data>
-  <data name="MoversLink" xml:space="preserve"><value>See what moved today in every game</value></data>
-  <data name="GameTitle" xml:space="preserve"><value>Higher or lower?</value></data>
-  <data name="GameLead" xml:space="preserve"><value>Two items, one price. Guess whether the other one costs more, ten times in a row.</value></data>
-  <data name="GameAction" xml:space="preserve"><value>Play today&apos;s round</value></data>
-  <data name="Window24Hours" xml:space="preserve"><value>in 24 hours</value></data>
-  <data name="ItemOfTheDayNote" xml:space="preserve"><value>{0}, the item of the day</value></data>
-  <data name="ItemOfTheDayAction" xml:space="preserve"><value>See this item</value></data>
-  <data name="GainersHeading" xml:space="preserve"><value>Rose most today</value></data>
-  <data name="LosersHeading" xml:space="preserve"><value>Fell most today</value></data>
+  <data name="Heading" xml:space="preserve"><value>What is it worth?</value></data>
+  <data name="Lead" xml:space="preserve"><value>Live prices for {0} game items.</value></data>
+  <data name="LeadForGames" xml:space="preserve"><value>Live prices for {0} items in {1} games.</value></data>
+  <data name="ExamplesLabel" xml:space="preserve"><value>Try one of these</value></data>
+  <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
+  <data name="ItemOfTheDayNote" xml:space="preserve"><value>Item of the day</value></data>
+  <data name="GamesHeading" xml:space="preserve"><value>Pick a game</value></data>
+  <data name="OffersLabel" xml:space="preserve"><value>What you can do here</value></data>
+  <data name="Movers.Word" xml:space="preserve"><value>What moved</value></data>
+  <data name="Movers.Title" xml:space="preserve"><value>What went up and down today?</value></data>
+  <data name="Movers.TitleOfDays" xml:space="preserve"><value>What went up and down?</value></data>
+  <data name="Window.24-hours" xml:space="preserve"><value>24 hours</value></data>
+  <data name="Window.7-days" xml:space="preserve"><value>7 days</value></data>
+  <data name="Window.30-days" xml:space="preserve"><value>30 days</value></data>
+  <data name="Marketplaces.Word" xml:space="preserve"><value>Marketplaces</value></data>
+  <data name="Marketplaces.Title" xml:space="preserve"><value>Where is it cheapest?</value></data>
+  <data name="Tools.Word" xml:space="preserve"><value>Tools</value></data>
+  <data name="Tools.Title.case-expected-value" xml:space="preserve"><value>Is it worth opening?</value></data>
+  <data name="Play.Word" xml:space="preserve"><value>Play</value></data>
+  <data name="Play.Title" xml:space="preserve"><value>Which one costs more?</value></data>
+  <data name="Play.Or" xml:space="preserve"><value>or</value></data>
+  <data name="Watchlist.Word" xml:space="preserve"><value>Watchlist</value></data>
+  <data name="Watchlist.Title" xml:space="preserve"><value>Keep an eye on it</value></data>
+  <data name="ArticlesHeading" xml:space="preserve"><value>New articles</value></data>
   <data name="IndexLead" xml:space="preserve"><value>A whole market in one number.</value></data>
   <data name="IndexNote" xml:space="preserve"><value>Daily close, last 90 days</value></data>
   <data name="IndexAction" xml:space="preserve"><value>See the index</value></data>
-  <data name="ValuableHeading" xml:space="preserve"><value>Most valuable</value></data>
-  <data name="BrowseEveryItem" xml:space="preserve"><value>Browse every item</value></data>
-  <data name="SurpriseHeading" xml:space="preserve"><value>Not sure what to look for?</value></data>
-  <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
-  <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
 </root>

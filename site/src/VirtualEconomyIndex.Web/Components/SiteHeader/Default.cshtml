@@ -1,16 +1,19 @@
 @addTagHelper *, VirtualEconomyIndex.Web
 @model VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderViewModel
+@functions {
+    private static string? CurrentOf(VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderLink link) => link.IsCurrent ? "page" : null;
+}
 <require-script name="header-menu" />
-<header class="@(Model.CurrentGamePath is null ? "site-header" : "site-header site-header--game")">
+<header class="site-header">
   <a class="site-header__logo" href="@Model.HomePath"><img class="site-header__logo-mark" src="@Model.MarkLogoPath" alt="" width="28" height="28"><span class="site-header__wordmark">@Model.SiteName</span></a>
-  @await Component.InvokeAsync("GamesMenu", new { games = Model.Games, currentGamePath = Model.CurrentGamePath, gameLinks = Model.GameLinks, siteLinks = Model.SiteLinks, signInLabel = Model.SignInLabel, signInPath = Model.SignInPath })
-  @if (Model.BarLinks.Count > 0)
+  @await Component.InvokeAsync("GamesMenu", new { games = Model.Games, currentGame = Model.CurrentGame, signInLabel = Model.SignInLabel, signInPath = Model.SignInPath })
+  @if (Model.SiteLinks.Count > 0)
   {
       <nav class="site-header__navigation" aria-label="@Model.NavigationLabel">
         <ul class="site-header__list">
-          @foreach (var link in Model.BarLinks)
+          @foreach (var link in Model.SiteLinks)
           {
-              <li><a class="site-header__link" href="@link.Path" aria-current="@(link.IsCurrent ? "page" : null)">@link.Text</a></li>
+              <li><a class="site-header__link" href="@link.Path" aria-current="@CurrentOf(link)">@link.Text</a></li>
           }
         </ul>
       </nav>
@@ -22,3 +25,25 @@
       <div class="site-header__account" data-account-region><a button-variant="Secondary" button-size="Small" href="@Model.SignInPath" data-sign-in-link>@Model.SignInLabel</a></div>
   }
 </header>
+@if (Model.FootLinks.Count > 0)
+{
+    @* Outside the header, whose blur would hold a fixed child inside it. *@
+    <nav class="foot-bar" aria-label="@Model.NavigationLabel">
+      @foreach (var link in Model.FootLinks)
+      {
+          <a class="foot-bar__link" href="@link.Path" aria-current="@CurrentOf(link)"><icon name="@link.Icon" size="24" />@link.Text</a>
+      }
+    </nav>
+}
+@if (Model.CurrentGame is { } game)
+{
+    <nav class="game-row" aria-label="@game.Name">
+      <div class="game-row__content">
+        <a class="game-row__name" href="@game.Path" aria-current="@(Context.Request.Path == game.Path ? "page" : null)">@if (game.PictureUrl is not null){<img src="@game.PictureUrl" alt="" width="28" height="28">}<span>@game.Name</span></a>
+        @foreach (var link in Model.GameLinks)
+        {
+            <a class="game-row__link" href="@link.Path" aria-current="@CurrentOf(link)">@link.Text</a>
+        }
+      </div>
+    </nav>
+}

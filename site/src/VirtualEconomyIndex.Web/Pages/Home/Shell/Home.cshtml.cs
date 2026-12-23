@@ -5,15 +5,17 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Home;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Components.GamesMenu;
+using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
-using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Movers.List;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo;
@@ -23,8 +25,8 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.Organization;
 namespace VirtualEconomyIndex.Web.Pages.Home.Shell;
 
 /// <summary>
-/// The home page <c>/</c> in its first form (WEB-008): the page header, the games, the tools and the latest articles, with
-/// the sections of later tasks hosted through <see cref="IPageSectionLoader{TContext}"/>. A game is listed only while its hub
+/// The home page <c>/</c>: a search field with one answer beside it, the games as pictures, then everything the site offers, each
+/// under the word it has in the bar and answering a real question. Sections of other features are hosted through <see cref="IPageSectionLoader{TContext}"/>. A game is listed only while its hub
 /// answers, that is while a <see cref="NavigationArea.HeaderGameMenu"/> entry links to it (owner report 2026-12-20: the
 /// link to <c>/cs2/</c> answered 404 before the game hub was built); the sections still receive every released game.
 /// </summary>
@@ -42,6 +44,11 @@ public sealed class HomeModel : PublicPageModel
     private readonly INavigationService navigationService;
     private readonly IContentDocumentService contentDocumentService;
     private readonly ToolCatalogue toolCatalogue;
+    private readonly IEnumerable<IToolHighlight> toolHighlights;
+    private readonly IMarketplaceComparisonQuery comparisonQuery;
+    private readonly IMoversOverviewQuery moversQuery;
+    private readonly IOptions<MoversListOptions> moversOptions;
+    private readonly IOptions<GamesMenuOptions> gamePictures;
     private readonly IPageSectionLoader<HomePageContext> sectionLoader;
     private readonly IPagePatternBuilder pagePatternBuilder;
     private readonly IOrganizationNodeBuilder organizationNodeBuilder;
@@ -61,6 +68,11 @@ public sealed class HomeModel : PublicPageModel
         INavigationService navigationService,
         IContentDocumentService contentDocumentService,
         ToolCatalogue toolCatalogue,
+        IEnumerable<IToolHighlight> toolHighlights,
+        IMarketplaceComparisonQuery comparisonQuery,
+        IMoversOverviewQuery moversQuery,
+        IOptions<MoversListOptions> moversOptions,
+        IOptions<GamesMenuOptions> gamePictures,
         IPageSectionLoader<HomePageContext> sectionLoader,
         IPagePatternBuilder pagePatternBuilder,
         IOrganizationNodeBuilder organizationNodeBuilder,
@@ -79,6 +91,11 @@ public sealed class HomeModel : PublicPageModel
         this.navigationService = navigationService;
         this.contentDocumentService = contentDocumentService;
         this.toolCatalogue = toolCatalogue;
+        this.toolHighlights = toolHighlights;
+        this.comparisonQuery = comparisonQuery;
+        this.moversQuery = moversQuery;
+        this.moversOptions = moversOptions;
+        this.gamePictures = gamePictures;
         this.sectionLoader = sectionLoader;
         this.pagePatternBuilder = pagePatternBuilder;
         this.organizationNodeBuilder = organizationNodeBuilder;
@@ -100,13 +117,35 @@ public sealed class HomeModel : PublicPageModel
     /// <summary>The released games whose hub answers, in the order of the game list.</summary>
     public IReadOnlyList<GameListEntryReadModel> Games { get; private set; } = [];
 
-    /// <summary>Each game standing on its best known item; empty while only one game has prices.</summary>
-    public IReadOnlyList<ItemGraphTileContent> GameTiles { get; private set; } = [];
-
     /// <summary>The hub of a game, for example <c>/cs2/</c>; the same path the game switcher links to.</summary>
     public static string GameHubPath(string gameSlug) => "/" + gameSlug + "/";
 
-    public IReadOnlyList<HomeToolLink> Tools { get; private set; } = [];
+    /// <summary>The way to every game, with the item that stands for it.</summary>
+    public IReadOnlyList<HomeGame> GameLinks { get; private set; } = [];
+
+    /// <summary>Items a visitor can open instead of typing, from different games where several are released.</summary>
+    public IReadOnlyList<HomeExample> Examples { get; private set; } = [];
+
+    /// <summary>Large moves of different games; empty while nothing moved.</summary>
+    public IReadOnlyList<HomeMove> Moves { get; private set; } = [];
+
+    /// <summary>True when every one of <see cref="Moves"/> is of the last 24 hours.</summary>
+    public bool AreMovesOfToday { get; private set; }
+
+    /// <summary>The item of <see cref="Offers"/>.</summary>
+    public HomePageTopItemReadModel? ComparedItem { get; private set; }
+
+    /// <summary>The price of one item on every marketplace that sells it, the lowest first.</summary>
+    public IReadOnlyList<HomeOffer> Offers { get; private set; } = [];
+
+    /// <summary>A tool with its current answer; null without tools.</summary>
+    public HomeTool? Tool { get; private set; }
+
+    /// <summary>The two pictures of the price game; empty before the first prices.</summary>
+    public IReadOnlyList<string?> PlayPictures { get; private set; } = [];
+
+    /// <summary>The item beside the star.</summary>
+    public HomeWatchedItem? WatchedItem { get; private set; }
 
     /// <summary>The item on the opening stage: a valuable one with a colourful picture, every day another one. <c>null</c> before the first prices.</summary>
     public HomePageTopItemReadModel? ItemOfTheDay { get; private set; }
@@ -114,30 +153,14 @@ public sealed class HomeModel : PublicPageModel
     /// <summary>The daily closes of <see cref="ItemOfTheDay"/>; empty while its history is younger than two days.</summary>
     public IReadOnlyList<ChartPoint> ItemOfTheDayPoints { get; private set; } = [];
 
-    /// <summary>The most expensive of the top items that have a picture.</summary>
-    public IReadOnlyList<HomePageTopItemReadModel> ValuableItems { get; private set; } = [];
-
-    /// <summary>The first game with a market value, for the market strip; <c>null</c> before the first snapshot.</summary>
-    public HomePageGameReadModel? MarketGame { get; private set; }
-
     /// <summary>The first live index with a value, for the market strip and the index section.</summary>
     public HomePageIndexReadModel? FeaturedIndex { get; private set; }
 
     /// <summary>The daily closes of <see cref="FeaturedIndex"/>.</summary>
     public IReadOnlyList<ChartPoint> FeaturedIndexPoints { get; private set; } = [];
 
-    public IReadOnlyList<HomePageMoverReadModel> Gainers { get; private set; } = [];
-
-    public IReadOnlyList<HomePageMoverReadModel> Losers { get; private set; } = [];
-
-    /// <summary>The list of every item of the first game; <c>null</c> before the first prices.</summary>
-    public string? AllItemsPath { get; private set; }
-
     /// <summary>The number of items tracked across the released games.</summary>
     public int ItemCount { get; private set; }
-
-    /// <summary>The number of marketplaces whose prices are shown.</summary>
-    public int MarketplaceCount { get; private set; }
 
     public IReadOnlyList<EditorialTile> Articles { get; private set; } = [];
 
@@ -148,9 +171,11 @@ public sealed class HomeModel : PublicPageModel
         var games = await gameListQuery.GetAsync(cancellationToken);
         var context = new HomePageContext(games.Games);
         Games = await SelectGamesWithHubAsync(context.Games, cancellationToken);
-        GameTiles = BuildGameTiles(await gameShowpieceQuery.GetAsync(cancellationToken));
-        Tools = BuildTools();
-        await LoadOverviewAsync(cancellationToken);
+        var showpieces = (await gameShowpieceQuery.GetAsync(cancellationToken)).ToDictionary(showpiece => showpiece.GameSlug, StringComparer.Ordinal);
+        GameLinks = [.. Games.Select(game => CreateGameLink(game, showpieces.GetValueOrDefault(game.Slug)))];
+        await LoadOverviewAsync(showpieces, cancellationToken);
+        await LoadMovesAsync(cancellationToken);
+        Tool = await ReadToolAsync(cancellationToken);
         Articles = await BuildArticlesAsync(cancellationToken);
         Sections = await sectionLoader.LoadAsync(context, cancellationToken);
 
@@ -176,24 +201,33 @@ public sealed class HomeModel : PublicPageModel
         return games.Where(game => hubPaths.Contains(GameHubPath(game.Slug))).ToList();
     }
 
-    private List<ItemGraphTileContent> BuildGameTiles(IReadOnlyList<GameShowpieceReadModel> showpieces)
+    private HomeGame CreateGameLink(GameListEntryReadModel game, GameShowpieceReadModel? showpiece)
     {
-        var tiles = Games
-            .Join(showpieces, game => game.Slug, showpiece => showpiece.GameSlug, (game, showpiece) => new ItemGraphTileContent(
-                game.Name,
-                GameHubPath(game.Slug),
-                showpiece.ImageSourceUrl,
-                pictureColour.GetHueStep(showpiece.ImageSourceUrl, game.Slug),
-                DailyCloses: [.. showpiece.Closes.Select(close => close.Value)])
-            {
-                ValueText = formatter.FormatShortPrice(showpiece.Price, showpiece.CurrencyCode),
-                Note = showpiece.ItemName,
-            })
-            .ToList();
-        return tiles.Count > 1 ? tiles : [];
+        var drawing = gamePictures.Value.Games.GetValueOrDefault(game.Slug);
+        var picture = string.IsNullOrWhiteSpace(showpiece?.ImageSourceUrl) ? drawing?.ImageKey : showpiece.ImageSourceUrl;
+        return new HomeGame(
+            game.Name,
+            GameHubPath(game.Slug),
+            picture,
+            ItemTintColour.AttributeValue(drawing?.Tint),
+            showpiece is null ? null : formatter.FormatShortPrice(showpiece.Price, showpiece.CurrencyCode),
+            showpiece?.ItemName);
     }
 
-    private async Task LoadOverviewAsync(CancellationToken cancellationToken)
+    /// <summary>A rise of one game, a fall of the next, until the tile is full. It asks for the lists of <c>/movers/</c>, which are cached.</summary>
+    private async Task LoadMovesAsync(CancellationToken cancellationToken)
+    {
+        var overview = await moversQuery.GetAsync(moversOptions.Value.OverviewItemsPerDirection, moversOptions.Value.OverviewWallItemCount, cancellationToken);
+        var moves = overview.Games
+            .SelectMany((game, index) => index % 2 == 0 ? game.Gainers.Concat(game.Losers).Take(1) : game.Losers.Concat(game.Gainers).Take(1), (game, item) => (Game: game, Item: item))
+            .Where(move => !string.IsNullOrWhiteSpace(move.Item.ImageSourceUrl))
+            .Take(options.MoveCount)
+            .ToList();
+        AreMovesOfToday = moves.All(move => move.Game.WindowKey == MoversWindowKeys.Hours24);
+        Moves = [.. moves.Select(move => new HomeMove(move.Item.ItemName, move.Game.Name, move.Item.ImageSourceUrl!, move.Item.ChangePercent, move.Game.WindowKey))];
+    }
+
+    private async Task LoadOverviewAsync(Dictionary<string, GameShowpieceReadModel> showpieces, CancellationToken cancellationToken)
     {
         var overview = await homePageQuery.GetAsync(cancellationToken);
         var itemsWithImage = overview.TopItems
@@ -201,28 +235,88 @@ public sealed class HomeModel : PublicPageModel
             .OrderByDescending(item => item.ReferencePrice.Amount)
             .ThenBy(item => item.Rank)
             .ToList();
-        ValuableItems = itemsWithImage.Take(options.ValuableItemCount).ToList();
         await LoadItemOfTheDayAsync(itemsWithImage, cancellationToken);
-        MarketGame = overview.Games.FirstOrDefault(game => game.LatestListedCapitalisation > 0m);
+        var others = itemsWithImage.Where(item => item != ItemOfTheDay).DistinctBy(item => item.ImageSourceUrl).ToList();
+        PlayPictures = others.Count < 2 ? [] : [others[0].ImageSourceUrl, others[1].ImageSourceUrl];
+        var known = options.ExampleGames.Select(showpieces.GetValueOrDefault).OfType<GameShowpieceReadModel>().Where(showpiece => showpiece.IsItemPageServed).ToList();
+        Examples = BuildExamples(known, others);
+        WatchedItem = known.LastOrDefault() is { ImageSourceUrl: not null } last
+            ? new HomeWatchedItem(last.ItemName, ItemPath(last.GameSlug, last.ItemSlug), last.ImageSourceUrl, pictureColour.GetHueStep(last.ImageSourceUrl, last.GameSlug), formatter.FormatShortPrice(last.Price, last.CurrencyCode))
+            : others.Skip(2).Select(item => new HomeWatchedItem(item.ItemName, ItemPath(item.GameSlug, item.ItemSlug), item.ImageSourceUrl!, pictureColour.GetHueStep(item.ImageSourceUrl), formatter.FormatPrice(item.ReferencePrice.Amount, item.ReferencePrice.CurrencyCode))).FirstOrDefault();
+        await LoadOffersAsync(others, cancellationToken);
         FeaturedIndex = overview.Indexes.FirstOrDefault(index => index.Value is not null);
         FeaturedIndexPoints = FeaturedIndex?.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList() ?? [];
-        AllItemsPath = overview.Games.Count > 0 ? "/" + overview.Games[0].Slug + "/all-items/" : null;
-        Gainers = SelectMovers(overview.Gainers, []);
-        Losers = SelectMovers(overview.Losers, Gainers);
         ItemCount = overview.ItemCount;
-        MarketplaceCount = overview.MarketplaceCount;
     }
 
-    /// <summary>One card per item, items with a picture first; the order of the largest move is kept within both.</summary>
-    private List<HomePageMoverReadModel> SelectMovers(IReadOnlyList<HomePageMoverReadModel> movers, IReadOnlyList<HomePageMoverReadModel> shown) =>
-        movers
-            .ExceptBy(shown.Select(ItemKey), ItemKey)
-            .DistinctBy(ItemKey)
-            .OrderBy(mover => string.IsNullOrWhiteSpace(mover.ImageSourceUrl))
-            .Take(options.MoverCount)
-            .ToList();
+    /// <summary>The items that stand for well-known games, then valuable items.</summary>
+    private List<HomeExample> BuildExamples(IReadOnlyList<GameShowpieceReadModel> known, IReadOnlyList<HomePageTopItemReadModel> others) =>
+    [
+        .. known.Select(showpiece => new HomeExample(showpiece.ItemName, ItemPath(showpiece.GameSlug, showpiece.ItemSlug)))
+            .Concat(others.Select(item => new HomeExample(item.ItemName, ItemPath(item.GameSlug, item.ItemSlug))))
+            .DistinctBy(example => example.Path)
+            .Where(example => example.Name.Length <= options.ExampleNameMaximumLength)
+            .Take(options.ExampleCount),
+    ];
 
-    private static string ItemKey(HomePageMoverReadModel mover) => mover.GameSlug + "/" + mover.ItemSlug;
+    /// <summary>The prices of the item of the day, or of the next item that is for sale in several places.</summary>
+    private async Task LoadOffersAsync(IReadOnlyList<HomePageTopItemReadModel> others, CancellationToken cancellationToken)
+    {
+        if (ItemOfTheDay is null)
+        {
+            return;
+        }
+
+        foreach (var item in others.Prepend(ItemOfTheDay).Take(options.ComparedItemAttempts))
+        {
+            var rows = (await comparisonQuery.GetAsync(item.VariantIdentifier, cancellationToken))?.Rows
+                .OrderBy(row => row.ListedAsk.Amount)
+                .Take(options.OfferCount)
+                .ToList() ?? [];
+            if (rows.Count < 2)
+            {
+                continue;
+            }
+
+            ComparedItem = item;
+            Offers =
+            [
+                .. rows.Select(row => new HomeOffer(
+                    row.MarketplaceName,
+                    formatter.FormatPrice(row.ListedAsk.Amount, row.ListedAsk.CurrencyCode))),
+            ];
+            return;
+        }
+    }
+
+    /// <summary>The first tool, in the order of its game, that has an answer at the current prices, else the first with its sentence.</summary>
+    private async Task<HomeTool?> ReadToolAsync(CancellationToken cancellationToken)
+    {
+        var tools = toolCatalogue.GetTools(options.ToolsGameSlug);
+        foreach (var tool in tools)
+        {
+            if (toolHighlights.FirstOrDefault(highlight => highlight.ToolSlug == tool.ToolSlug) is { } highlight
+                && await highlight.GetAsync(options.ToolsGameSlug, cancellationToken) is { ImageKey: not null } answer)
+            {
+                return new HomeTool(QuestionOf(tool), answer.Label, answer.Value, answer.ImageKey);
+            }
+        }
+
+        if (tools.Count == 0)
+        {
+            return null;
+        }
+
+        var texts = localizerFactory.Create(tools[0].ResourceType);
+        return new HomeTool(QuestionOf(tools[0]), texts[tools[0].SummaryResourceKey].Value, null, tools[0].ImageKey);
+    }
+
+    /// <summary>What a visitor would ask, else the title of the tool.</summary>
+    private string QuestionOf(IToolDescriptor tool)
+    {
+        var question = text["Tools.Title." + tool.ToolSlug];
+        return question.ResourceNotFound ? localizerFactory.Create(tool.ResourceType)[tool.TitleResourceKey].Value : question.Value;
+    }
 
     private async Task LoadItemOfTheDayAsync(List<HomePageTopItemReadModel> itemsWithImage, CancellationToken cancellationToken)
     {
@@ -253,37 +347,6 @@ public sealed class HomeModel : PublicPageModel
 
     /// <summary>The page of an index, for example <c>/indexes/cs2-100/</c>.</summary>
     public static string IndexPath(string indexSlug) => "/indexes/" + indexSlug + "/";
-
-    /// <summary>The page of a variant, for example <c>/cs2/items/ak-47-redline/field-tested/</c>.</summary>
-    public static string VariantPath(string gameSlug, string itemSlug, string variantSlug) => ItemPath(gameSlug, itemSlug) + variantSlug + "/";
-
-    /// <summary>
-    /// The page that shows the price of a mover: its variant page while that is served, else the item page on that variant.
-    /// </summary>
-    public static string MoverPath(HomePageMoverReadModel mover)
-    {
-        ArgumentNullException.ThrowIfNull(mover);
-        return mover.IsVariantPageServed
-            ? VariantPath(mover.GameSlug, mover.ItemSlug, mover.VariantSlug)
-            : ItemPageBodyBuilder.ItemPath(mover.GameSlug, mover.ItemSlug);
-    }
-
-    private List<HomeToolLink> BuildTools()
-    {
-        var links = new List<HomeToolLink>();
-        foreach (var descriptor in toolCatalogue.GetTools(options.ToolsGameSlug).Take(options.ToolLinkCount))
-        {
-            var toolText = localizerFactory.Create(descriptor.ResourceType);
-            links.Add(new HomeToolLink(
-                toolText[descriptor.TitleResourceKey].Value,
-                toolText[descriptor.SummaryResourceKey].Value,
-                $"/{descriptor.GameSlug}/tools/{descriptor.ToolSlug}/",
-                descriptor.Tint,
-                descriptor.ImageKey));
-        }
-
-        return links;
-    }
 
     private async Task<IReadOnlyList<EditorialTile>> BuildArticlesAsync(CancellationToken cancellationToken)
     {
