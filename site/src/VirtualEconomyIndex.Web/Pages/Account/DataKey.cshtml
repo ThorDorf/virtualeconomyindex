@@ -41,10 +41,14 @@
     <h2 class="data-key__heading">@Text["Try"]</h2>
     <pre class="data-key__command" tabindex="0"><code>@Model.Command</code></pre>
     <p><a href="@FreeDataModel.PagePath">@Text["Documentation"]</a></p>
-    <form class="data-key__actions" method="post" asp-antiforgery="true" action="@AccountPaths.DataKey">
-      <button type="submit" name="action" value="@DataKeyModel.ReplaceAction" button-variant="Secondary">@Text["Replace"]</button>
-      <button type="submit" name="action" value="@DataKeyModel.DeleteAction" button-variant="Tertiary">@Text["Delete"]</button>
-    </form>
-    <p class="account-page__small">@Text["ReplaceNote"] @Text["Launch", Model.Limits.NoticeDays]</p>
+    <details class="data-key__change">
+      <summary>@Text["Change"]</summary>
+      <p>@Text["ReplaceNote"]</p>
+      <form class="data-key__actions" method="post" asp-antiforgery="true" action="@AccountPaths.DataKey">
+        <button type="submit" name="action" value="@DataKeyModel.ReplaceAction" button-variant="Secondary">@Text["Replace"]</button>
+        <button type="submit" name="action" value="@DataKeyModel.DeleteAction" button-variant="Tertiary">@Text["Delete"]</button>
+      </form>
+    </details>
+    <p class="account-page__small">@Text["Launch", Model.Limits.NoticeDays]</p>
   }
 </div>

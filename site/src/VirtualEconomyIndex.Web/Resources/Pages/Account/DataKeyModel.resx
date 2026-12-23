@@ -21,6 +21,7 @@
   <data name="UsedNote" xml:space="preserve"><value>requests used today, new at 00:00 UTC</value></data>
   <data name="Documentation" xml:space="preserve"><value>See what you can ask for</value></data>
   <data name="Replace" xml:space="preserve"><value>Make a new key</value></data>
-  <data name="ReplaceNote" xml:space="preserve"><value>A new key replaces this one at once.</value></data>
+  <data name="ReplaceNote" xml:space="preserve"><value>This key stops working at once.</value></data>
   <data name="Delete" xml:space="preserve"><value>Delete the key</value></data>
+  <data name="Change" xml:space="preserve"><value>Replace or delete this key</value></data>
 </root>
