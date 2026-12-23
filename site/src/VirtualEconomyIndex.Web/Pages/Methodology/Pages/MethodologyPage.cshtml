@@ -18,6 +18,7 @@
     <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
 }
 <require-style name="reading" />
+<require-style name="reading-lists" />
 <partial name="~/Pages/EditorialSupport/_ReadingStage.cshtml" model="@(new ReadingStageModel(Model.Document, Model.Heading, Text["LastUpdatedLabel"].Value + " " + Formatter.FormatDate(lastUpdated), trail))" />
 <div class="prose">
     <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Document.Body, ContentBodyViewModel.MaximumInContentSlotCount)" />

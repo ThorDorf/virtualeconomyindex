@@ -7,6 +7,7 @@
     var trail = Model.Trail.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
 <require-style name="reading" />
+<require-style name="reading-lists" />
 <partial name="~/Pages/EditorialSupport/_ReadingStage.cshtml" model="@(new ReadingStageModel(Model.Document, Model.Document.FrontMatter.Title, null, trail))" />
 <div class="prose prose--cards">
     <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Document.Body, 0)" />

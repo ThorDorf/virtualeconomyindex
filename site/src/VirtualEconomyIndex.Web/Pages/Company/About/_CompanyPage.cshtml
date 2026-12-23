@@ -2,6 +2,7 @@
 @using VirtualEconomyIndex.Web.Pages.EditorialSupport
 @using VirtualEconomyIndex.Web.Pages.Support
 <require-style name="reading" />
+<require-style name="reading-lists" />
 <partial name="~/Pages/EditorialSupport/_ReadingStage.cshtml" model="@(new ReadingStageModel(Model.Document, Model.Document.FrontMatter.Title, null, Model.Trail))" />
 <div class="prose prose--figures">
   <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyModel" />
