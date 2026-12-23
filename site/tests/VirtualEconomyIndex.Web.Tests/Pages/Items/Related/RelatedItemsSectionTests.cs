@@ -5,6 +5,7 @@ using VirtualEconomyIndex.Web.Components.RarityBadge;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Items.Related;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
+using VirtualEconomyIndex.Web.Tests.Components.TradingCard;
 using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 using static VirtualEconomyIndex.Web.Tests.Pages.Items.Variant.VariantTestSupport;
 
@@ -74,6 +75,22 @@ public sealed class RelatedItemsSectionTests
         Assert.Equal("Find another item", empty.Heading);
     }
 
+    [Fact]
+    public async Task Trading_cards_are_drawn_and_a_group_with_something_else_is_not()
+    {
+        const string card = """{"cardName":"Umbreon","cardType":"Fire"}""";
+        var first = Related(ItemPageRelatedItemGroup.NearestPrice, 1) with { AttributesJson = card };
+        var second = Related(ItemPageRelatedItemGroup.NearestPrice, 2) with { AttributesJson = card };
+
+        var model = await BuildAsync(first, second);
+
+        var pockets = Assert.Single(model.Groups).Cards;
+        Assert.Equal(["/cs2/items/item-1/", "/cs2/items/item-2/"], pockets.Select(pocket => pocket.Card.Url));
+        Assert.Equal((31.20m, 2.5m), (pockets[0].Price, pockets[0].ChangePercent));
+        Assert.Single(Assert.Single(model.Without(new HashSet<string> { "/cs2/items/item-1/" }).Groups).Cards);
+        Assert.Empty(Assert.Single((await BuildAsync(first, Related(ItemPageRelatedItemGroup.NearestPrice, 2))).Groups).Cards);
+    }
+
     private static async Task<RelatedItemsModel> BuildAsync(params ItemPageRelatedItemReadModel[] related)
     {
         var options = Options.Create(new LinkModuleOptions { MinimumCandidates = 2 });
@@ -81,6 +98,7 @@ public sealed class RelatedItemsSectionTests
             new LinkModuleBuilder(options, new AnchorTextRules(options), NullLogger<LinkModuleBuilder>.Instance),
             Localizer<RelatedItemsSection>(),
             new FakeItemPictureColour(),
+            TradingCardFactoryFixture.Create("cs2"),
             Options.Create(new ItemPageOptions()));
         var item = StandardItem() with
         {

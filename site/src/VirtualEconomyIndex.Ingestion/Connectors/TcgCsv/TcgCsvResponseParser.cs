@@ -78,8 +78,11 @@ internal static partial class TcgCsvResponseParser
         return cards;
     }
 
-    /// <summary>The finishes with a market price; the source leaves it empty when too few copies were sold.</summary>
-    public static async Task<IReadOnlyList<TcgCsvPrice>> ParsePricesAsync(Stream body, CancellationToken cancellationToken)
+    /// <summary>
+    /// The finishes with a market price. The source leaves it empty when too few copies were sold, and it is left out here when the
+    /// cheapest offer is more than <paramref name="maximumOfferRatio"/> times higher.
+    /// </summary>
+    public static async Task<IReadOnlyList<TcgCsvPrice>> ParsePricesAsync(Stream body, decimal maximumOfferRatio, CancellationToken cancellationToken)
     {
         using JsonDocument document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
         List<TcgCsvPrice> prices = [];
@@ -88,10 +91,8 @@ internal static partial class TcgCsvResponseParser
         {
             if (TryGetInt32(row, "productId", out int identifier)
                 && GetText(row, "subTypeName") is { } finish
-                && row.TryGetProperty("marketPrice", out JsonElement marketPrice)
-                && marketPrice.ValueKind == JsonValueKind.Number
-                && marketPrice.TryGetDecimal(out decimal price)
-                && price > 0
+                && GetPrice(row, "marketPrice") is { } price
+                && !(GetPrice(row, "lowPrice") > price * maximumOfferRatio)
                 && new TcgCsvPrice(identifier, finish, price) is var entry
                 && seen.Add(entry.ExternalItemIdentifier))
             {
@@ -164,6 +165,12 @@ internal static partial class TcgCsvResponseParser
     private static string? GetText(JsonElement element, string property) =>
         element.TryGetProperty(property, out JsonElement value) && value.ValueKind == JsonValueKind.String && value.GetString() is { } text && !string.IsNullOrWhiteSpace(text)
             ? text.Trim()
+            : null;
+
+    /// <summary>The amount, or null when the source gives none.</summary>
+    private static decimal? GetPrice(JsonElement row, string property) =>
+        row.TryGetProperty(property, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetDecimal(out decimal amount) && amount > 0
+            ? amount
             : null;
 
     private static bool TryGetInt32(JsonElement element, string property, out int value)

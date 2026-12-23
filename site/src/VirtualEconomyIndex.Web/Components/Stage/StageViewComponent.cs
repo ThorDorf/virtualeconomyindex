@@ -36,7 +36,7 @@ public sealed class StageViewComponent(IDisplayFormatter formatter, IStringLocal
             hasPicture || content.Cards is { Count: > 0 } ? "item-stage" : "item-stage item-stage--without-picture",
             content.Name.Length + (content.Kind?.Length ?? 0) > LongNameLength ? "item-stage__long-name" : null,
             ItemTintColour.AttributeValue(content.Tint),
-            content.ChangePercent is null ? null : formatter.FormatChangePercent(content.ChangePercent),
+            formatter.GetChangeDirection(content.ChangePercent) is ChangeDirection.Missing or ChangeDirection.Neutral ? null : formatter.FormatChangePercent(content.ChangePercent),
             formatter.GetChangeDirection(content.ChangePercent) switch
             {
                 ChangeDirection.Gain => IconNames.ArrowUp,
