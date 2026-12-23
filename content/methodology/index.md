@@ -57,6 +57,23 @@ Every number names its source and the time it was seen. Every formula is on thes
 - [VEI Dota 2 Arcana Index](/methodology/dota2-arcanas/) What ten Arcanas cost.
 - [VEI RS3 Boss Weapons Index](/methodology/rs3-boss-weapons/) What eight tier 95 weapons of RuneScape 3 cost.
 - [VEI EVE Battleship Minerals Index](/methodology/eve-battleship-minerals/) What the minerals of an EVE Online battleship cost.
+- [VEI Path of Exile 2 Omens and Orbs Index](/methodology/poe2-omens-and-orbs/) What a purse of three omens and the orbs that go with them costs.
+- [VEI Rust Whiteout Index](/methodology/rust-full-whiteout/) What the seven pieces of a full Whiteout kit cost.
+- [VEI Rust Blackout Index](/methodology/rust-full-blackout/) What the seven pieces of a full Blackout kit cost.
+- [VEI TF2 Old Money Index](/methodology/tf2-old-money/) What a key, Bill's Hat, Earbuds and Max's Severed Head cost together.
+- [VEI CS2 Dream Loadout Index](/methodology/cs2-dream-loadout/) What the Dragon Lore, the Howl and four more of the most wanted skins cost.
+- [VEI OSRS Godswords Index](/methodology/osrs-godswords/) What all five godswords cost together.
+- [VEI Path of Exile Crafting Orbs Index](/methodology/poe-crafting-orbs/) What a purse of the crafting orbs that cost most costs.
+- [VEI SkyBlock Maxed Hyperion Index](/methodology/hypixel-maxed-hyperion/) What every upgrade of a maxed Hyperion costs, without the sword.
+- [VEI Prime Warframes Index](/methodology/warframe-prime-warframes/) What the full sets of ten Prime Warframes cost together.
+- [VEI Pokémon Charizard Index](/methodology/pokemon-charizards/) What ten famous Charizard cards cost together.
+- [VEI Pokémon Eevee Evolutions Index](/methodology/pokemon-eevee-evolutions/) What one sought-after card of each of Eevee's eight evolutions costs.
+- [VEI Pokémon Booster Box Index](/methodology/pokemon-booster-boxes/) What nine sealed booster boxes cost together.
+- [VEI Yu-Gi-Oh! Blue-Eyes Index](/methodology/yu-gi-oh-blue-eyes/) What eight printings of Blue-Eyes White Dragon cost together.
+- [VEI Yu-Gi-Oh! Dark Magician Index](/methodology/yu-gi-oh-dark-magician/) What eight printings of Dark Magician cost together.
+- [VEI FFXIV Treasure Map Index](/methodology/ffxiv-treasure-maps/) What seven treasure maps for a full party cost.
+- [VEI FFXIV Mount Index](/methodology/ffxiv-mounts/) What seven mounts from the market board cost.
+- [VEI Albion Mount Index](/methodology/albion-mounts/) What a stable of eight mounts costs.
 
 ## Data
 

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Name" xml:space="preserve"><value>The Grand Exchange, right now</value></data>
+  <data name="LinkText" xml:space="preserve"><value>Live sales</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>OSRS Grand Exchange Live: What Is Selling Right Now</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>Watch what Old School RuneScape players are trading on the Grand Exchange, five minutes at a time, with every price and the coins spent since you came.</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Sound" xml:space="preserve"><value>Sound</value></data>
+  <data name="SinceYouCame" xml:space="preserve"><value>coins traded since you came</value></data>
+  <data name="InFiveMinutes" xml:space="preserve"><value>coins traded in five minutes</value></data>
+  <data name="Several" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="ListHeading" xml:space="preserve"><value>The most expensive just now</value></data>
+  <data name="Source" xml:space="preserve"><value>Prices are averages of the last five minutes the source has finished, shown over the next five. The order is ours.</value></data>
+  <data name="SourceLink" xml:space="preserve"><value>RuneScape Wiki real-time prices</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>The exchange is quiet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>The newest sales have not arrived. Try again in a minute.</value></data>
+  <data name="EmptyAction" xml:space="preserve"><value>Old School RuneScape</value></data>
+  <data name="JustSold" xml:space="preserve"><value>{0} just sold for</value></data>
+  <data name="Watch" xml:space="preserve"><value>Watch it live</value></data>
+</root>

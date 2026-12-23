@@ -1,0 +1,262 @@
+/*
+  LiveExchange: what players sell right now passes by over one flat colour, larger the more it costs. Without the script, and for
+  someone who wants less motion, the same sales stand still in a grid that scrolls.
+*/
+
+.live-exchange {
+  --live-ink: #17171a;
+  --live-ground: #ffcf5c;
+
+  display: grid;
+  grid-template-rows: 52px minmax(0, 1fr) auto;
+  height: calc(100vh - 109px - var(--foot-inset, 0px));
+  height: calc(100svh - 109px - var(--foot-inset, 0px)); /* the header and the pages of the game */
+  min-height: 26rem;
+  background: var(--live-ground);
+  color: var(--live-ink);
+}
+
+[data-theme="dark"] .live-exchange,
+[data-theme="dark"] .live-band {
+  --live-ground: #e3b03a;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .live-exchange,
+  [data-theme="system"] .live-band {
+    --live-ground: #e3b03a;
+  }
+}
+
+.page:has(.live-exchange) {
+  max-width: none;
+  padding-inline: 0;
+}
+
+.page:has(.live-exchange) .live-list {
+  width: min(100% - 32px, 46rem);
+  margin-inline: auto;
+}
+
+body:has(.consent-banner:not([hidden])) .live-exchange {
+  height: calc(100svh - 109px - 9.5rem);
+}
+
+.live-exchange__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 16px;
+}
+
+.live-exchange__heading {
+  margin: 0;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.live-exchange__sound {
+  min-height: 44px;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1.5px var(--live-ink);
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.live-exchange__sound[hidden] {
+  display: none;
+}
+
+.live-exchange__sound[aria-pressed="true"] {
+  background: var(--live-ink);
+  color: #fff;
+}
+
+.live-exchange__field {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  align-content: start;
+  gap: 24px 12px;
+  margin: 0;
+  padding: 16px;
+  overflow: hidden auto;
+  list-style: none;
+}
+
+.live-exchange__field a {
+  display: grid;
+  justify-items: center;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.live-exchange .live-exchange__field img,
+.live-band img {
+  border-radius: 0;
+  background: none;
+}
+
+.live-exchange__field img {
+  width: var(--live-size, 80px);
+  height: var(--live-size, 80px);
+  margin-block-end: 6px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgb(122 82 0 / 25%));
+}
+
+.live-exchange__field strong {
+  font-size: 1.25em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.live-exchange__total {
+  margin: 0;
+  padding: 12px 16px 14px;
+  background: var(--live-ink);
+  color: #fff;
+  text-align: center;
+}
+
+.live-exchange__total strong {
+  display: block;
+  font-size: clamp(2rem, 8.6vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+/* The script lets the sales pass by. */
+.live-exchange[data-ready] .live-exchange__field {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+
+.live-exchange[data-ready] li {
+  display: none;
+}
+
+.live-exchange[data-ready] li[data-shown] {
+  position: absolute;
+  display: block;
+  width: 8.25rem;
+  translate: -50% -50%;
+  animation: live-exchange-pass 5.6s both;
+}
+
+.live-exchange[data-ready] li[data-shown="large"] {
+  inset: 50% auto auto 50%;
+  width: min(92vw, 40rem);
+  animation-duration: 5.2s;
+}
+
+.live-exchange[data-ready] li[data-shown="large"] a {
+  font-size: 1.5rem;
+}
+
+.live-exchange[data-ready] li[data-shown="large"] strong {
+  font-size: clamp(2.125rem, 7vw, 3.75rem);
+}
+
+.live-exchange[data-ready] li[data-leaving] {
+  opacity: 0;
+  transition: opacity 400ms;
+  animation: none;
+}
+
+@keyframes live-exchange-pass {
+  0% { opacity: 0; scale: 0.5; }
+  6% { opacity: 1; scale: 1.06; }
+  10% { scale: 1; }
+  82% { opacity: 1; }
+  100% { opacity: 0; scale: 0.96; }
+}
+
+@media (min-width: 50rem) {
+  .live-exchange[data-ready] li[data-shown]:not([data-shown="large"]) {
+    width: 12.25rem;
+    animation-duration: 9s;
+  }
+
+  .live-exchange__field a {
+    font-size: 1.125rem;
+  }
+}
+
+.live-list ol {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.live-list li a {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.live-list li img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+/* The band on the start page of the game. */
+.live-band {
+  --live-ground: #ffcf5c;
+
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 24px;
+  padding: 24px;
+  border-radius: 28px;
+  background: var(--live-ground);
+  color: #17171a;
+  text-decoration: none;
+}
+
+.live-band img {
+  grid-row: span 2;
+  width: 100%;
+  height: 9rem;
+  object-fit: contain;
+}
+
+.live-band__text strong {
+  display: block;
+  font-size: clamp(1.5rem, 5.6vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.live-band__action {
+  justify-self: start;
+  padding: 12px 24px;
+  border-radius: 99px;
+  background: #17171a;
+  color: #fff;
+  font-weight: 600;
+}

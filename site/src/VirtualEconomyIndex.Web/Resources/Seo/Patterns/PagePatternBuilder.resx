@@ -466,7 +466,7 @@
   <data name="ItemListInGameCurrency.TitleWithoutGameTag.PoE" xml:space="preserve"><value>{gameTag} {kind} Prices: {league}</value></data>
   <data name="ItemListInGameCurrency.TitleShortest.PoE" xml:space="preserve"><value>{gameTag} {kind} Prices</value></data>
   <data name="ItemListInGameCurrency.Heading.PoE" xml:space="preserve"><value>{gameTag} {kindLowerCase} prices</value></data>
-  <data name="ItemListInGameCurrency.Description.PoE" xml:space="preserve"><value>{weapon} in {gameTag}, {league} league: {count} prices from {low} to {high}, each with its price history.</value></data>
+  <data name="ItemListInGameCurrency.Description.PoE" xml:space="preserve"><value>{weapon} in {gameTag}, {league} league: {count} prices from {low} to {high}, in Chaos and Divine Orbs.</value></data>
   <data name="ItemInGameCurrency.Description.PoE" xml:space="preserve"><value>{item} costs {low} in {gameName}, {league} league. See how the price moved since the league began.</value></data>
   <data name="ItemInGameCurrency.Title.PoE.Currency" xml:space="preserve"><value>{item} Price in Chaos Orbs Today (PoE)</value></data>
   <data name="ItemInGameCurrency.TitleWithoutGameTag.PoE.Currency" xml:space="preserve"><value>{item} Price in Chaos Orbs (PoE)</value></data>
@@ -476,7 +476,7 @@
   <data name="ItemListInGameCurrency.TitleWithoutGameTag.PoE 2" xml:space="preserve"><value>{gameTag} {kind} Prices: {league}</value></data>
   <data name="ItemListInGameCurrency.TitleShortest.PoE 2" xml:space="preserve"><value>{gameTag} {kind} Prices</value></data>
   <data name="ItemListInGameCurrency.Heading.PoE 2" xml:space="preserve"><value>{gameTag} {kindLowerCase} prices</value></data>
-  <data name="ItemListInGameCurrency.Description.PoE 2" xml:space="preserve"><value>{weapon} in {gameTag}, {league} league: {count} prices from {low} to {high}, each with its price history.</value></data>
+  <data name="ItemListInGameCurrency.Description.PoE 2" xml:space="preserve"><value>{weapon} in {gameTag}, {league} league: {count} prices from {low} to {high}, in Exalted and Divine Orbs.</value></data>
   <data name="ItemInGameCurrency.Description.PoE 2" xml:space="preserve"><value>{item} costs {low} in {gameName}, {league} league. See how the price moved since the league began.</value></data>
   <data name="ItemInGameCurrency.Title.PoE 2.Currency" xml:space="preserve"><value>{item} Price in Exalted Orbs Today (PoE 2)</value></data>
   <data name="ItemInGameCurrency.TitleWithoutGameTag.PoE 2.Currency" xml:space="preserve"><value>{item} Price in Exalted Orbs (PoE 2)</value></data>

@@ -1,0 +1,30 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "warframe-prime-warframes": {
+        "Name": "VEI Prime Warframes Index",
+        "GameSlug": "warframe",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 10,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "wisp_prime_set": 1,
+            "wukong_prime_set": 1,
+            "khora_prime_set": 1,
+            "gauss_prime_set": 1,
+            "saryn_prime_set": 1,
+            "nova_prime_set": 1,
+            "volt_prime_set": 1,
+            "mesa_prime_set": 1,
+            "revenant_prime_set": 1,
+            "rhino_prime_set": 1
+          }
+        }
+      }
+    }
+  }
+}
