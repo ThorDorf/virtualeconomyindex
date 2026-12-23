@@ -78,7 +78,7 @@
 @if (Model.FeaturedIndex is { Value: not null } index)
 {
     <div class="page-section home-index">
-        <vc:stage heading-level="2" content="@(new StageContent(index.Name, Lead: Text["IndexLead"].Value, Tint: IndexPages.StageHue(index.Slug), Number: Format.FormatIndexValue(index.Value.Value), ChangePercent: Model.FeaturedIndexPoints.Count < SvgChartRenderer.MinimumPoints ? index.ChangePercent : null, ChangeWindow: Text["Window24Hours"].Value, Note: Text["IndexNote"].Value, Points: Model.FeaturedIndexPoints, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: HomeModel.IndexPath(index.Slug)))" />
+        <vc:stage heading-level="2" content="@(new StageContent(index.Name, Lead: Text["IndexLead"].Value, Tint: IndexPages.StageHue(index.Slug), Number: Format.FormatIndexValue(index.Value.Value), ChangePercent: PeriodChange.IsLine(Model.FeaturedIndexPoints) ? null : index.ChangePercent, ChangeWindow: Text["Window24Hours"].Value, Note: Text["IndexNote"].Value, Points: Model.FeaturedIndexPoints, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: HomeModel.IndexPath(index.Slug)))" />
     </div>
 }
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 200, 500)" />

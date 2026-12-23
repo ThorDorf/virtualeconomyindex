@@ -156,7 +156,7 @@ public sealed class IndexPageBodyBuilder(
                 text[index.CurrentValue is null ? "NoteClose" : IsMarketCapitalisation(index.Slug) ? "NoteDollars" : "NotePoints"].Value,
                 index.CurrentValueAtUtc) with
             {
-                Choices = chart.Points.Count < SvgChartRenderer.MinimumPoints && chart.Range == ChartRangeLinks.Default ? [] : BuildRanges(index.Slug, chart.Range),
+                Choices = !PeriodChange.IsLine(chart.Points) && chart.Range == ChartRangeLinks.Default ? [] : BuildRanges(index.Slug, chart.Range),
                 ChoicesLabel = text["RangeLabel"].Value,
             },
             CloseText: close is null ? null : text["LastDailyClose", closeValue!, FormatDate(close.Date)].Value,

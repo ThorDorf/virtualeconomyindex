@@ -71,11 +71,11 @@ public sealed class GameHubOptions
 
     /// <summary>From this change on, up or down, a tile has the middle colour.</summary>
     [Range(0.1, 100)]
-    public decimal MarketMapMediumChangePercent { get; set; } = 3m;
+    public decimal MarketMapMediumChangePercent { get; set; } = 5m;
 
     /// <summary>From this change on, up or down, a tile has the strongest colour.</summary>
     [Range(0.1, 1000)]
-    public decimal MarketMapLargeChangePercent { get; set; } = 8m;
+    public decimal MarketMapLargeChangePercent { get; set; } = 15m;
 
     /// <summary>The number of items of the "What does your budget buy?" row.</summary>
     [Range(2, 60)]

@@ -86,6 +86,7 @@ internal sealed class MarketMapQuery(
                     CategoryPath = item.Category!.Path,
                     RarityColourHex = item.Rarity!.ColourHex,
                     referencePrice.VariantIdentifier,
+                    VersionLabel = item.Variants.Count > 1 ? item.DefaultVariant!.Label : null,
                     Price = referencePrice.Price!.Value,
                     referencePrice.CalculatedAtUtc,
                     referencePrice.ListedValue,
@@ -134,7 +135,8 @@ internal sealed class MarketMapQuery(
                 row.ChangePercent30Days,
                 Change(row.VariantIdentifier, row.Price, isQuarter: true),
                 Change(row.VariantIdentifier, row.Price, isQuarter: false),
-                row.CategoryPath))
+                row.CategoryPath,
+                row.VersionLabel))
             .ToList();
     }
 }

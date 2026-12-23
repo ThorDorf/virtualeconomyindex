@@ -122,7 +122,7 @@ else
 @if (Model.Chart is { ValueText: not null } chart)
 {
   <div class="page-section hub-index">
-    <vc:stage heading-level="2" content="@(new StageContent(chart.Title, Lead: chart.BaseStatement, Tint: IndexPages.StageHue(chart.Path.Trim('/').Split('/')[^1]), Number: chart.ValueText, ChangePercent: chart.ChangePercent, ChangeWindow: Text["Window" + chart.Data.Range].Value, Note: Text["IndexNote"].Value, Points: chart.Data.Points, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: chart.Path))" />
+    <vc:stage heading-level="2" content="@(new StageContent(chart.Title, Lead: chart.BaseStatement, Tint: IndexPages.StageHue(chart.Path.Trim('/').Split('/')[^1]), Number: chart.ValueText, Note: Text["IndexNote"].Value, Points: chart.Data.Points, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: chart.Path))" />
   </div>
 }
 @if (Model.NewestContainers.Count > 0)

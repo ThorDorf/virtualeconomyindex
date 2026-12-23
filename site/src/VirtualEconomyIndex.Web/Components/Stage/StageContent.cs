@@ -21,7 +21,7 @@ namespace VirtualEconomyIndex.Web.Components.Stage;
 /// <param name="ChangeWindow">The words after <paramref name="ChangePercent"/>, such as "in 24 hours".</param>
 /// <param name="Note">What the number is, such as "Typical price, Field-Tested".</param>
 /// <param name="UpdatedAt">When the number was last updated.</param>
-/// <param name="Points">The line, oldest first. Fewer than two draw none.</param>
+/// <param name="Points">The line, oldest first. Less than a week draws none.</param>
 /// <param name="PointFormat">How the script prints a value of the line; must match <paramref name="Number"/>.</param>
 /// <param name="Choices">The choices of the line, such as time ranges: plain links.</param>
 /// <param name="ChoicesLabel">The accessible name of <paramref name="Choices"/>.</param>

@@ -18,11 +18,16 @@ public sealed class StageGraphViewComponent : ViewComponent
     /// <summary>The empty edge the renderer leaves around the line.</summary>
     private const int RendererPadding = 2;
 
-    /// <param name="points">The daily closes, oldest first; a missing day keeps the close before it. Fewer than two draw nothing.</param>
+    /// <param name="points">The daily closes, oldest first; a missing day keeps the close before it. Less than a week draws nothing.</param>
     /// <param name="format">How the script prints the value of a day; US dollars when null.</param>
     public IViewComponentResult Invoke(IReadOnlyList<ChartPoint> points, StageNumberFormat? format = null)
     {
         ArgumentNullException.ThrowIfNull(points);
+        if (!PeriodChange.IsLine(points))
+        {
+            return Content(string.Empty);
+        }
+
         format ??= StageNumberFormat.Dollars;
 
         // One close per day, so that the script finds the day of a point by counting from the first day.

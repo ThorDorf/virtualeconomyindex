@@ -262,6 +262,7 @@ internal sealed class HomePageQuery(
                     ListedValue = price.ListedValue,
                     CalculatedAtUtc = price.CalculatedAtUtc,
                     VariantIdentifier = price.VariantIdentifier,
+                    VersionLabel = item.Variants.Count > 1 ? item.DefaultVariant!.Label : null,
                 })
             .Take(TopItemCount)
             .ToListAsync(cancellationToken);
@@ -279,7 +280,8 @@ internal sealed class HomePageQuery(
                 row.ChangePercent7Days,
                 row.ChangePercent30Days,
                 row.ListedValue,
-                row.VariantIdentifier))
+                row.VariantIdentifier,
+                row.VersionLabel))
             .ToList();
     }
 

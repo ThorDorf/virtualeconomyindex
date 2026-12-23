@@ -4,16 +4,13 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.PriceChart;
-using VirtualEconomyIndex.Web.Features.Images;
 
 namespace VirtualEconomyIndex.Web.Pages.Games.Hub;
 
 /// <summary>Turns the items with the highest listed value into the market map and the budget row of the game hub.</summary>
 public sealed class MarketMapBuilder(
     IDisplayFormatter formatter,
-    IItemPictureColour pictureColour,
     IStringLocalizer<MarketMapBuilder> text,
     IOptions<GameHubOptions> options)
 {
@@ -51,7 +48,7 @@ public sealed class MarketMapBuilder(
                 candidate == ChartRangeLinks.Default ? path : path + "?" + ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(candidate),
                 candidate == used)).ToList();
 
-        return new MarketMapModel(shown.Select(item => Tile(item, used)).ToList(), choices, known.Contains(used));
+        return new MarketMapModel(shown.Select(item => Tile(item, used)).ToList(), choices, known.Contains(used) ? text["Caption", text["Period" + used].Value].Value : text["CaptionWithoutChanges"].Value);
     }
 
     /// <summary>Items with a picture spread evenly from the cheapest to the most expensive; empty when there are too few to choose from.</summary>
@@ -74,7 +71,7 @@ public sealed class MarketMapBuilder(
         // The start price is one in dollars; in a currency of a game the row starts a third of the way up.
         var start = formatter.PricesAreConvertible ? row.MinBy(item => Math.Abs(item.Price.Amount - options.Value.BudgetStartPrice)) : row[row.Count / 3];
         return row
-            .Select(item => new BudgetItem(item.Name, item.PagePath, item.ImageSourceUrl!, formatter.FormatPrice(item.Price.Amount), IsStart: ReferenceEquals(item, start)))
+            .Select(item => new BudgetItem(item.Name, item.PagePath, item.ImageSourceUrl!, formatter.FormatPrice(item.Price.Amount), IsStart: ReferenceEquals(item, start), Version: item.VersionLabel))
             .ToList();
     }
 
@@ -93,8 +90,7 @@ public sealed class MarketMapBuilder(
             item.PagePath,
             item.ImageSourceUrl,
             change is null ? null : formatter.FormatChangePercent(change),
-            change is { } percent ? Step(percent) : null,
-            ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.ImageSourceUrl)));
+            change is { } percent ? Step(percent) : null);
     }
 
     private int Step(decimal changePercent)

@@ -11,6 +11,10 @@
         <a class="budget-row__item" href="@item.Path">
           <item-image class="budget-row__image" image-key="@item.ImageKey" alt="" size="256" />
           <span class="budget-row__name"><item-name text="@item.Name" /></span>
+          @if (item.Version is not null)
+          {
+            <span class="budget-row__version">@item.Version</span>
+          }
           <span class="budget-row__price numeric">@item.PriceText</span>
         </a>
       </li>
