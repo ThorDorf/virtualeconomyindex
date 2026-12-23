@@ -2,7 +2,7 @@
   "Jobs": {
     "WarframeCatalogueImportJob": {
       "Enabled": true,
-      "IntervalSeconds": 14400,
+      "IntervalSeconds": 604800,
       "RunAtStartup": true,
       "TimeoutSeconds": 45
     },
