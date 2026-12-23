@@ -120,6 +120,10 @@
     <vc:data-table caption="@Model.Heading" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="true" caption-hidden="true" />
   }
 </section>
+@if (Model.Pockets.Count > 0 && Model.SetName is { } setName)
+{
+  <vc:trading-card-set-worth game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" category-name="@setName" />
+}
 @if (Model.Summary.Count > 0)
 {
   <section class="page-section" aria-labelledby="item-list-summary-heading">

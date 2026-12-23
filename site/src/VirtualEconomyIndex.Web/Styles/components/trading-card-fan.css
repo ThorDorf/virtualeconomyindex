@@ -27,6 +27,13 @@
   .trading-card-fan > a.trading-card:nth-child(5):hover { transform: rotate(22deg) translateY(-6%); }
 }
 
+/* A stage with cards and a choice below the price: the line stays above the taller block of words. */
+@media (width < 48rem) {
+  .item-stage:has(.trading-card-fan):has(.choice-control) {
+    --stage-graph-foot: 19rem;
+  }
+}
+
 /* A set on the start page: a small fan on a tile, which is one link. */
 .trading-card-set {
   display: flex;
