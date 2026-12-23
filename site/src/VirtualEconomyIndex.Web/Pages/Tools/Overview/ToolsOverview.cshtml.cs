@@ -98,7 +98,7 @@ public sealed class ToolsOverviewModel(
         return groups;
     }
 
-    private GamesMenuGame LinkOf(GameListEntryReadModel game, string path, IReadOnlyDictionary<string, GameFace> faces)
+    private static GamesMenuGame LinkOf(GameListEntryReadModel game, string path, IReadOnlyDictionary<string, GameFace> faces)
     {
         var face = faces.GetValueOrDefault(game.Slug) ?? GameFace.None;
         return new GamesMenuGame(game.Name, path, face.ImageKey, face.Tint, face.FillsTile);
