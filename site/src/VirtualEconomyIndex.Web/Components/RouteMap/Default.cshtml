@@ -1,5 +1,6 @@
 @model VirtualEconomyIndex.Web.Components.RouteMap.RouteMapContent
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.RouteMap.RouteMapViewComponent> Text
+<require-style name="route-map" />
 @functions {
   private static string Number(decimal? value) => value?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
 }

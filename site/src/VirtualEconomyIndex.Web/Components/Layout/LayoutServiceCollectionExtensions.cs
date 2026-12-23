@@ -14,6 +14,7 @@ public static class LayoutServiceCollectionExtensions
         services.AddLocalization();
         services.TryAddSingleton<IStringLocalizer<Shared>, SharedStringLocalizer>();
         services.TryAddScoped<IPageScriptRegistry, PageScriptRegistry>();
+        services.TryAddScoped<IPageStyleRegistry, PageStyleRegistry>();
         services.TryAddSingleton<BodyEndPartialCatalogue>();
         return services;
     }

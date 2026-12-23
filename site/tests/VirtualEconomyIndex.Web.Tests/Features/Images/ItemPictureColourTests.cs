@@ -36,6 +36,16 @@ public sealed class ItemPictureColourTests
         Assert.Equal(step, colour.GetHueStep("https://community.cloudflare.steamstatic.com/economy/image/" + WhitePictureKey));
     }
 
+    [Theory]
+    [InlineData("object:potion-red", 1, true)]
+    [InlineData("object:coins-gold", 3, true)]
+    [InlineData("object:bone-neutral", null, false)]
+    public void A_drawing_has_the_colour_of_its_name(string key, int? step, bool isClear)
+    {
+        Assert.Equal(step, colour.GetHueStep(key));
+        Assert.Equal(isClear, colour.HasClearColour(key));
+    }
+
     [Fact]
     public void Unmeasured_pictures_have_steps_across_the_colour_circle()
     {

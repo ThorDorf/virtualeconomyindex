@@ -16,6 +16,9 @@
   <data name="Window.24-hours" xml:space="preserve"><value>24 hours</value></data>
   <data name="Window.7-days" xml:space="preserve"><value>7 days</value></data>
   <data name="Window.30-days" xml:space="preserve"><value>30 days</value></data>
+  <data name="WindowShort.24-hours" xml:space="preserve"><value>1D</value></data>
+  <data name="WindowShort.7-days" xml:space="preserve"><value>1W</value></data>
+  <data name="WindowShort.30-days" xml:space="preserve"><value>1M</value></data>
   <data name="WindowTabsLabel" xml:space="preserve"><value>Time window</value></data>
   <data name="GainersTableHeading" xml:space="preserve"><value>The full list of gainers</value></data>
   <data name="LosersTableHeading" xml:space="preserve"><value>The full list of losers</value></data>
