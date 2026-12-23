@@ -53,4 +53,38 @@
   <data name="ColumnFrequency" xml:space="preserve"><value>How often</value></data>
   <data name="ColumnAttribution" xml:space="preserve"><value>Attribution</value></data>
   <data name="ColumnTermsReadOn" xml:space="preserve"><value>Terms read on</value></data>
+  <data name="CheapestCaption" xml:space="preserve"><value>Lowest prices of all items</value></data>
+  <data name="CheapestCategoryCaption" xml:space="preserve"><value>{0}: the lowest prices</value></data>
+  <data name="MostExpensiveCaption" xml:space="preserve"><value>Highest prices of all items</value></data>
+  <data name="MostExpensiveCategoryCaption" xml:space="preserve"><value>{0}: the highest prices</value></data>
+  <data name="PriceRankingSource" xml:space="preserve"><value>Ranked by this site’s reference price, only items sold on several marketplaces. The lowest price is before buyer fees. Last updated {0}.</value></data>
+  <data name="ColumnAskedOn" xml:space="preserve"><value>Where</value></data>
+  <data name="StatTrakPremiumCaption" xml:space="preserve"><value>Where StatTrak adds the most to the price</value></data>
+  <data name="StatTrakCheaperCaption" xml:space="preserve"><value>Skins that cost less with StatTrak</value></data>
+  <data name="StatTrakByPriceCaption" xml:space="preserve"><value>What StatTrak adds, by price of the skin</value></data>
+  <data name="ColumnPriceWithoutStatTrak" xml:space="preserve"><value>Price without StatTrak</value></data>
+  <data name="ColumnPriceWithStatTrak" xml:space="preserve"><value>With StatTrak</value></data>
+  <data name="ColumnDifference" xml:space="preserve"><value>Difference</value></data>
+  <data name="ColumnTypicalDifference" xml:space="preserve"><value>Typical difference</value></data>
+  <data name="ColumnCheaperWithStatTrak" xml:space="preserve"><value>Cheaper with StatTrak</value></data>
+  <data name="ColumnSkinsCompared" xml:space="preserve"><value>Prices compared</value></data>
+  <data name="PriceStepAll" xml:space="preserve"><value>All prices</value></data>
+  <data name="PriceStepUnder" xml:space="preserve"><value>Under {0}</value></data>
+  <data name="PriceStepBetween" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="PriceStepFrom" xml:space="preserve"><value>{0} and more</value></data>
+  <data name="TrainingCostsCaption" xml:space="preserve"><value>Cost of level 99 by method</value></data>
+  <data name="ColumnMethod" xml:space="preserve"><value>Method</value></data>
+  <data name="ColumnCostOfHighestLevel" xml:space="preserve"><value>Cost of level 99</value></data>
+  <data name="ColumnWhatItTakes" xml:space="preserve"><value>What it takes</value></data>
+  <data name="SkillCostsCaption" xml:space="preserve"><value>Cost of level 99 by skill</value></data>
+  <data name="ColumnSkill" xml:space="preserve"><value>Skill</value></data>
+  <data name="ColumnCheapestMethod" xml:space="preserve"><value>Cheapest method</value></data>
+  <data name="SkillCostsSource" xml:space="preserve"><value>Source: Grand Exchange prices, from level 1 to 99 with one method. How each figure is made is on the page of the skill.</value></data>
+  <data name="HighAlchemyCaption" xml:space="preserve"><value>High Level Alchemy: what earns the most</value></data>
+  <data name="ColumnProfitPerCast" xml:space="preserve"><value>Profit per cast</value></data>
+  <data name="ColumnProfitPerBuyLimit" xml:space="preserve"><value>Profit per buy limit</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="ColumnAlchemyValue" xml:space="preserve"><value>Coins from the spell</value></data>
+  <data name="ColumnBuyLimit" xml:space="preserve"><value>Buy limit</value></data>
+  <data name="HighAlchemySource" xml:space="preserve"><value>Source: Grand Exchange prices, with one {0} per cast at {1}. Items that trade less in a day than one buy limit are left out. Last updated {2}.</value></data>
 </root>

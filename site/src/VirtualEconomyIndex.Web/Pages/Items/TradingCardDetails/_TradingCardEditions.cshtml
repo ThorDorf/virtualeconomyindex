@@ -1,0 +1,19 @@
+@model VirtualEconomyIndex.Web.Pages.Items.TradingCardDetails.TradingCardEditionsModel
+<section class="page-section" aria-labelledby="card-editions-heading">
+  <h2 id="card-editions-heading">@Model.Heading</h2>
+  @if (Model.GapText is not null)
+  {
+    <p>@Model.GapText</p>
+  }
+  <ul class="item-grid item-grid--four-columns">
+    @foreach (var edition in Model.Editions)
+    {
+      <li>
+        <article class="item-card" data-item-tint="@Model.Tint">
+          <p class="item-card__name"><span class="item-card__title">@edition.Label</span></p>
+          <p class="category-card__price numeric">@edition.PriceText</p>
+        </article>
+      </li>
+    }
+  </ul>
+</section>

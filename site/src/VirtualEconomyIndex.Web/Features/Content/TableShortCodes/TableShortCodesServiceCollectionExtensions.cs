@@ -37,6 +37,13 @@ public static class TableShortCodesServiceCollectionExtensions
         services.AddScoped<ITableShortCodeSource, IndexConstituentsTableSource>();
         services.AddScoped<ITableShortCodeSource, VariantPricesTableSource>();
         services.AddScoped<ITableShortCodeSource, DataSourcesTableSource>();
+        services.AddScoped<ITableShortCodeSource, CheapestTableSource>();
+        services.AddScoped<ITableShortCodeSource, MostExpensiveTableSource>();
+        services.AddScoped<ITableShortCodeSource, StatTrakPremiumTableSource>();
+        services.AddScoped<ITableShortCodeSource, StatTrakPremiumByPriceTableSource>();
+        services.AddScoped<ITableShortCodeSource, TrainingCostsTableSource>();
+        services.AddScoped<ITableShortCodeSource, SkillCostsTableSource>();
+        services.AddScoped<ITableShortCodeSource, HighAlchemyTableSource>();
         return services;
     }
 }

@@ -58,6 +58,22 @@ public sealed class PageCurrencyTests
     }
 
     [Fact]
+    public async Task A_text_shows_the_currency_of_the_game_it_is_about_and_only_that_text()
+    {
+        var formatter = CreateFormatter(null);
+
+        Assert.Equal("1,234 gp", await FormatInTextAsync("osrs"));
+        Assert.Equal("$1,234.00", formatter.FormatPrice(1234m));
+
+        async Task<string> FormatInTextAsync(string gameSlug)
+        {
+            PageCurrency.UseGameOfText(gameSlug);
+            await Task.Yield();
+            return formatter.FormatPrice(1234m);
+        }
+    }
+
+    [Fact]
     public void A_currency_code_that_is_given_wins_over_the_page()
     {
         Assert.Equal("$12.50", CreateFormatter("osrs").FormatPrice(12.5m, "USD"));
