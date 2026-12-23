@@ -4,7 +4,7 @@
     @foreach (var item in Model.Items)
     {
         <li>
-          <a class="picture-navigation__link" href="@item.Url" aria-current="@(item.IsCurrent ? "page" : null)">
+          <a class="picture-navigation__link" href="@item.Url" rel="@item.Relation" aria-current="@(item.IsCurrent ? "page" : null)">
             <span class="picture-navigation__picture">
               @if (!string.IsNullOrWhiteSpace(item.ImageKey))
               {

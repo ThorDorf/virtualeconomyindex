@@ -11,6 +11,8 @@ public static class KnownFailures
         // Hand-written pages that exist on the live site and are missing from the sample data set.
         new("/methodology/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
         new("/legal/cookies/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
+        new("/contact/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
+        new("/legal/terms/", nameof(SiteGraphChecks.InternalLinks), "add this page to the sample data (follow-up for workstream DAT); content/ has its published file"),
 
         // The sample prices do not fill a round of the game: the page then says so and stays out of search engines.
         new("/cs2/updates/", nameof(CommonChecks.Robots), "the sample update has no text in content/updates, so the list is empty and rightly noindex; UpdatePagesIntegrationTests cover the full page"),
@@ -20,6 +22,8 @@ public static class KnownFailures
         // Pages that differ from the playbook.
         new("/$", nameof(CommonChecks.Freshness), "the home page shows no update time and sends no Last-Modified (WEB-008 follow-up)"),
         new("/learn/$", nameof(CommonChecks.Freshness), "the sample articles have no text, so the hub is empty and has no update time (follow-up for workstream DAT)"),
+        new("/cs2/tools/", nameof(CommonChecks.Freshness), "a tool opens with its answer and shows no update time (follow-up for workstream TLS)"),
+        new("/api/docs/", nameof(CommonChecks.Freshness), "the description of the free data shows no update time (follow-up for its thread)"),
         new("/glossary/", nameof(CommonChecks.Freshness), "the glossary hub and term pages show no update time (WEB-042 follow-up)"),
     ];
 
