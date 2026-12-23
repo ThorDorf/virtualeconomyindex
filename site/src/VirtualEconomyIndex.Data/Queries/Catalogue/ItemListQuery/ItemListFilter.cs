@@ -40,6 +40,9 @@ public sealed record ItemListFilter(
     /// <summary>Only the items with these slugs; empty for all.</summary>
     public IReadOnlyList<string> ItemSlugs { get; init; } = [];
 
+    /// <summary>The days of daily closes each item brings with it, today included.</summary>
+    public int HistoryDays { get; init; } = 30;
+
     /// <summary>Whether the filter is one of the site's own and not typed by a visitor, so that its lists may be cached.</summary>
     public bool IsFixed { get; init; }
 }

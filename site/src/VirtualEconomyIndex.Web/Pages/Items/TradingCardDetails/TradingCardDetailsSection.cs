@@ -5,6 +5,7 @@ using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Domain.Slugs;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.SealedBoxes;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
 
@@ -16,6 +17,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.TradingCardDetails;
 /// </summary>
 public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetailsSection> text,
     IPageIndexStateResolver indexStates,
+    SealedBoxReader boxes,
     IDisplayFormatter formatter) : IPageSection<ItemPageContext>
 {
     public int Order => 350;
@@ -53,6 +55,12 @@ public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetail
             if (product.SetReleasedOn is { } releasedOn)
             {
                 facts.Add(new TradingCardFact(text["SetReleased"].Value, formatter.FormatDate(new DateTimeOffset(releasedOn.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))));
+            }
+
+            var kindSlug = SlugGenerator.Generate(product.SealedKind!, nameof(ItemCategory), product.ProductIdentifier).Value;
+            if (boxes.Read(item.Game.Slug, kindSlug, item.Item.Name, product)?.ShopPrice is { } shopPrice)
+            {
+                facts.Add(new TradingCardFact(text["ShopPrice"].Value, formatter.FormatPrice(shopPrice)));
             }
 
             // A set without a page of its own, or with an address that was already taken, gets no link.
