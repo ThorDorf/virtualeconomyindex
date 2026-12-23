@@ -59,7 +59,7 @@ public sealed class EditorialShowcaseBuilder(
         if (ItemsToShow(document) is { Count: > 0 } itemSlugs
             && await itemPageQuery.GetAsync(GameSlug(document), itemSlugs[0], cancellationToken) is { Item.ImageSourceUrl: { Length: > 0 } imageKey })
         {
-            return new EditorialPicture(imageKey, pictureColour.GetHueStep(imageKey));
+            return new EditorialPicture(imageKey, pictureColour.GetHueStep(imageKey, GameSlug(document)));
         }
 
         return FindPicture(document);
@@ -148,7 +148,7 @@ public sealed class EditorialShowcaseBuilder(
         var path = await FindPathAsync(item, cancellationToken);
         var picture = string.IsNullOrEmpty(item.Item.ImageSourceUrl)
             ? FindPicture(document)
-            : new EditorialPicture(item.Item.ImageSourceUrl, pictureColour.GetHueStep(item.Item.ImageSourceUrl));
+            : new EditorialPicture(item.Item.ImageSourceUrl, pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug));
         return new EditorialShowcase(
             picture.ImageKey,
             picture.Tint,

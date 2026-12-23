@@ -198,7 +198,7 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
         command.CommandText =
             "INSERT INTO content_pages (created_at_utc, content_type, source_path, url_path, title, description, author_slug, game_identifier, "
             + "related_entity_type, related_entity_identifier, published_on, updated_on, is_draft, content_hash) "
-            + "SELECT created_at_utc, content_type, @sourcePath, @urlPath, @title, description, author_slug, game_identifier, NULL, NULL, "
+            + "SELECT created_at_utc, content_type, @sourcePath, @urlPath, @title, description, author_slug, (SELECT identifier FROM games WHERE slug = 'cs2'), NULL, NULL, "
             + "published_on, updated_on, 0, SHA2(@sourcePath, 256) FROM content_pages WHERE url_path = '" + SampleArticlePath + "'";
         command.Parameters.AddWithValue("@sourcePath", "content/articles/" + slug + ".md");
         command.Parameters.AddWithValue("@urlPath", "/learn/" + slug + "/");
