@@ -48,6 +48,7 @@ Steam Community Market prices come from public pages, read slowly. It is the fir
 
 - **Counter-Strike 2 items.** Names, collections and cases come from the ByMykel CSGO-API data set under the MIT licence. The names, descriptions and pictures in it belong to Valve Corporation.
 - **Exchange rates.** European Central Bank euro foreign exchange reference rates. They are for information only, so a converted price is a guide.
+- **Older Hypixel SkyBlock prices.** Daily Bazaar prices from before our own records come from [SkyCofl](https://sky.coflnet.com/data), shown with its permission.
 - **Interactive charts.** TradingView Lightweight Charts, under the Apache License 2.0.
 
 ## Trademarks

@@ -47,6 +47,7 @@ public static class TableShortCodesServiceCollectionExtensions
         services.AddScoped<ITableShortCodeSource, StatTrakPremiumByPriceTableSource>();
         services.AddScoped<ITableShortCodeSource, TrainingCostsTableSource>();
         services.AddScoped<ITableShortCodeSource, SkillCostsTableSource>();
+        services.AddScoped<HighAlchemyRanking>();
         services.AddScoped<ITableShortCodeSource, HighAlchemyTableSource>();
         return services;
     }

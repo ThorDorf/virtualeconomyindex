@@ -9,12 +9,14 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-23
 machine-assisted: true
 metric: cs2-market-capitalisation
 changelog:
   - date: 2026-12-18
     change: "First publication"
+  - date: 2026-12-23
+    change: "A change is shown only between days that counted the same things. The close of 22 December 2026, the opening evening, had counted a part of the listings and was removed."
 related-tools: []
 related-items: []
 related-terms: []
@@ -54,6 +56,7 @@ The marketplaces that supply prices are listed on [Data sources](/methodology/da
 
 ## Edge cases
 
+- **More is counted than the day before.** A new marketplace or many new listings raise the figure without any price moving. When the value is more than 8 percent away from the previous daily close, no change is shown until the next closes confirm the new level.
 - **Items listed on two marketplaces.** An item listed on two marketplaces at once is counted twice, because the daily listings total adds the listings of every eligible marketplace. This is a known limit of the figure.
 - **Thin reference prices.** A reference price from one or two eligible marketplaces carries the low-confidence badge. A variant with one eligible marketplace is left out of the game figure. A variant with two is included, with its badge.
 - **No reference price.** A variant without a reference price has no result from the formula, so it adds nothing to the game figure.

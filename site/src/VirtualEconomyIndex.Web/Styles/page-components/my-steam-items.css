@@ -168,42 +168,81 @@
   margin-top: 10px;
 }
 
-.my-items__games {
+/* The way in from other pages. */
+.my-items-invite {
+  --my-items-ink: #17171a;
+
   display: grid;
-  gap: 12px;
-  margin: 10px 0 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 60rem;
+  margin: 48px auto;
+  padding: 24px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: oklch(0.84 0.105 var(--tint-hue));
+  color: var(--my-items-ink);
+}
+
+.my-items-invite h2,
+.my-items-invite p {
+  margin: 0 0 14px;
+  color: inherit;
+}
+
+.my-items-invite img {
+  width: clamp(120px, 28vw, 240px);
+  height: auto;
+  border-radius: 16px;
+}
+
+.my-items__game .my-items-invite {
+  display: none;
+}
+
+/* Waiting: the place in the line above, the game below it over the rest of the screen. */
+.my-items__line {
+  text-align: center;
+}
+
+.my-items__line p {
+  margin: 8px 0 0;
+}
+
+.my-items--waiting:has(.my-items__game:not([hidden])) {
+  --my-items-line: 84px;
+
+  align-content: start;
+  gap: 0;
   padding: 0;
-  list-style: none;
-  font-size: 1.375rem;
-  letter-spacing: -0.015em;
+}
+
+.my-items--waiting:has(.my-items__game:not([hidden])) .my-items__line {
+  display: grid;
+  align-content: center;
+  height: var(--my-items-line);
+}
+
+.my-items--waiting:has(.my-items__game:not([hidden])) .my-items__heading {
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+}
+
+.my-items--waiting:has(.my-items__game:not([hidden])) .my-items__lead {
+  margin: 4px 0 0;
+  font-size: 1rem;
 }
 
 .my-items__game {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  opacity: 0.45;
+  width: 100%;
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
-.my-items__game--read,
-.my-items__game--now {
-  opacity: 1;
-}
-
-.my-items__game--now {
-  animation: my-items-reading 1.4s ease-in-out infinite;
-}
-
-@keyframes my-items-reading {
-  50% {
-    opacity: 0.35;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .my-items__game--now {
-    animation: none;
-  }
+.my-items__game .price-game {
+  height: calc(100svh - 56px - var(--my-items-line));
 }
 
 @media (width >= 56rem) {

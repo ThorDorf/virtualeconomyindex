@@ -13,6 +13,7 @@ public sealed class MySteamItemsStore(IOptions<MySteamItemsOptions> options, Tim
 
     private readonly Lock changes = new();
     private readonly Dictionary<string, MySteamItemsRead> reads = new(StringComparer.Ordinal);
+    private long lastNumber;
 
     public MySteamItemsRead? Find(string? token)
     {
@@ -34,10 +35,30 @@ public sealed class MySteamItemsStore(IOptions<MySteamItemsOptions> options, Tim
         }
     }
 
+    /// <summary>
+    /// The visitors who are waiting and still there, in the order they are read. Who wants more games for a finished picture comes
+    /// after everybody who has none yet.
+    /// </summary>
+    public IReadOnlyList<MySteamItemsRead> GetLine()
+    {
+        var now = timeProvider.GetUtcNow();
+        var seenSince = now.AddSeconds(-options.Value.AwaySeconds);
+        lock (changes)
+        {
+            return [.. reads.Values
+                .Where(read => read.State == MySteamItemsState.Reading && read.ExpiresAt > now && read.LastSeenAt >= seenSince)
+                .OrderBy(read => read.IsEveryGameWanted)
+                .ThenBy(read => read.Number)];
+        }
+    }
+
     public MySteamItemsRead Add(SteamProfileReference profile)
     {
         var now = timeProvider.GetUtcNow();
-        var read = new MySteamItemsRead(RandomNumberGenerator.GetString(TokenAlphabet, TokenLength), profile, now.AddMinutes(options.Value.KeepMinutes));
+        var read = new MySteamItemsRead(RandomNumberGenerator.GetString(TokenAlphabet, TokenLength), profile, Interlocked.Increment(ref lastNumber), now)
+        {
+            ExpiresAt = now.AddMinutes(options.Value.KeepMinutes),
+        };
         lock (changes)
         {
             foreach (var old in reads.Values.Where(old => old.ExpiresAt <= now).ToList())
@@ -47,7 +68,7 @@ public sealed class MySteamItemsStore(IOptions<MySteamItemsOptions> options, Tim
 
             if (reads.Count >= options.Value.MaximumKeptResults)
             {
-                reads.Remove(reads.Values.MinBy(old => old.ExpiresAt)!.Token);
+                reads.Remove(reads.Values.MinBy(old => (old.State == MySteamItemsState.Reading, old.ExpiresAt))!.Token);
             }
 
             reads.Add(read.Token, read);

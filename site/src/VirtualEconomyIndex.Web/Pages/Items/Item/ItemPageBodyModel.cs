@@ -34,6 +34,7 @@ public sealed record ItemPageBodyModel(
     bool IsLowConfidence,
     DateTime? DataUpdatedAtUtc,
     OutboundMarketplaceLink? CheapestLink,
+    OutboundMarketplaceLink? EbayLink,
     IReadOnlyList<VariantCell> VariantCells,
     string? CurrentVariantUrl,
     string? ShownVariantUrl,
