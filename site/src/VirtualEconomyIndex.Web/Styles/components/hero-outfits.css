@@ -88,7 +88,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: calc(var(--spacing) * 4);
+  padding-block-end: calc(var(--spacing) * 4);
   color: var(--color-ink);
   text-decoration: none;
 }
@@ -107,8 +107,19 @@
   object-fit: contain;
 }
 
+.hero-outfits__name,
+.hero-outfits__offer {
+  padding-inline: calc(var(--spacing) * 4);
+}
+
 .hero-outfits__name {
   font-weight: 600;
+}
+
+@media (width < 48rem) {
+  .hero-outfits__parts > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 .hero-outfits__offer {
@@ -117,6 +128,14 @@
 
 @media (width >= 48rem) {
   .hero-outfits__parts {
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hero-outfits__parts:has(> li:nth-child(4):last-child, > li:nth-child(n + 7)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .hero-outfits__parts:has(> li:nth-child(5):last-child) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
