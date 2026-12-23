@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Components.SiteHeader;
+using VirtualEconomyIndex.Web.Features.Images;
 
 namespace VirtualEconomyIndex.Web.Components.GamesMenu;
 
@@ -15,8 +16,11 @@ namespace VirtualEconomyIndex.Web.Components.GamesMenu;
 public sealed class GamesMenuViewComponent(
     IStringLocalizer<GamesMenuViewComponent> localizer,
     IStringLocalizerFactory localizerFactory,
-    IOptions<GamesMenuOptions> options) : ViewComponent
+    IOptions<GamesMenuOptions> options,
+    IItemImageUrlProvider imageUrlProvider) : ViewComponent
 {
+    private const int PictureWidthPixels = 256;
+
     /// <param name="games">The entries of <see cref="NavigationArea.HeaderGameMenu"/>.</param>
     /// <param name="currentGamePath">The path of the game of the page; null, or a path that is not in <paramref name="games"/>, for no game.</param>
     /// <param name="gameLinks">The pages of that game.</param>
@@ -56,7 +60,7 @@ public sealed class GamesMenuViewComponent(
             name,
             picture?.ShortName ?? name,
             entry.Path,
-            picture?.Url,
+            picture is null ? null : imageUrlProvider.GetUrl(picture.ImageKey, PictureWidthPixels),
             ItemTintColour.AttributeValue(picture?.Tint));
     }
 }

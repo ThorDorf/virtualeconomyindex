@@ -37,6 +37,11 @@
   aspect-ratio: 4 / 3;
 }
 
+/* A picture of 96 by 96 pixels, enlarged without blur. */
+.item-image--pixels:not(.item-image--64) {
+  image-rendering: pixelated;
+}
+
 picture.item-image > img {
   display: block;
   width: 100%;

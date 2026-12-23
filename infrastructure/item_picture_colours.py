@@ -15,7 +15,10 @@ own background, as in Dota 2. A picture with neither has no line.
 With --other-games it reads the pictures of the games of Ingestion.Waxpeer.json from Waxpeer's price lists instead, and adds
 their lines to the file.
 
-Usage: item_picture_colours.py WORK_FOLDER [--other-games] [--contact-sheet FILE.png]
+With --game-databases it does the same for the games whose pictures come from the publisher's own pages (RuneScape, Path of
+Exile). Such a picture has no Steam key, so the whole address is hashed.
+
+Usage: item_picture_colours.py WORK_FOLDER [--other-games | --game-databases] [--contact-sheet FILE.png]
 WORK_FOLDER keeps one result per picture, so a stopped run continues where it was.
 """
 
@@ -39,6 +42,11 @@ from PIL import Image, ImageDraw
 REPOSITORY = Path(__file__).resolve().parent.parent
 CATALOGUE_SETTINGS = REPOSITORY / "site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.ByMykelCatalogue.json"
 WAXPEER_SETTINGS = REPOSITORY / "site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Waxpeer.json"
+RUNESCAPE_GAMES = {"RuneScapeWiki": "OldSchoolRuneScape", "RuneScape3Wiki": "RuneScape3"}
+OLD_SCHOOL_PICTURE = "/m=itemdb_oldschool/obj_big.gif?id="
+OLD_SCHOOL_ICON = "https://static.runelite.net/cache/item/icon/{0}.png"
+PATH_OF_EXILE_GAMES = ["PathOfExile", "PathOfExile2"]
+USER_AGENT = "item-picture-colours/1.0"
 OUTPUT = REPOSITORY / "site/src/VirtualEconomyIndex.Web/Features/Images/item-picture-colours.txt"
 CATALOGUE_FILES = ["skins", "crates", "stickers", "agents", "keychains", "keys", "patches", "music_kits", "graffiti"]
 STEAM_PICTURE_PATH = "/economy/image/"
@@ -64,7 +72,7 @@ PINK_MARGIN = 8
 def download(address):
     for attempt in range(4):
         try:
-            with urllib.request.urlopen(address, timeout=30) as response:
+            with urllib.request.urlopen(urllib.request.Request(address, headers={"User-Agent": USER_AGENT}), timeout=30) as response:
                 return response.read()
         except urllib.error.HTTPError as error:
             if error.code in (404, 410):
@@ -97,6 +105,35 @@ def read_other_games():
                 address = "https://community.akamai.steamstatic.com" + path + picture.partition("/")[0].partition("?")[0]
                 names.setdefault(address, item["name"])
     return names
+
+
+def read_settings(project, name):
+    return json.loads((REPOSITORY / f"site/src/VirtualEconomyIndex.{project}/Configuration/{project}.{name}.json").read_text(encoding="utf-8"))
+
+
+def read_game_databases():
+    """The same map for the games whose catalogue import builds the picture address from its own settings."""
+    names = {}
+    for connector, game in RUNESCAPE_GAMES.items():
+        source = read_settings("Ingestion", connector)["Connectors"][connector]
+        pattern = read_settings("Worker", game + "CatalogueImportJob")["CatalogueImport"][game]["PictureAddressPattern"]
+        for item in json.loads(download(source["BaseAddress"] + source["MappingPath"])):
+            names[pattern.format(item["id"])] = item["name"]
+    for game in PATH_OF_EXILE_GAMES:
+        base = read_settings("Worker", game + "CatalogueImportJob")["CatalogueImport"][game]["PictureBaseAddress"]
+        for item in read_settings("Ingestion", "Game." + game)["CatalogueImport"][game]["Items"].values():
+            if "Picture" in item:
+                names.setdefault(base + item["Picture"], item["Name"])
+    return names
+
+
+def small(address):
+    """The address to measure: Steam's small size, and for Old School RuneScape the same model from a host that answers much faster."""
+    if STEAM_PICTURE_PATH in address:
+        return address + SMALL_SIZE
+    if OLD_SCHOOL_PICTURE in address:
+        return OLD_SCHOOL_ICON.format(address.partition(OLD_SCHOOL_PICTURE)[2])
+    return address
 
 
 def oklch(pixels):
@@ -154,7 +191,7 @@ def step(measurement):
 
 
 def key(address):
-    return hashlib.sha256(address.partition(STEAM_PICTURE_PATH)[2].encode("utf-8")).hexdigest()[:KEY_LENGTH]
+    return hashlib.sha256((address.partition(STEAM_PICTURE_PATH)[2] or address).encode("utf-8")).hexdigest()[:KEY_LENGTH]
 
 
 def measure_all(folder, addresses):
@@ -169,7 +206,7 @@ def measure_all(folder, addresses):
 
     def work(address):
         try:
-            return address, measure(download(address + SMALL_SIZE))
+            return address, measure(download(small(address)))
         except (OSError, ValueError) as error:
             print(f"skipped {address[-40:]}: {error}", file=sys.stderr)
             return address, None
@@ -194,7 +231,7 @@ def draw_contact_sheet(path, names, results):
         left, top = index % 10 * 150, index // 10 * 150
         colour_step = step(results[address])
         draw.rectangle((left, top, left + 148, top + 148), fill=(225, 225, 225) if colour_step is None else example_colour(colour_step))
-        picture = Image.open(io.BytesIO(download(address + SMALL_SIZE))).convert("RGBA")
+        picture = Image.open(io.BytesIO(download(small(address)))).convert("RGBA")
         picture.thumbnail((110, 110))
         sheet.paste(picture, (left + 20, top + 5), picture)
         hue, colour, share, strong, _ = results[address]
@@ -217,18 +254,20 @@ def example_colour(colour_step):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("work_folder", type=Path)
-    parser.add_argument("--other-games", action="store_true")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--other-games", action="store_true")
+    source.add_argument("--game-databases", action="store_true")
     parser.add_argument("--contact-sheet", type=Path)
     options = parser.parse_args()
     options.work_folder.mkdir(parents=True, exist_ok=True)
 
-    names = read_other_games() if options.other_games else read_catalogue()
+    names = read_other_games() if options.other_games else read_game_databases() if options.game_databases else read_catalogue()
     results = {address: value for address, value in measure_all(options.work_folder, list(names)).items() if address in names}
     if len(results) < len(names):
         sys.exit(f"{len(names) - len(results)} pictures could not be measured. Run it again; the others are kept.")
     marks = {key(address): ("" if step(value) is None else str(step(value))) + ("f" if value[4] else "") for address, value in results.items()}
     lines = {f"{address_key} {mark}" for address_key, mark in marks.items() if mark}
-    if options.other_games:
+    if options.other_games or options.game_databases:
         lines |= {line for line in OUTPUT.read_text(encoding="ascii").splitlines() if line.partition(" ")[0] not in marks}
     lines = sorted(lines)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

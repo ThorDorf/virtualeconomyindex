@@ -32,6 +32,7 @@ public sealed class RuneScapeCatalogueImportJobOptions
     [Range(1, 1000)]
     public int BatchSize { get; set; }
 
-    /// <summary>Our own pictures by item name (<c>wwwroot/images/drawn/</c>); the source has pictures of the publisher, which we may not show.</summary>
-    public Dictionary<string, string> Pictures { get; } = new(StringComparer.Ordinal);
+    /// <summary>The address of the picture of an item in the game's own item database; {0} is the identifier of the item.</summary>
+    [Required]
+    public string PictureAddressPattern { get; set; } = string.Empty;
 }

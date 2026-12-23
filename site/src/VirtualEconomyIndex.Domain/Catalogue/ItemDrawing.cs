@@ -10,6 +10,9 @@ public static class ItemDrawing
 
     public static string KeyOf(string drawing, string colour) => Prefix + drawing + "-" + colour;
 
+    /// <summary>The picture a setting names: one of our drawings by its file name, or the whole address of a real picture.</summary>
+    public static string FromSetting(string value) => value.StartsWith("https://", StringComparison.Ordinal) ? value : Prefix + value;
+
     public static bool IsDrawing(string? imageSourceUrl) => imageSourceUrl?.StartsWith(Prefix, StringComparison.Ordinal) == true;
 
     /// <summary>The name of the file without its ending, for example <c>potion-red</c>, or null for a real picture.</summary>

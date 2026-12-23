@@ -91,6 +91,11 @@ public sealed class ItemImageTagHelper : TagHelper
             classes += " item-image--card";
         }
 
+        if (urlProvider.IsPixelPicture(ImageKey))
+        {
+            classes += " item-image--pixels";
+        }
+
         var doubleUrl = urlProvider.GetUrl(ImageKey, Size * 2);
         var loading = Priority
             ? "loading=\"eager\" fetchpriority=\"high\" decoding=\"async\""

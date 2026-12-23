@@ -21,6 +21,9 @@ public sealed class ListedCatalogueImportJobOptions : IValidatableObject
     [MinLength(1)]
     public Dictionary<string, ListedCatalogueItem> Items { get; set; } = [];
 
+    /// <summary>The address in front of <see cref="ListedCatalogueItem.Picture"/>; empty for a game without pictures.</summary>
+    public string PictureBaseAddress { get; set; } = string.Empty;
+
     /// <summary>Items written per transaction (at most 1,000, TECH-3).</summary>
     [Range(1, 1000)]
     public int BatchSize { get; set; }
@@ -36,4 +39,7 @@ public sealed class ListedCatalogueItem
     public string Name { get; set; } = string.Empty;
 
     public string Category { get; set; } = string.Empty;
+
+    /// <summary>The picture of the item in the game, after <see cref="ListedCatalogueImportJobOptions.PictureBaseAddress"/>; null for none.</summary>
+    public string? Picture { get; set; }
 }
