@@ -24,6 +24,14 @@ internal static class SourceHistoryImportOrder
         ];
     }
 
+    /// <summary>The order for a game besides the main one: most sold first.</summary>
+    public static IReadOnlyList<(VariantPosition Position, ImportVariant Variant)> CreateBySaleCount(IReadOnlyList<ImportVariant> variants) =>
+    [
+        .. variants
+            .Select(variant => (Position: new VariantPosition(0, false, -variant.SaleCount, variant.VariantIdentifier), Variant: variant))
+            .OrderBy(entry => entry.Position),
+    ];
+
     private static VariantPosition Place(ImportVariant variant, ILookup<(string PageType, int EntityIdentifier), CohortPage> places, int minimumMarketplaces)
     {
         var positions = places[("Item", variant.ItemIdentifier)]

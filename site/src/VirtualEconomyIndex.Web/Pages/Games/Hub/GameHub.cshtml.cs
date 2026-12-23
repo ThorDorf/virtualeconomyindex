@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Web.Components.GamesMenu;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
@@ -65,6 +66,7 @@ public sealed class GameHubModel(
     IStringLocalizer<GameHubModel> text,
     IOptions<GameHubOptions> options,
     IOptions<MoversListOptions> moversOptions,
+    IOptions<GamesMenuOptions> gamesMenuOptions,
     ItemPriceListShowroomBuilder showroomBuilder) : PublicPageModel
 {
     private const char NoBreakSpace = '\u00A0';
@@ -93,7 +95,7 @@ public sealed class GameHubModel(
     /// <summary>The budget row, or null while too few items have a price.</summary>
     public BudgetRow? Budget { get; private set; }
 
-    /// <summary>The picture of the "Surprise me" stage, or null.</summary>
+    /// <summary>The picture of the "Surprise me" stage: an item of the game, or the drawing that stands for the game.</summary>
     public string? SurpriseImageKey { get; private set; }
 
     public IReadOnlyList<GameHubMoverReadModel> Gainers { get; private set; } = [];
@@ -194,7 +196,8 @@ public sealed class GameHubModel(
         ColourWall = await colourWalls.ReadForGameAsync(hub.Game.Slug, cancellationToken);
         RouteMap = await routeMaps.BuildForGameAsync(hub.Game.Slug, cancellationToken);
         Budget = marketMapBuilder.BuildBudget(hub.Game.Slug, items);
-        SurpriseImageKey = items.Where(item => pictureColour.HasClearColour(item.ImageSourceUrl)).Select(item => item.ImageSourceUrl).Skip(options.Value.SurprisePictureRank - 1).FirstOrDefault();
+        SurpriseImageKey = items.Where(item => pictureColour.HasClearColour(item.ImageSourceUrl)).Select(item => item.ImageSourceUrl).Skip(options.Value.SurprisePictureRank - 1).FirstOrDefault()
+            ?? gamesMenuOptions.Value.Games.GetValueOrDefault(hub.Game.Slug)?.ImageKey;
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
