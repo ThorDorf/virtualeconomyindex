@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Configuration.Json;
+using Microsoft.Extensions.Configuration.Memory;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 
 namespace VirtualEconomyIndex.Data.Composition;
@@ -77,19 +76,9 @@ public static class ModuleDiscovery
             return;
         }
 
-        var fileProvider = new PhysicalFileProvider(catalogue.ConfigurationDirectoryPath);
-        var position = 0;
-        foreach (var fileName in catalogue.ConfigurationFragmentFileNames)
+        builder.Configuration.Sources.Insert(0, new MemoryConfigurationSource
         {
-            var source = new JsonConfigurationSource
-            {
-                FileProvider = fileProvider,
-                Path = fileName,
-                Optional = false,
-                ReloadOnChange = false,
-            };
-            builder.Configuration.Sources.Insert(position, source);
-            position++;
-        }
+            InitialData = ConfigurationFragments.Read(catalogue.ConfigurationDirectoryPath, catalogue.ConfigurationFragmentFileNames),
+        });
     }
 }

@@ -32,7 +32,7 @@ sources:
 disclosure: none
 ---
 
-A buy limit is the most you can buy of one item on the Grand Exchange in four hours. The clock starts with your first purchase, and after four hours the whole limit is back.
+You can buy 70 abyssal whips in four hours, or 50,000 air runes. The clock starts with your first purchase, and after four hours the whole limit is back.
 
 {{items:pick:abyssal-whip:old-school-bond:astral-rune:air-rune}}
 

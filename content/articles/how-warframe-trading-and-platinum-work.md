@@ -39,7 +39,7 @@ Warframe has no auction house. Two players meet, put items and platinum on the t
 ## What do you need?
 
 - Mastery Rank 2 and two-factor authentication.
-- A free trade. Your rank is your number of trades a day.
+- A trade left for today. Your Mastery Rank is the number of trades you have each day.
 - Credits for the tax:
 
 | You receive | Tax in credits |

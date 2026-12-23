@@ -3,6 +3,7 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Features.Content.ItemTileShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
@@ -18,6 +19,10 @@ namespace VirtualEconomyIndex.Web.Tests.Features.Content.ItemTileShortCodes;
 public sealed class ItemTileShortCodeResolverTests
 {
     private const int HistoryDays = 90;
+
+    private const string CardAttributes = """{"cardName":"Umbreon VMAX (Alternate Art Secret)","number":"215/203","setName":"Evolving Skies","rarity":"Secret Rare","cardType":"Darkness"}""";
+
+    private static readonly TradingCardOptions CardOptions = new() { Games = { ["cs2"] = new TradingCardGameOptions() } };
 
     [Fact]
     public async Task Picked_items_keep_their_order_and_link_to_their_pages()
@@ -87,6 +92,17 @@ public sealed class ItemTileShortCodeResolverTests
         Assert.Equal(hasGraph, block.Note.Contains("90 days", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public async Task Trading_cards_are_drawn_as_cards_and_other_items_are_not()
+    {
+        var card = Assert.Single((await ResolveBlockAsync(["pick", "drawn-card"])).Cards);
+
+        Assert.Equal("Umbreon VMAX", card.Card.Name);
+        Assert.Equal("/cs2/items/drawn-card/", card.Card.Url);
+        Assert.Equal(20m, card.Price);
+        Assert.Empty((await ResolveBlockAsync(["pick", "drawn-card", "ak-47-redline"])).Cards);
+    }
+
     [Theory]
     [InlineData("pick", "no-such-item")]
     [InlineData("cheapest", "knives")]
@@ -121,6 +137,7 @@ public sealed class ItemTileShortCodeResolverTests
             new InlineFakes.FakeContainerPageQuery(ContainerPage(null)),
             new FakePriceHistory(historyDays),
             new FakePictureColour(),
+            new TradingCardFactory(Microsoft.Extensions.Options.Options.Create(CardOptions)),
             provider.GetRequiredService<IStringLocalizer<ItemTileShortCodesModule>>(),
             Microsoft.Extensions.Options.Options.Create(new ItemTileShortCodeOptions()),
             Microsoft.Extensions.Options.Options.Create(new TableShortCodeOptions()),
@@ -142,7 +159,11 @@ public sealed class ItemTileShortCodeResolverTests
             var page = ItemPage(Variant(6, "well-worn", Price(9m)), Variant(7, "field-tested", price));
             return Task.FromResult<ItemPageReadModel?>(page with
             {
-                Item = page.Item with { Slug = itemSlug },
+                Item = page.Item with
+                {
+                    Slug = itemSlug,
+                    AttributesJson = itemSlug == "drawn-card" ? CardAttributes : page.Item.AttributesJson,
+                },
                 DefaultVariantIdentifier = 7,
                 IndexState = itemSlug is "hidden-item" or "kilowatt-case" ? IndexState.Hidden : IndexState.NoIndex,
             });

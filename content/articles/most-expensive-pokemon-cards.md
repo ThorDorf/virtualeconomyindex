@@ -36,7 +36,7 @@ disclosure: none
 
 These are the most expensive English Pokémon cards today, by what buyers paid for ungraded copies.
 
-{{items:most-expensive:all:9}}
+{{items:most-expensive:all:6}}
 
 ## The full list
 

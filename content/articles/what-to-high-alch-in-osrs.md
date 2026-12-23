@@ -32,7 +32,7 @@ sources:
 disclosure: none
 ---
 
-These items earn the most with High Level Alchemy right now. The nature rune is already paid for, and items hardly anybody sells are left out.
+These items earn the most with High Level Alchemy right now. The nature rune is already paid for, and items hardly anybody sells are left out. Wear a staff of fire: the spell also needs five fire runes, and we do not count them.
 
 {{table:high-alchemy:20}}
 

@@ -1,0 +1,15 @@
+@page "/account/delete/"
+@model VirtualEconomyIndex.Web.Pages.Account.DeleteModel
+@using VirtualEconomyIndex.Web.Features.Accounts
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.DeleteModel> Text
+<div class="account-page">
+  <header class="page-header">
+    <h1>@Text["Heading"]</h1>
+    <p>@Text[Model.IsFresh ? "Lead" : "LeadNotFresh"]</p>
+  </header>
+  <form class="account-form account-form--actions" method="post" asp-antiforgery="true" action="@AccountPaths.Delete">
+    <vc:form-error-summary />
+    <button type="submit" button-variant="@(Model.IsFresh ? VirtualEconomyIndex.Web.Components.Button.ButtonVariant.Destructive : VirtualEconomyIndex.Web.Components.Button.ButtonVariant.Primary)" button-size="Large">@Text[Model.IsFresh ? "Submit" : "SendLink"]</button>
+    <a button-variant="Secondary" button-size="Large" href="@AccountPaths.Settings">@Text["Keep"]</a>
+  </form>
+</div>

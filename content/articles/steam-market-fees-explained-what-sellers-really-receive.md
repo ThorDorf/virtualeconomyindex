@@ -34,20 +34,20 @@ disclosure: none
 
 When a skin sells for 28.75 dollars on Steam, the seller gets 25.00. The fee is {{fee:steam-community-market:seller}}, counted on what the seller receives and paid by the buyer on top. And the money stays in the Steam Wallet.
 
-| Buyer pays | Steam takes | The game takes | Seller gets |
-|---|---|---|---|
-| $28.75 | $1.25 | $2.50 | $25.00 |
-| $1.00 | $0.04 | $0.08 | $0.88 |
-| $0.43 | $0.01 | $0.03 | $0.39 |
-| $0.03 | $0.01 | $0.01 | $0.01 |
+{{figure:steam-fee}}
+
+| Buyer pays | Fees | Seller gets |
+|---|---|---|
+| $28.75 | $3.75 | $25.00 |
+| $1.00 | $0.12 | $0.88 |
+| $0.43 | $0.04 | $0.39 |
+| $0.03 | $0.02 | $0.01 |
 
 Type any price into the [Steam fee calculator](/cs2/tools/steam-fee-calculator/) and it does this for you, to the cent.
 
 ## Why are cheap items hit harder?
 
 Steam rounds each part down to whole cents, but takes at least one cent for each. On a 3 cent item, two of the three cents are fees.
-
-`fee = max(1, floor(0.05 × seller amount)) + max(1, floor(0.10 × seller amount))`
 
 For the same reason, some prices cannot happen. No seller amount gives exactly 45 cents: 39 cents costs the buyer 43, and 40 cents costs 46.
 
@@ -57,7 +57,7 @@ No. It goes to your [Steam Wallet](/glossary/steam-wallet/) and can only be spen
 
 ## What do the others charge?
 
-{{table:marketplace-fees}}
+{{figure:seller-fees}}
 
 Look at three things: who pays, whether there is a fee for paying in or taking out, and whether you can take the money out at all. The [profit calculator](/cs2/tools/profit-calculator/) compares what you would keep on each [marketplace](/marketplaces/).
 

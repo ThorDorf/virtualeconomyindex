@@ -25,6 +25,8 @@ disclosure: none  # affiliate when the text contains a marketplace-link short co
 
 The reference price of a Counter-Strike 2 item is the median of the lowest asks across the eligible marketplaces for its variant, rounded to cents.
 
+{{figure:reference-price}}
+
 ## Formula
 
 Reference price = the median of the lowest asks across eligible marketplaces.

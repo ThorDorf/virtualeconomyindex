@@ -34,18 +34,30 @@
       "SourceName": "EveJitaTrades",
       "LaterDaysSourceName": "EveJitaLaterTrades",
       "MaximumDays": 90,
+      "FirstItemIdentifiers": ["44992", "34", "35", "36", "37", "38", "39", "40", "11399", "40519", "40520", "45635", "587", "621", "638", "17715", "24698", "32880"],
       "ItemsPerRequest": 20,
       "SecondsPerStep": 60
     }
   },
   "Movers": {
-    "MinimumTradedDays": {
-      "eve": 25
+    "Games": {
+      "eve": {
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0,
+        "MinimumTradedDays": 25,
+        "MinimumDailyTradedValue": 50000000
+      }
     }
   },
   "HistoryBackcast": {
     "SourcePriority": {
       "41": "EveJitaTrades"
+    },
+    "SourceRules": {
+      "EveJitaTrades": {
+        "WindowDays": 5,
+        "MaximumAnchorDistanceDays": 7
+      }
     }
   },
   "IndexationGate": {

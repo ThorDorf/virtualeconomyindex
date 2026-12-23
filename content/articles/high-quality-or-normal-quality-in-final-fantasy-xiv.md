@@ -49,7 +49,7 @@ Check how many are sold as well. A version with 30 sales a day has a real price.
 
 ## Where does high quality come from?
 
-Only from crafters. Shops never sell it, and gathered materials lost it with the expansion Endwalker. Older guides that tell you to collect high quality ore are out of date. Furniture, dyes and minions have one version.
+From crafters, and now and then from a quest reward. Shops never sell it, and gathered materials lost it with the expansion Endwalker. Older guides that tell you to collect high quality ore are out of date. Furniture, dyes and minions have one version.
 
 On our [Final Fantasy XIV pages](/ffxiv/) an item opens with the price of normal quality, and [high quality](/glossary/high-quality-item/) has its own price and graph beside it.
 

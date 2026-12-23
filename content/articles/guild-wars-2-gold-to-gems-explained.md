@@ -44,11 +44,14 @@ So only change what you will spend. To earn on gems, the rate would have to rise
 
 800 gems cost 10 dollars in the store. Look up what 800 gems cost in gold today, and divide by what you earn in an hour. With an invented rate:
 
-| 800 gems cost | You earn | Time | Or |
-|---:|---:|---:|---:|
-| 400 gold | 20 gold an hour | 20 hours | 10 dollars |
+| 800 gems | |
+|---|---:|
+| In gold | 400 gold |
+| You earn | 20 gold an hour |
+| So it takes | 20 hours |
+| With money | 10 dollars |
 
-If you would have played those hours anyway, the skin is almost free. If not, you are working for 50 cents an hour.
+If you would have played those hours anyway, the gems are almost free. If not, you are working for 50 cents an hour.
 
 ## Who sets the rate?
 

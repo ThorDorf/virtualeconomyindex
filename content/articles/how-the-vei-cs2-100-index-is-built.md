@@ -69,6 +69,6 @@ The change of skins never makes the index jump. A close is not changed afterward
 
 Use the daily close and its date. The [index page](/indexes/cs2-100/) has a ready sentence and a file with every close, both free if you name us as the source (Creative Commons Attribution 4.0).
 
-All rules are in the [method](/methodology/cs2-100/) and the [rules for all indexes](/methodology/index-rules/). More of them are on the [indexes page](/indexes/), and the [inventory value tool](/cs2/tools/inventory-value/) shows what your own skins are worth.
+All rules are in the [method](/methodology/cs2-100/) and the [rules for all indexes](/methodology/index-rules/). Our other indexes are on the [indexes page](/indexes/), and the [inventory value tool](/cs2/tools/inventory-value/) shows what your own skins are worth.
 
 This is information, not financial advice.

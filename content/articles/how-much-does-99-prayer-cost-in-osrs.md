@@ -44,7 +44,7 @@ Each row uses the cheapest bones or heads that you can really buy in that amount
 
 | Method | What you pay with besides gold |
 |---|---|
-| Gilded altar | Nothing. Safe and simple, in any player's house |
+| Gilded altar | Nothing. Safe and simple, in any house that has one, with both burners lit |
 | Bone shards | More clicks. Safe, from level 30 |
 | Chaos altar | Risk. It is in level 38 Wilderness, and players can kill you for your bones |
 | Ensouled heads | Time. You fight each monster, with your own food and potions |

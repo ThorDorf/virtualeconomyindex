@@ -11,6 +11,7 @@
   <data name="EmptyTitle" xml:space="preserve"><value>No terms yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>The glossary has no published terms yet.</value></data>
   <data name="EmptyActionText" xml:space="preserve"><value>Go to the home page</value></data>
-  <data name="Introduction" xml:space="preserve"><value>The words of Counter-Strike 2 trading, each in one plain sentence.</value></data>
-  <data name="LettersLabel" xml:space="preserve"><value>Go to a letter</value></data>
+  <data name="Introduction" xml:space="preserve"><value>Every word of the trade, in plain English.</value></data>
+  <data name="AllGames" xml:space="preserve"><value>Every game</value></data>
+  <data name="GamesLabel" xml:space="preserve"><value>Go to a game</value></data>
 </root>

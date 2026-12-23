@@ -31,7 +31,9 @@ public sealed class UniversalisItemClient(
             string path = string.Format(CultureInfo.InvariantCulture, xivApiOptions.CurrentValue.ItemsPath, previous);
             await using Stream body = await GetAsync(XivApiOptions.ConnectorName, path, cancellationToken);
             (IReadOnlyList<UniversalisItem> page, lastRow) = await XivApiResponseParser.ParseItemsAsync(body, cancellationToken);
-            items.AddRange(page.Where(item => marketable.Contains(item.Identifier)));
+            items.AddRange(page
+                .Where(item => marketable.Contains(item.Identifier))
+                .Select(item => xivApiOptions.CurrentValue.ItemsOfManyColours.Contains(item.Identifier) ? item with { ColourHex = null, IsMetallicColour = false } : item));
             if (lastRow <= previous)
             {
                 throw new HttpRequestException("The XIVAPI item sheet repeats a page.");

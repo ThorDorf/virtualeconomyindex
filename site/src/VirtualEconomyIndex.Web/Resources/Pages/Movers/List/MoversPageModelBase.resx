@@ -16,6 +16,9 @@
   <data name="Window.24-hours" xml:space="preserve"><value>24 hours</value></data>
   <data name="Window.7-days" xml:space="preserve"><value>7 days</value></data>
   <data name="Window.30-days" xml:space="preserve"><value>30 days</value></data>
+  <data name="WindowShort.24-hours" xml:space="preserve"><value>1D</value></data>
+  <data name="WindowShort.7-days" xml:space="preserve"><value>1W</value></data>
+  <data name="WindowShort.30-days" xml:space="preserve"><value>1M</value></data>
   <data name="WindowTabsLabel" xml:space="preserve"><value>Time window</value></data>
   <data name="GainersTableHeading" xml:space="preserve"><value>The full list of gainers</value></data>
   <data name="LosersTableHeading" xml:space="preserve"><value>The full list of losers</value></data>
@@ -23,6 +26,7 @@
   <data name="LosersCaption" xml:space="preserve"><value>Largest price falls over {0}</value></data>
   <data name="RankColumn" xml:space="preserve"><value>Rank</value></data>
   <data name="ImageColumn" xml:space="preserve"><value>Image</value></data>
+  <data name="NameColumn.CS2" xml:space="preserve"><value>Skin</value></data>
   <data name="NameColumn" xml:space="preserve"><value>Item</value></data>
   <data name="PriceColumn" xml:space="preserve"><value>Reference price</value></data>
   <data name="ChangeColumn" xml:space="preserve"><value>Change in {0}</value></data>
@@ -31,20 +35,27 @@
   <data name="VariantNameFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="ReferencePriceSource" xml:space="preserve"><value>Reference price</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No price moves to show</value></data>
+  <data name="EmptyText.CS2" xml:space="preserve"><value>No skin passed the filters for this window.</value></data>
   <data name="EmptyText" xml:space="preserve"><value>No item passed the filters for this window.</value></data>
   <data name="EmptyActionText" xml:space="preserve"><value>Back to the game overview</value></data>
   <data name="GainersLink" xml:space="preserve"><value>See the price gainers</value></data>
   <data name="LosersLink" xml:space="preserve"><value>See the price losers</value></data>
   <data name="IndexesLink" xml:space="preserve"><value>See all price indexes</value></data>
   <data name="FilteredHeading" xml:space="preserve"><value>How movers are filtered</value></data>
+  <data name="EligibilityFormat.CS2" xml:space="preserve"><value>A skin is listed only when its reference price is at least {0}. At least {1} marketplaces must offer it. Its liquidity score must be at least {2}.</value></data>
   <data name="EligibilityFormat" xml:space="preserve"><value>An item is listed only when its reference price is at least {0}. At least {1} marketplaces must offer it. Its liquidity score must be at least {2}.</value></data>
+  <data name="EligibilityTradedFormat" xml:space="preserve"><value>Items traded on at least {0} of the last 30 days, for at least {1} a day.</value></data>
   <data name="MethodologyMovers" xml:space="preserve"><value>How we calculate this: price movers</value></data>
   <data name="MethodologyReferencePrice" xml:space="preserve"><value>How we calculate this: reference price</value></data>
   <data name="MethodologyPriceChange" xml:space="preserve"><value>How we calculate this: price change</value></data>
   <data name="MethodologyLiquidityScore" xml:space="preserve"><value>How we calculate this: liquidity score</value></data>
   <data name="GainersStageNote" xml:space="preserve"><value>{0}, now {1}. The largest rise on this list in {2}</value></data>
   <data name="LosersStageNote" xml:space="preserve"><value>{0}, now {1}. The largest fall on this list in {2}</value></data>
+  <data name="StageAction.CS2" xml:space="preserve"><value>See this skin</value></data>
   <data name="StageAction" xml:space="preserve"><value>See this item</value></data>
   <data name="GainersCardsHeading" xml:space="preserve"><value>Also up in {0}</value></data>
   <data name="LosersCardsHeading" xml:space="preserve"><value>Also down in {0}</value></data>
+  <data name="EligibilityOfExchangeFormat" xml:space="preserve"><value>An item is listed only when its price is at least {0}. Its liquidity score, which follows how often it is traded, must be at least {1}.</value></data>
+  <data name="EligibilityOfSteadyExchangeFormat" xml:space="preserve"><value>An item is listed only when its price is at least {0} and at least {1} of it is traded in a day. The new price must have held for hours, so that one careless trade is not news.</value></data>
+  <data name="OverviewLink" xml:space="preserve"><value>See what moved today in every game</value></data>
 </root>

@@ -44,7 +44,7 @@ Five stations carry most of the trade in the safer part of EVE Online. Jita is b
 
 The values are an older count by EVE University, a school run by players. The order of size has been like this for years.
 
-{{items:pick:tritanium:large-skill-injector:plex}}
+{{items:pick:tritanium:large-skill-injector}}
 
 Open an item to see its price in all five hubs side by side.
 

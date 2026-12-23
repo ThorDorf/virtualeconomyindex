@@ -172,6 +172,20 @@ Block codes (each alone on a line):
 | `{{table:rarity-prices}}` | Typical prices by rarity grade. |
 | `{{table:since-update:<update-slug>:<count>}}` | Top movers since an update. |
 
+`{{figure:<key>}}` shows a drawn explanation that is the same every day, except `seller-fees`, which draws the fees from the configuration. Prefer it to a paragraph or a table that says the same:
+
+| Code | Renders |
+|---|---|
+| `{{figure:wear-scale}}` | The five exteriors on the scale from 0 to 1. |
+| `{{figure:float-range}}` | An example skin with floats from 0.10 to 0.70 only. |
+| `{{figure:case-odds}}` | The official chance of each rarity grade. |
+| `{{figure:trade-up}}` | Ten skins from two collections and the chance of each collection. |
+| `{{figure:steam-fee}}` | Where 10 dollars go on the Steam Market. |
+| `{{figure:seller-fees}}` | What each marketplace takes from the seller on 100 dollars. |
+| `{{figure:reference-price}}` | How the middle price is found. |
+| `{{figure:spread}}` | The gap between the best offer and the best bid, in dollars. |
+| `{{figure:data-freshness}}` | How old a price may be. |
+
 ## 5. Links
 
 - Internal links are root-relative paths with a trailing slash, for example `/cs2/cases/`.

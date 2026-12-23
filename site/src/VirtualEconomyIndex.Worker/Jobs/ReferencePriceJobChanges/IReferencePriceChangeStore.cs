@@ -25,6 +25,15 @@ public interface IReferencePriceChangeStore
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// The closes after <paramref name="afterDate"/>, oldest first, of the variants that belong to a game with trading cards; the
+    /// variants of every other game are absent.
+    /// </summary>
+    Task<IReadOnlyList<ReferencePriceHistoryRow>> ReadTradingCardClosesAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        DateOnly afterDate,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// The sum of <c>sales_count_last_24_hours</c> over the eligible summaries (the eligibility of <c>ReferencePriceJob</c>) of each
     /// variant where at least one eligible summary reports it.
     /// </summary>

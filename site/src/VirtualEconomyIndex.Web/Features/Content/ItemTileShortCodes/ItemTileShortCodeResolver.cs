@@ -5,6 +5,8 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Components.TradingCard;
+using VirtualEconomyIndex.Web.Components.TradingCardBinder;
 using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
@@ -16,7 +18,7 @@ namespace VirtualEconomyIndex.Web.Features.Content.ItemTileShortCodes;
 /// <summary>
 /// <c>{{items:most-expensive|cheapest:category:count}}</c>, <c>{{items:most-expensive-named:name:count}}</c> and
 /// <c>{{items:pick:item:item}}</c>: items as large tiles with picture, price and graph. The rankings are those of the tables with
-/// the same keys. An item without a page or a price is left out.
+/// the same keys. An item without a page or a price is left out. Trading cards have no picture, so they are drawn as cards.
 /// </summary>
 public sealed class ItemTileShortCodeResolver(
     IPriceRankingQuery priceRankingQuery,
@@ -24,6 +26,7 @@ public sealed class ItemTileShortCodeResolver(
     IContainerPageQuery containerPageQuery,
     IPriceHistoryQuery priceHistoryQuery,
     IItemPictureColour pictureColour,
+    TradingCardFactory tradingCards,
     IStringLocalizer<ItemTileShortCodesModule> text,
     IOptions<ItemTileShortCodeOptions> options,
     IOptions<TableShortCodeOptions> tableOptions,
@@ -54,18 +57,25 @@ public sealed class ItemTileShortCodeResolver(
 
         var gameSlug = string.IsNullOrWhiteSpace(context.GameSlug) ? tableOptions.Value.GameSlug : context.GameSlug;
         var tiles = new List<ItemGraphTileContent>();
+        var cards = new List<TradingCardPocket>();
         foreach (var reference in await FindItemsAsync(invocation.Arguments, gameSlug, cancellationToken))
         {
-            if (await BuildTileAsync(gameSlug, reference, cancellationToken) is { } tile)
+            if (await BuildTileAsync(gameSlug, reference, cancellationToken) is not { } built)
             {
-                tiles.Add(tile);
+                continue;
+            }
+
+            tiles.Add(built.Tile);
+            if (tradingCards.Create(gameSlug, built.AttributesJson, built.Tile.DailyCloses ?? [], built.Tile.Url) is { } card)
+            {
+                cards.Add(new TradingCardPocket(card, built.Tile.Price, built.Tile.ChangePercent));
             }
         }
 
         var note = tiles.Any(tile => tile.DailyCloses is not null)
             ? text["NoteWithGraph", chartSeriesOptions.Value.MaximumDays].Value
             : text["Note"].Value;
-        return tiles.Count == 0 ? null : new BlockShortCodeResult(PartialPath, new ItemTileBlockViewModel(tiles, note));
+        return tiles.Count == 0 ? null : new BlockShortCodeResult(PartialPath, new ItemTileBlockViewModel(tiles, cards.Count == tiles.Count ? cards : [], note));
     }
 
     private async Task<IReadOnlyList<ItemReference>> FindItemsAsync(IReadOnlyList<string> arguments, string gameSlug, CancellationToken cancellationToken)
@@ -107,7 +117,7 @@ public sealed class ItemTileShortCodeResolver(
         return [.. (ranking?.Rows ?? []).Select(row => new ItemReference(row.ItemSlug, row.VariantSlug))];
     }
 
-    private async Task<ItemGraphTileContent?> BuildTileAsync(string gameSlug, ItemReference reference, CancellationToken cancellationToken)
+    private async Task<(ItemGraphTileContent Tile, string? AttributesJson)?> BuildTileAsync(string gameSlug, ItemReference reference, CancellationToken cancellationToken)
     {
         var item = await itemPageQuery.GetAsync(gameSlug, reference.ItemSlug, cancellationToken);
         if (item is null
@@ -129,7 +139,7 @@ public sealed class ItemTileShortCodeResolver(
 
         // One variant of several is named when an author or a ranking chose it.
         var isNamed = reference.VariantSlug is not null && item.Variants.Count > 1 && !OrdinaryVariantSlugs.Contains(variant.Slug);
-        return new ItemGraphTileContent(
+        var tile = new ItemGraphTileContent(
             isNamed ? text["ItemWithVariant", item.Item.Name, variant.Label].Value : item.Item.Name,
             path,
             item.Item.ImageSourceUrl,
@@ -137,6 +147,7 @@ public sealed class ItemTileShortCodeResolver(
             price.Amount,
             hasGraph && closes[0] != 0m ? (closes[^1] - closes[0]) / closes[0] * PercentPerRatio : null,
             hasGraph ? closes : null);
+        return (tile, item.Item.AttributesJson);
     }
 
     /// <summary>The page of the item, or of the case, which has a page of its own kind; null when neither is served.</summary>

@@ -39,24 +39,24 @@ Every formula is published on the methodology pages, so anyone can recalculate a
 
 ## Metrics
 
-- [Reference price](/methodology/reference-price/): the median of the lowest asks across eligible marketplaces.
-- [Lowest ask](/methodology/lowest-ask/): the lowest current listing price across eligible marketplaces.
-- [Highest bid](/methodology/highest-bid/): the highest current buy order across marketplaces that publish buy orders.
-- [Spread](/methodology/spread/): the lowest ask minus the highest bid, in dollars and as a percentage.
-- [Price change](/methodology/price-change/): the percentage change of the reference price over 24 hours, 7 days and 30 days.
-- [Volume and listings](/methodology/volume-and-listings/): units sold in 24 hours and the listed quantity across eligible marketplaces.
-- [Liquidity score](/methodology/liquidity-score/): a whole number from 0 to 100 built from volume, listings, marketplace count and spread.
-- [Market capitalisation](/methodology/market-capitalisation/): the reference price multiplied by listed supply.
-- [All-time high and low](/methodology/all-time-high-and-low/): the highest and lowest daily close since our first observation.
-- [Case expected value](/methodology/case-expected-value/): the expected value of one case opening and its return on investment.
-- [Index rules](/methodology/index-rules/): the rules shared by every index.
-- [VEI CS2 100](/methodology/cs2-100/): the 100 largest weapon skins, knives and gloves by listed market capitalisation.
-- [VEI CS2 Case Index](/methodology/cs2-case-index/): every weapon case with enough price history, weighted equally.
-- [CS2 listed market capitalisation](/methodology/cs2-market-capitalisation/): the market capitalisation of the game in dollars, based on listed supply and not rebased.
-- [Marketplace fees](/methodology/marketplace-fees/): every configured fee of each marketplace and the date it was last checked.
-- [Movers](/methodology/movers/): the items that rose or fell most over a chosen window.
-- [Data freshness](/methodology/data-freshness/): how current, stale and expired prices are defined and shown.
-- [Data sources](/methodology/data-sources/): the marketplaces that supply our prices.
+- [Reference price](/methodology/reference-price/) The median of the lowest asks across eligible marketplaces.
+- [Lowest ask](/methodology/lowest-ask/) The lowest current listing price across eligible marketplaces.
+- [Highest bid](/methodology/highest-bid/) The highest current buy order across marketplaces that publish buy orders.
+- [Spread](/methodology/spread/) The lowest ask minus the highest bid, in dollars and as a percentage.
+- [Price change](/methodology/price-change/) The percentage change of the reference price over 24 hours, 7 days and 30 days.
+- [Volume and listings](/methodology/volume-and-listings/) Units sold in 24 hours and the listed quantity across eligible marketplaces.
+- [Liquidity score](/methodology/liquidity-score/) A whole number from 0 to 100 built from volume, listings, marketplace count and spread.
+- [Market capitalisation](/methodology/market-capitalisation/) The reference price multiplied by listed supply.
+- [All-time high and low](/methodology/all-time-high-and-low/) The highest and lowest daily close since our first observation.
+- [Case expected value](/methodology/case-expected-value/) The expected value of one case opening and its return on investment.
+- [Index rules](/methodology/index-rules/) The rules shared by every index.
+- [VEI CS2 100](/methodology/cs2-100/) The 100 largest weapon skins, knives and gloves by listed market capitalisation.
+- [VEI CS2 Case Index](/methodology/cs2-case-index/) Every weapon case with enough price history, weighted equally.
+- [CS2 listed market capitalisation](/methodology/cs2-market-capitalisation/) The market capitalisation of the game in dollars, based on listed supply and not rebased.
+- [Marketplace fees](/methodology/marketplace-fees/) Every configured fee of each marketplace and the date it was last checked.
+- [Movers](/methodology/movers/) The items that rose or fell most over a chosen window.
+- [Data freshness](/methodology/data-freshness/) How current, stale and expired prices are defined and shown.
+- [Data sources](/methodology/data-sources/) The marketplaces that supply our prices.
 
 ## Corrections
 

@@ -1,0 +1,18 @@
+@model VirtualEconomyIndex.Web.Pages.EditorialBlocks.Figures.SellerFees
+@using System.Globalization
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Features.Content.FigureShortCodes.FigureShortCodesModule> Text
+@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
+<require-style name="figures" />
+@{
+  var highest = Math.Max(1, Model.Fees.Max(fee => fee.FeeCents));
+}
+<figure class="figure figure--seller-fees" data-item-tint="8">
+  <figcaption class="figure__title">@Text["SellerFeesTitle"]</figcaption>
+  <ol class="figure__rows">
+    @foreach (var fee in Model.Fees)
+    {
+      <li><span class="figure__name">@fee.MarketplaceName</span><svg class="figure__bar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="@((100m * fee.FeeCents / highest).ToString("0.##", CultureInfo.InvariantCulture))" height="1" /></svg><span class="figure__range numeric">@Formatter.FormatPrice(fee.FeeCents / 100m)</span></li>
+    }
+  </ol>
+  <p class="figure__note">@Text["SellerFeesNote", Formatter.FormatDate(new DateTimeOffset(Model.CheckedOn.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))]</p>
+</figure>

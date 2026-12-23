@@ -78,6 +78,14 @@ public sealed class TradingCardGameOptions : IValidatableObject
     [Range(1, 100000)]
     public int MinimumCards { get; set; }
 
+    /// <summary>The first this many cards get every imported day, the later ones only the newest <see cref="LaterCardsMaximumDays"/>, which keeps the database small. 0 gives every card every day.</summary>
+    [Range(0, 100000)]
+    public int CardsWithFullHistory { get; set; }
+
+    /// <summary>Days of history of the cards after <see cref="CardsWithFullHistory"/>.</summary>
+    [Range(1, 3650)]
+    public int LaterCardsMaximumDays { get; set; } = 90;
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (ProductAttribute.Length == 0 && MarketplaceSlug.Length == 0)

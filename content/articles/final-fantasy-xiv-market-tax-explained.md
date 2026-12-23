@@ -34,11 +34,11 @@ disclosure: none
 
 Every sale on the market board is taxed twice: the buyer pays 5 percent on top, and the seller loses up to 5 percent. On an item listed for 100,000 gil, the buyer pays 105,000 and the seller gets 95,000.
 
-| Listed price | Buyer pays | Seller gets at 5 percent | Seller gets at 3 percent |
-|---:|---:|---:|---:|
-| 10,000 | 10,500 | 9,500 | 9,700 |
-| 500,000 | 525,000 | 475,000 | 485,000 |
-| 30,000,000 | 31,500,000 | 28,500,000 | 29,100,000 |
+| Listed at | Buyer pays | You get |
+|---:|---:|---:|
+| 10,000 | 10,500 | 9,500 |
+| 500,000 | 525,000 | 475,000 |
+| 30 million | 31.5 million | 28.5 million |
 
 The list on the board shows the price without the tax, and so do we.
 
@@ -56,16 +56,16 @@ The price has to rise by **10.5 percent**, or 8.2 percent at the lower rate. An 
 | You list it at 220,000 and it sells | +209,000 |
 | Result | −1,000 |
 
-At 240,000 you would keep 18,000. So look for large differences, such as [between data centers](/learn/why-final-fantasy-xiv-prices-differ-between-data-centers/) or around a patch.
+At 240,000 you would keep 18,000. So look for large differences, such as [between Worlds in your region](/learn/why-final-fantasy-xiv-prices-differ-between-data-centers/) or around a patch.
 
 ## And for crafters?
 
 You paid 5 percent on the materials too. Materials listed at 60,000 cost you 63,000. A table sold at 80,000 brings 76,000. The profit is 13,000, not 20,000.
 
-## What sells for the most?
+## Try it on a real price
 
 {{items:most-expensive:dyes:3}}
 
-These dyes are among [the most expensive things people really buy](/learn/most-expensive-items-in-final-fantasy-xiv/).
+Add 5 percent to see what the buyer pays, and take off up to 5 percent to see what the seller gets. More dear items are in [the most expensive items](/learn/most-expensive-items-in-final-fantasy-xiv/).
 
 Trading in person is free of tax, up to 1,000,000 [gil](/glossary/gil/) for each trade. Selling gil for real money is forbidden and can cost you the account. The examples use round numbers.

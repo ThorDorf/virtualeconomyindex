@@ -129,6 +129,7 @@ public sealed class WhatIfPurchaseModel(
 
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
         ViewData[LayoutViewDataKeys.Title] = Metadata.Title;
+        ViewData[LayoutViewDataKeys.PageType] = ToolPageModel.PageType;
         return Page();
     }
 
@@ -188,7 +189,11 @@ public sealed class WhatIfPurchaseModel(
             // The daily closes decide: an item they show moving the other way is no example of this direction.
             if (outcome is not null && (direction == MoversDirection.Gainers ? outcome.Result.ChangeCents > 0 : outcome.Result.ChangeCents < 0))
             {
-                examples.Add(outcome);
+                examples.Add(outcome with
+                {
+                    CardName = row.ItemName,
+                    VariantLabel = string.Equals(row.ItemName, row.VariantLabel, StringComparison.Ordinal) ? null : row.VariantLabel,
+                });
             }
         }
 

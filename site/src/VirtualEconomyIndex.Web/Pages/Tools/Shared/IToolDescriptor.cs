@@ -35,4 +35,7 @@ public interface IToolDescriptor
 
     /// <summary>The colour of the tool on its page and in the tools hub: hue step 0 to 11, or null for the neutral ground.</summary>
     int? Tint => null;
+
+    /// <summary>Our own drawing on the card of the tool (<see cref="Domain.Catalogue.ItemDrawing"/>), or null for none.</summary>
+    string? ImageKey => null;
 }

@@ -4,11 +4,14 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
+using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
@@ -30,7 +33,8 @@ public sealed class ItemPageBodyBuilder(
     IDisplayFormatter formatter,
     IStringLocalizer<ItemModel> text,
     IOptions<ItemPageOptions> options,
-    IItemPictureColour pictureColour)
+    IItemPictureColour pictureColour,
+    TradingCardFactory tradingCards)
 {
     /// <summary>The path of the item page.</summary>
     public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
@@ -65,8 +69,15 @@ public sealed class ItemPageBodyBuilder(
             cheapestLink = linkBuilder.Build(lowest.MarketplaceSlug, itemWithGame, variant.Slug, AffiliatePlacement.ItemSummary);
         }
 
+        // An item of a game with its own exchange can go weeks without a sale; its last daily close is then the price people know.
+        var lastClose = isOnlyOnOwnExchange && reference is null ? history?.Series is [.., { } last] ? last : null : null;
+        var headlineAmount = reference?.Amount ?? lastClose?.Value;
         string? lastKnownText = null;
-        if (!hasCurrentPrice && reference is not null)
+        if (lastClose is not null)
+        {
+            lastKnownText = text["LastKnownPrice", formatter.FormatDate(new DateTimeOffset(lastClose.Date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))].Value;
+        }
+        else if (!hasCurrentPrice && reference is not null)
         {
             lastKnownText = text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
         }
@@ -92,6 +103,9 @@ public sealed class ItemPageBodyBuilder(
 
         var hasOnePriceSource = options.Value.GamesWithOnePriceSource.Contains(item.Game.Slug, StringComparer.Ordinal);
         var marketplaceCount = variant?.MarketplaceCount ?? 0;
+        var card = string.IsNullOrWhiteSpace(item.Item.ImageSourceUrl)
+            ? tradingCards.Create(item.Game.Slug, item.Item.AttributesJson, history?.Series.Select(point => point.Value).ToList() ?? [])
+            : null;
         var cells = BuildVariantCells(item, variant?.Identifier);
         return new ItemPageBodyModel(
             Context: context,
@@ -100,7 +114,8 @@ public sealed class ItemPageBodyBuilder(
             ImageAlternativeText: imageAlternativeText,
             Rarity: ParseRarity(item.Item.RarityName),
             HasCurrentPrice: hasCurrentPrice,
-            HeadlineAmount: reference?.Amount,
+            HeadlineAmount: headlineAmount,
+            LongNumberClass: StageViewComponent.LongNumberClass(headlineAmount is null ? null : formatter.FormatPrice(headlineAmount)),
             HeadlineObservedAt: reference is null ? null : AsUtc(reference.ObservedAtUtc),
             HeadlineSource: reference?.MarketplaceName,
             LastKnownPriceText: lastKnownText,
@@ -118,18 +133,29 @@ public sealed class ItemPageBodyBuilder(
             ShownVariantLabel: item.Variants.Count > 1 ? variant?.Label : null,
             PriceListLink: sections.Select(section => section.Model).OfType<PriceListsSectionModel>().FirstOrDefault()?.StageLink,
             PriceSourceUrl: options.Value.PriceSourceUrls.GetValueOrDefault(item.Game.Slug),
+            SeasonDay: SeasonDay(item.Game.Slug, dataUpdated),
             Offers: offers,
             HasMarketplaceComparison: !hasOnePriceSource,
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
-            Tint: ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug)),
+            Tint: ItemTintColour.AttributeValue(card is null ? pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug) : card.Look.Hue),
             HistoryFormat: formatter.PageNumberFormat,
             History: history?.Series ?? [],
-            Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : [],
+            Ranges: BuildRanges(context, history?.Series),
             Qualities: BuildQualityChoices(context, cells),
             Exteriors: BuildExteriorChoices(context, cells),
             Versions: cells.Count == 0 ? BuildVersionChoices(context) : [],
-            IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)));
+            IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)),
+            Card: card,
+            Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)));
     }
+
+    /// <summary>The day of the season the price is from, the first day being 1; null without a season or before it.</summary>
+    private int? SeasonDay(string gameSlug, DateTime? pricedAtUtc) =>
+        pricedAtUtc is { } pricedAt
+        && options.Value.SeasonStarts.TryGetValue(gameSlug, out var firstDay)
+        && DateOnly.FromDateTime(pricedAt).DayNumber - firstDay.DayNumber + 1 is > 0 and var day
+            ? day
+            : null;
 
     /// <summary>Takes the items of the price list tiles out of the related items, so no item is offered twice.</summary>
     private static List<RenderedPageSection> WithoutRepeatedItems(IReadOnlyList<RenderedPageSection> sections)
@@ -137,6 +163,7 @@ public sealed class ItemPageBodyBuilder(
         var shown = sections.Select(section => section.Model).OfType<PriceListsSectionModel>()
             .SelectMany(model => model.Items)
             .Select(item => item.Url)
+            .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
         return sections
             .Select(section => section.Model is RelatedItemsModel related ? section with { Model = related.Without(shown) } : section)
@@ -208,8 +235,14 @@ public sealed class ItemPageBodyBuilder(
     }
 
     /// <summary>The open ranges as plain links to the same page; the default range is left out of the address.</summary>
-    private List<ChoiceItem> BuildRanges(ItemPageContext context)
+    private List<ChoiceItem> BuildRanges(ItemPageContext context, IReadOnlyList<ChartPoint>? series)
     {
+        // A young history looks the same over every range, so there is nothing to choose.
+        if (!PeriodChange.IsLine(series) && context.Range == ChartRangeLinks.Default)
+        {
+            return [];
+        }
+
         var path = context.IsVariantPage && context.SelectedVariant is not null
             ? VariantPath(context.Item.Game.Slug, context.Item.Item.Slug, context.SelectedVariant.Slug)
             : ItemPath(context.Item.Game.Slug, context.Item.Item.Slug);

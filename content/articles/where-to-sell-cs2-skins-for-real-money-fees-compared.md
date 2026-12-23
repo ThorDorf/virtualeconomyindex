@@ -35,9 +35,9 @@ disclosure: none
 
 You can sell Counter-Strike 2 skins for real money on independent marketplaces that pay out to a bank account, a card or a payment service. Steam does not pay out: that money stays in your Steam Wallet. This is what each one charges.
 
-{{table:marketplace-fees}}
+{{figure:seller-fees}}
 
-The table is in alphabetical order, and whether a marketplace pays us never changes it. Where we have not confirmed a fee on the marketplace's own page, we say so.
+Only fees we have confirmed are shown, and whether a marketplace pays us changes nothing. The page of each [marketplace](/marketplaces/) has all of its fees:
 
 - **Seller fee:** taken from the price when your skin sells.
 - **Withdrawal fee:** taken when you move the money out. Count it in.
@@ -69,7 +69,7 @@ Fees, payment methods and prices of each one are in the [marketplaces overview](
 3. Check that you can be paid in your country, and whether you must prove who you are.
 4. Look at the item, the price and the fee once more. A sale cannot be undone.
 5. Remember that a skin you just got may be locked for trading for some days.
-6. Ask a tax adviser if you sell for larger amounts. The rules depend on where you live.
+6. The money may be taxable. The rules depend on where you live, so ask a tax adviser if you are not sure.
 
 ## Why is a site missing?
 

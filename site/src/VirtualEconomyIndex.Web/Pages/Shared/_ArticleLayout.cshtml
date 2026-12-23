@@ -2,27 +2,13 @@
 @inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
 @using System.Globalization
 @using VirtualEconomyIndex.Web.Components.ArticleLayout
-@using VirtualEconomyIndex.Web.Components.Callout
 @{
     var layout = ViewData[ArticleLayoutModel.ViewDataKey] as ArticleLayoutModel
         ?? throw new InvalidOperationException("The article layout needs an ArticleLayoutModel in the view data.");
     var text = ArticleLayoutText.Create(LoggerFactory);
     Layout = "_Layout";
 }
-@if (layout.Headings.Count > 0)
-{
-  @section Rail {
-    <nav class="article-contents article-contents--rail" aria-label="@text["ContentsLabel"]">
-      <p class="article-contents__title">@text["ContentsLabel"]</p>
-      <ol class="article-contents__list">
-        @foreach (var heading in layout.Headings)
-        {
-          <li><a class="article-contents__link" href="#@heading.Identifier">@heading.Text</a></li>
-        }
-      </ol>
-    </nav>
-  }
-}
+<require-style name="reading" />
 @if (layout.Stage is not null)
 {
   <vc:stage content="@layout.Stage" />
@@ -48,10 +34,6 @@
     }
     @await RenderSectionAsync("BylineDetails", required: false)
   </div>
-  @if (layout.Takeaways.Count > 0)
-  {
-    @await Component.InvokeAsync("Callout", new { body = layout.TakeawaysBody(), variant = CalloutVariant.Takeaways })
-  }
   @if (layout.Headings.Count > 0)
   {
     <nav class="article-contents" aria-label="@text["ContentsLabel"]">
@@ -67,31 +49,29 @@
     </nav>
   }
   <article class="prose">@RenderBody()</article>
+  @if (layout.Related.Count > 0)
+  {
+    <nav class="article-layout__related" aria-label="@text["RelatedHeading"]">
+      @foreach (var link in layout.Related)
+      {
+        <a class="article-layout__action" href="@link.Url">@link.Text</a>
+      }
+    </nav>
+  }
   @if (layout.Sources.Count > 0)
   {
     <section class="article-layout__sources">
-      <h2>@text["SourcesHeading"]</h2>
-      <ol class="article-layout__links">
-        @foreach (var source in layout.Sources)
-        {
-          <li><a href="@source.Url" rel="noopener">@source.Text</a></li>
-        }
-      </ol>
+      <details>
+        <summary><h2>@text["SourcesHeading"]</h2></summary>
+        <ol class="article-layout__links">
+          @foreach (var source in layout.Sources)
+          {
+            <li><a href="@source.Url" rel="noopener">@source.Text</a></li>
+          }
+        </ol>
+      </details>
     </section>
   }
-  <vc:author-box name="@layout.AuthorName" role="@layout.AuthorRole" biography="@layout.AuthorBiography" profile-url="@layout.AuthorUrl" portrait-url="@layout.AuthorPortraitUrl" />
-  @if (layout.Related.Count > 0)
-  {
-    <section class="article-layout__related">
-      <h2>@text["RelatedHeading"]</h2>
-      <ul class="headline-list">
-        @foreach (var link in layout.Related)
-        {
-          <li><a class="headline-list__link" href="@link.Url"><span class="headline-list__title">@link.Text</span></a></li>
-        }
-      </ul>
-    </section>
-  }
-  @await RenderSectionAsync("AfterContent", required: false)
 </div>
+@await RenderSectionAsync("AfterContent", required: false)
 @await RenderSectionAsync("Next", required: false)

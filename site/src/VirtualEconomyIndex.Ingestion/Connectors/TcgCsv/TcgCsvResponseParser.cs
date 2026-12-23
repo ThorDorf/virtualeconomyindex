@@ -12,6 +12,9 @@ internal static partial class TcgCsvResponseParser
     private const string RarityField = "Rarity";
     private const string CardTypeField = "Card Type";
 
+    /// <summary>Only a card has one of these; a product with one and without a number is a card with a gap in its data.</summary>
+    private static readonly string[] CardFields = [RarityField, CardTypeField, "HP", "Stage", "RetreatCost"];
+
     public static async Task<IReadOnlyList<TcgCsvSet>> ParseSetsAsync(Stream body, CancellationToken cancellationToken)
     {
         using JsonDocument document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
@@ -29,7 +32,7 @@ internal static partial class TcgCsvResponseParser
         return sets;
     }
 
-    /// <summary>The cards of a set, also those without a market price today, because the names of the others depend on them. Sealed products carry no number and are left out.</summary>
+    /// <summary>The cards of a set, also those without a market price today, because the names of the others depend on them, and the sealed products where the options ask for them. A sealed product carries no number.</summary>
     public static async Task<IReadOnlyList<TcgCsvCard>> ParseCardsAsync(
         Stream body,
         TcgCsvSet set,
@@ -38,6 +41,7 @@ internal static partial class TcgCsvResponseParser
         CancellationToken cancellationToken)
     {
         using JsonDocument document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
+        bool isReadForSealedProductsOnly = options.ExcludedSets.Contains(set.Name);
         List<TcgCsvCard> cards = [];
         foreach (JsonElement product in ReadResults(document).EnumerateArray())
         {
@@ -48,7 +52,13 @@ internal static partial class TcgCsvResponseParser
 
             string? number = GetExtendedText(product, NumberField);
             string? rarity = GetExtendedText(product, RarityField);
-            if (number is null or MissingNumber || (rarity is not null && options.ExcludedRarities.Contains(rarity)))
+            if (number is null && options.IncludeSealedProducts && IsSealedProduct(product, name, options))
+            {
+                cards.Add(new TcgCsvCard(identifier, set.Identifier, GetDisplayName(set.Name), set.PublishedOn, CollapseSpaces(name), string.Empty, null, null, [.. prices[identifier]], IsSealed: true));
+                continue;
+            }
+
+            if (isReadForSealedProductsOnly || number is null or MissingNumber || (rarity is not null && options.ExcludedRarities.Contains(rarity)))
             {
                 continue;
             }
@@ -68,8 +78,11 @@ internal static partial class TcgCsvResponseParser
         return cards;
     }
 
-    /// <summary>The finishes with a market price; the source leaves it empty when too few copies were sold.</summary>
-    public static async Task<IReadOnlyList<TcgCsvPrice>> ParsePricesAsync(Stream body, CancellationToken cancellationToken)
+    /// <summary>
+    /// The finishes with a market price. The source leaves it empty when too few copies were sold, and it is left out here when the
+    /// cheapest offer is more than <paramref name="maximumOfferRatio"/> times higher.
+    /// </summary>
+    public static async Task<IReadOnlyList<TcgCsvPrice>> ParsePricesAsync(Stream body, decimal maximumOfferRatio, CancellationToken cancellationToken)
     {
         using JsonDocument document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
         List<TcgCsvPrice> prices = [];
@@ -78,10 +91,8 @@ internal static partial class TcgCsvResponseParser
         {
             if (TryGetInt32(row, "productId", out int identifier)
                 && GetText(row, "subTypeName") is { } finish
-                && row.TryGetProperty("marketPrice", out JsonElement marketPrice)
-                && marketPrice.ValueKind == JsonValueKind.Number
-                && marketPrice.TryGetDecimal(out decimal price)
-                && price > 0
+                && GetPrice(row, "marketPrice") is { } price
+                && !(GetPrice(row, "lowPrice") > price * maximumOfferRatio)
                 && new TcgCsvPrice(identifier, finish, price) is var entry
                 && seen.Add(entry.ExternalItemIdentifier))
             {
@@ -114,6 +125,10 @@ internal static partial class TcgCsvResponseParser
         cleaned = Regex.Replace(cleaned, $@"\(#?0*{position}(/\w+)? ", "(", RegexOptions.CultureInvariant).Trim();
         return CollapseSpaces(cleaned.Length == 0 ? name : cleaned);
     }
+
+    private static bool IsSealedProduct(JsonElement product, string name, TcgCsvOptions options) =>
+        !CardFields.Any(field => GetExtendedText(product, field) is not null)
+        && !options.ExcludedSealedProductWords.Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Some names hold two spaces in a row.</summary>
     private static string CollapseSpaces(string name) => string.Join(' ', name.Split(' ', StringSplitOptions.RemoveEmptyEntries));
@@ -150,6 +165,12 @@ internal static partial class TcgCsvResponseParser
     private static string? GetText(JsonElement element, string property) =>
         element.TryGetProperty(property, out JsonElement value) && value.ValueKind == JsonValueKind.String && value.GetString() is { } text && !string.IsNullOrWhiteSpace(text)
             ? text.Trim()
+            : null;
+
+    /// <summary>The amount, or null when the source gives none.</summary>
+    private static decimal? GetPrice(JsonElement row, string property) =>
+        row.TryGetProperty(property, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetDecimal(out decimal amount) && amount > 0
+            ? amount
             : null;
 
     private static bool TryGetInt32(JsonElement element, string property, out int value)

@@ -134,6 +134,38 @@
   <data name="prayer-training.PageTitle.rs3" xml:space="preserve"><value>RS3 Prayer Training Cost per XP</value></data>
   <data name="prayer-training.PageDescription.rs3" xml:space="preserve"><value>What Prayer training costs in RuneScape 3: gold per experience point for each type of bone, the price of level 99, and the change over three months.</value></data>
   <data name="prayer-training.Note.rs3" xml:space="preserve"><value>A gilded altar with both burners lit gives {0} times the experience of burying a bone. Boosts such as bonus experience are not counted. The cost of level 99 starts from zero: {1} experience.</value></data>
+  <data name="herblore-training.Heading.rs3" xml:space="preserve"><value>What Herblore training costs in RuneScape 3</value></data>
+  <data name="herblore-training.PageTitle.rs3" xml:space="preserve"><value>Cheapest Way to 99 Herblore in RS3</value></data>
+  <data name="herblore-training.PageDescription.rs3" xml:space="preserve"><value>What 99 Herblore costs in RuneScape 3 with each potion, after you sell what you make: materials, sale price, the 2 percent charge and cost per XP.</value></data>
+  <data name="herblore-training.MethodsTableText.rs3" xml:space="preserve"><value>The cost is what the ingredients take, less what the potions sell for. The money you need up front is far higher, because you buy before you sell.</value></data>
+  <data name="herblore-training.Method.potions.Text.rs3" xml:space="preserve"><value>You buy the unfinished potion and the second ingredient. One mix makes a potion of three doses, and that is what we count as sold. The small chance of a fourth dose, from an amulet or an outfit, is not counted.</value></data>
+  <data name="herblore-training.Method.extremes.rs3" xml:space="preserve"><value>Extreme potions</value></data>
+  <data name="herblore-training.Method.extremes.Text.rs3" xml:space="preserve"><value>You buy a super potion and add one more ingredient. Extreme potions can be traded since May 2022, so you can sell what you make.</value></data>
+  <data name="herblore-training.Method.overloads.rs3" xml:space="preserve"><value>Overloads</value></data>
+  <data name="herblore-training.Method.overloads.Text.rs3" xml:space="preserve"><value>You mix all six extreme potions with a clean torstol. It gives 1,000 experience at once, but an overload cannot be sold, so all of the cost is yours. If you would drink them anyway, that is no loss.</value></data>
+  <data name="construction-training.Heading.rs3" xml:space="preserve"><value>What Construction training costs in RuneScape 3</value></data>
+  <data name="construction-training.PageTitle.rs3" xml:space="preserve"><value>Cheapest Way to 99 Construction in RS3</value></data>
+  <data name="construction-training.PageDescription.rs3" xml:space="preserve"><value>What 99 Construction costs in RuneScape 3: contracts against long tables, oak larders and potion cauldrons, at current prices for planks and bars.</value></data>
+  <data name="construction-training.MethodsTableText.rs3" xml:space="preserve"><value>A contract gets several times the experience out of a plank that a table does. The fastest furniture still beats contracts on time, and you pay for it. Nothing you build here can be sold.</value></data>
+  <data name="construction-training.Method.contracts.rs3" xml:space="preserve"><value>Construction Contracts</value></data>
+  <data name="construction-training.Method.contracts.Text.rs3" xml:space="preserve"><value>You repair furniture for customers around the world. We count the average contract on the wiki: 28 planks, 17 nails and one bolt of cloth. The wiki still marks most of these averages as unconfirmed. It puts mahogany contracts at 438,000 to 695,000 experience an hour.</value></data>
+  <data name="construction-training.Method.furniture.rs3" xml:space="preserve"><value>Building in your own house</value></data>
+  <data name="construction-training.Method.furniture.Text.rs3" xml:space="preserve"><value>You build and remove the same piece again and again. The wiki puts basic potion cauldrons at up to 1.4 million experience an hour and eternal long tables at 2.4 million. The buildings of Fort Forinthry are another fast way, which we do not compare here.</value></data>
+  <data name="summoning-training.LinkText" xml:space="preserve"><value>Summoning training costs</value></data>
+  <data name="summoning-training.Choice" xml:space="preserve"><value>Summoning</value></data>
+  <data name="summoning-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
+  <data name="summoning-training.Heading.rs3" xml:space="preserve"><value>What Summoning training costs in RuneScape 3</value></data>
+  <data name="summoning-training.Introduction" xml:space="preserve"><value>What level 99 costs with each pouch, if you have the charms.</value></data>
+  <data name="summoning-training.PageTitle.rs3" xml:space="preserve"><value>Cheapest Way to 99 Summoning in RS3</value></data>
+  <data name="summoning-training.PageDescription.rs3" xml:space="preserve"><value>What 99 Summoning costs in RuneScape 3 for each pouch, whether you sell the pouches or turn them back into spirit shards, at current item prices.</value></data>
+  <data name="summoning-training.TableHeading" xml:space="preserve"><value>What the materials cost</value></data>
+  <data name="summoning-training.MethodsTableHeading" xml:space="preserve"><value>Every pouch, cheapest first</value></data>
+  <data name="summoning-training.MethodsTableText" xml:space="preserve"><value>Each pouch also takes one charm, which you collect from monsters and cannot buy. So the number to make is also the number of charms you need, and that can matter more than the gold.</value></data>
+  <data name="summoning-training.Note" xml:space="preserve"><value>The cost of level 99 counts all {1} experience, from zero. Most pouches open at a higher level, so compare the cost per XP and pick what you can make now.</value></data>
+  <data name="summoning-training.Method.shards" xml:space="preserve"><value>Turning pouches back into shards</value></data>
+  <data name="summoning-training.Method.shards.Text" xml:space="preserve"><value>Bogrog in Gu'Tanoth gives back 70% of the spirit shards in a pouch. We count only the shards you lose, with the pouch and the second ingredient. You need the full number of shards to start.</value></data>
+  <data name="summoning-training.Method.sale" xml:space="preserve"><value>Selling the pouches</value></data>
+  <data name="summoning-training.Method.sale.Text" xml:space="preserve"><value>You sell the finished pouches on the Grand Exchange. Other players buy many of a few kinds and hardly any of the rest, so we compare only those with regular sales.</value></data>
   <data name="herblore-supplies.LinkText.rs3" xml:space="preserve"><value>Herb prices</value></data>
   <data name="herblore-supplies.Choice.rs3" xml:space="preserve"><value>Herbs</value></data>
   <data name="herblore-supplies.Action.rs3" xml:space="preserve"><value>See every herb</value></data>
@@ -147,6 +179,22 @@
   <data name="runes.PageDescription.rs3" xml:space="preserve"><value>Current RuneScape 3 rune prices in gold, from air runes to necromancy runes, with the change over one and three months and the gold traded a day.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="TableHeading" xml:space="preserve"><value>Prices</value></data>
+  <data name="prayer-training.Goal" xml:space="preserve"><value>99 Prayer</value></data>
+  <data name="herblore-training.Goal" xml:space="preserve"><value>99 Herblore</value></data>
+  <data name="construction-training.Goal" xml:space="preserve"><value>99 Construction</value></data>
+  <data name="crafting-training.Goal" xml:space="preserve"><value>99 Crafting</value></data>
+  <data name="summoning-training.Goal" xml:space="preserve"><value>99 Summoning</value></data>
+  <data name="CardsHeadingTraining" xml:space="preserve"><value>What does 99 cost?</value></data>
+  <data name="CardsHeadingItems" xml:space="preserve"><value>How the big sellers moved</value></data>
+  <data name="CardNoteMove" xml:space="preserve"><value>{0} {1}</value><comment>{0} an item, {1} the period, such as "in a year".</comment></data>
+  <data name="MethodWithItem" xml:space="preserve"><value>{0} with {1}</value><comment>{0} a training method, {1} the item it uses.</comment></data>
+  <data name="LevelBarBest" xml:space="preserve"><value>Cheapest at your level</value></data>
+  <data name="LevelBarLabel" xml:space="preserve"><value>Your level</value></data>
+  <data name="LevelBarRemaining" xml:space="preserve"><value>{0} experience to go, {1} done</value><comment>Filled in by the script: {0} an amount, {1} a percentage.</comment></data>
+  <data name="BoardHeading" xml:space="preserve"><value>{0} changes hands every day</value><comment>{0} an amount of game gold.</comment></data>
+  <data name="BoardNote" xml:space="preserve"><value>The price of {0} items times the number traded, on an average day of the last {1}.</value></data>
+  <data name="BoardLink" xml:space="preserve"><value>See the {0} most traded items</value></data>
+  <data name="BoardColumnLine" xml:space="preserve"><value>Price over 30 days</value></data>
   <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>
   <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
   <data name="ColumnMonth" xml:space="preserve"><value>30 days</value></data>
@@ -198,8 +246,14 @@
   <data name="StageChangeWindow" xml:space="preserve"><value>in a year</value></data>
   <data name="StageNoteMostTraded" xml:space="preserve"><value>Price of {0}, which moves the most gold a day</value></data>
   <data name="StageNoteMove" xml:space="preserve"><value>Price of {0}, the biggest mover of the most traded here</value></data>
-  <data name="UnitGold" xml:space="preserve"><value>gold</value></data>
-  <data name="UnitPerExperience" xml:space="preserve"><value>gold per XP</value></data>
+  <data name="ShowroomNote" xml:space="preserve"><value>Last daily close</value></data>
+  <data name="ShowroomLabel.rs3" xml:space="preserve"><value>Party hats</value></data>
+  <data name="ShowroomComparison.rs3" xml:space="preserve"><value>One {0} buys {1} bonds.</value></data>
+  <data name="ShowroomComparisonYears.rs3" xml:space="preserve"><value>One {0} buys {1} bonds. That is {2} years of membership.</value></data>
+  <data name="TilesHeading.rs3" xml:space="preserve"><value>Every rare, by its price</value></data>
+  <data name="TilesPeriod" xml:space="preserve"><value>The line and the change cover {0} days.</value></data>
+  <data name="UnitGold" xml:space="preserve"><value>gp</value></data>
+  <data name="UnitPerExperience" xml:space="preserve"><value>gp per XP</value></data>
   <data name="ColumnYear.rs3" xml:space="preserve"><value>90 days</value></data>
   <data name="TileRise.rs3" xml:space="preserve"><value>Biggest rise in 90 days</value></data>
   <data name="TileFall.rs3" xml:space="preserve"><value>Biggest fall in 90 days</value></data>
@@ -224,7 +278,7 @@
   <data name="ColumnRecipe" xml:space="preserve"><value>Method</value></data>
   <data name="ColumnSpent" xml:space="preserve"><value>Spent on materials</value></data>
   <data name="ColumnRequiredLevel" xml:space="preserve"><value>Level</value></data>
-  <data name="UnitToHighestLevel" xml:space="preserve"><value>gold to level 99</value></data>
-  <data name="UnitEarned" xml:space="preserve"><value>gold profit</value></data>
+  <data name="UnitToHighestLevel" xml:space="preserve"><value>gp to level 99</value></data>
+  <data name="UnitEarned" xml:space="preserve"><value>gp profit</value></data>
   <data name="StageNoteRecipe" xml:space="preserve"><value>{0}, from level {1}</value></data>
 </root>

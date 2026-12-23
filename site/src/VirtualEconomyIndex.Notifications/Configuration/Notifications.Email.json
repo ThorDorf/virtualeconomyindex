@@ -1,0 +1,13 @@
+{
+  "Email": {
+    "Provider": "Log",
+    "FromAddress": "alerts@virtualeconomyindex.com",
+    "FromName": "Virtual Economy Index",
+    "ReplyToAddress": "contact@virtualeconomyindex.com",
+    "TimeoutSeconds": 10,
+    "Resend": {
+      "BaseUrl": "https://api.resend.com/",
+      "ApiKey": ""
+    }
+  }
+}

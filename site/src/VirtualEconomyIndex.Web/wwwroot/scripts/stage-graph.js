@@ -40,13 +40,16 @@ const enhance = (graph) => {
     const box = graph.getBoundingClientRect();
     const share = ((event.clientX - box.left) / box.width) * (100 / right);
     const index = Math.max(0, Math.min(values.length - 1, Math.round(share * (values.length - 1))));
-    const digits = values[index] < 10000 ? Number(graph.dataset.decimals) : 0;
+    const value = values[index];
+    const digits = value < 10000 ? Number(graph.dataset.decimals) : 0;
+    // A price below one cent keeps four significant digits, as everywhere on the site.
+    const format = digits && value > 0 && value < 0.01 ? { maximumSignificantDigits: 4 } : { minimumFractionDigits: digits, maximumFractionDigits: digits };
     stage.toggleAttribute("data-reading", true);
     show(
       index,
       graph.dataset.copper === "True"
-        ? coins(Math.round(values[index]))
-        : graph.dataset.prefix + values[index].toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }) + graph.dataset.suffix,
+        ? coins(Math.round(value))
+        : graph.dataset.prefix + value.toLocaleString("en-US", format) + graph.dataset.suffix,
       new Date(firstDay + index * 864e5).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }),
     );
   });

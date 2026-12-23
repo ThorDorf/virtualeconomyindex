@@ -156,7 +156,7 @@ public sealed class IndexPageBodyBuilder(
                 text[index.CurrentValue is null ? "NoteClose" : IsMarketCapitalisation(index.Slug) ? "NoteDollars" : "NotePoints"].Value,
                 index.CurrentValueAtUtc) with
             {
-                Choices = chart.Points.Count < SvgChartRenderer.MinimumPoints && chart.Range == ChartRangeLinks.Default ? [] : BuildRanges(index.Slug, chart.Range),
+                Choices = !PeriodChange.IsLine(chart.Points) && chart.Range == ChartRangeLinks.Default ? [] : BuildRanges(index.Slug, chart.Range),
                 ChoicesLabel = text["RangeLabel"].Value,
             },
             CloseText: close is null ? null : text["LastDailyClose", closeValue!, FormatDate(close.Date)].Value,
@@ -207,12 +207,13 @@ public sealed class IndexPageBodyBuilder(
         .ThenBy(constituent => constituent.Position)
         .Take(options.Value.MoverCount)
         .Select(constituent => new ItemGridEntry(
-            NameOf(constituent),
+            constituent.ItemName,
             constituent.PagePath!,
             constituent.ImageSourceUrl,
             constituent.ReferencePrice!.Amount,
             constituent.ChangePercent24Hours,
-            text["Window24Hours"].Value))
+            text["Window24Hours"].Value,
+            Note: ItemGridEntry.NoteOf(constituent.VariantLabel)))
         .ToList();
 
     private List<IndexPageTile> BuildTiles(IndexPageReadModel page)

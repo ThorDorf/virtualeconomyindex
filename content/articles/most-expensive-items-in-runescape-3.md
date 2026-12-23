@@ -55,10 +55,10 @@ The most expensive items in RuneScape 3 are paper hats and a cracker from Christ
 | Item | Why it costs so much |
 |---|---|
 | Christmas cracker, party hats | Handed out on one day in 2001. [The whole story](/learn/why-party-hats-are-so-expensive/) |
-| Third Age dye | About 1 in 10,000 elite treasure trails, and used up when you dye something |
-| Orlando Smith's hat | Roughly 1 in 100,000 master caskets |
-| Hazelmere's signet ring | About 1 in 6,400 from many monsters, and only with the highest luck active |
-| Ek-ZekKil | Three pieces from the hard version of the boss TzKal-Zuk |
+| Third Age dye | Changes the look of the best gear and is then used up. About 1 in 10,000 elite treasure trails |
+| Orlando Smith's hat | Small chance of an extra casket inside a casket. Roughly 1 in 100,000 master caskets |
+| Hazelmere's signet ring | 1 in 1,000 chance to double a drop. About 1 in 6,400 from many monsters, and only with the highest luck active |
+| Ek-ZekKil | A two-handed weapon of tier 95. Three pieces from the hard version of the boss TzKal-Zuk |
 
 Of these, only Ek-ZekKil is a weapon you fight with. More of that kind is on the [boss gear page](/rs3/prices/boss-gear/), and all old holiday items are under [rares](/rs3/prices/rares/).
 

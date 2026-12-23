@@ -43,7 +43,7 @@ public sealed class ItemPriceListViewBuilder(
             },
             BuildTiles(gameSlug, rows, lead, isTraining),
             BuildChart(gameSlug, list.Rows),
-            BuildColumns(gameSlug, isTraining, definition.Items.Count == 0),
+            BuildColumns(gameSlug, isTraining, definition.IsRankedByValue),
             [.. rows.Select(entry => BuildRow(entry.Row, entry.Experience, game.ExperienceForHighestLevel))]);
     }
 
@@ -61,6 +61,22 @@ public sealed class ItemPriceListViewBuilder(
             ActionText = text.ForGame(listSlug + ".Action", gameSlug),
             ActionUrl = ItemPriceListReader.PathOf(gameSlug, listSlug),
         };
+    }
+
+    /// <summary>The item the stage of the list is about, or null without prices.</summary>
+    public string? FindLeadName(string gameSlug, string listSlug, ItemPriceListReadModel list) => FindLead(gameSlug, listSlug, list)?.Row.Name;
+
+    /// <summary>What the highest level costs with that item, or null for a list that is not about training.</summary>
+    public (decimal Cost, string ItemName)? FindCheapestHighestLevel(string gameSlug, string listSlug, ItemPriceListReadModel list) =>
+        FindLead(gameSlug, listSlug, list) is { Experience: > 0m } lead
+            ? (CostOfHighestLevel(lead, options.Value.Games[gameSlug].ExperienceForHighestLevel), lead.Row.Name)
+            : null;
+
+    private PricedRow? FindLead(string gameSlug, string listSlug, ItemPriceListReadModel list)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        var game = options.Value.Games[gameSlug];
+        return FindLead(game.Lists[listSlug], OrderRows(game.Lists[listSlug], list), game.ExperienceForHighestLevel);
     }
 
     private static bool IsTraining(ItemPriceListDefinition definition) => definition.Items.Any(item => item.Experience is > 0m);
@@ -87,13 +103,13 @@ public sealed class ItemPriceListViewBuilder(
     /// in the chart, because a rarely traded or very cheap item can double without meaning.</summary>
     private PricedRow? FindLead(ItemPriceListDefinition definition, List<PricedRow> rows, int experienceForHighestLevel) =>
         IsTraining(definition) ? rows.FirstOrDefault(entry => options.Value.IsTradedEnough(entry.Row.DailyVolume, Math.Ceiling(experienceForHighestLevel / entry.Experience))) ?? rows.FirstOrDefault()
-            : definition.Items.Count == 0 ? rows.FirstOrDefault()
+            : definition.IsRankedByValue ? rows.FirstOrDefault()
             : rows.Where(entry => entry.Row.Closes.Count >= SvgChartRenderer.MinimumPoints).Take(options.Value.ChartItemCount).MaxBy(entry => Math.Abs(entry.Row.ChangeWindowPercent ?? 0m)) ?? rows.FirstOrDefault();
 
     private StageContent BuildStage(string gameSlug, string listSlug, ItemPriceListReadModel list, List<PricedRow> rows, PricedRow? lead)
     {
         var game = options.Value.Games[gameSlug];
-        var stage = new StageContent(text.ForGame(listSlug + ".LinkText", gameSlug), list.GameName, Tint: game.Tint);
+        var stage = new StageContent(text.ForGame(listSlug + ".LinkText", gameSlug), list.GameName, Tint: game.Lists[listSlug].Tint ?? game.Tint);
         if (lead is null)
         {
             return stage;
@@ -102,21 +118,21 @@ public sealed class ItemPriceListViewBuilder(
         // The large number and the line are the same figure: the price, or the price of one point of experience.
         var isTraining = lead.Experience > 0m;
         var divisor = isTraining ? lead.Experience : 1m;
-        var decimals = isTraining ? 1 : 0;
-        var noteKey = isTraining ? listSlug + ".StageNote" : game.Lists[listSlug].Items.Count == 0 ? "StageNoteMostTraded" : "StageNoteMove";
+        var scale = StageNumberScale.For(lead.Row.Price / divisor);
+        var noteKey = isTraining ? listSlug + ".StageNote" : game.Lists[listSlug].IsRankedByValue ? "StageNoteMostTraded" : "StageNoteMove";
         var pageFormat = formatter.PageNumberFormat;
 
         // Gold is written out beside the number; every other currency is printed as on the item pages.
-        var isGold = isTraining || !pageFormat.IsCopper;
+        var isGold = isTraining || pageFormat.Suffix.Trim() == text["UnitGold"].Value;
         return stage with
         {
-            Number = !isGold ? formatter.FormatPrice(lead.Row.Price) : (lead.Row.Price / divisor).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
+            Number = !isGold ? formatter.FormatPrice(lead.Row.Price) : isTraining ? (lead.Row.Price / divisor).ToString("N1", CultureInfo.InvariantCulture) : scale.Print(lead.Row.Price),
             Unit = !isGold ? null : text[isTraining ? "UnitPerExperience" : "UnitGold"].Value,
             ChangePercent = lead.Row.ChangeWindowPercent,
             ChangeWindow = text.ForGame("StageChangeWindow", gameSlug),
             Note = noteKey == "StageNoteMove" && lead.Row.ChangeWindowPercent is null ? lead.Row.Name : text.ForGame(noteKey, gameSlug, lead.Row.Name),
-            Points = [.. lead.Row.Closes.Select(close => new ChartPoint(close.Date, close.Price / divisor))],
-            PointFormat = isGold ? new StageNumberFormat("", decimals) : pageFormat,
+            Points = [.. lead.Row.Closes.Select(close => new ChartPoint(close.Date, close.Price / divisor / (isGold && !isTraining ? scale.Size : 1m)))],
+            PointFormat = !isGold ? pageFormat : isTraining ? new StageNumberFormat(Decimals: 1) : scale.Format,
         };
     }
 

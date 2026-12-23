@@ -2,6 +2,7 @@
 @using VirtualEconomyIndex.Web.Components.DataTable
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.WarframeSet.WarframeSetSection> Text
 @model VirtualEconomyIndex.Web.Pages.Items.WarframeSet.WarframeSetSectionModel
+<require-style name="set-ring" />
 @{
   var tableRows = new List<DataTableRow>();
   foreach (var row in Model.Rows)

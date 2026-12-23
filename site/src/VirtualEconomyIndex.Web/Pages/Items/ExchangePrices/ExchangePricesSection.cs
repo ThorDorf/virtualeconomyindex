@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.RouteMap;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.RouteMaps;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.ExchangePrices;
@@ -10,7 +12,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.ExchangePrices;
 /// The price in each market of a game that has several of its own, cheapest first: the data centres of Final Fantasy XIV, the trade
 /// hubs of EVE Online. They are places in the game, so there is no link to a shop. A game with one market has no such section.
 /// </summary>
-public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLocalizer<ExchangePricesSection> text) : IPageSection<ItemPageContext>
+public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLocalizer<ExchangePricesSection> text, RouteMapBuilder routeMaps) : IPageSection<ItemPageContext>
 {
     private const int MinimumMarkets = 2;
 
@@ -47,12 +49,12 @@ public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLo
         }
 
         columns.Add(new("updated", text["ColumnUpdated"].Value, Numeric: true, Priority: 2));
-        return ValueTask.FromResult<object?>(new ExchangePricesSectionModel(text["Heading." + gameSlug].Value, text["Note." + gameSlug].Value, columns, rows));
+        return ValueTask.FromResult<object?>(new ExchangePricesSectionModel(text["Heading." + gameSlug].Value, text["Note." + gameSlug].Value, columns, rows, routeMaps.Build(gameSlug, comparison.Rows)));
     }
 }
 
 /// <summary>The model of <c>_ExchangePrices.cshtml</c>.</summary>
-public sealed record ExchangePricesSectionModel(string Heading, string Note, IReadOnlyList<ColumnDefinition> Columns, IReadOnlyList<ExchangePriceRow> Rows);
+public sealed record ExchangePricesSectionModel(string Heading, string Note, IReadOnlyList<ColumnDefinition> Columns, IReadOnlyList<ExchangePriceRow> Rows, RouteMapContent? Map = null);
 
 /// <summary>One market: its name, its lowest price, its highest buy order when it has them, and when that was confirmed.</summary>
 public sealed record ExchangePriceRow(string Market, string LowestPrice, string? HighestBuyOrder, DateTimeOffset ObservedAt);

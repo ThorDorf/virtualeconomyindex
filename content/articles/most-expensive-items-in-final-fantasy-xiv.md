@@ -35,7 +35,7 @@ sources:
 disclosure: none
 ---
 
-The most expensive things people really buy in Final Fantasy XIV are rare minions, two dyes and some music rolls. Sort the board by price instead and you get jokes, such as a beginner's Bronze Hatchet for 999,999,999 gil.
+Rare minions, two dyes and some music rolls are among the most expensive things people really buy in Final Fantasy XIV. A few mounts and old decorations are offered for more, often by a single seller. Sort the board by price instead and you get jokes, such as a beginner's Bronze Hatchet for 999,999,999 gil.
 
 ## Minions
 

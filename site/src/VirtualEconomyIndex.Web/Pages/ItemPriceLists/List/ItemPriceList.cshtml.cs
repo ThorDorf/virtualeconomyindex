@@ -4,10 +4,16 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Components.ItemShowroom;
+using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -24,8 +30,11 @@ namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 public sealed class ItemPriceListModel(
     ItemPriceListReader reader,
     ItemPriceListViewBuilder viewBuilder,
+    ExchangeBoardBuilder boardBuilder,
     ItemPriceListMethodComparer methodComparer,
     ItemPriceListRecipeComparisonBuilder recipeComparisonBuilder,
+    ItemPriceListShowroomBuilder showroomBuilder,
+    IItemPictureColour pictureColour,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
@@ -36,8 +45,23 @@ public sealed class ItemPriceListModel(
 
     public ItemPriceListView View { get; private set; } = null!;
 
+    /// <summary>The most traded items as a board in place of the table; null for a list of named items.</summary>
+    public ExchangeBoardContent? Board { get; private set; }
+
     /// <summary>The training methods side by side; null for a list without them.</summary>
     public ItemPriceListMethodComparison? Methods { get; private set; }
+
+    /// <summary>The famous items that open the page in place of <see cref="ItemPriceListView.Stage"/>; usually null.</summary>
+    public ItemShowroomContent? Showroom { get; private set; }
+
+    /// <summary>The items on tiles in their own colours, the ones with a picture first, by price; usually empty.</summary>
+    public IReadOnlyList<IReadOnlyList<ItemGraphTileContent>> TileGroups { get; private set; } = [];
+
+    /// <summary>The days the lines of the tiles cover.</summary>
+    public int ChangeWindowDays { get; private set; }
+
+    /// <summary>The experience of the highest level, by which the level bar scales the costs.</summary>
+    public int ExperienceForHighestLevel { get; private set; }
 
     public string TableHeading { get; private set; } = string.Empty;
 
@@ -69,6 +93,7 @@ public sealed class ItemPriceListModel(
         }
 
         View = viewBuilder.Build(gameSlug, listSlug, list);
+        Board = boardBuilder.Build(gameSlug, listSlug, list);
         Methods = await methodComparer.CompareAsync(gameSlug, listSlug, list, cancellationToken);
         if (Methods?.Lead is { } lead)
         {
@@ -87,6 +112,7 @@ public sealed class ItemPriceListModel(
         var lastDate = new DateTimeOffset(list.LastDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
         var game = options.Value.Games[gameSlug];
         GameSlug = gameSlug;
+        ExperienceForHighestLevel = game.ExperienceForHighestLevel;
         NextStages = await BuildNextStagesAsync(gameSlug, listSlug, game, cancellationToken);
         var listNote = text.ForGame(listSlug + ".Note", gameSlug, game.Lists[listSlug].ExperienceMultiplier, game.ExperienceForHighestLevel.ToString("N0", CultureInfo.InvariantCulture));
         SourceUrl = game.SourceUrl;
@@ -96,6 +122,9 @@ public sealed class ItemPriceListModel(
             text.ForGame("NoteTrades", gameSlug, options.Value.VolumeWindowDays),
             .. listNote == listSlug + ".Note" ? Array.Empty<string>() : [listNote],
         ];
+
+        ChangeWindowDays = game.ChangeWindowDays;
+        TileGroups = game.Lists[listSlug].HasTiles ? BuildTileGroups(gameSlug, list) : [];
 
         this.SetPageType(WebPageTypes.ItemList);
         this.SetGame(gameSlug, list.GameIdentifier);
@@ -112,8 +141,30 @@ public sealed class ItemPriceListModel(
             new BreadcrumbEntry(text.ForGame(listSlug + ".LinkText", gameSlug), null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+        View = View with { Stage = View.Stage with { Trail = [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))] } };
+        if (game.Showroom?.ListSlug == listSlug)
+        {
+            Showroom = await showroomBuilder.BuildAsync(gameSlug, new StageContent(string.Empty, Kind: View.Stage.Name, Trail: View.Stage.Trail, Choices: View.Stage.Choices, ChoicesLabel: View.Stage.ChoicesLabel), cancellationToken);
+        }
+
         return Page();
     }
+
+    private List<IReadOnlyList<ItemGraphTileContent>> BuildTileGroups(string gameSlug, ItemPriceListReadModel list) =>
+        [.. list.Rows
+            .Where(row => row.UrlPath is not null)
+            .OrderByDescending(row => row.Price)
+            .Select(row => new ItemGraphTileContent(
+                row.Name,
+                row.UrlPath!,
+                row.ImageSourceUrl,
+                pictureColour.GetHueStep(row.ImageSourceUrl, gameSlug),
+                row.Price,
+                row.ChangeWindowPercent,
+                [.. row.Closes.Select(close => close.Price)]))
+            .GroupBy(tile => tile.ImageKey is null)
+            .OrderBy(group => group.Key)
+            .Select(group => group.ToList())];
 
     /// <summary>The lists that follow this one, starting over at the first; the reader caches them for their own pages too.</summary>
     private async Task<IReadOnlyList<StageContent>> BuildNextStagesAsync(string gameSlug, string listSlug, ItemPriceListGameOptions game, CancellationToken cancellationToken)
@@ -130,14 +181,13 @@ public sealed class ItemPriceListModel(
         {
             if (await reader.ReadAsync(gameSlug, nextSlug, cancellationToken) is { Rows.Count: > 0 } next)
             {
-                // The first keeps the colour of the game, the second is neutral, so that the two stand apart.
                 var stage = viewBuilder.BuildNextStage(gameSlug, nextSlug, next);
                 if ((await methodComparer.CompareAsync(gameSlug, nextSlug, next, cancellationToken))?.Lead is { } lead)
                 {
                     stage = recipeComparisonBuilder.WithLead(stage, lead);
                 }
 
-                stages.Add(stages.Count == 0 ? stage : stage with { Tint = null });
+                stages.Add(stage);
             }
         }
 

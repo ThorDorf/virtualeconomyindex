@@ -46,7 +46,7 @@ Buying is quick, and crafting usually costs less gold and much more time. You ca
 | Second | Heart of Thorns and Path of Fire | No |
 | Third | End of Dragons | Yes, weapon and precursor |
 
-It is not stronger than an ascended weapon. You pay for comfort: new attributes whenever you like, on every character at once. Once it is in your Legendary Armory, you cannot sell it.
+A legendary weapon is not stronger than an ascended one. You pay for comfort: new attributes whenever you like, on every character at once. Once it is in your Legendary Armory, you cannot sell it.
 
 ## What goes into a first generation weapon?
 

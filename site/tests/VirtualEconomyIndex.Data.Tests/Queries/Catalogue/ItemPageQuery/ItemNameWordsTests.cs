@@ -13,4 +13,13 @@ public sealed class ItemNameWordsTests
     [InlineData("100% of_it", "")]
     public void KeepsTheFirstFourDifferentWordsWithoutPatternCharacters(string name, string expected) =>
         Assert.Equal(expected, string.Join(',', ItemNameWords.Read(name)));
+
+    [Theory]
+    [InlineData("""{"cardName":"Dark Magician Girl (Starlight Rare)"}""", "Dark Magician Girl")]
+    [InlineData("""{"cardName":"Dark Magician Girl"}""", "Dark Magician Girl")]
+    [InlineData("""{"weapon":"AK-47"}""", "Item MFC-000")]
+    [InlineData("{broken", "Item MFC-000")]
+    [InlineData(null, "Item MFC-000")]
+    public void ATradingCardIsComparedByItsNameWithoutEditionAndNumber(string? attributesJson, string expected) =>
+        Assert.Equal(expected, ItemNameWords.NameOf("Item MFC-000", attributesJson));
 }

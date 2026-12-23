@@ -40,7 +40,7 @@ public sealed class ItemGraphTileViewComponent : ViewComponent
                 CultureInfo.InvariantCulture,
                 $"{graph.PolylinePoints} {GraphWidth - RendererPadding},{GraphHeight + GroundHeight} {RendererPadding},{GraphHeight + GroundHeight}");
 
-        var valueText = content.ValueText ?? (content.Price is null ? null : formatter.FormatPrice(content.Price));
+        var valueText = content.ValueText ?? (content.Price is { } price ? formatter.FormatShortPrice(price) : null);
         var model = new ItemGraphTileViewModel(
             content.Name,
             content.Url,
@@ -51,7 +51,8 @@ public sealed class ItemGraphTileViewComponent : ViewComponent
             graph.IsEmpty ? null : graph.PolylinePoints,
             ground,
             GraphViewBox,
-            content.Caption);
+            content.Caption,
+            content.Note);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/ItemGraphTile/Default.cshtml", model);

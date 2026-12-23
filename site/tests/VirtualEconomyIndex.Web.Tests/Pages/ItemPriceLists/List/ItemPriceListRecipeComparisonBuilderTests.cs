@@ -33,10 +33,11 @@ public sealed class ItemPriceListRecipeComparisonBuilderTests
         // 260,689 sapphires earn 400 - 8 - 300 = 92 each; 193,103 emeralds lose the tax of 10 each.
         Assert.Equal(["Cut sapphires", "Cut emeralds"], comparison!.Bars.Select(bar => bar.Name));
         Assert.Equal([0, 100], comparison.Bars.Select(bar => bar.LengthPercent));
+        Assert.Equal([(-23_983_388m, 260_689m, 20), (1_931_030m, 193_103m, 27)], comparison.Bars.Select(bar => (bar.Cost, bar.Units, bar.RequiredLevel!.Value)));
         Assert.Equal("earns 24.0M", comparison.Bars[0].CostText.Replace("$", string.Empty, StringComparison.Ordinal));
         var stage = builder.WithLead(new StageContent("Crafting"), comparison.Lead!);
         Assert.Equal("24.0M", stage.Number);
-        Assert.Equal("gold profit", stage.Unit);
+        Assert.Equal("gp profit", stage.Unit);
         Assert.Equal("Cut sapphires, from level 20", stage.Note);
     }
 

@@ -52,7 +52,7 @@ A blue one was worth more than 600 [bonds](/glossary/runescape-3-bond/) that mon
 
 ## Why do people pay that?
 
-- **There are only fewer.** Hats are lost with abandoned accounts, and none are added.
+- **There are fewer every year.** Hats are lost with abandoned accounts, and none are added.
 - **Everybody sees it** on your head in the middle of town.
 - **It holds gold.** [Gold pieces](/glossary/gold-piece/) lose value over the years. Something scarce is a way to save.
 

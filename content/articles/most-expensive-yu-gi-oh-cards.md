@@ -2,7 +2,7 @@
 title: "Most expensive Yu-Gi-Oh! cards right now, by price"
 working-title: ""
 slug: "most-expensive-yu-gi-oh-cards"
-description: "The 25 most expensive ungraded Yu-Gi-Oh! cards by TCGplayer market price, updated daily, with every Blue-Eyes White Dragon and what makes a card rare."
+description: "The 25 most expensive ungraded Yu-Gi-Oh! cards by TCGplayer market price, updated daily, with the dearest Blue-Eyes White Dragon and what makes cards rare."
 type: article
 status: published
 game: yu-gi-oh
@@ -38,7 +38,7 @@ disclosure: none
 
 These are the most expensive English Yu-Gi-Oh! cards today, by what buyers paid for ungraded copies.
 
-{{items:most-expensive:all:9}}
+{{items:most-expensive:all:6}}
 
 ## The full list
 

@@ -1,0 +1,26 @@
+{
+  "TradingCardLists": {
+    "Games": {
+      "yu-gi-oh": {
+        "most-valuable-cards": {
+          "SortOrder": 1,
+          "Sort": "PriceDescending"
+        },
+        "biggest-rises": {
+          "SortOrder": 2,
+          "Sort": "Change30DaysDescending",
+          "MinimumPrice": 10,
+          "MaximumChangePercent": 150,
+          "MinimumChangedDays": 5
+        },
+        "cards-under-20-dollars": {
+          "SortOrder": 3,
+          "Sort": "CategoryOrder",
+          "MinimumPrice": 3,
+          "MaximumPrice": 20,
+          "OnePerSet": true
+        }
+      }
+    }
+  }
+}

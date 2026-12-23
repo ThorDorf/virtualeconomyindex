@@ -5,9 +5,11 @@ using Microsoft.Extensions.Logging.Abstractions;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Pages.Glossary.Terms;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Sitemaps;
+using VirtualEconomyIndex.Web.Tests.Pages.Learn.Articles;
 using static VirtualEconomyIndex.Web.Tests.Pages.Glossary.Terms.GlossaryTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Glossary.Terms;
@@ -15,16 +17,19 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Glossary.Terms;
 public sealed class GlossaryHubModelTests
 {
     [Fact]
-    public async Task The_hub_groups_every_term_by_first_letter_across_all_list_pages()
+    public async Task The_hub_groups_every_term_by_game_across_all_list_pages_and_in_order_of_the_alphabet()
     {
-        var service = new FakeDocumentService([], [Summary("spread", "Spread"), Summary("float-value", "Float value"), Summary("souvenir", "Souvenir")], pageSize: 2);
+        ContentSummary[] summaries = [Summary("spread", "Spread", gameSlug: null), Summary("souvenir", "Souvenir"), Summary("float-value", "Float value"), Summary("isk", "ISK", gameSlug: "not-open")];
+        var service = new FakeDocumentService([Term("souvenir", "Souvenir")], summaries, pageSize: 2);
         var model = CreateModel(service);
 
         var result = await model.OnGetAsync(CancellationToken.None);
 
         Assert.IsType<PageResult>(result);
-        Assert.Equal(["F", "S"], model.Groups.Select(group => group.Letter));
-        Assert.Equal(["Souvenir", "Spread"], model.Groups[1].Terms.Select(term => term.Title));
+        Assert.Equal(["game-cs2", "game-all"], model.Groups.Select(group => group.Identifier));
+        Assert.Equal(["Float value", "Souvenir"], model.Groups[0].Entries.Select(term => term.Text));
+        Assert.Equal("picture-of/glossary/souvenir/", model.Groups[0].Entries[1].ImageKey);
+        Assert.Equal(["Spread"], model.Groups[1].Entries.Select(term => term.Text));
         Assert.Equal(3, service.ListCalls);
     }
 
@@ -88,7 +93,7 @@ public sealed class GlossaryHubModelTests
 
     private static GlossaryHubModel CreateModel(FakeDocumentService service)
     {
-        var model = new GlossaryHubModel(service, PatternBuilder, new FakeWebPageNodeBuilder(), Localizer<GlossaryHubModel>());
+        var model = new GlossaryHubModel(service, PatternBuilder, new FakeWebPageNodeBuilder(), ArticleTestSupport.ReleasedGames, new ArticleTestSupport.FakeShowcaseBuilder(), Localizer<GlossaryHubModel>());
         model.PageContext = new PageContext
         {
             ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()),

@@ -52,7 +52,7 @@ The [AWP | Dragon Lore](/cs2/items/awp-dragon-lore/) comes from the Cobblestone 
 
 {{items:most-expensive:knives:6}}
 
-The Butterfly Knife, the Karambit and the M9 Bayonet lead. The pattern can matter as much as the name: a mostly blue [Case Hardened](/glossary/case-hardened-blue-gem/) or a rare [Doppler phase](/glossary/doppler-phase/) sells far above these prices.
+The Butterfly Knife, the Karambit and the M9 Bayonet lead. The pattern can matter as much as the name: a mostly blue [Case Hardened](/glossary/case-hardened-blue-gem/) or a rare [Doppler phase](/glossary/doppler-phase/) sells far above the normal price of the same knife.
 
 Too much? The [cheapest knives](/learn/cheapest-knives-in-counter-strike-2-right-now/) start at a small part of this.
 

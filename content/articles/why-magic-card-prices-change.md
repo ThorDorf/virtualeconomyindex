@@ -32,7 +32,7 @@ sources:
 disclosure: none
 ---
 
-A Magic card costs what players want to do with it, set against how many copies exist. A new deck can make a forgotten card popular overnight, and a new print run can add more copies in a month than existed before.
+The price of a Magic card depends on how many players want it and how many copies exist. A new deck can make a forgotten card popular overnight, and a new print run can add more copies in a month than existed before.
 
 {{items:most-expensive:all:6}}
 

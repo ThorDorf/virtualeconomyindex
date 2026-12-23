@@ -4,6 +4,7 @@
 @{
     var trail = Model.Trail.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
+<require-style name="letter-group" />
 <vc:breadcrumb trail="@trail" />
 <div class="page-header">
     <h1>@Model.TextOf("Heading")</h1>

@@ -31,25 +31,23 @@ sources:  # at least 2 entries
 disclosure: none  # affiliate when the text contains a marketplace-link short code, otherwise none
 ---
 
-A float value is a number from 0 to 1 that sets how worn a Counter-Strike 2 skin looks. 0 is as clean as it gets, 1 as worn as it gets. The number decides which of five exteriors the skin has, and each exterior has its own price.
+Every copy of a skin has its own float. 0 is as clean as it gets, 1 is as worn as it gets, and it decides which of five exteriors the copy has. Here is one rifle in four of them:
 
 {{items:pick:ak-47-redline/minimal-wear:ak-47-redline/field-tested:ak-47-redline/well-worn:ak-47-redline/battle-scarred}}
 
 ## Which float is which exterior?
 
-| Exterior | From | Up to |
-| --- | --- | --- |
-| Factory New | 0.00 | 0.07 |
-| Minimal Wear | 0.07 | 0.15 |
-| Field-Tested | 0.15 | 0.38 |
-| Well-Worn | 0.38 | 0.45 |
-| Battle-Scarred | 0.45 | 1.00 |
+{{figure:wear-scale}}
 
 A float of exactly 0.15 is Field-Tested: the number on the border belongs to the more worn side. Within one exterior, copies still differ, and buyers pay more for a very low number.
 
 ## Why is there no Factory New Redline?
 
-Each skin has its own lowest and highest float. If the lowest is above 0.07, no copy can ever be [Factory New](/glossary/factory-new/). Look up any skin in the [float range tool](/cs2/tools/float-ranges/).
+Each skin has its own lowest and highest float. This example starts at 0.10, so no copy can ever be [Factory New](/glossary/factory-new/):
+
+{{figure:float-range}}
+
+The Redline starts at 0.10 too. Look up any skin in the [float range tool](/cs2/tools/float-ranges/).
 
 ## How much does wear change the price?
 

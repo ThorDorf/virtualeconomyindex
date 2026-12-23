@@ -39,7 +39,9 @@ A Counter-Strike 2 skin has no single price. Every marketplace has its own selle
 
 {{table:marketplace-comparison:ak-47-redline}}
 
-Money from a sale on Steam stays in the Steam Wallet. Other [marketplaces](/marketplaces/) pay out real money, and their prices are usually lower. We follow {{count:marketplaces}} of them.
+Money from a sale on Steam stays in the Steam Wallet. Other [marketplaces](/marketplaces/) pay out real money, and their prices are usually lower. We follow {{count:marketplaces}} marketplaces in all, Steam included.
+
+{{figure:reference-price}}
 
 The middle value is not moved by one odd offer. Prices far from the others and prices that are too old are left out. With only one or two marketplaces the price is marked as uncertain, and without any we show a dash. The [method](/methodology/reference-price/) has every rule.
 

@@ -33,9 +33,9 @@ sources:  # at least 2 entries, primary sources first
 disclosure: none  # affiliate when the text contains a marketplace-link short code, otherwise none
 ---
 
-A trade-up contract turns ten skins of one rarity grade into one skin of the next grade up. The game draws the result from the collections of the skins you put in, and you cannot undo it.
+You give ten skins and get one better one. Which one is a draw between the collections you put in, and you cannot undo it.
 
-{{items:pick:ak-47-vulcan:m4a4-neo-noir:m4a1-s-cyrex}}
+{{figure:trade-up}}
 
 Put your ten skins in the [trade-up calculator](/cs2/tools/trade-up-calculator/) and it shows every possible result, its chance and its price.
 

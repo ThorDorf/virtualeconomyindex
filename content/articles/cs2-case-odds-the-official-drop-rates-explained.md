@@ -33,15 +33,9 @@ sources:  # at least 2 entries, primary sources first
 disclosure: none  # affiliate when the text contains a marketplace-link short code, otherwise none
 ---
 
-A Counter-Strike 2 case gives a knife or gloves in 0.26 percent of openings, about one in 385. The other chances are fixed too, and they do not change with how many cases you have opened.
+A Counter-Strike 2 case gives a [knife or gloves](/glossary/rare-special-item/) in 0.26 percent of openings, about one in 385. The other chances are fixed too, and they do not change with how many cases you have opened.
 
-| Rarity grade | Chance | About one in |
-|---|---|---|
-| Mil-Spec | 79.92 percent | 1.25 |
-| Restricted | 15.98 percent | 6 |
-| Classified | 3.20 percent | 31 |
-| Covert | 0.64 percent | 156 |
-| [Rare special item](/glossary/rare-special-item/) | 0.26 percent | 385 |
+{{figure:case-odds}}
 
 These are the official odds, announced on 11 September 2017 by the operators of the game in China. Tables on other sites are often counts of real openings, which can differ by chance.
 
@@ -73,8 +67,8 @@ Many skins cannot reach every exterior. The [float range tool](/cs2/tools/float-
 
 ## What are the odds worth in money?
 
-{{table:case-returns}}
+For most cases, less than an opening costs. The rare knife or gloves carry much of the average, so most single openings give less still.
 
-This is the average value of an opening against the price of case and key, {{key-price}}. One rare knife carries much of the average, so most openings give less. Try your own number of cases in the [case calculator](/cs2/tools/case-expected-value/), or read [whether opening cases is worth it](/learn/is-opening-cs2-cases-worth-it-expected-value-of-every-case/) and [how we calculate it](/methodology/case-expected-value/).
+See [what every case gives back](/learn/is-opening-cs2-cases-worth-it-expected-value-of-every-case/), or try your own number of cases in the [case calculator](/cs2/tools/case-expected-value/).
 
 This is information, not financial advice.

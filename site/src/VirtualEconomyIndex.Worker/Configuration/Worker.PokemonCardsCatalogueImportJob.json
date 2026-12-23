@@ -12,10 +12,26 @@
       "MarketplaceSlug": "tcgplayer",
       "BatchSize": 200,
       "MaximumCardsPerSet": 15,
+      "MaximumValuableCardsPerSet": 40,
+      "ValuableCardPriceUnitedStatesDollars": 10.00,
       "MinimumCardsPerSet": 5,
       "MinimumPriceUnitedStatesDollars": 3.00,
       "DaysAfterRelease": 7,
-      "FinishOrder": [ "Normal", "Holofoil", "Unlimited", "Unlimited Holofoil", "Reverse Holofoil", "1st Edition", "1st Edition Holofoil" ]
+      "FinishOrder": [ "Normal", "Holofoil", "Unlimited", "Unlimited Holofoil", "Reverse Holofoil", "1st Edition", "1st Edition Holofoil" ],
+      "SealedProductMinimumPriceUnitedStatesDollars": 5.00,
+      "GroupsThatAreNoSet": [ "Miscellaneous Cards & Products", "Prize Pack Series Cards" ],
+      "SealedProductKinds": [
+        { "Name": "Cases and Displays", "IsShownLast": true, "NamePattern": "(?<!Pencil )(?<!On the )\\b(Case|Display|Carton)\\b(?! File)" },
+        { "Name": "Elite Trainer Boxes", "NamePattern": "Elite Trainer Box" },
+        { "Name": "Booster Boxes", "NamePattern": "Booster Box" },
+        { "Name": "Booster Bundles", "NamePattern": "^(?!.*\\b(Decks?|Tins?|Calendar|Box)\\b).*Bundle" },
+        { "Name": "Build and Battle Boxes", "NamePattern": "Build (&|and) Battle" },
+        { "Name": "Blister Packs", "NamePattern": "Blister" },
+        { "Name": "Tins", "NamePattern": "\\bTins?\\b" },
+        { "Name": "Decks and Kits", "NamePattern": "\\b(Decks?|Kit|Toolkit|Battle Academy|First Battle)\\b" },
+        { "Name": "Collection Boxes", "NamePattern": "^(?!.*[a-z0-9] Pack$).*(Collection|Premium|Showcase|Pencil Case|\\b(Box|Chest|Calendar|Set|Classic)\\b(?!.*\\bPacks?\\b))" },
+        { "Name": "Booster Packs", "NamePattern": "\\bPacks?\\b" }
+      ]
     }
   }
 }

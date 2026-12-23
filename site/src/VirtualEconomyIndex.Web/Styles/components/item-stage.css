@@ -69,6 +69,14 @@
   color: var(--color-ink-secondary);
 }
 
+.item-stage__kind--small {
+  margin-block-end: calc(var(--spacing) * 3);
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
 .item-stage .item-stage__long-name {
   font-size: clamp(2rem, 8vw, 2.25rem);
 }
@@ -256,6 +264,13 @@
   }
 }
 
+/* "81,799,000,000 gp" stays in one row. */
+@media (width < 30rem) {
+  .item-stage--long-number .price-display--large {
+    font-size: min(2.75rem, 8.8vw);
+  }
+}
+
 /* Without a picture the words push the line down instead of running into it. */
 .item-stage--without-picture:has(.stage-graph) .item-stage__heading {
   margin-block-end: calc(var(--stage-graph-height, 7.5rem) + var(--spacing) * 20);
@@ -338,12 +353,18 @@
   }
 
   .item-stage__actions {
+    min-width: 0;
     justify-content: end;
     column-gap: calc(var(--spacing) * 8);
   }
 
   .item-stage__button {
     flex: 0 0 auto;
+  }
+
+  /* The words beside a button alone make room for it. */
+  .item-stage__actions:not(:has(.choice-control)) {
+    flex: none;
   }
 
   .item-stage--without-picture {

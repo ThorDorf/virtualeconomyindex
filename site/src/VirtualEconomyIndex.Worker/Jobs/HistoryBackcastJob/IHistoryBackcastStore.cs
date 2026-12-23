@@ -16,6 +16,13 @@ public interface IHistoryBackcastStore
         int batchSize,
         CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Removes the hourly and daily reference prices of our own from before <paramref name="fromUtc"/>. The day of
+    /// <paramref name="fromUtc"/> keeps its close, which also becomes its open, high and low. Null for
+    /// <paramref name="variantIdentifiers"/> means every variant, and then also removes the market values of that time.
+    /// </summary>
+    Task DeleteOwnPricesBeforeAsync(IReadOnlyList<int>? variantIdentifiers, DateTime fromUtc, CancellationToken cancellationToken);
+
     /// <summary>The first <c>Archive</c> close of each variant that has one.</summary>
     Task<IReadOnlyDictionary<int, FirstOwnClose>> ReadFirstOwnClosesAsync(IReadOnlyList<int> variantIdentifiers, CancellationToken cancellationToken);
 

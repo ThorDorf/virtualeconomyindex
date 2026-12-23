@@ -58,4 +58,4 @@ At the top it is the other way round. Factory New gloves are so rare that the sa
 
 There are no StatTrak gloves, so that is one choice less to make.
 
-Pairs with offers on only one or two marketplaces are left out of the list. To go with them, here are the [cheapest knives](/learn/cheapest-knives-in-counter-strike-2-right-now/).
+Pairs with offers on only one or two marketplaces are left out of the list. For a blade to match your gloves, see the [cheapest knives](/learn/cheapest-knives-in-counter-strike-2-right-now/).

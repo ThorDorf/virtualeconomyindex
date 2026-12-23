@@ -54,7 +54,7 @@ A few very expensive items pull the average up, and you will not meet them in mo
 
 An example with made-up numbers: a case and key cost 3.39 dollars and return 3.39 dollars on average, so it looks fair. Yet 95 openings in 100 can give less than that, if the other five give a lot more.
 
-The [case calculator](/cs2/tools/case-expected-value/) shows the chance of coming out ahead for each case, for as many openings as you like.
+The [case calculator](/cs2/tools/case-expected-value/) shows the chance that one opening pays for itself, and the average result for as many openings as you like.
 
 ## Do case prices change the answer?
 

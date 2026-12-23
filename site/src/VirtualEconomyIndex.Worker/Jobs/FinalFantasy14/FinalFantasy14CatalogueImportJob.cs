@@ -61,7 +61,7 @@ public sealed class FinalFantasy14CatalogueImportJob(
             item.Identifier.ToString(CultureInfo.InvariantCulture),
             item.Name,
             item.CategoryName,
-            GameAttributeSerializer.Serialize(new FinalFantasy14Item(item.Identifier, item.ItemLevel, item.HasHighQuality)),
+            GameAttributeSerializer.Serialize(new FinalFantasy14Item(item.Identifier, item.ItemLevel, item.HasHighQuality, item.ColourHex, item.IsMetallicColour)),
             variants);
     }
 }

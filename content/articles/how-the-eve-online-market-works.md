@@ -45,7 +45,7 @@ Players post orders to buy or sell, and a trade happens when somebody accepts on
 | ISK now | Sell into the highest buy order | 1,000,000 |
 | More ISK | Post a sell order and wait | 1,190,000 |
 
-The gap is the [spread](/glossary/spread/). The buy order is often the more honest number, because the [ISK](/glossary/isk/) for it is already set aside.
+The gap between the cheapest sell order and the highest buy order, here 200,000, is the [spread](/glossary/spread/). The buy order is often the more honest number, because the [ISK](/glossary/isk/) for it is already set aside.
 
 ## What does it cost to sell?
 
@@ -55,7 +55,7 @@ The gap is the [spread](/glossary/spread/). The buy order is often the more hone
 | With your own order | 7.5 percent | 3 percent |
 | With your own order, best skills and reputation | about 3.4 percent | 1 percent |
 
-On 20,000,000 ISK a beginner keeps 17,900,000, and a trained trader about 19,130,000. The [broker fee](/glossary/broker-fee/) is due as soon as you place the order, even if nobody buys.
+Sell for 20,000,000 ISK with your own order, and a beginner keeps 17,900,000, a trained trader about 19,130,000. The [broker fee](/glossary/broker-fee/) is due as soon as you place the order, even if nobody buys.
 
 ## Why does the place matter?
 

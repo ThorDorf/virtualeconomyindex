@@ -107,15 +107,16 @@ public sealed class UniversalisConnectorTests
     {
         using var provider = CreateProvider(handler =>
         {
-            handler.Map(HttpMethod.Get, MarketablePath, Fixture("marketable-constructed.json"));
+            handler.Map(HttpMethod.Get, MarketablePath, Fixture("marketable-with-dyes-constructed.json"));
             handler.Map(HttpMethod.Get, ItemSheetPath(0), Fixture("item-sheet-constructed.json"));
-            handler.Map(HttpMethod.Get, ItemSheetPath(6000), Fixture("item-sheet-end-constructed.json"));
+            handler.Map(HttpMethod.Get, ItemSheetPath(52254), Fixture("item-sheet-end-constructed.json"));
         });
 
         var items = await provider.GetRequiredService<IUniversalisItemClient>().GetItemsAsync(CancellationToken.None);
 
         Assert.Equal(
-            [new UniversalisItem(2, "Fire Shard", "Crystals", 3, false, 1), new UniversalisItem(5057, "Iron Ingot", "Metal", 3, true, 14)],
+            [new UniversalisItem(2, "Fire Shard", "Crystals", 3, false, 1), new UniversalisItem(5057, "Iron Ingot", "Metal", 3, true, 14),
+             new UniversalisItem(13116, "Metallic Dye", "Dyes", 3, false, 1, "#0f1fa7", true), new UniversalisItem(52254, "Dye Of Many Colours", "Dyes", 3, false, 1)],
             items);
     }
 
@@ -154,7 +155,7 @@ public sealed class UniversalisConnectorTests
     }
 
     private static string ItemSheetPath(int after) =>
-        $"/api/sheet/Item?fields=Name,CanBeHq,LevelItem@as(raw),ItemSearchCategory.Name,ItemSearchCategory.Category&limit=500&after={after}";
+        $"/api/sheet/Item?fields=Name,CanBeHq,LevelItem@as(raw),ItemSearchCategory.Name,ItemSearchCategory.Category,AdditionalData.Color,AdditionalData.IsMetallic&limit=500&after={after}";
 
     private static string Fixture(string name) => FixturePath.For("Universalis", name);
 
