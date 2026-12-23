@@ -214,6 +214,7 @@ public sealed class IndexPageBodyBuilder(
         .. borrowedPictures.Select(picture => new ItemGridEntry(string.Empty, null, picture, null)),
         .. page.Constituents
             .Where(constituent => constituent.ImageSourceUrl is { Length: > 0 })
+            .DistinctBy(constituent => constituent.ImageSourceUrl)
             .Take(options.Value.CardCount)
             .Select(constituent => new ItemGridEntry(NameOf(constituent), constituent.PagePath, constituent.ImageSourceUrl, null)),
     ];
