@@ -75,6 +75,7 @@ const answer = async (button) => {
   isBusy = false;
   const heading = game.querySelector(".price-game__score h2");
   if (heading) {
+    dispatchEvent(new CustomEvent("round-finished", { detail: heading.closest(".price-game__result") }));
     heading.focus({ preventScroll: true });
     dispatchEvent(new Event("content-replaced"));
   } else if (isKeyboard) {

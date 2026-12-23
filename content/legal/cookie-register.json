@@ -49,6 +49,20 @@
     "category": "necessary"
   },
   {
+    "name": "daily-game (browser storage, not a cookie)",
+    "purpose": "Keeps your guess about tomorrow's price, the days you played a daily round and how many guesses were right, so you get the answer and your days in a row. Set only when you press a guess.",
+    "duration": "Until you clear your browser data",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "watchlist-seen (browser storage, not a cookie)",
+    "purpose": "Keeps the last two days you opened the front page, so it can show what changed on your watchlist since your last visit. Set only while you have starred something.",
+    "duration": "Until you clear your browser data",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
     "name": "cookie-choice",
     "purpose": "Records whether you accepted or declined statistics, the version of the text and the date, so the site does not ask on every page.",
     "duration": "12 months",
