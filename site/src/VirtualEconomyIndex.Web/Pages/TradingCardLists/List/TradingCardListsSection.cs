@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -11,6 +12,7 @@ public sealed class TradingCardListsSection(
     TradingCardListReader reader,
     IOptions<TradingCardListOptions> options,
     TradingCardFactory tradingCards,
+    IDisplayFormatter formatter,
     IStringLocalizer<TradingCardListModel> text) : IPageSection<GameHubContext>
 {
     private const int FanCardCount = 3;
@@ -31,10 +33,16 @@ public sealed class TradingCardListsSection(
                 continue;
             }
 
-            var cards = list.Cards.Select(card => tradingCards.Create(gameSlug, card.AttributesJson, [])).OfType<TradingCardContent>().Take(FanCardCount).ToList();
+            var cards = list.Cards
+                .Select(item => (Item: item, Card: tradingCards.Create(gameSlug, item.AttributesJson, [])))
+                .Where(entry => entry.Card is not null)
+                .Take(FanCardCount)
+                .ToList();
             if (cards.Count > 0)
             {
-                tiles.Add(new TradingCardListTile(text[listSlug + ".Choice"].Value, text[listSlug + ".TileNote"].Value, options.Value.PathOf(gameSlug, listSlug), cards));
+                var first = cards[0].Item;
+                var figure = listSlug == options.Value.GainersSlugOf(gameSlug) ? formatter.FormatChangePercent(first.ChangePercent30Days) : formatter.FormatPrice(first.ReferencePrice!.Amount);
+                tiles.Add(new TradingCardListTile(text[listSlug + ".Choice"].Value, figure, options.Value.PathOf(gameSlug, listSlug), [.. cards.Select(entry => entry.Card!)]));
             }
         }
 
@@ -45,5 +53,5 @@ public sealed class TradingCardListsSection(
 /// <summary>The model of <c>_TradingCardLists.cshtml</c>.</summary>
 public sealed record TradingCardListsSectionModel(string Heading, IReadOnlyList<TradingCardListTile> Tiles);
 
-/// <summary>One list on the hub.</summary>
-public sealed record TradingCardListTile(string Name, string Note, string Path, IReadOnlyList<TradingCardContent> Cards);
+/// <summary>One list on the hub. The figure is the price, or for the gainers the change, of its first card.</summary>
+public sealed record TradingCardListTile(string Name, string Figure, string Path, IReadOnlyList<TradingCardContent> Cards);

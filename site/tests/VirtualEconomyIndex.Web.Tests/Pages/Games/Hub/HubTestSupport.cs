@@ -41,7 +41,7 @@ internal sealed class FixedGameListQuery(params GameListEntryReadModel[] games) 
     public Task<GameListReadModel> GetAsync(CancellationToken cancellationToken) => Task.FromResult(new GameListReadModel(games));
 }
 
-/// <summary>Answers the given items, whatever is asked.</summary>
+/// <summary>One category has a most expensive item, the others have none.</summary>
 internal sealed class FakeMostValuableItemQuery : IMostValuableItemQuery
 {
     public Task<IReadOnlyDictionary<string, MostValuableItemReadModel>> GetAsync(string gameSlug, CancellationToken cancellationToken) =>
