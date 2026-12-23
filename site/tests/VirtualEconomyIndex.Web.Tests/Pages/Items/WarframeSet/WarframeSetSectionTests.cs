@@ -13,10 +13,10 @@ public sealed class WarframeSetSectionTests
     private static readonly DisplayFormatter Formatter = DisplayFormatterFactory.Create(pageCurrency: new PlatinumPage());
 
     [Theory]
-    [InlineData(25, 15, "The whole set costs 25 platinum. Bought one by one, its parts cost 35 platinum, which is 10 platinum more.")]
-    [InlineData(40, 15, "The whole set costs 40 platinum. Bought one by one, its parts cost 35 platinum, which is 5 platinum less.")]
-    [InlineData(35, 15, "The whole set costs 35 platinum, exactly what its parts cost one by one.")]
-    [InlineData(35, null, "We do not have a price for the set and all of its parts, so they cannot be compared.")]
+    [InlineData(25, 15, "Buy the whole set and save 10 platinum.")]
+    [InlineData(40, 15, "Buy the parts and save 5 platinum.")]
+    [InlineData(35, 15, "The set and its parts cost the same.")]
+    [InlineData(35, null, "Not every part has a price yet.")]
     public async Task The_set_is_compared_with_the_sum_of_its_parts(int set, int? barrel, string expected)
     {
         var model = await BuildAsync(WarframeItem(), set, barrel);
@@ -34,14 +34,18 @@ public sealed class WarframeSetSectionTests
     {
         var ring = (await BuildAsync(WarframeItem(), 25, 15))!.Ring!;
 
-        Assert.Equal(["Barrel, 2 needed", "Blueprint"], ring.Pieces.Select(piece => piece.Name));
+        Assert.Equal(["Barrel × 2", "Blueprint"], ring.Pieces.Select(piece => piece.Name));
         Assert.Equal(["30", "5"], ring.Pieces.Select(piece => piece.Amount));
         Assert.Equal(("35", "25"), (ring.TotalText, ring.SetPrice));
 
         // Two pieces of at least one percent and two gaps of one leave 96 percent: six sevenths and one seventh of it.
         Assert.Equal(["83.29 16.71", "14.71 85.29"], ring.Pieces.Select(piece => piece.Dashes));
         Assert.Equal(["0", "-84.29"], ring.Pieces.Select(piece => piece.DashOffset));
-        Assert.Contains("{0} platinum less than the whole set at 25 platinum", ring.PartsAreCheaper, StringComparison.Ordinal);
+        Assert.Equal("Buy the missing parts and save {0} platinum.", ring.PartsAreCheaper);
+
+        // The barrel is the page itself and the blueprint has none; the set is one tap away.
+        Assert.Equal([null, null], ring.Pieces.Select(piece => piece.Path));
+        Assert.Equal(("/warframe/items/akjagara-prime-set/", "25 platinum"), (ring.WholeSet.Path, ring.WholeSet.PriceText));
     }
 
     [Fact]

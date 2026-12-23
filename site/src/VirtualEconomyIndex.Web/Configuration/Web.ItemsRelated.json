@@ -9,6 +9,15 @@
       "/methodology/liquidity-score/",
       "/methodology/price-change/",
       "/methodology/market-capitalisation/"
-    ]
+    ],
+    "MethodologyPathsOfGames": {
+      "gw2": [ "/methodology/price-change/" ],
+      "warframe": [ "/methodology/price-change/" ]
+    },
+    "MethodologyArticles": {
+      "hypixel-skyblock": "/learn/how-we-measure-hypixel-skyblock-prices/",
+      "poe": "/learn/how-we-measure-path-of-exile-prices/",
+      "poe2": "/learn/how-we-measure-path-of-exile-2-prices/"
+    }
   }
 }

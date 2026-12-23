@@ -2142,7 +2142,31 @@ What was built without a task of its own, and the gaps that are known.
 
 **Out of scope.** Comparing two marketplaces (WEB-038).
 
-### WEB-076 The filters of the item lists in plain sight
+### WEB-076 Price lists of one kind of item within a budget
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: page:item-price-bracket
+- Depends on: WEB-020
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/ItemPriceBrackets/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/ItemPriceBrackets/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.ItemPriceBrackets.json`
+- Read first: `docs/01-decisions.md` URL-7
+
+**Goal.** People search for "knives under 200 dollars" and "cheapest gloves". Every such list has its own page at `/{game}/prices/{list}/`. Added 2026-12-23 (owner's decision URL-7).
+
+**Steps.**
+1. The configuration names each list: its category, a highest price or none, its order and whether the game page shows it.
+2. The page shows the items as cards with their price. A list with too few items is not found and is in no sitemap or link.
+3. The game page, the category list and the other lists of the kind lead to each list.
+
+**Acceptance.**
+- [ ] No item on a page costs more than the list allows.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Lists within a budget for games other than Counter-Strike 2.
+
+### WEB-077 The filters of the item lists in plain sight
 
 - Phase: 1
 - Size: M

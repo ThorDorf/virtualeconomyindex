@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="SectionHeading" xml:space="preserve"><value>Shop by budget</value></data>
+  <data name="ItemsHeading" xml:space="preserve"><value>The items</value></data>
+  <data name="CardPeriod" xml:space="preserve"><value>Change in 30 days</value></data>
+  <data name="CardWindow" xml:space="preserve"><value>in 30 days</value></data>
+  <data name="ChoicesLabel" xml:space="preserve"><value>Budget</value></data>
+  <data name="StageAction" xml:space="preserve"><value>See this one</value></data>
+  <data name="TileCaption" xml:space="preserve"><value>{0} to choose from</value></data>
+  <data name="PriceNote" xml:space="preserve"><value>Prices are for the wear level that sells most, without StatTrak. The same skin in another wear level can cost less or more.</value></data>
+  <data name="Phrase.knives" xml:space="preserve"><value>knives</value></data>
+  <data name="Title.knives" xml:space="preserve"><value>Knives</value></data>
+  <data name="Phrase.gloves" xml:space="preserve"><value>gloves</value></data>
+  <data name="Title.gloves" xml:space="preserve"><value>Gloves</value></data>
+  <data name="Under.Choice" xml:space="preserve"><value>Under {0}</value></data>
+  <data name="Under.Heading" xml:space="preserve"><value>{0} under {2}</value></data>
+  <data name="Under.Introduction" xml:space="preserve"><value>The best {3} you can get for {2} or less, from {5} down to {4}.</value></data>
+  <data name="Under.PageTitle" xml:space="preserve"><value>Best {1} Under {2} in CS2</value></data>
+  <data name="Under.PageDescription" xml:space="preserve"><value>The {3} best {0} under {2} in Counter-Strike 2, from {4} to {5}, with a picture, today's price and the 30-day change of each.</value></data>
+  <data name="Under.CategoryLink" xml:space="preserve"><value>All {0}</value></data>
+  <data name="Cheapest.Choice" xml:space="preserve"><value>Cheapest</value></data>
+  <data name="Cheapest.Heading" xml:space="preserve"><value>Cheapest {0}</value></data>
+  <data name="Cheapest.Introduction" xml:space="preserve"><value>The {3} cheapest {0} today, from {4} to {5}.</value></data>
+  <data name="Cheapest.PageTitle" xml:space="preserve"><value>Cheapest {1} in CS2 Today</value></data>
+  <data name="Cheapest.PageDescription" xml:space="preserve"><value>The {3} cheapest {0} in Counter-Strike 2 today, from {4} to {5}, with a picture, the current price and the 30-day change of each.</value></data>
+  <data name="Cheapest.CategoryLink" xml:space="preserve"><value>All {0}</value></data>
+</root>

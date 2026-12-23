@@ -51,7 +51,7 @@ public sealed class SearchBoxMarkupTests
         var label = caseElement.QuerySelector($"label[for='{input.Id}']");
         Assert.NotNull(label);
         Assert.Contains("visually-hidden", label.ClassList);
-        Assert.Equal("Search items, cases and marketplaces", label.TextContent);
+        Assert.Equal("Search items, marketplaces and articles", label.TextContent);
     }
 
     [Theory]

@@ -62,7 +62,7 @@ public sealed class MarketplaceListQueryTests
     {
         const string pricedItem = "(SELECT identifier FROM (SELECT MIN(variant.item_identifier) AS identifier FROM reference_prices AS price JOIN item_variants AS variant ON variant.identifier = price.variant_identifier WHERE price.lowest_marketplace_identifier IS NOT NULL) AS first)";
         var before = await GetAsync();
-        await ExecuteAsync($"UPDATE items SET game_identifier = (SELECT identifier FROM games WHERE slug = 'osrs') WHERE identifier = {pricedItem}");
+        await ExecuteAsync($"UPDATE item_variants SET game_identifier = (SELECT identifier FROM games WHERE slug = 'osrs') WHERE item_identifier = {pricedItem}");
 
         try
         {
