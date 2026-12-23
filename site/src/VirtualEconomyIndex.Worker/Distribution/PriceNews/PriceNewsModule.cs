@@ -21,6 +21,9 @@ public sealed class PriceNewsModule : IFeatureModule
             .ValidateOnStart();
         services.TryAddScoped<IPriceMoveReader, PriceMoveReader>();
         services.TryAddScoped<ISingleItemLog, SingleItemLog>();
+        services.TryAddScoped<IKnownItemReader, KnownItemReader>();
+        services.TryAddSingleton<IDrawingStore, DrawingStore>();
+        services.TryAddSingleton<DrawingChooser>();
         services.TryAddScoped<PriceNewsWriter>();
         services.AddBackgroundJob<PriceNewsPostJob>();
     }
