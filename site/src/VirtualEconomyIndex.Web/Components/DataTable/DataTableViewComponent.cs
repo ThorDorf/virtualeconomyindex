@@ -126,7 +126,7 @@ public sealed class DataTableViewComponent : ViewComponent
         string? icon = null;
         if (column.Sortable)
         {
-            sortUrl = DataTableUrlBuilder.SortUrl(path, query, column.Key, sort);
+            sortUrl = DataTableUrlBuilder.SortUrl(path, query, column.Key, sort, column.DescendingFirst);
             var isActive = sort is not null && string.Equals(sort.Key, column.Key, StringComparison.Ordinal);
             ariaSort = isActive ? DataTableUrlBuilder.DirectionValue(sort!.Direction) : "none";
             icon = isActive ? (sort!.Direction == SortDirection.Descending ? IconNames.ArrowDown : IconNames.ArrowUp) : null;

@@ -13,8 +13,8 @@ using VirtualEconomyIndex.Web.Seo.LinkModules;
 namespace VirtualEconomyIndex.Web.Pages.Items.Related;
 
 /// <summary>
-/// "Related items" (task WEB-023 step 1): items of the same weapon, nearest in price, with a similar name and of the same collection, each
-/// group as a row of cards. They follow the prices of this item, so the next item is one tap away. The counts are those of the search playbook, section 6.2, in <c>LinkModules:Maximums</c>.
+/// "Related items" (task WEB-023 step 1): what belongs to the item by the data of its game, then items of the same weapon, with a similar
+/// name, of the same collection and, last, nearest in price, each group as a row of cards. They follow the prices of this item, so the next item is one tap away. The counts are those of the search playbook, section 6.2, in <c>LinkModules:Maximums</c>.
 /// "Surprise me" closes the section, also when no related item exists, so no item page is a dead end.
 /// </summary>
 public sealed class RelatedItemsSection(
@@ -36,13 +36,24 @@ public sealed class RelatedItemsSection(
 
         var item = context.Item;
         var price = context.SelectedVariant?.ReferencePrice?.Amount;
-        var groups = new[]
-            {
-                BuildGroup(item, ItemPageRelatedItemGroup.SameCategory, "SameWeapon", CategoryHeading(item)),
-                BuildGroup(item, ItemPageRelatedItemGroup.NearestPrice, "SamePriceBand", text["SimilarPriceHeading"].Value, candidate => IsSimilarPrice(candidate, price)),
-                BuildGroup(item, ItemPageRelatedItemGroup.SimilarName, "SimilarNames", text["SimilarNamesHeading"].Value),
+        var relations = item.RelatedItems
+            .Select(related => related.Group)
+            .Where(group => group is ItemPageRelatedItemGroup.SameKind or ItemPageRelatedItemGroup.MaterialOrProduct)
+            .Distinct()
+            .Select(group => group == ItemPageRelatedItemGroup.SameKind
+                ? BuildGroup(item, group, "SameKind", text["SameKindHeading"].Value)
+                : BuildGroup(item, group, "MaterialsAndProducts", text["MaterialsAndProductsHeading"].Value));
+        var category = BuildGroup(item, ItemPageRelatedItemGroup.SameCategory, "SameWeapon", CategoryHeading(item));
+        var similarNames = BuildGroup(item, ItemPageRelatedItemGroup.SimilarName, "SimilarNames", text["SimilarNamesHeading"].Value);
+        var isNameFirst = options.Value.GamesWithSimilarNamesFirst.Contains(item.Game.Slug, StringComparer.Ordinal);
+        var groups = relations
+            .Concat(
+            [
+                isNameFirst ? similarNames : category,
+                isNameFirst ? category : similarNames,
                 BuildGroup(item, ItemPageRelatedItemGroup.SameCollection, "SameCollection", CollectionHeading(item)),
-            }
+                BuildGroup(item, ItemPageRelatedItemGroup.NearestPrice, "SamePriceBand", text["SimilarPriceHeading"].Value, candidate => IsSimilarPrice(candidate, price)),
+            ])
             .OfType<RelatedItemsGroup>()
             .ToList();
 

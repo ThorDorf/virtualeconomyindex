@@ -40,6 +40,9 @@ public sealed record WatchedItemReadModel(
     decimal? PriceWhenAdded,
     IReadOnlyList<SparklinePointReadModel> Closes)
 {
+    /// <summary>The name of the game.</summary>
+    public string GameName { get; init; } = string.Empty;
+
     /// <summary>The change from <see cref="PriceWhenAdded"/> to <see cref="Price"/>, or null when one of them is missing.</summary>
     public decimal? ChangePercentSinceAdded => PriceWhenAdded is > 0m && Price is { } price
         ? (price - PriceWhenAdded.Value) / PriceWhenAdded.Value * 100m

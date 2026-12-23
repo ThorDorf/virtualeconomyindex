@@ -4,10 +4,11 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
-using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
-using VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder;
+using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Features.ShareCards;
+using VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder;
+using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -45,9 +46,18 @@ public sealed class ItemModel(
     private bool IsCurrency(ItemPageReadModel item) =>
         currencyLadders.Value.Games.TryGetValue(item.Game.Slug, out var ladder) && ladder.Unit != item.Item.Name && ladder.Plurals.ContainsKey(item.Item.Name);
 
+    /// <summary>How much price history the page shows, in the words of the description; a history shorter than a month has no length.</summary>
+    private string DescribeHistory(int months) => months switch
+    {
+        ItemHistoryRanges.MonthsOfYear => text["HistoryYear"].Value,
+        > 1 => text["HistoryMonths", months].Value,
+        1 => text["HistoryMonth"].Value,
+        _ => text["HistoryYoung"].Value,
+    };
+
     public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string? range, CancellationToken cancellationToken, [FromQuery(Name = ItemPageContextFactory.VariantParameter)] string? variantSlug = null, [FromQuery(Name = ItemPageContextFactory.CompareParameter)] string? compare = null)
     {
-        if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
+        if (!ItemPageContextFactory.TryParseItemRange(range, out var chartRange))
         {
             return NotFound();
         }
@@ -71,7 +81,6 @@ public sealed class ItemModel(
             ["gameName"] = item.Game.Name,
             ["low"] = formatter.FormatPrice(variant?.LowestPrice?.Amount ?? variant?.ReferencePrice?.Amount),
             ["marketplaceCount"] = (variant?.MarketplaceCount ?? 0).ToString(CultureInfo.InvariantCulture),
-            ["historyLength"] = options.Value.DescriptionHistoryLength,
             ["contents"] = text[item.Variants.Count > 1 ? "DescriptionContentsExteriors" : "DescriptionContentsOneVersion"].Value,
         };
 
@@ -82,6 +91,7 @@ public sealed class ItemModel(
             : item.Item.Name;
         var sections = await sectionLoader.LoadAsync(context, cancellationToken);
         Body = bodyBuilder.Build(context, sections, heading, imageAlternativeText);
+        values["history"] = DescribeHistory(sections.Select(section => section.Model).OfType<PriceHistoryModel>().FirstOrDefault()?.Months ?? 0);
 
         this.SetPageType(WebPageTypes.Item);
         this.SetGame(item.Game.Slug, item.Game.Identifier);

@@ -18,6 +18,7 @@
       "warframe": "https://warframe.market/",
       "pokemon": "https://www.tcgplayer.com/"
     },
-    "SimilarPriceMaximumRatio": 2
+    "SimilarPriceMaximumRatio": 2,
+    "GamesWithSimilarNamesFirst": [ "dota2", "tf2", "gw2", "mtg", "pokemon", "yu-gi-oh" ]
   }
 }

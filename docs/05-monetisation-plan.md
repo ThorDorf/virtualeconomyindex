@@ -485,7 +485,7 @@ Subscriptions are conditional (decisions MON-2, EVD-3, EVD-6). All prices and th
 | Yearly price | | 49 euro or 59 dollars | 228 euro or 279 dollars |
 | Advertising | Shown | None | None |
 | Current prices, tools, indexes | All | All | All |
-| Price history | 90 days | Full | Full |
+| Price history | Up to a year in graphs | Full | Full |
 | Alerts | 50, on every channel | 500 | 5,000 |
 | Watchlists | 1 with 200 entries | 10 with 500 entries each | As Plus |
 | Portfolios | 3 | Unlimited | Unlimited |
@@ -549,7 +549,7 @@ The page carries no advertising and is `index, follow`.
 
 | Placement | Trigger | Form |
 |---|---|---|
-| Chart range selector | Visitor selects a range beyond 90 days | Inline panel in place of the missing range; the 90-day chart stays visible |
+| Chart range selector | Visitor selects a range beyond a year | Inline panel in place of the missing range; the chart of the year stays visible |
 | Alert creation | Fifty-first alert | Inline message in the form |
 | Portfolio creation | Fourth portfolio | Inline message |
 | Export button | Free user clicks an item-history or portfolio CSV export (the index daily-close CSV is free, decision PROD-6) | Inline message |

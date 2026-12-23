@@ -14,4 +14,10 @@ public enum ItemPageRelatedItemGroup
 
     /// <summary>Another item whose name shares a word that few items of the game have; listed right after the collection.</summary>
     SimilarName = 4,
+
+    /// <summary>An item of the same kind by the game's own data: other cooked fish for a shark (see <see cref="ItemRelations"/>).</summary>
+    SameKind = 5,
+
+    /// <summary>What the item is made from, or what is made with it (see <see cref="ItemRelations"/>).</summary>
+    MaterialOrProduct = 6,
 }

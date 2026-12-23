@@ -8,7 +8,7 @@ namespace VirtualEconomyIndex.Web.Features.Content.ChartShortCodes;
 /// <param name="Series">The daily values, oldest first.</param>
 /// <param name="Unit">What the values are.</param>
 /// <param name="Range">The range shown.</param>
-/// <param name="LockedRanges">The ranges that are part of Plus.</param>
+/// <param name="OmittedRanges">The ranges without a button, because the values do not fill them or are not free.</param>
 /// <param name="SeriesUrl">The JSON address of the same series, or null when there is none.</param>
 /// <param name="SourceNote">Source and last observation date, or null when nothing was observed.</param>
 /// <param name="Index">The footer of an index chart; null for a price chart.</param>
@@ -18,7 +18,7 @@ public sealed record ChartBlockChart(
     IReadOnlyList<ChartPoint> Series,
     ChartUnit Unit,
     ChartRange Range,
-    IReadOnlyList<ChartRange> LockedRanges,
+    IReadOnlyList<ChartRange> OmittedRanges,
     string? SeriesUrl,
     string? SourceNote,
     ChartBlockIndexFooter? Index);

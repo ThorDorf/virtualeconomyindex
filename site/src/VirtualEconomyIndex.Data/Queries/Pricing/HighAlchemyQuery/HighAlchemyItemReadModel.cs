@@ -19,4 +19,7 @@ public sealed record HighAlchemyItemReadModel(
 {
     /// <summary>The picture of the item as the catalogue stores it, or null.</summary>
     public string? ImageSourceUrl { get; init; }
+
+    /// <summary>True when only members can use the item.</summary>
+    public bool IsMembersOnly { get; init; }
 }

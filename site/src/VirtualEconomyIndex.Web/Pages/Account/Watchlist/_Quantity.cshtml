@@ -1,0 +1,19 @@
+@* How many of an item the visitor has. watchlist.js keeps the number in the list of the browser. *@
+@model VirtualEconomyIndex.Web.Pages.Account.Watchlist.WatchlistTile
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel> Text
+<div class="quantity" data-quantity="@Model.Path" data-quantity-alias="@Model.AliasPath">
+  @if (Model.Quantity is { } quantity)
+  {
+    <button class="quantity__step" type="button" data-step="-1" aria-label="@Text["OneLess", Model.Name]"><icon name="minus" size="20" /></button>
+    <input class="quantity__number numeric" type="text" inputmode="text" autocomplete="off" value="@quantity.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture)" aria-label="@Text["HowMany", Model.Name]" />
+    <button class="quantity__step" type="button" data-step="1" aria-label="@Text["OneMore", Model.Name]"><icon name="plus" size="20" /></button>
+    @if (Model.ValueText is not null)
+    {
+      <span class="quantity__value numeric">@Model.ValueText</span>
+    }
+  }
+  else
+  {
+    <button class="quantity__own" type="button" data-step="1" aria-label="@Text["IOwnName", Model.Name]">@Text["IOwn"]</button>
+  }
+</div>

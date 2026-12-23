@@ -8,7 +8,7 @@
   <data name="Watch" xml:space="preserve"><value>Watch</value></data>
   <data name="Watching" xml:space="preserve"><value>Watching</value></data>
   <data name="WatchName" xml:space="preserve"><value>Watch {0}</value></data>
-  <data name="Added" xml:space="preserve"><value>Added. Open your watchlist</value></data>
+  <data name="Added" xml:space="preserve"><value>Added. How many do you own?</value></data>
   <data name="Removed" xml:space="preserve"><value>Removed from your watchlist</value></data>
   <data name="Full" xml:space="preserve"><value>Your watchlist is full: it holds {0} items</value></data>
   <data name="Blocked" xml:space="preserve"><value>Your browser does not let this site keep a list</value></data>
