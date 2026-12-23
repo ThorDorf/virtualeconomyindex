@@ -202,6 +202,7 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
                 [$"Indexes:Definitions:{gameSlug}-100:Rule:MinimumHistoryDays"] = "2",
                 [$"Connectors:{connectorName}:RateLimit:TokenLimit"] = "1000",
                 [$"HistoryImport:{gameName}:ItemsPerRun"] = "1",
+                ["HistoryBackcast:MinimumPriceDays"] = "1",
                 [$"HistoryImport:{gameName}:ImportVersion"] = "2",
                 [$"ItemPriceLists:Games:{gameSlug}:Lists:runes:Items:0:Name"] = "Fire rune",
             })
