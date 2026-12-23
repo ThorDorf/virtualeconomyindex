@@ -53,7 +53,7 @@ internal sealed partial class StateStep(
                     JOIN marketplace_listing_summaries AS second_summary ON second_summary.variant_identifier = first_summary.variant_identifier
                     WHERE first_summary.marketplace_identifier = {FirstOfPair} AND second_summary.marketplace_identifier = {SecondOfPair}
                         AND first_summary.lowest_price IS NOT NULL AND second_summary.lowest_price IS NOT NULL)
-                WHEN 'Index' THEN EXISTS (SELECT 1 FROM index_values AS data_value WHERE data_value.index_identifier = page.entity_identifier)
+                WHEN 'Index' THEN EXISTS (SELECT 1 FROM indexes AS data_index WHERE data_index.identifier = page.entity_identifier AND data_index.status <> 'Retired')
                 WHEN 'Movers' THEN EXISTS (SELECT 1 FROM movers_snapshots AS data_snapshot WHERE data_snapshot.game_identifier = page.entity_identifier)
                 ELSE 1
             END,

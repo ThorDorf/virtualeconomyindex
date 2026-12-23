@@ -22,6 +22,7 @@ internal sealed class IndexPageQuery(
     internal const int ChangeDecimals = 4;
 
     private const string CacheKeyPrefix = "IndexPage";
+    private const string DraftCacheKeySuffix = ":including-draft";
     private const string ScopeCacheKeyPrefix = "IndexPageScope";
     private const string RelatedEntityTypeName = "Index";
     private const int SevenDays = 7;
@@ -32,19 +33,25 @@ internal sealed class IndexPageQuery(
     private static readonly string[] NoTags = [];
     private static readonly string ReferenceCurrencyCode = CurrencyCode.UnitedStatesDollar.Value;
 
-    public async Task<IndexPageReadModel?> GetAsync(string indexSlug, CancellationToken cancellationToken)
+    public Task<IndexPageReadModel?> GetAsync(string indexSlug, CancellationToken cancellationToken) =>
+        GetAsync(indexSlug, [IndexStatus.Live], string.Empty, cancellationToken);
+
+    public Task<IndexPageReadModel?> GetIncludingDraftAsync(string indexSlug, CancellationToken cancellationToken) =>
+        GetAsync(indexSlug, [IndexStatus.Live, IndexStatus.Draft], DraftCacheKeySuffix, cancellationToken);
+
+    private async Task<IndexPageReadModel?> GetAsync(string indexSlug, IndexStatus[] statuses, string cacheKeySuffix, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(indexSlug);
 
         IndexPageCacheScope? scope = await cachedQuery.GetOrCreateAsync(
-            $"{ScopeCacheKeyPrefix}:{indexSlug}",
+            $"{ScopeCacheKeyPrefix}:{indexSlug}{cacheKeySuffix}",
             QueryCachePolicyNames.Index,
             NoTags,
             async token =>
             {
                 short? identifier = await context.Set<MarketIndex>()
                     .AsNoTracking()
-                    .Where(index => index.Slug == indexSlug && index.Status == IndexStatus.Live)
+                    .Where(index => index.Slug == indexSlug && statuses.Contains(index.Status))
                     .Select(index => (short?)index.Identifier)
                     .FirstOrDefaultAsync(token);
                 return identifier is { } found ? new IndexPageCacheScope(found) : null;
@@ -57,10 +64,10 @@ internal sealed class IndexPageQuery(
         }
 
         return await cachedQuery.GetOrCreateAsync(
-            $"{CacheKeyPrefix}:{indexSlug}",
+            $"{CacheKeyPrefix}:{indexSlug}{cacheKeySuffix}",
             QueryCachePolicyNames.Index,
             [CacheTags.Index(scope.IndexIdentifier)],
-            token => ReadAsync(scope.IndexIdentifier, token),
+            token => ReadAsync(scope.IndexIdentifier, statuses, token),
             cancellationToken);
     }
 
@@ -71,12 +78,12 @@ internal sealed class IndexPageQuery(
             ? decimal.Round((now - before) / before * Hundred, ChangeDecimals, MidpointRounding.AwayFromZero)
             : null;
 
-    private async Task<IndexPageReadModel?> ReadAsync(short indexIdentifier, CancellationToken cancellationToken)
+    private async Task<IndexPageReadModel?> ReadAsync(short indexIdentifier, IndexStatus[] statuses, CancellationToken cancellationToken)
     {
         // The provider cannot read a DATE column into DateOnly in a projection, so a date arrives as three numbers.
         var header = await context.Set<MarketIndex>()
             .AsNoTracking()
-            .Where(index => index.Identifier == indexIdentifier && index.Status == IndexStatus.Live)
+            .Where(index => index.Identifier == indexIdentifier && statuses.Contains(index.Status))
             .Select(index => new
             {
                 index.Identifier,

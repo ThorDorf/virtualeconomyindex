@@ -63,6 +63,14 @@ public sealed class HistoryBackcastJobOptions
     [Range(1, 30)]
     public int OutlierNeighbourPrices { get; set; } = 3;
 
+    /// <summary>
+    /// The history of a game's own exchange starts after the last time that more than this many days in a row have no price. It is not
+    /// scaled to our own price, so a line over the missing days would end in a jump that never happened, as while an import is still
+    /// running. Null fills every gap.
+    /// </summary>
+    [Range(1, 366)]
+    public int? MaximumGapDays { get; set; }
+
     /// <summary>A source with a price on fewer days than this gives no history: a line through three sales is an invention.</summary>
     [Range(1, 366)]
     public int MinimumPriceDays { get; set; } = 1;

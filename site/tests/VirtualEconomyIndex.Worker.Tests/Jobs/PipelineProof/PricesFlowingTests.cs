@@ -459,7 +459,7 @@ public sealed class PricesFlowingTests : IClassFixture<PricesFlowingTests.ResetO
         await command.ExecuteNonQueryAsync();
     }
 
-    /// <summary>Loads the sample data again when the proof has finished, because it empties the database.</summary>
+    /// <summary>Empties the database again when the proof has finished.</summary>
     public sealed class ResetOnDispose : IAsyncLifetime
     {
         public DatabaseFixture? Fixture { get; set; }
