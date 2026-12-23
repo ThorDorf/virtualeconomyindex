@@ -23,8 +23,8 @@ public sealed class MoversListTests(SiteFixture site, MoversListTests.SampleData
             var firstRow = page.Locator(".data-table tbody tr").First;
             Assert.Equal("1", (await firstRow.Locator("th").InnerTextAsync()).Trim());
 
-            // The cells after the rank: image, name, reference price, change.
-            Assert.StartsWith("+", (await firstRow.Locator("td").Nth(3).InnerTextAsync()).Trim(), StringComparison.Ordinal);
+            // The first cell with a percentage is the change; the column of pictures is missing in the sample data.
+            Assert.StartsWith("+", (await firstRow.Locator("td", new LocatorLocatorOptions { HasTextString = "%" }).First.InnerTextAsync()).Trim(), StringComparison.Ordinal);
 
             await page.Locator("main .choice-control a", new PageLocatorOptions { HasTextString = "7 days" }).ClickAsync();
             await page.WaitForURLAsync("**/cs2/movers/gainers/?window=7-days");

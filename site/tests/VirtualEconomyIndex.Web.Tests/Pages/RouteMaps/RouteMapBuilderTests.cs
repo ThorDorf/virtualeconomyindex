@@ -26,7 +26,7 @@ public sealed class RouteMapBuilderTests : IDisposable
 
         Assert.Equal(("Dodixie", "Jita"), (map.From!.Name, map.To!.Name));
         Assert.Equal("0.22 ISK", map.ProfitText);
-        Assert.Contains("15 jumps", map.Lead, StringComparison.Ordinal);
+        Assert.Contains("15 safe jumps", map.Lead, StringComparison.Ordinal);
         Assert.Equal(3, map.Jumps.Count);
         Assert.Equal(34, map.Jumps["Amarr|Dodixie"]);
     }

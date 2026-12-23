@@ -31,7 +31,7 @@
     "ObjectWords": {
       "coins": [ "coins", "bond", "plex", "platinum", "gil" ],
       "coin": [ "coin", "token", "medal", "medallion", "seal", "signet", "emblem", "crest", "omen", "stamp", "sigil", "symbol", "icon", "insignia", "trinket", "blessing", "charm", "statuette", "mjolnir", "locks" ],
-      "orb": [ "orb", "sphere", "lens", "eye", "pearl", "core", "astrolabe", "embryo", "implant", "skillchip", "impling", "imp" ],
+      "orb": [ "orb", "glob", "ectoplasm", "sphere", "lens", "eye", "pearl", "core", "astrolabe", "embryo", "implant", "skillchip", "impling", "imp" ],
       "gem": [ "gem", "jewel", "sapphire", "emerald", "ruby", "diamond", "dragonstone", "onyx", "opal", "jade", "topaz", "amethyst", "zenyte" ],
       "crystal": [ "crystal", "essence", "shard", "lifeforce", "salt", "prism", "cluster", "splinter", "materia", "arcane", "isotope" ],
       "crown": [ "partyhat", "crown", "tiara" ],
@@ -97,8 +97,37 @@
         }
       },
       "hypixel-skyblock": { "UsualObject": "crate" },
-      "guild-wars-2": { "UsualObject": "crate" },
-      "warframe": { "UsualObject": "gear" },
+      "gw2": {
+        "UsualObject": "crate",
+        "CategoryUsualObjects": {
+          "crafting-materials": "ore",
+          "trophies-and-rare-materials": "gem",
+          "weapons": "sword",
+          "armor": "armour",
+          "back-items": "cloth",
+          "trinkets": "ring",
+          "runes-sigils-and-upgrades": "rune",
+          "relics": "planet",
+          "food-dyes-and-consumables": "food",
+          "miniatures": "crown",
+          "gizmos": "gear"
+        },
+        "ObjectWords": {
+          "cloth": [ "bolt", "scrap", "patch", "square", "section", "thread", "spool" ],
+          "bone": [ "fang", "claw", "talon", "scale" ],
+          "crystal": [ "dust", "infusion", "sliver" ],
+          "gear": [ "rifle", "pistol", "inscription" ],
+          "staff": [ "scepter", "focus", "torch" ],
+          "potion": [ "blood", "sac" ]
+        }
+      },
+      "warframe": {
+        "UsualObject": "gear",
+        "CategoryObjects": { "mods": "card", "prime-sets": "crate" },
+        "ObjectWords": {
+          "gear": [ "barrel", "receiver", "stock", "link", "handle", "grip", "string", "limb", "limbs", "chassis", "neuroptics", "systems", "head", "guard", "boot", "pouch", "band", "buckle" ]
+        }
+      },
       "ffxiv": { "UsualObject": "crate" },
       "eve": {
         "UsualObject": "gear",

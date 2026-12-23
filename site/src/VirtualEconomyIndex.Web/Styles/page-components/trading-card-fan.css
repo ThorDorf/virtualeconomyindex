@@ -27,10 +27,21 @@
   .trading-card-fan > a.trading-card:nth-child(5):hover { transform: rotate(22deg) translateY(-6%); }
 }
 
-/* A stage with cards and a choice below the price: the line stays above the taller block of words. */
+/* A stage with a card and a choice below the price: the line stays above the taller block of words. */
 @media (width < 48rem) {
-  .item-stage:has(.trading-card-fan):has(.choice-control) {
+  .item-stage:has(.trading-card):has(.choice-control) {
     --stage-graph-foot: 19rem;
+  }
+}
+
+@media (width < 40rem) {
+  /* The last tile of an odd number fills its row, with a fan as large as in the others. */
+  .item-grid > :last-child:nth-child(odd) > .trading-card-set .trading-card-fan {
+    width: 26%;
+  }
+
+  .item-grid > :last-child:nth-child(odd):has(> .trading-card-set) {
+    grid-column: 1 / -1;
   }
 }
 
