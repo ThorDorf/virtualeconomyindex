@@ -1,7 +1,7 @@
 {
   "IndexationGate": {
     "SingleSourceGames": {
-      "poe2": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 97 }
+      "poe2": { "MinimumHistoryDays": 7, "RequiresImage": false, "CohortNumber": 97 }
     }
   },
   "GameRelease": {
