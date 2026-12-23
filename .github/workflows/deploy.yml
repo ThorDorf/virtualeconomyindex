@@ -8,7 +8,7 @@
 # Until the owner has set the GitHub secrets (OWN-036), FTP_HOST is empty and every step after checkout is skipped,
 # so the workflow passes without publishing.
 #
-# Order: the unit tests and the publish build run as two parallel jobs; the site goes offline only after both passed.
+# Order: the tests and the publish build run as two parallel jobs; the site goes offline only after both passed.
 # After the upload a smoke test requests /health, the home page and every header and footer link
 # (infrastructure/publish/smoke_test.py) and names each address that did not answer 200 in the job summary; it fails
 # the run only when SMOKE_TEST_FAILS_DEPLOY is "true".
@@ -17,7 +17,7 @@
 # Only the files whose sha256 differs from the manifest of the last deploy are uploaded
 # (infrastructure/publish/deploy_plan.py); the manifest is kept on the server in App_Data/deploy-manifest.txt and is
 # written only after an upload succeeded. The site goes offline only when a file outside content/ and wwwroot/ changed.
-# A push that changes only content/ or docs/ skips the unit tests. Run the workflow by hand with "full_upload" to
+# A push that changes only content/ or docs/ skips the tests. Run the workflow by hand with "full_upload" to
 # upload everything (for example after a change made on the server by hand).
 #
 # Settings that are not secret:
@@ -66,8 +66,8 @@ env:
   STDOUT_LOG: "true"
 
 jobs:
-  # The unit tests of the commit being published, so a broken merge never takes the site offline.
-  unit-tests:
+  # The tests of the commit being published, so a broken merge never takes the site offline.
+  tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -110,11 +110,11 @@ jobs:
       - name: Build
         if: steps.changes.outputs.code_changed == 'true'
         run: dotnet build "$SOLUTION" --no-restore
-      - name: Unit tests
+      - name: Tests
         if: steps.changes.outputs.code_changed == 'true'
-        run: dotnet test "$SOLUTION" --no-build --filter "Category!=Integration&Category!=EndToEnd"
+        run: dotnet test "$SOLUTION" --no-build
 
-  # Builds the self-contained win-x86 output beside the unit tests. The output holds no secret: web.config is completed
+  # Builds the self-contained win-x86 output beside the tests. The output holds no secret: web.config is completed
   # in the deploy job, so the artifact can be read by anyone who can read the repository.
   publish:
     runs-on: ubuntu-24.04
@@ -168,7 +168,7 @@ jobs:
           if-no-files-found: error
 
   deploy:
-    needs: [unit-tests, publish]
+    needs: [tests, publish]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:

@@ -30,5 +30,4 @@ Build commands, from the repository root:
 
 ```
 dotnet build site/src/VirtualEconomyIndex.Web
-dotnet test site/tests/VirtualEconomyIndex.Web.Tests --filter "FullyQualifiedName~Styles"
 ```

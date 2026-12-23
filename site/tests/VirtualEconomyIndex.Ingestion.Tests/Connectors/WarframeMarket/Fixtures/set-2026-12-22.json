@@ -1,4 +1,0 @@
-{"apiVersion":"0.25.0","data":{"id":"5c196fae96037800ddadac15","items":[
-{"id":"5c196fae96037800ddadac15","slug":"akjagara_prime_set","setRoot":true,"tags":["secondary","weapon","prime","set"],"ducats":350,"i18n":{"en":{"name":"Akjagara Prime Set"}}},
-{"id":"5c196fac96037800ddadac12","slug":"akjagara_prime_barrel","setRoot":false,"quantityInSet":2,"tags":["component","weapon","prime"],"ducats":100,"i18n":{"en":{"name":"Akjagara Prime Barrel"}}},
-{"id":"5c196fad96037800ddadac13","slug":"akjagara_prime_blueprint","setRoot":false,"quantityInSet":1,"tags":["secondary","weapon","prime","blueprint"],"ducats":15,"i18n":{"en":{"name":"Akjagara Prime Blueprint"}}}]},"error":null}
