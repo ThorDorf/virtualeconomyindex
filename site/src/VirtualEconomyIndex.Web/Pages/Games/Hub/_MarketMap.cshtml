@@ -43,7 +43,10 @@
       </li>
     }
   </ol>
-  <p class="market-map__caption">@Model.Caption</p>
+  @if (Model.Caption.Length > 0)
+  {
+    <p class="market-map__caption">@Model.Caption</p>
+  }
   @* Without JavaScript the panel never opens and a tile leads to the page of its item. *@
   <dialog class="item-panel">
     <div class="item-panel__bar">

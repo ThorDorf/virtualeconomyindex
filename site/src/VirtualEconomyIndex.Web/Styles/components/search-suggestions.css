@@ -1,4 +1,4 @@
-/* The panel of search-suggestions.js under the search box (design document section 4.5). Options are 64 px with a 64 by 48 px picture. */
+/* The panel of search-suggestions.js under the search box (design document section 4.5). The best result is the largest. */
 
 .search-suggestions {
   position: absolute;
@@ -49,14 +49,6 @@
   display: none;
 }
 
-.search-suggestions__heading {
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 1);
-  color: var(--color-ink-secondary);
-  font-size: var(--text-label);
-  line-height: var(--text-label--line-height);
-  font-weight: var(--text-label--font-weight);
-}
-
 .search-suggestions__option {
   box-sizing: border-box;
   display: flex;
@@ -87,19 +79,13 @@
 
 .search-suggestions__picture {
   flex: none;
-  width: 4rem;
-  height: 3rem;
-}
-
-@media (width < 48rem) {
-  .search-suggestions__picture {
-    width: 3rem;
-    height: 2.25rem;
-  }
-
-  .search-suggestions__option {
-    gap: calc(var(--spacing) * 2);
-  }
+  box-sizing: border-box;
+  width: 4.5rem;
+  height: 4rem;
+  padding: 4px;
+  border-radius: var(--radius-medium);
+  background: var(--color-tint-ground);
+  overflow: hidden;
 }
 
 .search-suggestions__image {
@@ -109,21 +95,84 @@
   object-fit: contain;
 }
 
+.search-suggestions__picture--framed {
+  padding: 0;
+}
+
+.search-suggestions__picture--framed .search-suggestions__image {
+  object-fit: cover;
+  scale: 1.04;
+}
+
+/* The best result is the largest. */
+.search-suggestions__option:first-child .search-suggestions__picture {
+  width: 8rem;
+  height: 7rem;
+}
+
+.search-suggestions__option:first-child:has(.search-suggestions__picture) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: calc(var(--spacing) * 4);
+}
+
+.search-suggestions__option:first-child .search-suggestions__picture {
+  grid-row: 1 / 3;
+}
+
+.search-suggestions__option:first-child .search-suggestions__name {
+  align-self: end;
+}
+
+.search-suggestions__option:first-child:not(:has(.search-suggestions__numbers)) .search-suggestions__name {
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.search-suggestions__option:first-child .search-suggestions__numbers {
+  align-self: start;
+  font-size: var(--text-heading-3);
+  letter-spacing: -0.02em;
+  text-align: start;
+}
+
+.search-suggestions__option:first-child .search-suggestions__change {
+  display: inline;
+  letter-spacing: 0;
+}
+
+.search-suggestions__option:first-child .search-suggestions__name {
+  font-size: var(--text-heading-3);
+  letter-spacing: -0.02em;
+}
+
 .search-suggestions__name {
   flex: 1 1 0;
   min-width: 0;
+  font-weight: 600;
+  line-height: 1.25;
   overflow-wrap: anywhere;
+}
+
+.search-suggestions__label {
+  display: block;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .search-suggestions__numbers {
   flex: none;
-  display: inline-flex;
-  gap: calc(var(--spacing) * 2);
+  font-weight: 600;
+  text-align: end;
 }
 
 .search-suggestions__change {
-  min-width: 56px;
-  text-align: end;
+  display: block;
+  font-size: var(--text-data);
+  font-weight: 400;
 }
 
 .search-suggestions__change--up {

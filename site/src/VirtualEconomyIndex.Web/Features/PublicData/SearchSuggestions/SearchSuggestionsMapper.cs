@@ -1,6 +1,7 @@
 using VirtualEconomyIndex.Data.Queries.Search;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Features.Images;
 
 namespace VirtualEconomyIndex.Web.Features.PublicData.SearchSuggestions;
@@ -11,10 +12,10 @@ namespace VirtualEconomyIndex.Web.Features.PublicData.SearchSuggestions;
 /// glossary terms) go into <c>articles</c>. Index documents have no group in the task and are left out. Empty groups are
 /// left out, and the query's order is kept inside a group.
 /// </summary>
-public sealed class SearchSuggestionsMapper(IItemImageUrlProvider imageUrlProvider, IDisplayFormatter displayFormatter)
+public sealed class SearchSuggestionsMapper(IItemImageUrlProvider imageUrlProvider, IItemPictureColour pictureColour, IDisplayFormatter displayFormatter)
 {
-    /// <summary>The width of the suggestion image in pixels, twice its printed width (a configured size of <c>Images:Sizes</c>).</summary>
-    public const int ImageWidthPixels = 128;
+    /// <summary>The width of the suggestion image in pixels, twice its largest printed width (a configured size of <c>Images:Sizes</c>).</summary>
+    public const int ImageWidthPixels = 256;
 
     private static readonly (SearchDocumentType DocumentType, string GroupType)[] GroupTypes =
     [
@@ -30,9 +31,10 @@ public sealed class SearchSuggestionsMapper(IItemImageUrlProvider imageUrlProvid
     /// <summary>An empty response: <c>{ "groups": [] }</c>.</summary>
     public static SearchSuggestionsResponse Empty { get; } = new([]);
 
-    public SearchSuggestionsResponse Map(IEnumerable<SearchResultReadModel> results, int maximumOptions)
+    public SearchSuggestionsResponse Map(IEnumerable<SearchResultReadModel> results, IReadOnlyDictionary<string, string> gameNames, int maximumOptions)
     {
         ArgumentNullException.ThrowIfNull(results);
+        ArgumentNullException.ThrowIfNull(gameNames);
 
         var resultList = results.ToList();
         var groups = new List<SearchSuggestionGroup>();
@@ -47,7 +49,7 @@ public sealed class SearchSuggestionsMapper(IItemImageUrlProvider imageUrlProvid
             var options = resultList
                 .Where(result => result.DocumentType == documentType)
                 .Take(remaining)
-                .Select(ToOption)
+                .Select(result => ToOption(result, gameNames))
                 .ToList();
             if (options.Count == 0)
             {
@@ -67,18 +69,22 @@ public sealed class SearchSuggestionsMapper(IItemImageUrlProvider imageUrlProvid
         return position < 0 ? int.MaxValue : position;
     }
 
-    private SearchSuggestionOption ToOption(SearchResultReadModel result)
+    private SearchSuggestionOption ToOption(SearchResultReadModel result, IReadOnlyDictionary<string, string> gameNames)
     {
+        var picture = result.ImageSourceUrl ?? result.ImageFileName;
         var direction = result.ReferencePrice is null ? null : DirectionName(displayFormatter.GetChangeDirection(result.Change7DaysPercent));
         return new(
             result.Title,
             result.UrlPath,
-            imageUrlProvider.GetUrl(result.ImageSourceUrl ?? result.ImageFileName, ImageWidthPixels),
+            imageUrlProvider.GetUrl(picture, ImageWidthPixels),
             result.ReferencePrice is null
                 ? null
                 : displayFormatter.FormatPrice(result.ReferencePrice.Amount, result.ReferencePrice.CurrencyCode),
             direction is null ? null : displayFormatter.FormatChangePercent(result.Change7DaysPercent),
-            direction);
+            direction,
+            result.GameSlug is null ? null : gameNames.GetValueOrDefault(result.GameSlug),
+            picture is null ? null : ItemTintColour.AttributeValue(pictureColour.GetHueStep(picture)),
+            pictureColour.IsFramed(picture));
     }
 
     private static string? DirectionName(ChangeDirection direction) => direction switch

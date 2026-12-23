@@ -43,6 +43,11 @@
   <data name="SourceNotice.Pokémon" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer.</value></data>
   <data name="SourceNotice.Yu-Gi-Oh!" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer.</value></data>
   <data name="SourceMethod" xml:space="preserve"><value>How we price</value></data>
+  <data name="DeckAction" xml:space="preserve"><value>All {0} items</value></data>
+  <data name="DeckWeek" xml:space="preserve"><value>this week</value></data>
+  <data name="DeckDay" xml:space="preserve"><value>today</value></data>
+  <data name="DeckRise" xml:space="preserve"><value>Biggest rise today</value></data>
+  <data name="DeckFall" xml:space="preserve"><value>Biggest fall today</value></data>
   <data name="StageLead" xml:space="preserve"><value>{0} items, priced every day.</value></data>
   <data name="StageLead.Albion" xml:space="preserve"><value>{0} items in seven cities.</value></data>
   <data name="StageLead.Magic" xml:space="preserve"><value>{0} of the most played cards, priced every day.</value></data>

@@ -1,5 +1,5 @@
 {
   "Pages": {
-    "Search": { "MaximumResults": 50, "PageSize": 20 }
+    "Search": { "MaximumResults": 50, "MaximumTiles": 24, "MaximumTextLinks": 6, "NeighboursBelow": 6, "MaximumNeighbours": 12 }
   }
 }

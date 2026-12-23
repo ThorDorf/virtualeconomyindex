@@ -26,4 +26,6 @@
   <data name="BudgetHeading.gw2" xml:space="preserve"><value>What your gold buys</value></data>
   <data name="BudgetHeadingWithPrice.gw2" xml:space="preserve"><value>What {0} buys</value></data>
   <data name="BudgetChoicesLabel" xml:space="preserve"><value>Quick choices</value></data>
+  <data name="HeadingByPrice" xml:space="preserve"><value>Most expensive</value></data>
+  <data name="CaptionByPrice" xml:space="preserve"><value>Green rose, red fell over the last {0}.</value></data>
 </root>

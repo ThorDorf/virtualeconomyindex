@@ -16,6 +16,7 @@ public static class SearchQueryServiceCollectionExtensions
         services.AddOptions<SearchQueryOptions>().Bind(configuration.GetSection(SearchQueryOptions.SectionName));
         services.AddSingleton<SearchNicknames>();
         services.AddScoped<ISearchQuery, SearchQuery>();
+        services.AddScoped<ISearchNeighbourQuery, SearchNeighbourQuery>();
         return services;
     }
 }

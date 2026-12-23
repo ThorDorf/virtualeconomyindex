@@ -11,6 +11,7 @@ using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemDeck;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.ItemShowroom;
@@ -49,6 +50,7 @@ public sealed class GameHubModel(
     IndexChartDataFactory chartDataFactory,
     IMarketMapQuery marketMapQuery,
     MarketMapBuilder marketMapBuilder,
+    GameDeckBuilder deckBuilder,
     ColourWallReader colourWalls,
     ICategoryShowpieceQuery showpieceQuery,
     RouteMapBuilder routeMaps,
@@ -98,6 +100,9 @@ public sealed class GameHubModel(
 
     /// <summary>The opening of a game without an index: the item that rose most this week, or the one that stands for the game when nothing rose. Null when the game has an index or no price.</summary>
     public StageContent? Stage { get; private set; }
+
+    /// <summary>The items that open the page side by side; null for a game with too few real pictures.</summary>
+    public ItemDeckContent? Deck { get; private set; }
 
     /// <summary>The famous items that open the hub in place of <see cref="Stage"/>; usually null.</summary>
     public ItemShowroomContent? Showroom { get; private set; }
@@ -188,6 +193,8 @@ public sealed class GameHubModel(
         Budget = marketMapBuilder.BuildBudget(hub.Game.Slug, ranked);
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
+        Gainers = Gainers.Count < options.Value.MoverMinimumItemCount ? [] : Gainers;
+        Losers = Losers.Count < options.Value.MoverMinimumItemCount ? [] : Losers;
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
         var categories = await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken);
         Categories = BuildCategories(hub, shortName, categories, items);
@@ -226,6 +233,13 @@ public sealed class GameHubModel(
         else
         {
             Stage = await BuildShowpieceStageAsync(hub.Game, shortName, listEntry?.ItemCount, cancellationToken);
+        }
+
+        // A map of the markets, drawn cards or a wall of colours already show the game itself.
+        if (Showroom is null && RouteMap is null && Stage?.Cards is null)
+        {
+            Deck = await deckBuilder.BuildAsync(
+                hub, HeadingWithNumber(hub.Game.Name), [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))], listEntry?.ItemCount, GameHubPaths.AllItems(hub.Game.Slug), cancellationToken);
         }
 
         return Page();
@@ -303,6 +317,7 @@ public sealed class GameHubModel(
                 item.ChangePercent7Days,
                 item.Sparkline.Select(point => point.Value).ToList()))
             .ToList();
+        RisingItems = RisingItems.Count < options.Value.MoverMinimumItemCount ? [] : RisingItems;
     }
 
     private async Task<StageContent?> BuildShowpieceStageAsync(GameHubGameReadModel game, string shortName, int? itemCount, CancellationToken cancellationToken)
@@ -325,6 +340,12 @@ public sealed class GameHubModel(
                 ActionUrl: showpiece.IsItemPageServed ? ItemPageBodyBuilder.ItemPath(game.Slug, showpiece.ItemSlug) : null,
                 Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
     }
+
+    /// <summary>A number at the end of the name of the game does not start the next row.</summary>
+    private string HeadingWithNumber(string gameName) =>
+        gameName.LastIndexOf(' ') is var space and >= 0 && char.IsAsciiDigit(gameName[^1])
+            ? Heading.Replace(gameName, gameName[..space] + NoBreakSpace + gameName[(space + 1)..], StringComparison.Ordinal)
+            : Heading;
 
     private string? StageLead(string shortName, int? itemCount) =>
         itemCount is { } count ? text.ForGame("StageLead", shortName, formatter.FormatCount(count, CountContext.Table)) : null;
