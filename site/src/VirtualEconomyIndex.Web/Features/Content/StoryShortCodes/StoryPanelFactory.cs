@@ -66,6 +66,12 @@ public sealed class StoryPanelFactory(
             : null;
     }
 
+    /// <summary>The version a text names with <c>item-slug</c> or <c>item-slug/variant-slug</c>, or null when it is unknown.</summary>
+    public async Task<int?> FindVariantIdentifierAsync(string gameSlug, string argument, CancellationToken cancellationToken) =>
+        ItemReference.TryParse(argument, out var reference)
+            ? (await itemPageQuery.GetAsync(gameSlug, reference.ItemSlug, cancellationToken))?.FindVariant(reference.VariantSlug)?.Identifier
+            : null;
+
     /// <summary>The picture of an item, whether it has a price or not.</summary>
     public async Task<string?> FindPictureAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken) =>
         (await itemPageQuery.GetAsync(gameSlug, itemSlug, cancellationToken))?.Item.ImageSourceUrl;

@@ -1,0 +1,159 @@
+/*
+  TradeOffer: what you give and what you get on the two halves of the stage of "Higher or lower", accept and decline below.
+  After the answer every item shows its price, and the outcome takes the place of the buttons.
+*/
+
+.trade-offer .price-game__track:has(> .trade-offer__side) {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) auto / minmax(0, 1fr);
+  margin: 0;
+}
+
+.trade-offer__side {
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 12px 10px 10px;
+}
+
+.trade-offer__title {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.25rem, 2.4vw, 2.25rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.trade-offer__items {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 900px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: this-or-that-arrive 380ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+}
+
+.trade-offer__items li {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  justify-items: center;
+  min-height: 0;
+}
+
+.trade-offer__name {
+  margin-block-start: 6px;
+  font-size: clamp(0.9375rem, 1.5vw, 1.375rem);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.trade-offer__kind {
+  font-size: clamp(0.75rem, 1vw, 1rem);
+  line-height: 1.3;
+}
+
+.trade-offer__title span,
+.trade-offer__price,
+.trade-offer__outcome,
+.trade-offer__friend,
+.this-or-that__pair--taken .trade-offer__kind,
+.this-or-that__pair--taken button.price-game__button {
+  display: none;
+}
+
+.trade-offer__choices {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 16px;
+}
+
+.trade-offer__choices .price-game__button {
+  flex: 0 1 220px;
+}
+
+.this-or-that__pair--taken .trade-offer__title span {
+  display: inline;
+}
+
+.this-or-that__pair--taken .trade-offer__price {
+  display: block;
+  font-size: clamp(1.0625rem, 1.8vw, 1.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  animation: price-game-pop 300ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* The side that is worth less steps back. */
+.this-or-that__pair--taken .trade-offer__side:not(.trade-offer__side--more) .price-game__picture {
+  opacity: 0.35;
+}
+
+.this-or-that__panel--yours + .trade-offer__outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 52px;
+  box-sizing: border-box;
+  padding-inline: 24px;
+  border-radius: var(--radius-full);
+  background: var(--game-mark-right);
+  color: #fff;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  animation: price-game-pop 380ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.this-or-that__panel--yours + .trade-offer__outcome--wrong {
+  background: var(--game-mark-wrong);
+}
+
+.trade-offer__outcome small,
+.this-or-that__pair--taken .trade-offer__friend {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+
+.price-game__score .trade-offer__winnings {
+  margin-block: -12px 20px;
+  color: var(--game-mark-right);
+}
+
+.price-game__score .trade-offer__winnings--lost {
+  color: var(--game-mark-wrong);
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .trade-offer .price-game__track:has(> .trade-offer__side) {
+    grid-template: minmax(0, 1fr) auto / repeat(2, minmax(0, 1fr));
+  }
+
+  .trade-offer__side {
+    padding: 72px 28px 28px;
+  }
+
+  .trade-offer__choices {
+    grid-column: 1 / -1;
+  }
+
+  .trade-offer .trade-offer__side .price-game__picture {
+    max-height: 46vh;
+    align-self: center;
+  }
+}

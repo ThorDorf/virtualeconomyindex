@@ -1,8 +1,8 @@
 ---
-title: "Why Final Fantasy XIV prices differ by data center"
+title: "Which FFXIV data center is the cheapest?"
 working-title: ""
 slug: "why-final-fantasy-xiv-prices-differ-between-data-centers"
-description: "The same Final Fantasy XIV item can cost far more in Europe than in Japan. See why data centers have their own prices and what buyers can do about it."
+description: "The same Final Fantasy XIV item can cost three times more in one region than in another. See where it is cheap today, and where you may now travel to buy it."
 type: article
 status: published
 game: ffxiv
@@ -13,9 +13,9 @@ published: 2026-12-22
 updated: 2026-12-23
 machine-assisted: true
 takeaways:
-  - "Players can shop on every World of their data center, so prices within it stay fairly close."
-  - "Regions are separate markets. Almost nobody can carry goods from Japan to Europe, so differences last."
-  - "You can buy while travelling but sell only at home, which decides who profits from a difference."
+  - "Of 130 items sold several times a day in all four regions, 71 were cheapest in Japan."
+  - "Since 1 December 2026 players can travel between North America and Europe and shop there."
+  - "You can buy where you visit, but you can only sell at home."
 related-tools: []
 related-items: [golden-beaver, general-purpose-jet-black-dye]
 related-terms:
@@ -23,48 +23,37 @@ related-terms:
   - world-visit-system
   - home-world
 sources:
-  - title: "Final Fantasy XIV Online Wiki, Data Center"
-    url: "https://ffxiv.consolegameswiki.com/wiki/Data_Center"
+  - title: "Siliconera, More cross-region data center travel (2026)"
+    url: "https://www.siliconera.com/more-ffxiv-cross-region-data-center-travel-options-announced/"
   - title: "Final Fantasy XIV Online Wiki, Data Center Travel"
     url: "https://ffxiv.consolegameswiki.com/wiki/Data_Center_Travel"
-  - title: "The Lodestone, World Visit System"
-    url: "https://na.finalfantasyxiv.com/lodestone/playguide/contentsguide/worldvisit/"
+  - title: "How we measure Final Fantasy XIV prices"
+    url: "https://virtualeconomyindex.com/learn/how-we-measure-final-fantasy-xiv-prices/"
 disclosure: none
 ---
 
-Players can shop anywhere in their own region, but almost never in another. So prices stay close within a data center, and the same item can cost twice as much in Europe as in Japan for years.
+{{sale:offers:timeworn-dragonskin-map}}
 
-| Region | Data centers | We follow |
-|---|---|---|
-| North America | Aether, Crystal, Dynamis, Primal | Aether |
-| Europe | Chaos, Light | Light |
-| Japan | Elemental, Gaia, Mana, Meteor | Mana |
-| Oceania | Materia | Materia |
+It is the same treasure map, in the same game, on the same day.
 
-{{items:most-expensive:dyes:3}}
+On 23 December 2026 we compared the 130 items that sold several times that day in all four regions. 71 of them were cheapest in Japan, and 78 were dearest in Oceania.
 
-Open an item to see all four prices side by side. The large number is the one in the middle, so look at your own region before you buy.
+## A garden from Japan
 
-## Where can you shop?
+{{sale:offers:shishi-odoshi}}
 
-| Where | Can you buy? | Can you sell? |
-|---|---|---|
-| Your [Home World](/glossary/home-world/) | Yes | Yes |
-| Another World of your [data center](/glossary/data-center/) | Yes, minutes away | No |
-| Another data center of your region | Yes, through the character screen | No |
-| Another region | Normally no | No |
+This is a bamboo fountain, the kind that goes "tock" in a Japanese garden.
 
-When something is cheap next door, players travel, buy it and sell it at home, until the difference is gone. Between Japan and Europe nobody can do that.
+## Can you go and get it?
 
-## Why do the levels differ?
+Not from Japan. Nobody from outside may visit.
 
-- More players make everyday goods cheaper, because more of them craft.
-- Raiders gather on Aether, Light and Mana, and buy food, potions and new equipment.
-- Newer data centers such as Dynamis and Materia have fewer rich players.
-- An item that sells once a week costs whatever its only seller asks.
+But since 1 December 2026, players from North America and Europe can travel to each other. It is a trial. Everybody can also visit Oceania, where you will not want to shop.
 
-## Can you earn on it?
+## Buy there, sell here
 
-Yes: buy elsewhere in your region and sell at home. The price at home has to be more than 10.5 percent higher, because of [the tax](/glossary/market-board-tax/). Take things that sell in large numbers, such as materials, or other sellers are faster than you.
+A visitor can buy, but not sell. So take your shopping home. The price there has to be more than 10.5 percent higher, because of [the tax](/glossary/market-board-tax/).
 
-All items are on the [Final Fantasy XIV pages](/ffxiv/).
+Pick things that many people buy. If you bring home a fountain, you may own a fountain for a long time.
+
+[Look up an item in all four regions](/ffxiv/)
