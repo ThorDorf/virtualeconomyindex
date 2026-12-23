@@ -102,6 +102,29 @@ public sealed class TradeUpContractQueryTests(DatabaseFixture fixture)
     }
 
     [Fact]
+    public async Task A_rarity_gives_its_skins_with_a_price_and_what_they_can_become()
+    {
+        await using var provider = CreateProvider();
+        var query = provider.GetRequiredService<ITradeUpContractQuery>();
+
+        var contract = await query.GetByRarityAsync("cs2", "Restricted", isStatTrak: false, CancellationToken.None);
+
+        Assert.Contains(contract!.Inputs, input => input.Reference == "famas-sergeant.field-tested");
+        Assert.All(contract.Inputs, input =>
+        {
+            Assert.Equal(("Restricted", false, false), (input.RarityName, input.IsStatTrak, input.IsSouvenir));
+            Assert.NotNull(input.ReferencePrice);
+            Assert.True(input.Evidence!.MarketplaceCount > 0);
+        });
+        var redline = contract.Candidates.Single(candidate => candidate.ItemSlug == "ak-47-redline");
+        Assert.All(redline.Variants, variant => Assert.False(variant.IsStatTrak));
+        Assert.NotNull(redline.Variants.Single(variant => variant.Exterior == Exterior.FieldTested).Evidence);
+
+        Assert.Empty((await query.GetByRarityAsync("cs2", "No Such Rarity", isStatTrak: false, CancellationToken.None))!.Inputs);
+        Assert.Null(await query.GetByRarityAsync("no-such-game", "Restricted", isStatTrak: false, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task More_than_ten_references_throw()
     {
         await using var provider = CreateProvider();

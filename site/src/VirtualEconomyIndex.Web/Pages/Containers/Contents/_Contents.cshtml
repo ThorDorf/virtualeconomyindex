@@ -1,6 +1,7 @@
 @model VirtualEconomyIndex.Web.Pages.Containers.Contents.ContentsModel
 @using VirtualEconomyIndex.Web.Pages.Containers.Contents
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ContentsSection> Text
+<require-style name="case-contents" />
 <section class="page-section case-contents" aria-labelledby="case-contents-heading">
   <h2 id="case-contents-heading">@Text["Heading"]</h2>
   <partial name="~/Pages/Containers/Contents/_ContentsTiers.cshtml" model="Model.Tiers" />

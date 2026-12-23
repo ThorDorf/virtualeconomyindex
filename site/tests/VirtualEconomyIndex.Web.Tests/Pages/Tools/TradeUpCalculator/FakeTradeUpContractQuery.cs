@@ -28,11 +28,17 @@ internal sealed class FakeTradeUpContractQuery : ITradeUpContractQuery
         Input("bare-input", 1) with { Reference = "StatTrak™ Bare | Input (Field-Tested)", MarketHashName = "StatTrak™ Bare | Input (Field-Tested)" },
     ];
 
+    /// <summary>What every priced skin costs, when not the 1.80 of the worked example.</summary>
+    public decimal? InputPrice { get; init; }
+
     public decimal? LastPrice { get; init; } = 5m;
 
     public Task<TradeUpContractReadModel?> GetAsync(string gameSlug, IReadOnlyCollection<string> variantReferences, CancellationToken cancellationToken) =>
-        Task.FromResult<TradeUpContractReadModel?>(new TradeUpContractReadModel(
-            KnownInputs.Where(input => variantReferences.Contains(input.Reference)).ToList(),
+        Task.FromResult<TradeUpContractReadModel?>(Offered ?? new TradeUpContractReadModel(
+            KnownInputs
+                .Where(input => variantReferences.Contains(input.Reference))
+                .Select(input => InputPrice is { } price && input.ReferencePrice is { Amount: > 0m } ? input with { ReferencePrice = Price(price) } : input)
+                .ToList(),
             [
                 Candidate("alpha-one", 1, 30m),
                 Candidate("alpha-two", 1, 12m),
@@ -44,7 +50,13 @@ internal sealed class FakeTradeUpContractQuery : ITradeUpContractQuery
             UnusableReferences = [.. variantReferences.Intersect(["case.standard"])],
         });
 
-    private static TradeUpContractInputReadModel Input(string itemSlug, int collection) =>
+    /// <summary>What the strip offers and every request finds; null for nothing in the strip and the skins above.</summary>
+    public TradeUpContractReadModel? Offered { get; init; }
+
+    public Task<TradeUpContractReadModel?> GetByRarityAsync(string gameSlug, string rarityName, bool isStatTrak, CancellationToken cancellationToken) =>
+        Task.FromResult(rarityName == "Restricted" && !isStatTrak ? Offered : null);
+
+    internal static TradeUpContractInputReadModel Input(string itemSlug, int collection) =>
         new(
             itemSlug + ".field-tested",
             itemSlug,
@@ -60,9 +72,9 @@ internal sealed class FakeTradeUpContractQuery : ITradeUpContractQuery
             Exterior.FieldTested,
             0.06m,
             0.80m,
-            Price(2.50m));
+            Price(1.80m));
 
-    private static TradeUpContractCandidateReadModel Candidate(string itemSlug, int collection, decimal? price) =>
+    internal static TradeUpContractCandidateReadModel Candidate(string itemSlug, int collection, decimal? price) =>
         new(
             collection,
             CollectionName(collection),

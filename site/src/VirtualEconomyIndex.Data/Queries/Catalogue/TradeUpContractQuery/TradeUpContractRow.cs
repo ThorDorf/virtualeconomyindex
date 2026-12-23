@@ -32,4 +32,10 @@ internal sealed class TradeUpContractRow
     public decimal? ReferencePrice { get; init; }
 
     public DateTime? CalculatedAtUtc { get; init; }
+
+    public int? MarketplaceCount { get; init; }
+
+    public decimal? LowestPrice { get; init; }
+
+    public decimal? HighestPrice { get; init; }
 }
