@@ -156,4 +156,9 @@
     flex-wrap: wrap;
     row-gap: 0;
   }
+
+  .item-graph-tile__figures:has(.coin) .item-graph-tile__price {
+    font-size: min(var(--text-heading-3), 4.4vw);
+    white-space: nowrap;
+  }
 }

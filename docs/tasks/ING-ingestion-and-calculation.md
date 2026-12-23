@@ -1378,7 +1378,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 **Goal.** Changed pages are announced to IndexNow every 15 minutes, at most once per page per day, and marked only after the service accepted them.
 
 **Steps.**
-1. Rule 3 files. Fragment: `Jobs:IndexNowSubmissionJob` with `IntervalSeconds` 900; `IndexNow` with `Enabled` false, `Endpoint` `https://api.indexnow.org/indexnow`, `Host` `virtualeconomyindex.com`, `MaximumUrlsPerRequest` 10000. The key arrives as `IndexNow__Key` and is never in the fragment.
+1. Rule 3 files. Fragment: `Jobs:IndexNowSubmissionJob` with `IntervalSeconds` 900; `IndexNow` with `Enabled` false, `Endpoint` `https://api.indexnow.org/indexnow`, `Host` `virtualeconomyindex.com`, `MaximumUrlsPerRequest` 10000. Changed 2026-12-23: the key is in the fragment, the switch is on, and only `IndexNow:LiveDatabaseName` submits (architecture section 8).
 2. Run: when `Enabled` is false or the key is empty return `JobStepResult.Completed(0, 0, "disabled")`. Select rows with `content_changed_at_utc` later than `index_now_submitted_at_utc` (or never submitted), not submitted since 00:00 today, and either `state` `Indexable`, or `state` `NoIndex` with a non-null `released_at_utc` (a page that returned to `NoIndex`). Oldest change first, at most `MaximumUrlsPerRequest`.
 3. One `POST` with JSON `host`, `key`, `keyLocation` (`https://<Host>/<key>.txt`) and `urlList` (absolute URLs), through a named `HttpClient` `IndexNow` with a 30-second timeout and no retry handler.
 4. Status 200 or 202: set `index_now_submitted_at_utc` = now for the batch. Status 429: write nothing, return `FailedCount` 1 (the next tick retries). Status 403 or 422: log at `Error` "IndexNow rejected the key file" and throw. Other statuses: throw. The key is never logged.
@@ -2178,3 +2178,29 @@ What was built without a task of its own, and the gaps that are known.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** Changing the limit of 8 percent.
+
+### ING-074 Collected history travels with a release
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:CollectedHistoryLoadJob
+- Depends on: ING-062, ING-064, ING-066, ING-069, TLS-021
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/CollectedHistoryLoadJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.CollectedHistoryLoadJob.json`, `site/src/VirtualEconomyIndex.Worker/Jobs/HistoryBackcastJob/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.CsFloatHistory.json`, `site/src/VirtualEconomyIndex.Ingestion/History/CsFloatHistory/README.md`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/History/CsFloatHistory/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/CollectedHistoryLoadJob/`, `infrastructure/collected_history.py`, `docs/tasks/ING-ingestion-and-calculation.md`, `docs/tasks/index.md`
+- Read first: `docs/01-decisions.md` DATA-5 and DATA-10; tasks ING-062 and ING-066
+
+**Goal.** Added 2026-12-23 (owner: "Why do we still only have a couple of days of data"). The sources give history one item at a time, so the server needs days to fill the graphs. The history is collected before a release, travels with it as files, and fills the graphs in the first job calls.
+
+**Steps.**
+1. `infrastructure/collected_history.py` writes the history that the import jobs collected in a local database into compressed files, one source per item, the best-known items first.
+2. The files go into `App_Data/collected-history` of the published site. They are never committed: the repository is public and holds no source's own series (DATA-5).
+3. `CollectedHistoryLoadJob` stores each batch as the import jobs do and draws its graphs at once, with the calculation of `HistoryBackcastJob`.
+4. A file whose game is not in the catalogue yet waits. Import jobs and this job pass what the other has stored.
+
+**Acceptance.**
+- [ ] Loading twice changes no row, and a step ends at its deadline and goes on where it stopped.
+- [ ] Without files the job does nothing.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** New history sources.

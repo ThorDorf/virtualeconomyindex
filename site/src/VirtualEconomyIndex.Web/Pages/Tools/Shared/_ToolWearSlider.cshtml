@@ -1,0 +1,11 @@
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@model ToolWearSlider
+<div class="wear-slider">
+  <svg class="wear-slider__bar" viewBox="0 0 @ToolWearSlider.DrawingWidth 8" preserveAspectRatio="none" aria-hidden="true">
+    @foreach (var (wearBand, left, width) in Model.Bands)
+    {
+      <rect class="wear-slider__band wear-slider__band--@((int)wearBand)" x="@left" width="@width" height="8" />
+    }
+  </svg>
+  <input id="@Model.Name" name="@Model.Name" type="range" min="@ToolWearSlider.End(Model.Minimum)" max="@ToolWearSlider.End(Model.Maximum)" step="0.001" value="@ToolWearSlider.Text(Model.Value)" aria-label="@Model.Label">
+</div>

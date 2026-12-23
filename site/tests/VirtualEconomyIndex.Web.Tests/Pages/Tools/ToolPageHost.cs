@@ -29,6 +29,7 @@ internal sealed class ToolPageHost : IDisposable
         {
             services.RemoveAll<IGameListQuery>();
             services.AddSingleton<IGameListQuery>(new FakeGameListQuery(new GameListEntryReadModel(7, "cs2", "Counter-Strike 2", "CS2", 10)));
+            services.AddEmptyToolQueries();
             configureServices?.Invoke(services);
         }));
         client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
@@ -41,6 +42,13 @@ internal sealed class ToolPageHost : IDisposable
         var html = await response.Content.ReadAsStringAsync();
         PublicPageAssertions.AssertPublicPage(response, html, path.Split('?')[0], Robots, ToolCacheControlPrefix);
         return new HtmlParser().ParseDocument(html);
+    }
+
+    /// <summary>The address a form request is redirected to.</summary>
+    public async Task<string?> GetRedirectAsync(string path)
+    {
+        using var response = await client.GetAsync(path);
+        return response.Headers.Location?.OriginalString;
     }
 
     public async Task<HttpStatusCode> GetStatusAsync(string path)

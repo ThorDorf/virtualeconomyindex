@@ -1,5 +1,9 @@
+@addTagHelper *, VirtualEconomyIndex.Web
 @model VirtualEconomyIndex.Web.Pages.Items.Related.DataSummaryModel
-<section class="page-section" aria-labelledby="data-summary-heading">
-  <h2 id="data-summary-heading">@Model.Heading</h2>
-  <p class="data-summary">@string.Join(' ', Model.Sentences)</p>
+@* The page shows these numbers as pictures and tiles; the sentences are folded, one tap away. *@
+<section class="price-history-table" aria-labelledby="data-summary-heading">
+  <details class="price-chart__data">
+    <summary id="data-summary-heading">@Model.Heading <icon name="@VirtualEconomyIndex.Web.Components.TagHelpers.IconNames.ChevronDown" size="16" /></summary>
+    <p class="data-summary">@string.Join(' ', Model.Sentences)</p>
+  </details>
 </section>

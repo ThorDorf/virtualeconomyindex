@@ -1,0 +1,6 @@
+<!-- Leave out the market capitalisation line until that figure has been checked. Read the rules of the community first: link, title and AI rules differ. -->
+VEI CS2 100: {after} ({change}% in {hours}h) after the {date} update.
+Listed market capitalisation: ${capBefore} -> ${capAfter}.
+Biggest falls: {item1} {p1}%, {item2} {p2}%, {item3} {p3}%.
+Data from {n} marketplaces. Method and live chart: link in profile.
+[image: index chart, 48 hours, update time marked with a vertical line]

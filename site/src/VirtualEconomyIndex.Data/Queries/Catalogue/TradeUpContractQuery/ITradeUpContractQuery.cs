@@ -13,4 +13,12 @@ public interface ITradeUpContractQuery
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">There are more than <see cref="MaximumReferences"/> references.</exception>
     Task<TradeUpContractReadModel?> GetAsync(string gameSlug, IReadOnlyCollection<string> variantReferences, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Every skin of a rarity that can go into a contract and has a price, normal or StatTrak, one input per exterior with
+    /// <c>{itemSlug}.{variantSlug}</c> as its reference, and every item one rarity above in the same collections. Skins whose
+    /// collection has nothing above them are left out. Empty for a rarity without skins, <c>null</c> for an unknown game.
+    /// The answer is too large for the cache, so the caller keeps what it makes of it.
+    /// </summary>
+    Task<TradeUpContractReadModel?> GetByRarityAsync(string gameSlug, string rarityName, bool isStatTrak, CancellationToken cancellationToken);
 }

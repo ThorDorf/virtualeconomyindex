@@ -51,9 +51,9 @@ public sealed class SearchDocumentBuilderTests : IAsyncLifetime
         Assert.Equal("redline.png", document.ImageFileName);
         Assert.Equal(70, document.PopularityScore);
         Assert.Contains("Rifle", document.SearchText, StringComparison.Ordinal);
-        Assert.Contains("AK-47", document.SearchText, StringComparison.Ordinal);
+        Assert.StartsWith("AK47 Redline ", document.SearchText, StringComparison.Ordinal);
         Assert.Contains("Classified", document.SearchText, StringComparison.Ordinal);
-        Assert.Contains("StatTrak Field-Tested", document.SearchText, StringComparison.Ordinal);
+        Assert.Contains("StatTrak FieldTested", document.SearchText, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -67,10 +67,46 @@ public sealed class SearchDocumentBuilderTests : IAsyncLifetime
         await using var context = fixture.CreateContext();
         Assert.False(await context.Set<SearchDocument>().AnyAsync(document =>
             document.DocumentType == SearchDocumentType.Item && document.EntityIdentifier == seeded.CaseIdentifier));
-        var container = await SingleDocumentAsync(SearchDocumentType.Container, seeded.CaseIdentifier);
+        // The search reads price and picture by the identifier of the container, which is not that of its item.
+        var containerIdentifier = (await context.Set<Container>().SingleAsync(candidate => candidate.ItemIdentifier == seeded.CaseIdentifier)).Identifier;
+        Assert.NotEqual(seeded.CaseIdentifier, containerIdentifier);
+        var container = await SingleDocumentAsync(SearchDocumentType.Container, containerIdentifier);
         Assert.Equal($"/{GameSlug}/cases/kilowatt-case/", container.UrlPath);
         Assert.Contains("Case", container.SearchText, StringComparison.Ordinal);
         Assert.Contains("Container", container.SearchText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AGameIsFoundUnderItsNameAndShortName()
+    {
+        var seeded = await SeedCatalogueAsync();
+
+        await RebuildAsync(SearchDocumentType.Game);
+
+        await using var context = fixture.CreateContext();
+        var game = await context.Set<Game>().SingleAsync(candidate => candidate.Slug == GameSlug);
+        var document = await SingleDocumentAsync(SearchDocumentType.Game, seeded.GameIdentifier);
+        Assert.Equal($"/{GameSlug}/", document.UrlPath);
+        Assert.Equal(game.Name, document.Title);
+        Assert.EndsWith($" {game.ShortName} {GameSlug}", document.SearchText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AListOfItemsIsNamedAfterItsGameAndCategory()
+    {
+        await SeedCatalogueAsync();
+
+        await RebuildAsync(SearchDocumentType.ItemList);
+
+        await using var context = fixture.CreateContext();
+        var game = await context.Set<Game>().SingleAsync(candidate => candidate.Slug == GameSlug);
+        var category = await context.Set<ItemCategory>().FirstAsync(candidate => candidate.GameIdentifier == game.Identifier);
+        var document = await SingleDocumentAsync(SearchDocumentType.ItemList, category.Identifier);
+        Assert.Equal($"{game.ShortName} {category.Name}", document.Title);
+        Assert.Equal($"/{GameSlug}/{category.Path}/", document.UrlPath);
+        var cases = await SingleDocumentAsync(SearchDocumentType.ItemList, -game.Identifier);
+        Assert.Equal($"{game.ShortName} Cases", cases.Title);
+        Assert.Equal($"/{GameSlug}/cases/", cases.UrlPath);
     }
 
     [Fact]
@@ -97,7 +133,7 @@ public sealed class SearchDocumentBuilderTests : IAsyncLifetime
             document.DocumentType == SearchDocumentType.Content && document.EntityIdentifier == seeded.DraftContentIdentifier));
         var published = await SingleDocumentAsync(SearchDocumentType.Content, seeded.ContentIdentifier);
         Assert.Equal("What is float value", published.Title);
-        Assert.Equal("How wear changes the price of a skin.", published.SearchText);
+        Assert.Equal("What is float value How wear changes the price of a skin", published.SearchText);
         Assert.Equal("/learn/searchbuilder-what-is-float-value/", published.UrlPath);
         Assert.Equal(0, published.PopularityScore);
     }
@@ -318,7 +354,7 @@ public sealed class SearchDocumentBuilderTests : IAsyncLifetime
         await context.SaveChangesAsync();
 
         var variant = new ItemVariant { ItemIdentifier = item.Identifier, GameIdentifier = game.Identifier, MarketHashName = "searchbuilder AK-47 | Redline (Field-Tested)", Slug = "field-tested", Label = "Field-Tested", SortOrder = 1, Status = ItemStatus.Active, CreatedAtUtc = Now };
-        var statTrakVariant = new ItemVariant { ItemIdentifier = item.Identifier, GameIdentifier = game.Identifier, MarketHashName = "searchbuilder StatTrak AK-47 | Redline (Field-Tested)", Slug = "stattrak-field-tested", Label = "StatTrak Field-Tested", SortOrder = 2, Status = ItemStatus.Active, CreatedAtUtc = Now };
+        var statTrakVariant = new ItemVariant { ItemIdentifier = item.Identifier, GameIdentifier = game.Identifier, MarketHashName = "searchbuilder StatTrak AK-47 | Redline (Field-Tested)", Slug = "stattrak-field-tested", Label = "StatTrak FieldTested", SortOrder = 2, Status = ItemStatus.Active, CreatedAtUtc = Now };
         context.AddRange(variant, statTrakVariant);
         await context.SaveChangesAsync();
 

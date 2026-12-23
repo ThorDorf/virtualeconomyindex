@@ -14,7 +14,7 @@ public sealed record PeriodChange(decimal Percent, int Days)
     private static readonly int[] KnownPeriods = [7, 30, 90, 365];
 
     /// <summary>A line over fewer days is one stroke that tells nothing, so a stage draws none and names no change.</summary>
-    private const int MinimumDays = 6;
+    public const int MinimumDays = 6;
 
     /// <summary>True when <paramref name="points"/>, oldest first, cover enough days for the line of a stage.</summary>
     public static bool IsLine(IReadOnlyList<ChartPoint>? points) =>

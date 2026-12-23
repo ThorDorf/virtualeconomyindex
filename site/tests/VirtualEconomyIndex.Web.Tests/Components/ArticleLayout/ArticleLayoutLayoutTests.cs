@@ -34,24 +34,24 @@ public sealed class ArticleLayoutLayoutTests : IClassFixture<ArticleLayoutLayout
     }
 
     [Fact]
-    public async Task The_page_sits_inside_the_site_layout_and_repeats_the_contents_in_the_rail()
+    public async Task The_page_sits_inside_the_site_layout_with_one_contents_block_and_no_rail()
     {
         var page = await LoadPageAsync(ArticleLayoutProbePage.RoutePath);
 
         Assert.NotNull(page.QuerySelector("a.skip-link"));
         Assert.Single(page.QuerySelectorAll("h1"));
-        var railLinks = page.QuerySelectorAll("aside.page__rail nav.article-contents a").Select(link => link.GetAttribute("href"));
-        Assert.Equal(["#which-prices-count", "#why-the-median"], railLinks);
+        var links = Assert.Single(page.QuerySelectorAll("nav.article-contents")).QuerySelectorAll("a").Select(link => link.GetAttribute("href"));
+        Assert.Equal(["#which-prices-count", "#why-the-median"], links);
+        Assert.Null(page.QuerySelector("aside.page__rail"));
         Assert.Empty(page.QuerySelectorAll("main script"));
     }
 
     [Fact]
-    public async Task Without_headings_there_is_no_contents_block_and_no_rail()
+    public async Task Without_headings_there_is_no_contents_block()
     {
         var page = await LoadPageAsync(ArticleLayoutProbePage.RoutePath + "?headings=0");
 
         Assert.Empty(page.QuerySelectorAll("nav.article-contents"));
-        Assert.Null(page.QuerySelector("aside.page__rail"));
     }
 
     [Fact]

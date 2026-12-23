@@ -12,6 +12,7 @@ using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Content.ChartShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
+using VirtualEconomyIndex.Web.Features.Content.ItemTileShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.Markdown;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Features.Images;
@@ -36,7 +37,8 @@ public sealed class EditorialShowcaseBuilder(
     {
         ArgumentNullException.ThrowIfNull(document);
 
-        foreach (var itemSlug in document.FrontMatter.RelatedItems)
+        PageCurrency.UseGameOfText(GameSlug(document));
+        foreach (var itemSlug in ItemsToShow(document))
         {
             if (await itemPageQuery.GetAsync(GameSlug(document), itemSlug, cancellationToken) is { } item)
             {
@@ -45,32 +47,68 @@ public sealed class EditorialShowcaseBuilder(
         }
 
         var chart = document.Body.Segments.OfType<PartialContentSegment>().Select(segment => segment.Model).OfType<ChartBlockViewModel>().FirstOrDefault();
-        return chart is null ? EmptyShowcase(document) : BuildChartShowcase(chart.Select(rangeValue: null));
+        var showcase = chart is null ? EditorialShowcase.Empty : BuildChartShowcase(chart.Select(rangeValue: null));
+        var picture = FindPicture(document);
+        return showcase with { ImageKey = picture.ImageKey, Tint = picture.Tint };
     }
 
-    private EditorialShowcase EmptyShowcase(ContentDocument document)
+    public async Task<EditorialPicture> BuildPictureAsync(ContentDocument document, CancellationToken cancellationToken)
     {
-        if (options.Value.Drawings.TryGetValue(document.UrlPath.Trim('/').Split('/')[^1], out var drawing))
+        ArgumentNullException.ThrowIfNull(document);
+
+        if (ItemsToShow(document) is { Count: > 0 } itemSlugs
+            && await itemPageQuery.GetAsync(GameSlug(document), itemSlugs[0], cancellationToken) is { Item.ImageSourceUrl: { Length: > 0 } imageKey })
         {
-            var key = ItemDrawing.Prefix + drawing;
-            return EditorialShowcase.Empty with { ImageKey = key, Tint = pictureColour.GetHueStep(key) };
+            return new EditorialPicture(imageKey, pictureColour.GetHueStep(imageKey, GameSlug(document)));
         }
 
-        return document.FrontMatter.Game?.ToGameSlug() is { } gameSlug && options.Value.GameTints.TryGetValue(gameSlug, out var tint)
-            ? EditorialShowcase.Empty with { Tint = tint }
-            : EditorialShowcase.Empty;
+        return FindPicture(document);
+    }
+
+    /// <summary>The items a text opens with. A glossary term with a drawing of its own opens with that: one skin says little about a word such as "reference price".</summary>
+    private IReadOnlyList<string> ItemsToShow(ContentDocument document) =>
+        document.FrontMatter.Type == ContentFileType.Glossary && options.Value.Drawings.ContainsKey(AddressEnd(document)) ? [] : document.FrontMatter.RelatedItems;
+
+    /// <summary>The last part of the address of a text.</summary>
+    private static string AddressEnd(ContentDocument document) => document.UrlPath.Trim('/').Split('/')[^1];
+
+    /// <summary>Our own drawing for a text without an item: the one chosen for its address, else the one of its game.</summary>
+    private EditorialPicture FindPicture(ContentDocument document)
+    {
+        var gameSlug = document.FrontMatter.Game?.ToGameSlug() ?? string.Empty;
+        if (options.Value.Drawings.TryGetValue(AddressEnd(document), out var drawing) || options.Value.GameDrawings.TryGetValue(gameSlug, out drawing))
+        {
+            var key = ItemDrawing.Prefix + drawing;
+            return new EditorialPicture(key, pictureColour.GetHueStep(key));
+        }
+
+        return new EditorialPicture(null, options.Value.GameTints.TryGetValue(gameSlug, out var tint) ? tint : EditorialShowcase.ReadingTint);
     }
 
     public async Task<IReadOnlyList<ItemGridEntry>> BuildItemsAsync(ContentDocument document, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
 
+        PageCurrency.UseGameOfText(GameSlug(document));
+        var shownPaths = document.Body.Segments
+            .OfType<PartialContentSegment>()
+            .Select(segment => segment.Model)
+            .OfType<ItemTileBlockViewModel>()
+            .SelectMany(block => block.Tiles)
+            .Select(tile => tile.Url)
+            .ToHashSet(StringComparer.Ordinal);
         var entries = new List<ItemGridEntry>();
         foreach (var itemSlug in document.FrontMatter.RelatedItems)
         {
-            if (await itemPageQuery.GetAsync(GameSlug(document), itemSlug, cancellationToken) is { } item && await FindPathAsync(item, cancellationToken) is { } path)
+            if (await itemPageQuery.GetAsync(GameSlug(document), itemSlug, cancellationToken) is { } item && await FindPathAsync(item, cancellationToken) is { } path && !shownPaths.Contains(path))
             {
-                entries.Add(new ItemGridEntry(item.Item.Name, path, item.Item.ImageSourceUrl, DefaultVariant(item)?.ReferencePrice?.Amount));
+                entries.Add(new ItemGridEntry(
+                    item.Item.Name,
+                    path,
+                    item.Item.ImageSourceUrl,
+                    DefaultVariant(item)?.ReferencePrice?.Amount,
+                    Tint: pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug),
+                    CurrencyCode: formatter.GameCurrencyCode));
             }
         }
 
@@ -108,12 +146,15 @@ public sealed class EditorialShowcaseBuilder(
         var price = variant?.ReferencePrice?.Amount;
         var points = price is null ? [] : await ReadItemLineAsync(document, item.Item.Slug, cancellationToken);
         var path = await FindPathAsync(item, cancellationToken);
+        var picture = string.IsNullOrEmpty(item.Item.ImageSourceUrl)
+            ? FindPicture(document)
+            : new EditorialPicture(item.Item.ImageSourceUrl, pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug));
         return new EditorialShowcase(
-            item.Item.ImageSourceUrl,
-            pictureColour.GetHueStep(item.Item.ImageSourceUrl),
+            picture.ImageKey,
+            picture.Tint,
             points,
-            StageNumberFormat.Dollars,
-            price is null ? null : formatter.FormatPrice(price),
+            formatter.PageNumberFormat,
+            price is null ? null : FormatStagePrice(price.Value),
             ChangePercent(points),
             ChangeWindow(points),
             BuildSubject(item, variant),
@@ -121,6 +162,10 @@ public sealed class EditorialShowcaseBuilder(
             path is null ? null : text["ItemAction"].Value,
             path);
     }
+
+    /// <summary>A price in the currency of a game can have eleven digits, so it is shortened from 100,000 upwards.</summary>
+    private string FormatStagePrice(decimal price) =>
+        formatter.GameCurrencyCode is null ? formatter.FormatPrice(price) : formatter.FormatCompactPrice(price);
 
     /// <summary>What the number is; only the name when there is no number.</summary>
     private string BuildSubject(ItemPageReadModel item, ItemPageVariantReadModel? variant)
@@ -161,7 +206,7 @@ public sealed class EditorialShowcaseBuilder(
             ImageKey: null,
             EditorialShowcase.ReadingTint,
             chart.Series,
-            isIndex ? new StageNumberFormat(Decimals: 2) : StageNumberFormat.Dollars,
+            isIndex ? new StageNumberFormat(Decimals: 2) : formatter.PageNumberFormat,
             isIndex ? formatter.FormatIndexValue(latest) : formatter.FormatPrice(latest),
             ChangePercent(chart.Series),
             ChangeWindow(chart.Series),

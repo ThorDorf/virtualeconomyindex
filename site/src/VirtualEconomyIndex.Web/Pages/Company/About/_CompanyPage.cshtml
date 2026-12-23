@@ -1,12 +1,10 @@
 @model VirtualEconomyIndex.Web.Pages.Company.About.CompanyPageModel
+@using VirtualEconomyIndex.Web.Pages.EditorialSupport
 @using VirtualEconomyIndex.Web.Pages.Support
-<vc:breadcrumb trail="@Model.Trail" />
-<article>
-  <header class="page-header">
-    <h1>@Model.Document.FrontMatter.Title</h1>
-  </header>
-  <div class="prose">
-    <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyModel" />
-  </div>
-</article>
+<require-style name="reading" />
+<require-style name="reading-lists" />
+<partial name="~/Pages/EditorialSupport/_ReadingStage.cshtml" model="@(new ReadingStageModel(Model.Document, Model.Document.FrontMatter.Title, null, Model.Trail))" />
+<div class="prose prose--figures">
+  <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyModel" />
+</div>
 <partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Marketplaces })" />

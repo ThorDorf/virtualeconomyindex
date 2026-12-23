@@ -4,6 +4,7 @@
 @using Microsoft.Extensions.Localization
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Features.Content.FrontMatter
 @using VirtualEconomyIndex.Web.Pages.Learn.Articles
 @inject IStringLocalizer<ArticleModel> Text
 @inject IDisplayFormatter Formatter
@@ -23,6 +24,10 @@
 }
 <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyView" />
 @section Next {
+    @{
+        // The address of an article does not name its game, so the money of the prices below has to be named here.
+        PageCurrency.UseGameOfText(Model.Document?.FrontMatter.Game?.ToGameSlug());
+    }
     <vc:item-grid items="Model.Items" heading="@Text["ItemsHeading"].Value" maximum-columns="4" />
     @if (Model.NextArticles.Count > 0)
     {

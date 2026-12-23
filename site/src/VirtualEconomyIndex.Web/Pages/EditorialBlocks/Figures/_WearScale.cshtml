@@ -1,0 +1,17 @@
+@model string
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Features.Content.FigureShortCodes.FigureShortCodesModule> Text
+<require-style name="figures" />
+@{
+  // Hundredths of the scale from 0 to 1, so that they are whole numbers in the drawing.
+  var wears = new (string Name, int From, int To)[] { ("FactoryNew", 0, 7), ("MinimalWear", 7, 15), ("FieldTested", 15, 38), ("WellWorn", 38, 45), ("BattleScarred", 45, 100) };
+}
+<figure class="figure" data-item-tint="1">
+  <figcaption class="figure__title">@Text["WearTitle"]</figcaption>
+  <ol class="figure__rows">
+    @foreach (var wear in wears)
+    {
+      <li><span class="figure__name">@Text["Wear." + wear.Name]</span><svg class="figure__bar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect x="@wear.From" width="@(wear.To - wear.From)" height="1" /></svg><span class="figure__range numeric">@Text["Wear." + wear.Name + ".Range"]</span></li>
+    }
+  </ol>
+  <p class="figure__scale" aria-hidden="true"><span>@Text["WearScaleStart"]</span><span>@Text["WearScaleEnd"]</span></p>
+</figure>

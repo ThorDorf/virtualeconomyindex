@@ -4,10 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Heading" xml:space="preserve"><value>{0}: what the cards are worth</value></data>
-  <data name="Total" xml:space="preserve"><value>The {0} most valuable cards here cost {1} together.</value></data>
-  <data name="Share" xml:space="preserve"><value>The most valuable one, {0}, is {1}% of that.</value></data>
-  <data name="BoosterBox" xml:space="preserve"><value>A sealed booster box costs {0}.</value></data>
+  <data name="Heading" xml:space="preserve"><value>What {0} is worth</value></data>
   <data name="Period" xml:space="preserve"><value>Change in 30 days</value></data>
-  <data name="TotalTile" xml:space="preserve"><value>The {0} most valuable cards together</value></data>
+  <data name="TotalTile" xml:space="preserve"><value>Its top {0} cards together</value></data>
 </root>
