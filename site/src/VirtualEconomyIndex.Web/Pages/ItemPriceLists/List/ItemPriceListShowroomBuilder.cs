@@ -20,7 +20,7 @@ public sealed class ItemPriceListShowroomBuilder(
 
     /// <summary>The showroom, or null for a game without one or while fewer than two of its items have a page and a line.</summary>
     /// <param name="gameSlug">The game.</param>
-    /// <param name="page">What the stages share with the page they open: its heading as <see cref="StageContent.Kind"/>, its breadcrumb and its choices.</param>
+    /// <param name="page">What the stages share with the page they open: its heading as <see cref="StageContent.Kind"/>, its breadcrumb and its choices, which stand below the row of items.</param>
     /// <param name="cancellationToken">Stops the reading.</param>
     public async Task<ItemShowroomContent?> BuildAsync(string gameSlug, StageContent page, CancellationToken cancellationToken)
     {
@@ -38,24 +38,34 @@ public sealed class ItemPriceListShowroomBuilder(
             .Select(name => rows.GetValueOrDefault(name))
             .OfType<ItemPriceListRowReadModel>()
             .Where(row => row.UrlPath is not null && row.Closes.Count >= SvgChartRenderer.MinimumPoints)
-            .Select(row => page with
-            {
-                Name = row.Name,
-                Lead = comparison is null ? null : Compare(gameSlug, row, comparison, showroom.ComparisonItemsPerYear),
-                ImageKey = row.ImageSourceUrl,
-                Tint = pictureColour.GetHueStep(row.ImageSourceUrl, gameSlug),
-                Number = row.Price.ToString("N0", CultureInfo.InvariantCulture),
-                Unit = text["UnitGold"].Value,
-                ChangePercent = row.ChangeWindowPercent,
-                ChangeWindow = text.OfGame(gameSlug, "StageChangeWindow").Value,
-                Note = text["ShowroomNote"].Value,
-                Points = [.. row.Closes.Select(close => new ChartPoint(close.Date, close.Price))],
-                PointFormat = new StageNumberFormat(),
-                ActionText = text["StageItemLink", row.Name].Value,
-                ActionUrl = row.UrlPath,
-            })
+            .Select(row => BuildStage(gameSlug, page, row, comparison, showroom.ComparisonItemsPerYear))
             .ToList();
-        return stages.Count < MinimumStages ? null : new ItemShowroomContent(text.OfGame(gameSlug, "ShowroomLabel").Value, stages);
+        return stages.Count < MinimumStages ? null : new ItemShowroomContent(text.OfGame(gameSlug, "ShowroomLabel").Value, stages, page.Choices, page.ChoicesLabel);
+    }
+
+    /// <summary>The name of the item is the headline and that of the page the small line above it. The full number stands on the page of the item.</summary>
+    private StageContent BuildStage(string gameSlug, StageContent page, ItemPriceListRowReadModel row, ItemPriceListRowReadModel? comparison, int comparisonItemsPerYear)
+    {
+        var scale = StageNumberScale.For(row.Price);
+        return page with
+        {
+            Name = row.Name,
+            HasSmallKind = true,
+            Lead = comparison is null ? null : Compare(gameSlug, row, comparison, comparisonItemsPerYear),
+            ImageKey = row.ImageSourceUrl,
+            Tint = pictureColour.GetHueStep(row.ImageSourceUrl, gameSlug),
+            Number = scale.Print(row.Price),
+            Unit = text["UnitGold"].Value,
+            ChangePercent = row.ChangeWindowPercent,
+            ChangeWindow = text.OfGame(gameSlug, "StageChangeWindow").Value,
+            Note = text["ShowroomNote"].Value,
+            Points = [.. row.Closes.Select(close => new ChartPoint(close.Date, close.Price / scale.Size))],
+            PointFormat = scale.Format,
+            Choices = null,
+            ChoicesLabel = null,
+            ActionText = text["StageItemLink", row.Name].Value,
+            ActionUrl = row.UrlPath,
+        };
     }
 
     /// <summary>What the price buys, such as "One blue partyhat buys 584 bonds. That is 29 years of membership."</summary>

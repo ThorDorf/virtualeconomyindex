@@ -61,8 +61,8 @@ public sealed class ItemImageUrlProviderTests
     {
         var provider = Create(mode);
 
-        Assert.Equal("/images/drawn/party-hat-blue.svg", provider.GetUrl("/images/drawn/party-hat-blue.svg", 64));
-        Assert.Equal("/images/drawn/party-hat-blue.svg", provider.GetUrl("/images/drawn/party-hat-blue.svg", 1024, ItemImageFormat.Avif));
+        Assert.Equal("/images/drawn/party-hat-blue.webp", provider.GetUrl("/images/drawn/party-hat-blue.webp", 64));
+        Assert.Equal("/images/drawn/party-hat-blue.webp", provider.GetUrl("/images/drawn/party-hat-blue.webp", 1024, ItemImageFormat.Avif));
     }
 
     [Theory]

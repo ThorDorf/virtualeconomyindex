@@ -50,10 +50,10 @@ public sealed class ItemPictureColourTests
     [Fact]
     public void Our_own_drawing_has_the_configured_colour_or_none()
     {
-        var drawn = new ItemPictureColour(Options.Create(new ItemPageOptions { GameTints = { ["rs3"] = 7 }, PictureTints = { ["/images/drawn/party-hat-blue.svg"] = 9 } }));
+        var drawn = new ItemPictureColour(Options.Create(new ItemPageOptions { GameTints = { ["rs3"] = 7 }, PictureTints = { ["/images/drawn/party-hat-blue.webp"] = 9 } }));
 
-        Assert.Equal(9, drawn.GetHueStep("/images/drawn/party-hat-blue.svg", "rs3"));
-        Assert.Null(drawn.GetHueStep("/images/drawn/party-hat-white.svg", "rs3"));
+        Assert.Equal(9, drawn.GetHueStep("/images/drawn/party-hat-blue.webp", "rs3"));
+        Assert.Null(drawn.GetHueStep("/images/drawn/party-hat-white.webp", "rs3"));
     }
 
     [Fact]

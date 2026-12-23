@@ -1,0 +1,105 @@
+/* LevelBar: the way from the level of the reader to 99. Dragging scales the methods below it. */
+
+.level-bar {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) auto;
+  gap: 0 calc(var(--spacing) * 5);
+  align-items: center;
+  font-size: clamp(3rem, 14vw, 6rem);
+  letter-spacing: -0.045em;
+}
+
+.level-bar[hidden] {
+  display: none;
+}
+
+.level-bar__level {
+  line-height: 1;
+  font-weight: 650;
+}
+
+.level-bar__level:first-child {
+  text-align: end;
+}
+
+.level-bar__input {
+  --level-bar-thumb: calc(var(--spacing) * 8);
+  --level-bar-track: linear-gradient(var(--color-ink) 0 0) 0 50% / calc(var(--level-share, 0) * 100%) 10px no-repeat, var(--color-border);
+
+  width: 100%;
+  height: calc(var(--spacing) * 14);
+  appearance: none;
+  background: none;
+  outline: none;
+  cursor: grab;
+}
+
+.level-bar__input:active {
+  cursor: grabbing;
+}
+
+.level-bar__input::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--level-bar-track);
+}
+
+.level-bar__input::-moz-range-track {
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--level-bar-track);
+}
+
+.level-bar__input::-webkit-slider-thumb {
+  width: var(--level-bar-thumb);
+  height: var(--level-bar-thumb);
+  margin-block-start: calc((10px - var(--level-bar-thumb)) / 2);
+  appearance: none;
+  border: 3px solid var(--color-canvas);
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+}
+
+.level-bar__input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--level-bar-thumb);
+  height: var(--level-bar-thumb);
+  border: 3px solid var(--color-canvas);
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+}
+
+.level-bar__input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--color-focus);
+}
+
+.level-bar__input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--color-focus);
+}
+
+.level-bar__remaining {
+  grid-column: 1 / -1;
+  margin: calc(var(--spacing) * 2) 0 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-body);
+  letter-spacing: normal;
+}
+
+/* A method above the level of the reader steps back. */
+.method-bars__item[data-locked] > span {
+  color: var(--color-ink-muted);
+}
+
+.method-bars__item[data-locked] .method-bars__bar {
+  fill: var(--color-border);
+}
+
+.method-bars__item:has(.method-bars__best:not([hidden])) .method-bars__bar {
+  fill: var(--color-ink);
+}
+
+.method-bars__best {
+  grid-column: 1 / -1;
+  color: var(--color-ink);
+  font-weight: 600;
+}

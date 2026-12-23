@@ -129,7 +129,7 @@ The authoritative rule for each page type is defined in the product specificatio
 |---|---|
 | Item | At least 30 days of stored price history; prices from at least 2 marketplaces, or 1 marketplace plus trading volume; an image; at least 1 inbound link from an indexable hub |
 | Variant | The item floor for that variant alone, plus the demand test in section 2.4 |
-| Case | The item floor, plus a complete contents list and a computed expected value |
+| Case | The item floor, plus a complete contents list and a computed expected value; a capsule or package without published odds: prices for 90 percent of its items instead |
 | Collection, list | At least 5 child pages that are `Indexable`, plus a computed aggregate (median price, 30-day change) |
 | Marketplace profile | A verified fee schedule, at least 30 days of price-level data, at least 100 priced items |
 | Comparison | Both marketplace profiles are `Indexable`; at least 100 items priced on both |
@@ -234,10 +234,10 @@ Pruned pages keep their URL (URL-5) and their internal links. A pruned page may 
 |---|---|---|---|
 | Home | `Virtual Economy Index: Virtual Item Prices and Indexes` | Fixed, hand-written | `Virtual Economy Index` |
 | Game hub | `CS2 Skin Prices and Market Indexes` | `Live Counter-Strike 2 skin prices from {n} marketplaces, the VEI CS2 100 index, today's movers and free trading calculators.` | `Counter-Strike 2 skin prices` |
-| List | `{Weapon} Skins: Prices for All {count} Skins (CS2)` | `All {count} {weapon} skins from ${low} to ${high}, with 30-day change, cheapest marketplace and liquidity for each.` | `{Weapon} skins and prices` |
-| Item | `{Item} Price, Chart and Markets (CS2)` | `{Item} costs from ${low} across {n} marketplaces. See {history length} of price history, the spread between markets and every exterior.` | `{Item}` |
+| List | `{Weapon} Skins: Prices for All {count} Skins (CS2)`; a group that holds no skins has its own name, `Stickers: Prices for All {count} Stickers (CS2)` | `All {count} {weapon} skins from ${low} to ${high}, with 30-day change, cheapest marketplace and liquidity for each.` | `{Weapon} skins and prices` |
+| Item | `{Item} Price, Chart and Markets (CS2)` | `{Item} costs from ${low} across {n} marketplaces. See {history length} of price history, the spread between markets and every exterior.` (an item with one version: the number of listings instead of the exteriors) | `{Item}` |
 | Variant | `{Item} ({Variant}) Price and Chart (CS2)` | `{Item} in {variant} costs from ${low} on {cheapest marketplace}. Compare {n} marketplaces and see price history.` | `{Item} ({Variant})` |
-| Case | `{Case} Price, Contents and Expected Value (CS2)` | `{Case} costs ${price}. It contains {count} skins; see each item's price, drop status and the computed expected value.` | `{Case}` |
+| Case | `{Case} Price, Contents and Expected Value (CS2)` | `{Case} costs ${price}. It contains {count} items; see each item's price and the computed expected value.` | `{Case}` |
 | Collection | `{Collection}: All Skins and Prices (CS2)` | `All {count} skins in {collection} by rarity, with prices from ${low} to ${high} and 30-day change.` | `{Collection}` |
 | Movers | `Biggest CS2 Skin Price Gainers: 24 Hours, 7 and 30 Days` | `The CS2 skins that rose most in price, filtered for real trading volume. Updated daily.` | `CS2 price gainers` |
 | Tool | Hand-written, begins `CS2 {Tool name}` | Hand-written, states what it computes and that no sign-in is needed | `CS2 {tool name}` |
@@ -794,7 +794,7 @@ Every page except the home page shows a breadcrumb that mirrors the URL hierarch
 
 ### 6.6 New pages and orphan detection
 
-- When a cohort opens, each new page must already be linked from at least one hub that is itself indexed: its list page, its collection or case page, and the HTML sitemap. The cohort-opening job refuses to mark a page `Indexable` when its count of inbound links from indexable pages is below 5. Cohort 1 is the exception (`IndexationGate:FirstInboundLinkCohort` 2): SEO-2 names only the data rule and an open cohort, and the crawl that counts the links takes hours.
+- When a cohort opens, each new page must already be linked from at least one hub that is itself indexed: its list page, its collection or case page, and the HTML sitemap. SEO-2 names only the data rule and an open cohort, so no cohort waits for the crawl that counts the links (`IndexationGate:FirstInboundLinkCohort` 1000); pages with fewer than 5 inbound links from the nightly report below get more links instead of being held back.
 - The "new" modules on the home page and game hub show the newest `Indexable` pages for 14 days.
 - A nightly worker job builds the internal link graph from rendered pages and reports: indexable pages with fewer than 5 inbound links; indexable pages more than 3 clicks from home; links to `Hidden` pages, redirects or 404 responses; sitemap URLs that are not linked. Each count must be zero; a non-zero count fails the weekly check in section 2.5.
 

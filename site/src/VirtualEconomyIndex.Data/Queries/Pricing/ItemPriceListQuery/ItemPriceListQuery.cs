@@ -80,7 +80,11 @@ internal sealed class ItemPriceListQuery(
             rows = rows.Select(row => charted.Contains(row) ? row : row with { Closes = [] }).ToList();
         }
 
-        return new ItemPriceListReadModel(game.Identifier, game.Name, lastDate, rows);
+        return new ItemPriceListReadModel(game.Identifier, game.Name, lastDate, rows)
+        {
+            TotalDailyValue = request.ItemNames.Count == 0 && items.Count > 0 ? items[0].TotalDailyValue : null,
+            TotalItemCount = request.ItemNames.Count == 0 && items.Count > 0 ? items[0].TotalItemCount : 0,
+        };
     }
 
     private static ItemPriceListRowReadModel? BuildRow(
@@ -108,6 +112,7 @@ internal sealed class ItemPriceListQuery(
             beforeWindow is null ? [] : [.. closes.Where(close => close.Date >= beforeWindow.Date)])
         {
             ImageSourceUrl = item.ImageSourceUrl,
+            MonthCloses = [.. closes.Where(close => close.Date >= latest.Date.AddDays(-MonthDays)).Select(close => close.Price)],
         };
     }
 
@@ -153,7 +158,8 @@ internal sealed class ItemPriceListQuery(
         var statement = $$"""
             SELECT item.default_variant_identifier AS VariantIdentifier, item.name AS Name, item.image_source_url AS ImageSourceUrl, state.url_path AS UrlPath,
                 IF(traded.traded_days >= {5}, traded.traded_volume / {1}, NULL) AS DailyVolume,
-                IF(traded.traded_days >= {5}, traded.traded_value / {1}, NULL) AS DailyValue
+                IF(traded.traded_days >= {5}, traded.traded_value / {1}, NULL) AS DailyValue,
+                SUM(traded.traded_value) OVER () / {1} AS TotalDailyValue, CAST(COUNT(*) OVER () AS SIGNED) AS TotalItemCount
             FROM items AS item
             LEFT JOIN (
                 SELECT day.variant_identifier, SUM(day.volume) AS traded_volume, SUM(day.traded_value) AS traded_value, COUNT(*) AS traded_days

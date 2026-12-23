@@ -4,7 +4,7 @@
 Each shape is a list of flat three-dimensional facets. A facet gets one of seven tones of its colour by the angle between it and
 the light, so another angle, colour or shape is a change of numbers here. The files are plain SVG of about 3 KB each, written to
 site/src/VirtualEconomyIndex.Web/wwwroot/images/drawn/. Which item has which picture is configuration (CatalogueImport:<game>:Pictures),
-the background colour of a picture too (ItemPage:PictureTints).
+the background colour of a picture too (ItemPage:PictureTints). The party hats beside them (party-hat-*.webp) are rendered, not drawn here.
 
 Usage: drawn_item_pictures.py
 """
@@ -14,7 +14,7 @@ from pathlib import Path
 
 OUTPUT = Path(__file__).resolve().parent.parent / "site/src/VirtualEconomyIndex.Web/wwwroot/images/drawn"
 
-RED, YELLOW, BLUE, GREEN, PURPLE, WHITE, BLACK = "#d8232f", "#f2c21a", "#2f62e0", "#1f9a4c", "#8a3bd1", "#eceff3", "#3b3e47"
+RED, YELLOW, BLUE, GREEN, BLACK = "#d8232f", "#f2c21a", "#2f62e0", "#1f9a4c", "#3b3e47"
 CREAM, HOLE = "#f4f1ea", "#1b1b20"
 
 LIGHT = (-0.52, 0.48, 0.71)
@@ -96,21 +96,6 @@ def tube(rings, colour):
 def ring(centre, radius, count, across=(1, 0, 0), along=(0, 0, 1), start=0.0):
     angles = [start - 2 * math.pi * i / count for i in range(count)]
     return [tuple(centre[k] + radius * (math.cos(a) * across[k] + math.sin(a) * along[k]) for k in range(3)) for a in angles]
-
-
-def party_hat(colour):
-    """A crown of 18 pleats with a zigzag upper edge, open at the top, so that its inside shows."""
-    count, facets = 18, []
-
-    def point(index, top):
-        angle = 2 * math.pi * index / count - 0.10
-        peak = index % 2 == 1
-        radius = (89 if peak else 70) * (1.13 if top else 1)
-        return radius * math.cos(angle), (104 if peak else 50) if top else 0, radius * math.sin(angle)
-
-    for i in range(count):
-        facets.append(([point(i + 1, False), point(i, False), point(i, True), point(i + 1, True)], colour, True))
-    return facets, (0.27, 0.09)
 
 
 def santa_hat(colour):
@@ -205,14 +190,11 @@ def draw(name, shape):
 
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    hats = {"red": RED, "yellow": YELLOW, "blue": BLUE, "green": GREEN, "purple": PURPLE, "white": WHITE, "black": BLACK}
-    for name, colour in hats.items():
-        draw(f"party-hat-{name}", party_hat(colour))
     draw("santa-hat-red", santa_hat(RED))
     draw("santa-hat-black", santa_hat(BLACK))
     draw("christmas-cracker", christmas_cracker(RED))
-    for name in ("red", "blue", "green", "yellow"):
-        draw(f"halloween-mask-{name}", halloween_mask(hats[name]))
+    for name, colour in {"red": RED, "blue": BLUE, "green": GREEN, "yellow": YELLOW}.items():
+        draw(f"halloween-mask-{name}", halloween_mask(colour))
 
 
 if __name__ == "__main__":

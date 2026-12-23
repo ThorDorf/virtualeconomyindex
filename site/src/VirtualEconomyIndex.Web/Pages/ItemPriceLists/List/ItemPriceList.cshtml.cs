@@ -13,6 +13,7 @@ using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemShowroom;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -29,7 +30,8 @@ namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 public sealed class ItemPriceListModel(
     ItemPriceListReader reader,
     ItemPriceListViewBuilder viewBuilder,
-    ItemPriceListMethodComparisonBuilder methodComparisonBuilder,
+    ExchangeBoardBuilder boardBuilder,
+    ItemPriceListMethodComparer methodComparer,
     ItemPriceListRecipeComparisonBuilder recipeComparisonBuilder,
     ItemPriceListShowroomBuilder showroomBuilder,
     IItemPictureColour pictureColour,
@@ -43,6 +45,9 @@ public sealed class ItemPriceListModel(
 
     public ItemPriceListView View { get; private set; } = null!;
 
+    /// <summary>The most traded items as a board in place of the table; null for a list of named items.</summary>
+    public ExchangeBoardContent? Board { get; private set; }
+
     /// <summary>The training methods side by side; null for a list without them.</summary>
     public ItemPriceListMethodComparison? Methods { get; private set; }
 
@@ -54,6 +59,9 @@ public sealed class ItemPriceListModel(
 
     /// <summary>The days the lines of the tiles cover.</summary>
     public int ChangeWindowDays { get; private set; }
+
+    /// <summary>The experience of the highest level, by which the level bar scales the costs.</summary>
+    public int ExperienceForHighestLevel { get; private set; }
 
     public string TableHeading { get; private set; } = string.Empty;
 
@@ -85,7 +93,8 @@ public sealed class ItemPriceListModel(
         }
 
         View = viewBuilder.Build(gameSlug, listSlug, list);
-        Methods = await CompareMethodsAsync(gameSlug, listSlug, list, cancellationToken);
+        Board = boardBuilder.Build(gameSlug, listSlug, list);
+        Methods = await methodComparer.CompareAsync(gameSlug, listSlug, list, cancellationToken);
         if (Methods?.Lead is { } lead)
         {
             var stage = recipeComparisonBuilder.WithLead(View.Stage, lead) with
@@ -103,6 +112,7 @@ public sealed class ItemPriceListModel(
         var lastDate = new DateTimeOffset(list.LastDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
         var game = options.Value.Games[gameSlug];
         GameSlug = gameSlug;
+        ExperienceForHighestLevel = game.ExperienceForHighestLevel;
         SourceUrl = game.SourceUrl;
         NextStages = await BuildNextStagesAsync(gameSlug, listSlug, game, cancellationToken);
         var listNote = text.OfGame(gameSlug, listSlug + ".Note", game.Lists[listSlug].ExperienceMultiplier, game.ExperienceForHighestLevel.ToString("N0", CultureInfo.InvariantCulture));
@@ -156,14 +166,6 @@ public sealed class ItemPriceListModel(
             .OrderBy(group => group.Key)
             .Select(group => group.ToList())];
 
-    private async Task<ItemPriceListMethodComparison?> CompareMethodsAsync(string gameSlug, string listSlug, ItemPriceListReadModel list, CancellationToken cancellationToken)
-    {
-        var methodPrices = await reader.ReadMethodPricesAsync(gameSlug, listSlug, cancellationToken);
-        return options.Value.Games[gameSlug].Lists[listSlug].Methods.Values.Any(method => method.Recipes.Count > 0)
-            ? recipeComparisonBuilder.Build(gameSlug, listSlug, methodPrices)
-            : methodComparisonBuilder.Build(gameSlug, listSlug, list, methodPrices);
-    }
-
     /// <summary>The lists that follow this one, starting over at the first; the reader caches them for their own pages too.</summary>
     private async Task<IReadOnlyList<StageContent>> BuildNextStagesAsync(string gameSlug, string listSlug, ItemPriceListGameOptions game, CancellationToken cancellationToken)
     {
@@ -179,14 +181,13 @@ public sealed class ItemPriceListModel(
         {
             if (await reader.ReadAsync(gameSlug, nextSlug, cancellationToken) is { Rows.Count: > 0 } next)
             {
-                // The first keeps the colour of the game, the second is neutral, so that the two stand apart.
                 var stage = viewBuilder.BuildNextStage(gameSlug, nextSlug, next);
-                if ((await CompareMethodsAsync(gameSlug, nextSlug, next, cancellationToken))?.Lead is { } lead)
+                if ((await methodComparer.CompareAsync(gameSlug, nextSlug, next, cancellationToken))?.Lead is { } lead)
                 {
                     stage = recipeComparisonBuilder.WithLead(stage, lead);
                 }
 
-                stages.Add(stages.Count == 0 ? stage : stage with { Tint = null });
+                stages.Add(stage);
             }
         }
 

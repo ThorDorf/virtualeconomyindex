@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
@@ -54,6 +55,23 @@ public sealed class ItemPriceListShowroomBuilderTests : IDisposable
         Assert.All(withoutBond.Stages, stage => Assert.Null(stage.Lead));
     }
 
+    [Theory]
+    [InlineData(58_450, "58,450", 58_450)]
+    [InlineData(99_999, "99,999", 99_999)]
+    [InlineData(250_000, "250.0K", 250)]
+    [InlineData(999_960, "1.0M", 0.99996)]
+    [InlineData(81_799_999_999, "81.8B", 81.799999999)]
+    public async Task A_large_price_and_its_line_stand_in_the_same_short_unit(long price, string number, double lastPoint)
+    {
+        var showroom = await BuildAsync("rs3", Row("Blue partyhat", price), Row("Green partyhat", 300m));
+
+        var stage = showroom!.Stages[0];
+        Assert.Equal(number, stage.Number);
+        Assert.Equal("gp", stage.Unit);
+        Assert.Equal((decimal)lastPoint, stage.Points![^1].Value);
+        Assert.Equal(number, stage.Points[^1].Value.ToString("N" + stage.PointFormat!.Decimals, CultureInfo.InvariantCulture) + stage.PointFormat.Suffix);
+    }
+
     [Fact]
     public async Task A_game_without_famous_items_has_no_showroom() => Assert.Null(await BuildAsync("osrs", Row("Blue partyhat", 500m), Row("Green partyhat", 300m)));
 
@@ -89,7 +107,7 @@ public sealed class ItemPriceListShowroomBuilderTests : IDisposable
         var slug = name.ToLowerInvariant().Replace(' ', '-');
         return new(name, "/items/" + slug + "/", price, null, price, null, null, [new(LastDate.AddDays(-1), price), new(LastDate, price)])
         {
-            ImageSourceUrl = "/images/drawn/party-hat-" + slug.Split('-')[0] + ".svg",
+            ImageSourceUrl = "/images/drawn/party-hat-" + slug.Split('-')[0] + ".webp",
         };
     }
 

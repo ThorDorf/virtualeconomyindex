@@ -124,12 +124,13 @@ internal sealed class ItemListQuery(
     private async Task<IQueryable<ItemListFilterRow>> FilteredItemsAsync(ItemListScope scope, ItemListFilter filter, CancellationToken cancellationToken)
     {
         var gameIdentifier = scope.GameIdentifier;
+        // An item without a variant is the second record of a skin the source lists twice (DATA-8); its page is never served.
         var items =
             from item in context.Set<Item>().AsNoTracking()
             join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
                 on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
             from referencePrice in referencePrices.DefaultIfEmpty()
-            where item.GameIdentifier == gameIdentifier
+            where item.GameIdentifier == gameIdentifier && item.DefaultVariantIdentifier != null
             select new ItemListFilterRow { Item = item, ReferencePrice = referencePrice };
 
         if (scope.CategoryPath is { } categoryPath)

@@ -27,6 +27,7 @@ public sealed class DisplayFormatter : IDisplayFormatter
     private const decimal Thousand = 1_000m;
     private const decimal Million = 1_000_000m;
     private const decimal Billion = 1_000_000_000m;
+    private const decimal Trillion = 1_000_000_000_000m;
     private const decimal ChangePercentWholeNumberStart = 100m;
     private const decimal ChangePercentCeiling = 999m;
     private const long TableCountCompactStart = 1_000_000;
@@ -356,7 +357,7 @@ public sealed class DisplayFormatter : IDisplayFormatter
     /// </summary>
     private static string FormatCompact(decimal absolute, int decimals)
     {
-        var units = new (decimal Size, string Suffix)[] { (Thousand, "K"), (Million, "M"), (Billion, "B") };
+        var units = new (decimal Size, string Suffix)[] { (Thousand, "K"), (Million, "M"), (Billion, "B"), (Trillion, "T") };
         var index = 0;
         for (var candidate = units.Length - 1; candidate > 0; candidate--)
         {
