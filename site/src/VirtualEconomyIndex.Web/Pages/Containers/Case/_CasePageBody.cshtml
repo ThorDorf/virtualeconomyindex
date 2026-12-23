@@ -6,7 +6,7 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Containers.Case.CaseModel> Text
 @{
   var container = Model.Context.Container;
-  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> offer = @<text>@if (Model.CheapestLink is not null && Model.CheapestOffer is not null)
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> offer = @<text><vc:watch-button path="@Model.WatchPath" />@if (Model.CheapestLink is not null && Model.CheapestOffer is not null)
     {
       if (Model.CheapestLink.LabelText is not null)
       {

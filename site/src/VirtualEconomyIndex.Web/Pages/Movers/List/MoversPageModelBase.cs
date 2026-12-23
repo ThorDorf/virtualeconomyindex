@@ -13,6 +13,7 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
@@ -153,7 +154,7 @@ public abstract class MoversPageModelBase(
         Cards = Rows
             .Skip(1)
             .Take(MaximumCards)
-            .Select(row => new ItemGridEntry(NameOf(row), PathOf(row), row.ImageSourceUrl, row.Price.Amount, row.ChangePercent, windowText))
+            .Select(row => new ItemGridEntry(NameOf(row), PathOf(row), row.ImageSourceUrl, row.Price.Amount, row.ChangePercent, windowText, WatchPath: ItemPageBodyBuilder.VariantPath(Read.Game.Slug, row.ItemSlug, row.VariantSlug)))
             .ToList();
 
         this.SetPageType(WebPageTypes.Movers);

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
 using VirtualEconomyIndex.Web.Features.Images;
@@ -21,6 +22,7 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
     /// <param name="grade">The rarity grade that colours the edge, or null.</param>
     /// <param name="tint">The background colour, hue step 0 to 11; null takes the colour of the picture.</param>
     /// <param name="note">One quiet line below the price, such as "2.56% chance", or null.</param>
+    /// <param name="watchPath">What the star of the card watches when the card shows one version but links to the item; <see cref="ItemGridEntry.NotWatchable"/> for no star.</param>
     public IViewComponentResult Invoke(
         string name,
         string? url,
@@ -30,7 +32,8 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
         string? changeWindow = null,
         RarityGrade? grade = null,
         int? tint = null,
-        string? note = null)
+        string? note = null,
+        string? watchPath = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
@@ -45,6 +48,7 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
             string.IsNullOrEmpty(changeWindow) ? localizer["DefaultChangeWindow"].Value : changeWindow,
             grade is { } known ? "item-card--" + RarityTokens.GetColourToken(known)[ColourTokenPrefix.Length..] : null,
             ItemTintColour.AttributeValue(tint ?? pictureColour.GetHueStep(imageKey)),
-            string.IsNullOrEmpty(note) ? null : note));
+            string.IsNullOrEmpty(note) ? null : note,
+            string.IsNullOrEmpty(watchPath) ? null : watchPath));
     }
 }
