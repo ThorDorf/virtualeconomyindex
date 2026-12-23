@@ -12,6 +12,7 @@
       "GameSlug": "osrs",
       "ItemClassKey": "Item",
       "MarketplaceSlug": "grand-exchange",
+      "PictureAddressPattern": "https://secure.runescape.com/m=itemdb_oldschool/obj_big.gif?id={0}",
       "MinimumItems": 3000,
       "BatchSize": 200
     }

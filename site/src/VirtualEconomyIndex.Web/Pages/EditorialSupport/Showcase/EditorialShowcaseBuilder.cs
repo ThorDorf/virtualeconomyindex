@@ -78,7 +78,7 @@ public sealed class EditorialShowcaseBuilder(
         var gameSlug = document.FrontMatter.Game?.ToGameSlug() ?? string.Empty;
         if (options.Value.Drawings.TryGetValue(AddressEnd(document), out var drawing) || options.Value.GameDrawings.TryGetValue(gameSlug, out drawing))
         {
-            var key = ItemDrawing.Prefix + drawing;
+            var key = ItemDrawing.FromSetting(drawing);
             return new EditorialPicture(key, pictureColour.GetHueStep(key));
         }
 
