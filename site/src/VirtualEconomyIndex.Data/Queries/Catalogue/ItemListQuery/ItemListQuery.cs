@@ -22,6 +22,10 @@ internal sealed class ItemListQuery(
     internal const int SparklineDays = 30;
 
     private const string CacheKeyPrefix = "ItemList";
+
+    /// <summary>Only the attributes of a sealed product have this field (<see cref="SealedTradingCardProduct"/>).</summary>
+    private const string SealedProductPattern = "%\"sealedKind\"%";
+
     private const string ScopeCacheKeyPrefix = "ItemListScope";
 
     private static readonly string ReferenceCurrencyCode = CurrencyCode.UnitedStatesDollar.Value;
@@ -51,14 +55,14 @@ internal sealed class ItemListQuery(
         }
 
         // Visitors can type any price, so those lists are not cached: each would be an entry of its own.
-        if (filter.MinimumPrice is not null || filter.MaximumPrice is not null)
+        if (!filter.IsFixed && (filter.MinimumPrice is not null || filter.MaximumPrice is not null))
         {
             return await ReadAsync(scope, filter, sort, page, cancellationToken);
         }
 
         var cacheKey = string.Create(
             CultureInfo.InvariantCulture,
-            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter.RarityKey}:{sort}:{page.PageNumber}:{page.PageSize}");
+            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{(filter.IsFixed ? filter : filter.RarityKey)}:{sort}:{page.PageNumber}:{page.PageSize}");
 
         return await cachedQuery.GetOrCreateAsync(
             cacheKey,
@@ -161,6 +165,24 @@ internal sealed class ItemListQuery(
             items = items.Where(row => row.ReferencePrice!.Price <= maximumPrice);
         }
 
+        if (filter.WithoutSealedProducts)
+        {
+            items = items.Where(row => row.Item!.AttributesJson == null || !EF.Functions.Like(row.Item.AttributesJson, SealedProductPattern));
+        }
+
+        if (filter.MaximumChangePercent30Days is { } maximumChange)
+        {
+            items = items.Where(row => row.ReferencePrice!.ChangePercent30Days <= maximumChange);
+        }
+
+        if (filter.OnlyDearestOfCategory)
+        {
+            var candidates = items;
+            items = items.Where(row => !candidates.Any(other => other.Item!.CategoryIdentifier == row.Item!.CategoryIdentifier
+                && (other.ReferencePrice!.Price > row.ReferencePrice!.Price
+                    || (other.ReferencePrice.Price == row.ReferencePrice.Price && other.Item.Identifier < row.Item.Identifier))));
+        }
+
         return items;
     }
 
@@ -183,6 +205,7 @@ internal sealed class ItemListQuery(
             MarketplaceCount = (int?)row.ReferencePrice.MarketplaceCount,
             TotalQuantity = (int?)row.ReferencePrice.TotalQuantity,
             ListedValue = (decimal?)row.ReferencePrice.ListedValue,
+            CategorySortOrder = (int?)row.Item.Category!.SortOrder,
         });
 
     /// <summary>Orders with items without a reference price last (except by name), ties by name and then slug.</summary>
@@ -196,6 +219,12 @@ internal sealed class ItemListQuery(
             .ThenBy(row => row.Name).ThenBy(row => row.Slug),
         ItemListSort.Change7DaysDescending => rows
             .OrderBy(row => row.ChangePercent7Days == null).ThenByDescending(row => row.ChangePercent7Days)
+            .ThenBy(row => row.Name).ThenBy(row => row.Slug),
+        ItemListSort.Change30DaysDescending => rows
+            .OrderBy(row => row.ChangePercent30Days == null).ThenByDescending(row => row.ChangePercent30Days)
+            .ThenBy(row => row.Name).ThenBy(row => row.Slug),
+        ItemListSort.CategoryOrder => rows
+            .OrderBy(row => row.CategorySortOrder == null).ThenBy(row => row.CategorySortOrder).ThenByDescending(row => row.ReferencePrice)
             .ThenBy(row => row.Name).ThenBy(row => row.Slug),
         ItemListSort.NameAscending => rows
             .OrderBy(row => row.Name).ThenBy(row => row.Slug),
