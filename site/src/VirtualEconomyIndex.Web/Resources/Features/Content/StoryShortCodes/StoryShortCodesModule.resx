@@ -24,4 +24,6 @@
   <data name="AlchemySpell" xml:space="preserve"><value>Turned into coins</value></data>
   <data name="AlchemySpellKind" xml:space="preserve"><value>What the spell pays</value></data>
   <data name="AlchemyBoardNote" xml:space="preserve"><value>What you keep for each cast, with the item and the nature rune paid.</value></data>
+  <data name="SaleOffer" xml:space="preserve"><value>Cheapest one on {0}</value></data>
+  <data name="SaleKeep" xml:space="preserve"><value>You keep, sold on {0}</value></data>
 </root>
