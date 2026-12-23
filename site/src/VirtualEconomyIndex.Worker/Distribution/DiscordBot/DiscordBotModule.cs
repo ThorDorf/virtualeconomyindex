@@ -29,6 +29,7 @@ public sealed class DiscordBotModule : IFeatureModule
         services.TryAddScoped<IDiscordInstallationLog, DiscordInstallationLog>();
         services.TryAddScoped<DiscordInteractionHandler>();
         services.TryAddScoped<IPricedItemFinder, PricedItemFinder>();
+        services.TryAddScoped<ItemPriceReader>();
         services.AddScoped<IDiscordSlashCommand, PriceSlashCommand>();
         services.AddBackgroundJob<DiscordCommandRegistrationJob>();
     }

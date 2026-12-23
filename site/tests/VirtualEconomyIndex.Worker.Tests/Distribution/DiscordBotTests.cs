@@ -145,7 +145,7 @@ public sealed class DiscordBotTests : IDisposable
 
     private PriceSlashCommand PriceCommand(FoundItem? found, params MarketplaceComparisonRowReadModel[] rows) => new(
         new FakeFinder(found),
-        new FakeItems(),
+        new ItemPriceReader(new FakeItems()),
         new FakeMarketplaces(rows),
         new FakePrices(),
         Words,
@@ -194,7 +194,7 @@ public sealed class DiscordBotTests : IDisposable
         }
     }
 
-    private sealed class FakeFinder(FoundItem? found) : IPricedItemFinder
+    internal sealed class FakeFinder(FoundItem? found) : IPricedItemFinder
     {
         public Task<IReadOnlyList<ItemSuggestion>> SuggestAsync(string text, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<ItemSuggestion>>([new ItemSuggestion("Redline", "Counter-Strike 2", "/cs2/items/redline/")]);
@@ -202,7 +202,7 @@ public sealed class DiscordBotTests : IDisposable
         public Task<FoundItem?> FindAsync(string textOrPagePath, CancellationToken cancellationToken) => Task.FromResult(found);
     }
 
-    private sealed class FakeItems : IItemPageQuery
+    internal sealed class FakeItems : IItemPageQuery
     {
         public Task<ItemPageReadModel?> GetAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken) => Task.FromResult<ItemPageReadModel?>(new(
             new ItemPageGameReadModel(1, gameSlug, "Counter-Strike 2", "CS2"),
@@ -223,7 +223,7 @@ public sealed class DiscordBotTests : IDisposable
             Task.FromResult<MarketplaceComparisonReadModel?>(new(variantIdentifier, rows));
     }
 
-    private sealed class FakePrices : IPriceTextFormatter
+    internal sealed class FakePrices : IPriceTextFormatter
     {
         public string FormatPrice(decimal amount, string currencyCode) => FormattableString.Invariant($"${amount:0.##}");
 
