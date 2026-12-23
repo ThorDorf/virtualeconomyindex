@@ -15,7 +15,7 @@ namespace VirtualEconomyIndex.Web.Tests.Layout.SiteFooter;
 public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.Host>
 {
     /// <summary>Section 5.4 of the data sources and compliance document, word for word.</summary>
-    public const string DisclaimerText = "virtualeconomyindex.com is an independent price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation, the publisher of any other game or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.";
+    public const string DisclaimerText = "virtualeconomyindex.com is a price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation, the publisher of any other game or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.";
 
     private readonly Host host;
 

@@ -49,6 +49,11 @@
   color: var(--color-ink-secondary);
 }
 
+.budget-row__version {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-caption);
+}
+
 .budget-row__item:focus-visible,
 .budget-row__items:focus-visible {
   outline: 2px solid var(--color-focus);

@@ -111,7 +111,7 @@ public sealed class MoversOverviewModel(
                     PathOf(game, item),
                     item.ImageSourceUrl,
                     item.ChangePercent,
-                    displayFormatter.FormatPrice(item.Price, game.NativeCurrencyCode))),
+                    displayFormatter.FormatShortPrice(item.Price, game.NativeCurrencyCode))),
             ],
             [],
             text[game.NativeCurrencyCode is null ? "WallCaption" : "WallCaptionTraded", text["Window." + game.WindowKey].Value].Value,

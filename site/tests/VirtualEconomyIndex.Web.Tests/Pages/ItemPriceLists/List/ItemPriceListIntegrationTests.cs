@@ -77,7 +77,7 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
     }
 
     [Fact]
-    public async Task The_page_of_the_game_opens_with_the_board_and_a_card_for_every_other_list()
+    public async Task The_page_of_the_game_opens_with_the_board_and_a_list_without_company_gets_no_card()
     {
         await ExecuteAsync("UPDATE games SET is_released = 1 WHERE slug = 'osrs'");
         await ExecuteAsync("""
@@ -94,10 +94,10 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
         Assert.Contains("4.0M gp changes hands every day", board.QuerySelector("h1")!.TextContent, StringComparison.Ordinal);
         Assert.NotNull(board.QuerySelector(".exchange-board__note time"));
         Assert.Contains("3,954", Assert.Single(board.QuerySelectorAll("tbody tr")).TextContent, StringComparison.Ordinal);
-        Assert.Equal(7, main.QuerySelectorAll(".price-list-card").Length);
 
-        // 25,862 dragon bones of 3,954 at the chaos altar.
-        Assert.Contains("102.3M gp", main.QuerySelector($".price-list-card[href='{PrayerPath}']")!.TextContent, StringComparison.Ordinal);
+        // Only the prayer list has prices here: one card is no row, so the list stands with the links alone.
+        Assert.Empty(main.QuerySelectorAll(".price-list-card"));
+        Assert.NotNull(main.QuerySelector($"a[href='{PrayerPath}']"));
         Assert.Empty(main.QuerySelectorAll("[style]"));
     }
 

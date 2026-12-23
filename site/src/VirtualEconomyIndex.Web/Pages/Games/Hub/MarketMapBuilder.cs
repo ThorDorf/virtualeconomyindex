@@ -83,14 +83,14 @@ public sealed class MarketMapBuilder(
                 item.Name,
                 item.PagePath,
                 string.IsNullOrWhiteSpace(item.ImageSourceUrl) ? null : item.ImageSourceUrl,
-                formatter.FormatPrice(item.Price.Amount),
+                formatter.FormatShortPrice(item.Price.Amount),
                 IsStart: ReferenceEquals(item, start),
                 ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.ImageSourceUrl, gameSlug)),
                 VariantLabels.Shown(item.VersionLabel))).ToList(),
             quickPrices
                 .Select(price => (Price: price, Item: Nearest(row, price)))
                 .Where(choice => IsAbout(choice.Item.Price.Amount, choice.Price))
-                .Select(choice => new BudgetQuickChoice(formatter.FormatPrice(choice.Price), row.IndexOf(choice.Item)))
+                .Select(choice => new BudgetQuickChoice(formatter.FormatShortPrice(choice.Price), row.IndexOf(choice.Item)))
                 .ToList());
     }
 

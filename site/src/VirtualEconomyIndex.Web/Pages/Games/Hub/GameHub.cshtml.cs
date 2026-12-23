@@ -420,7 +420,7 @@ public sealed class GameHubModel(
             category => GameHubPaths.Category(gameSlug, category.Key),
             category => new GameHubCategoryFan(
                 category.Value.Select(item => tradingCards.Create(gameSlug, item.AttributesJson, [], itemName: item.Name, imageSourceUrl: item.ImageSourceUrl)).OfType<TradingCardContent>().ToList(),
-                text["CategoryTopPrice", formatter.FormatPrice(category.Value[0].Price)].Value),
+                text["CategoryTopPrice", formatter.FormatShortPrice(category.Value[0].Price)].Value),
             StringComparer.Ordinal);
     }
 
@@ -579,7 +579,7 @@ public sealed class GameHubModel(
         var topItems = (await mostValuableItemQuery.GetAsync(gameSlug, cancellationToken))
             .ToDictionary(entry => GameHubPaths.Category(gameSlug, entry.Key), entry => entry.Value, StringComparer.Ordinal);
         return [.. categories.Select(category => topItems.TryGetValue(category.Path, out var top)
-            ? WithTopItem(category, top.Name, formatter.PricesAreConvertible ? formatter.FormatPrice(top.Price) : formatter.FormatMarketValue(top.Price))
+            ? WithTopItem(category, top.Name, formatter.FormatShortPrice(top.Price))
             : category)];
     }
 

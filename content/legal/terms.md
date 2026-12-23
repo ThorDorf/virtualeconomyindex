@@ -20,7 +20,7 @@ Last changed: {{as-of}}
 
 ## Who we are
 
-virtualeconomyindex.com ("the site", "we", "us") is an independent price index for virtual items. It collects prices that marketplaces publish and shows them with their source and the time they were observed. The site is run by Virtual Economy Index, Denmark. You can reach us through the contact page at `/contact/`; the full contact details are in the last section.
+virtualeconomyindex.com ("the site", "we", "us") is a price index for virtual items. It collects prices that marketplaces publish and shows them with their source and the time they were observed. The site is run by Virtual Economy Index, Denmark. You can reach us through the contact page at `/contact/`; the full contact details are in the last section.
 
 We are not a marketplace. We do not buy, sell, hold or trade items, and we do not take part in any trade between you and another person.
 
@@ -106,7 +106,7 @@ Where we find a suspected serious crime that threatens life or safety, we report
 
 The site links to marketplaces and other sites that we do not control. We are not responsible for their content, prices or terms, and a link is not an endorsement. A link marked "Affiliate" may earn us a commission at no cost to you; commissions never change the order of any table. How we make money is explained on `/legal/affiliate-disclosure/`.
 
-virtualeconomyindex.com is an independent price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. We use these names only to say what a price refers to.
+virtualeconomyindex.com is a price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. We use these names only to say what a price refers to.
 
 ## Liability
 

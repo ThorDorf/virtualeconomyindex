@@ -52,7 +52,7 @@ Steam Community Market prices come from public pages, read slowly. It is the fir
 
 ## Trademarks
 
-virtualeconomyindex.com is independent. It is not affiliated with, endorsed by or sponsored by the publisher of any game or by any marketplace listed. Steam and Counter-Strike are trademarks of Valve Corporation. All other trademarks belong to their owners, who are named at the foot of the pages of each game.
+virtualeconomyindex.com is not affiliated with, endorsed by or sponsored by the publisher of any game or by any marketplace listed. Steam and Counter-Strike are trademarks of Valve Corporation. All other trademarks belong to their owners, who are named at the foot of the pages of each game.
 
 ## Removal requests
 
