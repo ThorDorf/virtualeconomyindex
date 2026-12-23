@@ -88,7 +88,22 @@ public sealed class SearchDocumentBuilderTests : IAsyncLifetime
         var document = await SingleDocumentAsync(SearchDocumentType.Game, seeded.GameIdentifier);
         Assert.Equal($"/{GameSlug}/", document.UrlPath);
         Assert.Equal(game.Name, document.Title);
-        Assert.EndsWith(" " + game.ShortName, document.SearchText, StringComparison.Ordinal);
+        Assert.EndsWith($" {game.ShortName} {GameSlug}", document.SearchText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AListOfItemsIsNamedAfterItsGameAndCategory()
+    {
+        await SeedCatalogueAsync();
+
+        await RebuildAsync(SearchDocumentType.ItemList);
+
+        await using var context = fixture.CreateContext();
+        var game = await context.Set<Game>().SingleAsync(candidate => candidate.Slug == GameSlug);
+        var category = await context.Set<ItemCategory>().FirstAsync(candidate => candidate.GameIdentifier == game.Identifier);
+        var document = await SingleDocumentAsync(SearchDocumentType.ItemList, category.Identifier);
+        Assert.Equal($"{game.ShortName} {category.Name}", document.Title);
+        Assert.Equal($"/{GameSlug}/{category.Path}/", document.UrlPath);
     }
 
     [Fact]
