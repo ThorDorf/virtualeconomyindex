@@ -1,0 +1,13 @@
+<!-- Never sent automatically. The owner sends each email personally, to someone who has written about the subject. -->
+Hi {first name},
+
+You wrote about {subject of the article} in {month}. {What happened today, one sentence with one figure.} The live chart is here, free to use with credit: {index URL}
+
+The full note is below. Reply if you need another figure.
+
+{sender}
+Virtual Economy Index
+
+---
+
+{Press note from press-note.md.template}

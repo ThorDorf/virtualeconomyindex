@@ -4,8 +4,8 @@ namespace VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 
 /// <summary>
 /// Leaves out every sentence of a Markdown body that names a value the site does not have, so a text never reads "No data" in the
-/// middle of a sentence. A paragraph or list entry without a sentence left goes with it. Tables, headings and code keep their
-/// form: a cell without a value says so.
+/// middle of a sentence. A paragraph or list entry without a sentence left goes with it, and so does the heading of a section
+/// that has nothing left. Tables and code keep their form: a cell without a value says so.
 /// </summary>
 public static partial class MissingValueSentences
 {
@@ -19,6 +19,7 @@ public static partial class MissingValueSentences
         var kept = new List<string>();
         var passage = new List<string>();
         var isInsideCode = false;
+        var section = new Section(Start: 0, Level: 0, HasLostText: false);
         foreach (var line in markdown.Split('\n'))
         {
             var isFence = line.TrimStart().StartsWith("```", StringComparison.Ordinal);
@@ -26,6 +27,13 @@ public static partial class MissingValueSentences
             if (!isProse || ListEntryPattern().IsMatch(line))
             {
                 Flush();
+            }
+
+            if (!isInsideCode && HeadingPattern().Match(line) is { Success: true } heading)
+            {
+                var level = heading.Groups["level"].Length;
+                DropEmptySection(level);
+                section = new Section(kept.Count, level, HasLostText: false);
             }
 
             if (isProse)
@@ -41,16 +49,33 @@ public static partial class MissingValueSentences
         }
 
         Flush();
+        DropEmptySection(nextLevel: 1);
         return string.Join('\n', kept);
 
         void Flush()
         {
-            if (passage.Count > 0 && RemoveFromPassage(string.Join('\n', passage), isMissing) is { } text)
+            if (passage.Count > 0)
             {
-                kept.Add(text);
+                if (RemoveFromPassage(string.Join('\n', passage), isMissing) is { } text)
+                {
+                    kept.Add(text);
+                }
+                else
+                {
+                    section = section with { HasLostText = true };
+                }
             }
 
             passage.Clear();
+        }
+
+        // A heading directly above a deeper one is the title of its subsections and stays.
+        void DropEmptySection(int nextLevel)
+        {
+            if (section is { HasLostText: true, Level: > 0 } && nextLevel <= section.Level && kept.Skip(section.Start + 1).All(string.IsNullOrWhiteSpace))
+            {
+                kept.RemoveRange(section.Start, kept.Count - section.Start);
+            }
         }
     }
 
@@ -77,6 +102,14 @@ public static partial class MissingValueSentences
             return hasMissingValue;
         }
     }
+
+    /// <param name="Start">Where the heading stands among the kept lines.</param>
+    /// <param name="Level">The level of the heading; 0 for the text before the first one.</param>
+    /// <param name="HasLostText">Whether a passage of it was left out completely.</param>
+    private sealed record Section(int Start, int Level, bool HasLostText);
+
+    [GeneratedRegex(@"^\s*(?<level>#+)\s", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture)]
+    private static partial Regex HeadingPattern();
 
     /// <summary>A table row or a heading.</summary>
     [GeneratedRegex(@"^\s*(\||#)", RegexOptions.CultureInvariant)]

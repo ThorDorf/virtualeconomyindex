@@ -14,10 +14,14 @@ updated: 2026-12-23
 machine-assisted: true
 takeaways:
   - "Our price is the cheapest offer on the Bazaar: what you pay if you buy right now."
-  - "The server publishes both sides of the market. The gap between them is what patience is worth."
-  - "An item that nobody bought instantly in the last seven days has no price."
+  - "A buy order normally costs less, and you wait."
+  - "An item bought instantly fewer than 20 times in seven days has no price."
 related-tools: []
-related-items: []
+related-items:
+  - booster-cookie
+  - recombobulator-3000
+  - kismet-feather
+  - enchanted-diamond-block
 related-terms:
   - bazaar
   - spread
@@ -30,26 +34,27 @@ sources:
 disclosure: none
 ---
 
-Every Hypixel SkyBlock price here is the cheapest offer on the Bazaar, in coins. It is what you pay to get one piece right now.
+A price is the cheapest offer on the [Bazaar](/glossary/bazaar/), in coins: what you pay if you buy one right now. One Booster Cookie: {{price:booster-cookie}}.
 
-{{items:most-expensive:all:6}}
+## Two prices for one item
 
-| Question | Answer |
-|---|---|
-| Source | Hypixel itself, which makes the [Bazaar](/glossary/bazaar/) public. We read it several times an hour |
-| If you can wait | A buy order is normally cheaper, and can take a second or a day |
-| If you sell at once | You get the best buy order, which is less |
-| No price | When nobody bought the item instantly in the last seven days, or nobody offers it |
-| History | From the day we began to record |
+| | You pay | You wait |
+|---|---|---|
+| Buy instantly | The cheapest offer. **This is our price** | Not at all |
+| Place a buy order | Your own price, normally lower | Until somebody sells to you |
 
-An example: the cheapest offer is 1,464 coins and the best buy order 1,262. Buy and sell at once and you lose 202 coins, before the tax. That gap is the [spread](/glossary/spread/).
+The gap between the two is the [spread](/glossary/spread/). See what waiting saves on [well-known items](/hypixel-skyblock/).
 
-## When should you be careful?
+## What do the enchanted materials cost?
 
-- **High enchantments** often have only a few offers, and the next one can be far dearer.
-- **Large amounts** use up the cheap offers, so you pay more for the rest.
-- **The Auction House** is not included. Two weapons with the same name can differ in stars, enchantments and level.
+{{table:most-expensive:enchanted-materials:10}}
 
-All products are on the [SkyBlock pages](/hypixel-skyblock/). Prices stay in coins, never in real money. Seen a wrong one? [Tell us](/contact/) the item and the time.
+## What should you know?
 
-This site is not affiliated with or endorsed by Hypixel, Mojang or Microsoft.
+- **Source.** Hypixel makes the Bazaar public for anyone to read. We look several times an hour.
+- **No price.** An item bought instantly fewer than 20 times in seven days has none. One forgotten offer would otherwise set it.
+- **Large amounts.** The price is for the first piece. Buy thousands and you use up the cheap offers.
+- **History.** The server publishes only the present, so our graphs start on the day we began.
+- **Not here.** Weapons, armour, pets and talismans are sold in the Auction House, where every piece can be different.
+
+Does a price look wrong? [Tell us](/contact/) the item and the time. This site is not affiliated with or endorsed by Hypixel, Mojang or Microsoft.
