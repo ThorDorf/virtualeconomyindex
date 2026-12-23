@@ -7,9 +7,9 @@ public static class DisplayFormatterExtensions
     private const int LongPriceLength = 11;
 
     /// <summary>The price for a tile or a card: one of many digits, such as "149,999,997 gp", becomes "150.0M gp". The page of the item prints it in full.</summary>
-    public static string FormatShortPrice(this IDisplayFormatter formatter, decimal price)
+    public static string FormatShortPrice(this IDisplayFormatter formatter, decimal price, string? currencyCode = null)
     {
         ArgumentNullException.ThrowIfNull(formatter);
-        return formatter.FormatPrice(price) is { Length: <= LongPriceLength } text ? text : formatter.FormatCompactPrice(price);
+        return formatter.FormatPrice(price, currencyCode) is { Length: <= LongPriceLength } text ? text : formatter.FormatCompactPrice(price, currencyCode);
     }
 }
