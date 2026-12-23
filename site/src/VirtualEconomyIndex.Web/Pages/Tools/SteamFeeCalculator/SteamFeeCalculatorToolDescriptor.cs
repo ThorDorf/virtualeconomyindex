@@ -16,13 +16,7 @@ public sealed class SteamFeeCalculatorToolDescriptor : IToolDescriptor
 
     public int Order => 10;
 
-    public IReadOnlyList<string> RelatedToolSlugs { get; } = ["profit-calculator", "float-ranges"];
-
-    public IReadOnlyList<string> RelatedGlossarySlugs { get; } = ["steam-market-fee", "steam-wallet", "cash-out"];
-
-    public string? MethodologySlug => null;
-
-    public DateOnly LastModifiedOn { get; } = new(2026, 12, 22);
+    public DateOnly LastModifiedOn { get; } = new(2026, 12, 23);
 
     public int? Tint => 7;
 

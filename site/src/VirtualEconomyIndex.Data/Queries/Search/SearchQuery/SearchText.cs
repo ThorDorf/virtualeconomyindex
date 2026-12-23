@@ -20,11 +20,19 @@ internal sealed record SearchText(string Value, IReadOnlyList<string> Words)
     /// Left out of the typed text only, unless there is nothing else: titles write "Dreams &amp; Nightmares", and "kilowatt case
     /// price" means the page of the case.
     /// </summary>
-    private static readonly string[] FillerWords = ["and", "price", "prices", "skin", "skins"];
+    private static readonly string[] FillerWords = ["and", "price", "prices", "skin", "skins", "stattrak"];
+
+    /// <summary>Names players use that share too few letters with the title.</summary>
+    private static readonly Dictionary<string, string[]> Nicknames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["deagle"] = ["desert", "eagle"],
+    };
 
     public static SearchText Parse(string text)
     {
-        var words = RemovePunctuation(text).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var words = RemovePunctuation(text)
+            .SelectMany(word => Nicknames.TryGetValue(word, out var names) ? names : [word])
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
         var meaningful = words.Where(word => !FillerWords.Contains(word, StringComparer.OrdinalIgnoreCase)).ToList();
         var kept = (meaningful.Count > 0 ? meaningful : words).Take(MaximumWords).ToList();

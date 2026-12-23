@@ -14,11 +14,6 @@ public sealed class ToolsSitemapSectionProviderTests
 
         public Type ResourceType => typeof(ToolShared);
 
-        public IReadOnlyList<string> RelatedToolSlugs => [];
-
-        public IReadOnlyList<string> RelatedGlossarySlugs => [];
-
-        public string? MethodologySlug => null;
     }
 
     private static readonly DatedDescriptor SteamFee = new("cs2", "steam-fee-calculator", 10, new DateOnly(2026, 12, 19));

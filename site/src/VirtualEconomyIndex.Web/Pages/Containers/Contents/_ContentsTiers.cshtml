@@ -1,6 +1,7 @@
 @* Items as picture cards, one grid for each rarity. The case page and the collection page show it. *@
 @model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Containers.Contents.ContentsTier>
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Containers.Contents.ContentsSection> Text
+<require-style name="case-contents" />
 <div class="case-contents__tiers">
   @foreach (var tier in Model)
   {

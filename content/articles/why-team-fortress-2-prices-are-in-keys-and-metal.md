@@ -19,7 +19,6 @@ takeaways:
 related-tools: []
 related-items: [mann-co-supply-crate-key, refined-metal]
 related-terms:
-  - refined-metal
   - virtual-economy
   - case-key
   - spread

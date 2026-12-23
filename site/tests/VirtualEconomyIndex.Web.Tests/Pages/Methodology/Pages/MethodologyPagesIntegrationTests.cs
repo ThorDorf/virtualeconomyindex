@@ -70,17 +70,17 @@ public sealed class MethodologyPagesIntegrationTests : IClassFixture<Methodology
         Assert.Equal("How reference price is calculated", document.QuerySelector("h1")!.TextContent.Trim());
         Assert.Contains("How Reference price Is Calculated - Methodology", document.Title, StringComparison.Ordinal);
         Assert.Contains(document.QuerySelectorAll("h2"), heading => heading.TextContent.Trim() == "Formula");
-        var rows = document.QuerySelectorAll("#methodology-change-log-heading ~ div table tbody tr");
+        var rows = document.QuerySelectorAll(".reading-details dl > div");
         Assert.Single(rows);
         Assert.Contains("Raised the outlier factor.", rows[0].TextContent, StringComparison.Ordinal);
         Assert.Contains(document.QuerySelectorAll("a"), link => link.GetAttribute("href") == "/glossary/lowest-ask/");
-        Assert.Contains("Last updated", document.QuerySelector(".page-header")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Last updated", document.QuerySelector(".item-stage__lead")!.TextContent, StringComparison.Ordinal);
         Assert.Contains("Article", html, StringComparison.Ordinal);
         Assert.Equal("website", document.QuerySelector("meta[property='og:type']")?.GetAttribute("content"));
     }
 
     [Fact]
-    public async Task A_metric_page_without_a_change_log_has_no_change_log_table()
+    public async Task A_metric_page_without_a_change_log_has_no_change_log()
     {
         using var host = CreateHost();
         using var client = host.Factory.CreateClient();
@@ -89,7 +89,7 @@ public sealed class MethodologyPagesIntegrationTests : IClassFixture<Methodology
         var document = new HtmlParser().ParseDocument(await response.Content.ReadAsStringAsync());
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Empty(document.QuerySelectorAll("table"));
+        Assert.Empty(document.QuerySelectorAll(".reading-details"));
         Assert.Null(document.QuerySelector("#methodology-change-log-heading"));
     }
 
