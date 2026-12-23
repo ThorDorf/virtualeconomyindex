@@ -1,4 +1,5 @@
 using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Features.ImportedHistory;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 
@@ -10,4 +11,5 @@ public sealed record PriceHistoryModel(
     ChartRange Range,
     IReadOnlyList<ChartRange> LockedRanges,
     string? SeriesUrl,
-    string? ImportedText = null);
+    string? ImportedText = null,
+    ImportedHistoryCredit? ImportedCredit = null);
