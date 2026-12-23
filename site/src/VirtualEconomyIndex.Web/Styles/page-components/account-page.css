@@ -175,6 +175,17 @@
   flex: none;
 }
 
+/* No real picture: the name takes the room. */
+.account-scene:not(:has(.account-scene__image)) > :is(.account-scene__name, .account-scene__price) {
+  max-width: none;
+}
+
+.account-scene:not(:has(.account-scene__image)) > .account-scene__name {
+  font-size: clamp(2rem, 5.5vw, 5rem);
+  letter-spacing: -0.045em;
+  overflow-wrap: break-word;
+}
+
 /* On a phone everything down to the button of the form fits one screen. */
 @media (width < 56rem) {
   /* Beside the picture the words stay short enough to stand above the line. */
@@ -294,6 +305,18 @@
 
   .account-scene > .alert-graph {
     height: 32%;
+  }
+
+  /* The home is lower, so the picture stands beside the words. */
+  .account-split--news .account-scene:has(.account-scene__image) > :is(.account-scene__name, .account-scene__price) {
+    max-width: 48%;
+  }
+
+  .account-split--news .account-scene .account-scene__image {
+    inset-block-start: calc(var(--spacing) * 10);
+    inset-inline-end: 5%;
+    width: 46%;
+    height: 66%;
   }
 
   .account-scene__email {

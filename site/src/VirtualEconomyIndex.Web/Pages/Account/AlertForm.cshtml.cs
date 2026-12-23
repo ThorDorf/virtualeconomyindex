@@ -34,6 +34,7 @@ public sealed class AlertFormModel(
 
     /// <summary>Prices from this amount are suggested without decimals.</summary>
     private const decimal WholeAmountFrom = 100m;
+    private const decimal SeparatedFrom = 1_000_000m;
 
     private const int SmallPriceDecimals = 2;
 
@@ -156,7 +157,8 @@ public sealed class AlertFormModel(
     }
 
     /// <summary>A price in its field: "80", "80.50" or "0.0325".</summary>
-    private static string Written(decimal price) => price.ToString(price == decimal.Truncate(price) ? "0" : "0.00##", CultureInfo.InvariantCulture);
+    // From a million on the thousands are separated. Below it a single comma could be read as a decimal one.
+    private static string Written(decimal price) => price.ToString(price != decimal.Truncate(price) ? "0.00##" : price >= SeparatedFrom ? "#,0" : "0", CultureInfo.InvariantCulture);
 
     private static string? SuggestThreshold(decimal? price, int changePercent)
     {
@@ -167,6 +169,18 @@ public sealed class AlertFormModel(
 
         var target = current * (100 + changePercent) / 100m;
         var rounded = Math.Round(target, target >= WholeAmountFrom ? 0 : SmallPriceDecimals, changePercent < 0 ? MidpointRounding.ToZero : MidpointRounding.AwayFromZero);
+        if (rounded >= SeparatedFrom)
+        {
+            // Four digits say enough about a price of millions: 1,249,000,000.
+            var step = 1m;
+            while (rounded / step >= 10_000m)
+            {
+                step *= 10m;
+            }
+
+            rounded = decimal.Truncate(rounded / step) * step;
+        }
+
         return rounded > 0m && rounded != current ? Written(rounded) : null;
     }
 

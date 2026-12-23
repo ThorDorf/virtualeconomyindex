@@ -5,10 +5,13 @@ const input = document.querySelector(".price-ask input");
 const graph = document.querySelector("[data-alert-graph]");
 const suggestions = document.querySelectorAll("[data-price]");
 
+// The same separator twice, as in 1,250,000, separates thousands.
+const read = (text) => Number(/([.,]).*\1/.test(text) ? text.replace(/[.,]/g, "") : text.replace(",", "."));
+
 const show = () => {
   input.size = Math.min(14, Math.max(3, input.value.length));
-  const price = Number(input.value.replace(",", "."));
-  for (const link of suggestions) link.toggleAttribute("aria-current", price === Number(link.dataset.price));
+  const price = read(input.value);
+  for (const link of suggestions) link.toggleAttribute("aria-current", price === read(link.dataset.price));
   if (!graph || !price) return;
   const { low, high } = graph.dataset;
   const position = `${Math.min(97, Math.max(3, ((high - price) / (high - low)) * 100))}%`;
@@ -33,7 +36,7 @@ const drag = ({ clientY }) => {
   const { top, height } = graph.getBoundingClientRect();
   const { low, high } = graph.dataset;
   const price = high - Math.min(1, Math.max(0, (clientY - top) / height)) * (high - low);
-  set(Number(price.toFixed(price < 1 ? 3 : price < 1000 ? 2 : 0)));
+  set(price < 1e6 ? Number(price.toFixed(price < 1 ? 3 : price < 1000 ? 2 : 0)) : Number(price.toPrecision(4)).toLocaleString("en-US"));
 };
 const grip = graph?.querySelector(".alert-graph__grip");
 grip?.addEventListener("pointerdown", (event) => {
