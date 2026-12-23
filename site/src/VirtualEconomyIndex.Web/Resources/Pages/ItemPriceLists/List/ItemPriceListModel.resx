@@ -188,7 +188,7 @@
   <data name="EmptyTitle" xml:space="preserve"><value>No prices yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>The prices for this list are still being collected. Please come back later.</value></data>
   <data name="most-traded.Heading.gw2" xml:space="preserve"><value>Most traded items in Guild Wars 2</value></data>
-  <data name="most-traded.Introduction.gw2" xml:space="preserve"><value>Ranked by the gold players spend on an item in a day.</value></data>
+  <data name="most-traded.Introduction.gw2" xml:space="preserve"><value>Ranked by the gold players spend on the trading post in a day.</value></data>
   <data name="most-traded.PageTitle.gw2" xml:space="preserve"><value>Most Traded GW2 Items by Gold</value></data>
   <data name="most-traded.PageDescription.gw2" xml:space="preserve"><value>The Guild Wars 2 items players spend the most gold on at the trading post each day, with their prices and the change over a month and a year.</value></data>
   <data name="most-traded.Note.gw2" xml:space="preserve"><value>Sales into a buy order are not counted.</value></data>

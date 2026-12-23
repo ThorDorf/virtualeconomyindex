@@ -44,9 +44,9 @@ public sealed class ExchangeBoardBuilderTests
     }
 
     [Theory]
-    [InlineData("osrs", "Gold traded a day", "1,000,000")]
+    [InlineData("osrs", "Gold traded a day", "1.0M")]
     [InlineData("gw2", "Gold traded a day", "100")]
-    [InlineData("warframe", "Platinum traded a day", "1,000,000")]
+    [InlineData("warframe", "Platinum traded a day", "1.0M")]
     public void The_value_traded_is_counted_in_the_money_of_its_heading(string gameSlug, string heading, string expected)
     {
         var board = Build(gameSlug, null, Row("Item", 100_000m, 100_000m))!;
