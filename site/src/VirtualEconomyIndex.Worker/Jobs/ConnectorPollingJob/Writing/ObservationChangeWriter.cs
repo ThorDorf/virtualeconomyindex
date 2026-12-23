@@ -77,10 +77,17 @@ internal sealed partial class ObservationChangeWriter(
     private async Task<Dictionary<string, decimal>> LoadNewestExchangeRatesAsync(CancellationToken cancellationToken)
     {
         var rates = context.Set<ExchangeRate>().AsNoTracking();
+
+        // The newest day of each currency is found once per currency. Asked for every row, the 26 years of the central bank history take minutes.
+        var newestDays = rates
+            .GroupBy(rate => rate.CurrencyIdentifier)
+            .Select(group => new { CurrencyIdentifier = group.Key, RateDate = group.Max(rate => rate.RateDate) });
         var newest = await rates
-            .Where(rate => rate.RateDate == rates
-                .Where(other => other.CurrencyIdentifier == rate.CurrencyIdentifier)
-                .Max(other => other.RateDate))
+            .Join(
+                newestDays,
+                rate => new { rate.CurrencyIdentifier, rate.RateDate },
+                day => new { day.CurrencyIdentifier, day.RateDate },
+                (rate, day) => rate)
             .Join(
                 context.Set<Currency>().AsNoTracking(),
                 rate => rate.CurrencyIdentifier,
