@@ -77,7 +77,7 @@ public sealed class SealedBoxRowBuilder(
     }
 
     /// <summary>One point for every few days, counted back from today, so that the line ends at the price beside it.</summary>
-    private string LineOf(IReadOnlyList<SparklinePointReadModel> points, DateOnly firstDay, int historyDays)
+    private string LineOf(List<SparklinePointReadModel> points, DateOnly firstDay, int historyDays)
     {
         var last = points[^1].Date;
         var drawn = points
