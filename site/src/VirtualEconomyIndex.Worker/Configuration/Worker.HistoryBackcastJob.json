@@ -19,6 +19,7 @@
     "MinimumNeighbourPrices": 3,
     "MaximumOutlierFactor": 2,
     "OutlierNeighbourPrices": 5,
+    "MaximumGapDays": 7,
     "MinimumPriceDays": 10,
     "MinimumShareOfDaysPercent": 50,
     "VariantsPerBatch": 20,

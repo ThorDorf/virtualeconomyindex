@@ -17,7 +17,7 @@ internal static class HistoryBackcastSeries
     /// at different levels (the Steam Community Market above the cash marketplaces), so raw prices, or two sources in turn, would show
     /// moves that never happened. A day without a point repeats the day before, as <c>reference_price_daily</c> does everywhere.
     /// The history of a game's own exchange is neither smoothed nor scaled, because it is the exchange our prices come from; it needs no own close and
-    /// then runs to the day before <paramref name="today"/>. Empty when no source fits. <paramref name="unconvertedCount"/> counts the points of the read sources without an exchange rate.
+    /// then runs to the day before <paramref name="today"/>. It starts after the last gap longer than <see cref="HistoryBackcastJobOptions.MaximumGapDays"/>. Empty when no source fits. <paramref name="unconvertedCount"/> counts the points of the read sources without an exchange rate.
     /// </summary>
     public static IReadOnlyList<BackcastDay> Create(
         int variantIdentifier,
@@ -58,7 +58,7 @@ internal static class HistoryBackcastSeries
             // The averages of a game's own exchange are its real prices: neither smoothed nor scaled. A rule for the source says that they are not.
             var rule = options.SourceRules.TryGetValue(sourceName, out var ruleOfSource) ? ruleOfSource : null;
             var isUsedAsIs = isOwnExchange && rule is null;
-            pricesBySource.Add((isUsedAsIs ? WithoutOutliers(prices, options) : Smooth(prices, rule?.WindowDays ?? windowDays, options.MinimumNeighbourPrices), isUsedAsIs ? null : rule?.MaximumAnchorDistanceDays ?? options.MaximumAnchorDistanceDays));
+            pricesBySource.Add((isUsedAsIs ? AfterLastGap(WithoutOutliers(prices, options), firstOwnClose?.Day ?? today, options.MaximumGapDays) : Smooth(prices, rule?.WindowDays ?? windowDays, options.MinimumNeighbourPrices), isUsedAsIs ? null : rule?.MaximumAnchorDistanceDays ?? options.MaximumAnchorDistanceDays));
         }
 
         var mostDays = pricesBySource.Max(source => source.Prices.Count);
@@ -107,6 +107,23 @@ internal static class HistoryBackcastSeries
             var median = Median(prices, Math.Max(0, index - reach), Math.Min(prices.Count, index + reach + 1));
             return price.Price <= median * factor && price.Price >= median / factor;
         })];
+    }
+
+    /// <summary>The prices since the last gap of more than <paramref name="maximumGapDays"/> days, none when the gap is right before <paramref name="endDay"/>.</summary>
+    private static List<(DateOnly Date, decimal Price, int Volume)> AfterLastGap(List<(DateOnly Date, decimal Price, int Volume)> prices, DateOnly endDay, int? maximumGapDays)
+    {
+        if (maximumGapDays is null)
+        {
+            return prices;
+        }
+
+        var first = prices.Count(price => price.Date < endDay);
+        for (var nextDay = endDay; first > 0 && nextDay.DayNumber - prices[first - 1].Date.DayNumber - 1 <= maximumGapDays; first--)
+        {
+            nextDay = prices[first - 1].Date;
+        }
+
+        return prices[first..];
     }
 
     private static decimal Median(List<(DateOnly Date, decimal Price, int Volume)> prices, int first, int end)
