@@ -91,7 +91,7 @@ public sealed partial class IndexBackcastJob(
             var firstDay = lastDay.AddDays(1 - options.Value.DaysPerBatch);
             firstDay = firstDay < oldestDay ? oldestDay : firstDay;
             var (values, reachedStart) = Calculate(
-                basket, await store.ReadClosesAsync(basket.VariantIdentifiers, firstDay, lastDay, cancellationToken), firstDay, lastDay, rule);
+                basket, await store.ReadClosesAsync(basket.VariantIdentifiers, firstDay, lastDay, cancellationToken), firstDay, lastDay, rule, settings.MaximumUnconfirmedChangePercent);
             await store.InsertAsync(index.Identifier, values, constitutionDay, cancellationToken);
             writtenCount += values.Count;
             lastDay = firstDay.AddDays(-1);
@@ -137,8 +137,15 @@ public sealed partial class IndexBackcastJob(
 
         var closes = (await store.ReadClosesAsync(
                 [.. constituents.Select(constituent => constituent.VariantIdentifier)], constitutionDay, constitutionDay, cancellationToken))
-            .Where(close => close.PriceDate == constitutionDay)
-            .ToDictionary(close => close.VariantIdentifier, close => close.ClosePrice);
+            .GroupBy(close => close.VariantIdentifier, (variantIdentifier, group) => (VariantIdentifier: variantIdentifier, Closes: group.OrderByDescending(close => close.PriceDate).ToList()))
+            .Where(variant => variant.Closes[0].PriceDate == constitutionDay)
+            .ToDictionary(
+                variant => variant.VariantIdentifier,
+                variant => SteadyPrice.Of(
+                    variant.Closes[0].ClosePrice,
+                    variant.Closes.ElementAtOrDefault(1)?.ClosePrice,
+                    variant.Closes.ElementAtOrDefault(2)?.ClosePrice,
+                    indexOptions.Value.MaximumUnconfirmedChangePercent));
         if (closes.Count < constituents.Count)
         {
             return null;
@@ -157,7 +164,8 @@ public sealed partial class IndexBackcastJob(
         IReadOnlyList<VariantClose> closes,
         DateOnly firstDay,
         DateOnly lastDay,
-        IndexValueRule rule)
+        IndexValueRule rule,
+        decimal maximumUnconfirmedChangePercent)
     {
         var closesByVariant = closes
             .GroupBy(close => close.VariantIdentifier)
@@ -175,9 +183,14 @@ public sealed partial class IndexBackcastJob(
                     remaining.Pop();
                 }
 
-                var newest = remaining is { Count: > 0 } ? remaining.Peek() : null;
+                var newest = remaining?.Take(3).ToArray() ?? [];
                 prices.Add(IndexDailyCloseRules.ToConstituentPrice(
-                    new ConstituentCloseRow(variantIdentifier, day, units, weight, 0, newest?.ClosePrice, newest?.PriceDate), day));
+                    new ConstituentCloseRow(
+                        variantIdentifier, day, units, weight, 0,
+                        newest.ElementAtOrDefault(0)?.ClosePrice, newest.ElementAtOrDefault(0)?.PriceDate,
+                        newest.ElementAtOrDefault(1)?.ClosePrice, newest.ElementAtOrDefault(2)?.ClosePrice),
+                    day,
+                    maximumUnconfirmedChangePercent));
             }
 
             if (prices.Any(price => price.Price is null))

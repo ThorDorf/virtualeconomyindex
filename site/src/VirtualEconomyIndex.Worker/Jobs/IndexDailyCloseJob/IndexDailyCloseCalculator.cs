@@ -143,7 +143,7 @@ public sealed partial class IndexDailyCloseCalculator(
 
         var settings = indexOptions.Value;
         var rule = new IndexValueRule(settings.MinimumCoveragePercent, settings.DecimalPlaces, settings.MaximumCarryForwardDays);
-        var prices = rows.Select(row => IndexDailyCloseRules.ToConstituentPrice(row, day)).ToList();
+        var prices = rows.Select(row => IndexDailyCloseRules.ToConstituentPrice(row, day, settings.MaximumUnconfirmedChangePercent)).ToList();
         var value = IndexValueCalculator.Calculate(prices, index.Divisor, rule);
         var result = await WriteCloseAsync(index, day, value.Value, value.CoveragePercent, value.ConstituentCount, cancellationToken).ConfigureAwait(false);
 
@@ -246,6 +246,21 @@ public sealed partial class IndexDailyCloseCalculator(
         return new IndexCloseResult(index.Slug, passed ? "Final" : "Provisional", value, change, passed);
     }
 
+    /// <summary>The closes of <paramref name="day"/> as the value of the index counts them (<see cref="SteadyPrice"/>), so that a price that is wrong on the day of a rebalance sets no weight.</summary>
+    private async Task<Dictionary<int, decimal>> ReadSteadyClosesAsync(IReadOnlyCollection<int> variantIdentifiers, DateOnly day, CancellationToken cancellationToken)
+    {
+        var closes = await store.ReadClosesAsync(variantIdentifiers, day, cancellationToken).ConfigureAwait(false);
+        var previous = await store.ReadClosesAsync(variantIdentifiers, day.AddDays(-1), cancellationToken).ConfigureAwait(false);
+        var earlier = await store.ReadClosesAsync(variantIdentifiers, day.AddDays(-2), cancellationToken).ConfigureAwait(false);
+        return closes.ToDictionary(
+            close => close.Key,
+            close => SteadyPrice.Of(
+                close.Value,
+                previous.TryGetValue(close.Key, out var before) ? before : null,
+                earlier.TryGetValue(close.Key, out var beforeThat) ? beforeThat : null,
+                indexOptions.Value.MaximumUnconfirmedChangePercent));
+    }
+
     /// <summary>Replaces the constituents from the day after <paramref name="day"/> so the value at the prices of <paramref name="day"/> is <paramref name="valueAtRebalance"/>.</summary>
     private async Task<bool> RebalanceAsync(
         CloseIndexRow index,
@@ -264,7 +279,7 @@ public sealed partial class IndexDailyCloseCalculator(
         }
 
         var candidates = await rule.SelectAsync(definition, index.Identifier, day, cancellationToken).ConfigureAwait(false);
-        var closes = await store.ReadClosesAsync([.. candidates.Select(candidate => candidate.VariantIdentifier)], day, cancellationToken).ConfigureAwait(false);
+        var closes = await ReadSteadyClosesAsync([.. candidates.Select(candidate => candidate.VariantIdentifier)], day, cancellationToken).ConfigureAwait(false);
         var priced = candidates
             .Where(candidate => closes.ContainsKey(candidate.VariantIdentifier) && candidate.WeightingValue > 0m)
             .GroupBy(candidate => candidate.VariantIdentifier)
@@ -279,7 +294,7 @@ public sealed partial class IndexDailyCloseCalculator(
         }
 
         var maximumWeightPercent = configuration.GetValue<decimal?>($"{IndexDefinitionOptions.SectionPath(definition.Slug)}:Rule:MaximumWeightPercent");
-        var weights = IndexDailyCloseRules.Weights(definition.Weighting, [.. priced.Select(candidate => candidate.WeightingValue)], maximumWeightPercent);
+        var weights = IndexDailyCloseRules.Weights(definition.Weighting, [.. priced.Select(candidate => definition.IsBasketCost ? candidate.WeightingValue * closes[candidate.VariantIdentifier] : candidate.WeightingValue)], maximumWeightPercent);
         var rebalance = IndexWeightingCalculator.Rebalance(
             [.. priced.Select(candidate => new WeightingCandidate(candidate.VariantIdentifier, candidate.WeightingValue, closes[candidate.VariantIdentifier]))],
             weights,

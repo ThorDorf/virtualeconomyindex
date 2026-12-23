@@ -5,7 +5,7 @@ internal sealed record LiveIndexRow(short Identifier, string Slug, string Config
 
 /// <summary>
 /// One current constituent (<c>effective_to_date</c> null) with its prices: the reference price (null when there is none) and the
-/// newest daily close on or before the as-of date (null when there is none).
+/// newest two daily closes before the as-of date (null when there is none).
 /// </summary>
 internal sealed record ConstituentPriceRow(
     int VariantIdentifier,
@@ -13,7 +13,8 @@ internal sealed record ConstituentPriceRow(
     decimal Weight,
     decimal? ReferencePrice,
     decimal? LatestClosePrice,
-    DateOnly? LatestCloseDate);
+    DateOnly? LatestCloseDate,
+    decimal? CloseBeforeLatest = null);
 
 /// <summary>The hourly value to store.</summary>
 internal sealed record HourlyIndexValue(

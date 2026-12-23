@@ -90,16 +90,17 @@ public sealed partial class IndexCalculationRunner : IIndexCalculationRunner
     }
 
     /// <summary>
-    /// The price of one constituent for <see cref="IndexValueCalculator.Calculate"/>: the reference price (fresh), else the newest
+    /// The price of one constituent for <see cref="IndexValueCalculator.Calculate"/>: the reference price (fresh, <see cref="SteadyPrice"/>), else the newest
     /// daily close when it is at most <paramref name="maximumCarryForwardDays"/> old (carried), else no price.
     /// </summary>
-    internal static ConstituentPrice ToConstituentPrice(ConstituentPriceRow row, DateOnly asOfDate, int maximumCarryForwardDays)
+    internal static ConstituentPrice ToConstituentPrice(ConstituentPriceRow row, DateOnly asOfDate, int maximumCarryForwardDays, decimal maximumUnconfirmedChangePercent)
     {
         ArgumentNullException.ThrowIfNull(row);
 
-        if (row.ReferencePrice is > 0m)
+        if (row.ReferencePrice is > 0m and var price)
         {
-            return new ConstituentPrice(row.VariantIdentifier, row.Units, row.Weight, row.ReferencePrice, true, 0);
+            var steady = SteadyPrice.Of(price, row.LatestClosePrice, row.CloseBeforeLatest, maximumUnconfirmedChangePercent);
+            return new ConstituentPrice(row.VariantIdentifier, row.Units, row.Weight, steady, true, 0);
         }
 
         if (row.LatestClosePrice is not { } close || row.LatestCloseDate is not { } closeDate)
@@ -151,7 +152,7 @@ public sealed partial class IndexCalculationRunner : IIndexCalculationRunner
             return new IndexCalculationOutcome(index.Identifier, index.Slug, IndexCalculationOutcomeKind.Skipped, null, null, 0);
         }
 
-        var prices = rows.Select(row => ToConstituentPrice(row, asOfDate, rule.MaximumCarryForwardDays)).ToList();
+        var prices = rows.Select(row => ToConstituentPrice(row, asOfDate, rule.MaximumCarryForwardDays, options.Value.MaximumUnconfirmedChangePercent)).ToList();
         var result = IndexValueCalculator.Calculate(prices, index.Divisor, rule);
         if (result.Value is { } value)
         {

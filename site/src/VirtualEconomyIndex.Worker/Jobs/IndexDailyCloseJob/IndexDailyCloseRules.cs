@@ -8,8 +8,9 @@ public static class IndexDailyCloseRules
     /// <summary>
     /// The price of a constituent for the close of <paramref name="day"/>: its close of that day (fresh), else its newest earlier
     /// close (carried, with the days since that close), else no price.
+    /// A close far from the two before it waits for a second day (<see cref="SteadyPrice"/>).
     /// </summary>
-    public static ConstituentPrice ToConstituentPrice(ConstituentCloseRow row, DateOnly day)
+    public static ConstituentPrice ToConstituentPrice(ConstituentCloseRow row, DateOnly day, decimal maximumUnconfirmedChangePercent)
     {
         ArgumentNullException.ThrowIfNull(row);
         if (row.LatestClosePrice is not { } close || row.LatestCloseDate is not { } closeDate)
@@ -18,7 +19,8 @@ public static class IndexDailyCloseRules
         }
 
         var age = Math.Max(0, day.DayNumber - closeDate.DayNumber);
-        return new ConstituentPrice(row.VariantIdentifier, row.Units, row.Weight, close, age == 0, age);
+        var steady = SteadyPrice.Of(close, row.PreviousClosePrice, row.CloseBeforePrevious, maximumUnconfirmedChangePercent);
+        return new ConstituentPrice(row.VariantIdentifier, row.Units, row.Weight, steady, age == 0, age);
     }
 
     /// <summary>
