@@ -71,6 +71,12 @@ public sealed class EveOnlinePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         await using var provider = CreateProvider();
 
         await RunAsync(provider, "MarketplaceConfigurationSyncJob");
+        await using (var scopeOfShortStep = provider.CreateAsyncScope())
+        {
+            var job = scopeOfShortStep.ServiceProvider.GetServices<IBackgroundJob>().OfType<EveOnlineCatalogueImportJob>().Single();
+            Assert.False((await job.RunStepAsync(new JobStepContext(1, NowUtc, NowUtc, NowUtc, null, null), CancellationToken.None)).IsComplete);
+        }
+
         Assert.Contains("2 added", (await RunAsync(provider, "EveOnlineCatalogueImportJob")).Summary, StringComparison.Ordinal);
         Assert.Equal(10m, await ReadAsync("SELECT COUNT(*) FROM marketplace_variant_mappings AS facts" + OfGame));
         Assert.Equal(2m, await ReadAsync("SELECT COUNT(*) FROM item_categories AS category JOIN games AS game ON game.identifier = category.game_identifier AND game.slug = 'eve' WHERE category.name IN ('Ships', 'Minerals')"));

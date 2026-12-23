@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -46,6 +47,16 @@ public sealed class QueryConfigurationTests
         var configured = configuration.GetSection("Caching:Policies").GetChildren().Select(section => section.Key).Order().ToArray();
 
         Assert.Equal(configured, constants);
+    }
+
+    [Fact]
+    public void TheCacheTakesALargeResultFromTheConfiguration()
+    {
+        using var provider = new ServiceCollection()
+            .AddQueryInfrastructure(QueryConfigurationFiles.Build())
+            .BuildServiceProvider();
+
+        Assert.Equal(8L * 1024 * 1024, provider.GetRequiredService<IOptions<HybridCacheOptions>>().Value.MaximumPayloadBytes);
     }
 
     [Fact]

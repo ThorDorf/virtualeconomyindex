@@ -15,7 +15,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.EveOnline;
 public sealed class EveOnlineCatalogueImportJob(
     IEveItemClient itemClient,
     ExchangeCatalogueWriter writer,
-    IOptions<EveOnlineOptions> options) : IBackgroundJob
+    IOptions<EveOnlineOptions> options,
+    TimeProvider timeProvider) : IBackgroundJob
 {
     public string Name => nameof(EveOnlineCatalogueImportJob);
 
@@ -32,7 +33,19 @@ public sealed class EveOnlineCatalogueImportJob(
             settings.BatchSize);
         await writer.EnsureReadyAsync(target, cancellationToken);
 
-        IReadOnlyList<EveItem> items = await itemClient.GetItemsAsync(cancellationToken);
+        IReadOnlyList<EveItem> items;
+        var timeLeft = context.DeadlineUtc - timeProvider.GetUtcNow().UtcDateTime;
+        using var deadline = new CancellationTokenSource(timeLeft > TimeSpan.Zero ? timeLeft : TimeSpan.Zero, timeProvider);
+        using var reading = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
+        try
+        {
+            items = await itemClient.GetItemsAsync(reading.Token);
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            // The source has about two thousand groups and allows 20 requests a second; the client keeps the groups it has read.
+            return JobStepResult.Continue("0", 0, 0, null, "The item list is not read to its end yet; the next step continues.");
+        }
 
         if (items.Count < settings.MinimumItems)
         {

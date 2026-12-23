@@ -758,6 +758,7 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `IndexNow:Enabled`, `IndexNow:Key`, `IndexNow:LiveDatabaseName` | bool, string, string | true, committed, `virtualeconomyindex_com_db` | IndexNow. The key is public by design (the site serves it at `/<key>.txt`), so the owner allowed it in the repository on 2026-12-23. Only the live database submits |
 | `Caching:Policies:<Name>:DurationSeconds`, `SharedMaximumAgeSeconds` | int | per 3.3 | Cache durations |
 | `Caching:MaximumItemTagsPerRun` | int | 500 | See 3.4 |
+| `Caching:MaximumQueryResultBytes` | int | 8388608 | Largest query result the in-memory cache takes without an error in the log |
 | `Caching:OutputCacheSizeLimitMegabytes` | int | 64 | Size limit of the in-process output cache (section 3.3) |
 | `RateLimiting:<Name>:PermitLimit`, `WindowSeconds` | int | per 3.8 | Site limits |
 | `Api:Tiers:<TierName>:RequestsPerMinute`, `RequestsPerDay`, `HistoryDays` | int | per 6 | API tiers; limits are counted per day (PROD-8) |

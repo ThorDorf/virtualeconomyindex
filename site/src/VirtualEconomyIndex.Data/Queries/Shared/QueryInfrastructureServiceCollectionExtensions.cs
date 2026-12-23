@@ -18,7 +18,9 @@ public static class QueryInfrastructureServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
-        services.AddHybridCache();
+        // The cache writes each result as JSON to know its size, and logs an error for one above this limit.
+        services.AddHybridCache(options =>
+            options.MaximumPayloadBytes = configuration.GetValue("Caching:MaximumQueryResultBytes", options.MaximumPayloadBytes));
         services.TryAddSingleton<ICachedQuery>(serviceProvider => new CachedQuery(
             serviceProvider.GetRequiredService<HybridCache>(),
             configuration));
