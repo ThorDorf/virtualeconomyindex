@@ -1,0 +1,16 @@
+<!-- At most 120 words. Attach the chart and link it. Replace every brace; delete the note if a figure is missing.
+     No founder name is public (owner decision of 2026-12-20): sign with "Virtual Economy Index" and contact@virtualeconomyindex.com, and leave out the telephone.
+     Say "fell" or "rose" as the figures do, and give a reason only when the official update post states it. -->
+Subject: CS2 item index fell {change}% in {hours} hours after tonight's update: chart and data
+
+{Date, time in Coordinated Universal Time}. The VEI CS2 100, an index of 100
+Counter-Strike 2 skins weighted by listed market capitalisation across {n} marketplaces, fell from {before} to
+{after} ({change}%) in the {hours} hours after Valve's update of {date}.
+Listed market capitalisation moved from ${capBefore} to ${capAfter}.
+
+"{Quotable sentence 1: what happened, one number.}"
+"{Quotable sentence 2: why, in plain words.}"  - {Founder name}, Virtual Economy Index
+
+Chart (free to use with credit): {URL}   Live data: {index URL}
+Method: {methodology URL}. We sell no items and take no gambling money.
+Contact: {name}, {email}, {telephone}. Available for comment now.

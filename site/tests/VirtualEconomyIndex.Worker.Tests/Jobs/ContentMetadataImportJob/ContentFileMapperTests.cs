@@ -56,10 +56,21 @@ public sealed class ContentFileMapperTests
     }
 
     [Theory]
+    [InlineData("press/index.md", "index", "/press/")]
+    [InlineData("press/2026-12-22-new-case.md", "2026-12-22-new-case", "/press/2026-12-22-new-case/")]
+    public void ThePressFolderHoldsThePressPageAndItsNotes(string path, string slug, string urlPath)
+    {
+        var mapping = ContentFileMapper.Map(path, Valid("page", "all") with { Slug = slug }, Today);
+
+        Assert.Equal(urlPath, mapping.UrlPath);
+        Assert.Equal(ContentType.Page, mapping.ContentType);
+    }
+
+    [Theory]
     [InlineData("tools/a.md", "tool")]
     [InlineData("tools/a.md", "page")]
-    [InlineData("press/a.md", "page")]
-    public void ToolTextAndStaticPageTextOutsideThePagesFolderIsSkipped(string path, string type)
+    [InlineData("articles/a.md", "page")]
+    public void ToolTextAndStaticPageTextOfOtherFoldersIsSkipped(string path, string type)
     {
         var mapping = ContentFileMapper.Map(path, new ContentFrontMatter { Type = type }, Today);
 
