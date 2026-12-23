@@ -38,6 +38,7 @@
   <data name="IndexesLink" xml:space="preserve"><value>See all price indexes</value></data>
   <data name="FilteredHeading" xml:space="preserve"><value>How movers are filtered</value></data>
   <data name="EligibilityFormat" xml:space="preserve"><value>An item is listed only when its reference price is at least {0}. At least {1} marketplaces must offer it. Its liquidity score must be at least {2}.</value></data>
+  <data name="EligibilityTradedFormat" xml:space="preserve"><value>An item is listed only when players traded it on at least {0} of the last 30 days, for at least {1} on an average day.</value></data>
   <data name="MethodologyMovers" xml:space="preserve"><value>How we calculate this: price movers</value></data>
   <data name="MethodologyReferencePrice" xml:space="preserve"><value>How we calculate this: reference price</value></data>
   <data name="MethodologyPriceChange" xml:space="preserve"><value>How we calculate this: price change</value></data>

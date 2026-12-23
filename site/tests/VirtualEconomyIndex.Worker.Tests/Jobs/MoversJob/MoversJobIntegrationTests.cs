@@ -63,6 +63,20 @@ public sealed class MoversJobIntegrationTests(DatabaseFixture fixture) : IAsyncL
     }
 
     [Fact]
+    public async Task Trades_take_the_place_of_marketplaces_and_liquidity_and_must_be_worth_enough()
+    {
+        var variants = await PrepareVariantsAsync();
+        var listed = $"SELECT COUNT(DISTINCT variant_identifier) FROM movers_snapshots WHERE variant_identifier IN ({string.Join(',', variants)})";
+
+        // Only the one that is too cheap stays out: neither the marketplaces nor the liquidity of the others counts here.
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)), new() { ["Movers:MinimumTradedDays:cs2"] = "0", ["Movers:ListSize"] = "500" });
+        Assert.Equal(3, await ScalarAsync(listed));
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(20)), new() { ["Movers:MinimumTradedDays:cs2"] = "0", ["Movers:MinimumDailyTradedValue:cs2"] = "1000000000000" });
+        Assert.Equal(0, await ScalarAsync(listed));
+    }
+
+    [Fact]
     public async Task A_failed_insert_leaves_the_previous_snapshot()
     {
         var variants = await PrepareVariantsAsync();

@@ -42,11 +42,20 @@
   "Movers": {
     "MinimumTradedDays": {
       "eve": 25
+    },
+    "MinimumDailyTradedValue": {
+      "eve": 50000000
     }
   },
   "HistoryBackcast": {
     "SourcePriority": {
       "41": "EveJitaTrades"
+    },
+    "SourceRules": {
+      "EveJitaTrades": {
+        "WindowDays": 5,
+        "MaximumAnchorDistanceDays": 7
+      }
     }
   },
   "IndexationGate": {

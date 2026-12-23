@@ -107,7 +107,10 @@ public sealed class GameHubModel(
     public string Tint { get; private set; } = string.Empty;
 
     /// <summary>This many categories are cards; the others are named in one list.</summary>
-    public int CategoryCardCount => options.Value.CategoryCardCount;
+    /// <summary>The cards that name their dearest item, in a game that is configured for it.</summary>
+    private int? showpieceCount;
+
+    public int CategoryCardCount => showpieceCount ?? options.Value.CategoryCardCount;
 
     /// <summary>The heading over <see cref="Categories"/>.</summary>
     public string CategoriesHeading { get; private set; } = string.Empty;
@@ -203,15 +206,17 @@ public sealed class GameHubModel(
     private async Task FillRisingItemsAsync(GameHubGameReadModel game, string shortName, int? itemCount, CancellationToken cancellationToken)
     {
         var minimumPrice = options.Value.RisingItemMinimumPrices.GetValueOrDefault(game.Slug, 1);
+        var isFromMovers = options.Value.RisingItemsFromMovers.Contains(game.Slug, StringComparer.Ordinal);
         var list = await itemListQuery.GetAsync(
             game.Slug,
             null,
-            new ItemListFilter(null, minimumPrice, null, options.Value.RisingItemsFromMovers.Contains(game.Slug, StringComparer.Ordinal)),
+            new ItemListFilter(null, minimumPrice, null, isFromMovers),
             ItemListSort.Change7DaysDescending,
             new PagedRequest(1, options.Value.RisingItemCount + 1 + options.Value.RisingItemSpareCount),
             cancellationToken);
         var rising = (list?.Items ?? [])
-            .Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m } && item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent)
+            .Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m }
+                && (isFromMovers || item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent))
             .Take(options.Value.RisingItemCount + 1)
             .ToList();
         if (rising.Count == 0)
@@ -455,15 +460,30 @@ public sealed class GameHubModel(
     private async Task<IReadOnlyList<GameHubCategoryCard>> AddTopItemsAsync(string gameSlug, IReadOnlyList<GameHubCategoryCard> categories, CancellationToken cancellationToken)
     {
         // Where an exchange counts trades, an item has to be traded: a joke offer is then not the showpiece of its category.
-        var topItems = options.Value.ShowpieceMinimumTradedDays.TryGetValue(gameSlug, out var minimumTradedDays)
-            ? (await showpieceQuery.GetAsync(gameSlug, minimumTradedDays, cancellationToken))
-                .ToDictionary(entry => GameHubPaths.Category(gameSlug, entry.CategoryPath), entry => (entry.Name, entry.Price), StringComparer.Ordinal)
-            : (await mostValuableItemQuery.GetAsync(gameSlug, cancellationToken))
-                .ToDictionary(entry => GameHubPaths.Category(gameSlug, entry.Key), entry => (entry.Value.Name, entry.Value.Price), StringComparer.Ordinal);
+        if (options.Value.ShowpieceMinimumTradedDays.TryGetValue(gameSlug, out var minimumTradedDays))
+        {
+            var showpieces = (await showpieceQuery.GetAsync(gameSlug, minimumTradedDays, cancellationToken))
+                .ToDictionary(entry => GameHubPaths.Category(gameSlug, entry.CategoryPath), StringComparer.Ordinal);
+
+            // The dearest come first, and the categories without a traded item are folded away.
+            var priced = categories.Count(category => showpieces.ContainsKey(category.Path));
+            showpieceCount = priced == 0 ? null : Math.Min(priced, options.Value.ShowpieceCategoryCount);
+            return [.. categories
+                .OrderByDescending(category => showpieces.GetValueOrDefault(category.Path)?.Price ?? 0m)
+                .Select(category => showpieces.TryGetValue(category.Path, out var showpiece)
+                    ? WithTopItem(category, showpiece.Name, formatter.FormatMarketValue(showpiece.Price))
+                    : category)];
+        }
+
+        var topItems = (await mostValuableItemQuery.GetAsync(gameSlug, cancellationToken))
+            .ToDictionary(entry => GameHubPaths.Category(gameSlug, entry.Key), entry => entry.Value, StringComparer.Ordinal);
         return [.. categories.Select(category => topItems.TryGetValue(category.Path, out var top)
-            ? category with { TopItemName = ItemListPageModelBase.TileNameOf(top.Name, category.Name), TopItemPriceText = formatter.FormatPrice(top.Price) }
+            ? WithTopItem(category, top.Name, formatter.FormatPrice(top.Price))
             : category)];
     }
+
+    private static GameHubCategoryCard WithTopItem(GameHubCategoryCard category, string itemName, string priceText) =>
+        category with { TopItemName = ItemListPageModelBase.TileNameOf(itemName, category.Name), TopItemPriceText = priceText };
 
     private static bool IsWithin(string? path, string categoryPath) =>
         path is not null && (path == categoryPath || path.StartsWith(categoryPath + "/", StringComparison.Ordinal));

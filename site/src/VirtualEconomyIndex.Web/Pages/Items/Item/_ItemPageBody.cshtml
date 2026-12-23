@@ -16,9 +16,10 @@
   var item = Model.Context.Item;
   var wording = GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson);
 
-  // A game with several markets names their number; an item for sale in one of them has no middle price.
+  // A game with several markets names their number; an item for sale in one of them has no middle price. PLEX has a market of its own.
   var marketCount = Model.Context.SelectedVariant?.MarketplaceCount ?? 0;
-  var oneMarketBasis = Text["PriceBasisOneMarket." + item.Game.Slug];
+  var ofItem = Text["PriceBasis." + item.Game.Slug + "." + item.Item.Slug];
+  var oneMarketBasis = ofItem.ResourceNotFound ? Text["PriceBasisOneMarket." + item.Game.Slug] : ofItem;
   var priceBasis = Model.PriceSourceUrl is null ? Text.ForGame("PriceBasis", wording)
     : marketCount == 1 && !oneMarketBasis.ResourceNotFound ? oneMarketBasis.Value
     : Text.ForGame("PriceBasis", GameText.WordingOf(item.Game.Slug, item.Item.AttributesJson), marketCount);

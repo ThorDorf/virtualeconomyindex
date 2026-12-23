@@ -15,9 +15,10 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
         FROM reference_prices AS reference_price
         JOIN item_variants AS variant ON variant.identifier = reference_price.variant_identifier
         JOIN items AS item ON item.identifier = variant.item_identifier
+        JOIN games AS game ON game.identifier = item.game_identifier
         WHERE reference_price.price >= @minimumPrice
-            AND reference_price.marketplace_count >= @minimumMarketplaces
-            AND reference_price.liquidity_score >= @minimumLiquidityScore
+            AND (FIND_IN_SET(game.slug, @gamesWithTrades) > 0
+                OR (reference_price.marketplace_count >= @minimumMarketplaces AND reference_price.liquidity_score >= @minimumLiquidityScore))
         """;
 
     private const string RarelyTradedStatement = """
@@ -29,6 +30,7 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
         WHERE game.slug = @gameSlug
         GROUP BY variant.identifier
         HAVING COUNT(DISTINCT daily.price_date) < @minimumTradedDays
+            OR COALESCE(SUM(daily.price_amount * daily.volume), 0) / 30 < @minimumDailyTradedValue
         """;
 
     private const string StoredStatement = """
@@ -70,6 +72,7 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
         await using var command = connection.CreateCommand();
         command.CommandText = CandidatesStatement;
         command.Parameters.AddWithValue("@minimumPrice", options.MinimumPrice);
+        command.Parameters.AddWithValue("@gamesWithTrades", string.Join(',', options.MinimumTradedDays.Keys));
         command.Parameters.AddWithValue("@minimumMarketplaces", options.MinimumMarketplaces);
         command.Parameters.AddWithValue("@minimumLiquidityScore", options.MinimumLiquidityScore);
         var candidates = new List<MoverCandidate>();
@@ -86,20 +89,21 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
         }
 
         await reader.CloseAsync().ConfigureAwait(false);
-        var rarelyTraded = await ReadRarelyTradedAsync(connection, options.MinimumTradedDays, cancellationToken).ConfigureAwait(false);
+        var rarelyTraded = await ReadRarelyTradedAsync(connection, options, cancellationToken).ConfigureAwait(false);
         candidates.RemoveAll(candidate => rarelyTraded.Contains(candidate.VariantIdentifier));
         return candidates;
     }
 
-    private static async Task<HashSet<int>> ReadRarelyTradedAsync(MySqlConnection connection, IReadOnlyDictionary<string, int> minimumTradedDays, CancellationToken cancellationToken)
+    private static async Task<HashSet<int>> ReadRarelyTradedAsync(MySqlConnection connection, MoversJobOptions options, CancellationToken cancellationToken)
     {
         var variants = new HashSet<int>();
-        foreach (var (gameSlug, days) in minimumTradedDays)
+        foreach (var (gameSlug, days) in options.MinimumTradedDays)
         {
             await using var command = connection.CreateCommand();
             command.CommandText = RarelyTradedStatement;
             command.Parameters.AddWithValue("@gameSlug", gameSlug);
             command.Parameters.AddWithValue("@minimumTradedDays", days);
+            command.Parameters.AddWithValue("@minimumDailyTradedValue", options.MinimumDailyTradedValue.GetValueOrDefault(gameSlug));
             await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
             {

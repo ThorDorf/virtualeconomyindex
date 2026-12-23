@@ -132,12 +132,15 @@ public abstract class MoversPageModelBase(
             new ColumnDefinition(PreviousPriceColumn, text["PreviousPriceColumn"].Value, Numeric: true, Priority: 2),
             new ColumnDefinition(LiquidityColumn, text["LiquidityColumn"].Value, Numeric: true, Priority: 3),
         ];
-        EligibilityText = string.Format(
-            CultureInfo.InvariantCulture,
-            text["EligibilityFormat"].Value,
-            displayFormatter.FormatPrice(options.Value.MinimumPrice),
-            options.Value.MinimumMarketplaces,
-            options.Value.MinimumLiquidityScore);
+        EligibilityText = options.Value.MinimumTradedDays.TryGetValue(read.Game.Slug, out var tradedDays)
+            ? string.Format(CultureInfo.InvariantCulture, text["EligibilityTradedFormat"].Value, tradedDays,
+                displayFormatter.FormatMarketValue(options.Value.MinimumDailyTradedValue.GetValueOrDefault(read.Game.Slug)))
+            : string.Format(
+                CultureInfo.InvariantCulture,
+                text["EligibilityFormat"].Value,
+                displayFormatter.FormatPrice(options.Value.MinimumPrice),
+                options.Value.MinimumMarketplaces,
+                options.Value.MinimumLiquidityScore);
 
         // The read model has no short name of the game; its slug in capitals is the tag of the title patterns ("CS2").
         var values = new Dictionary<string, string>(StringComparer.Ordinal)

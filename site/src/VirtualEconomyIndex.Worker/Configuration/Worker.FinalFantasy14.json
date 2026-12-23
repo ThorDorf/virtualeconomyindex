@@ -35,11 +35,20 @@
   "Movers": {
     "MinimumTradedDays": {
       "ffxiv": 25
+    },
+    "MinimumDailyTradedValue": {
+      "ffxiv": 250000
     }
   },
   "HistoryBackcast": {
     "SourcePriority": {
       "40": "UniversalisSales"
+    },
+    "SourceRules": {
+      "UniversalisSales": {
+        "WindowDays": 5,
+        "MaximumAnchorDistanceDays": 7
+      }
     }
   },
   "IndexationGate": {

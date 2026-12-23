@@ -26,6 +26,12 @@ public sealed class MoversListOptions
     [Range(0, 100)]
     public int MinimumLiquidityScore { get; set; } = 40;
 
+    /// <summary><c>Movers:MinimumTradedDays</c>: by game slug, the days with trades in the last 30 that take the place of marketplaces and liquidity.</summary>
+    public Dictionary<string, int> MinimumTradedDays { get; } = new(StringComparer.Ordinal);
+
+    /// <summary><c>Movers:MinimumDailyTradedValue</c>: by game slug, what players must pay for an item on an average day.</summary>
+    public Dictionary<string, decimal> MinimumDailyTradedValue { get; } = new(StringComparer.Ordinal);
+
     /// <summary>The methodology page of the movers lists.</summary>
     [Required]
     public string MethodologyPath { get; set; } = "/methodology/movers/";

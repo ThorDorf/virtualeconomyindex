@@ -30,7 +30,14 @@ public sealed class MoversJobOptions
 
     /// <summary>
     /// <c>Movers:MinimumTradedDays:&lt;game slug&gt;</c>: for a game whose exchange publishes its trades, the days with trades an item needs in the last
-    /// 30. The offers of a rarely traded item jump by a thousand percent without any news in it.
+    /// 30, in place of <see cref="MinimumMarketplaces"/> and <see cref="MinimumLiquidityScore"/>. The offers of a rarely traded item jump by a
+    /// thousand percent without any news in it.
     /// </summary>
     public Dictionary<string, int> MinimumTradedDays { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// <c>Movers:MinimumDailyTradedValue:&lt;game slug&gt;</c>: for the same games, what players must pay for an item on an average day of the last 30,
+    /// in the currency of the game. Without it the list leads with items of a few coins.
+    /// </summary>
+    public Dictionary<string, decimal> MinimumDailyTradedValue { get; } = new(StringComparer.Ordinal);
 }
