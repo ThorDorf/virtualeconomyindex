@@ -10,17 +10,24 @@
 @using VirtualEconomyIndex.Web.Pages.Items.Surprise
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel> Text
+@inject VirtualEconomyIndex.Web.Features.Images.IItemPictureColour PictureColour
+@inject VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexPageBodyBuilder IndexPages
 @functions {
-  /// <summary>The colour of the index stage, as on the home page.</summary>
-  private const int IndexTint = 7;
-
   /// <summary>The colour of the "Surprise me" stage, as on the home page.</summary>
   private const int SurpriseTint = 3;
 }
 @{
   var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
-@if (Model.Stage is not null)
+@if (Model.Showroom is not null)
+{
+  <vc:item-showroom content="@Model.Showroom" />
+}
+else if (Model.RouteMap is not null)
+{
+  <partial name="~/Pages/RouteMaps/_RouteMapPage.cshtml" model="Model.RouteMap" />
+}
+else if (Model.Stage is not null)
 {
   <vc:stage content="@Model.Stage" />
 }
@@ -36,15 +43,12 @@ else
     }
   </div>
 }
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 400)" />
-@if (Model.Categories.Any(category => category.ImageKey is not null))
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 100)" />
+@if (Model.Showroom is null && Model.Categories.Any(category => category.ImageKey is not null))
 {
   <vc:picture-navigation label="@Model.CategoriesHeading" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
 }
-@if (Model.RouteMap is not null)
-{
-  <partial name="~/Pages/RouteMaps/_RouteMapPage.cshtml" model="Model.RouteMap" />
-}
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 100, 300)" />
 @if (Model.ColourWall is not null)
 {
   <vc:colour-wall content="@Model.ColourWall" />
@@ -69,6 +73,7 @@ else
     }
   </section>
 }
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
 @if (Model.SealedProductKinds.Count > 0)
 {
   <section class="page-section" aria-labelledby="sealed-heading">
@@ -86,7 +91,7 @@ else
     </ul>
   </section>
 }
-@if (Model.Categories.Count > 0 && Model.Categories.All(category => category.ImageKey is null))
+@if (Model.Categories.Count > 0 && (Model.Showroom is not null || Model.Categories.All(category => category.ImageKey is null)))
 {
   <section class="page-section" aria-labelledby="categories-heading">
     <h2 id="categories-heading">@Model.CategoriesHeading</h2>
@@ -170,7 +175,7 @@ else
 @if (Model.Chart is { ValueText: not null } chart)
 {
   <div class="page-section hub-index">
-    <vc:stage heading-level="2" content="@(new StageContent(chart.Title, Lead: chart.BaseStatement, Tint: IndexTint, Number: chart.ValueText, ChangePercent: chart.ChangePercent, ChangeWindow: Text["Window" + chart.Data.Range].Value, Note: Text["IndexNote"].Value, Points: chart.Data.Points, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: chart.Path))" />
+    <vc:stage heading-level="2" content="@(new StageContent(chart.Title, Lead: chart.BaseStatement, Tint: IndexPages.StageHue(chart.Path.Trim('/').Split('/')[^1]), Number: chart.ValueText, Note: Text["IndexNote"].Value, Points: chart.Data.Points, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: chart.Path))" />
   </div>
 }
 @if (Model.NewestContainers.Count > 0)
@@ -193,9 +198,9 @@ else
   {
     <vc:stage heading-level="2" content="@Model.PricePlay" />
   }
-  <vc:stage heading-level="2" content="@(new StageContent(Text["SurpriseHeading"].Value, Lead: Text.ForGame("SurpriseLead", Model.GameShortName), Tint: SurpriseTint, ActionText: Text["SurpriseAction"].Value, ActionUrl: SurpriseMeEndpointModule.PathFor(Model.GameSlug)))" />
+  <vc:stage heading-level="2" content="@(new StageContent(Text["SurpriseHeading"].Value, Lead: Text.ForGame("SurpriseLead", Model.GameShortName), ImageKey: Model.SurpriseImageKey, Tint: PictureColour.GetHueStep(Model.SurpriseImageKey) ?? SurpriseTint, ActionText: Text["SurpriseAction"].Value, ActionUrl: SurpriseMeEndpointModule.PathFor(Model.GameSlug)))" />
 </div>
-@if (Model.Tiles.Count > 0 && Model.Stage is null)
+@if (Model.Tiles.Count >= Model.MarketTileMinimumCount && Model.Stage is null && Model.RouteMap is null)
 {
   <section class="page-section" aria-labelledby="market-heading">
     <h2 id="market-heading">@Text["MarketHeading"]</h2>

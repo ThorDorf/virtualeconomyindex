@@ -2,45 +2,48 @@
 title: "Refined metal"
 working-title: ""
 slug: "refined-metal"
-description: "Refined metal is a crafting material in Team Fortress 2 that players use as small change. See what it is made of and how to read a price like 1.33 ref."
+description: "Refined metal is what Team Fortress 2 players use as small change. Learn how it is made from weapons, and how scrap and reclaimed metal fit in."
 type: glossary
 status: published
 game: tf2
 author: editorial-team
 reviewer: ""
 reviewed: ""
-published: 2026-12-23
-updated: 2026-12-23
+published: 2026-12-22
+updated: 2026-12-22
 machine-assisted: true
 term: "Refined metal"
-short-definition: "Refined metal is a crafting material in Team Fortress 2 that players use as small change. One is made of three reclaimed metal."
+short-definition: "Refined metal is an item in Team Fortress 2 that is crafted from spare weapons and used by players as money for smaller trades."
 related-tools: []
-related-items: []
+related-items:
+  - mann-co-supply-crate-key
 related-terms:
-  - supply-crate-key
   - virtual-economy
+  - spread
+  - strange
 disclosure: none
 ---
 
-Refined metal is a crafting material in Team Fortress 2 that players use as small change. One is made of three reclaimed metal.
+Refined metal is an item in Team Fortress 2 that is crafted from spare weapons and used by players as money for smaller trades.
 
 ## Explanation
 
-It starts with weapons that nobody needs. Two weapons of the same class melt into one scrap metal. Three scrap make one reclaimed metal, and three reclaimed make one refined metal. So one refined metal, or "ref", is eighteen old weapons.
+Two weapons of the same class make one scrap metal. Three scrap make one reclaimed, and three reclaimed make one refined. One refined is therefore nine scrap, or eighteen weapons. Traders write "ref".
 
-Hats can be crafted from it, but its main use is to pay. Cheap items are priced in metal and dear ones in keys.
+Weapons drop for free while people play, so new metal is made every day. Keys, the larger unit, have to be bought from the game's store. Over the years more and more refined metal has therefore been needed to buy one key.
 
-The decimals look odd until you know the parts. A scrap is a ninth of a refined, written 0.11, and a reclaimed is a third, written 0.33. A price of 1.33 ref is one refined and one reclaimed.
-
-Weapons drop while people play, so new metal arrives every day. That is why a key costs far more metal now than ten years ago. An old price in metal says little unless you know the year.
+None of the marketplaces we read sells refined metal for dollars. That is why our pages show prices in dollars and in keys, and not in metal.
 
 ## Example
 
-A hat costs 2.55 ref. You pay with two refined, one reclaimed and two scrap: 2 plus 0.33 plus 0.22.
+A price of 1.33 ref is one refined and one reclaimed metal. A price of 0.11 ref is one scrap. One key costs {{price:mann-co-supply-crate-key}}.
 
-Source: [Team Fortress Wiki, Refined Metal](https://wiki.teamfortress.com/wiki/Refined_Metal).
+Source: [Team Fortress 2 Wiki, Mann Co. Supply Crate Key](https://wiki.tf2.com/wiki/Key).
 
 ## Related terms
 
-- [Mann Co. Supply Crate Key](/glossary/supply-crate-key/)
 - [Virtual economy](/glossary/virtual-economy/)
+- [Spread](/glossary/spread/)
+- [Strange](/glossary/strange/)
+
+More detail: [Why Team Fortress 2 prices are in keys and metal](/learn/why-team-fortress-2-prices-are-in-keys-and-metal/).

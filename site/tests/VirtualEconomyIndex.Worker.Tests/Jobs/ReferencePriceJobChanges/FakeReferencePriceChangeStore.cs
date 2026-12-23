@@ -57,6 +57,20 @@ internal sealed class FakeReferencePriceChangeStore : IReferencePriceChangeStore
                 .Select(variant => new ReferencePriceHistoryRow(variant, DailyByDaysAgo[(variant, daysAgo)]))]);
     }
 
+    public Dictionary<int, decimal[]> TradingCardCloses { get; } = [];
+
+    public Task<IReadOnlyList<ReferencePriceHistoryRow>> ReadTradingCardClosesAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        DateOnly afterDate,
+        CancellationToken cancellationToken)
+    {
+        StatementCount++;
+        return Task.FromResult<IReadOnlyList<ReferencePriceHistoryRow>>(
+            [.. variantIdentifiers
+                .Where(TradingCardCloses.ContainsKey)
+                .SelectMany(variant => TradingCardCloses[variant].Select(close => new ReferencePriceHistoryRow(variant, close)))]);
+    }
+
     public DateOnly DailyReferenceToday { get; set; }
 
     public Task<IReadOnlyList<ReferencePriceVolumeRow>> ReadVolumesAsync(

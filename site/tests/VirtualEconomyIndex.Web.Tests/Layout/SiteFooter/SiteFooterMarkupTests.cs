@@ -118,14 +118,14 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
     }
 
     [Fact]
-    public async Task The_consent_button_is_a_tertiary_button_when_the_consent_platform_is_enabled()
+    public async Task The_consent_button_looks_like_the_links_beside_it_when_the_consent_platform_is_enabled()
     {
         var document = await LoadAsync(host.Enabled);
 
         var button = document.QuerySelector("[data-consent-settings]")!;
         Assert.Equal("BUTTON", button.TagName);
         Assert.Equal("button", button.GetAttribute("type"));
-        Assert.Equal("button button--tertiary button--medium", button.ClassName);
+        Assert.Equal("site-footer__link site-footer__button", button.ClassName);
         Assert.Equal("Cookie settings", button.TextContent.Trim());
         Assert.Same(document.QuerySelector(".site-footer__legal"), button.ParentElement);
     }

@@ -54,6 +54,18 @@ public sealed class ConnectorPollTallyTests
         Assert.Equal("second", tally.LastResumeCursor);
     }
 
+    [Fact]
+    public void An_offer_above_the_maximum_price_is_left_out()
+    {
+        var tally = new ConnectorPollTally(Index, 20, maximumPrice: 5000m);
+
+        tally.Add(Observation(KnownName, 700_000m));
+        tally.Add(Observation(KnownName, 5000m));
+
+        Assert.Equal(5000m, Assert.Single(tally.Matched).Observation.LowestPrice);
+        Assert.Equal((2, 0), (tally.FetchedCount, tally.InvalidCount));
+    }
+
     private static MarketplaceObservation Observation(string name, decimal price)
     {
         return new MarketplaceObservation(name, null, price, "USD", 1, null, null, null, null, Now, null);

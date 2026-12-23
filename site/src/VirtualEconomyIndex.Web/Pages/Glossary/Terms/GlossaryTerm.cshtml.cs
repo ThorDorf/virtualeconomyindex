@@ -110,7 +110,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
             ["definition"] = FirstSentence(shortDefinition),
         };
         var games = (await gameListQuery.GetAsync(cancellationToken)).Games;
-        if (games.FirstOrDefault(game => frontMatter.Game.HasSlug(game.Slug)) is { } game)
+        if (games.FirstOrDefault(game => game.Slug == frontMatter.Game?.ToGameSlug()) is { } game)
         {
             patternValues["gameTag"] = game.ShortName;
         }
@@ -159,7 +159,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         }
 
         var titleByPath = (await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken))
-            .Where(summary => summary.GameSlug is null || frontMatter.Game.HasSlug(summary.GameSlug) || games.Any(game => game.Slug == summary.GameSlug))
+            .Where(summary => summary.GameSlug is null || summary.GameSlug == frontMatter.Game?.ToGameSlug() || games.Any(game => game.Slug == summary.GameSlug))
             .GroupBy(summary => summary.UrlPath, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First().Title, StringComparer.Ordinal);
         var candidates = frontMatter.RelatedTerms
@@ -190,7 +190,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
     {
         var candidates = frontMatter.RelatedTools
             .SelectMany(toolCatalogue.FindInEveryGame)
-            .Where(tool => frontMatter.Game == ContentGame.All || frontMatter.Game.HasSlug(tool.GameSlug))
+            .Where(tool => frontMatter.Game == ContentGame.All || tool.GameSlug == frontMatter.Game?.ToGameSlug())
             .Select(tool => new LinkCandidate(
                 localizerFactory.Create(tool.ResourceType)[tool.TitleResourceKey].Value,
                 GlossaryPaths.Tool(tool.GameSlug, tool.ToolSlug),

@@ -168,6 +168,7 @@ public sealed partial class RuneScapeCatalogueImportJob(
                 item.Name,
                 Attributes: new RuneScapeItem(item.Identifier, item.IsMembersOnly, item.BuyLimit, item.LowAlchemyValue, item.HighAlchemyValue, item.StoreValue)))
             .ToList();
+        var pictures = options.Get(gameName).Pictures;
         var sourceKeys = entries.Select(entry => entry.SourceKey).ToList();
 
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
@@ -175,13 +176,14 @@ public sealed partial class RuneScapeCatalogueImportJob(
         // Read without the entity: the MySQL provider cannot read a DATE column into DateOnly.
         var stored = await database.Set<Item>()
             .Where(item => item.GameIdentifier == game && sourceKeys.Contains(item.SourceKey))
-            .Select(item => new { item.Identifier, item.SourceKey, item.Name, item.CategoryIdentifier, item.AttributesJson })
+            .Select(item => new { item.Identifier, item.SourceKey, item.Name, item.CategoryIdentifier, item.ImageSourceUrl, item.AttributesJson })
             .ToDictionaryAsync(item => item.SourceKey, StringComparer.Ordinal, cancellationToken);
 
         var added = new List<(Item Item, ItemVariant Variant)>();
         var changedCount = 0;
         foreach (var (sourceKey, name, attributes) in entries)
         {
+            var picture = pictures.GetValueOrDefault(name);
             int? category = categories[RuneScapeCategories.GetCategoryName(attributes)];
             if (!stored.TryGetValue(sourceKey, out var current))
             {
@@ -193,6 +195,7 @@ public sealed partial class RuneScapeCatalogueImportJob(
                     SourceKey = sourceKey,
                     Name = name,
                     Slug = PlaceholderSlugPrefix + sourceKey,
+                    ImageSourceUrl = picture,
                     Status = ItemStatus.Active,
                     AttributesJson = GameAttributeSerializer.Serialize(attributes),
                     UpdatedAtUtc = nowUtc,
@@ -211,6 +214,7 @@ public sealed partial class RuneScapeCatalogueImportJob(
             }
             else if (!string.Equals(current.Name, name, StringComparison.Ordinal)
                 || current.CategoryIdentifier != category
+                || !string.Equals(current.ImageSourceUrl, picture, StringComparison.Ordinal)
                 || !Equals(GameAttributeSerializer.Deserialize<RuneScapeItem>(current.AttributesJson), attributes))
             {
                 var attributesJson = GameAttributeSerializer.Serialize(attributes);
@@ -220,6 +224,7 @@ public sealed partial class RuneScapeCatalogueImportJob(
                         setters => setters
                             .SetProperty(item => item.Name, name)
                             .SetProperty(item => item.CategoryIdentifier, category)
+                            .SetProperty(item => item.ImageSourceUrl, picture)
                             .SetProperty(item => item.AttributesJson, attributesJson)
                             .SetProperty(item => item.UpdatedAtUtc, nowUtc),
                         cancellationToken);

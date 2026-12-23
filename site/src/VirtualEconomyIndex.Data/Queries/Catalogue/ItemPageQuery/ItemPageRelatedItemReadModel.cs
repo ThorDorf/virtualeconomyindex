@@ -10,4 +10,8 @@ public sealed record ItemPageRelatedItemReadModel(
     string? ImageFileName,
     PriceReadModel? ReferencePrice,
     decimal? ChangePercent7Days,
-    string? RarityName);
+    string? RarityName)
+{
+    /// <summary>The <c>items.attributes</c> of the item, from which a trading card is drawn.</summary>
+    public string? AttributesJson { get; init; }
+}

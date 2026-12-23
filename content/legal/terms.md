@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-23
 machine-assisted: true
 ---
 
@@ -68,9 +68,9 @@ If you break these rules, we may block your address, key or account without noti
 The site's data is a collection of prices from third parties, together with figures we calculate ourselves. These rules apply:
 
 - **Personal use.** You may read the pages and use the figures for your own purposes, free of charge.
-- **Free API and embeds.** Index values, daily closes and the open dataset of daily aggregates are free to quote and embed, with attribution to virtualeconomyindex.com and a link to the page the figure comes from, under the licence stated with the dataset (). When you show a figure, keep the source name and the time beside it.
+- **Free API and embeds.** Index values, daily closes and the open dataset of daily aggregates are free to quote and embed, with attribution to virtualeconomyindex.com and a link to the page the figure comes from, under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). When you show a figure, keep the source name and the time beside it.
 - **Paid plans.** What you may do with data beyond this, for example commercial use of the API, bulk export or webhooks, is set by the plan you buy and by the terms shown with it.
-- **No resale.** You may not sell, rent, sub-license or redistribute our data, or a third party's raw price list that we show, as a data product or API of your own. Third-party prices remain subject to the rights of their sources.
+- **No resale.** Except for figures under that open licence, you may not sell, rent, sub-license or redistribute our data, or a third party's raw price list that we show, as a data product or API of your own. Third-party prices remain subject to the rights of their sources.
 
 All other rights stay with us or with the owners of the data. A right we do not grant here is not granted.
 

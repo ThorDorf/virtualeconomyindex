@@ -1,11 +1,5 @@
 using System.Net;
 using AngleSharp.Html.Parser;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using VirtualEconomyIndex.Web.Components.Navigation;
-using VirtualEconomyIndex.Web.Pages.Errors;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.StyleGuide;
 
@@ -14,22 +8,9 @@ namespace VirtualEconomyIndex.Web.Tests.Components.ErrorPages;
 /// <summary>The 404 and 500 pages and the static 500 file (task DES-071). Cases: <c>not-found</c>, <c>server-error</c>.</summary>
 public sealed class ErrorPagesTests : IDisposable
 {
-    private readonly HostingWebApplicationFactory hostingFactory = new();
-    private readonly WebApplicationFactory<Program> factory;
+    private readonly HostingWebApplicationFactory factory = new();
 
-    /// <summary>The site with one header entry of its own instead of the real ones.</summary>
-    public ErrorPagesTests() => factory = hostingFactory.WithWebHostBuilder(builder =>
-        builder.ConfigureTestServices(services =>
-        {
-            services.RemoveAll<INavigationEntryProvider>();
-            services.AddScoped<INavigationEntryProvider, HeaderProvider>();
-        }));
-
-    public void Dispose()
-    {
-        factory.Dispose();
-        hostingFactory.Dispose();
-    }
+    public void Dispose() => factory.Dispose();
 
     [Fact]
     public async Task An_unknown_url_answers_404_with_the_page_body_and_one_heading()
@@ -60,7 +41,7 @@ public sealed class ErrorPagesTests : IDisposable
     }
 
     [Fact]
-    public async Task The_404_page_offers_search_the_home_link_and_every_page_of_the_header()
+    public async Task The_404_page_offers_search_and_places_that_belong_to_no_single_game()
     {
         using var client = factory.CreateClient();
 
@@ -71,7 +52,7 @@ public sealed class ErrorPagesTests : IDisposable
         Assert.NotNull(form);
         Assert.NotNull(form.QuerySelector("input#error-search-input"));
         var links = document.QuerySelectorAll(".error-page__links a").Select(link => link.GetAttribute("href") ?? string.Empty).ToArray();
-        Assert.Equal(["/", "/header-page/"], links);
+        Assert.Equal(["/", "/movers/", "/play/higher-or-lower/"], links);
     }
 
     [Fact]
@@ -132,16 +113,6 @@ public sealed class ErrorPagesTests : IDisposable
         var document = await StyleGuideDocument.LoadAsync(styleGuideFactory, "error-page");
 
         Assert.Equal(heading, document.Case(caseName).QuerySelector("h1")?.TextContent);
-    }
-
-    private sealed class HeaderProvider : INavigationEntryProvider
-    {
-        public ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken)
-        {
-            IReadOnlyList<NavigationEntry> entries =
-                [new NavigationEntry(NavigationArea.Header, "LinkHome", typeof(ErrorPageBodyModel), "/header-page/", 1, null)];
-            return ValueTask.FromResult(entries);
-        }
     }
 
     private static string RepositoryRoot()

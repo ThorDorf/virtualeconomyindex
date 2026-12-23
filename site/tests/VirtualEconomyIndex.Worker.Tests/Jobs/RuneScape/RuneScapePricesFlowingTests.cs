@@ -100,6 +100,11 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         // The same list again changes nothing.
         Assert.Contains("0 added, 0 changed", (await RunAsync(provider, gameName + "CatalogueImportJob")).Summary, StringComparison.Ordinal);
 
+        // A picture that is not one of ours goes; a drawing that is named in the configuration comes.
+        await ReadAsync("UPDATE items SET image_source_url = '/images/other.svg' WHERE source_key = '4151'; SELECT ROW_COUNT()");
+        Assert.Contains("0 added, 1 changed", (await RunAsync(provider, gameName + "CatalogueImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Equal(0m, await ReadAsync("SELECT COUNT(*) FROM items WHERE source_key = '4151' AND image_source_url IS NOT NULL"));
+
         var poll = await RunAsync(provider, JobScheduleReader.ConnectorPollingJobNamePrefix + connectorName);
         Assert.Contains("matched=3 unmatched=1 invalid=0 changed=3 rejected=0 unconvertible=0", poll.Summary, StringComparison.Ordinal);
         await RunAsync(provider, "ReferencePriceJob");

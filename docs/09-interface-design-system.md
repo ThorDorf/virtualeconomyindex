@@ -739,7 +739,7 @@ Targets at the 75th percentile on mobile: Largest Contentful Paint 1.8 seconds (
 | Budget (compressed, first party) | Limit |
 |---|---|
 | HTML document | 60 KB (item page) |
-| CSS | 30 KB, one file `site.css`, render-blocking in `<head>` |
+| CSS | 30 KB: `site.css` on every page, and a small style sheet for each component that only a few pages use (`Styles/page-components/`), render-blocking in `<head>` |
 | Script on every page | 12 KB total |
 | Script per page including the chart library | 100 KB |
 | Font | one file, 50 KB |

@@ -1,31 +1,22 @@
 @model VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel> Text
 @using VirtualEconomyIndex.Web.Pages.Errors
-@using VirtualEconomyIndex.Web.Components.Navigation
-@inject INavigationService NavigationService
-@inject Microsoft.Extensions.Localization.IStringLocalizerFactory LocalizerFactory
+@using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Components.TagHelpers
 @addTagHelper *, VirtualEconomyIndex.Web
-@{
-    // Only registered pages have a header entry, so no link leads to a page that answers 404 (owner report 2026-12-20).
-    var headerEntries = Model.Kind == ErrorPageKind.NotFound
-        ? await NavigationService.GetEntriesAsync(NavigationArea.Header, Context.RequestAborted)
-        : [];
-}
 @if (Model.Kind == ErrorPageKind.NotFound)
 {
     <div class="error-page" data-error-kind="not-found">
+        <item-image image-key="object:planet-violet" alt="" size="256" class="error-page__image" />
         <h1>@Text["NotFoundTitle"]</h1>
         <p class="error-page__text">@Text["NotFoundText"]</p>
         <div class="error-page__search">
             <vc:search-box identifier="@Model.SearchInputIdentifier" />
         </div>
         <ul class="error-page__links">
-            <li><a href="/">@Text["LinkHome"]</a></li>
-            @foreach (var entry in headerEntries)
-            {
-                <li><a href="@entry.Path">@NavigationLabel.Resolve(entry, LocalizerFactory)</a></li>
-            }
+            <li><a button-variant="Primary" href="/">@Text["LinkHome"]</a></li>
+            <li><a button-variant="Secondary" href="@WhereNext.Path(WhereNextPlace.Movers)">@Text["LinkMovers"]</a></li>
+            <li><a button-variant="Secondary" href="@WhereNext.Path(WhereNextPlace.Game)">@Text["LinkGame"]</a></li>
         </ul>
     </div>
 }

@@ -2,47 +2,48 @@
 title: "Rust item store"
 working-title: ""
 slug: "rust-item-store"
-description: "The Rust item store sells a small set of skins for a limited time and changes about once a week. After that, only other players can sell you the skin."
+description: "The Rust item store sells a small set of skins for about a week. After that a skin can only be bought from other players. See what that does to prices."
 type: glossary
 status: published
 game: rust
 author: editorial-team
 reviewer: ""
 reviewed: ""
-published: 2026-12-23
-updated: 2026-12-23
+published: 2026-12-22
+updated: 2026-12-22
 machine-assisted: true
 term: "Rust item store"
-short-definition: "The Rust item store sells a small set of skins for a limited time. It changes about once a week, and then those skins are no longer sold there."
+short-definition: "The Rust item store is the shop inside Rust and on Steam where new skins are sold at a fixed price, usually for about a week."
 related-tools: []
-related-items: []
+related-items:
+  - alien-relic-smg
 related-terms:
   - steam-community-market
-  - steam-wallet
   - liquidity
+  - rust-twitch-drop
 disclosure: none
 ---
 
-The Rust item store sells a small set of skins for a limited time. It changes about once a week, and then those skins are no longer sold there.
+The Rust item store is the shop inside Rust and on Steam where new skins are sold at a fixed price, usually for about a week.
 
 ## Explanation
 
-Most Rust skins are designed by players. Facepunch, the studio behind the game, picks some of them and sells them in the store at a fixed price. After about a week the next set takes their place.
+Players design most of the skins and submit them to the Steam Workshop. Facepunch, the studio behind Rust, chooses a few and puts them on sale. The selection changes roughly once a week.
 
-From that moment nobody can buy a new copy. The number of skins stays as it is, and the price is whatever players agree on. Skins that sold badly in their week are scarce later. Skins that everybody bought stay cheap.
+While a skin is in the store, its price is known and nobody has a reason to pay another player more. When it leaves, no more copies are sold. From then on the price depends on how many were bought in that week and how many people want one later.
 
-So the store price says little about the future. When the store opened in 2015, one shirt fell from $3 to about five cents on the market, and a pistol skin rose above its store price in the same week.
-
-A few items are always in the store. They cannot be resold, so they have a store price and no market price.
+A separate, permanent part of the store opened in November 2021. The studio said that its items cannot be resold or traded, so they never get a price between players.
 
 ## Example
 
-A door skin costs $4 in the store. It is offered at $3 a week later, because many buyers changed their mind. Two years on it costs $9, as only few are still for sale.
+When the store opened in November 2015, PC Gamer compared two items that both cost about $3 there. A red pistol skin was already offered at almost $5 on the market. A camouflage T-shirt was offered at about five cents.
 
-Source: [Rust, permanent store](https://rust.facepunch.com/news/permanent-store).
+Sources: [PC Gamer on the opening of the item store](https://www.pcgamer.com/steam-item-stores-roll-out-with-new-update-debut-in-rust), [Facepunch on the permanent store](https://rust.facepunch.com/news/permanent-store).
 
 ## Related terms
 
 - [Steam Community Market](/glossary/steam-community-market/)
-- [Steam Wallet](/glossary/steam-wallet/)
 - [Liquidity](/glossary/liquidity/)
+- [Rust Twitch drop](/glossary/rust-twitch-drop/)
+
+More detail: [How Rust skin prices work](/learn/how-rust-skin-prices-work/).

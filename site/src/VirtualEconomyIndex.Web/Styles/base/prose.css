@@ -114,3 +114,19 @@
   font-family: var(--font-mono);
   font-size: var(--text-data);
 }
+
+/* A block of code keeps its lines and scrolls inside its own frame. */
+.prose pre {
+  max-width: 100%;
+  margin: 16px 0;
+  padding: 16px;
+  overflow-x: auto;
+  border-radius: var(--radius-small);
+  background: var(--color-raised);
+}
+
+.prose pre code {
+  padding: 0;
+  overflow-wrap: normal;
+  background: none;
+}

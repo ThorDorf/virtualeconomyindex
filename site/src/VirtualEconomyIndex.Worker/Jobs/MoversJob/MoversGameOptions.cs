@@ -19,7 +19,10 @@ public sealed class MoversGameOptions
     [Range(0, 100)]
     public int? MinimumLiquidityScore { get; set; }
 
-    /// <summary>The lowest value traded in 24 hours, in the currency of the game: a thin market is easy to push. Null for no such filter.</summary>
+    /// <summary>
+    /// The lowest value traded in a day, in the currency of the game: a thin market is easy to push. It is the volume of the last 24 hours,
+    /// and the average of the last 30 days where <see cref="MinimumTradedDays"/> is set. Null for no such filter.
+    /// </summary>
     [Range(typeof(decimal), "0", "1000000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal? MinimumDailyTradedValue { get; set; }
 

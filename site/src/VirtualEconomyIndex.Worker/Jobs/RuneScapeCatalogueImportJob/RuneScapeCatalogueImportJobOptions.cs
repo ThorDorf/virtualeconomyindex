@@ -31,4 +31,7 @@ public sealed class RuneScapeCatalogueImportJobOptions
     /// <summary>Items written per transaction (at most 1,000, TECH-3).</summary>
     [Range(1, 1000)]
     public int BatchSize { get; set; }
+
+    /// <summary>Our own pictures by item name (<c>wwwroot/images/drawn/</c>); the source has pictures of the publisher, which we may not show.</summary>
+    public Dictionary<string, string> Pictures { get; } = new(StringComparer.Ordinal);
 }

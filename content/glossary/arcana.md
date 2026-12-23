@@ -2,47 +2,49 @@
 title: "Arcana"
 working-title: ""
 slug: "arcana"
-description: "An Arcana is a Dota 2 item of the rarest kind. It changes the look, the animations and the sounds of one hero, but never its strength. See what it costs."
+description: "An Arcana is the highest grade of item in Dota 2 and changes how a hero looks, moves and sounds. See what one costs and why some cannot be bought."
 type: glossary
 status: published
 game: dota2
 author: editorial-team
 reviewer: ""
 reviewed: ""
-published: 2026-12-23
-updated: 2026-12-23
+published: 2026-12-22
+updated: 2026-12-22
 machine-assisted: true
 term: "Arcana"
-short-definition: "An Arcana is a Dota 2 item of the rarest kind that changes nearly everything about how one hero looks and sounds."
+short-definition: "An Arcana is an item of the highest grade in Dota 2. It changes a hero's whole appearance, usually with new effects, animations and voice lines."
 related-tools: []
-related-items: []
+related-items:
+  - manifold-paradox
+  - fractal-horns-of-inner-abysm
 related-terms:
-  - steam-community-market
-  - trade-hold
+  - dota-2-courier
+  - inscribed
   - liquidity
 disclosure: none
 ---
 
-An Arcana is a Dota 2 item of the rarest kind that changes nearly everything about how one hero looks and sounds.
+An Arcana is an item of the highest grade in Dota 2. It changes a hero's whole appearance, usually with new effects, animations and voice lines.
 
 ## Explanation
 
-Most cosmetic items replace one part of a hero, such as a hat or a weapon. An Arcana goes further. It can bring a new model, new animations, new icons for the abilities and even new lines of speech. The first one, for Lina, came out in 2013.
+There are two kinds, and they behave very differently on the market.
 
-It never makes a hero stronger. You pay for the look alone, so the price follows how many people play that hero and like the design.
+Some Arcanas are sold in the game's store for $35 each, without an end date. Players can resell these, and the store price sets the upper limit: nobody pays much more to another player than Valve asks. Offers from players are often well below it.
 
-How an Arcana came into the world matters just as much. Some were sold in the store of the game for a fixed price. Others could only be earned with a battle pass, during a few weeks, and never returned.
-
-Not every Arcana can be sold on. Whether yours can be traded is written in its description in your Steam inventory, and items that cannot be traded have no market price at all.
+Others were rewards of a Battle Pass and could be earned during one season only. They are tied to the account. They cannot be traded or sold, so they have no market price, however rare they are.
 
 ## Example
 
-A player buys an Arcana from another player on a marketplace. Someone else earned one from a battle pass, and theirs is bound to the account. The first has a price today, the second has none.
+Manifold Paradox is the Arcana for Phantom Assassin and is sold in the store for $35. From other players it costs {{price:manifold-paradox}}.
 
-Source: [Hawk Live, all Arcanas](https://hawk.live/posts/how-many-arcanas-in-dota-2-and-how-to-get-them-all).
+Source: [Esports.gg, How to get Arcanas in Dota 2](https://esports.gg/guides/dota-2/how-to-get-arcanas-dota-2).
 
 ## Related terms
 
-- [Steam Community Market](/glossary/steam-community-market/)
-- [Trade hold](/glossary/trade-hold/)
+- [Courier](/glossary/dota-2-courier/)
+- [Inscribed](/glossary/inscribed/)
 - [Liquidity](/glossary/liquidity/)
+
+More detail: [What makes a Dota 2 item expensive](/learn/what-makes-a-dota-2-item-expensive/).

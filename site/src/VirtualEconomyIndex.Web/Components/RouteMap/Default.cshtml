@@ -1,5 +1,6 @@
 @model VirtualEconomyIndex.Web.Components.RouteMap.RouteMapContent
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.RouteMap.RouteMapViewComponent> Text
+<require-style name="route-map" />
 @functions {
   private static string Number(decimal? value) => value?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
 }
@@ -7,9 +8,20 @@
   var heading = ViewData["Identifier"] + "-heading";
 }
 <require-script name="route-map" />
-<section class="page-section route-map" aria-labelledby="@heading" data-enhance="route-map" data-colour-ink="light"
+<section class="route-map @(Model.PageHeading is null ? "page-section" : "route-map--opening")" aria-labelledby="@heading" data-enhance="route-map" data-colour-ink="light"
          data-tax="@Number(Model.SaleTaxPercent)" data-currency="@Model.CurrencyText" data-jumps="@System.Text.Json.JsonSerializer.Serialize(Model.Jumps)"
          data-text-gain="@Text["HeadingChosen." + Model.GameSlug]" data-text-loss="@Text["HeadingChosenLoss." + Model.GameSlug]" data-text-none="@Text["HeadingChosenNone." + Model.GameSlug]" data-text-trip="@Text["Trip." + Model.GameSlug]">
+  @if (Model.PageHeading is not null)
+  {
+    <div class="route-map__opening">
+      <vc:breadcrumb trail="@Model.Trail" />
+      <h1>@Model.PageHeading</h1>
+      @if (Model.PageLead is not null)
+      {
+        <p>@Model.PageLead</p>
+      }
+    </div>
+  }
   <div class="route-map__words" aria-live="polite">
     <h2 id="@heading">@Model.Heading</h2>
     @if (Model.ItemUrl is not null)
@@ -41,6 +53,7 @@
       <g class="route-map__hub" data-name="@hub.Name" data-ask="@Number(hub.Ask)" data-bid="@Number(hub.Bid)" data-lit="@(hub == Model.From || hub == Model.To ? "true" : "false")">
         <rect class="route-map__touch" x="@(hub.X - 40)" y="@(hub.Y - 46)" width="280" height="92" rx="20" />
         <circle class="route-map__glow" cx="@hub.X" cy="@hub.Y" r="26" />
+        <circle class="route-map__ring" cx="@hub.X" cy="@hub.Y" r="26" />
         <circle class="route-map__star" cx="@hub.X" cy="@hub.Y" r="9" />
         @{ var words = new { x = hub.X + 34, name = hub.Y - 4, price = hub.Y + 26 }; }
         @Html.Raw($"<text class=\"route-map__name\" x=\"{words.x}\" y=\"{words.name}\">{System.Net.WebUtility.HtmlEncode(hub.Name)}</text><text class=\"route-map__price\" x=\"{words.x}\" y=\"{words.price}\">{System.Net.WebUtility.HtmlEncode(hub.AskText)}</text>")

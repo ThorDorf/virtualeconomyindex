@@ -96,18 +96,22 @@
     <Message Importance="high" Condition="!Exists('$(MSBuildProjectDirectory)/Styles/site.css')" Text="Styles/site.css not found; style sheet build skipped" />
     <CallTarget Targets="RunTailwindStyleSheet" Condition="Exists('$(MSBuildProjectDirectory)/Styles/site.css')" />
     <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/wwwroot/styles/site.css')">
-      <Content Remove="wwwroot/styles/site.css" />
-      <Content Include="wwwroot/styles/site.css" />
+      <Content Remove="wwwroot/styles/*.css" />
+      <Content Include="wwwroot/styles/*.css" />
     </ItemGroup>
   </Target>
 
   <Target Name="RunTailwindStyleSheet" Inputs="@(TailwindStyleSheetInput)" Outputs="$(MSBuildProjectDirectory)/wwwroot/styles/site.css" DependsOnTargets="CollectTailwindStyleSheetInputs">
     <Exec Command="&quot;$(TailwindBinaryPath)&quot; --input Styles/site.css --output wwwroot/styles/site.css --minify" WorkingDirectory="$(MSBuildProjectDirectory)" />
+    <!-- Components that only a few pages use: one small style sheet each, loaded through require-style. -->
+    <WriteLinesToFile File="$(IntermediateOutputPath)page-components/%(PageComponentStyleSheet.Filename).css" Lines="@import &quot;%(PageComponentStyleSheet.FullPath)&quot; layer(components)%3B" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <Exec Command="&quot;$(TailwindBinaryPath)&quot; --input &quot;$(IntermediateOutputPath)page-components/%(PageComponentStyleSheet.Filename).css&quot; --output wwwroot/styles/%(PageComponentStyleSheet.Filename).css --minify" WorkingDirectory="$(MSBuildProjectDirectory)" />
   </Target>
 
   <Target Name="CollectTailwindStyleSheetInputs">
     <ItemGroup>
       <TailwindStyleSheetInput Include="Styles/**/*.css;Pages/**/*.cshtml;Components/**/*.cshtml;Components/**/*.cs" />
+      <PageComponentStyleSheet Include="Styles/page-components/*.css" />
     </ItemGroup>
   </Target>
 
