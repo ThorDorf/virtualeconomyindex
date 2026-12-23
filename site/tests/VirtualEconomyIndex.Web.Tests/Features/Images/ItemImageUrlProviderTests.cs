@@ -17,7 +17,19 @@ public sealed class ItemImageUrlProviderTests
             SteamBaseUrl = SteamBaseUrl,
             Sizes = sizes.Length == 0 ? [64, 128, 256] : [.. sizes],
             SelfHostedBasePath = "/images/items/",
+            ScryfallBaseUrl = "https://cards.example.test/",
         }));
+
+    [Theory]
+    [InlineData(64, "thumb")]
+    [InlineData(256, "thumb")]
+    [InlineData(512, "grid")]
+    public void A_card_picture_stays_on_its_own_host_in_the_size_that_fits(int width, string size)
+    {
+        var provider = BuildHost([]).GetRequiredService<IItemImageUrlProvider>();
+
+        Assert.Equal($"https://cards.scryfall.io/{size}/front/7/1/71357a3d.webp", provider.GetUrl("https://cards.scryfall.io/normal/front/7/1/71357a3d.jpg", width));
+    }
 
     [Theory]
     [InlineData(64, "48")]

@@ -32,10 +32,23 @@ public sealed class RuneScapeWikiItemClient(IHttpClientFactory httpClientFactory
         return [.. points.Where(point => point.Date < today)];
     }
 
+    public async Task<IReadOnlyList<SourceDailyPoint>> GetGuideSeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken)
+    {
+        RuneScapeWikiOptions settings = options.Get(connectorName);
+        if (settings.GuideSeriesUrl.Length == 0)
+        {
+            return [];
+        }
+
+        string item = itemIdentifier.ToString(CultureInfo.InvariantCulture);
+        await using Stream body = await GetAsync(connectorName, settings.GuideSeriesUrl.Replace("{0}", item, StringComparison.Ordinal), cancellationToken);
+        return await RuneScapeWikiResponseParser.ParseGuideSeriesAsync(body, item, settings.CurrencyCode, cancellationToken);
+    }
+
     private async Task<Stream> GetAsync(string connectorName, string path, CancellationToken cancellationToken)
     {
         using HttpClient client = httpClientFactory.CreateClient(connectorName);
-        using HttpResponseMessage response = await client.GetAsync(new Uri(path, UriKind.Relative), cancellationToken);
+        using HttpResponseMessage response = await client.GetAsync(new Uri(path, UriKind.RelativeOrAbsolute), cancellationToken);
         response.EnsureSuccessStatusCode();
         return new MemoryStream(await response.Content.ReadAsByteArrayAsync(cancellationToken), writable: false);
     }

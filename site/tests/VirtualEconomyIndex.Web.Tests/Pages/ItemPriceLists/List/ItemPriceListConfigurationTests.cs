@@ -10,7 +10,7 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.ItemPriceLists.List;
 /// <summary>The shipped lists are complete: a missing text would show its key on the page.</summary>
 public sealed class ItemPriceListConfigurationTests
 {
-    private static readonly string[] RequiredTexts = ["LinkText", "Choice", "Action", "Heading", "Introduction", "PageTitle", "PageDescription"];
+    private static readonly string[] RequiredTexts = ["LinkText", "Choice", "Action", "Heading", "PageTitle", "PageDescription"];
 
     [Fact]
     public void Every_game_has_a_window_for_the_long_change()

@@ -21,7 +21,8 @@ public sealed class ExchangeBoardSection(
         var gameSlug = context.Hub.Game.Slug;
         return builder.FindListSlug(gameSlug) is { } listSlug
             && await reader.ReadAsync(gameSlug, listSlug, cancellationToken) is { } list
-                ? builder.Build(gameSlug, listSlug, list, options.Value.BoardExcerptItems)
+                && builder.Build(gameSlug, listSlug, list, options.Value.BoardExcerptItems) is { } board
+                ? board with { UpdatedAtUtc = list.LastDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) }
                 : null;
     }
 }

@@ -1,0 +1,23 @@
+@model VirtualEconomyIndex.Web.Pages.Items.MagicPrintings.MagicPrintingsModel
+<require-style name="card-printings" />
+<section class="page-section card-printings" aria-labelledby="card-printings-heading">
+  <h2 id="card-printings-heading">@Model.Heading</h2>
+  @if (Model.Lead is not null)
+  {
+    <p class="item-grid-period">@Model.Lead</p>
+  }
+  <ul class="card-printings__row">
+    @foreach (var card in Model.Cards)
+    {
+      <li>
+        <vc:trading-card content="@card" />
+        <p class="card-printings__price numeric">@card.PriceText</p>
+        <p class="card-printings__note">@card.SetName</p>
+        @if (card.Edition is not null)
+        {
+          <p class="card-printings__note card-printings__note--followed">@card.Edition</p>
+        }
+      </li>
+    }
+  </ul>
+</section>

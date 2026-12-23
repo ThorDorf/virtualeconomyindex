@@ -8,6 +8,7 @@
     "ChangeToleranceDays": 7,
     "MaximumDaysToBuyMethodItems": 30,
     "MaximumRecipeBars": 9,
+    "OpenMethodRows": 8,
     "RecipeAverageDays": 7,
     "MaximumLeadLevel": 70,
     "ItemPageTimeLimitMilliseconds": 2000,
@@ -916,7 +917,7 @@
       "rs3": {
         "VolumeSourceNames": [ "RuneScape3Wiki", "GrandExchangeDailyVolume" ],
         "SourceUrl": "https://runescape.wiki/w/RuneScape:Real-time_Prices",
-        "ChangeWindowDays": 90,
+        "ChangeWindowDays": 365,
         "Tint": 7,
         "Showroom": {
           "ListSlug": "rares",
@@ -933,6 +934,7 @@
           },
           "rares": {
             "SortOrder": 2,
+            "ChangeWindowDays": 150,
             "Tint": 10,
             "HasTiles": true,
             "Items": [
@@ -1398,6 +1400,7 @@
           },
           "summoning-training": {
             "SortOrder": 7,
+            "ChangeWindowDays": 150,
             "Tint": 9,
             "Items": [
               { "Name": "Spirit shards" },

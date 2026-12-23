@@ -21,20 +21,18 @@
   <data name="Introduction" xml:space="preserve"><value>A reference price is the median of the lowest asks at the marketplaces we follow, so one odd price moves it very little. Old prices are marked and left out.
 
 We sell no items. A link that pays us never changes the order of a table, and nothing here is advice to buy or sell.</value><comment>{0} the game, {1} the number of category cards. An empty line starts a new paragraph. At most 90 words, without the lines a rights holder asks for.</comment></data>
-  <data name="Introduction.Magic" xml:space="preserve"><value>Prices are the TCGplayer market price of one printing of each card, read once a day through Scryfall. The card page names the set and the number. Foils, other printings and played copies cost something else.
+  <data name="Introduction.Magic" xml:space="preserve"><value>The TCGplayer market price of one non-foil printing per card, read from Scryfall once a day. The page of a card names the printing and shows what the others cost.
 
-We sell no cards, and nothing here is advice to buy or sell. This site uses TCGplayer data but is not endorsed or certified by TCGplayer.
+This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index sells no cards.
 
 Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value><comment>{0} the game. An empty line starts a new paragraph. The last paragraph is the notice the Fan Content Policy asks for (docs/expansion/sources/scryfall.md, point 9).</comment></data>
   <data name="Introduction.PoE" xml:space="preserve"><value>What players paid on the in-game Currency Exchange in the last hour with a trade, in Chaos Orbs. Current league, PC.</value></data>
   <data name="Introduction.PoE2" xml:space="preserve"><value>What players paid on the in-game Currency Exchange in the last hour with a trade, in Exalted Orbs. Current league.</value></data>
   <data name="Introduction.SkyBlock" xml:space="preserve"><value>The cheapest Bazaar offer right now, in coins. The Auction House, with its weapons, armour and pets, is not listed.</value></data>
-  <data name="Introduction.OSRS" xml:space="preserve"><value>Prices are in game gold, as items trade on the Grand Exchange, from the real-time prices of the RuneScape Wiki. One price a day closes each graph.
+  <data name="Introduction.OSRS" xml:space="preserve"><value>Grand Exchange prices from the RuneScape Wiki, closed once a day.
 
-We sell no items and no gold, and nothing here is advice to buy or sell.</value></data>
-  <data name="Introduction.RS3" xml:space="preserve"><value>Prices are in game gold, as items trade on the Grand Exchange, from the real-time prices of the RuneScape Wiki. One price a day closes each graph.
-
-We sell no items and no gold, and nothing here is advice to buy or sell.</value></data>
+We sell no items and no gold.</value></data>
+  <data name="Introduction.RS3" xml:space="preserve"><value>{0} prices as items trade on the Grand Exchange, from the real-time prices of the RuneScape Wiki. We sell no items and no gold.</value></data>
   <data name="Introduction.FFXIV" xml:space="preserve"><value>Prices are in gil, from one data center in each region: Aether, Light, Mana and Materia. Players upload them to Universalis from the market board.
 
 Virtual Economy Index sells no items and no gil, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>

@@ -12,6 +12,10 @@ public sealed class ItemPriceListDefinition
     /// <summary>True when the items stand on tiles in their own colours above the table: for items people know by their looks.</summary>
     public bool HasTiles { get; set; }
 
+    /// <summary>The days of the long price change when they differ from those of the game, for items whose history is shorter.</summary>
+    [Range(31, 365)]
+    public int? ChangeWindowDays { get; set; }
+
     /// <summary>The file name of our own drawing that stands for the list on the start page of the game, such as <c>bone-neutral</c>.</summary>
     public string? Drawing { get; set; }
 

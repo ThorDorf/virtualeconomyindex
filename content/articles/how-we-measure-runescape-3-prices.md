@@ -39,15 +39,15 @@ Every RuneScape 3 price here is a real trade on the Grand Exchange, in gold piec
 | Source | The real-time prices of the RuneScape Wiki, which gets the trades from Jagex |
 | Main price | The latest [instant-buy price](/glossary/instant-buy-price/) |
 | If you sell | Take the [instant-sell price](/glossary/instant-sell-price/) and subtract 2 percent |
-| Oldest price we show | 72 hours |
-| History | Our own closing prices. Before we began, the wiki's daily averages from 23 July 2026, for 1,000 items |
+| Oldest price we show as current | 14 days |
+| History | Our own closing prices. Before we began, the wiki's daily averages from 23 July 2026, for 2,500 items. Before that date, the game's guide price, and only for items where it follows the trades |
 | Currency | Gold pieces, [never dollars](/methodology/prices-in-game-gold/) |
 
 It is not the [price the game suggests](/glossary/guide-price/), which can trail for days. Gold of RuneScape 3 and of Old School RuneScape are two different currencies.
 
 ## When should you be careful?
 
-- **Rares** can go a week without a sale. Then we show no current price, and the [rare item list](/rs3/prices/rares/) has the last daily close.
+- **Rares** can go a week without a sale, so a price can be some days old. Their [graphs](/rs3/prices/rares/) begin on 23 July 2026, because the guide price of a rare item stands still for months.
 - **A typing error** is the latest price until the next trade. Compare with the graph.
 - **Trades in person** are not included.
 

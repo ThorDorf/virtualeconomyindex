@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -89,6 +90,10 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         Answer(address + seriesPath + "554", string.Create(CultureInfo.InvariantCulture, $$"""
             {"data":[{"timestamp":{{today.AddDays(-1).ToUnixTimeSeconds()}},"avgHighPrice":6,"highPriceVolume":2000}]}
             """));
+        // One day in common with the trades is too little to trust the guide price, so it adds no days here.
+        Answer("/exchange/history/rs/all?id=554", string.Create(CultureInfo.InvariantCulture, $$"""{"554":[{"id":"554","price":6,"volume":9,"timestamp":{{today.AddDays(-9).ToUnixTimeMilliseconds()}}}]}"""));
+        // An item without a guide price keeps its trades.
+        Answer("/exchange/history/rs/all?id=20011", "{}", HttpStatusCode.NotFound);
         await using var provider = CreateProvider();
 
         await RunAsync(provider, "MarketplaceConfigurationSyncJob");
@@ -119,6 +124,11 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         Assert.Equal(1m, await ReadAsync("UPDATE job_state SET updated_at_utc = updated_at_utc - INTERVAL 2 DAY WHERE job_name = '" + gameName + "HistoryImportFailed'; SELECT ROW_COUNT()"));
         Answer(address + seriesPath + "4151", """{"data":[]}""");
         Assert.Contains("Item 4151: 0 days", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.StartsWith("Every item", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
+
+        // What an earlier version imported is imported once more.
+        await ReadAsync("UPDATE source_price_daily AS facts" + OfGame + "SET facts.imported_at_utc = facts.imported_at_utc - INTERVAL 1 DAY WHERE facts.price_amount = 6; SELECT ROW_COUNT()");
+        Assert.Contains("Item 554: 1 days", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
         Assert.StartsWith("Every item", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
 
         // Our own closes of today, as the daily rollup writes them. The past keeps the averages of the exchange.
@@ -161,11 +171,11 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         await Assert.ThrowsAsync<CatalogueImportException>(() => withoutGame.RunStepAsync(context, CancellationToken.None));
     }
 
-    private void Answer(string path, string body)
+    private void Answer(string path, string body, HttpStatusCode statusCode = HttpStatusCode.OK)
     {
         var file = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".json");
         File.WriteAllText(file, body);
-        handler.Map(HttpMethod.Get, path, file);
+        handler.Map(HttpMethod.Get, path, file, statusCode);
     }
 
     private ServiceProvider CreateProvider()
@@ -193,6 +203,8 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
                 [$"Indexes:Definitions:{gameSlug}-100:Rule:MinimumHistoryDays"] = "2",
                 [$"Connectors:{connectorName}:RateLimit:TokenLimit"] = "1000",
                 [$"HistoryImport:{gameName}:ItemsPerRun"] = "1",
+                ["HistoryBackcast:MinimumPriceDays"] = "1",
+                [$"HistoryImport:{gameName}:ImportVersion"] = "2",
                 [$"ItemPriceLists:Games:{gameSlug}:Lists:runes:Items:0:Name"] = "Fire rune",
             })
             .Build();
@@ -260,6 +272,9 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<SourceDailyPoint>> GetGuideSeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
     }
 

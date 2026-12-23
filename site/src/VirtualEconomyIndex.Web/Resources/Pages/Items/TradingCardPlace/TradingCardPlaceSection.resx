@@ -8,4 +8,8 @@
   <data name="Heading" xml:space="preserve"><value>Number {0} in {1} by price</value></data>
   <data name="Lead" xml:space="preserve"><value>Change in 30 days. {0} cards of this set have a price here.</value></data>
   <data name="AllCards" xml:space="preserve"><value>See the most valuable cards of {0}</value></data>
+  <data name="HeadingFirst.Magic" xml:space="preserve"><value>{0}: the most valuable card we follow</value></data>
+  <data name="Heading.Magic" xml:space="preserve"><value>{1}: number {0} by price</value></data>
+  <data name="Lead.Magic" xml:space="preserve"><value>The next cards up and down, with their change in 30 days.</value></data>
+  <data name="AllCards.Magic" xml:space="preserve"><value>{0}: see all prices</value></data>
 </root>

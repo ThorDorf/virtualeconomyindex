@@ -116,7 +116,7 @@
     padding: calc(var(--spacing) * 4);
   }
 
-  .item-graph-tile:not(:has(.item-graph-tile__image)) .item-graph-tile__figures {
+  .item-graph-tile__figures {
     flex-direction: column;
     gap: 0;
   }

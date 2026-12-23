@@ -15,6 +15,9 @@ public sealed class RuneScapeHistoryImportStore(MySqlDataSource dataSource)
     /// <summary>After the name of the game: the <c>job_state</c> row with the variants whose request failed; it counts until a day passed without a failure.</summary>
     internal const string FailedNameEnding = "HistoryImportFailed";
 
+    /// <summary>After the name of the game, with the number behind it: the <c>job_state</c> row whose creation is the first run of that version of the import.</summary>
+    internal const string VersionNameEnding = "HistoryImportVersion";
+
     /// <summary>The items on the price list pages first, then those with the most traded value; one that has a series, or for which the source had none, is passed.</summary>
     private const string NextItemStatement = """
         SELECT leading_item.variant_identifier, leading_item.external_item_identifier
@@ -32,7 +35,7 @@ public sealed class RuneScapeHistoryImportStore(MySqlDataSource dataSource)
             ORDER BY is_listed DESC, traded_value DESC, mapping.variant_identifier
             LIMIT @maximumItems
         ) AS leading_item
-        WHERE NOT EXISTS (SELECT 1 FROM source_price_daily AS daily WHERE daily.variant_identifier = leading_item.variant_identifier AND daily.source_name = @sourceName)
+        WHERE NOT EXISTS (SELECT 1 FROM source_price_daily AS daily WHERE daily.variant_identifier = leading_item.variant_identifier AND daily.source_name = @sourceName AND daily.imported_at_utc >= @importedSinceUtc)
             AND NOT JSON_CONTAINS(@withoutHistory, CAST(leading_item.variant_identifier AS JSON))
         ORDER BY leading_item.is_listed DESC, leading_item.traded_value DESC, leading_item.variant_identifier
         LIMIT 1
@@ -46,10 +49,17 @@ public sealed class RuneScapeHistoryImportStore(MySqlDataSource dataSource)
         ON DUPLICATE KEY UPDATE saved_state = @progress, updated_at_utc = @nowUtc
         """;
 
-    public async Task<NextHistoryItem?> ReadNextAsync(string gameName, string sourceName, string marketplaceSlug, int maximumItems, string listedNames, DateTime nowUtc, CancellationToken cancellationToken)
+    private const string StartVersionStatement = """
+        INSERT IGNORE INTO job_state (job_name, has_pending_work, consecutive_failure_count, created_at_utc, updated_at_utc)
+        VALUES (@jobName, 0, 0, @nowUtc, @nowUtc);
+        SELECT created_at_utc FROM job_state WHERE job_name = @jobName
+        """;
+
+    public async Task<NextHistoryItem?> ReadNextAsync(string gameName, string sourceName, string marketplaceSlug, int maximumItems, string listedNames, int importVersion, DateTime nowUtc, CancellationToken cancellationToken)
     {
         var withoutHistory = await ReadListAsync(gameName + ProgressNameEnding, DateTime.UnixEpoch, cancellationToken).ConfigureAwait(false);
         var failed = await ReadListAsync(gameName + FailedNameEnding, nowUtc.AddDays(-1), cancellationToken).ConfigureAwait(false);
+        var importedSinceUtc = importVersion == 1 ? DateTime.UnixEpoch : await StartVersionAsync(gameName, importVersion, nowUtc, cancellationToken).ConfigureAwait(false);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = NextItemStatement;
@@ -57,11 +67,25 @@ public sealed class RuneScapeHistoryImportStore(MySqlDataSource dataSource)
         command.Parameters.AddWithValue("@maximumItems", maximumItems);
         command.Parameters.AddWithValue("@listedNames", listedNames);
         command.Parameters.AddWithValue("@sourceName", sourceName);
+        command.Parameters.AddWithValue("@importedSinceUtc", importedSinceUtc);
         command.Parameters.AddWithValue("@withoutHistory", JsonSerializer.Serialize(withoutHistory.Union(failed)));
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         return await reader.ReadAsync(cancellationToken).ConfigureAwait(false)
             ? new NextHistoryItem(reader.GetInt32(0), int.Parse(reader.GetString(1), System.Globalization.CultureInfo.InvariantCulture))
             : null;
+    }
+
+    /// <summary>The moment this version of the import ran first; the first call writes it down.</summary>
+    private async Task<DateTime> StartVersionAsync(string gameName, int importVersion, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = StartVersionStatement;
+        command.Parameters.AddWithValue("@jobName", gameName + VersionNameEnding + importVersion.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+        // Imported rows carry whole seconds, so those of this very run must not count as older.
+        command.Parameters.AddWithValue("@nowUtc", new DateTime(nowUtc.Ticks - (nowUtc.Ticks % TimeSpan.TicksPerSecond), DateTimeKind.Utc));
+        return (DateTime)(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false))!;
     }
 
     /// <summary>Remembers that the source has no history of the variant, so that it is requested only once.</summary>

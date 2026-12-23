@@ -103,9 +103,12 @@ public sealed class ItemPageBodyBuilder(
 
         var hasOnePriceSource = options.Value.GamesWithOnePriceSource.Contains(item.Game.Slug, StringComparer.Ordinal);
         var marketplaceCount = variant?.MarketplaceCount ?? 0;
-        var card = string.IsNullOrWhiteSpace(item.Item.ImageSourceUrl)
-            ? tradingCards.Create(item.Game.Slug, item.Item.AttributesJson, history?.Series.Select(point => point.Value).ToList() ?? [])
-            : null;
+        var card = tradingCards.Create(
+            item.Game.Slug,
+            item.Item.AttributesJson,
+            history?.Series.Select(point => point.Value).ToList() ?? [],
+            itemName: imageAlternativeText,
+            imageSourceUrl: item.Item.ImageSourceUrl)?.AsMain();
         var cells = BuildVariantCells(item, variant?.Identifier);
         return new ItemPageBodyModel(
             Context: context,

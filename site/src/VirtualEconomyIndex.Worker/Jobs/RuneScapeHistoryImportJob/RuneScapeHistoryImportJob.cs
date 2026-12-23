@@ -65,16 +65,18 @@ public sealed partial class RuneScapeHistoryImportJob(
     /// <summary>Requests one item. The run ends when nothing is left or the source gives no usable answer.</summary>
     private async Task<(string Result, bool CanContinue)> ImportNextAsync(RuneScapeHistoryImportJobOptions settings, CancellationToken cancellationToken)
     {
-        if (await store.ReadNextAsync(gameName, settings.ConnectorName, settings.MarketplaceSlug, settings.MaximumItems, ListedItemNames.ReadAsJson(configuration, settings.ListedItemsSection), timeProvider.GetUtcNow().UtcDateTime, cancellationToken) is not { } next)
+        if (await store.ReadNextAsync(gameName, settings.ConnectorName, settings.MarketplaceSlug, settings.MaximumItems, ListedItemNames.ReadAsJson(configuration, settings.ListedItemsSection), settings.ImportVersion, timeProvider.GetUtcNow().UtcDateTime, cancellationToken) is not { } next)
         {
             return ("Every item has its history, or no item has a price yet.", false);
         }
 
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
         IReadOnlyList<SourceDailyPoint> points;
+        IReadOnlyList<SourceDailyPoint> guide;
         try
         {
             points = await itemClient.GetDailySeriesAsync(settings.ConnectorName, next.ItemIdentifier, cancellationToken);
+            guide = points.Count > 0 ? await GetGuideSeriesAsync(settings.ConnectorName, next.ItemIdentifier, cancellationToken) : [];
         }
         catch (ConnectorPausedException paused)
         {
@@ -83,6 +85,7 @@ public sealed partial class RuneScapeHistoryImportJob(
         catch (HttpRequestException exception) when (exception.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
         {
             points = [];
+            guide = [];
         }
         catch (Exception exception) when (exception is HttpRequestException or ExecutionRejectedException or JsonException)
         {
@@ -94,7 +97,8 @@ public sealed partial class RuneScapeHistoryImportJob(
 
         var firstDay = DateOnly.FromDateTime(nowUtc).AddDays(-settings.MaximumDays);
         var importedAtUtc = new DateTime(nowUtc.Ticks - (nowUtc.Ticks % TimeSpan.TicksPerSecond), DateTimeKind.Utc);
-        var rows = points
+        var rows = GuidePriceHistory.BeforeTrades(points, guide, firstDay, settings)
+            .Concat(points)
             .Where(point => point.Date >= firstDay)
             .Select(point => new SourcePriceDaily
             {
@@ -116,6 +120,19 @@ public sealed partial class RuneScapeHistoryImportJob(
         await writer.UpsertDailyAsync(rows, cancellationToken);
         LogImported(Name, next.ItemIdentifier, rows.Count);
         return (string.Create(CultureInfo.InvariantCulture, $"Item {next.ItemIdentifier}: {rows.Count} days."), true);
+    }
+
+    /// <summary>An item without a guide price keeps its trades.</summary>
+    private async Task<IReadOnlyList<SourceDailyPoint>> GetGuideSeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await itemClient.GetGuideSeriesAsync(connectorName, itemIdentifier, cancellationToken);
+        }
+        catch (HttpRequestException exception) when (exception.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
+        {
+            return [];
+        }
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{JobName}: item {ItemIdentifier}, {DayCount} days stored.")]

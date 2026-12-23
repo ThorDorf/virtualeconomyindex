@@ -33,19 +33,20 @@ public sealed class ItemPriceListShowroomBuilder(
         }
 
         var showroom = options.Value.Games[gameSlug].Showroom!;
+        var windowDays = options.Value.Games[gameSlug].ChangeWindowDaysOf(showroom.ListSlug);
         var rows = prices.Rows.ToDictionary(row => row.Name, StringComparer.OrdinalIgnoreCase);
         var comparison = rows.GetValueOrDefault(showroom.ComparisonItemName);
         var stages = showroom.ItemNames
             .Select(name => rows.GetValueOrDefault(name))
             .OfType<ItemPriceListRowReadModel>()
             .Where(row => row.UrlPath is not null && row.Closes.Count >= SvgChartRenderer.MinimumPoints)
-            .Select(row => BuildStage(gameSlug, page, row, comparison, showroom.ComparisonItemsPerYear))
+            .Select(row => BuildStage(gameSlug, page, row, comparison, showroom.ComparisonItemsPerYear, windowDays))
             .ToList();
         return stages.Count < MinimumStages ? null : new ItemShowroomContent(text.ForGame("ShowroomLabel", gameSlug), stages, page.Choices, page.ChoicesLabel);
     }
 
     /// <summary>The name of the item is the headline and that of the page the small line above it. The full number stands on the page of the item.</summary>
-    private StageContent BuildStage(string gameSlug, StageContent page, ItemPriceListRowReadModel row, ItemPriceListRowReadModel? comparison, int comparisonItemsPerYear)
+    private StageContent BuildStage(string gameSlug, StageContent page, ItemPriceListRowReadModel row, ItemPriceListRowReadModel? comparison, int comparisonItemsPerYear, int windowDays)
     {
         var scale = StageNumberScale.For(row.Price);
         return page with
@@ -58,7 +59,7 @@ public sealed class ItemPriceListShowroomBuilder(
             Number = scale.Print(row.Price),
             Unit = text["UnitGold"].Value,
             ChangePercent = row.ChangeWindowPercent,
-            ChangeWindow = text.ForGame("StageChangeWindow", gameSlug),
+            ChangeWindow = text.OfWindow("StageChangeWindow", gameSlug, windowDays),
             Note = text["ShowroomNote"].Value,
             Points = [.. row.Closes.Select(close => new ChartPoint(close.Date, close.Price / scale.Size))],
             PointFormat = scale.Format,

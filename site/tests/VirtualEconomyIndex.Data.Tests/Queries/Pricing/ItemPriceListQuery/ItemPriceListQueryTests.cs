@@ -40,6 +40,7 @@ public sealed class ItemPriceListQueryTests(DatabaseFixture fixture) : IAsyncLif
         Assert.Equal(list.Rows.Sum(row => row.DailyValue), list.TotalDailyValue);
         Assert.Equal(3, list.TotalItemCount);
         Assert.Equal([3000m, 4500m], list.Rows[0].MonthCloses);
+        Assert.All(list.Rows, row => Assert.Equal(row.MonthCloses, row.RecentCloses.Select(close => close.Price)));
     }
 
     [Fact]

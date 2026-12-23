@@ -15,4 +15,4 @@ public interface ICategoryHighlightsQuery
 }
 
 /// <summary>One of the most valuable items of a category.</summary>
-public sealed record CategoryHighlightReadModel(string Name, string Slug, string? AttributesJson, decimal Price);
+public sealed record CategoryHighlightReadModel(string Name, string Slug, string? AttributesJson, decimal Price, string? ImageSourceUrl = null);

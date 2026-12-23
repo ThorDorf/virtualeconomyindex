@@ -101,6 +101,7 @@ internal sealed class ItemPriceListQuery(
 
         var latest = closes[^1];
         var beforeWindow = CloseNear(closes, latest.Date.AddDays(-windowDays), toleranceDays);
+        var recentCloses = closes.Where(close => close.Date >= latest.Date.AddDays(-MonthDays)).ToList();
         return new ItemPriceListRowReadModel(
             item.Name,
             item.UrlPath,
@@ -112,7 +113,8 @@ internal sealed class ItemPriceListQuery(
             beforeWindow is null ? [] : [.. closes.Where(close => close.Date >= beforeWindow.Date)])
         {
             ImageSourceUrl = item.ImageSourceUrl,
-            MonthCloses = [.. closes.Where(close => close.Date >= latest.Date.AddDays(-MonthDays)).Select(close => close.Price)],
+            MonthCloses = [.. recentCloses.Select(close => close.Price)],
+            RecentCloses = recentCloses,
         };
     }
 

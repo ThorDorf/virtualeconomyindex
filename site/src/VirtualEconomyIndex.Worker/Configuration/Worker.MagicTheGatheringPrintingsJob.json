@@ -1,0 +1,12 @@
+{
+  "Jobs": {
+    "MagicTheGatheringPrintingsJob": {
+      "Enabled": true,
+      "IntervalSeconds": 3600
+    }
+  },
+  "MagicTheGatheringPrintings": {
+    "MaximumShown": 6,
+    "ExcludedSetTypes": [ "memorabilia" ]
+  }
+}

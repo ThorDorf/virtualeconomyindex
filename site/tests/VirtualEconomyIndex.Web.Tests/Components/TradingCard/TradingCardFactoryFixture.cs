@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.TradingCard;
+using VirtualEconomyIndex.Web.Features.Images;
 
 namespace VirtualEconomyIndex.Web.Tests.Components.TradingCard;
 
@@ -18,6 +19,16 @@ internal static class TradingCardFactoryFixture
         game.Foils["Prismatic"] = TradingCardFoil.Full;
         game.Frames["Secret"] = TradingCardFrame.Silver;
         options.Games[gameSlug] = game;
-        return new TradingCardFactory(Options.Create(options));
+
+        // A game whose own pictures may be shown, whole and unaltered.
+        var pictures = new TradingCardGameOptions { ShowsPictures = true, OtherColour = new TradingCardColourOptions { Hue = 9 } };
+        pictures.Colours["G"] = new TradingCardColourOptions { Hue = 5 };
+        pictures.Colours[TradingCardGameOptions.SeveralColours] = new TradingCardColourOptions { Hue = 2 };
+        options.Games["pictures"] = pictures;
+        var images = new ItemImageOptions { SteamBaseUrl = "https://images.example.test/", ScryfallBaseUrl = "https://cards.example.test/", ScryfallExtension = ".webp" };
+        images.ScryfallWidths["thumb"] = 146;
+        images.ScryfallWidths["grid"] = 488;
+        images.ScryfallSizeNames[512] = "grid";
+        return new TradingCardFactory(Options.Create(options), new ItemImageUrlProvider(Options.Create(images)));
     }
 }

@@ -82,6 +82,9 @@ public sealed class ItemPriceListModel(
     /// <summary>True for <c>?columns=all</c>: a narrow screen shows every column and scrolls sideways.</summary>
     public bool ShowAllColumns { get; private set; }
 
+    /// <summary>The first this many methods of a long table are open, the others folded.</summary>
+    public int OpenMethodRows => options.Value.OpenMethodRows;
+
     public IStringLocalizer<ItemPriceListModel> Text => text;
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, string listSlug, string? columns, CancellationToken cancellationToken)
@@ -118,12 +121,12 @@ public sealed class ItemPriceListModel(
         SourceUrl = game.SourceUrl;
         Notes =
         [
-            text.ForGame("NotePrices", gameSlug, formatter.FormatDate(lastDate), game.ChangeWindowDays),
+            text.ForGame("NotePrices", gameSlug, formatter.FormatDate(lastDate), game.ChangeWindowDaysOf(listSlug)),
             text.ForGame("NoteTrades", gameSlug, options.Value.VolumeWindowDays),
             .. listNote == listSlug + ".Note" ? Array.Empty<string>() : [listNote],
         ];
 
-        ChangeWindowDays = game.ChangeWindowDays;
+        ChangeWindowDays = game.ChangeWindowDaysOf(listSlug);
         TileGroups = game.Lists[listSlug].HasTiles ? BuildTileGroups(gameSlug, list) : [];
 
         this.SetPageType(WebPageTypes.ItemList);

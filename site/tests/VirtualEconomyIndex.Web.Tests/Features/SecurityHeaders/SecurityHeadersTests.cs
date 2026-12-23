@@ -26,7 +26,7 @@ public sealed class SecurityHeadersTests : IDisposable
         Assert.Equal("geolocation=(), camera=(), microphone=()", headers["Permissions-Policy"].ToString());
         var policy = headers["Content-Security-Policy"].ToString();
         Assert.StartsWith("default-src 'self'; script-src 'self'", policy, StringComparison.Ordinal);
-        Assert.Contains("img-src 'self' data: https://community.akamai.steamstatic.com https://community.cloudflare.steamstatic.com ", policy, StringComparison.Ordinal);
+        Assert.Contains("img-src 'self' data: https://community.akamai.steamstatic.com https://community.cloudflare.steamstatic.com https://cards.scryfall.io ", policy, StringComparison.Ordinal);
         Assert.Contains("frame-ancestors 'none'", policy, StringComparison.Ordinal);
     }
 
