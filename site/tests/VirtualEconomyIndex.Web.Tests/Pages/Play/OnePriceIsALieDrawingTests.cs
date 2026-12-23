@@ -4,11 +4,13 @@ namespace VirtualEconomyIndex.Web.Tests.Pages.Play;
 
 public sealed class OnePriceIsALieDrawingTests
 {
+    private static readonly string[] Games = ["cs2", "rust", "tf2", "osrs"];
+
     /// <summary>The page calls every price but one real: exactly one may differ, and by as much as is configured.</summary>
     [Fact]
     public void EveryQuestionShowsRealPricesAndOneClearLie()
     {
-        var candidates = new[] { "cs2", "rust", "tf2", "osrs" }
+        var candidates = Games
             .SelectMany((game, number) => Enumerable.Range(1, 40).Select(index => new OnePriceIsALieCandidate((number * 1000) + index, game, index * index)))
             .ToList();
 
