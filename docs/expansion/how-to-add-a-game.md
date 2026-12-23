@@ -1,5 +1,7 @@
 # How to add a game
 
+> **Tests, 23 December 2026.** Leave out every test step below. The site keeps about 50 tests for prices, data and closed owner pages (CLAUDE.md rule 8); a new game adds none.
+
 - Task: EXP-001 (`docs/tasks/EXP-expansion.md`).
 - Date: 2026-12-20.
 - Basis: the code on `main` at commit `b4f8124` under `site/src/`, including the pilot's connector (EXP-042) and catalogue import (EXP-043); the gap list of the multi-game readiness review (`docs/expansion/multi-game-readiness.md`, EXP-047, written at commit `02adb75`); the completion notes of the ING catalogue and connector tasks in `docs/tasks/done/` (ING-002 to ING-021, ING-060, ING-061) and of EXP-041 to EXP-043.

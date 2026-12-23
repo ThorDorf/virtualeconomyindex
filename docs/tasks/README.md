@@ -95,10 +95,10 @@ Anything else (Cloudflare, Sentry, Grafana, object storage, Bing Webmaster Tools
 
 1. A task must be executable by reading only `CLAUDE.md`, `docs/01-decisions.md` and its "Read first" sections. Do not write "as appropriate" or "decide"; state the choice or cite the section that states it.
 2. One task, one pull request, one reviewable change. If the steps touch two unrelated folders, split the task.
-3. Every code task includes its tests in the same task and the same owned paths (the matching folder under `site/tests/`).
+3. A task adds a test only for logic that can show a wrong price or lose data (CLAUDE.md rule 8).
 4. Tasks never edit `Program.cs`, a central registration list, the shared layout, `appsettings.json`, the solution file or `Directory.Packages.props` unless that is the whole purpose of the task and the lock says so. Features register themselves (decision REPO-3) and bring their own configuration fragment (`docs/06-architecture.md` section 2.3).
 5. No abbreviated identifiers (decision TECH-14).
-6. Network calls to real marketplaces are never part of acceptance. Connectors are tested against recorded fixtures.
+6. Network calls to real marketplaces are never part of acceptance.
 7. Phase 0 and 1 tasks are written in full detail. Phase 2 and 3 tasks are written in full detail where the specification is complete. Phase 4 and 5 tasks may be coarser (`L`, to be split later) and say so in their goal.
 
 ## Merging

@@ -1,5 +1,0 @@
-{"apiVersion":"0.25.0","data":[
-{"id":"54a73e65e779893a797fff70","slug":"loki_prime_neuroptics_blueprint","gameRef":"/Lotus/Types/Recipes/WarframeRecipes/LokiPrimeHelmetBlueprint","tags":["component","prime","warframe","blueprint"],"ducats":15,"i18n":{"en":{"name":"Loki Prime Neuroptics Blueprint","icon":"x","thumb":"x"}}},
-{"id":"5be5f5a23ffcc7038857f119","slug":"flame_gland","gameRef":"x","tags":["mod","rare","melee","claws"],"maxRank":3,"i18n":{"en":{"name":"Flame Gland","icon":"x","thumb":"x"}}},
-{"id":"constructed-1","slug":"axi_a1_relic","gameRef":"x","tags":["relic"],"subtypes":["intact","radiant"],"i18n":{"en":{"name":"Axi A1 Relic"}}},
-{"id":"constructed-2","slug":"no_name","gameRef":"x","tags":[],"i18n":{}}],"error":null}
