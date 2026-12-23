@@ -1,6 +1,9 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Pages.Tools.Discovery;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
+using VirtualEconomyIndex.Web.Tests.Pages.Home.Shell;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Tools.Discovery;
 
@@ -15,10 +18,18 @@ public sealed class ToolsNavigationEntryProviderTests
         public DateOnly LastModifiedOn => new(2026, 12, 19);
     }
 
+    private static readonly GameListEntryReadModel[] ReleasedGames =
+    [
+        new(1, "cs2", "Counter-Strike 2", "CS2", 10),
+        new(2, "rust", "Rust", "Rust", 10),
+    ];
+
+    private static ToolsNavigationEntryProvider Create(IReadOnlyList<IToolDescriptor> descriptors) => new(descriptors, new FakeGameListQuery(ReleasedGames), NullLogger<ToolsNavigationEntryProvider>.Instance);
+
     [Fact]
     public async Task Without_tools_no_entry_exists()
     {
-        var provider = new ToolsNavigationEntryProvider([]);
+        var provider = Create([]);
 
         var entries = await provider.GetEntriesAsync(CancellationToken.None);
 
@@ -28,7 +39,7 @@ public sealed class ToolsNavigationEntryProviderTests
     [Fact]
     public async Task One_tool_of_the_header_game_adds_the_header_entry_to_its_hub()
     {
-        var provider = new ToolsNavigationEntryProvider([new NamedDescriptor("cs2", "steam-fee-calculator", "SteamFeeTitle", 10)]);
+        var provider = Create([new NamedDescriptor("cs2", "steam-fee-calculator", "SteamFeeTitle", 10)]);
 
         var entries = await provider.GetEntriesAsync(CancellationToken.None);
 
@@ -44,7 +55,7 @@ public sealed class ToolsNavigationEntryProviderTests
     [Fact]
     public async Task Two_tools_add_one_footer_entry_each_under_the_hub_with_their_order()
     {
-        var provider = new ToolsNavigationEntryProvider(
+        var provider = Create(
         [
             new NamedDescriptor("cs2", "float-ranges", "FloatRangesTitle", 20),
             new NamedDescriptor("cs2", "steam-fee-calculator", "SteamFeeTitle", 10),
@@ -67,15 +78,18 @@ public sealed class ToolsNavigationEntryProviderTests
     }
 
     [Fact]
-    public async Task A_tool_of_another_game_is_placed_under_that_games_hub_and_adds_no_header_entry()
+    public async Task Every_released_game_has_its_own_entries_and_only_those_of_the_header_game_stand_on_every_page()
     {
-        var provider = new ToolsNavigationEntryProvider([new NamedDescriptor("rust", "trade-calculator", "RustTitle", 10)]);
+        var provider = Create(
+        [
+            new NamedDescriptor("cs2", "what-if", "WhatIf", 1),
+            new NamedDescriptor("rust", "what-if", "WhatIf", 1),
+            new NamedDescriptor("not-released", "what-if", "WhatIf", 1),
+        ]);
 
         var entries = await provider.GetEntriesAsync(CancellationToken.None);
 
-        var footer = Assert.Single(entries);
-        Assert.Equal(NavigationArea.Footer, footer.Area);
-        Assert.Equal("/rust/tools/trade-calculator/", footer.Path);
-        Assert.Equal("/rust/tools/", footer.ParentPath);
+        Assert.Equal(["/cs2/tools/", "/rust/tools/"], entries.Where(entry => entry.Area == NavigationArea.Header).Select(entry => entry.Path));
+        Assert.All(entries, entry => Assert.Equal(entry.Path.StartsWith("/rust/", StringComparison.Ordinal), entry.IsOnlyInItsGame));
     }
 }

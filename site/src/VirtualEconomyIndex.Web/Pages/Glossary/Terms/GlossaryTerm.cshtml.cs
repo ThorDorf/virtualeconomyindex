@@ -194,6 +194,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         var candidates = frontMatter.RelatedTools
             .SelectMany(toolCatalogue.FindInEveryGame)
             .Where(tool => frontMatter.Game == ContentGame.All || tool.GameSlug == frontMatter.Game?.ToGameSlug())
+            .DistinctBy(tool => tool.ToolSlug)
             .Select(tool => new LinkCandidate(
                 localizerFactory.Create(tool.ResourceType)[tool.TitleResourceKey].Value,
                 GlossaryPaths.Tool(tool.GameSlug, tool.ToolSlug),

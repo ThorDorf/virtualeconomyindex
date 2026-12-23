@@ -174,7 +174,7 @@ public sealed class ItemComparisonSectionTests
             items,
             history,
             new FakeIndexes(indexes),
-            new ToolCatalogue([new WhatIfPurchaseToolDescriptor()]),
+            new ToolCatalogue([new WhatIfPurchaseToolDescriptor("cs2")]),
             DisplayFormatterFactory.Create(),
             Localizer<ItemComparisonSection>(),
             Options.Create(new ItemComparisonOptions()),

@@ -18,6 +18,15 @@ public sealed class GameNavigationTests
     public void On_the_pages_of_the_game_itself_and_of_no_game_everything_stays(string? currentGameSlug) =>
         Assert.Equal(Entries, GameNavigation.ForGame(Entries, Games, currentGameSlug));
 
+    [Fact]
+    public void A_link_every_game_has_shows_in_the_menus_of_its_own_game_only()
+    {
+        NavigationEntry[] entries = [Entry("/cs2/tools/"), Entry("/osrs/tools/") with { IsOnlyInItsGame = true }];
+
+        Assert.Equal(["/cs2/tools/"], GameNavigation.ForGame(entries, Games, null).Select(entry => entry.Path));
+        Assert.Equal(["/osrs/tools/"], GameNavigation.ForGame(entries, Games, "osrs").Select(entry => entry.Path));
+    }
+
     private static NavigationEntry Entry(string path, string? parentPath = null) =>
         new(NavigationArea.Header, "Label", typeof(GameNavigationTests), path, 0, parentPath);
 }

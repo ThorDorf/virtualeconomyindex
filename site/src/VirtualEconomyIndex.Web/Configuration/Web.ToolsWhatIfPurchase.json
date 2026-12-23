@@ -6,9 +6,69 @@
       "AmountsCents": [ 1000, 10000, 100000 ],
       "PeriodDays": [ 30, 90, 180, 365 ],
       "MaximumDailyChangePercent": 50,
-      "OpeningItems": [ "awp-dragon-lore", "ak-47-fire-serpent", "m4a4-howl", "awp-asiimov", "ak-47-redline", "karambit-doppler", "butterfly-knife-fade", "ak-47-case-hardened", "ak-47-vulcan", "desert-eagle-blaze" ],
       "OpeningHistoryDays": 330,
-      "ExamplesPerDirection": 6
+      "ExamplesPerDirection": 6,
+      "ValuableOpeningItems": 6,
+      "Games": {
+        "cs2": {
+          "OpeningItems": [ "awp-dragon-lore", "ak-47-fire-serpent", "m4a4-howl", "awp-asiimov", "ak-47-redline", "karambit-doppler", "butterfly-knife-fade", "ak-47-case-hardened", "ak-47-vulcan", "desert-eagle-blaze" ]
+        },
+        "osrs": {
+          "OpeningItems": [ "twisted-bow", "abyssal-whip", "dragon-claws", "old-school-bond", "armadyl-godsword" ],
+          "DefaultAmountCents": 100000000,
+          "AmountsCents": [ 1000000, 10000000, 100000000 ]
+        },
+        "rs3": {
+          "OpeningItems": [ "bond", "blue-partyhat", "santa-hat" ],
+          "DefaultAmountCents": 100000000,
+          "AmountsCents": [ 1000000, 10000000, 100000000 ]
+        },
+        "gw2": {
+          "OpeningItems": [ "glob-of-ectoplasm", "mystic-coin", "dusk", "dawn" ],
+          "DefaultAmountCents": 10000000,
+          "AmountsCents": [ 1000000, 10000000, 100000000 ]
+        },
+        "eve": {
+          "OpeningItems": [ "plex", "tritanium", "large-skill-injector" ],
+          "DefaultAmountCents": 100000000,
+          "AmountsCents": [ 1000000, 10000000, 100000000 ]
+        },
+        "ffxiv": {
+          "OpeningItems": [],
+          "DefaultAmountCents": 100000000,
+          "AmountsCents": [ 1000000, 10000000, 100000000 ]
+        },
+        "dota2": {
+          "OpeningItems": [ "dragonclaw-hook", "fractal-horns-of-inner-abysm", "inscribed-golden-gravelmaw" ]
+        },
+        "rust": {
+          "OpeningItems": [ "big-grin", "tempered-ak47", "glory-ak47" ]
+        },
+        "tf2": {
+          "OpeningItems": [ "mann-co-supply-crate-key", "tour-of-duty-ticket" ]
+        },
+        "pokemon": {
+          "OpeningItems": []
+        },
+        "yu-gi-oh": {
+          "OpeningItems": []
+        },
+        "poe": {
+          "OpeningItems": [ "divine-orb", "mirror-of-kalandra" ],
+          "DefaultAmountCents": 10000,
+          "AmountsCents": [ 1000, 10000, 100000 ]
+        },
+        "poe2": {
+          "OpeningItems": [ "divine-orb", "mirror-of-kalandra" ],
+          "DefaultAmountCents": 10000,
+          "AmountsCents": [ 1000, 10000, 100000 ]
+        },
+        "warframe": {
+          "OpeningItems": [ "primed-continuity" ],
+          "DefaultAmountCents": 10000,
+          "AmountsCents": [ 1000, 10000, 100000 ]
+        }
+      }
     }
   }
 }

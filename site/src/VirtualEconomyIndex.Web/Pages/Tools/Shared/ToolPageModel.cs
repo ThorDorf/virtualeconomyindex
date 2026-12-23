@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,6 +23,7 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
 
     private readonly Dictionary<string, string> fieldErrors = new(StringComparer.Ordinal);
     private IStringLocalizer? toolLocalizer;
+    private GameListEntryReadModel? game;
 
     [BindProperty(SupportsGet = true)]
     public string GameSlug { get; set; } = string.Empty;
@@ -52,7 +54,7 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
         }
 
         var games = await Context.GameListQuery.GetAsync(cancellationToken);
-        var game = games.Games.FirstOrDefault(entry => string.Equals(entry.Slug, GameSlug, StringComparison.Ordinal));
+        game = games.Games.FirstOrDefault(entry => string.Equals(entry.Slug, GameSlug, StringComparison.Ordinal));
         if (game is null)
         {
             return NotFound();
@@ -77,13 +79,13 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
 
     /// <summary>
     /// Sets what the head and the layout need after <see cref="PrepareToolPageAsync"/>: title and description (keys
-    /// <c>Title</c> and <c>Description</c> of the tool's resource file), the current game and the update time:
+    /// <c>Title</c> and <c>Description</c> of the tool's resource file, with the name of the game and its short name), the current game and the update time:
     /// the change date of the tool, or <paramref name="dataUpdatedAtUtc"/> when the prices of the page are newer. A later call replaces an earlier one.
     /// </summary>
     protected void DescribePage(DateTime? dataUpdatedAtUtc = null)
     {
-        Metadata.Title = toolLocalizer!["Title"].Value;
-        Metadata.Description = toolLocalizer["Description"].Value;
+        Metadata.Title = toolLocalizer!["Title", game!.Name, game.ShortName].Value;
+        Metadata.Description = toolLocalizer["Description", game.Name, game.ShortName].Value;
         var changedAtUtc = Descriptor!.LastModifiedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         Metadata.ContentModifiedAtUtc = dataUpdatedAtUtc > changedAtUtc ? dataUpdatedAtUtc : changedAtUtc;
         Metadata.StructuredData.Clear();

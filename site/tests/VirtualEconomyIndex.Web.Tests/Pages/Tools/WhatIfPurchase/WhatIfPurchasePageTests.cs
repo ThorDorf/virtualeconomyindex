@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
@@ -120,7 +121,7 @@ public sealed class WhatIfPurchasePageTests : IDisposable
         Assert.Contains(message, document.AnswerText(), StringComparison.Ordinal);
     }
 
-    private async Task<IHtmlDocument> GetAsync(string query, string robots, IndexState itemState = IndexState.Indexable)
+    private async Task<IHtmlDocument> GetAsync(string query, string robots, IndexState itemState = IndexState.Indexable, string pagePath = PagePath)
     {
         var item = VariantTestSupport.MakeItem(
             VariantTestSupport.MakeVariant(1, "factory-new", "Factory New", null),
@@ -133,6 +134,8 @@ public sealed class WhatIfPurchasePageTests : IDisposable
         {
             services.RemoveAll<IGameListQuery>();
             services.AddSingleton<IGameListQuery>(new GameListQuery());
+            services.RemoveAll<IGameSlugCache>();
+            services.AddSingleton<IGameSlugCache, TwoGames>();
             services.RemoveAll<IItemPageQuery>();
             services.AddSingleton<IItemPageQuery>(new ItemPageQuery(item));
             services.RemoveAll<IItemListQuery>();
@@ -147,10 +150,20 @@ public sealed class WhatIfPurchasePageTests : IDisposable
         disposables.Add(factory);
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://localhost") });
 
-        using var response = await client.GetAsync(PagePath + query);
+        using var response = await client.GetAsync(pagePath + query);
         var html = await response.Content.ReadAsStringAsync();
-        PublicPageAssertions.AssertPublicPage(response, html, PagePath, robots, "public, max-age=60, s-maxage=300");
+        PublicPageAssertions.AssertPublicPage(response, html, pagePath, robots, "public, max-age=60, s-maxage=300");
         return new HtmlParser().ParseDocument(html);
+    }
+
+    [Fact]
+    public async Task Another_game_answers_in_its_own_currency()
+    {
+        var document = await GetAsync("?item=ak-47-redline.factory-new&date=2026-11-22", "noindex, follow", pagePath: "/osrs/tools/what-if-you-had-bought/");
+
+        Assert.StartsWith("1,000,000 gp spent on 22 Nov 2026 is now 1,500,000 gp", document.AnswerText(), StringComparison.Ordinal);
+        Assert.DoesNotContain("$", document.QuerySelector(".tool")!.TextContent, StringComparison.Ordinal);
+        Assert.Equal("What If You Had Bought It? OSRS Item Calculator", document.Title);
     }
 
     [Fact]
@@ -161,10 +174,21 @@ public sealed class WhatIfPurchasePageTests : IDisposable
         Assert.Equal("$100.00", document.Answer());
     }
 
+    private sealed class TwoGames : IGameSlugCache
+    {
+        public bool Contains(string slug) => slug is "cs2" or "osrs";
+
+        public string? GetCurrencyCode(string slug) => slug == "osrs" ? "OSRSCOINS" : null;
+    }
+
     private sealed class GameListQuery : IGameListQuery
     {
         public Task<GameListReadModel> GetAsync(CancellationToken cancellationToken) =>
-            Task.FromResult(new GameListReadModel([new GameListEntryReadModel(1, "cs2", "Counter-Strike 2", "CS2", 10)]));
+            Task.FromResult(new GameListReadModel(
+            [
+                new GameListEntryReadModel(1, "cs2", "Counter-Strike 2", "CS2", 10),
+                new GameListEntryReadModel(2, "osrs", "Old School RuneScape", "OSRS", 10, "OSRSCOINS"),
+            ]));
     }
 
     private sealed class ItemPageQuery(ItemPageReadModel item) : IItemPageQuery

@@ -25,6 +25,9 @@ public sealed class ToolsOptions
     /// <summary>The kinds of items a strip offers in words: category paths by game slug, or <see cref="EveryItem"/>. A game without an entry has none.</summary>
     public IDictionary<string, string[]> ItemGroups { get; } = new Dictionary<string, string[]>(StringComparer.Ordinal);
 
-    /// <summary>The item whose picture stands on the card of each tool and that the tool opens with: item slug by tool slug.</summary>
-    public IDictionary<string, string> Pictures { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
+    /// <summary>The item whose picture stands on the card of each tool and that the tool opens with: item slug by game slug and tool slug.</summary>
+    public IDictionary<string, Dictionary<string, string>> Pictures { get; } = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+
+    /// <summary>Tools of a game that stand on another page, such as a price list, by game slug; they follow its tool pages in the overview.</summary>
+    public IDictionary<string, LinkedToolOptions[]> LinkedTools { get; } = new Dictionary<string, LinkedToolOptions[]>(StringComparer.Ordinal);
 }

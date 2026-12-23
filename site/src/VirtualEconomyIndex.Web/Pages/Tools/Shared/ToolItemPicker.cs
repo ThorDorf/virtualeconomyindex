@@ -53,22 +53,30 @@ public sealed class ToolItemPicker(
             $"{group}:{search}");
     }
 
+    /// <summary>The slugs of the items with the highest value on the market.</summary>
+    public async Task<IReadOnlyList<string>> GetMostValuableAsync(string gameSlug, int count, CancellationToken cancellationToken) =>
+        [.. (await ReadAsync(gameSlug, null, cancellationToken)).Take(count).Select(item => item.Slug)];
+
     /// <summary>The query string of some fields.</summary>
     public static string Address(IEnumerable<KeyValuePair<string, string>> fields) =>
         QueryHelpers.AddQueryString(string.Empty, fields.Select(field => KeyValuePair.Create(field.Key, (string?)field.Value)));
 
     private async Task<IReadOnlyList<ToolStripItem>> ListAsync(string? category, ToolItemChoice choice, IReadOnlyList<KeyValuePair<string, string>> kept, CancellationToken cancellationToken)
     {
+        var items = await ReadAsync(choice.GameSlug, category, cancellationToken);
+        return [.. items.Select(item => Item(item.Slug, item.Name, item.ImageSourceUrl, item.ReferencePrice, choice, kept))];
+    }
+
+    private async Task<IEnumerable<ItemListItemReadModel>> ReadAsync(string gameSlug, string? category, CancellationToken cancellationToken)
+    {
         var list = await itemListQuery.GetAsync(
-            choice.GameSlug,
+            gameSlug,
             category,
             new ItemListFilter(null, null, null),
             ItemListSort.MarketCapitalisationDescending,
             new PagedRequest(1, options.Value.OfferedItems),
             cancellationToken);
-        return [.. (list?.Items ?? [])
-            .Where(item => item.ReferencePrice is not null)
-            .Select(item => Item(item.Slug, item.Name, item.ImageSourceUrl, item.ReferencePrice, choice, kept))];
+        return (list?.Items ?? []).Where(item => item.ReferencePrice is not null);
     }
 
     private async Task<IReadOnlyList<ToolStripItem>> SearchAsync(string search, ToolItemChoice choice, IReadOnlyList<KeyValuePair<string, string>> kept, CancellationToken cancellationToken)
@@ -85,6 +93,6 @@ public sealed class ToolItemPicker(
         name,
         Address([new(ItemField, slug), .. kept]),
         imageKey,
-        price is null ? null : formatter.FormatPrice(price.Amount),
+        price is null ? null : formatter.PricesAreConvertible ? formatter.FormatPrice(price.Amount) : formatter.FormatCompactPrice(price.Amount),
         slug == choice.CurrentSlug);
 }

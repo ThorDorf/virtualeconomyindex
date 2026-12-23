@@ -55,7 +55,7 @@ public sealed class SteamFeeCalculatorModel(
         DescribePage();
         IsSellerAmount = Request.Query[ModeField] == SellerReceivesMode;
         Item = await itemPageQuery.FindAsync(GameSlug, Request.Query[ToolItemPicker.ItemField], cancellationToken)
-            ?? await itemPageQuery.FindAsync(GameSlug, Context.Cards.GetExampleItem(ToolSlug), cancellationToken);
+            ?? await itemPageQuery.FindAsync(GameSlug, Context.Cards.GetExampleItem(GameSlug, ToolSlug), cancellationToken);
 
         var minimumCents = IsSellerAmount ? MoneyAmountParser.MinimumCents : SteamMarketFeeCalculator.MinimumBuyerPriceCents(Rates);
         var itemCents = Item?.DefaultVariant()?.ReferencePrice is { } price ? CentRounding.RoundHalfUp(price.Amount * 100m) : 0;

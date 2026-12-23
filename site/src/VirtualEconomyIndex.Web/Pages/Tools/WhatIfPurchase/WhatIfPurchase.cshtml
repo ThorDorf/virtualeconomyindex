@@ -18,7 +18,7 @@
   Layout = "~/Pages/Tools/Shared/_ToolLayout.cshtml";
   string Date(DateOnly date) => Formatter.FormatDate(WhatIfPurchaseModel.AsMoment(date));
   var outcome = Model.Outcome;
-  var tint = PictureColour.GetHueStep(Model.Item?.Item.ImageSourceUrl);
+  var tint = PictureColour.GetHueStep(Model.Item?.Item.ImageSourceUrl, Model.GameSlug);
   ToolAnswer? answer = null;
   if (outcome is not null)
   {
@@ -68,7 +68,7 @@
     @if (outcome is not null)
     {
       <div data-stage data-item-tint="@ItemTintColour.AttributeValue(tint)">
-        <div class="tool-graph"><vc:stage-graph points="@outcome.Days.Select(day => new ChartPoint(day.Date, outcome.WorthOn(day), false)).ToList()" format="StageNumberFormat.Dollars" /></div>
+        <div class="tool-graph"><vc:stage-graph points="@outcome.Days.Select(day => new ChartPoint(day.Date, outcome.WorthOn(day), false)).ToList()" format="Formatter.PageNumberFormat" /></div>
         <p class="tool-graph__reading numeric"><span data-stage-note>@Date(outcome.Latest.Date)</span> <strong class="price-display__value">@Formatter.FormatPrice(outcome.WorthOn(outcome.Latest))</strong></p>
       </div>
     }

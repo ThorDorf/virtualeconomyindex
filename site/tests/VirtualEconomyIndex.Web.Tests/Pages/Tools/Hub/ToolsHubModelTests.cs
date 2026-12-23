@@ -59,27 +59,40 @@ public sealed class ToolsHubModelTests
     }
 
     [Fact]
+    public async Task A_tool_on_another_page_follows_the_tool_pages()
+    {
+        var options = new ToolsOptions { LinkedTools = { ["cs2"] = [new LinkedToolOptions { Key = "ladder", Path = "/cs2/#ladder" }] } };
+        var model = CreateModel("cs2", [new FakeToolDescriptor("cs2", "first-tool", 1)], options: options);
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal(["/cs2/tools/first-tool/", "/cs2/#ladder"], model.Cards.Select(card => card.Url));
+        Assert.Equal("Linked:ladder:Title", model.Cards[1].Title);
+    }
+
+    [Fact]
     public void The_title_and_description_stay_within_the_length_limits()
     {
         var assembly = typeof(ToolsHubModel).Assembly;
         var resources = new ResourceManager("VirtualEconomyIndex.Web.Resources.Pages.Tools.Hub.ToolsHubModel", assembly);
 
-        var title = resources.GetString("Title", CultureInfo.InvariantCulture);
-        var description = resources.GetString("Description", CultureInfo.InvariantCulture);
-
-        Assert.NotNull(title);
-        Assert.NotNull(description);
-        Assert.True(title.Length <= 60, $"The title has {title.Length} characters.");
-        Assert.True(description.Length <= 155, $"The description has {description.Length} characters.");
+        foreach (var suffix in new[] { string.Empty, ".cs2" })
+        {
+            var title = string.Format(CultureInfo.InvariantCulture, resources.GetString("Title" + suffix, CultureInfo.InvariantCulture)!, "Old School RuneScape");
+            var description = string.Format(CultureInfo.InvariantCulture, resources.GetString("Description" + suffix, CultureInfo.InvariantCulture)!, "Old School RuneScape");
+            Assert.True(title.Length <= 60, $"The title has {title.Length} characters.");
+            Assert.True(description.Length <= 155, $"The description has {description.Length} characters.");
+        }
     }
 
     private static ToolsHubModel CreateModel(
         string gameSlug,
         IReadOnlyList<IToolDescriptor> descriptors,
-        IReadOnlyList<GameListEntryReadModel>? releasedGames = null)
+        IReadOnlyList<GameListEntryReadModel>? releasedGames = null,
+        ToolsOptions? options = null)
     {
         var games = releasedGames ?? [new GameListEntryReadModel(7, "cs2", "Counter-Strike 2", "CS2", 10)];
-        var context = ToolTestSupport.Context(new FakeGameListQuery(games), new KeyLocalizerFactory(), new KeyLocalizer<ToolShared>(), descriptors);
+        var context = ToolTestSupport.Context(new FakeGameListQuery(games), new KeyLocalizerFactory(), new KeyLocalizer<ToolShared>(), descriptors, options);
         var model = new ToolsHubModel(context, new KeyLocalizer<ToolsHubModel>())
         {
             GameSlug = gameSlug,

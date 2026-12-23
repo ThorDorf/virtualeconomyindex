@@ -68,8 +68,12 @@ public sealed class WhatIfPurchaseModel(
 
     public ToolStrip? Strip { get; private set; }
 
-    /// <summary>The amount of the examples, in dollars.</summary>
-    public decimal DefaultAmount => options.Value.DefaultAmountCents / 100m;
+    /// <summary>The amount of the examples, in the currency of the page.</summary>
+    public decimal DefaultAmount => DefaultAmountCents / 100m;
+
+    private long DefaultAmountCents => GameSettings.DefaultAmountCents ?? options.Value.DefaultAmountCents;
+
+    private WhatIfPurchaseGameOptions GameSettings => options.Value.Games[GameSlug];
 
     /// <summary>The items whose price rose most, strongest first.</summary>
     public IReadOnlyList<WhatIfPurchaseOutcome> RisenExamples { get; private set; } = [];
@@ -96,7 +100,7 @@ public sealed class WhatIfPurchaseModel(
             Metadata.IndexState = IndexState.NoIndex;
         }
 
-        var amountCents = ToolInputReader.TryReadMoney(Request.Query[AmountField], MoneyAmountParser.MinimumCents, out var entered) ? entered : options.Value.DefaultAmountCents;
+        var amountCents = ToolInputReader.TryReadMoney(Request.Query[AmountField], MoneyAmountParser.MinimumCents, out var entered) ? entered : DefaultAmountCents;
         if (asked.Length > 0)
         {
             await AnswerAsync(asked, amountCents, firstDay, today, cancellationToken);
@@ -114,15 +118,16 @@ public sealed class WhatIfPurchaseModel(
     }
 
     /// <summary>
-    /// Opens with the first well-known item that has a long history, or else with the one whose history is longest. The strongest
+    /// Opens with the first well-known or valuable item that has a long history, or else with the one whose history is longest. The strongest
     /// moves come last: they are often items nobody knows.
     /// </summary>
     private async Task OpenAsync(long amountCents, DateOnly firstDay, DateOnly today, CancellationToken cancellationToken)
     {
         var movers = RisenExamples.Concat(FallenExamples).Select(example => QueryHelpers.ParseQuery(example.Address)[ToolItemPicker.ItemField].ToString());
+        var valuable = await itemPicker.GetMostValuableAsync(GameSlug, options.Value.ValuableOpeningItems, cancellationToken);
         var wanted = today.AddDays(-options.Value.OpeningHistoryDays);
         (string Item, DateOnly Start)? longest = null;
-        foreach (var example in options.Value.OpeningItems.Concat(movers))
+        foreach (var example in GameSettings.OpeningItems.Concat(valuable).Concat(movers).Distinct(StringComparer.Ordinal))
         {
             ForgetFieldErrors();
             await AnswerAsync(example, amountCents, firstDay, today, cancellationToken);
@@ -175,8 +180,8 @@ public sealed class WhatIfPurchaseModel(
                 row.ItemName,
                 row.ImageSourceUrl,
                 itemUrl: null,
-                BuildAddress(row.ItemSlug, row.VariantSlug, date, options.Value.DefaultAmountCents),
-                options.Value.DefaultAmountCents,
+                BuildAddress(row.ItemSlug, row.VariantSlug, date, DefaultAmountCents),
+                DefaultAmountCents,
                 date,
                 days);
 
@@ -238,7 +243,7 @@ public sealed class WhatIfPurchaseModel(
         }
 
         Day = (FormatField(purchase), FormatField(days[0].Date), FormatField(days[^2].Date));
-        Amounts = [.. options.Value.AmountsCents.Append(amountCents).Distinct().Order().Select(cents =>
+        Amounts = [.. (GameSettings.AmountsCents.Count > 0 ? GameSettings.AmountsCents : options.Value.AmountsCents).Append(amountCents).Distinct().Order().Select(cents =>
             new ChoiceItem(formatter.FormatPrice(cents / 100m).Replace(".00", string.Empty, StringComparison.Ordinal), Address(purchase, cents), cents == amountCents, "nofollow"))];
 
         var periods = options.Value.PeriodDays
