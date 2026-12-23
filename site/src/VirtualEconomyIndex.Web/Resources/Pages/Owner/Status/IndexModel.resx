@@ -101,4 +101,14 @@
   <data name="VisitPageTypeGame" xml:space="preserve"><value>Games</value></data>
   <data name="VisitPageTypeArticle" xml:space="preserve"><value>Articles, glossary and methodology</value></data>
   <data name="VisitPageTypeOther" xml:space="preserve"><value>Everything else</value></data>
+  <data name="DataKeysHeading" xml:space="preserve"><value>Free data keys</value></data>
+  <data name="DataKeysTotal" xml:space="preserve"><value>{0} accounts with a key, {1} active in the last 7 days.</value></data>
+  <data name="DataKeysBusy" xml:space="preserve"><value>{0} of {1} busy keys: more than {2} requests on at least {3} of the last {4} days. At {1} it is time for the paid plan.</value></data>
+  <data name="DataWithoutKey" xml:space="preserve"><value>Without a key: {0} requests answered and {1} refused in {2} days.</value></data>
+  <data name="ColumnProject" xml:space="preserve"><value>Project</value></data>
+  <data name="ColumnRequests" xml:space="preserve"><value>Requests, {0} days</value></data>
+  <data name="ColumnRefused" xml:space="preserve"><value>Refused</value></data>
+  <data name="ColumnBusyDays" xml:space="preserve"><value>Busy days</value></data>
+  <data name="ColumnLastUsed" xml:space="preserve"><value>Last used</value></data>
+  <data name="ColumnSince" xml:space="preserve"><value>Key since</value></data>
 </root>
