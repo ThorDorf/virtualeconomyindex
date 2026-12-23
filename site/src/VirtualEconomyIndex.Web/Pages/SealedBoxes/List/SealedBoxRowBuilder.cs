@@ -47,9 +47,8 @@ public sealed class SealedBoxRowBuilder(
         var previousText = past.Count == 0 ? priceText : formatter.FormatPrice(past[^1].Value);
         return new SealedBoxRow(
             box.SetName,
-            box.VersionName,
+            string.Join(" · ", new[] { box.VersionName, product.SetReleasedOn?.ToString("MMM yyyy", CultureInfo.InvariantCulture) }.Where(text => !string.IsNullOrEmpty(text))),
             ItemPageBodyBuilder.ItemPath(gameSlug, item.Slug),
-            product.SetReleasedOn?.ToString("MMM yyyy", CultureInfo.InvariantCulture),
             product.SetReleasedOn?.DayNumber.ToString(CultureInfo.InvariantCulture),
             past.Count < 2 ? null : LineOf(points, today.AddDays(1 - historyDays), historyDays),
             new ExchangeBoardFigure(priceText, SortValue(price)),

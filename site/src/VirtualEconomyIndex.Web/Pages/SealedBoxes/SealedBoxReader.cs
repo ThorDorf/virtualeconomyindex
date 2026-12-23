@@ -33,12 +33,13 @@ public sealed partial class SealedBoxReader(IOptions<SealedBoxOptions> options)
 
         // "Paradox Rift Pokemon Center Elite Trainer Box (Exclusive) [Roaring Moon]": the set, the product, its version.
         var setName = productName[..match.Index].Trim();
+        var version = match.Groups["version"].Captures.Select(capture => capture.Value.Trim());
         var details = Detail().Matches(productName[(match.Index + match.Length)..])
             .Select(detail => detail.Groups[1].Value)
             .Where(detail => detail != "Exclusive");
         return new SealedBox(
             WithAccent(setName.Length > 0 ? setName : product.SetName ?? productName),
-            WithAccent(string.Join(", ", details.Prepend(match.Value))),
+            WithAccent(string.Join(", ", [.. version, .. details])),
             isOther,
             shopPrice?.Price,
             shopPrice?.Source);

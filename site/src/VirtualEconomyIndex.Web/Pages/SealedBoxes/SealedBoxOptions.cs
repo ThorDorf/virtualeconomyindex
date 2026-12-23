@@ -32,7 +32,7 @@ public sealed class SealedBoxKindOptions
 {
     public int SortOrder { get; set; }
 
-    /// <summary>What the products of this kind are called, as a regular expression. The words before it are the set, those behind it the version.</summary>
+    /// <summary>What the products of this kind are called, as a regular expression. The words before it are the set; the groups named <c>version</c> and the words in brackets behind it are the version.</summary>
     [Required]
     public string ProductPattern { get; set; } = string.Empty;
 

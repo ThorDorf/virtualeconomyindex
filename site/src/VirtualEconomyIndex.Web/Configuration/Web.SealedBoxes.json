@@ -16,7 +16,7 @@
       "pokemon": {
         "elite-trainer-boxes": {
           "SortOrder": 1,
-          "ProductPattern": "(Pokemon Center )?Elite Trainer Box(es)?( Plus)?",
+          "ProductPattern": "(?<version>Pokemon Center )?Elite Trainer Box(es)?(?<version> Plus)?",
           "OtherPattern": "Set of 2",
           "Versions": [ "Pokemon Center", "Plus", "Dollar General" ],
           "ShopPrices": [
@@ -86,8 +86,8 @@
         },
         "booster-boxes": {
           "SortOrder": 2,
-          "ProductPattern": "(Half |Enhanced )?Booster Box",
-          "Versions": [ "Half" ],
+          "ProductPattern": "(?<version>Half |Enhanced )?Booster Box",
+          "Versions": [ "Half", "Enhanced" ],
           "ShopPrices": [
             { "Set": "Delta Reign", "Price": 161.64, "Source": "PhdGames" },
             { "Set": "Pitch Black", "Price": 161.64, "Source": "PhdGames" },

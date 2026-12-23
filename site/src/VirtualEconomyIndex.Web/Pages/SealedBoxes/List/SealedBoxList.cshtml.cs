@@ -9,7 +9,7 @@ using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Features.PublicData.ChartSeries;
+using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
@@ -34,7 +34,8 @@ public sealed class SealedBoxListModel(
     IItemListNodeBuilder structuredData,
     IDisplayFormatter formatter,
     IOptions<SealedBoxOptions> options,
-    IOptions<ChartSeriesOptions> chartSeriesOptions,
+    IOptions<ItemPriceHistoryOptions> historyOptions,
+    TimeProvider timeProvider,
     IStringLocalizer<SealedBoxListModel> text) : PublicPageModel
 {
     private const int DaysOfYear = 365;
@@ -65,12 +66,12 @@ public sealed class SealedBoxListModel(
     public async Task<IActionResult> OnGetAsync(string gameSlug, string categorySlug, CancellationToken cancellationToken)
     {
         var path = $"/{gameSlug}/{categorySlug}/";
-        var historyDays = Math.Min(DaysOfYear, chartSeriesOptions.Value.MaximumDays);
+        var freeDays = Math.Min(DaysOfYear, historyOptions.Value.MaximumDays);
         var indexState = await indexStates.ResolveAsync(path, cancellationToken);
         var list = indexState == IndexState.Hidden ? null : await query.GetAsync(
             gameSlug,
             categorySlug,
-            new ItemListFilter(null, null, null) { IsFixed = true, HistoryDays = historyDays },
+            new ItemListFilter(null, null, null) { IsFixed = true, HistoryDays = freeDays },
             ItemListSort.PriceDescending,
             new PagedRequest(1, options.Value.MaximumProductCount),
             cancellationToken);
@@ -88,6 +89,11 @@ public sealed class SealedBoxListModel(
         {
             return NotFound();
         }
+
+        // The heading promises no more than the prices reach: while a year is being imported, the oldest one may be 90 days old.
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        var reachDays = main.SelectMany(entry => entry.Item.Sparkline).Select(point => today.DayNumber - point.Date.DayNumber).DefaultIfEmpty(1).Max();
+        var historyDays = reachDays + historyOptions.Value.AllowedMissingDays >= freeDays ? freeDays : Math.Max(1, reachDays);
 
         SealedBoxRow RowOf((ItemListItemReadModel Item, SealedTradingCardProduct Product, SealedBox Box) entry) =>
             rowBuilder.Build(gameSlug, entry.Item, entry.Product, entry.Box, historyDays);

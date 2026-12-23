@@ -20,8 +20,7 @@
     @foreach (var row in Model.Rows)
     {
       <tr>
-        <th scope="row" data-value="@row.ReleaseSortValue"><a href="@row.Url">@row.SetName <small>@row.VersionName</small></a>@if (row.ReleaseText is not null)
-          {<small class="sealed-box-list__release">@row.ReleaseText</small>}</th>
+        <th scope="row" data-value="@row.ReleaseSortValue"><a href="@row.Url">@row.SetName <small>@row.Details</small></a></th>
         <td>
           @if (row.LinePoints is not null)
           {
