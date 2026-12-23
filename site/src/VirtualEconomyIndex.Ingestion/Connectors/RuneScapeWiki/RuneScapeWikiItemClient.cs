@@ -20,6 +20,16 @@ public sealed class RuneScapeWikiItemClient(IHttpClientFactory httpClientFactory
         return await RuneScapeWikiResponseParser.ParseDailyTradesAsync(body, cancellationToken);
     }
 
+    public async Task<RuneScapeWikiDailyTrades> GetDailyTradesOfDayAsync(string connectorName, DateOnly day, CancellationToken cancellationToken)
+    {
+        RuneScapeWikiOptions settings = options.Get(connectorName);
+        long seconds = new DateTimeOffset(day.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero).ToUnixTimeSeconds();
+        string path = settings.DayTradesPath.Replace("{0}", seconds.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        await using Stream body = await GetAsync(connectorName, path, cancellationToken);
+        RuneScapeWikiDailyTrades trades = await RuneScapeWikiResponseParser.ParseDailyTradesAsync(body, cancellationToken);
+        return trades.Day == day ? trades : throw new HttpRequestException("The RuneScape wiki answered with the trades of another day.");
+    }
+
     public async Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken)
     {
         RuneScapeWikiOptions settings = options.Get(connectorName);

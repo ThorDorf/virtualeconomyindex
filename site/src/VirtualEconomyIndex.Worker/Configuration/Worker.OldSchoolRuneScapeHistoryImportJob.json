@@ -13,6 +13,7 @@
       "MaximumItems": 5000,
       "ListedItemsSection": "ItemPriceLists:Games:osrs:Lists",
       "MaximumDays": 365,
+      "DaysPerRun": 12,
       "ItemsPerRun": 10,
       "SecondsBetweenItems": 2
     }

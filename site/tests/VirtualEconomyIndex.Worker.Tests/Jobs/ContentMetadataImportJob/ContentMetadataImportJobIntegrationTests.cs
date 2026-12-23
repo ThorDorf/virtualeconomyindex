@@ -117,6 +117,22 @@ public sealed class ContentMetadataImportJobIntegrationTests : IClassFixture<Con
     }
 
     [Fact]
+    public async Task APageThatMovedIsHiddenAtItsFormerAddress()
+    {
+        Write("articles/a.md", File("article", "a"));
+        await RunAsync();
+        var formerPath = Assert.Single(await StatesAsync()).UrlPath;
+        Write("articles/a.md", File("article", "moved"));
+
+        await RunAsync();
+
+        var states = await StatesAsync();
+        Assert.Equal(2, states.Count);
+        Assert.Equal(IndexState.Hidden, states.Single(state => state.UrlPath == formerPath).State);
+        Assert.Equal(IndexState.Indexable, states.Single(state => state.UrlPath != formerPath).State);
+    }
+
+    [Fact]
     public async Task InvalidFrontMatterKeepsTheOldRow()
     {
         Write("articles/a.md", File("article", "a"));

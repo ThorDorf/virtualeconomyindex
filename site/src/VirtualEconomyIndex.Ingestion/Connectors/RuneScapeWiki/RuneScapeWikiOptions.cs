@@ -13,6 +13,10 @@ public sealed class RuneScapeWikiOptions
     [Required]
     public string DailyVolumePath { get; set; } = string.Empty;
 
+    /// <summary>The same for one earlier day; <c>{0}</c> is its first second. Empty for a source without it.</summary>
+    [RegularExpression(@".*\{0\}.*")]
+    public string DayTradesPath { get; set; } = string.Empty;
+
     /// <summary>The item list.</summary>
     [Required]
     public string MappingPath { get; set; } = string.Empty;

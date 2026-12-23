@@ -1,5 +1,6 @@
 @addTagHelper *, VirtualEconomyIndex.Web
 @model VirtualEconomyIndex.Web.Components.DataTable.DataTableViewModel
+@using VirtualEconomyIndex.Web.Seo.LinkModules
 @functions {
   private static string? ClassAttribute(string value) => value.Length == 0 ? null : value;
 
@@ -24,7 +25,7 @@
         {
           if (column.SortUrl is not null)
           {
-            <th scope="col" class="@ClassAttribute(column.CellClass)" style="@column.WidthStyle" aria-sort="@column.AriaSort"><a href="@column.SortUrl">@column.Definition.Header@if (column.ActiveIcon is not null) {<text> </text><icon name="@column.ActiveIcon" size="16" />}</a></th>
+            <th scope="col" class="@ClassAttribute(column.CellClass)" style="@column.WidthStyle" aria-sort="@column.AriaSort"><a href="@column.SortUrl" rel="@LinkRelations.SortOrFilter">@column.Definition.Header@if (column.ActiveIcon is not null) {<text> </text><icon name="@column.ActiveIcon" size="16" />}</a></th>
           }
           else
           {
@@ -85,7 +86,7 @@
 </div>
 @if (Model.AllColumnsUrl is not null)
 {
-  <p class="data-table__all-columns"><a href="@Model.AllColumnsUrl">@Model.ShowAllColumnsText</a></p>
+  <p class="data-table__all-columns"><a href="@Model.AllColumnsUrl" rel="@LinkRelations.SortOrFilter">@Model.ShowAllColumnsText</a></p>
 }
 @if (Model.Pagination is not null)
 {

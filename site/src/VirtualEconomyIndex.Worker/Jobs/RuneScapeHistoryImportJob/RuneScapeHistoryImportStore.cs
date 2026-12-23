@@ -18,6 +18,18 @@ public sealed class RuneScapeHistoryImportStore(MySqlDataSource dataSource)
     /// <summary>After the name of the game, with the number behind it: the <c>job_state</c> row whose creation is the first run of that version of the import.</summary>
     internal const string VersionNameEnding = "HistoryImportVersion";
 
+    /// <summary>After the name of the game: the <c>job_state</c> row with the whole days that were imported, as day numbers.</summary>
+    internal const string DaysNameEnding = "HistoryImportDays";
+
+    /// <summary>After the name of the game: the <c>job_state</c> row with the days whose request failed; it counts until a day passed without a failure.</summary>
+    internal const string FailedDaysNameEnding = "HistoryImportFailedDays";
+
+    private const string VariantsStatement = """
+        SELECT mapping.external_item_identifier, mapping.variant_identifier
+        FROM marketplace_variant_mappings AS mapping
+        JOIN marketplaces AS marketplace ON marketplace.identifier = mapping.marketplace_identifier AND marketplace.slug = @marketplaceSlug
+        """;
+
     /// <summary>The items on the price list pages first, then those with the most traded value; one that has a series, or for which the source had none, is passed.</summary>
     private const string NextItemStatement = """
         SELECT leading_item.variant_identifier, leading_item.external_item_identifier
@@ -88,6 +100,48 @@ public sealed class RuneScapeHistoryImportStore(MySqlDataSource dataSource)
         return (DateTime)(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false))!;
     }
 
+    /// <summary>The newest day from <paramref name="firstDay"/> to <paramref name="lastDay"/> that was not imported as a whole yet.</summary>
+    public async Task<DateOnly?> ReadNextDayAsync(string gameName, DateOnly firstDay, DateOnly lastDay, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var imported = await ReadListAsync(gameName + DaysNameEnding, DateTime.UnixEpoch, cancellationToken).ConfigureAwait(false);
+        var failed = await ReadListAsync(gameName + FailedDaysNameEnding, nowUtc.AddDays(-1), cancellationToken).ConfigureAwait(false);
+        var passed = imported.Union(failed).ToHashSet();
+        for (var day = lastDay; day >= firstDay; day = day.AddDays(-1))
+        {
+            if (!passed.Contains(day.DayNumber))
+            {
+                return day;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The variants of the exchange by the item identifier of the source.</summary>
+    public async Task<IReadOnlyDictionary<int, int>> ReadVariantsAsync(string marketplaceSlug, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = VariantsStatement;
+        command.Parameters.AddWithValue("@marketplaceSlug", marketplaceSlug);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        Dictionary<int, int> variants = [];
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            variants[int.Parse(reader.GetString(0), System.Globalization.CultureInfo.InvariantCulture)] = reader.GetInt32(1);
+        }
+
+        return variants;
+    }
+
+    /// <summary>Remembers that the prices of every item on the day are stored.</summary>
+    public Task AddDayAsync(string gameName, DateOnly day, DateTime nowUtc, CancellationToken cancellationToken) =>
+        AddToListAsync(gameName + DaysNameEnding, DateTime.UnixEpoch, day.DayNumber, nowUtc, cancellationToken);
+
+    /// <summary>Passes the day until a day went by without a failure.</summary>
+    public Task AddFailedDayAsync(string gameName, DateOnly day, DateTime nowUtc, CancellationToken cancellationToken) =>
+        AddToListAsync(gameName + FailedDaysNameEnding, nowUtc.AddDays(-1), day.DayNumber, nowUtc, cancellationToken);
+
     /// <summary>Remembers that the source has no history of the variant, so that it is requested only once.</summary>
     public Task AddWithoutHistoryAsync(string gameName, int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken) =>
         AddToListAsync(gameName + ProgressNameEnding, DateTime.UnixEpoch, variantIdentifier, nowUtc, cancellationToken);
@@ -96,14 +150,14 @@ public sealed class RuneScapeHistoryImportStore(MySqlDataSource dataSource)
     public Task AddFailedAsync(string gameName, int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken) =>
         AddToListAsync(gameName + FailedNameEnding, nowUtc.AddDays(-1), variantIdentifier, nowUtc, cancellationToken);
 
-    private async Task AddToListAsync(string name, DateTime updatedSinceUtc, int variantIdentifier, DateTime nowUtc, CancellationToken cancellationToken)
+    private async Task AddToListAsync(string name, DateTime updatedSinceUtc, int entry, DateTime nowUtc, CancellationToken cancellationToken)
     {
-        var variants = await ReadListAsync(name, updatedSinceUtc, cancellationToken).ConfigureAwait(false);
+        var entries = await ReadListAsync(name, updatedSinceUtc, cancellationToken).ConfigureAwait(false);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = WriteProgressStatement;
         command.Parameters.AddWithValue("@jobName", name);
-        command.Parameters.AddWithValue("@progress", JsonSerializer.Serialize(variants.Append(variantIdentifier).Distinct()));
+        command.Parameters.AddWithValue("@progress", JsonSerializer.Serialize(entries.Append(entry).Distinct()));
         command.Parameters.AddWithValue("@nowUtc", nowUtc);
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }

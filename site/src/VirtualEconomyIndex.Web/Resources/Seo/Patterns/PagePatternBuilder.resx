@@ -31,30 +31,40 @@
   <data name="Item.Title" xml:space="preserve"><value>{item} Price, Chart and Markets ({gameTag})</value></data>
   <data name="Item.TitleWithoutGameTag" xml:space="preserve"><value>{item} Price, Chart and Markets</value></data>
   <data name="Item.TitleShortest" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.TitleNameAndPrice" xml:space="preserve"><value>{item} Price</value></data>
+  <data name="Item.TitleNameOnly" xml:space="preserve"><value>{item}</value></data>
   <data name="Item.Description" xml:space="preserve"><value>{item} costs from {low} across {marketplaceCount} marketplaces. See {historyLength} of price history, {contents}.</value></data>
   <data name="Item.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Item.Heading" xml:space="preserve"><value>{item}</value></data>
   <data name="ItemInGameCurrency.Title" xml:space="preserve"><value>{item} Price and History ({gameTag})</value></data>
   <data name="ItemInGameCurrency.TitleWithoutGameTag" xml:space="preserve"><value>{item} Price and History</value></data>
   <data name="ItemInGameCurrency.TitleShortest" xml:space="preserve"><value>{item} Price</value></data>
+  <data name="ItemInGameCurrency.TitleNameAndPrice" xml:space="preserve"><value>{item} Price</value></data>
+  <data name="ItemInGameCurrency.TitleNameOnly" xml:space="preserve"><value>{item}</value></data>
   <data name="ItemInGameCurrency.Description" xml:space="preserve"><value>{item} costs {low} in {gameName}. See how the price moved over a week, a month and three months, and compare similar items.</value></data>
   <data name="ItemInGameCurrency.DescriptionExtension" xml:space="preserve"><value>Updated through the day.</value></data>
   <data name="ItemInGameCurrency.Heading" xml:space="preserve"><value>{item}</value></data>
   <data name="Variant.Title" xml:space="preserve"><value>{item} ({variant}) Price and Chart ({gameTag})</value></data>
   <data name="Variant.TitleWithoutGameTag" xml:space="preserve"><value>{item} ({variant}) Price and Chart</value></data>
   <data name="Variant.TitleShortest" xml:space="preserve"><value>{item} ({variant}) Price</value></data>
+  <data name="Variant.TitleNameAndPrice" xml:space="preserve"><value>{item} ({variant}) Price</value></data>
+  <data name="Variant.TitleNameOnly" xml:space="preserve"><value>{item} ({variant})</value></data>
   <data name="Variant.Description" xml:space="preserve"><value>{item} in {variant} costs from {low} on {cheapestMarketplace}. Compare {marketplaceCount} marketplaces and see price history.</value></data>
   <data name="Variant.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Variant.Heading" xml:space="preserve"><value>{item} ({variant})</value></data>
   <data name="Case.Title" xml:space="preserve"><value>{case} Price, Contents and Expected Value ({gameTag})</value></data>
   <data name="Case.TitleWithoutGameTag" xml:space="preserve"><value>{case} Price, Contents and Expected Value</value></data>
   <data name="Case.TitleShortest" xml:space="preserve"><value>{case} Price and Contents</value></data>
+  <data name="Case.TitleNameAndPrice" xml:space="preserve"><value>{case} Price</value></data>
+  <data name="Case.TitleNameOnly" xml:space="preserve"><value>{case}</value></data>
   <data name="Case.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} items; see each item's price and the computed expected value.</value></data>
   <data name="Case.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Case.Heading" xml:space="preserve"><value>{case}</value></data>
   <data name="CaseWithoutExpectedValue.Title" xml:space="preserve"><value>{case} Price and Contents ({gameTag})</value></data>
   <data name="CaseWithoutExpectedValue.TitleWithoutGameTag" xml:space="preserve"><value>{case} Price and Contents</value></data>
   <data name="CaseWithoutExpectedValue.TitleShortest" xml:space="preserve"><value>{case} Price</value></data>
+  <data name="CaseWithoutExpectedValue.TitleNameAndPrice" xml:space="preserve"><value>{case} Price</value></data>
+  <data name="CaseWithoutExpectedValue.TitleNameOnly" xml:space="preserve"><value>{case}</value></data>
   <data name="CaseWithoutExpectedValue.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} items; see every item by rarity with its current price.</value></data>
   <data name="CaseWithoutExpectedValue.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="CaseWithoutExpectedValue.Heading" xml:space="preserve"><value>{case}</value></data>
@@ -221,4 +231,235 @@
   <data name="ItemList.Heading.Pokémon.Sealed" xml:space="preserve"><value>Pokémon {weapon}</value></data>
   <data name="ItemList.Description.Pokémon.Sealed" xml:space="preserve"><value>What {count} sealed Pokémon products cost today in US dollars: {weapon} from {low} to {high}, with the 30-day change of each.</value></data>
   <data name="Item.Description.Pokémon.Sealed" xml:space="preserve"><value>{item} costs {low} sealed. See its market price today and {historyLength} of price history.</value></data>
+  <data name="GameHubInGameCurrency.Title.OSRS" xml:space="preserve">
+    <value>OSRS GE Prices: Every Item With Price History</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleWithoutGameTag.OSRS" xml:space="preserve">
+    <value>OSRS GE Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleShortest.OSRS" xml:space="preserve">
+    <value>OSRS GE Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.Description.OSRS" xml:space="preserve">
+    <value>Old School RuneScape Grand Exchange prices in coins, updated through the day. See what rose and fell today, with a price chart for every item.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Heading.OSRS" xml:space="preserve">
+    <value>Old School RuneScape Grand Exchange prices</value>
+  </data>
+  <data name="ItemInGameCurrency.Title.OSRS" xml:space="preserve">
+    <value>{item} GE Price and Chart (OSRS)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleWithoutGameTag.OSRS" xml:space="preserve">
+    <value>{item} GE Price (OSRS)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleShortest.OSRS" xml:space="preserve">
+    <value>{item} Price (OSRS)</value>
+  </data>
+  <data name="ItemInGameCurrency.Description.OSRS" xml:space="preserve">
+    <value>{item} costs {low} on the Grand Exchange in {gameName}. See how the price moved over a week, a month and three months.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Title.RS3" xml:space="preserve">
+    <value>RS3 GE Prices: Every Item With Price History</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleWithoutGameTag.RS3" xml:space="preserve">
+    <value>RS3 GE Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleShortest.RS3" xml:space="preserve">
+    <value>RS3 GE Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.Description.RS3" xml:space="preserve">
+    <value>RuneScape 3 Grand Exchange prices in coins, updated through the day. See what rose and fell today, with a price chart for every item.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Heading.RS3" xml:space="preserve">
+    <value>RuneScape 3 Grand Exchange prices</value>
+  </data>
+  <data name="ItemInGameCurrency.Title.RS3" xml:space="preserve">
+    <value>{item} GE Price and Chart (RS3)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleWithoutGameTag.RS3" xml:space="preserve">
+    <value>{item} GE Price (RS3)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleShortest.RS3" xml:space="preserve">
+    <value>{item} Price (RS3)</value>
+  </data>
+  <data name="ItemInGameCurrency.Description.RS3" xml:space="preserve">
+    <value>{item} costs {low} on the Grand Exchange in {gameName}. See how the price moved over a week, a month and three months.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Title.GW2" xml:space="preserve">
+    <value>GW2 Trading Post Prices and Price History</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleWithoutGameTag.GW2" xml:space="preserve">
+    <value>GW2 Trading Post Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleShortest.GW2" xml:space="preserve">
+    <value>GW2 Trading Post Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.Description.GW2" xml:space="preserve">
+    <value>Guild Wars 2 Trading Post prices in gold, updated through the day. See what rose and fell today, with a price chart for every item.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Heading.GW2" xml:space="preserve">
+    <value>Guild Wars 2 Trading Post prices</value>
+  </data>
+  <data name="ItemInGameCurrency.Title.GW2" xml:space="preserve">
+    <value>{item} Price and Chart (GW2 Trading Post)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleWithoutGameTag.GW2" xml:space="preserve">
+    <value>{item} Price (GW2)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleShortest.GW2" xml:space="preserve">
+    <value>{item} Price (GW2)</value>
+  </data>
+  <data name="ItemInGameCurrency.Description.GW2" xml:space="preserve">
+    <value>{item} costs {low} on the Trading Post in {gameName}. See how the price moved over a week, a month and three months.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Title.PoE" xml:space="preserve">
+    <value>PoE Currency and Item Prices With Price History</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleWithoutGameTag.PoE" xml:space="preserve">
+    <value>PoE Currency Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleShortest.PoE" xml:space="preserve">
+    <value>PoE Currency Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.Description.PoE" xml:space="preserve">
+    <value>Path of Exile currency and item prices of the current league, updated through the day. See what rose and fell, with a price chart for each.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Heading.PoE" xml:space="preserve">
+    <value>Path of Exile currency and item prices</value>
+  </data>
+  <data name="ItemInGameCurrency.Title.PoE" xml:space="preserve">
+    <value>{item} Price and Chart (PoE)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleWithoutGameTag.PoE" xml:space="preserve">
+    <value>{item} Price (PoE)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleShortest.PoE" xml:space="preserve">
+    <value>{item} Price (PoE)</value>
+  </data>
+  <data name="GameHubInGameCurrency.Title.PoE 2" xml:space="preserve">
+    <value>PoE 2 Currency and Item Prices With Price History</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleWithoutGameTag.PoE 2" xml:space="preserve">
+    <value>PoE 2 Currency Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleShortest.PoE 2" xml:space="preserve">
+    <value>PoE 2 Currency Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.Description.PoE 2" xml:space="preserve">
+    <value>Path of Exile 2 currency and item prices of the current league, updated through the day. See what rose and fell, with a chart for each.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Heading.PoE 2" xml:space="preserve">
+    <value>Path of Exile 2 currency and item prices</value>
+  </data>
+  <data name="ItemInGameCurrency.Title.PoE 2" xml:space="preserve">
+    <value>{item} Price and Chart (PoE 2)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleWithoutGameTag.PoE 2" xml:space="preserve">
+    <value>{item} Price (PoE 2)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleShortest.PoE 2" xml:space="preserve">
+    <value>{item} Price (PoE 2)</value>
+  </data>
+  <data name="GameHubInGameCurrency.Title.Warframe" xml:space="preserve">
+    <value>Warframe Market Prices in Platinum, With Charts</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleWithoutGameTag.Warframe" xml:space="preserve">
+    <value>Warframe Market Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleShortest.Warframe" xml:space="preserve">
+    <value>Warframe Market Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.Description.Warframe" xml:space="preserve">
+    <value>What Warframe players pay each other in platinum for Prime sets, parts, mods and arcanes. See what rose and fell, with a chart for each.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Heading.Warframe" xml:space="preserve">
+    <value>Warframe market prices in platinum</value>
+  </data>
+  <data name="ItemInGameCurrency.Title.Warframe" xml:space="preserve">
+    <value>{item} Price in Platinum (Warframe)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleWithoutGameTag.Warframe" xml:space="preserve">
+    <value>{item} Price (Warframe)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleShortest.Warframe" xml:space="preserve">
+    <value>{item} Price (Warframe)</value>
+  </data>
+  <data name="GameHubInGameCurrency.Title.FFXIV" xml:space="preserve">
+    <value>FFXIV Market Board Prices and Price History</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleWithoutGameTag.FFXIV" xml:space="preserve">
+    <value>FFXIV Market Board Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleShortest.FFXIV" xml:space="preserve">
+    <value>FFXIV Market Board Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.Description.FFXIV" xml:space="preserve">
+    <value>Final Fantasy XIV market board prices in gil, updated through the day. See what rose and fell today, with a price chart for every item.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Heading.FFXIV" xml:space="preserve">
+    <value>Final Fantasy XIV market board prices</value>
+  </data>
+  <data name="ItemInGameCurrency.Title.FFXIV" xml:space="preserve">
+    <value>{item} Market Board Price (FFXIV)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleWithoutGameTag.FFXIV" xml:space="preserve">
+    <value>{item} Price (FFXIV)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleShortest.FFXIV" xml:space="preserve">
+    <value>{item} Price (FFXIV)</value>
+  </data>
+  <data name="ItemInGameCurrency.Description.FFXIV" xml:space="preserve">
+    <value>{item} costs {low} on the market board in {gameName}. See how the price moved over a week, a month and three months.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Title.EVE" xml:space="preserve">
+    <value>EVE Online Market Prices and Price History</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleWithoutGameTag.EVE" xml:space="preserve">
+    <value>EVE Online Market Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleShortest.EVE" xml:space="preserve">
+    <value>EVE Online Market Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.Description.EVE" xml:space="preserve">
+    <value>EVE Online market prices in ISK from Jita and the other trade hubs, updated through the day, with a price chart for every item.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Heading.EVE" xml:space="preserve">
+    <value>EVE Online market prices</value>
+  </data>
+  <data name="ItemInGameCurrency.Title.EVE" xml:space="preserve">
+    <value>{item} Price in ISK and Chart (EVE Online)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleWithoutGameTag.EVE" xml:space="preserve">
+    <value>{item} Price (EVE)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleShortest.EVE" xml:space="preserve">
+    <value>{item} Price (EVE)</value>
+  </data>
+  <data name="GameHubInGameCurrency.Title.SkyBlock" xml:space="preserve">
+    <value>Hypixel SkyBlock Bazaar Prices and Price History</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleWithoutGameTag.SkyBlock" xml:space="preserve">
+    <value>SkyBlock Bazaar Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.TitleShortest.SkyBlock" xml:space="preserve">
+    <value>SkyBlock Bazaar Prices</value>
+  </data>
+  <data name="GameHubInGameCurrency.Description.SkyBlock" xml:space="preserve">
+    <value>Hypixel SkyBlock Bazaar prices in coins, updated through the day. See what rose and fell today, with a price chart for every item.</value>
+  </data>
+  <data name="GameHubInGameCurrency.Heading.SkyBlock" xml:space="preserve">
+    <value>Hypixel SkyBlock Bazaar prices</value>
+  </data>
+  <data name="ItemInGameCurrency.Title.SkyBlock" xml:space="preserve">
+    <value>{item} Bazaar Price (Hypixel SkyBlock)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleWithoutGameTag.SkyBlock" xml:space="preserve">
+    <value>{item} Bazaar Price (SkyBlock)</value>
+  </data>
+  <data name="ItemInGameCurrency.TitleShortest.SkyBlock" xml:space="preserve">
+    <value>{item} Price (SkyBlock)</value>
+  </data>
+  <data name="ItemInGameCurrency.Description.SkyBlock" xml:space="preserve">
+    <value>{item} costs {low} on the Bazaar in {gameName}. See how the price moved over a week, a month and three months.</value>
+  </data>
 </root>

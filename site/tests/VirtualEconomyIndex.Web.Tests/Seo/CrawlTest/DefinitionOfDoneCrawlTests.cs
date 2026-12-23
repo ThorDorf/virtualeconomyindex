@@ -53,6 +53,9 @@ public sealed class DefinitionOfDoneCrawlTests(SiteCrawler crawler, ITestOutputH
     public void Pages_have_no_inline_styles() => AssertPages(nameof(CommonChecks.InlineStyles), CommonChecks.InlineStyles);
 
     [Fact]
+    public void Links_with_parameters_are_not_followed() => AssertPages(nameof(CommonChecks.ParameterLinks), CommonChecks.ParameterLinks);
+
+    [Fact]
     public void Section_headings_are_in_the_specified_order() => AssertPages(nameof(PageTypeChecks.HeadingOrder), PageTypeChecks.HeadingOrder);
 
     [Fact]
