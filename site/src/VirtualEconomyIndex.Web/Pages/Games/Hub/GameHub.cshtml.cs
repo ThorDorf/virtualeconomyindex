@@ -154,6 +154,19 @@ public sealed class GameHubModel(
 
         FillMetadata(hub, listEntry, chartIndex);
         GameShortName = shortName;
+        if (RouteMap is not null)
+        {
+            RouteMap = RouteMap with
+            {
+                Map = RouteMap.Map with
+                {
+                    PageHeading = Heading,
+                    PageLead = StageLead(shortName, listEntry?.ItemCount),
+                    Trail = Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
+                },
+            };
+        }
+
         Tint = ItemTintColour.AttributeValue(pictureColour.GetHueStep(null, hub.Game.Slug));
         if (hub.Indexes.Count == 0)
         {
@@ -183,7 +196,7 @@ public sealed class GameHubModel(
         var first = rising[0];
         Stage = new StageContent(
             Heading,
-            Lead: itemCount is { } count ? text.ForGame("StageLead", shortName, formatter.FormatCount(count, CountContext.Table)) : null,
+            Lead: StageLead(shortName, itemCount),
             ImageKey: string.IsNullOrWhiteSpace(first.ImageSourceUrl) ? null : first.ImageSourceUrl,
             ImageAlternativeText: first.Name,
             Tint: pictureColour.GetHueStep(first.ImageSourceUrl, game.Slug),
@@ -198,7 +211,10 @@ public sealed class GameHubModel(
             ActionUrl: ItemPageBodyBuilder.ItemPath(game.Slug, first.Slug),
             Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
         RisingItemsPeriod = text["RisingItemsPeriod", formatter.FormatPrice(minimumPrice)].Value;
-        RisingItems = rising.Skip(1)
+
+        // The first one is on the stage, unless the map of the game opens the page.
+        RisingItems = rising.Skip(RouteMap is null ? 1 : 0)
+            .Take(options.Value.RisingItemCount)
             .Select(item => new ItemGraphTileContent(
                 item.Name,
                 ItemPageBodyBuilder.ItemPath(game.Slug, item.Slug),
@@ -209,6 +225,9 @@ public sealed class GameHubModel(
                 item.Sparkline.Select(point => point.Value).ToList()))
             .ToList();
     }
+
+    private string? StageLead(string shortName, int? itemCount) =>
+        itemCount is { } count ? text.ForGame("StageLead", shortName, formatter.FormatCount(count, CountContext.Table)) : null;
 
     private void FillMetadata(GameHubReadModel hub, GameListEntryReadModel? listEntry, IndexPageReadModel? chartIndex)
     {

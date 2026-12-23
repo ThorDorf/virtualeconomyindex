@@ -7,4 +7,5 @@
   <data name="UpdatedPrefix" xml:space="preserve"><value>Updated</value></data>
   <data name="ChoicesLabel" xml:space="preserve"><value>Time range</value></data>
   <data name="ChangeInDays" xml:space="preserve"><value>in {0} days</value><comment>{0} the number of days the line draws, such as 90</comment></data>
+  <data name="ChangeInOneDay" xml:space="preserve"><value>in 1 day</value></data>
 </root>
