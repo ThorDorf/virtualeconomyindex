@@ -64,7 +64,7 @@ public sealed class SourceHistoryEntityShapeTests
     [Fact]
     public void Enumerations_have_the_documented_names_in_order()
     {
-        Assert.Equal("MedianSale,AverageSale,LowestAsk", string.Join(",", Enum.GetNames<SourcePriceKind>()));
+        Assert.Equal("MedianSale,AverageSale,LowestAsk,GuidePrice", string.Join(",", Enum.GetNames<SourcePriceKind>()));
         Assert.Equal("Archive,Backcast", string.Join(",", Enum.GetNames<HistoryBasis>()));
     }
 
