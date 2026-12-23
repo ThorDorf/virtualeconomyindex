@@ -17,6 +17,10 @@
 {
     <require-script name="count-up" />
 }
+@if (Model.Progress is { IsFinished: true } && Model.IsDaily)
+{
+    <require-script name="copy-link" />
+}
 @if (Model.Progress is not { } progress)
 {
     <div class="page-header">
@@ -36,7 +40,7 @@ else
             {
                 <p class="@(Model.IsDaily ? "answer-track__count" : "m-0")">@text[Model.IsDaily ? "QuestionNumberDaily" : "QuestionNumberFree", progress.AnswerCount + 1, progress.QuestionCount]</p>
             }
-            @if (Model.IsDaily && !progress.IsFinished)
+            @if (Model.IsDaily)
             {
                 <ol class="answer-track" aria-label="@text["TrackLabel"]">
                     @for (var question = 0; question < progress.QuestionCount; question++)
@@ -69,6 +73,10 @@ else
 
         @if (progress.HiddenItem is { } hiddenItem)
         {
+            @if (Model.FriendResult is { } friend)
+            {
+                <p class="mt-0 mb-3">@text["FriendChallenge", friend.Count(outcome => outcome), friend.Count]</p>
+            }
             Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> itemLink = @<a class="item-stage__more" href="@progress.KnownItem.ItemPagePath">@text["SeeItem"]</a>;
             <div class="price-duel@(progress.AnswerCount > 0 ? " price-duel--moved" : null) stage-pair stage-pair--screen">
                 @Model.KnownCardStart
@@ -83,6 +91,10 @@ else
                     @if (Model.FreeGameNumber is { } freeGameNumber)
                     {
                         <input type="hidden" name="@HigherOrLowerModel.GameParameter" value="@freeGameNumber" />
+                    }
+                    @if (Model.FriendResult is { } friendResult)
+                    {
+                        <input type="hidden" name="@HigherOrLowerModel.FriendParameter" value="@HigherOrLowerResult.Write(friendResult)" />
                     }
                     <fieldset class="price-duel__answers">
                         <legend class="visually-hidden">@text["Question", Model.NameOf(hiddenItem)]</legend>
@@ -132,6 +144,12 @@ else
                 <div class="mt-10 mb-6 max-w-2xl">
                     <label for="result-text">@text["CopyLabel"]</label>
                     <textarea id="result-text" class="mt-2 mb-4 block w-full rounded-large border border-border p-4" rows="5" readonly>@Model.ResultText</textarea>
+                    <form class="mb-4" method="get" action="@Model.PagePath">
+                        <input type="hidden" name="@HigherOrLowerModel.SourceParameter" value="@HigherOrLowerModel.SharedResultSource" />
+                        <input type="hidden" name="@HigherOrLowerModel.RoundParameter" value="@Model.Round" />
+                        <input type="hidden" name="@HigherOrLowerModel.FriendParameter" value="@Model.SharedResult" />
+                        <button type="button" button-variant="Primary" data-enhance="copy-link" data-copied-text="@text["LinkCopied"]" hidden>@text["CopyLinkButton"]</button>
+                    </form>
                     <p>@text["NextDaily", Model.NewRoundTimeText]</p>
                 </div>
             }

@@ -108,9 +108,13 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         var correctCount = document.QuerySelector("[data-result]")!.GetAttribute("data-result");
         var result = document.QuerySelector("textarea[readonly]")!.TextContent;
         Assert.StartsWith($"Higher or lower, prices of 21 Dec 2026: {correctCount} of 10\n", result, StringComparison.Ordinal);
-        Assert.EndsWith(PagePath, result, StringComparison.Ordinal);
+        var link = result[(result.LastIndexOf('\n') + 1)..];
+        Assert.Matches($@"{PagePath}\?utm_source=shared-result&round=2026-12-21&friend=[01]{{10}}$", link);
+        Assert.Equal(correctCount, link[^10..].Count(digit => digit == '1').ToString(CultureInfo.InvariantCulture));
+        Assert.EndsWith(SubmitAddress(document, null), link, StringComparison.Ordinal);
         Assert.DoesNotContain("Item ", result, StringComparison.Ordinal);
-        Assert.Equal(11, document.QuerySelectorAll("#play ol > li").Length);
+        Assert.Equal(10, document.QuerySelectorAll(".answer-track__step--right, .answer-track__step--wrong").Length);
+        Assert.Equal(11, document.QuerySelectorAll("#play .item-grid > li").Length);
         Assert.Equal("Play the round of 20 Dec 2026", document.QuerySelector("[data-result] .item-stage__button")!.TextContent);
         Assert.Contains(document.QuerySelectorAll("[data-result] .item-stage__more"), link => link.TextContent == "See this item");
     }
@@ -133,6 +137,40 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         var isRight = PriceOf(document, "known") > PriceOf(start, "known");
         Assert.Equal(isRight ? "1" : "0", document.QuerySelector("[data-streak]")!.GetAttribute("data-streak"));
         Assert.NotNull(document.QuerySelector(isRight ? ".price-duel--moved .price-duel__reaction--right" : ".price-duel--moved .price-duel__reaction--wrong"));
+    }
+
+    [Fact]
+    public async Task The_link_of_a_friend_starts_the_same_round_names_the_result_and_compares_at_the_end()
+    {
+        using var client = CreateClient();
+        var (document, html) = await GetAsync(client, $"{PagePath}?utm_source=shared-result&round=2026-12-20&friend=1110111100");
+
+        Assert.Contains("Your friend got 7 of 10 right.", html, StringComparison.Ordinal);
+        Assert.Equal(new DateOnly(2026, 12, 20), query.Requests[0].NewestPriceDate);
+        Assert.EndsWith("/images/share-cards/cs2/higher-or-lower/1110111100.png", document.QuerySelector("meta[property='og:image']")!.GetAttribute("content"), StringComparison.Ordinal);
+
+        for (var question = 1; question <= 10; question++)
+        {
+            var isHigher = PriceOf(document, "hidden") > PriceOf(document, "known");
+            (document, _) = await GetAsync(client, SubmitAddress(document, isHigher ? 0 : 1));
+        }
+
+        Assert.Equal("10", document.QuerySelector("[data-result]")!.GetAttribute("data-result"));
+        Assert.Contains("You beat your friend, who got 7", document.QuerySelector("[data-result]")!.TextContent, StringComparison.Ordinal);
+        Assert.EndsWith("friend=1111111111", document.QuerySelector("textarea[readonly]")!.TextContent, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("111")]
+    [InlineData("11101111002")]
+    [InlineData("111011110x")]
+    public async Task A_result_that_is_none_is_left_out(string friend)
+    {
+        using var client = CreateClient();
+        var (document, html) = await GetAsync(client, $"{PagePath}?round=2026-12-21&friend={friend}");
+
+        Assert.DoesNotContain("Your friend", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("share-cards", document.QuerySelector("meta[property='og:image']")!.GetAttribute("content"), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -276,7 +314,7 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         Assert.StartsWith(RuneScapePath + "?round=2026-12-21", SubmitAddress(start, 0), StringComparison.Ordinal);
 
         var (finished, _) = await GetAsync(client, $"{RuneScapePath}?round=2026-12-21&answers=hhhhhhhhhh");
-        Assert.EndsWith(RuneScapePath, finished.QuerySelector("textarea[readonly]")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains(RuneScapePath + "?utm_source=shared-result", finished.QuerySelector("textarea[readonly]")!.TextContent, StringComparison.Ordinal);
         Assert.Contains(finished.QuerySelectorAll("main a"), link => link.GetAttribute("href") == PagePath);
         var (finishedDefault, _) = await GetAsync(client, $"{PagePath}?round=2026-12-21&answers=hhhhhhhhhh");
         Assert.Contains(finishedDefault.QuerySelectorAll("main a"), link => link.GetAttribute("href") == RuneScapePath);
@@ -311,12 +349,12 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         return (new HtmlParser().ParseDocument(html), html);
     }
 
-    /// <summary>The address a browser requests when the button at <paramref name="buttonPosition"/> is pressed.</summary>
-    private static string SubmitAddress(IDocument document, int buttonPosition)
+    /// <summary>The address a browser requests when the button at <paramref name="buttonPosition"/> is pressed, or the one of the hidden fields alone when it is null.</summary>
+    private static string SubmitAddress(IDocument document, int? buttonPosition)
     {
         var form = document.QuerySelector("#play form")!;
-        var button = form.QuerySelectorAll("button")[buttonPosition];
-        var fields = form.QuerySelectorAll("input[type='hidden']").Append(button)
+        var fields = form.QuerySelectorAll("input[type='hidden']")
+            .Concat(buttonPosition is { } position ? [form.QuerySelectorAll("button")[position]] : [])
             .Select(field => $"{field.GetAttribute("name")}={field.GetAttribute("value")}");
         return form.GetAttribute("action")!.Split('#')[0] + "?" + string.Join('&', fields);
     }

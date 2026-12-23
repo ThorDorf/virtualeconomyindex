@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Queries.Pricing;
@@ -9,6 +10,7 @@ using VirtualEconomyIndex.Web.Components.ShareCard;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
+using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 
 namespace VirtualEconomyIndex.Web.Features.ShareCards;
 
@@ -17,6 +19,8 @@ public sealed class ShareCardFactory(
     IItemPageQuery itemPageQuery,
     IContainerPageQuery containerPageQuery,
     IIndexPageQuery indexPageQuery,
+    IGameListQuery gameListQuery,
+    IOptions<HigherOrLowerOptions> higherOrLowerOptions,
     IPriceHistoryQuery priceHistoryQuery,
     IndexChartDataFactory indexChartDataFactory,
     IndexPageBodyBuilder indexPageBodyBuilder,
@@ -29,6 +33,9 @@ public sealed class ShareCardFactory(
 
     /// <summary>The blue of the index stages.</summary>
     private const int IndexHueStep = 8;
+
+    /// <summary>A violet no other card has by default.</summary>
+    private const int HigherOrLowerHueStep = 10;
 
     /// <summary>The card of an item, or null when it has no served page or no price.</summary>
     public async Task<ShareCardModel?> ForItemAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken)
@@ -74,6 +81,29 @@ public sealed class ShareCardFactory(
             index.CurrentValueAtUtc ?? timeProvider.GetUtcNow().UtcDateTime,
             text["IndexNote"].Value,
             IndexHueStep);
+    }
+
+    /// <summary>The card of a finished daily round, or null when the game has no rounds or the result is not one of them. It has no day, so there are few different ones.</summary>
+    public async Task<ShareCardModel?> ForHigherOrLowerAsync(string gameSlug, string result, CancellationToken cancellationToken)
+    {
+        var settings = higherOrLowerOptions.Value;
+        if (!settings.Games.ContainsKey(gameSlug) || HigherOrLowerResult.TryRead(result, settings.DailyQuestionCount) is not { } marks)
+        {
+            return null;
+        }
+
+        var game = (await gameListQuery.GetAsync(cancellationToken)).Games.FirstOrDefault(entry => entry.Slug == gameSlug);
+        return new ShareCardModel(
+            text["HigherOrLowerTitle"].Value,
+            text["HigherOrLowerScore", marks.Count(mark => mark), marks.Count].Value,
+            null,
+            null,
+            string.Empty,
+            [],
+            game?.Name ?? gameSlug,
+            text["HigherOrLowerNote"].Value,
+            HigherOrLowerHueStep,
+            marks);
     }
 
     private async Task<ShareCardModel> ForVariantAsync(

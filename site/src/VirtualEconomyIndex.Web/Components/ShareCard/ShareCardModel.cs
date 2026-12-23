@@ -7,9 +7,10 @@ namespace VirtualEconomyIndex.Web.Components.ShareCard;
 /// <param name="ChangePercent">The change behind <paramref name="ChangeText"/>, for the arrow.</param>
 /// <param name="ChangeWindow">For example "in 30 days".</param>
 /// <param name="Closes">The daily closes, oldest first; fewer than two draw no line.</param>
-/// <param name="DateText">The day of the value.</param>
+/// <param name="DateText">The day of the value, or the game of a result.</param>
 /// <param name="SourceNote">What the value is.</param>
 /// <param name="HueStep">The background colour, 0 to 11 as in <c>item-tint.css</c>; null is neutral.</param>
+/// <param name="Marks">The answers of a finished round in their order, true for a right one; they stand where the line is.</param>
 public sealed record ShareCardModel(
     string Title,
     string ValueText,
@@ -19,4 +20,5 @@ public sealed record ShareCardModel(
     IReadOnlyList<decimal> Closes,
     string DateText,
     string SourceNote,
-    int? HueStep);
+    int? HueStep,
+    IReadOnlyList<bool>? Marks = null);
