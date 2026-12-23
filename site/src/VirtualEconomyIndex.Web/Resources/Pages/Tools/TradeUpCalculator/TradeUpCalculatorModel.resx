@@ -44,6 +44,7 @@
   <data name="WithSteamFee" xml:space="preserve"><value>After the Steam fee</value></data>
   <data name="WithoutSteamFee" xml:space="preserve"><value>Before fees</value></data>
   <data name="PriceNote" xml:space="preserve"><value>At today's typical price across marketplaces.</value></data>
+  <data name="CardsHeadingOne" xml:space="preserve"><value>You get this</value></data>
   <data name="CardsHeading" xml:space="preserve"><value>You get one of these {0}</value></data>
   <data name="Surprise" xml:space="preserve"><value>Find me a good one</value></data>
 </root>
