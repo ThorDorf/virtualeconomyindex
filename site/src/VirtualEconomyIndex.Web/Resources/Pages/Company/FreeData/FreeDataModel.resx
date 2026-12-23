@@ -57,4 +57,10 @@
   <data name="KeyUseText" xml:space="preserve"><value>With a free key you may also use current prices in a product that makes money, such as a paid bot or a site with advertising. You may not sell the prices themselves or pass them on as a price list or data interface of your own.</value></data>
   <data name="KeyLimitsText" xml:space="preserve"><value>With a free key you can make {0} requests a day and {1} a minute. The day starts at 00:00 UTC. The RateLimit-Remaining header says how many are left.</value></data>
   <data name="LaunchText" xml:space="preserve"><value>These are launch limits and they can get smaller. We say so here at least {0} days before, and email everyone with a key. Index values and daily closes stay free.</value></data>
+  <data name="AddressPrices" xml:space="preserve"><value>Every price of a game now, in one file. Needs a free key</value></data>
+  <data name="FileHeading" xml:space="preserve"><value>Every price of a game in one file</value></data>
+  <data name="FileText" xml:space="preserve"><value>One request gives you every price we have for a game, each under its name on the Steam market, in United States dollars. The games are cs2, rust, dota2 and tf2. A new file is made about every {0} minutes, so asking more often gives you the same one.</value></data>
+  <data name="FileCodeLabel" xml:space="preserve"><value>Look up one price in Node.js</value></data>
+  <data name="FileAnswerLabel" xml:space="preserve"><value>What is in the file</value></data>
+  <data name="FileNote" xml:space="preserve"><value>Only current prices from at least {0} marketplaces are in it, so expect some names to be missing. All phases of a Doppler knife share one name on Steam and have one price here.</value></data>
 </root>

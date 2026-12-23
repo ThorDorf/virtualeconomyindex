@@ -1,0 +1,84 @@
+@page "/{gameSlug:game}/tools/high-alchemy/"
+@model VirtualEconomyIndex.Web.Pages.Tools.HighAlchemy.HighAlchemyModel
+@using System.Globalization
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.Tools.HighAlchemy
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@inject IDisplayFormatter Formatter
+@inject IItemPictureColour PictureColour
+@inject Microsoft.Extensions.Localization.IStringLocalizer<HighAlchemyModel> Text
+@{
+  Layout = "~/Pages/Tools/Shared/_ToolLayout.cshtml";
+  var hours = Model.Ranking?.Rules.BuyLimitHours;
+  var answer = Model.Best is not { } best
+    ? new ToolAnswer(Text["NoItem"].Value, Text["NoItemValue"].Value, [])
+    : new ToolAnswer(
+      Text["AnswerLabel"].Value,
+      "+" + Formatter.FormatPrice(best.Item.ProfitPerCast),
+      [
+        new(Text["PriceLabel"].Value, Formatter.FormatPrice(best.Item.Price)),
+        new(Text["AlchemyValueLabel"].Value, Formatter.FormatPrice(best.Item.AlchemyValue)),
+        new(Text["BuyLimitProfitLabel", hours!].Value, Formatter.FormatPrice(best.Item.ProfitPerCast * best.Casts)),
+      ],
+      Text["RuneNote", Model.Ranking!.Rules.RuneName.ToLowerInvariant(), Formatter.FormatPrice(Model.Ranking.Alchemy.RunePrice)].Value,
+      Direction: 1);
+  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(PictureColour.GetHueStep(Model.Best?.Item.ImageSourceUrl), answer);
+
+  ColumnDefinition Number(string key, string header, int priority = 1) => new(key, header, Numeric: true, Sortable: true, Priority: priority, DescendingFirst: true);
+  IHtmlContent Money(decimal? amount) => amount is { } value ? new StringHtmlContent(Formatter.FormatPrice(value)) : Formatter.MissingValueHtml();
+  IHtmlContent Count(decimal? amount) => amount is { } value ? new StringHtmlContent(Formatter.FormatCount((long)Math.Round(value), CountContext.Table)) : Formatter.MissingValueHtml();
+  IHtmlContent Name(string name, string? path)
+  {
+    if (path is null)
+    {
+      return new StringHtmlContent(name);
+    }
+
+    var link = new Microsoft.AspNetCore.Mvc.Rendering.TagBuilder("a");
+    link.Attributes["href"] = path;
+    link.InnerHtml.Append(name);
+    return link;
+  }
+
+  IReadOnlyList<ColumnDefinition> columns =
+  [
+    new(HighAlchemyModel.NameColumn, Text["ColumnItem"].Value, Sortable: true),
+    Number(HighAlchemyModel.ProfitColumn, Text["ColumnProfit"].Value),
+    Number(HighAlchemyModel.BuyLimitProfitColumn, Text["ColumnBuyLimitProfit", hours ?? 0].Value),
+    Number(HighAlchemyModel.PriceColumn, Text["ColumnPrice"].Value, 2),
+    Number(HighAlchemyModel.AlchemyValueColumn, Text["ColumnAlchemyValue"].Value, 2),
+    Number(HighAlchemyModel.BuyLimitColumn, Text["ColumnBuyLimit"].Value, 2),
+    Number(HighAlchemyModel.DailyVolumeColumn, Text["ColumnDailyVolume"].Value, 2),
+  ];
+  IReadOnlyList<DataTableRow> rows = [.. Model.Rows.Select(row => new DataTableRow(new Dictionary<string, IHtmlContent>
+  {
+    [HighAlchemyModel.NameColumn] = Name(row.Item.Name, row.Item.ItemPagePath),
+    [HighAlchemyModel.ProfitColumn] = Money(row.Item.ProfitPerCast),
+    [HighAlchemyModel.BuyLimitProfitColumn] = Money(row.ProfitPerBuyLimit),
+    [HighAlchemyModel.PriceColumn] = Money(row.Item.Price),
+    [HighAlchemyModel.AlchemyValueColumn] = Money(row.Item.AlchemyValue),
+    [HighAlchemyModel.BuyLimitColumn] = Count(row.Item.BuyLimit),
+    [HighAlchemyModel.DailyVolumeColumn] = Count(row.Item.DailyVolume),
+  }))];
+}
+@section Answer {
+  <partial name="~/Pages/Tools/Shared/_ToolAnswer.cshtml" model="answer" />
+}
+@section Object {
+  @if (Model.Best is { } item)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="@(new ToolPicture(item.Item.Name, item.Item.ImageSourceUrl, item.Item.ItemPagePath))" />
+  }
+}
+@if (rows.Count > 0)
+{
+  <section class="page-section" aria-labelledby="high-alchemy-items-heading">
+    <h2 id="high-alchemy-items-heading">@Text["TableHeading", rows.Count.ToString(CultureInfo.InvariantCulture)]</h2>
+    <vc:choice-control label="@Text["Players"].Value" items="Model.Players" />
+    <vc:data-table caption="@Text["Heading"].Value" columns="columns" rows="rows" sort="Model.Sort" show-all-columns="Model.ShowAllColumns" caption-hidden="true" />
+    <p>@Text["TableNote", hours!]</p>
+  </section>
+}

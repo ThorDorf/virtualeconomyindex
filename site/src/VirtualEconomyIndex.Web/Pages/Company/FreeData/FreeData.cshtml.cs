@@ -53,6 +53,19 @@ public sealed class FreeDataModel(
 
     public string KeyExample => $"curl -H \"Authorization: Bearer YOUR_KEY\" {BaseAddress}{ExampleIndexPath}";
 
+    /// <summary>How often the file with every price is made.</summary>
+    public int PriceFileMinutes => configuration.GetValue<int>("Jobs:PriceFileJob:IntervalSeconds") / 60;
+
+    public string PriceFileCommand => $"curl -H \"Authorization: Bearer YOUR_KEY\" -o cs2-prices.json {PriceFileAddress}";
+
+    public string PriceFileExample => $$"""
+        const response = await fetch("{{PriceFileAddress}}", {
+          headers: { Authorization: "Bearer YOUR_KEY" }
+        });
+        const { data } = await response.json();
+        console.log(data["AK-47 | Redline (Field-Tested)"].amount);
+        """;
+
     public string BrowserExample => $$"""
         const response = await fetch("{{BaseAddress}}{{ExampleIndexPath}}");
         const { data } = await response.json();
@@ -69,6 +82,8 @@ public sealed class FreeDataModel(
             return $"<p>{credit}</p>";
         }
     }
+
+    private string PriceFileAddress => BaseAddress + "/games/cs2/prices";
 
     public IActionResult OnGet()
     {
