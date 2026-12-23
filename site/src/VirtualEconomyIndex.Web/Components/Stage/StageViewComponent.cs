@@ -4,6 +4,7 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.TagHelpers;
+using VirtualEconomyIndex.Web.Features.Images;
 
 namespace VirtualEconomyIndex.Web.Components.Stage;
 
@@ -11,7 +12,7 @@ namespace VirtualEconomyIndex.Web.Components.Stage;
 /// The opening of a page (decision TECH-15): one thing worth looking at on its own coloured ground, with one large number and
 /// its line. It works with and without a picture. Two of them inside a <c>div.stage-pair</c> stand side by side, stacked on a phone.
 /// </summary>
-public sealed class StageViewComponent(IDisplayFormatter formatter, IStringLocalizer<StageViewComponent> text) : ViewComponent
+public sealed class StageViewComponent(IDisplayFormatter formatter, IItemImageUrlProvider imageUrls, IStringLocalizer<StageViewComponent> text) : ViewComponent
 {
     /// <summary>Above this many characters the name is set one size smaller.</summary>
     private const int LongNameLength = 26;
@@ -35,7 +36,7 @@ public sealed class StageViewComponent(IDisplayFormatter formatter, IStringLocal
             content = content with { ChangePercent = change.Percent, ChangeWindow = text[change.Days == 1 ? "ChangeInOneDay" : "ChangeInDays", change.Days.ToString(CultureInfo.InvariantCulture)].Value };
         }
 
-        var hasPicture = !string.IsNullOrWhiteSpace(content.ImageKey);
+        var hasPicture = imageUrls.HasPicture(content.ImageKey);
         var model = new StageViewModel(
             content with { ImageKey = hasPicture ? content.ImageKey : null },
             headingLevel == 1 ? "h1" : "h2",

@@ -11,12 +11,11 @@ namespace VirtualEconomyIndex.Web.Components.TagHelpers;
 /// <summary>
 /// Writes <c>&lt;item-image image-key="..." alt="..." size="256" /&gt;</c> (design document section 4.4). Every address comes
 /// from <see cref="IItemImageUrlProvider"/>; the markup depends on its mode: one <c>img</c> for Steam hot-linking, a
-/// <c>picture</c> for self-hosted files, and a placeholder box for the placeholder mode or an empty key.
+/// <c>picture</c> for self-hosted files, and nothing for the placeholder mode or an empty key.
 /// </summary>
 [HtmlTargetElement("item-image")]
 public sealed class ItemImageTagHelper : TagHelper
 {
-    private const string MissingIconSizeText = "24";
     private const string FramedStyleName = "framed-image";
     private readonly IItemImageUrlProvider urlProvider;
     private readonly IItemPictureColour? pictureColour;
@@ -30,7 +29,7 @@ public sealed class ItemImageTagHelper : TagHelper
         this.pageStyleRegistry = pageStyleRegistry;
     }
 
-    /// <summary>The catalogue's <c>icon_url</c> value; empty or null shows the placeholder box.</summary>
+    /// <summary>The catalogue's <c>icon_url</c> value; empty or null prints nothing.</summary>
     [HtmlAttributeName("image-key")]
     public string? ImageKey { get; set; }
 
@@ -81,7 +80,8 @@ public sealed class ItemImageTagHelper : TagHelper
         var singleUrl = urlProvider.GetUrl(ImageKey, Size);
         if (singleUrl is null)
         {
-            WriteMissing(output, classes);
+            // No picture, no box: the part around it closes up.
+            output.SuppressOutput();
             return;
         }
 
@@ -156,21 +156,6 @@ public sealed class ItemImageTagHelper : TagHelper
         html.Append(" width=\"").Append(sizeText).Append("\" height=\"").Append(heightText).Append('"');
         html.Append(" alt=\"").Append(Encode(Alt)).Append("\" ").Append(loading).Append('>');
         output.Content.SetHtmlContent(html.ToString());
-    }
-
-    private void WriteMissing(TagHelperOutput output, string classes)
-    {
-        output.TagName = "span";
-        output.TagMode = TagMode.StartTagAndEndTag;
-        output.Attributes.SetAttribute("class", classes + " item-image--missing");
-        if (!string.IsNullOrEmpty(Alt))
-        {
-            output.Attributes.SetAttribute("role", "img");
-            output.Attributes.SetAttribute("aria-label", Alt);
-        }
-
-        output.Content.SetHtmlContent(
-            $"<svg class=\"icon icon--{MissingIconSizeText} item-image__icon\" width=\"{MissingIconSizeText}\" height=\"{MissingIconSizeText}\" aria-hidden=\"true\" focusable=\"false\"><use href=\"/images/icons.svg#{IconNames.ImageOff}\"/></svg>");
     }
 
     private void AddLoadingAttributes(TagHelperOutput output)

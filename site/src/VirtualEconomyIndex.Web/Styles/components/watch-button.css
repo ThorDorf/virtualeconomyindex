@@ -41,11 +41,6 @@
   z-index: 1;
 }
 
-/* A card without a picture starts with its name, which leaves the corner to the star. */
-.item-card:not(:has(.item-image)):has(> .watch-star) > .item-card__name {
-  padding-inline-end: calc(var(--spacing) * 8);
-}
-
 .watch-button:focus-visible,
 .watch-star:focus-visible {
   outline: 2px solid var(--color-focus);

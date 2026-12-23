@@ -15,6 +15,7 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
 {
     private const string HighestBidKey = "highest-bid";
     private const string AfterFeesKey = "after-fees";
+    private const string Separator = " · ";
     private const string AffiliateRel = "sponsored nofollow noopener";
     private const string PlainRel = "nofollow noopener";
 
@@ -62,17 +63,7 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
         var now = clock.UtcNow;
         var rows = offers.Select(offer =>
         {
-            var listingsText = offer.Listings is null ? null : formatter.FormatCount(offer.Listings.Value, CountContext.Table);
-            var summaryParts = new List<string>();
-            if (hasBuyerFees && offer.TotalBuyerPrice is not null)
-            {
-                summaryParts.Add(localizer["SummaryAfterFees", formatter.FormatPrice(offer.TotalBuyerPrice)].Value);
-            }
-
-            if (offer.Listings is not null)
-            {
-                summaryParts.Add(localizer["SummaryListings", listingsText!].Value);
-            }
+            var difference = lowestOffer is null ? null : KnownPrice(offer) - KnownPrice(lowestOffer);
 
             return new MarketplaceComparisonRowModel(
                 Offer: offer,
@@ -80,8 +71,15 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
                 IsStale: formatter.GetFreshnessLevel(offer.ObservedAt, now) == FreshnessLevel.Stale,
                 Rel: offer.IsAffiliate ? AffiliateRel : PlainRel,
                 ActionText: localizer["ViewOn", offer.Name].Value,
-                ListingsText: listingsText,
-                SummaryText: string.Concat(summaryParts.Select(part => part + " · ")));
+                DifferenceText: difference is > 0m
+                    ? localizer["MoreThanLowest", formatter.FormatPrice(difference)].Value
+                    : null,
+                AfterFeesText: hasBuyerFees && offer.TotalBuyerPrice is not null
+                    ? localizer["SummaryAfterFees", formatter.FormatPrice(offer.TotalBuyerPrice)].Value + Separator
+                    : null,
+                SummaryText: offer.Listings is null
+                    ? string.Empty
+                    : localizer["SummaryListings", formatter.FormatCount(offer.Listings.Value, CountContext.Table)].Value + Separator);
         }).ToArray();
 
         ColumnDefinition[] columns =
@@ -90,8 +88,6 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
             new("lowest-ask", localizer["ColumnLowestAsk"].Value, Numeric: true),
             new(HighestBidKey, localizer["ColumnHighestBid"].Value, Numeric: true, Priority: 3),
             new(AfterFeesKey, localizer["ColumnAfterFees"].Value, Numeric: true, Priority: 2),
-            new("listings", localizer["ColumnListings"].Value, Numeric: true, Priority: 3),
-            new("updated", localizer["ColumnUpdated"].Value, Priority: 3),
             new("action", localizer["ColumnAction"].Value),
         ];
 
@@ -108,8 +104,7 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
             SponsoredText: localizer["Sponsored"].Value,
             AffiliateLabel: localizer["AffiliateLabel"].Value,
             ActionShortText: localizer["ViewShort"].Value,
-            OpensInNewTab: localizer["OpensInNewTab"].Value,
-            MissingValue: formatter.MissingValueHtml());
+            OpensInNewTab: localizer["OpensInNewTab"].Value);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/MarketplaceComparisonTable/Default.cshtml", model);
