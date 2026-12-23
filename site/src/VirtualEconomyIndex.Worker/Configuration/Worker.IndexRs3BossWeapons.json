@@ -5,7 +5,7 @@
         "Name": "VEI RS3 Boss Weapons Index",
         "GameSlug": "rs3",
         "SelectionRule": "ConfiguredItems",
-        "ConstituentCount": 9,
+        "ConstituentCount": 8,
         "Weighting": "BasketCost",
         "RebalanceDayOfMonth": 1,
         "BaseValue": 1000,
@@ -19,8 +19,7 @@
             "52053": 1,
             "52057": 1,
             "55480": 1,
-            "57162": 1,
-            "57158": 1
+            "57162": 1
           }
         }
       }

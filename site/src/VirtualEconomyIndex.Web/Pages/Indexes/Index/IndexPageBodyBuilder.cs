@@ -143,7 +143,7 @@ public sealed class IndexPageBodyBuilder(
 
         var index = page.Index;
         var first = page.Constituents.Count == 0 ? null : page.Constituents[0];
-        var level = texts.LevelOf(index.Slug, index.Divisor, page.Constituents.Count, first?.SourceKey, first?.Units ?? 0m, currencyCode: null);
+        var level = texts.LevelOf(index.Slug, index.Divisor, page.Constituents.Count, first?.SourceKey, first?.Units ?? 0m, index.CurrencyCode);
         var close = page.LastFinalClose;
         var closeText = close is null ? null : QuotedLevel(level, close.Value);
         var showsAll = page.Constituents.Count <= options.Value.CardCount;

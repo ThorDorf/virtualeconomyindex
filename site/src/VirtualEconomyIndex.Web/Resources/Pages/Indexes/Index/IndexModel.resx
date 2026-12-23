@@ -41,7 +41,7 @@
   <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
   <data name="RangeNinetyDays" xml:space="preserve"><value>3M</value></data>
   <data name="MoversHeading" xml:space="preserve"><value>What moved it most</value></data>
-  <data name="FiguresHeading" xml:space="preserve"><value>The past year</value></data>
+  <data name="FiguresHeading" xml:space="preserve"><value>High and low</value></data>
   <data name="ConstituentsHeading" xml:space="preserve"><value>What is in it</value></data>
   <data name="ShowAllConstituents" xml:space="preserve"><value>Show the other {0}</value><comment>{0} the number of folded constituents</comment></data>
   <data name="MethodologyHeading" xml:space="preserve"><value>How it is calculated</value></data>
@@ -66,9 +66,9 @@
   <data name="Title.rs3-boss-weapons" xml:space="preserve"><value>Boss weapons</value></data>
   <data name="Title.eve-battleship-minerals" xml:space="preserve"><value>A battleship in minerals</value></data>
   <data name="Definition.dota2-arcanas" xml:space="preserve"><value>what ten Arcanas cost together, one for each of ten heroes</value></data>
-  <data name="Definition.rs3-boss-weapons" xml:space="preserve"><value>what nine tier 95 boss weapons cost together</value></data>
+  <data name="Definition.rs3-boss-weapons" xml:space="preserve"><value>what eight tier 95 boss weapons cost together</value></data>
   <data name="Definition.eve-battleship-minerals" xml:space="preserve"><value>what the minerals of one battleship cost in Jita</value></data>
   <data name="MethodologySummary.dota2-arcanas" xml:space="preserve"><value>One of each of ten Arcanas that are bought every day, at the median of the lowest asks across marketplaces. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
-  <data name="MethodologySummary.rs3-boss-weapons" xml:space="preserve"><value>One of each: the nine weapons and what they cost together on the Grand Exchange. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="MethodologySummary.rs3-boss-weapons" xml:space="preserve"><value>One of each: the eight weapons and what they cost together on the Grand Exchange. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
   <data name="MethodologySummary.eve-battleship-minerals" xml:space="preserve"><value>The seven minerals in the amounts one Raven, Megathron, Armageddon or Dominix takes, at the lowest sell orders in Jita. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
 </root>

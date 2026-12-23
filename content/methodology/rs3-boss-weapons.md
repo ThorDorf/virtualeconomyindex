@@ -1,7 +1,7 @@
 ---
 title: "VEI RS3 Boss Weapons Index: methodology"
 slug: "rs3-boss-weapons"
-description: "How the VEI RS3 Boss Weapons Index works: one of each of nine tier 95 weapons in RuneScape 3, at Grand Exchange prices in gold pieces, closed once a day."
+description: "How the VEI RS3 Boss Weapons Index works: one of each of eight tier 95 weapons in RuneScape 3, at Grand Exchange prices in gold pieces, closed once a day."
 type: methodology
 status: published
 game: rs3
@@ -21,7 +21,7 @@ related-terms: []
 disclosure: none
 ---
 
-This index is the cost of nine tier 95 weapons in RuneScape 3, the ones players buy for the hardest bosses.
+This index is the cost of eight tier 95 weapons in RuneScape 3, the ones players buy for the hardest bosses.
 
 ## Formula
 
@@ -31,7 +31,7 @@ The set holds one of each:
 
 - **Melee.** Ek-ZekKil, Tumeken's Light, Dark Shard of Leng and Dark Sliver of Leng.
 - **Ranged.** Bow of the Last Guardian.
-- **Magic.** Fractured Staff of Armadyl, Roar of Awakening and Ode to Deceit.
+- **Magic.** Fractured Staff of Armadyl and Roar of Awakening.
 - **Necromancy.** Omni guard.
 
 An expensive weapon counts for more than a cheap one, just as it does for the player who buys it.
@@ -42,11 +42,12 @@ The index is exactly 1,000.00 on its base date. The base date is {{index-base-da
 
 Prices from the Grand Exchange, in gold pieces; see [prices in game gold](/methodology/prices-in-game-gold/).
 
-The line before the base date is what the same nine weapons cost on each day, from imported price history. It goes back as far as all nine have a price.
+The line before the base date is what the same eight weapons cost on each day, from imported price history. It goes back as far as all eight have a price.
 
 ## Edge cases
 
 - **A strange price.** A price more than 25 percent away from the closes before it waits for a second day.
+- **Other tier 95 weapons.** Some are not in the set, such as Ode to Deceit and weapons that cannot be traded.
 - **New weapons.** The set stays the same when a better weapon is released. A change is made at the start of a month and listed on this page.
 - **Partyhats and other rares.** They are not in the set. Days go by without a single trade, so their price says little about a day.
 
