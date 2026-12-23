@@ -13,6 +13,9 @@ public sealed class ItemPageContextFactory(IItemPageQuery itemPageQuery, IMarket
     /// <summary>The parameter that shows another variant than the default one, for variants without a served page of their own (decision URL-4).</summary>
     public const string VariantParameter = "variant";
 
+    /// <summary>The parameter that draws another item or an index beside this one (task WEB-075).</summary>
+    public const string CompareParameter = "compare";
+
     /// <summary>The <c>range</c> values the page accepts (decision URL-4); the bare URL is 90 days.</summary>
     public static IReadOnlyDictionary<string, ChartRange> RangeValues { get; } = new Dictionary<string, ChartRange>(StringComparer.Ordinal)
     {
