@@ -326,7 +326,7 @@ public sealed class GameHubModel(
             cancellationToken);
         var rising = (list?.Items ?? [])
             .Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m }
-                && (isFromMovers || item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent))
+                && item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent)
             .Take(options.Value.RisingItemCount + 1)
             .ToList();
         // The famous item of the game opens its page: everybody who plays it knows the picture and has an idea of the price.
