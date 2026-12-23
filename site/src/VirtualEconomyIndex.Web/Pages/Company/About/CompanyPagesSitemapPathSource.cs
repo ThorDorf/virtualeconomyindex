@@ -16,7 +16,7 @@ public sealed class CompanyPagesSitemapPathSource(IContentDocumentService conten
         var urls = new List<SitemapUrl>();
         foreach (var path in CompanyPageModel.Paths)
         {
-            var document = await contentDocumentService.GetByUrlPathAsync(path, cancellationToken);
+            var document = await contentDocumentService.GetOutlineAsync(path, cancellationToken);
             if (document is not null && document.FrontMatter.Status == ContentStatus.Published)
             {
                 urls.Add(new SitemapUrl(path, document.ModifiedAtUtc));

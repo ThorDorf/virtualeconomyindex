@@ -17,7 +17,7 @@ public sealed partial class MethodologySitemapPathSource(
     {
         try
         {
-            var document = await contentDocumentService.GetByUrlPathAsync(MethodologyPaths.Hub, cancellationToken);
+            var document = await contentDocumentService.GetOutlineAsync(MethodologyPaths.Hub, cancellationToken);
             return document is null ? [] : [new SitemapUrl(MethodologyPaths.Hub, document.ModifiedAtUtc)];
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

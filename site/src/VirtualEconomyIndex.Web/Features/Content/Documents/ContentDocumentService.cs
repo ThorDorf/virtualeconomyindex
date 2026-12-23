@@ -4,6 +4,7 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Content;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
+using VirtualEconomyIndex.Web.Features.Content.Markdown;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Caching.Policies;
@@ -23,10 +24,13 @@ public sealed partial class ContentDocumentService : IContentDocumentService
 
     private const string CacheKeyPrefix = "ContentDocument:";
 
+    private const string OutlineCacheKeyPrefix = "ContentOutline:";
+
     private readonly IContentPageQuery contentPageQuery;
     private readonly IContentListQuery contentListQuery;
     private readonly IContentFileParser contentFileParser;
     private readonly IContentBodyBuilder contentBodyBuilder;
+    private readonly IMarkdownRenderer markdownRenderer;
     private readonly HybridCache hybridCache;
     private readonly ContentOptions options;
     private readonly int cacheDurationSeconds;
@@ -38,6 +42,7 @@ public sealed partial class ContentDocumentService : IContentDocumentService
         IContentListQuery contentListQuery,
         IContentFileParser contentFileParser,
         IContentBodyBuilder contentBodyBuilder,
+        IMarkdownRenderer markdownRenderer,
         HybridCache hybridCache,
         IOptions<ContentOptions> options,
         IOptions<CachingOptions> cachingOptions,
@@ -51,6 +56,7 @@ public sealed partial class ContentDocumentService : IContentDocumentService
         this.contentListQuery = contentListQuery;
         this.contentFileParser = contentFileParser;
         this.contentBodyBuilder = contentBodyBuilder;
+        this.markdownRenderer = markdownRenderer;
         this.hybridCache = hybridCache;
         this.options = options.Value;
         this.logger = logger;
@@ -61,6 +67,21 @@ public sealed partial class ContentDocumentService : IContentDocumentService
     }
 
     public async Task<ContentDocument?> GetByUrlPathAsync(string urlPath, CancellationToken cancellationToken)
+    {
+        var document = await GetAsync(CacheKeyPrefix, urlPath, ReadAsync, cancellationToken);
+        return document is null || !IsShown(document.FrontMatter) ? null : document;
+    }
+
+    public async Task<ContentOutline?> GetOutlineAsync(string urlPath, CancellationToken cancellationToken)
+    {
+        var outline = await GetAsync(OutlineCacheKeyPrefix, urlPath, ReadOutlineAsync, cancellationToken);
+        return outline is null || !IsShown(outline.FrontMatter) ? null : outline;
+    }
+
+    private bool IsShown(ContentFrontMatter frontMatter) => frontMatter.Status != ContentStatus.Draft || options.ShowDrafts;
+
+    private async Task<T?> GetAsync<T>(string keyPrefix, string urlPath, Func<ContentPageReadModel, string, CancellationToken, Task<T>> readAsync, CancellationToken cancellationToken)
+        where T : class
     {
         ArgumentException.ThrowIfNullOrEmpty(urlPath);
 
@@ -77,14 +98,13 @@ public sealed partial class ContentDocumentService : IContentDocumentService
             return null;
         }
 
-        ContentDocument document;
         try
         {
-            document = cacheDurationSeconds > 0
+            return cacheDurationSeconds > 0
                 ? await hybridCache.GetOrCreateAsync(
-                    CacheKeyPrefix + page.SourcePath + ":" + page.ContentHash,
-                    (Service: this, Page: page, FilePath: filePath),
-                    static (state, token) => new ValueTask<ContentDocument>(state.Service.ReadAsync(state.Page, state.FilePath, token)),
+                    keyPrefix + page.SourcePath + ":" + page.ContentHash,
+                    (ReadAsync: readAsync, Page: page, FilePath: filePath),
+                    static (state, token) => new ValueTask<T>(state.ReadAsync(state.Page, state.FilePath, token)),
                     new HybridCacheEntryOptions
                     {
                         Expiration = TimeSpan.FromSeconds(cacheDurationSeconds),
@@ -93,20 +113,13 @@ public sealed partial class ContentDocumentService : IContentDocumentService
                     },
                     [CacheTags.Content],
                     cancellationToken)
-                : await ReadAsync(page, filePath, cancellationToken);
+                : await readAsync(page, filePath, cancellationToken);
         }
         catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException or ContentFormatException)
         {
             LogUnreadableFile(page.SourcePath, urlPath, exception.Message);
             return null;
         }
-
-        if (document.FrontMatter.Status == ContentStatus.Draft && !options.ShowDrafts)
-        {
-            return null;
-        }
-
-        return document;
     }
 
     public async Task<IReadOnlyList<ContentSummary>> ListAsync(ContentType contentType, int pageNumber, CancellationToken cancellationToken)
@@ -155,9 +168,18 @@ public sealed partial class ContentDocumentService : IContentDocumentService
         var text = await File.ReadAllTextAsync(filePath, cancellationToken);
         var file = contentFileParser.Parse(text);
         var body = await contentBodyBuilder.BuildAsync(file.BodyMarkdown, new ShortCodeContext(page.UrlPath, page.GameSlug), cancellationToken);
-        var modifiedOn = file.FrontMatter.Updated ?? file.FrontMatter.Published ?? page.UpdatedOn;
-        return new ContentDocument(file.FrontMatter, body, page.UrlPath, modifiedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc));
+        return new ContentDocument(file.FrontMatter, body, page.UrlPath, ModifiedAtUtc(file.FrontMatter, page));
     }
+
+    private async Task<ContentOutline> ReadOutlineAsync(ContentPageReadModel page, string filePath, CancellationToken cancellationToken)
+    {
+        var file = contentFileParser.Parse(await File.ReadAllTextAsync(filePath, cancellationToken));
+        var wordCount = markdownRenderer.Render(ShortCodeScanner.ReplaceWithTokens(file.BodyMarkdown)).WordCount;
+        return new ContentOutline(file.FrontMatter, wordCount, page.UrlPath, ModifiedAtUtc(file.FrontMatter, page));
+    }
+
+    private static DateTime ModifiedAtUtc(ContentFrontMatter frontMatter, ContentPageReadModel page) =>
+        (frontMatter.Updated ?? frontMatter.Published ?? page.UpdatedOn).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Content source path {SourcePath} of {UrlPath} is outside the content folder; the page is not found.")]
     private partial void LogSourcePathOutsideRoot(string sourcePath, string urlPath);
