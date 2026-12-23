@@ -4,6 +4,7 @@
     "Search": { "PermitLimit": 120, "WindowSeconds": 60 },
     "SignIn": { "PermitLimit": 10, "WindowSeconds": 900 },
     "MagicLink": { "PermitLimit": 3, "WindowSeconds": 3600 },
+    "MagicLinkNetwork": { "PermitLimit": 12, "WindowSeconds": 86400 },
     "AccountWrite": { "PermitLimit": 60, "WindowSeconds": 60 },
     "InventoryLookup": { "PermitLimit": 5, "WindowSeconds": 3600 },
     "NewsletterSignUp": { "PermitLimit": 5, "WindowSeconds": 3600 },

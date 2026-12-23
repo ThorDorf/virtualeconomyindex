@@ -32,4 +32,8 @@
   <data name="AddedToday" xml:space="preserve"><value>Added today</value></data>
   <data name="Since" xml:space="preserve"><value>Since {0}</value></data>
   <data name="MissingHeading" xml:space="preserve"><value>No page right now</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved in your account, on every device you sign in on.</value></data>
+  <data name="Account" xml:space="preserve"><value>Your account</value></data>
+  <data name="SignInLead" xml:space="preserve"><value>Want this list on your phone and your computer?</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in with your email</value></data>
 </root>
