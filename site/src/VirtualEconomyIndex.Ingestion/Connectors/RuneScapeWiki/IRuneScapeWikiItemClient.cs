@@ -22,4 +22,10 @@ public interface IRuneScapeWikiItemClient
 
     /// <summary>The guide price of each day of one item, oldest first; empty when none is configured for the game. Requested once per item, like the series above.</summary>
     Task<IReadOnlyList<SourceDailyPoint>> GetGuideSeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken);
+
+    /// <summary>The guide price and the trades of each day of one item since the exchange opened, for the price history pages; empty when none is configured.</summary>
+    Task<IReadOnlyList<SourceDailyPoint>> GetGuideHistoryAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken);
+
+    /// <summary>The guide prices of now, in one request; an item the source does not know is left out.</summary>
+    Task<IReadOnlyDictionary<int, decimal>> GetLatestGuidePricesAsync(string connectorName, IReadOnlyList<int> itemIdentifiers, CancellationToken cancellationToken);
 }
