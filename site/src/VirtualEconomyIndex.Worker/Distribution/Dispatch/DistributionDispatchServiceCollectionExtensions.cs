@@ -23,11 +23,12 @@ public static class DistributionDispatchServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentException.ThrowIfNullOrEmpty(channelName);
+        // The addresses of Telegram and of a Discord webhook hold their secret, so no call is logged.
         services.AddHttpClient(HttpClientNameOf(channelName)).ConfigureHttpClient((provider, client) =>
         {
             client.Timeout = TimeSpan.FromSeconds(provider.GetRequiredService<IOptions<DistributionOptions>>().Value.Limits.RequestTimeoutSeconds);
             client.DefaultRequestHeaders.UserAgent.ParseAdd("VirtualEconomyIndexBot/1.0 (+https://virtualeconomyindex.com/about/)");
-        });
+        }).RemoveAllLoggers();
         services.AddScoped<IDistributionChannelAdapter, TAdapter>();
         return services;
     }
