@@ -32,8 +32,9 @@ public sealed class RuneScapeHistoryImportJobOptions
     [Range(0, 60)]
     public int SecondsBetweenItems { get; set; }
 
-    /// <summary>An item whose history was imported before this moment is imported once more, because the import has learned to read more since; null for none.</summary>
-    public DateTimeOffset? ImportedAgainBeforeUtc { get; set; }
+    /// <summary>Raised when the import has learned to read more: every item that was imported before the first run with the new number is imported once more. 1 for none.</summary>
+    [Range(1, 1000)]
+    public int ImportVersion { get; set; } = 1;
 
     /// <summary>The guide price is only used when it is at most this far from the trades, on half of the days both have.</summary>
     [Range(0, 100)]

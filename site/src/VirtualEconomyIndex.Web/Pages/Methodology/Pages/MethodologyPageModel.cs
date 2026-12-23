@@ -51,7 +51,7 @@ public sealed class MethodologyPageModel : EditorialPageModel
     /// <summary>The trail of the visible breadcrumb: Home, Methodology, the metric.</summary>
     public IReadOnlyList<BreadcrumbEntry> Trail => Metadata.Breadcrumb;
 
-    /// <summary>The H1: <c>How {metric} is calculated</c> (playbook section 3.2).</summary>
+    /// <summary>The H1: <c>How {metric} is calculated</c> (playbook section 3.2), or the title of a page that is not about one metric.</summary>
     public string Heading { get; private set; } = string.Empty;
 
     /// <summary>The metric's name: the front matter title without its trailing <c>: methodology</c>.</summary>
@@ -83,14 +83,17 @@ public sealed class MethodologyPageModel : EditorialPageModel
             ["metric"] = MetricName,
             ["summary"] = frontMatter.Description,
         };
-        Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.Methodology, values);
+        // Some pages explain rules instead of one metric. The title of such a file has no ": methodology" and is used as it is.
+        var isMetric = MetricName.Length < frontMatter.Title.Length;
+        Metadata.Title = isMetric
+            ? pagePatternBuilder.BuildTitle(PagePatternType.Methodology, values)
+            : pagePatternBuilder.FinishHandWrittenTitle(frontMatter.Title);
         Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.Methodology, values);
-        // The sources are no metric that is calculated, so that page has the title of its file as heading.
-        Heading = metricSlug == MethodologyPaths.DataSourcesSlug
-            ? frontMatter.Title
-            : pagePatternBuilder.BuildHeading(
+        Heading = isMetric
+            ? pagePatternBuilder.BuildHeading(
                 PagePatternType.Methodology,
-                new Dictionary<string, string> { ["metric"] = LowerCaseFirstWord(MetricName), ["summary"] = frontMatter.Description });
+                new Dictionary<string, string> { ["metric"] = LowerCaseFirstWord(MetricName), ["summary"] = frontMatter.Description })
+            : frontMatter.Title;
 
         LastUpdated = DateOnly.FromDateTime(Document.ModifiedAtUtc);
         Changelog = frontMatter.Changelog;

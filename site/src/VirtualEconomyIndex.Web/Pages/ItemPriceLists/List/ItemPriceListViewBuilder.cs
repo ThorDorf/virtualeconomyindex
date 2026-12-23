@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
@@ -17,6 +18,7 @@ namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 public sealed class ItemPriceListViewBuilder(
     IDisplayFormatter formatter,
     IStringLocalizer<ItemPriceListModel> text,
+    IItemPictureColour pictureColour,
     IOptions<ItemPriceListOptions> options)
 {
     private const decimal ChartStart = 100m;
@@ -125,8 +127,11 @@ public sealed class ItemPriceListViewBuilder(
 
         // Gold is written out beside the number; every other currency is printed as on the item pages.
         var isGold = isTraining || pageFormat.Suffix.Trim() == text["UnitGold"].Value;
+        var image = game.Lists[listSlug].IsRankedByValue ? lead.Row.ImageSourceUrl : null;
         return stage with
         {
+            ImageKey = image,
+            Tint = pictureColour.GetHueStep(image, gameSlug) ?? stage.Tint,
             Number = !isGold ? formatter.FormatPrice(lead.Row.Price) : isTraining ? (lead.Row.Price / divisor).ToString("N1", CultureInfo.InvariantCulture) : scale.Print(lead.Row.Price),
             Unit = !isGold ? null : text[isTraining ? "UnitPerExperience" : "UnitGold"].Value,
             ChangePercent = lead.Row.ChangeWindowPercent,

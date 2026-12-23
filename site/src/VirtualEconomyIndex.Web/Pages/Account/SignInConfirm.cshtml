@@ -2,6 +2,7 @@
 @model VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel
 @using VirtualEconomyIndex.Web.Features.Accounts
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel> Text
+<require-style name="account-page" />
 <div class="account-page">
   @if (Model.Address is null)
   {

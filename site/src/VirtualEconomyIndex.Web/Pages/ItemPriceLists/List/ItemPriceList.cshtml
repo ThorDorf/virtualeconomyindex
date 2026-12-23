@@ -89,7 +89,7 @@ else
     {
         <section class="page-section">
             <h2>@Model.Text.OfWindow("ChartHeading", Model.GameSlug, Model.ChangeWindowDays)</h2>
-            <partial name="~/Pages/ItemPriceLists/List/_ComparisonChart.cshtml" model="Model.View.Chart" />
+            <partial name="~/Components/ChartRendering/_ComparisonChart.cshtml" model="Model.View.Chart" />
             <p>@Model.Text.ForGame("ChartNote", Model.GameSlug)</p>
         </section>
     }

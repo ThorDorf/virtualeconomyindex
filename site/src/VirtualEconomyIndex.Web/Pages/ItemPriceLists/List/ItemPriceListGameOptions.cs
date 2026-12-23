@@ -21,6 +21,10 @@ public sealed class ItemPriceListGameOptions
     [Range(31, 365)]
     public int ChangeWindowDays { get; set; }
 
+    /// <summary>The units of the stored prices in one unit of the value traded: prices of Guild Wars 2 are in copper, its trade is counted in gold.</summary>
+    [Range(1, 1000000)]
+    public int UnitsPerTradedValue { get; set; } = 1;
+
     /// <summary>The days of the long price change of a list.</summary>
     public int ChangeWindowDaysOf(string listSlug) => Lists[listSlug].ChangeWindowDays ?? ChangeWindowDays;
 

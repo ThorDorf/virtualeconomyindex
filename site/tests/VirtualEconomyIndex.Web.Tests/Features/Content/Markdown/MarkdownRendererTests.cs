@@ -85,6 +85,18 @@ public sealed class MarkdownRendererTests
     }
 
     [Fact]
+    public void The_alignment_of_a_table_column_is_a_class_because_the_security_policy_blocks_inline_styles()
+    {
+        var html = Assert.Single(renderer.Render("| Name | Price | Note |\n| :--- | ---: | :---: |\n| A | 1 | x |\n").Blocks).Html;
+
+        Assert.DoesNotContain("style=", html, StringComparison.Ordinal);
+        Assert.Contains("<th class=\"align-end\">Price</th>", html, StringComparison.Ordinal);
+        Assert.Contains("<td class=\"align-end\">1</td>", html, StringComparison.Ordinal);
+        Assert.Contains("<td class=\"align-center\">x</td>", html, StringComparison.Ordinal);
+        Assert.Contains("<td>A</td>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Words_are_counted_across_blocks()
     {
         var rendering = renderer.Render("## Two words\n\nOne *two* three.\n\n- four\n- five six\n");

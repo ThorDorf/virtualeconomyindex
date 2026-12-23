@@ -12,6 +12,15 @@ public sealed class ItemPriceListConfigurationTests
 {
     private static readonly string[] RequiredTexts = ["LinkText", "Choice", "Action", "Heading", "PageTitle", "PageDescription"];
 
+    [Fact]
+    public void Every_game_has_a_window_for_the_long_change()
+    {
+        using var factory = new HostingWebApplicationFactory();
+        var games = factory.Services.GetRequiredService<IOptions<ItemPriceListOptions>>().Value.Games;
+
+        Assert.All(games, game => Assert.InRange(game.Value.ChangeWindowDays, 31, 365));
+    }
+
     [Theory]
     [InlineData("osrs", "most-traded", "prayer-training", "herblore-training", "construction-training", "crafting-training", "runes", "raid-gear", "herblore-supplies")]
     [InlineData("rs3", "most-traded", "rares", "boss-gear", "prayer-training", "herblore-training", "construction-training", "summoning-training", "herblore-supplies", "runes")]

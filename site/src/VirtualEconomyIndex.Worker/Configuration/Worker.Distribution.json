@@ -1,0 +1,142 @@
+{
+  "Jobs": {
+    "DistributionDispatchJob": {
+      "Enabled": true,
+      "IntervalSeconds": 240
+    },
+    "PriceNewsPostJob": {
+      "Enabled": true,
+      "IntervalSeconds": 2700
+    }
+  },
+  "Distribution": {
+    "Enabled": false,
+    "SiteBaseUrl": "https://virtualeconomyindex.com",
+    "ImageDirectory": "App_Data/distribution",
+    "Limits": {
+      "MaximumPostsPerChannelPerDay": 24,
+      "MinimumMinutesBetweenPosts": 40,
+      "MaximumAttempts": 3,
+      "MaximumDelayMinutes": 120,
+      "ImageRetentionDays": 3,
+      "RequestTimeoutSeconds": 20
+    },
+    "Channels": {
+      "Bluesky": {
+        "Enabled": false,
+        "MaximumTextLength": 230,
+        "Handle": ""
+      },
+      "Telegram": {
+        "Enabled": false,
+        "MaximumTextLength": 700,
+        "ChannelIdentifier": ""
+      },
+      "Discord": {
+        "Enabled": false,
+        "MaximumTextLength": 900
+      },
+      "X": {
+        "Enabled": false,
+        "MaximumTextLength": 270,
+        "MaximumPostsPerDay": 8
+      }
+    },
+    "PriceNews": {
+      "MinimumChangePercent": 3,
+      "MaximumChangePercent": 60,
+      "MaximumAgeHours": 6,
+      "MovesPerDirection": 3,
+      "DaysBetweenPostsOfAnItem": 14,
+      "HistoryDays": 90,
+      "MinimumHistoryPoints": 45,
+      "Games": {
+        "cs2": {
+          "Hashtag": "CS2",
+          "StageColour": "#302304",
+          "GroundColour": "#4c3700"
+        },
+        "rust": {
+          "Hashtag": "playRust",
+          "StageColour": "#3a1b16",
+          "GroundColour": "#5b2a22"
+        },
+        "dota2": {
+          "Hashtag": "Dota2",
+          "StageColour": "#3a1a1f",
+          "GroundColour": "#5b2830"
+        },
+        "tf2": {
+          "Hashtag": "TF2",
+          "StageColour": "#391d0f",
+          "GroundColour": "#5a2c16"
+        },
+        "osrs": {
+          "Hashtag": "OSRS",
+          "StageColour": "#352006",
+          "GroundColour": "#533201"
+        },
+        "rs3": {
+          "Hashtag": "RuneScape",
+          "StageColour": "#032939",
+          "GroundColour": "#00415a"
+        },
+        "mtg": {
+          "Hashtag": "MTG",
+          "StageColour": "#25213c",
+          "GroundColour": "#3a335f"
+        },
+        "pokemon": {
+          "Hashtag": "PokemonTCG",
+          "StageColour": "#14263d",
+          "GroundColour": "#1d3b61"
+        },
+        "yu-gi-oh": {
+          "Hashtag": "YuGiOh",
+          "StageColour": "#301d34",
+          "GroundColour": "#4c2c53"
+        },
+        "poe": {
+          "Hashtag": "PathOfExile",
+          "StageColour": "#3a1a1b",
+          "GroundColour": "#5b282a"
+        },
+        "poe2": {
+          "Hashtag": "PathOfExile2",
+          "StageColour": "#391a22",
+          "GroundColour": "#5a2835"
+        },
+        "gw2": {
+          "Hashtag": "GuildWars2",
+          "StageColour": "#381a26",
+          "GroundColour": "#58283c"
+        },
+        "warframe": {
+          "Hashtag": "Warframe",
+          "StageColour": "#002d2b",
+          "GroundColour": "#004643"
+        },
+        "ffxiv": {
+          "Hashtag": "FFXIV",
+          "StageColour": "#002b34",
+          "GroundColour": "#004453"
+        },
+        "eve": {
+          "Hashtag": "EVEOnline",
+          "StageColour": "#002c31",
+          "GroundColour": "#00454d"
+        },
+        "hypixel-skyblock": {
+          "Hashtag": "HypixelSkyblock",
+          "StageColour": "#112c18",
+          "GroundColour": "#184525"
+        },
+        "albion": {
+          "Hashtag": "AlbionOnline",
+          "StageColour": "#2b2604",
+          "GroundColour": "#443b00"
+        }
+      }
+    }
+  }
+}

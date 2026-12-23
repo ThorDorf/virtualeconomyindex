@@ -65,7 +65,7 @@ public sealed partial class RuneScapeHistoryImportJob(
     /// <summary>Requests one item. The run ends when nothing is left or the source gives no usable answer.</summary>
     private async Task<(string Result, bool CanContinue)> ImportNextAsync(RuneScapeHistoryImportJobOptions settings, CancellationToken cancellationToken)
     {
-        if (await store.ReadNextAsync(gameName, settings.ConnectorName, settings.MarketplaceSlug, settings.MaximumItems, ListedItemNames.ReadAsJson(configuration, settings.ListedItemsSection), settings.ImportedAgainBeforeUtc?.UtcDateTime, timeProvider.GetUtcNow().UtcDateTime, cancellationToken) is not { } next)
+        if (await store.ReadNextAsync(gameName, settings.ConnectorName, settings.MarketplaceSlug, settings.MaximumItems, ListedItemNames.ReadAsJson(configuration, settings.ListedItemsSection), settings.ImportVersion, timeProvider.GetUtcNow().UtcDateTime, cancellationToken) is not { } next)
         {
             return ("Every item has its history, or no item has a price yet.", false);
         }

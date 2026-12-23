@@ -17,7 +17,7 @@ takeaways:
   - "It is a real trade and not the market price that the game suggests."
   - "Rare items sell so seldom that they may have no current price at all."
 related-tools: []
-related-items: []
+related-items: [blue-partyhat, bond]
 related-terms:
   - instant-buy-price
   - instant-sell-price
@@ -30,49 +30,27 @@ sources:
 disclosure: none
 ---
 
-Every RuneScape 3 price on this site is a recent trade on the Grand Exchange, shown in gold pieces. The main figure is the latest instant-buy price: what somebody just paid to have the item without waiting.
+Every RuneScape 3 price here is a real trade on the Grand Exchange, in gold pieces: the last amount somebody paid to get the item at once. We read them every five minutes.
 
-## Where do the prices come from?
+{{items:pick:bond:battlestaff:hazelmeres-signet-ring}}
 
-From the real-time prices of the RuneScape Wiki. Jagex, the maker of the game, gives the wiki a stream of the trades on the exchange, and the wiki publishes the latest ones for every item. We read them every five minutes.
+| Question | Answer |
+|---|---|
+| Source | The real-time prices of the RuneScape Wiki, which gets the trades from Jagex |
+| Main price | The latest [instant-buy price](/glossary/instant-buy-price/) |
+| If you sell | Take the [instant-sell price](/glossary/instant-sell-price/) and subtract 2 percent |
+| Oldest price we show as current | 14 days |
+| History | Our own closing prices. Before we began, the wiki's daily averages from 23 July 2026, for 2,500 items. Before that date, the game's guide price, and only for items where it follows the trades |
+| Currency | Gold pieces, [never dollars](/methodology/prices-in-game-gold/) |
 
-This is a different number from the one you see when you open an offer in the game. That one is a [guide price](/glossary/guide-price/). It changes in steps and can trail the market for days when an item moves fast. We explain it in [How the RuneScape 3 Grand Exchange works](/learn/runescape-3-grand-exchange-explained/).
+It is not the [price the game suggests](/glossary/guide-price/), which can trail for days. Gold of RuneScape 3 and of Old School RuneScape are two different currencies.
 
-## Which of the two prices do you see?
+## When should you be careful?
 
-An item has two latest trades. In one the buyer accepted what a seller asked, the [instant-buy price](/glossary/instant-buy-price/). In the other the seller accepted what a buyer offered, the [instant-sell price](/glossary/instant-sell-price/).
+- **Rares** can go a week without a sale, so a price can be some days old. Their [graphs](/rs3/prices/rares/) begin on 23 July 2026, because the guide price of a rare item stands still for months.
+- **A typing error** is the latest price until the next trade. Compare with the graph.
+- **Trades in person** are not included.
 
-We lead with the first, since most visitors want to know what an item costs. The second is shown as the highest offer from a buyer. If you are selling, use that one and take off the 2 percent that the exchange keeps.
+If the source stops, we stop showing its prices as current after 6 hours.
 
-## How old can a price be?
-
-At most 14 days. If the last trade is older, the page shows the last known price and its date.
-
-For runes and potions this never happens. For the rare items it can. A party hat can go a week without a sale, so its latest price can be a few days old.
-
-## Where does the history come from?
-
-From the day we started following the game, it is our own record of each day's last price. Before that we use the daily averages that the same source publishes. They begin on 23 July 2026. For the days before that we use the guide price of the Grand Exchange, which the game works out from the trades. For items that are traded every day the two are within a few percent of each other. For rare items the guide price stands still for months, so we leave it out, and the charts of the party hats begin in July 2026.
-
-That import covers 2,500 items: every item on our [price lists](/rs3/prices/most-traded/), and then those with the most gold traded. For any other item the chart starts on the day we first saw it.
-
-## Why is there no price in dollars?
-
-Because you cannot sell gold for dollars without breaking the rules of the game. A dollar figure would have to come from websites we do not want to send anybody to. The full rule is on [Prices in game gold](/methodology/prices-in-game-gold/).
-
-Gold pieces of RuneScape 3 and of Old School RuneScape are also two different currencies. We never add them up or compare them.
-
-## How do we follow the whole market?
-
-With an [index](/glossary/index/). The [VEI RS3 100](/indexes/rs3-100/) follows the 100 items with the most gold traded and starts at 1,000.00. When it rises, those items as a group cost more gold than before.
-
-That can mean two things. Either the items are more in demand, or gold is worth less. Comparing the index with the price of a [bond](/glossary/runescape-3-bond/) helps to tell them apart: what a bond gives never changes. The rules of the index are on [its methodology page](/methodology/rs3-100/).
-
-## What can be wrong?
-
-- **A typing error.** One trade with a zero too many is the latest price until the next trade. We do not filter it out, because a real jump looks just the same. If a price seems odd, compare it with the chart.
-- **Trades we cannot see.** Two players can trade directly. Those trades are in nobody's figures, and for the rarest items they matter.
-- **Thin markets.** If three units were sold today, the price is what three people agreed on.
-- **An outage.** If the source cannot be reached, prices stop changing. After 6 hours we no longer show them as current.
-
-If a price looks wrong to you, tell us through the [contact page](/contact/), with the name of the item and the time.
+The [RS3 100 index](/indexes/rs3-100/) follows the 100 items with the most gold traded. [Its rules](/methodology/rs3-100/). Seen a wrong price? [Tell us](/contact/) the item and the time.

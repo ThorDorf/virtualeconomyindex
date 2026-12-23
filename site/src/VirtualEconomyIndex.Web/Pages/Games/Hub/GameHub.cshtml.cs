@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
@@ -63,6 +64,7 @@ public sealed class GameHubModel(
     IDisplayFormatter formatter,
     IItemPictureColour pictureColour,
     TradingCardFactory tradingCards,
+    PriceConfirmationRule confirmationRule,
     ICategoryHighlightsQuery categoryHighlightsQuery,
     IStringLocalizer<GameHubModel> text,
     IOptions<GameHubOptions> options,
@@ -381,7 +383,9 @@ public sealed class GameHubModel(
         var list = await itemListQuery.GetAsync(
             game.Slug, null, new ItemListFilter(null, null, null), ItemListSort.PriceDescending, new PagedRequest(1, options.Value.MarketItemReadCount), cancellationToken);
         var cards = (list?.Items ?? [])
-            .Where(item => item.ReferencePrice is not null && Math.Abs(item.ChangePercent30Days ?? 0m) <= options.Value.RisingItemMaximumChangePercent)
+            .Where(item => item.ReferencePrice is not null
+                && Math.Abs(item.ChangePercent30Days ?? 0m) <= options.Value.RisingItemMaximumChangePercent
+                && !confirmationRule.HasJump([.. item.Sparkline.Select(point => point.Value), item.ReferencePrice.Amount]))
             .Select(item => (Item: item, Card: tradingCards.Create(
                 game.Slug, item.AttributesJson, item.Sparkline.Select(point => point.Value).ToList(), ItemPageBodyBuilder.ItemPath(game.Slug, item.Slug), item.Name, item.ImageSourceUrl)))
             .Where(entry => entry.Card is not null)
@@ -400,7 +404,7 @@ public sealed class GameHubModel(
             Number: formatter.FormatPrice(first.ReferencePrice!.Amount),
             ChangePercent: first.ChangePercent30Days,
             ChangeWindow: text["StageWindow30Days"].Value,
-            Note: text["StageNoteMostValuable", first.Name].Value,
+            Note: first.Name,
             UpdatedAt: new DateTimeOffset(DateTime.SpecifyKind(first.ReferencePrice.ObservedAtUtc, DateTimeKind.Utc)),
             Points: first.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
             PointFormat: StageNumberFormat.Dollars,

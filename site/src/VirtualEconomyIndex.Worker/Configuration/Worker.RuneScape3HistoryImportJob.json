@@ -15,7 +15,7 @@
       "MaximumDays": 365,
       "ItemsPerRun": 10,
       "SecondsBetweenItems": 2,
-      "ImportedAgainBeforeUtc": "2026-12-23T12:00:00Z",
+      "ImportVersion": 2,
       "MaximumGuideDeviationPercent": 10,
       "MinimumGuideChangedDaysPercent": 10,
       "MinimumGuideOverlapDays": 14

@@ -10,8 +10,9 @@ namespace VirtualEconomyIndex.Data.Queries.Search;
 #pragma warning restore IDE0130
 
 /// <summary>
-/// Searches in at most 3 statements: the ranked documents (full-text index <c>ft_search_documents_title_search_text</c>
-/// or prefix index <c>ix_search_documents_title</c>), then the reference prices of the item and container results.
+/// Searches in at most 4 statements: the documents that hold every word; only where there are none, the documents with a
+/// similar title (full-text index <c>ft_search_documents_title_search_text</c>); then the reference prices of the item
+/// and of the container results.
 /// Not cached: the search page is not cached (architecture section 3.3).
 /// </summary>
 internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearchQuery
@@ -21,10 +22,21 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
     internal const int MinimumLimit = 1;
     internal const int MaximumLimit = 50;
 
+    /// <summary>The part of the letter pairs of a misspelt text that a document must hold to be a candidate.</summary>
+    private const double MinimumSharedPairsShare = 0.5;
+
+    /// <summary>How many documents <see cref="SimilarTitleRanking"/> chooses from.</summary>
+    private const int SimilarTitleCandidates = 200;
+
+    /// <summary>Bounds the work for a long text without a match.</summary>
+    private const int MaximumLetterPairs = 24;
+
+    private const int FirstLettersLength = 3;
+    private const int MinimumGameTextLength = 3;
+
     private static readonly string ReferenceCurrencyCode = CurrencyCode.UnitedStatesDollar.Value;
 
-    // The text is always a parameter. Both MATCH expressions are identical so MySQL computes the score once.
-    private const string SearchSql = """
+    private const string SelectDocuments = """
         SELECT
             document.document_type AS DocumentType,
             document.entity_identifier AS EntityIdentifier,
@@ -34,24 +46,21 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             document.image_file_name AS ImageFileName,
             game.slug AS GameSlug,
             native_currency.code AS NativeCurrencyCode,
-            (document.title LIKE {1}) AS IsPrefixMatch
+        """;
+
+    private const string Limit = "LIMIT {2}";
+
+    private const string FromDocuments = """
         FROM search_documents AS document
         LEFT JOIN games AS game ON game.identifier = document.game_identifier
         LEFT JOIN currencies AS native_currency ON native_currency.identifier = game.native_currency_identifier
+        LEFT JOIN items AS item ON document.document_type = 'Item' AND item.identifier = document.entity_identifier
+        LEFT JOIN reference_prices AS reference_price ON reference_price.variant_identifier = item.default_variant_identifier
         LEFT JOIN page_index_states AS page ON page.url_path = document.url_path
         WHERE (game.identifier IS NULL OR game.is_released = 1 OR document.document_type = 'Content')
-            AND (MATCH(document.title, document.search_text) AGAINST ({0} IN NATURAL LANGUAGE MODE) > 0
-                OR document.title LIKE {1})
-            AND ({2} IS NULL OR document.document_type = {2})
-            AND ({3} IS NULL OR game.slug = {3})
+            AND ({0} IS NULL OR document.document_type = {0})
+            AND ({1} IS NULL OR game.slug = {1})
             AND (document.document_type NOT IN ('Item', 'Container', 'Collection', 'Index') OR page.state <> 'Hidden')
-        ORDER BY
-            MATCH(document.title, document.search_text) AGAINST ({0} IN NATURAL LANGUAGE MODE) DESC,
-            (document.title LIKE {1}) DESC,
-            document.popularity_score DESC,
-            document.title,
-            document.identifier
-        LIMIT {4}
         """;
 
     public async Task<SearchReadModel> GetAsync(
@@ -71,17 +80,22 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             return new SearchReadModel(trimmed, []);
         }
 
-        var found = await context.Database
-            .SqlQueryRaw<SearchResultRow>(
-                SearchSql,
-                trimmed,
-                EscapeLikePattern(trimmed) + "%",
-                (object?)documentType?.ToString() ?? DBNull.Value,
-                (object?)gameSlug ?? DBNull.Value,
-                limit)
-            .ToListAsync(cancellationToken);
+        var searchText = SearchText.Parse(trimmed);
+        if (searchText.Value.Length < MinimumTextLength)
+        {
+            return new SearchReadModel(trimmed, []);
+        }
 
-        var rows = KeepCompleteMatches(found, trimmed);
+        var rows = await ReadRowsAsync(CompleteMatches(searchText), gameSlug, documentType, limit, cancellationToken);
+        if (rows.Count == 0)
+        {
+            var candidates = await ReadRowsAsync(SimilarTitles(searchText), gameSlug, documentType, SimilarTitleCandidates, cancellationToken);
+            rows = SimilarTitleRanking.Rank(candidates, searchText).Take(limit).ToList();
+        }
+
+        // A marketplace and the review written about it share one page.
+        rows = rows.DistinctBy(row => row.UrlPath, StringComparer.Ordinal).ToList();
+
         var details = await ReadDetailsAsync(rows, cancellationToken);
 
         var results = rows
@@ -118,20 +132,134 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
     }
 
     /// <summary>
-    /// The full-text index compares pairs of letters, so "redline" also finds "Needle". Where at least one document holds
-    /// every word of the text, only such documents are results. Otherwise all are kept: the text may be misspelt.
+    /// The documents that hold every word of the text. A game that is named comes first, then the title decides: the whole title, its start, whole
+    /// words, parts of words, and last the documents that need their search text to hold every word. The search text starts with the normalized title
+    /// (<c>SearchDocumentBuilder</c>), so the filter compares plain columns and stays fast over every document. The full-text score
+    /// is not used here: it counts pairs of letters, so long texts such as "Battle-Scarred" outrank "Kilowatt Case", and
+    /// the index leaves out every pair with an "a" or an "i", so it cannot find "Titan" at all.
     /// </summary>
-    internal static List<SearchResultRow> KeepCompleteMatches(List<SearchResultRow> rows, string text)
+    private static Statement CompleteMatches(SearchText searchText)
     {
-        var words = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        var complete = rows
-            .Where(row => words.All(word => ContainsWord(row.Title, word) || ContainsWord(row.SearchText, word)))
-            .ToList();
-        return complete.Count > 0 ? complete : rows;
+        var parameters = new Parameters();
+        var title = SearchText.NormalizedColumn("document.title");
+        // Compared without spaces, so "ak 47" is the start of "AK-47 | Redline".
+        var joinedTitle = $"REPLACE({title}, ' ', '')";
+        var joinedText = EscapeLikePattern(string.Concat(searchText.Words));
+        var start = parameters.Add(joinedText + "%");
+        var startsOfWords = new List<string>();
+        var partsOfTitle = new List<string>();
+        var partsOfDocument = new List<string>();
+        foreach (var word in searchText.Words)
+        {
+            var escaped = EscapeLikePattern(word);
+            startsOfWords.Add($"CONCAT(' ', {title}) LIKE {parameters.Add("% " + escaped + "%")}");
+            partsOfTitle.Add($"{title} LIKE {parameters.Add("%" + escaped + "%")}");
+            partsOfDocument.Add(HoldsWord(parameters, word));
+        }
+
+        // "osrs" and "old" mean the game; "ring" does not mean Magic: The Gathering.
+        var shortName = parameters.Add("% " + EscapeLikePattern(searchText.Value));
+        var isGame = searchText.Value.Length >= MinimumGameTextLength
+            ? $"(document.search_text LIKE {shortName} OR {string.Join(" AND ", startsOfWords)})"
+            : $"document.search_text LIKE {shortName}";
+
+        return new Statement(
+            $"""
+            {SelectDocuments}
+                ({joinedTitle} LIKE {start}) AS IsPrefixMatch
+            {FromDocuments}
+                AND {string.Join(" AND ", partsOfDocument)}
+            ORDER BY
+                CASE
+                    WHEN document.document_type = 'Game' AND {isGame} THEN 0
+                    WHEN {joinedTitle} LIKE {parameters.Add(joinedText)} THEN 0
+                    WHEN {joinedTitle} LIKE {start} THEN 1
+                    WHEN {string.Join(" AND ", startsOfWords)} THEN 2
+                    WHEN {string.Join(" AND ", partsOfTitle)} THEN 3
+                    ELSE 4
+                END,
+                CASE document.document_type WHEN 'Content' THEN 3 WHEN 'Item' THEN 2 WHEN 'Collection' THEN 1 ELSE 0 END,
+                document.popularity_score DESC,
+                reference_price.price DESC,
+                CHAR_LENGTH(document.title),
+                document.title,
+                document.identifier
+            {Limit}
+            """,
+            parameters);
     }
 
-    private static bool ContainsWord(string text, string word) =>
-        CultureInfo.InvariantCulture.CompareInfo.IndexOf(text, word, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+    /// <summary>
+    /// For text that no document holds, such as a misspelt name: the documents that could be meant, for
+    /// <see cref="SimilarTitleRanking"/> to choose from. The full-text index and the first letters of each word give the
+    /// candidates; a word the document holds counts with all its pairs of letters, another with the pairs the title holds.
+    /// </summary>
+    private static Statement SimilarTitles(SearchText searchText)
+    {
+        var parameters = new Parameters();
+        var candidates = new List<string>
+        {
+            $"MATCH(document.title, document.search_text) AGAINST ({parameters.Add(searchText.Value)} IN NATURAL LANGUAGE MODE)",
+        };
+        var shares = new List<string>();
+        var pairCount = 0;
+        foreach (var word in searchText.Words)
+        {
+            var pairs = SimilarTitleRanking.LetterPairs(word).Take(MaximumLetterPairs - pairCount).ToList();
+            if (pairs.Count == 0)
+            {
+                continue;
+            }
+
+            pairCount += pairs.Count;
+            var firstLetters = EscapeLikePattern(word[..Math.Min(FirstLettersLength, word.Length)]);
+            candidates.Add($"document.title LIKE {parameters.Add("%" + firstLetters + "%")}");
+            var sharedPairs = pairs.Select(pair => $"(document.title LIKE {parameters.Add("%" + EscapeLikePattern(pair) + "%")})");
+            shares.Add($"IF({HoldsWord(parameters, word)}, {pairs.Count}, {string.Join(" + ", sharedPairs)})");
+        }
+
+        var share = shares.Count == 0 ? "0" : string.Join(" + ", shares);
+        var minimumShare = Math.Max(1, (int)Math.Ceiling(pairCount * MinimumSharedPairsShare));
+        return new Statement(
+            $"""
+            {SelectDocuments}
+                FALSE AS IsPrefixMatch
+            {FromDocuments}
+                AND ({string.Join(" OR ", candidates)})
+                AND ({share}) >= {parameters.Add(minimumShare)}
+            ORDER BY
+                ({share}) / ({parameters.Add(pairCount)} + CHAR_LENGTH(document.title)) DESC,
+                document.popularity_score DESC,
+                document.title,
+                document.identifier
+            {Limit}
+            """,
+            parameters);
+    }
+
+    /// <summary>The title holds the word anywhere, or a word of the search text starts with it: "ak" is not in "StatTrak".</summary>
+    private static string HoldsWord(Parameters parameters, string word)
+    {
+        var escaped = EscapeLikePattern(word);
+        return $"(document.title LIKE {parameters.Add("%" + escaped + "%")} OR CONCAT(' ', document.search_text) LIKE {parameters.Add("% " + escaped + "%")})";
+    }
+
+    private Task<List<SearchResultRow>> ReadRowsAsync(
+        Statement statement,
+        string? gameSlug,
+        SearchDocumentType? documentType,
+        int limit,
+        CancellationToken cancellationToken)
+    {
+        object[] values =
+        [
+            (object?)documentType?.ToString() ?? DBNull.Value,
+            (object?)gameSlug ?? DBNull.Value,
+            limit,
+            .. statement.Parameters.Values,
+        ];
+        return context.Database.SqlQueryRaw<SearchResultRow>(statement.Sql, values).ToListAsync(cancellationToken);
+    }
 
     /// <summary>Escapes <c>\</c>, <c>%</c> and <c>_</c> so the text is matched literally by <c>LIKE</c>.</summary>
     internal static string EscapeLikePattern(string text) => text
@@ -206,5 +334,23 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
         }
 
         return details;
+    }
+
+    private sealed record Statement(string Sql, Parameters Parameters);
+
+    /// <summary>The values of one statement. What a visitor typed reaches the statement only through here.</summary>
+    private sealed class Parameters
+    {
+        /// <summary>The document type, the game and the limit come first in every statement.</summary>
+        private const int SharedParameterCount = 3;
+
+        public List<object> Values { get; } = [];
+
+        /// <summary>Adds a value and returns its placeholder.</summary>
+        public string Add(object value)
+        {
+            Values.Add(value);
+            return "{" + (SharedParameterCount + Values.Count - 1).ToString(CultureInfo.InvariantCulture) + "}";
+        }
     }
 }

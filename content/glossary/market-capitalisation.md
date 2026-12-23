@@ -2,37 +2,42 @@
 title: "Market capitalisation"
 working-title: ""
 slug: "market-capitalisation"
-description: "Listed market capitalisation is the reference price of an item multiplied by the number of units offered for sale. The site shows it per item and per game."
+description: "Listed market capitalisation is the price of an item multiplied by the number offered for sale. It shows how much value is on sale, not how much exists."
 type: glossary
 status: published
-game: cs2
+game: all
+author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-23
 machine-assisted: true
 term: "Market capitalisation"
-short-definition: "Listed market capitalisation is the reference price of a variant multiplied by its listed supply, which is the number of units offered for sale."
+short-definition: "Listed market capitalisation is the price of an item multiplied by the number offered for sale."
 related-tools: []
 related-items: []
-related-terms: ["reference-price", "liquidity", "index"]
+related-terms:
+  - reference-price
+  - liquidity
+  - index
+disclosure: none
 ---
 
-Listed market capitalisation is the reference price of a variant multiplied by its listed supply, which is the number of units offered for sale.
+Listed market capitalisation is the price of an item multiplied by the number offered for sale.
 
 ## Explanation
 
-In Counter-Strike 2, total existing supply of skins is not available from any source the site may use. The site therefore measures listed supply: the median of the daily listings total over the last seven days. The interface label is "Listed market capitalisation" for that reason. The figure says how much value is offered for sale at current prices. It does not say how much value exists.
+For a company, market capitalisation is the share price times all its shares. For game items nobody outside the publisher knows how many exist. We therefore count only what we can see, which is the number offered for sale, and we call the result "listed" market capitalisation.
 
-The value of an item is the sum over its variants. The value of the whole game is the sum over all variants with a reference price from at least two eligible marketplaces. A known limit applies: an item listed on two marketplaces at the same time is counted twice.
+It answers one question well: how large is the market for this item compared with another one? It does not tell you what all copies in the world are worth, because most of them lie in inventories and are not for sale.
 
-Because the figure follows reference prices and listings, it can rise or fall on the same day without any new items entering the market. Read it together with its date.
+The figure moves for two reasons, a change in price or a change in the number of offers. If a price falls while more people offer the item, the total can still rise.
 
-The calculation is on the [market capitalisation methodology page](/methodology/market-capitalisation/).
+An item offered on two marketplaces at once is counted twice. That makes the total too high, and we say so instead of hiding it.
 
 ## Example
 
-The listed market capitalisation of all items on the site is {{market-capitalisation:cs2}}, as of {{as-of}}. The figure is a total over every variant with a reference price, so it is not the value of any one item.
+An item costs $5 and 2,000 are offered, so its listed market capitalisation is $10,000. The price falls to $4 and 3,000 are offered. The total is now $12,000, although every single one became cheaper.
 
 ## Related terms
 
@@ -40,4 +45,4 @@ The listed market capitalisation of all items on the site is {{market-capitalisa
 - [Liquidity](/glossary/liquidity/)
 - [Index](/glossary/index/)
 
-See it on the site: [CS2 listed market capitalisation index](/indexes/cs2-market-capitalisation/) and [market capitalisation methodology](/methodology/market-capitalisation/).
+See it on the site: [how it is calculated](/methodology/market-capitalisation/).

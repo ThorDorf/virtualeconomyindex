@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
@@ -22,6 +23,7 @@ using VirtualEconomyIndex.Web.Seo.LinkModules;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Article;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
+using VirtualEconomyIndex.Web.Tests.Pages.Home.Shell;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Learn.Articles;
 
@@ -73,6 +75,9 @@ internal static class ArticleTestSupport
             "/learn/" + slug + "/",
             new DateTime(2026, 12, 20, 0, 0, 0, DateTimeKind.Utc));
 
+    /// <summary>Two released games, Counter-Strike 2 first.</summary>
+    public static IGameListQuery ReleasedGames { get; } = new FakeGameListQuery(new GameListEntryReadModel(1, "cs2", "Counter-Strike 2", "CS2", 10), new GameListEntryReadModel(2, "osrs", "Old School RuneScape", "OSRS", 10));
+
     public static ContentDocument Author(string slug, string name) =>
         new(
             new ContentFrontMatter { Title = name, Slug = slug, Description = "Writes the texts.", Type = ContentFileType.Author, Status = ContentStatus.Published },
@@ -110,6 +115,9 @@ internal static class ArticleTestSupport
     {
         public Task<EditorialShowcase> BuildAsync(ContentDocument document, CancellationToken cancellationToken) =>
             Task.FromResult(showcase ?? EditorialShowcase.Empty);
+
+        public Task<EditorialPicture> BuildPictureAsync(ContentDocument document, CancellationToken cancellationToken) =>
+            Task.FromResult(new EditorialPicture("picture-of" + document.UrlPath, 3));
 
         public Task<IReadOnlyList<ItemGridEntry>> BuildItemsAsync(ContentDocument document, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<ItemGridEntry>>([]);
