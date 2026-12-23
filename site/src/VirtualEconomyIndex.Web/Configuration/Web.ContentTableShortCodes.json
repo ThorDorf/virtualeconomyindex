@@ -16,7 +16,8 @@
         "osrs": {
           "RuneName": "Nature rune",
           "CastsPerHour": 1200,
-          "BuyLimitHours": 4
+          "BuyLimitHours": 4,
+          "MaximumProfitPercent": 15
         }
       },
       "DataSources": {
