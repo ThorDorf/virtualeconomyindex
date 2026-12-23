@@ -97,18 +97,40 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         WHERE variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier AND price > 0
         """;
 
+    /// <summary>Always read first: with old statistics MySQL would otherwise read every price there is, for each batch.</summary>
+    private const string CorrectedVariants = "JSON_TABLE(@corrected, '$[*]' COLUMNS (identifier INT PATH '$[0]', has_price INT PATH '$[1]')) AS corrected";
+
+    private const string HourlyToRemove = CorrectedVariants + """
+
+        STRAIGHT_JOIN reference_price_hourly AS hourly FORCE INDEX (PRIMARY) ON hourly.variant_identifier = corrected.identifier
+        """;
+
     /// <summary>
     /// Our own days, and with a new price also the days that were scaled to them: HistoryBackcastJob writes those again from the imported prices as
     /// soon as there is an own close. Without a price there is none, so the scaled days stay.
     /// </summary>
-    private const string RemoveOwnPricesStatement = """
-        DELETE hourly FROM JSON_TABLE(@variantIdentifiers, '$[*]' COLUMNS (identifier INT PATH '$')) AS requested
-        INNER JOIN reference_price_hourly AS hourly ON hourly.variant_identifier = requested.identifier;
-        DELETE daily FROM JSON_TABLE(@variantIdentifiers, '$[*]' COLUMNS (identifier INT PATH '$')) AS requested
-        INNER JOIN reference_price_daily AS daily ON daily.variant_identifier = requested.identifier
-        LEFT JOIN reference_prices AS current_price ON current_price.variant_identifier = requested.identifier
-        WHERE daily.history_basis = 'Archive' OR current_price.price IS NOT NULL
+    private const string DailyToRemove = CorrectedVariants + """
+
+        STRAIGHT_JOIN reference_price_daily AS daily FORCE INDEX (PRIMARY) ON daily.variant_identifier = corrected.identifier
+            AND (daily.history_basis = 'Archive' OR corrected.has_price = 1)
         """;
+
+    /// <summary>Each copy and the delete it belongs to.</summary>
+    private static readonly (string Copy, string Delete)[] RemovalStatements =
+    [
+        ("""
+        INSERT INTO reference_price_hourly_before_rule_2 (removed_at_utc, variant_identifier, bucket_start_utc, price, marketplace_count, total_quantity)
+        SELECT @nowUtc, hourly.variant_identifier, hourly.bucket_start_utc, hourly.price, hourly.marketplace_count, hourly.total_quantity
+        FROM 
+        """ + HourlyToRemove, "DELETE hourly FROM " + HourlyToRemove),
+        ("""
+        INSERT INTO reference_price_daily_before_rule_2 (removed_at_utc, variant_identifier, price_date, open_price, high_price, low_price, close_price,
+            marketplace_count, total_quantity, listed_value, history_basis)
+        SELECT @nowUtc, daily.variant_identifier, daily.price_date, daily.open_price, daily.high_price, daily.low_price, daily.close_price,
+            daily.marketplace_count, daily.total_quantity, daily.listed_value, daily.history_basis
+        FROM 
+        """ + DailyToRemove, "DELETE daily FROM " + DailyToRemove),
+    ];
 
     private const string WriteRuleVersionStatement = """
         INSERT INTO job_state (job_name, saved_state, has_pending_work, consecutive_failure_count, created_at_utc, updated_at_utc)
@@ -278,19 +300,42 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         return prices;
     }
 
-    public async Task RemoveOwnPricesAsync(IReadOnlyCollection<int> variantIdentifiers, CancellationToken cancellationToken)
+    public async Task RemoveOwnPricesAsync(IReadOnlyCollection<ReferencePriceRow> corrected, DateTime nowUtc, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(variantIdentifiers);
-        if (variantIdentifiers.Count == 0)
+        ArgumentNullException.ThrowIfNull(corrected);
+        if (corrected.Count == 0)
         {
             return;
         }
 
+        var variants = JsonSerializer.Serialize(corrected.Select(row => new[] { row.VariantIdentifier, row.Price is null ? 0 : 1 }));
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
-        await using var command = connection.CreateCommand();
-        command.CommandText = RemoveOwnPricesStatement;
-        command.Parameters.AddWithValue("@variantIdentifiers", JsonSerializer.Serialize(variantIdentifiers));
-        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var (copy, delete) in RemovalStatements)
+        {
+            var copiedCount = await ExecuteAsync(copy).ConfigureAwait(false);
+            var deletedCount = await ExecuteAsync(delete).ConfigureAwait(false);
+            if (copiedCount != deletedCount)
+            {
+                // The transaction is not committed, so nothing is deleted.
+                throw new InvalidOperationException(string.Create(
+                    CultureInfo.InvariantCulture, $"Copied {copiedCount} earlier prices but would delete {deletedCount}: nothing was deleted."));
+            }
+        }
+
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+
+        async Task<int> ExecuteAsync(string statement)
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+#pragma warning disable CA2100 // One of the constant statements above.
+            command.CommandText = statement;
+#pragma warning restore CA2100
+            command.Parameters.AddWithValue("@corrected", variants);
+            command.Parameters.AddWithValue("@nowUtc", nowUtc);
+            return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
     }
 
     public async Task<int> ReadRuleVersionAsync(CancellationToken cancellationToken)

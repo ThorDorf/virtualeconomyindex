@@ -226,15 +226,16 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
         }
 
         var believable = await evidenceFilter.FilterAsync(rows, asksByVariant, closes, jumpsWait: !state.IsFirstRunOfRule, cancellationToken).ConfigureAwait(false);
-        IReadOnlyList<int> corrected = [];
         if (state.IsFirstRunOfRule && options.Value.RemoveOwnPricesAbovePercent is { } limit)
         {
             var stored = await store.ReadStoredPricesAsync(first, last, cancellationToken).ConfigureAwait(false);
-            corrected = [.. believable.Where(row => IsCorrected(row, stored, asksByVariant[row.VariantIdentifier], limit)).Select(row => row.VariantIdentifier)];
+            await store.RemoveOwnPricesAsync(
+                [.. believable.Where(row => IsCorrected(row, stored, asksByVariant[row.VariantIdentifier], limit))],
+                state.CalculatedAtUtc,
+                cancellationToken).ConfigureAwait(false);
         }
 
         await store.UpsertAsync(believable, cancellationToken).ConfigureAwait(false);
-        await store.RemoveOwnPricesAsync(corrected, cancellationToken).ConfigureAwait(false);
 
         foreach (var step in steps)
         {
