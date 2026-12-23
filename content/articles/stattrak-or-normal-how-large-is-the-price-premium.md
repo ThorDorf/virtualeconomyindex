@@ -1,8 +1,8 @@
 ---
-title: "StatTrak or normal: how large is the price premium?"
+title: "StatTrak or normal: which costs more?"
 working-title: ""
 slug: "stattrak-or-normal-how-large-is-the-price-premium"
-description: "Is StatTrak worth it in CS2? We compare thousands of skins with and without it: what it usually adds, and the skins that are cheaper with StatTrak."
+description: "StatTrak usually costs more, but some skins are far cheaper with the kill counter than without it. See both prices side by side, and why."
 type: article
 status: published
 game: cs2
@@ -13,12 +13,10 @@ published: 2026-12-22
 updated: 2026-12-23
 machine-assisted: true
 takeaways:
-  - "StatTrak usually adds a good part of the price of a cheap skin and much less, in percent, to an expensive one."
-  - "Quite a few skins cost less with StatTrak than without. Among expensive rifles and pistols it is no exception."
-  - "The kill counter starts at zero for the next owner, so a high count on a listing is worth nothing to you."
-related-tools:
-  - case-expected-value
-  - profit-calculator
+  - "StatTrak usually costs more, but not always. Check both versions before you buy."
+  - "Skins that can be traded up for gloves are often cheaper with StatTrak, because StatTrak gloves do not exist."
+  - "The kill counter starts at zero for the next owner."
+related-tools: []
 related-items:
   - ak-47-redline
 related-terms:
@@ -26,8 +24,8 @@ related-terms:
   - reference-price
   - souvenir
 sources:
-  - title: "Virtual Economy Index: reference price methodology"
-    url: "https://virtualeconomyindex.com/methodology/reference-price/"
+  - title: "Valve, Counter-Strike 2 release notes, 22 October 2025"
+    url: "https://pricempire.com/cs2-updates/counter-strike-2-update-72662004"
   - title: "Counter-Strike Wiki: StatTrak"
     url: "https://counterstrike.fandom.com/wiki/StatTrak%E2%84%A2"
   - title: "Counter-Strike 2 published case odds (Valve, in-game case contents screen)"
@@ -35,38 +33,24 @@ sources:
 disclosure: none
 ---
 
-The typical StatTrak skin costs {{stattrak:typical-premium}} compared with the same skin without it. Cheap skins carry a much larger extra than expensive ones, and {{stattrak:cheaper-share}} of the skins we compared are cheaper with StatTrak.
+{{pair:m4a4-buzz-kill/factory-new:m4a4-buzz-kill/stattrak-factory-new}}
 
-## The same skin, with and without
+It is the same skin. The cheaper one can do more: it has a counter that shows your kills.
 
-{{items:pick:ak-47-redline/field-tested:ak-47-redline/stattrak-field-tested:awp-asiimov/field-tested:awp-asiimov/stattrak-field-tested}}
+The likely reason is a rule from October 2025. Five red skins from this case can now be exchanged for a pair of gloves. The ones with a counter cannot, because StatTrak gloves do not exist.
 
-[StatTrak](/glossary/stattrak/) is a counter on guns and knives that shows its owner's kills. Otherwise the skin is the same. The counter goes back to zero when the weapon is sold, so a high count in a listing is worth nothing to you.
+## And then there is this knife
 
-## How large is the extra?
+{{pair:navaja-knife-blue-steel-2/factory-new:navaja-knife-blue-steel-2/stattrak-factory-new}}
 
-{{table:stattrak-premium-by-price}}
+Same knife, same condition, {{times:navaja-knife-blue-steel-2/stattrak-factory-new:navaja-knife-blue-steel-2/factory-new}} times the price. One case in ten gives StatTrak, and hardly any of those knives come out this clean. With so few for sale, a handful of sellers decide what it costs.
 
-We compared {{stattrak:compared}} pairs in the same exterior. On a cheap skin, a large percentage is little money. On a knife for a thousand dollars, few buyers want to add hundreds for a number on the handle.
+## What you normally pay
 
-## Where is it largest?
+{{pair:awp-asiimov/field-tested:awp-asiimov/stattrak-field-tested}}
 
-{{table:premium:stattrak:10}}
+The typical difference is {{stattrak:typical-premium}}. Still, {{stattrak:cheaper-share}} of the {{stattrak:compared}} skins we compared are cheaper with it. So look at both before you buy.
 
-Mostly where a clean copy is hard to find. One [case](/cs2/cases/) opening in ten gives StatTrak, and only a few of those have a low [float value](/glossary/float-value/). With so few copies, the price is what a handful of sellers hope for.
+Do not pay for a high number in the listing. The counter goes back to zero when the skin is sold.
 
-## Where is StatTrak cheaper?
-
-{{table:premium:stattrak-cheaper:10}}
-
-Some players dislike the counter, above all on knives. Fewer buyers means a lower price. So look at both versions before you buy: now and then the one with more on it costs less.
-
-## Is it worth it?
-
-- **To play with:** yes, if you like the number and the extra is small.
-- **To save money:** check both versions first.
-- **To sell again:** expect to wait longer. The [spread](/glossary/spread/) is often wider.
-
-A StatTrak Swap Tool moves the count between two StatTrak versions of the same weapon that you own. What StatTrak adds to a case is in the [case calculator](/cs2/tools/case-expected-value/).
-
-Prices are [reference prices](/methodology/reference-price/) from {{as-of}}. This is information, not financial advice.
+[Find the two prices of your skin](/cs2/)
