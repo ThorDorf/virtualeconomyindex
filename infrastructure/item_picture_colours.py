@@ -207,6 +207,9 @@ def measure_all(folder, addresses):
     def work(address):
         try:
             return address, measure(download(small(address)))
+        except urllib.error.HTTPError as error:
+            # The source has no picture of this item, so there is nothing to colour.
+            return address, (0.0, 0.0, 0.0, 0.0, False) if error.code in (404, 410) else None
         except (OSError, ValueError) as error:
             print(f"skipped {address[-40:]}: {error}", file=sys.stderr)
             return address, None

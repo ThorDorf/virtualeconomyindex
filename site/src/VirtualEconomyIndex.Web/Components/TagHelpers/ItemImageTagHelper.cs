@@ -95,6 +95,10 @@ public sealed class ItemImageTagHelper : TagHelper
         {
             classes += " item-image--pixels";
         }
+        else if (urlProvider.IsSmallPicture(ImageKey))
+        {
+            classes += " item-image--small";
+        }
 
         var doubleUrl = urlProvider.GetUrl(ImageKey, Size * 2);
         var loading = Priority

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Net.Http.Headers;
+using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Web.Features.Images;
 
@@ -24,8 +25,9 @@ public static class ImagesServiceCollectionExtensions
             {
                 client.DefaultRequestHeaders.TryAddWithoutValidation(HeaderNames.UserAgent, userAgent);
             }
-        });
+        }).RemoveAllLoggers();
         services.TryAddSingleton<StoredPictureStore>();
+        services.AddBackgroundJob<StoredPictureJob>();
         services.TryAddSingleton<IItemPictureColour, ItemPictureColour>();
         return services;
     }

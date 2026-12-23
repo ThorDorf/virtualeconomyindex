@@ -95,6 +95,9 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
     public bool IsPixelPicture(string? imageKey) => imageKey is not null && StoredPictureFolder(imageKey) is not null;
 
+    public bool IsSmallPicture(string? imageKey) => imageKey is not null
+        && options.SmallPictureBaseUrls.Exists(beginning => imageKey.StartsWith(beginning, StringComparison.Ordinal));
+
     private string? StoredPictureFolder(string imageKey) =>
         options.StoredPictures.FirstOrDefault(stored => imageKey.StartsWith(stored.Value, StringComparison.Ordinal)).Key;
 

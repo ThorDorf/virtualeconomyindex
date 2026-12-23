@@ -20,6 +20,20 @@ public sealed class ItemImageUrlProviderTests
             ScryfallBaseUrl = "https://cards.example.test/",
         }));
 
+    [Fact]
+    public void A_picture_of_a_game_database_is_served_from_its_folder_and_enlarged_in_pixels()
+    {
+        var options = new ItemImageOptions { SteamBaseUrl = SteamBaseUrl, Sizes = [64, 256] };
+        options.StoredPictures.Add("osrs", "https://database.example.test/picture.gif?id=");
+        options.WholePictureBaseUrls.Add("https://art.example.test/");
+        var provider = new ItemImageUrlProvider(Microsoft.Extensions.Options.Options.Create(options));
+
+        Assert.Equal("/images/games/osrs/536.gif", provider.GetUrl("https://database.example.test/picture.gif?id=536", 256));
+        Assert.True(provider.IsPixelPicture("https://database.example.test/picture.gif?id=536"));
+        Assert.Equal("https://art.example.test/orb.png", provider.GetUrl("https://art.example.test/orb.png", 64));
+        Assert.Null(provider.GetUrl("https://elsewhere.example.test/orb.png", 64));
+    }
+
     [Theory]
     [InlineData(64, "thumb")]
     [InlineData(256, "thumb")]

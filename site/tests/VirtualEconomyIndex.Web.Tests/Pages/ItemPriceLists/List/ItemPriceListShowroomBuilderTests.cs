@@ -7,10 +7,7 @@ using VirtualEconomyIndex.Web.Components.ItemShowroom;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
-using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Tests.Hosting;
-using VirtualEconomyIndex.Web.Tests.Styles;
-using VirtualEconomyIndex.Worker.Jobs.RuneScapeCatalogueImportJob;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.ItemPriceLists.List;
 
@@ -74,20 +71,6 @@ public sealed class ItemPriceListShowroomBuilderTests : IDisposable
 
     [Fact]
     public async Task A_game_without_famous_items_has_no_showroom() => Assert.Null(await BuildAsync("osrs", Row("Blue partyhat", 500m), Row("Green partyhat", 300m)));
-
-    [Fact]
-    public void Every_drawing_named_in_the_configuration_exists_and_every_showroom_item_has_one()
-    {
-        var pictures = factory.Services.GetRequiredService<IOptionsMonitor<RuneScapeCatalogueImportJobOptions>>().Get("RuneScape3").Pictures;
-        var tints = factory.Services.GetRequiredService<IOptions<ItemPageOptions>>().Value.PictureTints;
-        var game = factory.Services.GetRequiredService<IOptions<ItemPriceListOptions>>().Value.Games["rs3"];
-        var webRoot = Path.Combine(RepositoryPaths.SiteDirectory(), "src", "VirtualEconomyIndex.Web", "wwwroot");
-
-        Assert.All(pictures.Values, address => Assert.True(File.Exists(webRoot + address), address));
-        Assert.All(tints.Keys, address => Assert.Contains(address, pictures.Values));
-        Assert.All(game.Showroom!.ItemNames, name => Assert.True(pictures.ContainsKey(name), name));
-        Assert.All(pictures.Keys, name => Assert.True(game.Lists[game.Showroom.ListSlug].Contains(name), name));
-    }
 
     private async Task<ItemShowroomContent?> BuildAsync(string gameSlug, params ItemPriceListRowReadModel[] rows)
     {

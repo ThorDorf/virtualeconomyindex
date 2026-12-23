@@ -42,6 +42,13 @@
   image-rendering: pixelated;
 }
 
+/* A painting of about 100 pixels blurs when it fills a stage. */
+@media (width >= 48rem) {
+  .item-image--small.item-stage__image {
+    scale: 0.6;
+  }
+}
+
 picture.item-image > img {
   display: block;
   width: 100%;

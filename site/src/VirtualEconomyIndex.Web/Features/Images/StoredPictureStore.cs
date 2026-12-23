@@ -21,17 +21,24 @@ public sealed partial class StoredPictureStore(
     private readonly SemaphoreSlim requests = new(options.Value.StoredPictureParallelRequests);
     private readonly ConcurrentDictionary<string, DateTimeOffset> missing = new(StringComparer.Ordinal);
 
+    /// <summary>Whether the picture is neither kept nor known to be missing at the source.</summary>
+    public bool IsWaiting(string folder, int identifier)
+    {
+        var name = NameOf(folder, identifier);
+        return !File.Exists(PathOf(name)) && !IsKnownMissing(name);
+    }
+
     /// <summary>The file with the picture; null in <c>FilePath</c> when the source has none or did not answer in time.</summary>
     public async Task<(string? FilePath, bool IsMissing)> GetAsync(string folder, int identifier, CancellationToken cancellationToken)
     {
-        var name = string.Create(CultureInfo.InvariantCulture, $"{folder}/{identifier}.gif");
-        var path = Path.Combine(environment.ContentRootPath, options.Value.StoredPicturesDirectory, name);
+        var name = NameOf(folder, identifier);
+        var path = PathOf(name);
         if (File.Exists(path))
         {
             return (path, false);
         }
 
-        if (missing.TryGetValue(name, out var until) && until > timeProvider.GetUtcNow())
+        if (IsKnownMissing(name))
         {
             return (null, true);
         }
@@ -66,6 +73,12 @@ public sealed partial class StoredPictureStore(
     }
 
     public void Dispose() => requests.Dispose();
+
+    private static string NameOf(string folder, int identifier) => string.Create(CultureInfo.InvariantCulture, $"{folder}/{identifier}.gif");
+
+    private string PathOf(string name) => Path.Combine(environment.ContentRootPath, options.Value.StoredPicturesDirectory, name);
+
+    private bool IsKnownMissing(string name) => missing.TryGetValue(name, out var until) && until > timeProvider.GetUtcNow();
 
     private (string? FilePath, bool IsMissing) Missing(string name)
     {

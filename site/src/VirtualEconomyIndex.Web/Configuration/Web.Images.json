@@ -1,4 +1,11 @@
 {
+  "Jobs": {
+    "StoredPictureJob": {
+      "Enabled": true,
+      "IntervalSeconds": 21600,
+      "RunAtStartup": true
+    }
+  },
   "Images": {
     "Mode": "SteamHotLink",
     "SteamBaseUrl": "https://community.akamai.steamstatic.com/economy/image/",
@@ -10,6 +17,10 @@
     "ScryfallExtension": ".webp",
     "WholePictureBaseUrls": [
       "https://web.poecdn.com/image/",
+      "https://repoe-fork.github.io/poe2/Art/"
+    ],
+    "SmallPictureBaseUrls": [
+      "https://web.poecdn.com/image/Art/",
       "https://repoe-fork.github.io/poe2/Art/"
     ],
     "StoredPictures": {

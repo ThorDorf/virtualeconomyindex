@@ -19,7 +19,8 @@
       "ConnectorPollingJob:SteamCommunityMarket",
       "*HistoryImportJob",
       "*BackcastJob",
-      "LinkGraphJob"
+      "LinkGraphJob",
+      "StoredPictureJob"
     ],
     "LastJobMaximumWaitSeconds": 900,
     "FailedJobStepsBackSeconds": 900,
