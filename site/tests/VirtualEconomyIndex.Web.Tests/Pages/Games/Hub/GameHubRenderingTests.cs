@@ -67,6 +67,23 @@ public sealed class GameHubRenderingTests
         Assert.Single(document.QuerySelectorAll("h1"));
     }
 
+    [Fact]
+    public async Task A_game_where_nothing_rose_opens_with_its_best_known_item()
+    {
+        var showpiece = new GameShowpieceReadModel(
+            "sample-game", "Mirror", "mirror", "object:orb-neutral", true, 299_969m, "USD", new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc), []);
+        using var host = new HubTestHost(HubSamples.Hub(indexes: [], capitalisation: []), items: [Rising("Fallen", -3m)], showpieces: [showpiece]);
+
+        var document = await host.GetAsync(Path);
+
+        var stage = Assert.Single(document.QuerySelectorAll("main [data-stage]:has(h1)"));
+        Assert.Contains("$299,969", stage.TextContent, StringComparison.Ordinal);
+        Assert.NotNull(stage.QuerySelector("a[href='/sample-game/items/mirror/']"));
+        var picture = stage.QuerySelector("img")!;
+        Assert.StartsWith("/images/objects/orb-neutral-", picture.GetAttribute("src"), StringComparison.Ordinal);
+        Assert.Equal(string.Empty, picture.GetAttribute("alt"));
+    }
+
     private static ItemListItemReadModel Rising(string name, decimal changePercent7Days) => new(
         name,
         name.ToLowerInvariant(),
@@ -138,7 +155,7 @@ public sealed class GameHubRenderingTests
         var document = await host.GetAsync(Path);
 
         Assert.Empty(document.QuerySelectorAll("main .stage-graph"));
-        Assert.Equal(["Items tracked"], document.QuerySelectorAll("main dl.statistic-grid dt").Select(Label).ToList());
+        Assert.Empty(document.QuerySelectorAll("main dl.statistic-grid dt"));
     }
 
     [Fact]
@@ -159,7 +176,8 @@ public sealed class GameHubRenderingTests
 
         var document = await host.GetAsync(Path);
 
-        Assert.Equal(["Value listed for sale", "Items tracked"], document.QuerySelectorAll("main dl.statistic-grid dt").Select(Label).ToList());
+        // Two numbers are too few for "Market today".
+        Assert.Empty(document.QuerySelectorAll("main dl.statistic-grid dt"));
         Assert.Empty(document.QuerySelectorAll("main .stage-graph"));
     }
 
@@ -223,9 +241,9 @@ public sealed class GameHubRenderingTests
 
         var cards = (await host.GetAsync(Path)).QuerySelectorAll("section[aria-labelledby=categories-heading] .item-card");
 
-        Assert.Equal("$1,234.00", Text(cards[0].QuerySelector(".item-card__figure")!));
+        Assert.Equal("$1,234.00", Text(cards[0].QuerySelector(".category-card__price")!));
         Assert.Contains("Rifle | Gold Finish", cards[0].TextContent, StringComparison.Ordinal);
-        Assert.Null(cards[1].QuerySelector(".item-card__figure"));
+        Assert.Null(cards[1].QuerySelector(".category-card__price"));
     }
 
     [Fact]

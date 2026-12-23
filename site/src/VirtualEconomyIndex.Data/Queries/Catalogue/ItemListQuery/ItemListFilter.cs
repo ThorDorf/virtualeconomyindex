@@ -20,4 +20,14 @@ public sealed record ItemListFilter(
     string? NameSubject = null,
     string? NameFinish = null,
     string? NameEnding = null,
-    bool OnlyWeeklyGainers = false);
+    bool OnlyWeeklyGainers = false)
+{
+    /// <summary>Leaves out the sealed products of a card game, such as booster boxes.</summary>
+    public bool WithoutSealedProducts { get; init; }
+
+    /// <summary>Only the item with the highest price of every category, among those within the price limits.</summary>
+    public bool OnlyDearestOfCategory { get; init; }
+
+    /// <summary>Whether the filter is one of the site's own and not typed by a visitor, so that its lists may be cached.</summary>
+    public bool IsFixed { get; init; }
+}

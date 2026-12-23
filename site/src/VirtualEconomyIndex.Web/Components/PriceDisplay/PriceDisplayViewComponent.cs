@@ -62,12 +62,12 @@ public sealed class PriceDisplayViewComponent : ViewComponent
 
         var isStale = observedAt is not null && formatter.GetFreshnessLevel(observedAt.Value, clock.UtcNow) == FreshnessLevel.Stale;
 
-        // A price in the currency of a game can have twelve digits: small, it is short from a million on and the title has it in full.
-        var isShort = gameCurrencyCode is null && size == PriceDisplaySize.Small && !formatter.PricesAreConvertible && amount is { } price && formatter.FormatMarketValue(price) != formatter.FormatPrice(price);
+        // A price in the currency of a game can have twelve digits: small, a long one is shortened and the title has it in full.
+        var isShort = gameCurrencyCode is null && size == PriceDisplaySize.Small && !formatter.PricesAreConvertible && amount is { } price && formatter.FormatShortPrice(price) != formatter.FormatPrice(price);
         var model = new PriceDisplayViewModel(
             SizeClass: size.ToString().ToLowerInvariant(),
             InvariantAmount: amount is null ? null : formatter.FormatInvariantAmount(amount.Value),
-            PriceText: isShort ? formatter.FormatMarketValue(amount!.Value) : amount is null ? null : formatter.FormatPrice(amount, gameCurrencyCode),
+            PriceText: isShort ? formatter.FormatShortPrice(amount!.Value) : amount is null ? null : formatter.FormatPrice(amount, gameCurrencyCode),
             MissingValue: formatter.MissingValueHtml(),
             Title: isShort ? title is null ? formatter.FormatPrice(amount) : formatter.FormatPrice(amount) + ", " + title : title,
             StaleObservedAt: isStale ? observedAt : null,

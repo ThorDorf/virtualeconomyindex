@@ -45,6 +45,24 @@ public sealed class ServedPagesTests
     }
 
     [Fact]
+    public async Task While_one_page_reads_the_new_set_the_others_use_the_old_one()
+    {
+        using var pages = Create();
+        await pages.ResolveAsync("/cs2/items/served/", CancellationToken.None);
+        clock.Advance(TimeSpan.FromSeconds(60));
+        query.Paths = ["/cs2/items/new/"];
+        query.Gate = new TaskCompletionSource();
+
+        var reader = pages.ResolveAsync("/cs2/items/new/", CancellationToken.None);
+        Assert.Equal("/cs2/items/served/", await pages.ResolveAsync("/cs2/items/served/", CancellationToken.None));
+        Assert.False(reader.IsCompleted);
+
+        query.Gate.SetResult();
+        Assert.Equal("/cs2/items/new/", await reader);
+        Assert.Equal(2, query.ReadCount);
+    }
+
+    [Fact]
     public async Task A_failed_read_keeps_every_link_and_then_the_last_known_pages()
     {
         using var pages = Create();
@@ -75,12 +93,19 @@ public sealed class ServedPagesTests
 
         public bool Fails { get; set; }
 
+        public TaskCompletionSource? Gate { get; set; }
+
         public int ReadCount { get; private set; }
 
-        public Task<IReadOnlyList<string>> GetAsync(CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<string>> GetAsync(CancellationToken cancellationToken)
         {
             ReadCount++;
-            return Fails ? throw new InvalidOperationException("No database.") : Task.FromResult(Paths);
+            if (Gate is not null)
+            {
+                await Gate.Task;
+            }
+
+            return Fails ? throw new InvalidOperationException("No database.") : Paths;
         }
     }
 }

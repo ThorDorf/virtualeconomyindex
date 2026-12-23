@@ -42,13 +42,22 @@
   "Movers": {
     "Games": {
       "eve": {
-        "MinimumTradedDays": 25
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0,
+        "MinimumTradedDays": 25,
+        "MinimumDailyTradedValue": 50000000
       }
     }
   },
   "HistoryBackcast": {
     "SourcePriority": {
       "41": "EveJitaTrades"
+    },
+    "SourceRules": {
+      "EveJitaTrades": {
+        "WindowDays": 5,
+        "MaximumAnchorDistanceDays": 7
+      }
     }
   },
   "IndexationGate": {

@@ -1,5 +1,6 @@
 @model IReadOnlyList<VirtualEconomyIndex.Web.Pages.ItemPriceLists.Cards.PriceListCardGroup>
 @using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Cards
+<require-style name="price-list-cards" />
 @foreach (var group in Model)
 {
   <section class="page-section" aria-labelledby="price-list-cards-@group.Key">

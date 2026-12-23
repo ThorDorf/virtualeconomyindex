@@ -33,7 +33,7 @@ internal sealed class PriceRankingQuery(VirtualEconomyIndexDbContext context, IC
             : await cachedQuery.GetOrCreateAsync(
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"{CacheKeyPrefix}:{request.GameSlug}:{request.CategoryPath}:{request.Direction}:{request.MinimumMarketplaceCount}:{request.ItemCount}"),
+                    $"{CacheKeyPrefix}:{request.GameSlug}:{request.CategoryPath}:{request.Direction}:{request.MinimumMarketplaceCount}:{request.ItemCount}:{request.NamePart}"),
                 QueryCachePolicyNames.ItemList,
                 [CacheTags.Prices(identifier), CacheTags.Catalogue(identifier)],
                 token => ReadAsync(identifier, request, token),
@@ -43,6 +43,11 @@ internal sealed class PriceRankingQuery(VirtualEconomyIndexDbContext context, IC
     private async Task<PriceRankingReadModel?> ReadAsync(short gameIdentifier, PriceRankingRequest request, CancellationToken cancellationToken)
     {
         var items = context.Set<Item>().AsNoTracking().Where(item => item.GameIdentifier == gameIdentifier);
+        if (request.NamePart is { } namePart)
+        {
+            items = items.Where(item => item.Name.Contains(namePart));
+        }
+
         string? categoryName = null;
         if (request.CategoryPath is { } categoryPath)
         {

@@ -97,6 +97,6 @@ The goods should also be small, because a ship only holds so much, and they shou
 
 This site reads the offers in the main station of each of the five hubs and shows the prices side by side on the page of an item. Offers elsewhere in the region are left out, because a buyer in the hub cannot pick them up there.
 
-The main figure of an item is the median of the hubs that have it for sale. If you want the price that most players use as a reference, look at the line for Jita.
+The main figure of an item is its price in Jita, which most players use as their reference.
 
 The prices in the examples are round numbers for illustration.

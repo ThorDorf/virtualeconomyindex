@@ -13,6 +13,7 @@ using VirtualEconomyIndex.Web.Pages.Home.Shell;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Tests.Pages.Tools;
+using VirtualEconomyIndex.Web.Tests.Components.Formatting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Home.Shell;
 
@@ -105,7 +106,7 @@ public sealed class HomeModelTests
 
         await model.OnGetAsync(CancellationToken.None);
 
-        Assert.Equal(["/learn/newest/", "/learn/second/", "/learn/third/"], model.Articles.Select(article => article.Path).ToList());
+        Assert.Equal(["/learn/newest/", "/learn/second/", "/learn/third/"], model.Articles.Select(article => article.Content.Url).ToList());
         Assert.Equal(ContentType.Article, contentService.RequestedType);
         Assert.Equal(1, contentService.RequestedPage);
     }
@@ -188,6 +189,37 @@ public sealed class HomeModelTests
         Assert.Null(model.AllItemsPath);
     }
 
+    [Fact]
+    public async Task With_several_games_each_stands_on_its_showpiece_in_its_own_currency()
+    {
+        var runeScape = CounterStrike with { GameIdentifier = 20, Slug = "osrs", Name = "Old School RuneScape", ShortName = "OSRS", NativeCurrencyCode = "OSRS_GP" };
+        var model = CreateModel(
+            out _,
+            games: [CounterStrike, runeScape],
+            gameHubPaths: ["/cs2/", "/osrs/"],
+            showpieces: [Showpiece("cs2", "AWP | Dragon Lore", 9500m, "USD"), Showpiece("osrs", "Twisted bow", 1_612_000_000m, "OSRS_GP"), Showpiece("hidden", "Nothing", 1m, "USD")]);
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal(["Counter-Strike 2", "Old School RuneScape"], model.GameTiles.Select(tile => tile.Name));
+        Assert.Equal(["AWP | Dragon Lore", "Twisted bow"], model.GameTiles.Select(tile => tile.Note));
+        Assert.Equal("/osrs/", model.GameTiles[1].Url);
+        Assert.Contains("1.61B", model.GameTiles[1].ValueText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task One_game_alone_gets_no_row_of_games()
+    {
+        var model = CreateModel(out _, showpieces: [Showpiece("cs2", "AWP | Dragon Lore", 9500m, "USD")]);
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Empty(model.GameTiles);
+    }
+
+    private static GameShowpieceReadModel Showpiece(string gameSlug, string name, decimal price, string currency) =>
+        new(gameSlug, name, "showpiece", null, true, price, currency, Now.UtcDateTime, []);
+
     private static ContentSummary Article(string slug, DateOnly publishedOn) =>
         new($"Title {slug}", $"Description {slug}", $"/learn/{slug}/", null, null, publishedOn, publishedOn);
 
@@ -200,7 +232,8 @@ public sealed class HomeModelTests
         string[]? gameHubPaths = null,
         HomePageReadModel? overview = null,
         DateTimeOffset? now = null,
-        bool articlesServed = true)
+        bool articlesServed = true,
+        IReadOnlyList<GameShowpieceReadModel>? showpieces = null)
     {
         loader = new FakeSectionLoader();
         var model = new HomeModel(
@@ -217,7 +250,10 @@ public sealed class HomeModelTests
             Options.Create(options ?? new HomeShellOptions()),
             new FakePriceHistoryQuery(),
             new FakeTimeProvider(now ?? Now),
-            new FakePictureColour());
+            new FakePictureColour(),
+            new FakeGameShowpieceQuery(showpieces ?? []),
+            new FakeEditorialShowcaseBuilder(),
+            DisplayFormatterFactory.Create());
         model.PageContext = new PageContext
         {
             ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()),

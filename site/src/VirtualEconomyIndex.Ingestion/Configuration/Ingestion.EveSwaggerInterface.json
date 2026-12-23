@@ -71,7 +71,7 @@
         "TokensPerPeriod": 20,
         "PeriodSeconds": 1
       },
-      "IncludeInReferencePrice": true,
+      "IncludeInReferencePrice": false,
       "PriceBasis": "BuyerPays",
       "AttributionText": "Prices from the EVE Swagger Interface of CCP Games",
       "TermsUrl": "https://developers.eveonline.com/license-agreement",
@@ -88,7 +88,7 @@
         "TokensPerPeriod": 20,
         "PeriodSeconds": 1
       },
-      "IncludeInReferencePrice": true,
+      "IncludeInReferencePrice": false,
       "PriceBasis": "BuyerPays",
       "AttributionText": "Prices from the EVE Swagger Interface of CCP Games",
       "TermsUrl": "https://developers.eveonline.com/license-agreement",
@@ -105,7 +105,7 @@
         "TokensPerPeriod": 20,
         "PeriodSeconds": 1
       },
-      "IncludeInReferencePrice": true,
+      "IncludeInReferencePrice": false,
       "PriceBasis": "BuyerPays",
       "AttributionText": "Prices from the EVE Swagger Interface of CCP Games",
       "TermsUrl": "https://developers.eveonline.com/license-agreement",
@@ -122,7 +122,7 @@
         "TokensPerPeriod": 20,
         "PeriodSeconds": 1
       },
-      "IncludeInReferencePrice": true,
+      "IncludeInReferencePrice": false,
       "PriceBasis": "BuyerPays",
       "AttributionText": "Prices from the EVE Swagger Interface of CCP Games",
       "TermsUrl": "https://developers.eveonline.com/license-agreement",

@@ -1,3 +1,4 @@
+using System.Text;
 using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -71,9 +72,9 @@ public sealed class TcgCsvConnectorTests : IDisposable
         var observations = await FetchAsync(prepared.ResumeCursor);
         Assert.All(observations, observation => Assert.True(MarketplaceObservationValidator.IsValid(observation, out var reason), reason));
 
-        // Six cards of each set, the booster box and the tin; the code cards, the finish without a price, the jumbo cards and the set
-        // that is not out yet are left out.
-        Assert.Equal(16, observations.Count);
+        // Six cards of each set, the booster box and the tin; the code cards, the finish without a price, the jumbo cards, the set that
+        // is not out yet and two prices far below the cheapest offer are left out.
+        Assert.Equal(14, observations.Count);
         var charizard = Assert.Single(observations, observation => observation.ExternalItemIdentifier!.StartsWith("42004:", StringComparison.Ordinal));
         Assert.Equal("42004:Unlimited Holofoil", charizard.ExternalItemIdentifier);
         Assert.Equal(420.25m, charizard.LowestPrice);
@@ -218,6 +219,23 @@ public sealed class TcgCsvConnectorTests : IDisposable
     }
 
     [Fact]
+    public async Task APriceFarBelowTheCheapestOfferIsLeftOver()
+    {
+        const string body = """
+            {"results":[
+              {"productId":1,"subTypeName":"1st Edition","lowPrice":100000,"marketPrice":500},
+              {"productId":2,"subTypeName":"1st Edition","lowPrice":1500,"marketPrice":500},
+              {"productId":3,"subTypeName":"1st Edition","lowPrice":null,"marketPrice":500},
+              {"productId":4,"subTypeName":"1st Edition","marketPrice":500},
+              {"productId":5,"subTypeName":"1st Edition","lowPrice":20,"marketPrice":500}]}
+            """;
+
+        var prices = await TcgCsvResponseParser.ParsePricesAsync(new MemoryStream(Encoding.UTF8.GetBytes(body)), 3m, CancellationToken.None);
+
+        Assert.Equal([2, 3, 4, 5], prices.Select(price => price.ProductIdentifier));
+    }
+
+    [Fact]
     public async Task ADayOfTheArchiveGivesThePricesOfTheWantedCardGamesOnly()
     {
         handler.Map(HttpMethod.Get, ArchivePath, FixturePath.For(Name, "prices-2026-12-31-constructed.ppmd.7z"));
@@ -227,7 +245,7 @@ public sealed class TcgCsvConnectorTests : IDisposable
         Assert.NotNull(prices);
         Assert.Equal([2, 3], prices.Select(category => category.Key).Order());
         Assert.Equal(118.91m, prices[2].Single(price => price.ExternalItemIdentifier == "21792:Unlimited").MarketPrice);
-        Assert.Equal(16, prices[3].Count());
+        Assert.Equal(13, prices[3].Count());
         Assert.Equal(210.12m, Assert.Single(prices[3], price => price.ProductIdentifier == 42004).MarketPrice);
         Assert.Equal(600m, prices[3].Single(price => price.ExternalItemIdentifier == "246701:Holofoil").MarketPrice);
         Assert.Empty(Directory.EnumerateFiles(folder, "archive-*", SearchOption.AllDirectories));

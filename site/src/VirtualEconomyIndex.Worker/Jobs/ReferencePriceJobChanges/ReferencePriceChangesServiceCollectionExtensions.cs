@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using VirtualEconomyIndex.Data.Pricing.PriceConfirmation;
 using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 
 namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJobChanges;
@@ -28,6 +29,7 @@ public static class ReferencePriceChangesServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        services.AddPriceConfirmation(configuration);
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<IReferencePriceChangeStore, ReferencePriceChangeStore>();
         services.AddScoped<IReferencePriceStep, ReferencePriceChangeStep>();

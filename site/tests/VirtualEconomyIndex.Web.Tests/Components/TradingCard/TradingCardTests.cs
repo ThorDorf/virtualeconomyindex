@@ -1,4 +1,5 @@
 using VirtualEconomyIndex.Web.Components.TradingCard;
+using VirtualEconomyIndex.Web.Components.TradingCardBinder;
 using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures;
 using VirtualEconomyIndex.Web.Tests.StyleGuide;
 
@@ -74,6 +75,15 @@ public sealed class TradingCardTests
             Assert.Equal(content.DailyCloses.Count > 0, card.QuerySelector("svg") is not null);
         }
     }
+
+    [Theory]
+    [InlineData(9, 9)]
+    [InlineData(10, 5)]
+    [InlineData(12, 6)]
+    [InlineData(13, 9)]
+    [InlineData(19, 9)]
+    public void ASecondPageWithOneRowSharesTheCardsOfTheFirst(int count, int pageSize) =>
+        Assert.Equal(pageSize, TradingCardBinderViewComponent.PageSizeOf(count));
 
     [Fact]
     public async Task ABinderHasNinePocketsToAPageAndARowOnlyOne()

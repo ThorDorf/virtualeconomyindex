@@ -9,6 +9,7 @@
   <data name="LinkHome" xml:space="preserve"><value>Home</value></data>
   <data name="LinkCounterStrike" xml:space="preserve"><value>Counter-Strike 2</value></data>
   <data name="LinkTools" xml:space="preserve"><value>Tools</value></data>
+  <data name="LinkGame" xml:space="preserve"><value>Higher or lower?</value></data>
   <data name="ServerErrorTitle" xml:space="preserve"><value>Something went wrong</value></data>
   <data name="ServerErrorText" xml:space="preserve"><value>The error is on our side and has been logged. Try again in a minute.</value></data>
   <data name="ReloadPage" xml:space="preserve"><value>Reload page</value></data>

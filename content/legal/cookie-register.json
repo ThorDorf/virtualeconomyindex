@@ -42,6 +42,13 @@
     "category": "necessary"
   },
   {
+    "name": "watchlist-account (browser storage, not a cookie)",
+    "purpose": "Remembers which entries of your watchlist were saved in your account and the number of that account, so the list is the same on all your devices. Set only when you are signed in and open your watchlist.",
+    "duration": "Until you clear your browser data",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
     "name": "cookie-choice",
     "purpose": "Records whether you accepted or declined statistics, the version of the text and the date, so the site does not ask on every page.",
     "duration": "12 months",
