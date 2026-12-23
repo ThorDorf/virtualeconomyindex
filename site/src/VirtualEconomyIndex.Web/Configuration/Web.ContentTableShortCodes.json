@@ -121,10 +121,10 @@
         "hypixel-skyblock": {
           "Source": "Hypixel Public API",
           "SourceUrl": "https://api.hypixel.net/",
-          "Taken": "Bazaar orders and volume",
+          "Taken": "Bazaar orders and volume, with older days from SkyCofl",
           "Connector": "HypixelSkyBlock",
           "Frequency": "Every 15 minutes",
-          "Attribution": "Prices from the public API of the Hypixel server."
+          "Attribution": "Prices from the public API of the Hypixel server. Older prices: SkyCofl"
         },
         "warframe": {
           "Source": "warframe.market",

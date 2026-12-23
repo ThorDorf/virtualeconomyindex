@@ -15,4 +15,8 @@ public sealed record HighAlchemyItemReadModel(
     decimal AlchemyValue,
     decimal ProfitPerCast,
     int? BuyLimit,
-    decimal? DailyVolume);
+    decimal? DailyVolume)
+{
+    /// <summary>The picture of the item as the catalogue stores it, or null.</summary>
+    public string? ImageSourceUrl { get; init; }
+}

@@ -33,6 +33,10 @@ This list is produced from our records and is never edited by hand.
 
 Comparison tables are sorted by the total price to the buyer, including known fees, unless you choose another sort. Payment never changes a marketplace's position, price, rating or review.
 
+## eBay
+
+Pages of trading cards can link to a search on eBay. When such a link carries the label "Affiliate link", then as an eBay Partner Network Affiliate we earn from qualifying purchases.
+
 ## Featured marketplaces
 
 A marketplace can pay for a module labelled "Featured marketplace - Sponsored". It sits outside the comparison table.

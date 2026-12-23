@@ -10,6 +10,7 @@
         "RebalanceDayOfMonth": 1,
         "BaseValue": 0,
         "BaseDateUtc": "",
+        "FirstCloseDate": "2026-12-23",
         "Rule": {
           "MaximumAgeHours": 2
         }

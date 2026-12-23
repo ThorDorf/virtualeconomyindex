@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Components.SiteHeader;
 using VirtualEconomyIndex.Web.Features.Consent;
+using VirtualEconomyIndex.Web.Features.ImportedHistory;
 
 namespace VirtualEconomyIndex.Web.Components.SiteFooter;
 
@@ -49,6 +50,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
     private readonly IConfiguration configuration;
     private readonly IDisplayClock clock;
     private readonly ConsentOptions consent;
+    private readonly ImportedHistoryRules importedHistory;
     private readonly ILogger<SiteFooterViewComponent> logger;
 
     public SiteFooterViewComponent(
@@ -60,6 +62,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         IConfiguration configuration,
         IDisplayClock clock,
         IOptions<ConsentOptions> consent,
+        ImportedHistoryRules importedHistory,
         ILogger<SiteFooterViewComponent> logger)
     {
         this.navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
@@ -70,6 +73,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
         this.consent = consent?.Value ?? throw new ArgumentNullException(nameof(consent));
+        this.importedHistory = importedHistory ?? throw new ArgumentNullException(nameof(importedHistory));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
@@ -111,7 +115,8 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
             OperatorDetails: operatorDetails,
             CopyrightText: string.Format(CultureInfo.CurrentCulture, localizer["Copyright"].Value, year),
             ChartsAttributionText: localizer["ChartsByTradingView"].Value,
-            ChartsAttributionUrl: TradingViewUrl);
+            ChartsAttributionUrl: TradingViewUrl,
+            HistoryCredits: [.. importedHistory.Credits.Select(credit => new SiteFooterLink(localizer["HistoryCredit." + credit.Key, credit.Value.Name].Value, credit.Value.Url))]);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/SiteFooter/Default.cshtml", model);
