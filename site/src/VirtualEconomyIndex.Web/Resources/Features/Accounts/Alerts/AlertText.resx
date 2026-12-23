@@ -4,12 +4,10 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Choice.price-falls-to" xml:space="preserve"><value>the price falls to</value></data>
-  <data name="Choice.price-rises-to" xml:space="preserve"><value>the price rises to</value></data>
-  <data name="Choice.falls-24-hours" xml:space="preserve"><value>it falls by a percentage in 24 hours</value></data>
-  <data name="Choice.rises-24-hours" xml:space="preserve"><value>it rises by a percentage in 24 hours</value></data>
-  <data name="Choice.falls-7-days" xml:space="preserve"><value>it falls by a percentage in 7 days</value></data>
-  <data name="Choice.rises-7-days" xml:space="preserve"><value>it rises by a percentage in 7 days</value></data>
+  <data name="Choice.falls-24-hours" xml:space="preserve"><value>Down in a day</value></data>
+  <data name="Choice.rises-24-hours" xml:space="preserve"><value>Up in a day</value></data>
+  <data name="Choice.falls-7-days" xml:space="preserve"><value>Down in a week</value></data>
+  <data name="Choice.rises-7-days" xml:space="preserve"><value>Up in a week</value></data>
   <data name="Condition.price-falls-to" xml:space="preserve"><value>Falls to {0}</value></data>
   <data name="Condition.price-rises-to" xml:space="preserve"><value>Rises to {0}</value></data>
   <data name="Condition.falls-24-hours" xml:space="preserve"><value>Falls by {0} in 24 hours</value></data>

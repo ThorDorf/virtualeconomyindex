@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.WebUtilities;
+using VirtualEconomyIndex.Data.AccountServices.AlertItems;
 using VirtualEconomyIndex.Domain.Accounts;
 
 namespace VirtualEconomyIndex.Web.Features.Accounts.Alerts;
@@ -20,6 +21,9 @@ public sealed record AlertDraft(string? ItemPath, string? ChoiceKey, string? Thr
     public const string ThresholdParameter = "value";
     public const string BasisParameter = "basis";
     public const string RepeatingParameter = "repeat";
+
+    /// <summary>The choice "at this price": it falls or rises to it, depending on the price now (<see cref="Towards"/>).</summary>
+    public const string PriceValue = "price";
 
     public const string LowestAskValue = "lowest";
     public const string TypicalValue = "typical";
@@ -46,6 +50,22 @@ public sealed record AlertDraft(string? ItemPath, string? ChoiceKey, string? Thr
             value(ThresholdParameter)?.Trim(),
             value(BasisParameter) == LowestAskValue,
             value(RepeatingParameter) == TrueValue);
+    }
+
+    /// <summary>Replaces the choice "at this price" by the direction from the price now.</summary>
+    public AlertDraft Towards(AlertItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (ChoiceKey != PriceValue)
+        {
+            return this;
+        }
+
+        var falling = this with { ChoiceKey = AlertChoice.Find(AlertConditionType.PriceBelow, null)!.Key };
+        var current = UsesLowestAsk ? item.LowestAsk : item.ReferencePrice;
+        return falling.TryReadThreshold(out var threshold) && threshold > current
+            ? this with { ChoiceKey = AlertChoice.Find(AlertConditionType.PriceAbove, null)!.Key }
+            : falling;
     }
 
     /// <summary>The draft in the return path of a sign-in link, or null when it leads somewhere else.</summary>

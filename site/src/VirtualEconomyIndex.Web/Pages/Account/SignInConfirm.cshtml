@@ -2,29 +2,38 @@
 @model VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel
 @using VirtualEconomyIndex.Web.Features.Accounts
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel> Text
-<div class="account-page">
-  @if (Model.Address is null)
-  {
-    <header class="page-header">
-      <h1>@Text["ExpiredHeading"]</h1>
-      <p>@Text["ExpiredLead"]</p>
-    </header>
-    <p><a button-variant="Primary" button-size="Large" href="@AccountPaths.SignInWithReturn(Model.ReturnPath)">@Text["NewLink"]</a></p>
-  }
-  else
-  {
-    <header class="page-header">
-      <h1>@Text[Model.AlertSummary is null ? "Heading" : "AlertHeading"]</h1>
-      <p>@(Model.AlertSummary ?? Text["Lead", Model.Address].Value)</p>
-    </header>
-    <form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.SignInConfirm">
-      <input type="hidden" name="@VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel.TokenParameter" value="@Model.Token">
-      <input type="hidden" name="@AccountPaths.ReturnParameter" value="@Model.ReturnPath">
-      <button type="submit" button-variant="Primary" button-size="Large">@Text[Model.AlertSummary is null ? "Submit" : "AlertSubmit"]</button>
-    </form>
-    @if (Model.AlertSummary is not null)
-    {
+@{
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> form = @<form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.SignInConfirm">
+    <input type="hidden" name="@VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel.TokenParameter" value="@Model.Token">
+    <input type="hidden" name="@AccountPaths.ReturnParameter" value="@Model.ReturnPath">
+    <button type="submit" button-variant="Primary" button-size="Large">@Text[Model.AlertCondition is null ? "Submit" : "AlertSubmit"]</button>
+  </form>;
+}
+@if (Model.Address is not null && Model.AlertCondition is not null)
+{
+  <div class="alert-form">
+    <partial name="_AlertItemCard" model="Model.AlertCard" />
+    <div class="alert-form__main">
+      <h1>@Model.AlertCondition</h1>
+      @form(null)
       <p class="account-page__small">@Text["AlertAddress", Model.Address]</p>
+    </div>
+  </div>
+}
+else
+{
+  <div class="account-page">
+    <header class="page-header">
+      <h1>@Text[Model.Address is null ? "ExpiredHeading" : "Heading"]</h1>
+      <p>@(Model.Address is null ? Text["ExpiredLead"].Value : Text["Lead", Model.Address].Value)</p>
+    </header>
+    @if (Model.Address is null)
+    {
+      <p><a button-variant="Primary" button-size="Large" href="@AccountPaths.SignInWithReturn(Model.ReturnPath)">@Text["NewLink"]</a></p>
     }
-  }
-</div>
+    else
+    {
+      @form(null)
+    }
+  </div>
+}

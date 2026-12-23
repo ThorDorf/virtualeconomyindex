@@ -66,6 +66,7 @@ public static class AccountsServiceCollectionExtensions
         services.TryAddSingleton<AlertText>();
         services.TryAddScoped<IMagicLinkService, MagicLinkService>();
         services.TryAddScoped<IAlertService, AlertService>();
+        services.TryAddScoped<AlertGraphReader>();
         services.TryAddScoped<ISavedWatchlistService, SavedWatchlistService>();
         return services;
     }

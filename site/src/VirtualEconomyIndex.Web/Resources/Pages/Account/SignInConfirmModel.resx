@@ -8,10 +8,9 @@
   <data name="Heading" xml:space="preserve"><value>Welcome</value></data>
   <data name="Lead" xml:space="preserve"><value>You are signing in as {0}.</value></data>
   <data name="Submit" xml:space="preserve"><value>Sign in</value></data>
-  <data name="AlertHeading" xml:space="preserve"><value>Turn on your price alert</value></data>
   <data name="AlertSubmit" xml:space="preserve"><value>Turn on alert</value></data>
-  <data name="AlertAddress" xml:space="preserve"><value>The email goes to {0}. This also signs you in, so you can change or delete the alert later.</value></data>
+  <data name="AlertAddress" xml:space="preserve"><value>To {0}</value></data>
   <data name="ExpiredHeading" xml:space="preserve"><value>This link no longer works</value></data>
-  <data name="ExpiredLead" xml:space="preserve"><value>A link works once and for a short time. Ask for a new one and use it right away.</value></data>
+  <data name="ExpiredLead" xml:space="preserve"><value>It was used already, or it is too old.</value></data>
   <data name="NewLink" xml:space="preserve"><value>Get a new link</value></data>
 </root>

@@ -1,0 +1,17 @@
+@model VirtualEconomyIndex.Web.Pages.Account.AlertItemCard
+@using VirtualEconomyIndex.Web.Components.ItemTint
+<div class="alert-card" data-item-tint="@ItemTintColour.AttributeValue(Model.Tint)">
+  <p class="alert-card__name"><a href="@Model.Item.Path"><item-name text="@Model.Item.DisplayName" /></a></p>
+  @if (Model.PriceText.Length > 0)
+  {
+    <p class="alert-card__price numeric">@Model.PriceText</p>
+  }
+  @if (!string.IsNullOrEmpty(Model.Item.ImageSourceUrl))
+  {
+    <item-image image-key="@Model.Item.ImageSourceUrl" alt="" size="512" priority="true" class="alert-card__image" />
+  }
+  @if (Model.Graph is not null)
+  {
+    <partial name="_AlertGraph" model="(Model.Graph, Model.CanSetPrice)" />
+  }
+</div>
