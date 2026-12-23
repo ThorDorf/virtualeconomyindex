@@ -14,7 +14,7 @@ updated: 2026-12-23
 machine-assisted: true
 ---
 
-One address reaches us for everything: `contact@virtualeconomyindex.com`. We read English and Danish.
+One address reaches us for everything: [contact@virtualeconomyindex.com](mailto:contact@virtualeconomyindex.com). We read English and Danish.
 
 ## Questions and corrections
 

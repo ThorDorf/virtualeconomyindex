@@ -1,11 +1,12 @@
-@model string
+@model VirtualEconomyIndex.Domain.Calculators.SteamMarketFee.SteamMarketFeeBreakdown
+@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Features.Content.FigureShortCodes.FigureShortCodesModule> Text
 <require-style name="figures" />
 <figure class="figure figure--fee" data-item-tint="3">
   <figcaption class="figure__title">@Text["FeeTitle"]</figcaption>
   <ul class="figure__shares">
-    <li><span class="figure__number numeric">$8.70</span><span>@Text["FeeSeller"]</span></li>
-    <li><span class="numeric">$0.87</span><span>@Text["FeeGame"]</span></li>
-    <li><span class="numeric">$0.43</span><span>@Text["FeeSteam"]</span></li>
+    <li><span class="figure__number numeric">@Formatter.FormatPrice(Model.SellerReceivesCents / 100m)</span><span>@Text["FeeSeller"]</span></li>
+    <li><span class="numeric">@Formatter.FormatPrice(Model.PublisherFeeCents / 100m)</span><span>@Text["FeeGame"]</span></li>
+    <li><span class="numeric">@Formatter.FormatPrice(Model.SteamFeeCents / 100m)</span><span>@Text["FeeSteam"]</span></li>
   </ul>
 </figure>

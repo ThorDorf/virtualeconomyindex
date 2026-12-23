@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Domain.Calculators.SteamMarketFee;
 using VirtualEconomyIndex.Web.Features.Content.FigureShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Pages.EditorialBlocks.Figures;
@@ -36,6 +37,14 @@ public sealed class FigureShortCodeResolverTests
         Assert.Equal(new SellerFee("Alpha", 15_00), Assert.Single(fees.Fees));
         Assert.Equal(new DateOnly(2026, 12, 1), fees.CheckedOn);
         Assert.Null(SellerFees.Create([Marketplace("Beta")]));
+    }
+
+    [Fact]
+    public async Task The_steam_fee_is_calculated_from_the_rates()
+    {
+        var result = Assert.IsType<BlockShortCodeResult>(await ResolveAsync("steam-fee"));
+
+        Assert.Equal(new SteamMarketFeeBreakdown(870, 43, 87, 1000), result.Model);
     }
 
     [Fact]

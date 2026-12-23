@@ -17,12 +17,8 @@ takeaways:
   - "A skin can end up far above or far below its store price. The store price is where it starts, not what it is worth."
   - "Items from the permanent store and some special packs cannot be resold, so they have no market price at all."
 related-tools: []
-related-items:
-  - big-grin
-  - neon-dragon-garage-door
-  - glory-ak47
+related-items: []
 related-terms:
-  - rust-item-store
   - steam-community-market
   - lowest-ask
   - spread
