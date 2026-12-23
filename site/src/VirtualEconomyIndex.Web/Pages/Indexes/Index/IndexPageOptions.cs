@@ -46,6 +46,10 @@ public sealed class IndexPageOptions
     [Range(1, 6)]
     public int PanelPictureCount { get; set; } = 3;
 
+    /// <summary>How many other indexes an index page ends with.</summary>
+    [Range(0, 12)]
+    public int OtherIndexCount { get; set; } = 4;
+
     /// <summary>The index whose items an index without items of its own shows, by slug.</summary>
     public Dictionary<string, string> BorrowedPictures { get; set; } = [];
 

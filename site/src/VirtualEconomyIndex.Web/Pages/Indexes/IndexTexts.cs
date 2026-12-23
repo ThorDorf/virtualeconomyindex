@@ -34,9 +34,10 @@ public sealed class IndexTexts(IDisplayFormatter formatter, IStringLocalizer<Ind
     /// </summary>
     public IndexLevel LevelOf(string indexSlug, decimal divisor, int constituentCount, string? sourceKey, decimal units, string? currencyCode)
     {
+        var currency = currencyCode ?? CurrencyCode.UnitedStatesDollar.Value;
         if (string.Equals(indexSlug, options.Value.MarketCapitalisationIndexSlug, StringComparison.Ordinal))
         {
-            return new IndexLevel(1m, currencyCode ?? CurrencyCode.UnitedStatesDollar.Value);
+            return new IndexLevel(1m, currency);
         }
 
         var definition = IndexDefinitionOptions.Read(configuration, indexSlug);
@@ -48,7 +49,7 @@ public sealed class IndexTexts(IDisplayFormatter formatter, IStringLocalizer<Ind
         var quantities = configuration.GetSection($"{IndexDefinitionOptions.SectionPath(indexSlug)}:Rule:Quantities");
         var quantity = quantities.GetValue<decimal>(sourceKey);
         return quantity > 0m && quantities.GetChildren().Count() == constituentCount
-            ? new IndexLevel(divisor * quantity / units, currencyCode)
+            ? new IndexLevel(divisor * quantity / units, currency)
             : new IndexLevel(null, null);
     }
 
@@ -76,6 +77,7 @@ public sealed class IndexTexts(IDisplayFormatter formatter, IStringLocalizer<Ind
 
         return [.. panels
             .OrderByDescending(entry => entry.Change)
+            .Take(exceptSlug is null ? panels.Count : options.Value.OtherIndexCount)
             .Select(entry => entry.Panel)];
     }
 
