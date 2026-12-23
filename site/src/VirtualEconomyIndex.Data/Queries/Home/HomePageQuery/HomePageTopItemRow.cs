@@ -25,4 +25,6 @@ internal sealed class HomePageTopItemRow
     public DateTime CalculatedAtUtc { get; init; }
 
     public int VariantIdentifier { get; init; }
+
+    public string? VersionLabel { get; init; }
 }

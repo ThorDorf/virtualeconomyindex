@@ -25,4 +25,6 @@ public sealed class FloatRangesToolDescriptor : IToolDescriptor
     public DateOnly LastModifiedOn { get; } = new(2026, 12, 22);
 
     public int? Tint => 9;
+
+    public string? ImageKey => "object:gem-blue";
 }

@@ -20,6 +20,12 @@ public sealed record WhatIfPurchaseOutcome(
     IReadOnlyList<PurchaseHistoryDayReadModel> Days,
     WhatIfPurchaseResult Result)
 {
+    /// <summary>The item without its variant, for a card that names the variant on a line of its own.</summary>
+    public string? CardName { get; init; }
+
+    /// <summary>The variant of the item, or null when it has only one.</summary>
+    public string? VariantLabel { get; init; }
+
     public PurchaseHistoryDayReadModel Purchase => Days[0];
 
     public PurchaseHistoryDayReadModel Latest => Days[^1];

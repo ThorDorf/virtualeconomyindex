@@ -13,6 +13,30 @@
       "rs3": 7,
       "poe": 6,
       "ffxiv": 10
+    },
+    "Drawings": {
+      "grand-exchange-buy-limits-explained": "crate-orange",
+      "how-much-does-99-prayer-cost-in-osrs": "bone-neutral",
+      "how-the-grand-exchange-works": "coins-gold",
+      "how-the-path-of-exile-currency-exchange-works": "orb-orange",
+      "how-to-read-a-pokemon-card-price": "pack-red",
+      "how-to-read-a-yu-gi-oh-card-price": "card-violet",
+      "how-we-measure-hypixel-skyblock-prices": "ingot-gold",
+      "how-we-measure-old-school-runescape-prices": "rune-teal",
+      "how-we-measure-path-of-exile-prices": "crystal-blue",
+      "how-we-measure-path-of-exile-2-prices": "gem-teal",
+      "most-expensive-items-in-old-school-runescape": "bow-green",
+      "most-traded-items-in-old-school-runescape": "potion-red",
+      "old-school-bonds-explained": "scroll-violet",
+      "what-happens-to-path-of-exile-prices-in-a-new-league": "planet-violet",
+      "what-level-99-costs-in-old-school-runescape": "book-blue",
+      "what-to-high-alch-in-osrs": "staff-orange",
+      "why-magic-card-prices-change": "card-blue",
+      "steam-market-fees-explained-what-sellers-really-receive": "coin-teal",
+      "where-to-sell-cs2-skins-for-real-money-fees-compared": "coins-gold",
+      "float-values-and-wear-explained": "gem-blue",
+      "how-the-vei-cs2-100-index-is-built": "gear-teal",
+      "how-big-is-the-counter-strike-2-skin-market": "planet-blue"
     }
   }
 }

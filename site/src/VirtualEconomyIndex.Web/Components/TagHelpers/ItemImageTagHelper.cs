@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.Net;
 using Microsoft.AspNetCore.Razor.TagHelpers;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.ItemImage;
+using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Features.Images;
 
 namespace VirtualEconomyIndex.Web.Components.TagHelpers;
@@ -15,14 +17,17 @@ namespace VirtualEconomyIndex.Web.Components.TagHelpers;
 public sealed class ItemImageTagHelper : TagHelper
 {
     private const string MissingIconSizeText = "24";
+    private const string FramedStyleName = "framed-image";
     private readonly IItemImageUrlProvider urlProvider;
     private readonly IItemPictureColour? pictureColour;
+    private readonly IPageStyleRegistry? pageStyleRegistry;
 
-    public ItemImageTagHelper(IItemImageUrlProvider urlProvider, IItemPictureColour? pictureColour = null)
+    public ItemImageTagHelper(IItemImageUrlProvider urlProvider, IItemPictureColour? pictureColour = null, IPageStyleRegistry? pageStyleRegistry = null)
     {
         ArgumentNullException.ThrowIfNull(urlProvider);
         this.urlProvider = urlProvider;
         this.pictureColour = pictureColour;
+        this.pageStyleRegistry = pageStyleRegistry;
     }
 
     /// <summary>The catalogue's <c>icon_url</c> value; empty or null shows the placeholder box.</summary>
@@ -59,6 +64,7 @@ public sealed class ItemImageTagHelper : TagHelper
         if (pictureColour?.IsFramed(ImageKey) == true)
         {
             classes += " item-image--framed";
+            pageStyleRegistry?.Require(FramedStyleName);
         }
 
         var existingClass = output.Attributes.TryGetAttribute("class", out var classAttribute) ? classAttribute.Value?.ToString() : null;
@@ -84,8 +90,8 @@ public sealed class ItemImageTagHelper : TagHelper
             ? "loading=\"eager\" fetchpriority=\"high\" decoding=\"async\""
             : "loading=\"lazy\" decoding=\"async\"";
 
-        // One file for every size is one of our own drawings.
-        if (urlProvider.Mode == ItemImageMode.SelfHosted && singleUrl != doubleUrl)
+        // One file for every size is a drawing too.
+        if (urlProvider.Mode == ItemImageMode.SelfHosted && !ItemDrawing.IsDrawing(ImageKey) && singleUrl != doubleUrl)
         {
             WriteSelfHosted(output, classes, sizeText, heightText, loading);
             return;

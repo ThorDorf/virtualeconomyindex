@@ -10,6 +10,10 @@
         {
             <li>
                 <a class="feature-card feature-card--tint" data-item-tint="@ItemTintColour.AttributeValue(card.Tint)" href="@card.Url">
+                    @if (card.ImageKey is not null)
+                    {
+                        <item-image image-key="@card.ImageKey" alt="" size="128" class="feature-card__image" />
+                    }
                     <h3 class="feature-card__title">@card.Title</h3>
                     <span class="feature-card__text">@card.Summary</span>
                 </a>

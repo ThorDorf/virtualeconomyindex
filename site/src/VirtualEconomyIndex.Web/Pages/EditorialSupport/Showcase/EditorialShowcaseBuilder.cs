@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -47,10 +48,18 @@ public sealed class EditorialShowcaseBuilder(
         return chart is null ? EmptyShowcase(document) : BuildChartShowcase(chart.Select(rangeValue: null));
     }
 
-    private EditorialShowcase EmptyShowcase(ContentDocument document) =>
-        document.FrontMatter.Game?.ToGameSlug() is { } gameSlug && options.Value.GameTints.TryGetValue(gameSlug, out var tint)
+    private EditorialShowcase EmptyShowcase(ContentDocument document)
+    {
+        if (options.Value.Drawings.TryGetValue(document.UrlPath.Trim('/').Split('/')[^1], out var drawing))
+        {
+            var key = ItemDrawing.Prefix + drawing;
+            return EditorialShowcase.Empty with { ImageKey = key, Tint = pictureColour.GetHueStep(key) };
+        }
+
+        return document.FrontMatter.Game?.ToGameSlug() is { } gameSlug && options.Value.GameTints.TryGetValue(gameSlug, out var tint)
             ? EditorialShowcase.Empty with { Tint = tint }
             : EditorialShowcase.Empty;
+    }
 
     public async Task<IReadOnlyList<ItemGridEntry>> BuildItemsAsync(ContentDocument document, CancellationToken cancellationToken)
     {

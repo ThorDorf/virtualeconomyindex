@@ -23,5 +23,11 @@ public sealed class RouteMapMarkupTests
         Assert.True(none.QuerySelector(".route-map__profit")!.HasAttribute("hidden"));
         Assert.False(none.QuerySelector(".route-map__route")!.HasAttribute("x1"));
         Assert.Empty(none.QuerySelectorAll("[data-lit='true']"));
+        Assert.Null(none.QuerySelector("h1"));
+
+        var opening = document.Case("route-map--opening");
+        Assert.Equal("EVE Online item prices", opening.QuerySelector("h1")!.TextContent);
+        Assert.NotNull(opening.QuerySelector(".breadcrumb"));
+        Assert.Equal("The best trip", opening.QuerySelector("h2")!.TextContent);
     }
 }

@@ -14,6 +14,7 @@ using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.AllItems.List;
+using VirtualEconomyIndex.Web.Tests.Pages.Home.Shell;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
 
@@ -187,6 +188,7 @@ internal sealed class HubTestHost : IDisposable
         IReadOnlyDictionary<string, string?>? settings = null,
         IReadOnlyList<ItemListItemReadModel>? items = null,
         MarketMapItemReadModel[]? marketItems = null,
+        IReadOnlyList<GameShowpieceReadModel>? showpieces = null,
         Action<IServiceCollection>? configureServices = null)
     {
         baseFactory = new HostingWebApplicationFactory(additionalSettings: settings);
@@ -204,6 +206,8 @@ internal sealed class HubTestHost : IDisposable
             services.AddScoped<IItemListQuery>(_ => new FixedItemListQuery(items ?? []));
             services.RemoveAll<IMostValuableItemQuery>();
             services.AddScoped<IMostValuableItemQuery, FakeMostValuableItemQuery>();
+            services.RemoveAll<IGameShowpieceQuery>();
+            services.AddScoped<IGameShowpieceQuery>(_ => new FakeGameShowpieceQuery(showpieces ?? []));
             services.RemoveAll<IMarketMapQuery>();
             services.AddScoped<IMarketMapQuery>(_ => new FakeMarketMapQuery(marketItems ?? []));
             services.RemoveAll<IPageIndexStateResolver>();

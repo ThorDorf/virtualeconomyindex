@@ -14,7 +14,7 @@ updated:
 machine-assisted: true
 takeaways:
   - "Prices come from the game's own data interface, not from players or guesses."
-  - "We read the main stations of five trade hubs. The main figure is the median of the hubs."
+  - "We read the main stations of five trade hubs. The main figure is the lowest sell order in Jita."
   - "Everything is shown in ISK. The price is what a buyer pays, without any extra."
 related-tools: []
 related-items: []
@@ -32,7 +32,7 @@ sources:
 disclosure: none
 ---
 
-Every EVE Online price on this site is a sell order that was open when we last looked, shown in [ISK](/glossary/isk/). We read the five largest [trade hubs](/glossary/trade-hub/) every two hours and take the cheapest order in the main station of each. The main figure of an item is the median of the five.
+Every EVE Online price on this site is a sell order that was open when we last looked, shown in [ISK](/glossary/isk/). We read the five largest [trade hubs](/glossary/trade-hub/) every two hours and take the cheapest order in the main station of each. The main figure of an item is the one in Jita, and the other four stand below it.
 
 ## Where do the prices come from?
 
@@ -56,7 +56,7 @@ Orders elsewhere in the same region are left out, even if they are cheaper. A pi
 
 For each hub we take the lowest sell order, because it answers the question what the item costs right now. Next to it we show the highest buy order, which is what you would get if you sold at once.
 
-The main figure is the median of the hubs that have the item. If one of them is far away from the others, it is not counted. Players often use [Jita](/glossary/jita/) as their reference, and you find that price in the table on the page of each item.
+The main figure is the lowest sell order in [Jita](/glossary/jita/), because players use that price as their reference and most of the trade happens there. In the smaller hubs a rarely sold module can stand at a hundred times its value for weeks. The prices of the other four hubs are in the table on the page of each item. An item that nobody sells in Jita has no main figure. PLEX is the exception: it has one market for the whole game, and we show the lowest sell order there.
 
 ## Are taxes included?
 
@@ -70,7 +70,7 @@ Because ISK may not be sold for money. The only permitted link is [PLEX](/glossa
 
 From the day we started following the game it is our own record: the closing price of each day.
 
-For the time before, we use the daily average prices that the interface publishes for the region of Jita, going back up to 90 days. They are adjusted to the level of our own first price, because an average of the trades in one region and the median of five hubs are not the same thing. We did not observe those days ourselves.
+For the time before, we use the daily average prices that the interface publishes for the region of Jita, going back up to 90 days. They are adjusted to the level of our own first price, because an average of all trades in the region and the lowest sell order in the station are not the same thing. We did not observe those days ourselves.
 
 A day without a trade has no price of its own, and the chart carries the last one forward.
 
