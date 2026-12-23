@@ -30,6 +30,29 @@ public static class FreeDataExamples
         }
         """;
 
+    public const string Prices = """
+        {
+          "data": {
+            "AK-47 | Redline (Field-Tested)": {
+              "amount": 31.65,
+              "calculatedAtUtc": "2026-12-22T19:00:00Z",
+              "marketplaceCount": 4
+            },
+            "Kilowatt Case": {
+              "amount": 0.31,
+              "calculatedAtUtc": "2026-12-22T19:00:00Z",
+              "marketplaceCount": 5
+            }
+          },
+          "meta": {
+            "generatedAtUtc": "2026-12-22T19:12:40Z",
+            "attribution": "Data: virtualeconomyindex.com",
+            "currencyCode": "USD",
+            "totalCount": 2
+          }
+        }
+        """;
+
     public const string ItemHistory = """
         {
           "data": {
