@@ -87,6 +87,8 @@
 .patience-board__name,
 .patience-board__choice {
   padding: 0;
+  /* Keeps a row that gets the keyboard focus out from under the sentence. */
+  scroll-margin-block-start: calc(var(--spacing) * 40);
   border: 0;
   background: transparent;
   color: var(--color-ink);
