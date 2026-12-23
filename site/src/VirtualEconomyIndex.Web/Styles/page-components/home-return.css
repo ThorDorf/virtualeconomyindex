@@ -13,7 +13,13 @@
 [data-returning] .home-opening__title {
   display: grid;
   align-content: end;
-  min-height: 12rem;
+  min-height: 2.75rem;
+}
+
+@media (min-width: 64rem) {
+  [data-returning] .home-opening__title {
+    min-height: 12rem;
+  }
 }
 
 .home-return {
@@ -143,4 +149,118 @@
   height: 50px;
   background: transparent;
   object-fit: contain;
+}
+
+.home-return > a > span {
+  margin-inline-start: 0.3em;
+}
+
+/* On a phone it is one line, so that the guessing game stays where it was: the answer, or else the starred items, or else the days. */
+@media (max-width: 63.99rem) {
+  .home-return:not([hidden]) {
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+  }
+
+  .home-return:has(> div:not(:empty)) > h2,
+  .home-return > div:not(:empty) + div,
+  .home-return > div:not(:empty) ~ a > span,
+  .home-return .price-game__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .home-return > div:not(:empty) + div {
+    visibility: hidden;
+  }
+
+  .home-return h2 {
+    font-size: var(--text-heading-3);
+    letter-spacing: -0.02em;
+  }
+
+  .home-return > a {
+    min-height: 2.75rem;
+    margin-inline-start: auto;
+    padding-inline: 1.125rem;
+    font-size: var(--text-body);
+    white-space: nowrap;
+  }
+
+  .home-return .price-game__reveal {
+    grid-template: auto auto / 40px auto;
+    column-gap: calc(var(--spacing) * 2.5);
+  }
+
+  .home-return [data-return-items]:not(:empty),
+  .home-return li a {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .home-return .price-game__picture {
+    grid-row: 1 / 3;
+  }
+
+  .home-return .price-game__picture,
+  .home-return li a > span:first-child {
+    width: 40px;
+    height: 40px;
+    padding: 3px;
+    border-radius: 10px;
+  }
+
+  .home-return .price-game__ask {
+    font-size: var(--text-data);
+    white-space: nowrap;
+  }
+
+  .home-return .price-game__verdict {
+    padding: 0 7px;
+  }
+
+  .home-return .price-game__price {
+    font-size: var(--text-data);
+    letter-spacing: -0.02em;
+  }
+
+  .home-return ul {
+    margin: 0;
+  }
+
+  .home-return li:nth-child(n + 3),
+  .home-return h3 {
+    display: none;
+  }
+
+  .home-return li .item-image {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (max-width: 30rem) {
+  .home-return > a > span {
+    display: none;
+  }
+}
+
+/* The smallest phones: right or wrong, without what was said. */
+@media (max-width: 23rem) {
+  .home-return .price-game__ask > span:first-child {
+    display: none;
+  }
+
+  .home-return .price-game__verdict {
+    margin: 0;
+  }
+
+  .home-return > a {
+    padding-inline: 0.875rem;
+  }
 }
