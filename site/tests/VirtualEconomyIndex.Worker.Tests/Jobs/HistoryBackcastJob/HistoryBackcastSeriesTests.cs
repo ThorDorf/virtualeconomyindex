@@ -158,6 +158,48 @@ public sealed class HistoryBackcastSeriesTests
     }
 
     [Fact]
+    public void An_item_that_seldom_sells_takes_its_median_from_the_sales_before_and_after()
+    {
+        // A knife that sells once a week, and one sale for the price of a sticker; from the sixth sale on it really is dearer.
+        var options = CreateOptions();
+        options.MedianSaleWindowDays = 5;
+        options.MinimumNeighbourPrices = 2;
+        decimal[] prices = [440m, 440m, 1.6m, 440m, 440m, 600m, 600m, 600m, 600m];
+        var points = prices.Select((price, index) => Steam(Friday.AddDays(index * 7), price, "USD")).ToList();
+        var close = new FirstOwnClose(Friday.AddDays(57), 600m);
+
+        var days = HistoryBackcastSeries.Create(1, points, close, close.Day, Rates, options, out _);
+
+        Assert.Equal([440m, 440m, 440m, 440m, 440m, 600m, 600m, 600m, 600m], days.Where((_, index) => index % 7 == 0).Select(day => day.Price));
+    }
+
+    [Fact]
+    public void A_price_of_the_games_own_exchange_far_from_its_neighbours_is_left_out_and_a_lasting_move_stays()
+    {
+        var options = CreateOptions();
+        options.MaximumOutlierFactor = 2m;
+        decimal[] prices = [100m, 104m, 9000m, 103m, 1m, 101m, 100m, 300m, 310m, 305m, 300m];
+        var points = prices.Select((price, index) =>
+            new BackcastSourcePoint(1, "RuneScapeWiki", Friday.AddDays(index), SourcePriceKind.AverageSale, price, SourcePriceDaily.GameCurrencyCode, null));
+
+        var days = HistoryBackcastSeries.Create(1, points, null, Friday.AddDays(11), Rates, options, out _);
+
+        Assert.Equal([100m, 104m, 104m, 103m, 103m, 101m, 100m, 300m, 310m, 305m, 300m], days.Select(day => day.Price));
+    }
+
+    [Fact]
+    public void A_source_with_too_few_prices_gives_no_history()
+    {
+        var options = CreateOptions();
+        options.MinimumPriceDays = 3;
+        var points = Enumerable.Range(0, 3).Select(index => Steam(Friday.AddDays(index), 5m, "USD")).ToList();
+        var close = new FirstOwnClose(Friday.AddDays(3), 5m);
+
+        Assert.Empty(HistoryBackcastSeries.Create(1, points.Take(2), close, close.Day, Rates, options, out _));
+        Assert.Equal(3, HistoryBackcastSeries.Create(1, points, close, close.Day, Rates, options, out _).Count);
+    }
+
+    [Fact]
     public void A_source_with_few_days_gives_way_to_one_with_many_but_is_used_when_no_other_fits()
     {
         var options = CreateOptions();
@@ -207,6 +249,7 @@ public sealed class HistoryBackcastSeriesTests
         Assert.Equal(Priority, options.SourcePriority);
         Assert.Equal(365, options.MaximumDays);
         Assert.Equal((5, 15, 50), (options.MedianSaleWindowDays, options.AverageSaleWindowDays, options.MinimumShareOfDaysPercent));
+        Assert.Equal((3, 2m, 5, 10), (options.MinimumNeighbourPrices, options.MaximumOutlierFactor, options.OutlierNeighbourPrices, options.MinimumPriceDays));
     }
 
     private static IConfigurationRoot ReadFragment() => new ConfigurationBuilder()

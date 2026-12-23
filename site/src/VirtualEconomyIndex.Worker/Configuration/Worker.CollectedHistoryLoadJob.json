@@ -1,0 +1,17 @@
+{
+  "Jobs": {
+    "CollectedHistoryLoadJob": {
+      "Enabled": true,
+      "IntervalSeconds": 300,
+      "RunAtStartup": true,
+      "TimeoutSeconds": 45
+    }
+  },
+  "CollectedHistory": {
+    "Directory": "App_Data/collected-history",
+    "ItemsPerBatch": 20,
+    "MinimumMatchedPercent": 80,
+    "RetryMinutes": 10,
+    "MaximumAttempts": 144
+  }
+}
