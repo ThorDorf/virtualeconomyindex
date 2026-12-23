@@ -134,7 +134,7 @@ public sealed class AuthorModel : EditorialPageModel
         var links = new List<GlossaryLink>();
         foreach (var article in GameGroups.Create(articles, article => article.GameSlug, games).SelectMany(group => group.Entries))
         {
-            var document = await contentDocuments.GetByUrlPathAsync(article.UrlPath, cancellationToken);
+            var document = await contentDocuments.GetOutlineAsync(article.UrlPath, cancellationToken);
             var picture = document is null ? null : await showcaseBuilder.BuildPictureAsync(document, cancellationToken);
             links.Add(new GlossaryLink(article.Title, article.UrlPath, picture?.ImageKey, picture?.Tint));
         }

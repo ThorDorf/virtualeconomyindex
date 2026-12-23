@@ -20,6 +20,10 @@
     {
       <a button-variant="Secondary" button-size="Large" href="@AccountPaths.Newsletter">@Text["Weekly"]</a>
     }
+    @if (Model.OffersDataKey)
+    {
+      <a button-variant="Secondary" button-size="Large" href="@AccountPaths.DataKey">@Text["DataKey"]</a>
+    }
   </form>
   <p class="account-page__small"><a href="@AccountPaths.Delete">@Text["Delete"]</a></p>
 </div>

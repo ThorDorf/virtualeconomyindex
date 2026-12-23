@@ -365,6 +365,48 @@
     }
 </section>
 
+@{
+    var keyLimits = Model.KeyLimits;
+    var activeSince = DateOnly.FromDateTime(now).AddDays(-6);
+    var busyKeys = report.DataKeys.Count(key => key.BusyDays >= keyLimits.BusyDays);
+}
+<section class="page-section" aria-labelledby="data-keys-heading">
+    <h2 id="data-keys-heading">@Text["DataKeysHeading"]</h2>
+    <p>@Text["DataKeysTotal", Model.FormatNumber(report.DataKeys.Count), Model.FormatNumber(report.DataKeys.Count(key => key.LastUsedOn >= activeSince))]</p>
+    <p>@Text["DataKeysBusy", Model.FormatNumber(busyKeys), keyLimits.PaidPlanBusyKeys, keyLimits.BusyRequestsPerDay, keyLimits.BusyDays, keyLimits.BusyWindowDays]</p>
+    <p>@Text["DataWithoutKey", Model.FormatNumber(report.DataRequestsWithoutKey), Model.FormatNumber(report.DataRequestsWithoutKeyRefused), Model.PageViewDays]</p>
+    @if (report.DataKeys.Count > 0)
+    {
+        <div class="prose__table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@Text["ColumnProject"]</th>
+                        <th scope="col">@Text["ColumnRequests", keyLimits.BusyWindowDays]</th>
+                        <th scope="col">@Text["ColumnRefused"]</th>
+                        <th scope="col">@Text["ColumnBusyDays"]</th>
+                        <th scope="col">@Text["ColumnLastUsed"]</th>
+                        <th scope="col">@Text["ColumnSince"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var key in report.DataKeys.Take(keyLimits.OwnerListRows))
+                    {
+                        <tr>
+                            <th scope="row">@key.Name</th>
+                            <td>@Model.FormatNumber(key.RequestCount)</td>
+                            <td>@Model.FormatNumber(key.RefusedCount)</td>
+                            <td>@key.BusyDays</td>
+                            <td>@(key.LastUsedOn?.ToString("yyyy-MM-dd") ?? Text["NotAvailable"].Value)</td>
+                            <td>@Model.FormatTime(key.CreatedAtUtc)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
 <section class="page-section" aria-labelledby="database-size-heading">
     <h2 id="database-size-heading">@Text["DatabaseSizeHeading"]</h2>
     <p>@Text["DatabaseSizeTotal", Model.LevelLabel(evaluator.DatabaseSize(databaseBytes)), Model.FormatMegabytes(databaseBytes), Model.FormatPercent(evaluator.DatabaseSizePercent(databaseBytes))]</p>

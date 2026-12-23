@@ -29,6 +29,7 @@ public partial class ContentMetadataImportJob(
     /// <summary>Source paths are stored as in the repository: <c>content/&lt;folder&gt;/&lt;file&gt;.md</c>.</summary>
     private const string MethodologyPathPrefix = "/methodology/";
     private const string IndexEntityType = nameof(PageType.Index);
+    private const string ArticleFolder = "articles/";
     internal const string SourcePathPrefix = "content/";
 
     public virtual string Name => nameof(ContentMetadataImportJob);
@@ -44,6 +45,8 @@ public partial class ContentMetadataImportJob(
         }
 
         var relativePaths = ListPublishableFiles(directory);
+        relativePaths.RemoveAll(path => path.StartsWith(ArticleFolder, StringComparison.Ordinal)
+            && options.Value.MovedArticleSlugs.Contains(Path.GetFileNameWithoutExtension(path)));
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
         var today = DateOnly.FromDateTime(nowUtc);
 
@@ -143,7 +146,11 @@ public partial class ContentMetadataImportJob(
         foreach (var vanished in storedRows.Where(row => !seenSourcePaths.Contains(row.SourcePath)))
         {
             counts.Vanished++;
-            LogVanished(vanished.SourcePath);
+            if (await WithdrawAsync(vanished.Identifier, nowUtc, cancellationToken) > 0)
+            {
+                counts.Changed++;
+                LogVanished(vanished.SourcePath);
+            }
         }
 
         await WritePageIndexStatesAsync(writtenPages, nowUtc, cancellationToken);
@@ -194,6 +201,29 @@ public partial class ContentMetadataImportJob(
         page.PublishedOn = mapping.PublishedOn;
         page.UpdatedOn = mapping.UpdatedOn;
         page.IsDraft = mapping.IsDraft;
+    }
+
+    /// <summary>
+    /// A page without its file is no longer listed, linked or in a sitemap. Its row stays as a draft without a hash, so the page
+    /// comes back when the file does. Returns 1 when the page was still published.
+    /// </summary>
+    private async Task<int> WithdrawAsync(int identifier, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var withdrawn = await database.Set<ContentPage>()
+            .Where(page => page.Identifier == identifier && !page.IsDraft)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(page => page.IsDraft, true).SetProperty(page => page.ContentHash, string.Empty), cancellationToken);
+        if (withdrawn > 0)
+        {
+            await database.Set<PageIndexState>()
+                .Where(state => (state.PageType == PageType.Content || state.PageType == PageType.Statistics) && state.EntityIdentifier == identifier)
+                .ExecuteUpdateAsync(
+                    setters => setters
+                        .SetProperty(state => state.State, IndexState.Hidden)
+                        .SetProperty(state => state.ContentChangedAtUtc, nowUtc),
+                    cancellationToken);
+        }
+
+        return withdrawn;
     }
 
     private async Task UpdateStoredPageAsync(int identifier, ContentFileMapping mapping, short? gameIdentifier, string contentHash, CancellationToken cancellationToken)
@@ -417,7 +447,7 @@ public partial class ContentMetadataImportJob(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Content file {SourcePath} is invalid and its previous row, if any, is kept: {Problem}")]
     private partial void LogInvalid(string sourcePath, string problem);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Content file {SourcePath} no longer exists; its row is kept.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Content file {SourcePath} no longer exists or has moved; its page is withdrawn.")]
     private partial void LogVanished(string sourcePath);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "{JobName}: {FilesRead} files read, {ChangedCount} changed, {UnchangedCount} unchanged, {InvalidCount} invalid, {SkippedCount} skipped, {VanishedCount} vanished, {LinkedCount} pages linked.")]

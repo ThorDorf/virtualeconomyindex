@@ -13,6 +13,12 @@ public interface IContentDocumentService
     Task<ContentDocument?> GetByUrlPathAsync(string urlPath, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Like <see cref="GetByUrlPathAsync"/> without building the body. Use it for every page that only links to the document
+    /// or lists it.
+    /// </summary>
+    Task<ContentOutline?> GetOutlineAsync(string urlPath, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Returns one page (from 1) of the published pages of <paramref name="contentType"/>, in the order of the list query; an
     /// empty list past the last page. Drafts are never listed.
     /// </summary>

@@ -4,16 +4,17 @@ using System.Net.Sockets;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Microsoft.Net.Http.Headers;
+using VirtualEconomyIndex.Api.Keys;
 
 namespace VirtualEconomyIndex.Api.Composition;
 
 /// <summary>
-/// The request limit without a key: a fixed window per address. An answer from the cache counts too. The site's own limit
-/// for all requests applies beside it.
+/// The request limit without a key: a fixed window per address. With a key it is a limit per minute; the limit per day is kept by
+/// <see cref="ApiUsageCounters"/>. An answer from the cache counts too. The site's own limit for all requests applies beside it.
 /// </summary>
-public sealed class ApiRateLimiterPolicy(IOptions<ApiOptions> options) : IRateLimiterPolicy<string>
+public sealed class ApiRateLimiterPolicy(IOptions<ApiOptions> options, IOptions<ApiKeyOptions> keyOptions) : IRateLimiterPolicy<string>
 {
     public const string Name = "PublicApi";
 
@@ -25,6 +26,16 @@ public sealed class ApiRateLimiterPolicy(IOptions<ApiOptions> options) : IRateLi
     public RateLimitPartition<string> GetPartition(HttpContext httpContext)
     {
         ArgumentNullException.ThrowIfNull(httpContext);
+        if (ApiKeyMiddleware.Ticket(httpContext)?.Key is { } key)
+        {
+            return RateLimitPartition.GetFixedWindowLimiter(string.Create(CultureInfo.InvariantCulture, $"key:{key}"), _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = keyOptions.Value.RequestsPerMinute,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            });
+        }
+
         return RateLimitPartition.GetFixedWindowLimiter(PartitionKey(httpContext.Connection.RemoteIpAddress), _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = options.Value.RequestsPerWindow,
@@ -53,13 +64,16 @@ public sealed class ApiRateLimiterPolicy(IOptions<ApiOptions> options) : IRateLi
 
     private static async ValueTask RejectAsync(OnRejectedContext context, CancellationToken cancellationToken)
     {
-        var response = context.HttpContext.Response;
+        if (ApiKeyMiddleware.Ticket(context.HttpContext) is { } ticket)
+        {
+            context.HttpContext.RequestServices.GetRequiredService<ApiUsageCounters>().Refuse(ticket);
+        }
+
         var retryAfter = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var wait) ? Math.Max(1, (long)Math.Ceiling(wait.TotalSeconds)) : 1;
-        response.Headers.RetryAfter = retryAfter.ToString(CultureInfo.InvariantCulture);
-        response.Headers.CacheControl = "no-store";
-        response.Headers[HeaderNames.AccessControlAllowOrigin] = "*";
-        await Results
-            .Problem($"The request limit is reached. Try again in {retryAfter.ToString(CultureInfo.InvariantCulture)} seconds.", statusCode: StatusCodes.Status429TooManyRequests)
-            .ExecuteAsync(context.HttpContext);
+        await ApiRefusal.WriteAsync(
+            context.HttpContext,
+            StatusCodes.Status429TooManyRequests,
+            $"The request limit is reached. Try again in {retryAfter.ToString(CultureInfo.InvariantCulture)} seconds.",
+            retryAfter);
     }
 }

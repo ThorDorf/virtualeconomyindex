@@ -2,6 +2,7 @@
 @model VirtualEconomyIndex.Web.Pages.Company.FreeData.FreeDataModel
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.Stage
+@using VirtualEconomyIndex.Web.Features.Accounts
 @using VirtualEconomyIndex.Web.Pages.Company.FreeData
 @inject Microsoft.Extensions.Localization.IStringLocalizer<FreeDataModel> Text
 @functions {
@@ -15,10 +16,10 @@
     Text["Heading"].Value,
     Lead: Text["Lead"].Value,
     Tint: PageTint,
-    Number: Text["Number", limits.RequestsPerWindow].Value,
-    Note: Text["NumberNote", windowMinutes].Value,
-    ActionText: Text["OpenExample"].Value,
-    ActionUrl: Model.ExamplePath,
+    Number: Text["Number", (Model.OffersKey ? Model.KeyLimits.RequestsPerDay : limits.RequestsPerWindow).ToString("N0")].Value,
+    Note: Model.OffersKey ? Text["KeyNumberNote"].Value : Text["NumberNote", windowMinutes].Value,
+    ActionText: Model.OffersKey ? Text["GetKey"].Value : Text["OpenExample"].Value,
+    ActionUrl: Model.OffersKey ? AccountPaths.DataKey : Model.ExamplePath,
     Trail: Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
   var addresses = new (string Address, string Answer)[]
   {
@@ -40,6 +41,14 @@
   <pre tabindex="0"><code>@Model.CommandLineExample</code></pre>
   <h3>@Text["BrowserLabel"]</h3>
   <pre tabindex="0"><code>@Model.BrowserExample</code></pre>
+
+  @if (Model.OffersKey)
+  {
+    <h2>@Text["KeyHeading"]</h2>
+    <p>@Text["KeyText"]</p>
+    <pre tabindex="0"><code>@Model.KeyExample</code></pre>
+    <p><a href="@AccountPaths.DataKey">@Text["GetKey"]</a></p>
+  }
 
   <h2>@Text["AddressesHeading"]</h2>
   <p>@Text["AddressesText", Model.BaseAddress]</p>
@@ -70,11 +79,20 @@
   <p>@Text["CreditText"]</p>
   <pre tabindex="0"><code>@Model.CreditExample</code></pre>
   <p>@Text["LicenceBefore"] <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">@Text["LicenceLink"]</a>.</p>
+  @if (Model.OffersKey)
+  {
+    <p>@Text["KeyUseText"]</p>
+  }
   <p>@Text["CurrentPricesText"] <a href="/contact/">@Text["ContactLink"]</a></p>
   <p><a href="/legal/terms/">@Text["TermsLink"]</a></p>
 
   <h2>@Text["LimitsHeading"]</h2>
   <p>@Text["LimitsText", limits.RequestsPerWindow, windowMinutes]</p>
+  @if (Model.OffersKey)
+  {
+    <p>@Text["KeyLimitsText", Model.KeyLimits.RequestsPerDay.ToString("N0"), Model.KeyLimits.RequestsPerMinute]</p>
+  }
+  <p>@Text["LaunchText", Model.KeyLimits.NoticeDays]</p>
   <p>@Text["ErrorsText"]</p>
 
   <h2>@Text["MissingHeading"]</h2>
