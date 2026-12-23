@@ -60,7 +60,7 @@ public sealed class GamesMenuViewComponent(
             name,
             picture?.ShortName ?? name,
             entry.Path,
-            picture is null ? null : imageUrlProvider.GetUrl(picture.ImageKey, PictureWidthPixels),
+            imageUrlProvider.GetUrl(picture?.Picture, PictureWidthPixels),
             ItemTintColour.AttributeValue(picture?.Tint));
     }
 }

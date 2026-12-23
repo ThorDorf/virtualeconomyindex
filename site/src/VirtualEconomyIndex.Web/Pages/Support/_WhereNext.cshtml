@@ -5,6 +5,7 @@
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject IItemPictureColour PictureColour
 @inject INavigationService Navigation
+@inject Microsoft.Extensions.Options.IOptions<PlacePictureOptions> Pictures
 @inject Microsoft.Extensions.Localization.IStringLocalizer<WhereNext> Text
 @{
   // The indexes are left out as long as the header has no entry for them: before the first value there is nothing to see.
@@ -15,10 +16,13 @@
   <ul class="feature-cards">
     @foreach (var place in places)
     {
-      var imageKey = WhereNext.ImageKey(place);
+      var imageKey = Pictures.Value.Find(place.ToString());
       <li>
         <a class="feature-card feature-card--tint" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(imageKey))" href="@WhereNext.Path(place)">
-          <item-image image-key="@imageKey" alt="" size="128" class="feature-card__image" />
+          @if (imageKey is not null)
+          {
+            <item-image image-key="@imageKey" alt="" size="128" class="feature-card__image" />
+          }
           <span class="feature-card__title">@Text[place + ".Title"]</span>
           <span class="feature-card__text">@Text[place + ".Text"]</span>
         </a>

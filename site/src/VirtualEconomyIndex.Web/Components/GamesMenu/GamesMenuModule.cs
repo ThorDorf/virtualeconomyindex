@@ -13,7 +13,7 @@ public sealed class GamesMenuModule : IFeatureModule
         services
             .AddOptions<GamesMenuOptions>()
             .Bind(configuration.GetSection(GamesMenuOptions.SectionName))
-            .Validate(options => options.Games.Values.All(game => game is { Drawing.Length: > 0, Tint: >= 0 and < ItemTint.ItemTintColour.HueCount }), "Every game of the menu needs a drawing and a hue step.")
+            .Validate(options => options.Games.Values.All(game => game is { Tint: >= 0 and < ItemTint.ItemTintColour.HueCount }), "Every game of the menu needs a hue step.")
             .ValidateOnStart();
     }
 }
