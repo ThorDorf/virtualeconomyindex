@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Logging.Abstractions;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
@@ -34,13 +35,27 @@ public sealed class GlossaryHubModelTests
     }
 
     [Fact]
+    public async Task The_hub_leaves_out_the_terms_of_a_game_that_is_not_open()
+    {
+        var model = CreateModel(new FakeDocumentService([], [
+            Summary("wear", "Wear") with { GameSlug = "cs2" },
+            Summary("ducat", "Ducat") with { GameSlug = "warframe" },
+            Summary("spread", "Spread") with { GameSlug = null },
+        ]));
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal(["Wear", "Spread"], model.Groups.SelectMany(group => group.Entries).Select(term => term.Text));
+    }
+
+    [Fact]
     public async Task The_hub_fills_the_metadata()
     {
         var model = CreateModel(new FakeDocumentService([], [Summary("spread", "Spread", new DateOnly(2027, 1, 5))]));
 
         await model.OnGetAsync(CancellationToken.None);
 
-        Assert.Equal("Counter-Strike 2 Trading Glossary - Virtual Economy Index", model.Metadata.Title);
+        Assert.Equal("Glossary of Game Item Trading - Virtual Economy Index", model.Metadata.Title);
         Assert.Equal("/glossary/", model.Metadata.CanonicalPath);
         Assert.Equal(IndexState.Indexable, model.Metadata.IndexState);
         Assert.Equal(WebPageTypes.EditorialHub, model.ViewData[LayoutViewDataKeys.PageType]);

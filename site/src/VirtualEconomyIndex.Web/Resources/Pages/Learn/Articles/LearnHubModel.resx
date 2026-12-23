@@ -6,8 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="Heading" xml:space="preserve"><value>Learn</value></data>
-  <data name="Title" xml:space="preserve"><value>Learn: Counter-Strike 2 Trading Guides and Articles</value></data>
-  <data name="Description" xml:space="preserve"><value>Guides and articles about Counter-Strike 2 trading: how skin prices work, what marketplaces charge, what cases return and how float values set wear.</value></data>
+  <data name="Title" xml:space="preserve"><value>Learn: How Prices of Game Items Work</value></data>
+  <data name="Description" xml:space="preserve"><value>Guides to the prices of game items: how each market works, what a sale costs, what makes a price rise or fall and how to compare before you buy or sell.</value></data>
   <data name="Introduction" xml:space="preserve"><value>What things cost, and why.</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No articles yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>No article is published yet.</value></data>

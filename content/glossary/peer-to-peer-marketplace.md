@@ -1,40 +1,50 @@
 ---
-type: glossary
-game: cs2
-term: "Peer-to-peer marketplace"
 title: "Peer-to-peer marketplace"
+working-title: ""
 slug: "peer-to-peer-marketplace"
-short-definition: "A peer-to-peer marketplace is a trading site where individual sellers list their own items and buyers pay through the site, which usually takes a fee."
-description: "A peer-to-peer marketplace is a trading site where individual sellers list their own items and buyers pay through the site, which usually takes a fee."
-related-tools: []
-related-terms:
-  - steam-community-market
-  - lowest-ask
-  - buy-order
-  - cash-out
+description: "A peer-to-peer marketplace is a website where players sell their own items to each other and the site keeps a fee. See how it differs from a shop."
+type: glossary
 status: published
-machine-assisted: true
+game: all
+author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-23
+machine-assisted: true
+term: "Peer-to-peer marketplace"
+short-definition: "A peer-to-peer marketplace is a website where players sell their own items to each other, and the website keeps a fee."
+related-tools: []
+related-items: []
+related-terms:
+  - lowest-ask
+  - buy-order
+  - cash-out
+  - arbitrage
+disclosure: none
 ---
 
-A peer-to-peer marketplace is a trading site where individual sellers list their own items and buyers pay through the site, which usually takes a fee.
+A peer-to-peer marketplace is a website where players sell their own items to each other, and the website keeps a fee.
 
 ## Explanation
 
-On a peer-to-peer marketplace, the seller sets the price and the buyer chooses a listing. The marketplace acts as the middleman: it holds the payment, transfers the item and keeps a fee. Fees differ between sites. Some charge the seller, some charge the buyer and some charge both, so compare the total price a buyer pays and the amount a seller receives. Some sites pay sellers into a balance that cannot be withdrawn, so check the payout options before you sell. The lowest ask on a peer-to-peer marketplace is one input to the reference price, which is the median across marketplaces with a current price.
+A shop owns what it sells. A peer-to-peer marketplace owns nothing. Its sellers are other players, each with a price of their own, and the website brings them together with buyers.
+
+Usually the website holds the payment until the item has arrived. That protects both sides, and it is what the fee pays for. Some charge the seller, some charge the buyer and some do both. So the price you see is not always the price you pay, and never quite what the seller receives.
+
+The money differs too. One marketplace pays out to a bank account, another into a balance that stays on the site.
+
+Markets inside a game work in the same way, only that the game itself is the middleman and the money is its own currency. Because sellers set the prices, the same item can cost different amounts at the same moment. That is why comparing pays off.
 
 ## Example
 
-A seller lists an item at one price. The buyer sees the total with the buyer fee added, and the comparison between marketplaces is made on that total, not on the seller's price.
+A seller asks $20.00. On one marketplace the buyer pays $20.00 and the seller gets $17.60. On another the buyer pays $20.60 and the seller gets $20.00.
 
 ## Related terms
 
-- [Steam Community Market](/glossary/steam-community-market/)
 - [Lowest ask](/glossary/lowest-ask/)
 - [Buy order (bid)](/glossary/buy-order/)
 - [Cash-out](/glossary/cash-out/)
+- [Arbitrage](/glossary/arbitrage/)
 
-See it on the site: [Marketplaces](/marketplaces/) and [Lowest ask methodology](/methodology/lowest-ask/).
+See it on the site: [marketplaces compared](/marketplaces/).
