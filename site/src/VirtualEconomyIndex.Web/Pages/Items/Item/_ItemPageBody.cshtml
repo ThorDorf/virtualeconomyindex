@@ -43,6 +43,7 @@
   // After another wear is chosen the price counts on from that of the last one.
   var countsUp = Model.HasCurrentPrice && !Model.HistoryFormat.IsCopper && Model.HeadlineAmount is not null;
   var bestSale = Model.Sections.Select(section => section.Model).OfType<SellingModel>().FirstOrDefault()?.Lines[0];
+  var frontActions = Model.HasCurrentPrice ? Model.Sections.Select(section => section.Model).OfType<IItemFrontActions>().Select(section => section.FrontActions).FirstOrDefault(actions => actions.Count > 0) : null;
   var trail = new List<BreadcrumbItem> { new(Text["BreadcrumbHome"].Value, "/") };
   trail.AddRange(item.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Name, Endpoints.BreadcrumbPath(entry.Path))));
   if (trail[^1].Text != item.Item.Name)
@@ -64,7 +65,7 @@
     }
     else if (Model.HasPicture)
     {
-      <item-image class="item-front__picture" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
+      <item-image class="item-front__picture item-image--sharp" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
     }
     <div class="item-front__words">
       <h1 class="@(name.Length > LongNameLength ? "item-front__long-name" : null)">@if (kind is null)
@@ -108,6 +109,13 @@
           @if (bestSale is not null)
           {
             <a class="item-front__button" href="@(ItemPageBodyBuilder.SamePagePath(Model.Context, Model.Context.Range, Model.Context.Compare))#selling-heading"><strong>@Text["Sell", bestSale.ProceedsText]</strong><span>@bestSale.MarketplaceName</span></a>
+          }
+        }
+        else if (frontActions is not null)
+        {
+          foreach (var action in frontActions)
+          {
+            <a class="item-front__button" href="@(ItemPageBodyBuilder.SamePagePath(Model.Context, Model.Context.Range, Model.Context.Compare))#@action.HeadingIdentifier"><strong>@action.Text</strong><span>@action.Note</span></a>
           }
         }
         else if (Model.PriceListLink is not null)
