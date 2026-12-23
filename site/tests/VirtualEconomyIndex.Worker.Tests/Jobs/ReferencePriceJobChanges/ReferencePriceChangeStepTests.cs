@@ -156,6 +156,26 @@ public sealed class ReferencePriceChangeStepTests
     }
 
     [Fact]
+    public async Task A_rule_of_the_game_hides_rises_that_are_too_large_and_every_change_of_a_rarely_traded_item()
+    {
+        var harness = Harness.Create(changeRules: new() { ["sample"] = new() { MaximumChangePercent = 300 } });
+        AddPriced(harness.Store, 1, 2, 3);
+        foreach (var variant in new[] { 1, 2, 3 })
+        {
+            harness.Store.DailyByDaysAgo[(variant, 7)] = 2m;
+            harness.Store.DailyByDaysAgo[(variant, 30)] = 8m;
+        }
+
+        // The price is 10: up 400 percent in a week and 25 percent in a month. Variant 3 belongs to a game without a rule.
+        harness.Store.TradedEnough[1] = true;
+        harness.Store.TradedEnough[2] = false;
+
+        await harness.Step.ExecuteAsync([1, 2, 3], isFullRun: true, CancellationToken.None);
+
+        Assert.Equal([(1, null, 25m), (2, null, null), (3, 400m, 25m)], harness.Store.Updated.Select(row => (row.VariantIdentifier, row.ChangePercent7Days, row.ChangePercent30Days)));
+    }
+
+    [Fact]
     public async Task The_statement_count_does_not_grow_with_the_batch_size()
     {
         var small = Harness.Create();
@@ -199,12 +219,18 @@ public sealed class ReferencePriceChangeStepTests
 
         public required ReferencePriceChangeStep Step { get; init; }
 
-        public static Harness Create(int batchSize = 1000)
+        public static Harness Create(int batchSize = 1000, Dictionary<string, ReferencePriceChangeRuleOptions>? changeRules = null)
         {
+            var changesOptions = new ReferencePriceChangesOptions { ChangeRefreshMinutes = 60 };
+            foreach (var (gameSlug, rule) in changeRules ?? [])
+            {
+                changesOptions.ChangeRules.Add(gameSlug, rule);
+            }
+
             var store = new FakeReferencePriceChangeStore { DailyReferenceToday = DateOnly.FromDateTime(Now) };
             var step = new ReferencePriceChangeStep(
                 store,
-                Options.Create(new ReferencePriceChangesOptions { ChangeRefreshMinutes = 60 }),
+                Options.Create(changesOptions),
                 Options.Create(new ReferencePriceJobOptions { BatchSize = batchSize }),
                 new PriceConfirmationRule(20m, 40m, 5, 1m),
                 new FakeTimeProvider(Now),

@@ -68,14 +68,15 @@ public abstract partial class UniversalisConnector(
             foreach (UniversalisPrice price in answers.SelectMany(answer => answer ?? []))
             {
                 bool isOld = price.UploadedAtUtc is { } uploadedAtUtc && uploadedAtUtc < oldestUploadUtc;
-                priceCount += price.LowestPrice is null || isOld ? 0 : 1;
+                decimal? lowestPrice = isOld || IsNoPrice(price, options) ? null : price.LowestPrice;
+                priceCount += lowestPrice is null ? 0 : 1;
                 oldCount += isOld ? 1 : 0;
                 yield return new MarketplaceObservation(
 
                     // The prices come without names. Items are matched by identifier; this name only appears in logs.
                     MarketHashName: $"Final Fantasy XIV item {price.Key}",
                     ExternalItemIdentifier: price.Key.ToString(),
-                    LowestPrice: isOld ? null : price.LowestPrice,
+                    LowestPrice: lowestPrice,
                     CurrencyCode: options.CurrencyCode,
                     Quantity: null,
                     MedianPrice: null,
@@ -91,6 +92,11 @@ public abstract partial class UniversalisConnector(
 
         LogPollParsed(logger, dataCentre, itemCount, priceCount, oldCount);
     }
+
+    /// <summary>A high offer that no sale comes near is a joke or a way to show an item, and one far below every sale a mistake.</summary>
+    private static bool IsNoPrice(UniversalisPrice price, UniversalisOptions options) =>
+        (price.LowestPrice >= options.HighOfferMinimumPrice && !(price.LowestPrice <= options.HighOfferMaximumTimesSalePrice * price.SalePrice))
+        || price.LowestPrice * 100 < options.LowOfferMinimumPercentOfSalePrice * price.SalePrice;
 
     /// <summary>
     /// The prices of one group of items, or null. The source now and then fails for the same group again and again; its items keep
