@@ -1,0 +1,20 @@
+@page "/{gameSlug:game}/prices/{listSlug:pricebracket}/"
+@model VirtualEconomyIndex.Web.Pages.ItemPriceBrackets.ItemPriceBracketModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+<vc:stage content="@Model.Stage" />
+<section class="page-section" aria-labelledby="price-bracket-heading">
+  <h2 id="price-bracket-heading" class="visually-hidden">@Model.Text["ItemsHeading"]</h2>
+  <p class="item-grid-period">@Model.Text["CardPeriod"]</p>
+  <ul class="item-grid item-grid--four-columns">
+    @foreach (var card in Model.Cards)
+    {
+      <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" grade="@card.Grade" /></li>
+    }
+  </ul>
+</section>
+<section class="page-section prose">
+  <p>@Model.Text["PriceNote"]</p>
+  <p><a href="@Model.CategoryListPath">@Model.CategoryLinkText</a></p>
+</section>
+<vc:related-articles />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

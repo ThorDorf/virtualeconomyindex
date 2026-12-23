@@ -85,6 +85,7 @@ public sealed class ChartSummaryBuilder
         ChartUnit.Currency => formatter.FormatPrice(value),
         ChartUnit.IndexPoints => formatter.FormatIndexValue(value),
         ChartUnit.Percent => formatter.FormatSharePercent(value),
+        ChartUnit.PercentChange => formatter.FormatChangePercent(value),
         _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, "Unknown chart unit."),
     };
 }

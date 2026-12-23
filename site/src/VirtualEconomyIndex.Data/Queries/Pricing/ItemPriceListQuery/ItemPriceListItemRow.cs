@@ -8,9 +8,9 @@ internal sealed class ItemPriceListItemRow
 
     public string Name { get; set; } = string.Empty;
 
-    public string? ImageSourceUrl { get; set; }
-
     public string? UrlPath { get; set; }
+
+    public string? ImageSourceUrl { get; set; }
 
     public decimal? DailyVolume { get; set; }
 

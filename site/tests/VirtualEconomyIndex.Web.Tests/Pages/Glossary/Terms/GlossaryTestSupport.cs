@@ -72,8 +72,8 @@ internal static class GlossaryTestSupport
             new DateTime(2026, 12, 19, 0, 0, 0, DateTimeKind.Utc));
     }
 
-    public static ContentSummary Summary(string slug, string title, DateOnly? updatedOn = null) =>
-        new(title, title + " is a term.", "/glossary/" + slug + "/", null, "cs2", new DateOnly(2026, 12, 18), updatedOn ?? new DateOnly(2026, 12, 19));
+    public static ContentSummary Summary(string slug, string title, DateOnly? updatedOn = null, string? gameSlug = "cs2") =>
+        new(title, title + " is a term.", "/glossary/" + slug + "/", null, gameSlug, new DateOnly(2026, 12, 18), updatedOn ?? new DateOnly(2026, 12, 19));
 
     public static ContentBody Body(params ContentSegment[] segments) => new(segments, [], 10, []);
 

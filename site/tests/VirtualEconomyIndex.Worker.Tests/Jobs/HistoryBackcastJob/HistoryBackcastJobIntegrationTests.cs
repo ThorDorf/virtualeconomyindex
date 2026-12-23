@@ -217,6 +217,8 @@ public sealed class HistoryBackcastJobIntegrationTests(DatabaseFixture fixture) 
             .AddInMemoryCollection(
             [
                 new("HistoryBackcast:OwnPricesFromUtc", ownPricesFrom),
+                new("HistoryBackcast:MinimumPriceDays", "1"),
+                new("HistoryBackcast:MinimumNeighbourPrices", "0"),
                 new("HistoryBackcast:VariantsPerBatch", variantsPerBatch.ToString(CultureInfo.InvariantCulture)),
                 new("HistoryBackcast:MedianSaleWindowDays", medianSaleWindowDays.ToString(CultureInfo.InvariantCulture)),
             ])

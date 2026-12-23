@@ -1,0 +1,20 @@
+@using VirtualEconomyIndex.Web.Features.Content.ItemTileShortCodes
+@model ItemTileBlockViewModel
+@addTagHelper *, VirtualEconomyIndex.Web
+<require-style name="article-items" />
+<div class="article-items">
+  @if (Model.Cards.Count > 0)
+  {
+      <vc:trading-card-binder pockets="@Model.Cards" />
+  }
+  else
+  {
+      <ul class="article-items__list">
+        @foreach (var tile in Model.Tiles)
+        {
+            <li><vc:item-graph-tile content="@tile" /></li>
+        }
+      </ul>
+  }
+  <p class="article-items__note"><small>@Model.Note</small></p>
+</div>

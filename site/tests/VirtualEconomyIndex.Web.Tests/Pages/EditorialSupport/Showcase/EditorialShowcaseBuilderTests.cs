@@ -1,14 +1,20 @@
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Features.Content.ChartShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
+using VirtualEconomyIndex.Web.Features.Content.ItemTileShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
+using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Tests.Components.Formatting;
 using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 using VirtualEconomyIndex.Web.Tests.Pages.Learn.Articles;
@@ -48,6 +54,35 @@ public sealed class EditorialShowcaseBuilderTests
 
         Assert.Equal($"/{expected}/items/redline/", (await BuildAsync(document, item)).ActionUrl);
         Assert.Equal($"/{expected}/items/redline/", Assert.Single(await Builder(item).BuildItemsAsync(document, CancellationToken.None)).Url);
+    }
+
+    [Fact]
+    public async Task A_text_about_a_game_with_its_own_currency_shows_that_currency_and_no_dollars()
+    {
+        var item = Item(1_389_232_988m, IndexState.Indexable);
+        item = item with { Game = item.Game with { Slug = "osrs" } };
+        var document = Document(["redline"]);
+        document = document with { FrontMatter = document.FrontMatter with { Game = ContentGame.Osrs } };
+        var pageCurrency = new PageCurrency(new HttpContextAccessor(), new GoldGameCache(), new ConfigurationBuilder().Build());
+        var builder = Builder(item, null, new EditorialShowcaseOptions(), DisplayFormatterFactory.Create(pageCurrency: pageCurrency));
+
+        var showcase = await builder.BuildAsync(document, CancellationToken.None);
+        var card = Assert.Single(await builder.BuildItemsAsync(document, CancellationToken.None));
+
+        Assert.Equal("1.4B gp", showcase.Number);
+        Assert.Equal(" gp", showcase.PointFormat.Suffix);
+        Assert.Equal("OSRSCOINS", card.CurrencyCode);
+        Assert.Null(pageCurrency.GameCurrencyCode);
+    }
+
+    [Fact]
+    public async Task An_item_the_text_already_shows_as_a_tile_is_not_shown_again()
+    {
+        var document = Document(["redline"]);
+        var tiles = new ItemTileBlockViewModel([new ItemGraphTileContent("Redline", "/cs2/items/redline/", null, null, 110m)], [], "Note.");
+        document = document with { Body = document.Body with { Segments = [new PartialContentSegment("_Items", tiles)] } };
+
+        Assert.Empty(await Builder(Item(110m, IndexState.Indexable)).BuildItemsAsync(document, CancellationToken.None));
     }
 
     [Fact]
@@ -135,6 +170,22 @@ public sealed class EditorialShowcaseBuilderTests
         Assert.Equal(expected, (await BuildAsync(document, null, new EditorialShowcaseOptions { GameTints = { ["cs2"] = 4 } })).Tint);
     }
 
+    [Fact]
+    public async Task A_text_without_an_item_shows_the_drawing_of_its_address_before_the_one_of_its_game()
+    {
+        var options = new EditorialShowcaseOptions { GameDrawings = { ["cs2"] = "crate-blue" } };
+        var ofTheGame = await Builder(null, null, options).BuildPictureAsync(Document([]), CancellationToken.None);
+        options.Drawings["float"] = "gem-blue";
+        var ofTheText = await BuildAsync(Document([]), null, options);
+
+        Assert.Equal(ItemDrawing.Prefix + "crate-blue", ofTheGame.ImageKey);
+        Assert.Equal(ItemDrawing.Prefix + "gem-blue", ofTheText.ImageKey);
+    }
+
+    [Fact]
+    public async Task The_picture_of_a_text_with_an_item_is_the_picture_of_the_item() =>
+        Assert.Equal("https://images.example/redline", (await Builder(Item(110m, IndexState.Indexable)).BuildPictureAsync(Document(["redline"]), CancellationToken.None)).ImageKey);
+
     private static Task<EditorialShowcase> BuildAsync(ContentDocument document, ItemPageReadModel? item, EditorialShowcaseOptions options) =>
         Builder(item, null, options).BuildAsync(document, CancellationToken.None);
 
@@ -146,13 +197,17 @@ public sealed class EditorialShowcaseBuilderTests
         Builder(item, caseState, new EditorialShowcaseOptions(), documents);
 
     private static EditorialShowcaseBuilder Builder(ItemPageReadModel? item, IndexState? caseState, EditorialShowcaseOptions options, params ContentDocument[] documents) =>
+        Builder(item, caseState, options, DisplayFormatterFactory.Create(), documents);
+
+    private static EditorialShowcaseBuilder Builder(
+        ItemPageReadModel? item, IndexState? caseState, EditorialShowcaseOptions options, IDisplayFormatter formatter, params ContentDocument[] documents) =>
         new(
             new ArticleTestSupport.FakeDocumentService(documents, []),
             new OneItemQuery(item),
             new OneCaseQuery(caseState),
             [new ItemChartResolver()],
             new FakeItemPictureColour(),
-            DisplayFormatterFactory.Create(),
+            formatter,
             Options.Create(options),
             ArticleTestSupport.Localizer<EditorialShowcaseModule>());
 
@@ -183,6 +238,14 @@ public sealed class EditorialShowcaseBuilderTests
 
     private static ItemPageVariantReadModel Variant(int identifier, string label, PriceReadModel? referencePrice) =>
         new(identifier, "variant-" + identifier, label, null, referencePrice, null, 0, null, null, null, null, null, 0, 0m);
+
+    /// <summary>Every game counts in gold pieces.</summary>
+    private sealed class GoldGameCache : IGameSlugCache
+    {
+        public bool Contains(string slug) => true;
+
+        public string? GetCurrencyCode(string slug) => "OSRSCOINS";
+    }
 
     private sealed class OneItemQuery(ItemPageReadModel? item) : IItemPageQuery
     {

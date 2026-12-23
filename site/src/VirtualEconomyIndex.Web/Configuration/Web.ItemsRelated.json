@@ -9,6 +9,10 @@
       "/methodology/liquidity-score/",
       "/methodology/price-change/",
       "/methodology/market-capitalisation/"
-    ]
+    ],
+    "MethodologyPathsOfGames": {
+      "gw2": [ "/methodology/price-change/" ],
+      "warframe": [ "/methodology/price-change/" ]
+    }
   }
 }

@@ -6,11 +6,12 @@
 @{
     var trail = Model.Trail.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
+<require-style name="reading" />
 <vc:breadcrumb trail="@trail" />
 <div class="page-header">
     <h1>@Model.Document.FrontMatter.Title</h1>
 </div>
-<div class="prose">
+<div class="prose prose--cards">
     <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Document.Body, 0)" />
 </div>
 <partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Marketplaces })" />

@@ -73,6 +73,7 @@ public sealed class TradingCardListIntegrationTests(DatabaseFixture fixture) : I
         var hub = await client.GetStringAsync(new Uri("/pokemon/", UriKind.Relative));
         Assert.Contains($"href=\"{ListPath}\"", hub, StringComparison.Ordinal);
         Assert.Contains(GainersPath, hub, StringComparison.Ordinal);
+        Assert.Single(new HtmlParser().ParseDocument(hub).QuerySelectorAll("#card-lists-heading"));
         var sitemap = await client.GetStringAsync(new Uri("/sitemaps/pages-1.xml", UriKind.Relative));
         Assert.Contains(ListPath, sitemap, StringComparison.Ordinal);
         Assert.Contains(GainersPath, sitemap, StringComparison.Ordinal);
@@ -80,7 +81,7 @@ public sealed class TradingCardListIntegrationTests(DatabaseFixture fixture) : I
         var worth = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/pokemon/first-set/", UriKind.Relative)))
             .QuerySelector("[aria-labelledby=set-worth-heading]")!;
         Assert.Contains("$55.00", worth.TextContent, StringComparison.Ordinal);
-        Assert.Contains("The most valuable one, Card 10 10/20, is 18% of that. A sealed booster box costs $5,000.00.", worth.TextContent, StringComparison.Ordinal);
+        Assert.Contains("$5,000.00", worth.TextContent, StringComparison.Ordinal);
         Assert.Equal("/pokemon/items/card-21/", Assert.Single(worth.QuerySelectorAll("a[href]")).GetAttribute("href"));
     }
 

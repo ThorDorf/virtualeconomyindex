@@ -1,11 +1,16 @@
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
+using VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
 using static VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes.InlineShortCodeTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes;
 
 public sealed class CountShortCodeResolverTests
 {
-    private static CountShortCodeResolver Create(int marketplaces) => new(new FakeMarketplaceListQuery(marketplaces), Values);
+    private static CountShortCodeResolver Create(int marketplaces) => new(
+        new FakeMarketplaceListQuery(marketplaces),
+        new FixedGameListQuery(new GameListEntryReadModel(1, "cs2", "Counter-Strike 2", "CS2", 900), new GameListEntryReadModel(2, "eve", "EVE Online", "EVE", 75)),
+        Values);
 
     [Fact]
     public async Task Marketplaces_are_counted_from_the_list()
@@ -13,8 +18,13 @@ public sealed class CountShortCodeResolverTests
         Assert.Equal(Formatter.FormatCount(12, VirtualEconomyIndex.Web.Components.Formatting.CountContext.Tile), Render(await Create(12).ResolveAsync(Invocation("count", "marketplaces"), GameContext, default)));
     }
 
+    [Fact]
+    public async Task Items_are_counted_over_every_open_game()
+    {
+        Assert.Equal(Formatter.FormatCount(975, VirtualEconomyIndex.Web.Components.Formatting.CountContext.Tile), Render(await Create(12).ResolveAsync(Invocation("count", "items"), GameContext, default)));
+    }
+
     [Theory]
-    [InlineData("items")]
     [InlineData("variants")]
     [InlineData("cases")]
     [InlineData("collections")]

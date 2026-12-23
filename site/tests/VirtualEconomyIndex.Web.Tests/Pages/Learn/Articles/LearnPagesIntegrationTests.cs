@@ -53,7 +53,7 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
     }
 
     [Fact]
-    public async Task The_article_is_a_public_page_with_byline_takeaways_contents_and_live_prices()
+    public async Task The_article_is_a_public_page_with_byline_contents_and_live_prices()
     {
         using var host = CreateHost(contentRoot);
         using var client = host.Factory.CreateClient();
@@ -65,7 +65,7 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Float values", Assert.Single(document.QuerySelectorAll("main h1")).TextContent.Trim());
         Assert.Contains("1 minute read", document.QuerySelector(".article-layout__byline")!.TextContent, StringComparison.Ordinal);
-        Assert.Equal(3, document.QuerySelectorAll(".callout--takeaways li").Length);
+        Assert.Empty(document.QuerySelectorAll(".callout--takeaways"));
         Assert.Equal(
             document.QuerySelectorAll("article.prose h2").Select(heading => "#" + heading.Id),
             document.QuerySelectorAll(".article-layout > .article-contents a").Select(link => link.GetAttribute("href")));
@@ -92,7 +92,8 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Learn", document.QuerySelector("main h1")!.TextContent.Trim());
         Assert.NotNull(document.QuerySelector($"main a[href='{ArticlePath}']"));
-        Assert.Equal(response.Content.Headers.LastModified!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), document.QuerySelector("main .page-section time")!.GetAttribute("datetime"));
+        Assert.Equal("Counter-Strike 2", document.QuerySelector("main #game-cs2 h2")!.TextContent.Trim());
+        Assert.NotNull(document.QuerySelector("main #game-cs2 .editorial-tiles"));
     }
 
     [Theory]

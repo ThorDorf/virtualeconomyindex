@@ -1,11 +1,5 @@
 using System.Net;
 using AngleSharp.Html.Parser;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using VirtualEconomyIndex.Web.Components.Navigation;
-using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.StyleGuide;
 
@@ -14,18 +8,9 @@ namespace VirtualEconomyIndex.Web.Tests.Components.ErrorPages;
 /// <summary>The 404 and 500 pages and the static 500 file (task DES-071). Cases: <c>not-found</c>, <c>server-error</c>.</summary>
 public sealed class ErrorPagesTests : IDisposable
 {
-    private readonly HostingWebApplicationFactory hostingFactory = new();
-    private readonly WebApplicationFactory<Program> factory;
+    private readonly HostingWebApplicationFactory factory = new();
 
-    /// <summary>The site without its own tools, so that each test registers the ones it needs.</summary>
-    public ErrorPagesTests() => factory = hostingFactory.WithWebHostBuilder(builder =>
-        builder.ConfigureTestServices(services => services.RemoveAll<IToolDescriptor>()));
-
-    public void Dispose()
-    {
-        factory.Dispose();
-        hostingFactory.Dispose();
-    }
+    public void Dispose() => factory.Dispose();
 
     [Fact]
     public async Task An_unknown_url_answers_404_with_the_page_body_and_one_heading()
@@ -56,7 +41,7 @@ public sealed class ErrorPagesTests : IDisposable
     }
 
     [Fact]
-    public async Task The_404_page_offers_search_and_only_the_home_link_while_no_game_page_or_tool_is_registered()
+    public async Task The_404_page_offers_search_and_places_that_belong_to_no_single_game()
     {
         using var client = factory.CreateClient();
 
@@ -67,19 +52,7 @@ public sealed class ErrorPagesTests : IDisposable
         Assert.NotNull(form);
         Assert.NotNull(form.QuerySelector("input#error-search-input"));
         var links = document.QuerySelectorAll(".error-page__links a").Select(link => link.GetAttribute("href") ?? string.Empty).ToArray();
-        Assert.Equal(["/", "/play/higher-or-lower/"], links);
-    }
-
-    [Fact]
-    public async Task The_404_page_links_the_game_once_its_menu_entry_exists_and_its_tools_once_a_tool_is_registered()
-    {
-        using var withGame = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-            services.AddScoped<INavigationEntryProvider, GameMenuProvider>()));
-        using var withGameAndTool = withGame.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
-            services.AddSingleton<IToolDescriptor, CounterStrikeTool>()));
-
-        Assert.Equal(["/", "/cs2/", "/play/higher-or-lower/"], await NotFoundLinksAsync(withGame));
-        Assert.Equal(["/", "/cs2/", "/cs2/tools/", "/play/higher-or-lower/"], await NotFoundLinksAsync(withGameAndTool));
+        Assert.Equal(["/", "/movers/", "/play/higher-or-lower/"], links);
     }
 
     [Fact]
@@ -140,41 +113,6 @@ public sealed class ErrorPagesTests : IDisposable
         var document = await StyleGuideDocument.LoadAsync(styleGuideFactory, "error-page");
 
         Assert.Equal(heading, document.Case(caseName).QuerySelector("h1")?.TextContent);
-    }
-
-    private static async Task<string[]> NotFoundLinksAsync(Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> host)
-    {
-        using var client = host.CreateClient();
-        using var response = await client.GetAsync(new Uri("/this-page-does-not-exist/", UriKind.Relative));
-        var document = new HtmlParser().ParseDocument(await response.Content.ReadAsStringAsync());
-        return document.QuerySelectorAll(".error-page__links a").Select(link => link.GetAttribute("href") ?? string.Empty).ToArray();
-    }
-
-    private sealed class GameMenuProvider : INavigationEntryProvider
-    {
-        public ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken)
-        {
-            IReadOnlyList<NavigationEntry> entries =
-                [new NavigationEntry(NavigationArea.HeaderGameMenu, "LinkCounterStrike", typeof(GameMenuProvider), "/cs2/", 1, null)];
-            return ValueTask.FromResult(entries);
-        }
-    }
-
-    private sealed class CounterStrikeTool : IToolDescriptor
-    {
-        public string ToolSlug => "probe";
-
-        public string GameSlug => "cs2";
-
-        public string TitleResourceKey => "Title";
-
-        public string SummaryResourceKey => "Summary";
-
-        public Type ResourceType => typeof(CounterStrikeTool);
-
-        public int Order => 1;
-
-        public DateOnly LastModifiedOn => new(2026, 12, 20);
     }
 
     private static string RepositoryRoot()

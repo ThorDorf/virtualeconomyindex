@@ -13,7 +13,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.WarframeSet;
 /// <summary>
 /// Whether a Warframe set is cheaper whole or in parts (task EXP-035): the price of the set, the price of every part and their sum.
 /// Shown on the page of the set and on the page of each part, directly below its opening. When every part has a price, a ring
-/// divides their sum among them and the visitor ticks the parts they own.
+/// divides their sum among them and the visitor ticks the parts they own; otherwise a table lists the prices there are.
 /// </summary>
 public sealed class WarframeSetSection(IWarframeSetQuery query, IDisplayFormatter formatter, IItemPictureColour pictureColour, IStringLocalizer<WarframeSetSection> text) : IPageSection<ItemPageContext>
 {
@@ -44,9 +44,8 @@ public sealed class WarframeSetSection(IWarframeSetQuery query, IDisplayFormatte
         var sum = model.Parts.All(part => part.Price is not null) ? model.Parts.Sum(part => part.Price * part.Quantity) : null;
         return new WarframeSetSectionModel(
             text["Heading"].Value,
-            text["TableHeading"].Value,
             Compare(model.Set, sum),
-            sum > 0m ? BuildRing(model, sum.Value, ItemTintColour.AttributeValue(pictureColour.GetHueStep(context.Item.Item.ImageSourceUrl, GameSlug))) : null,
+            sum > 0m ? BuildRing(model, sum.Value, ItemTintColour.AttributeValue(pictureColour.GetHueStep(context.Item.Item.ImageSourceUrl, GameSlug)), context.Item.Item.Identifier) : null,
             text["Caption", model.Set.Name].Value,
             [
                 new ColumnDefinition("part", text["ColumnPart"].Value),
@@ -60,20 +59,21 @@ public sealed class WarframeSetSection(IWarframeSetQuery query, IDisplayFormatte
     }
 
     /// <summary>The parts from the most to the least expensive, each with its share of the ring.</summary>
-    private WarframeSetRing BuildRing(WarframeSetReadModel model, decimal sum, string tint)
+    private WarframeSetRing BuildRing(WarframeSetReadModel model, decimal sum, string tint, int shownItemIdentifier)
     {
         var parts = model.Parts
-            .Select(part => (Name: ShortName(part.Name, model.Set.Name), part.Quantity, Amount: part.Price!.Value * part.Quantity))
+            .Select(part => (Name: ShortName(part.Name, model.Set.Name), Path: PathOf(part, shownItemIdentifier), part.Quantity, Amount: part.Price!.Value * part.Quantity))
             .OrderByDescending(part => part.Amount)
             .ToList();
         var pieces = new List<WarframeSetPiece>();
         var available = 100m - (parts.Count * (Gap + SmallestPiece));
         var start = 0m;
-        foreach (var (name, quantity, amount) in parts)
+        foreach (var (name, path, quantity, amount) in parts)
         {
             var length = SmallestPiece + (available * amount / sum);
             pieces.Add(new WarframeSetPiece(
                 quantity > 1 ? text["PieceName", name, quantity.ToString(CultureInfo.InvariantCulture)].Value : name,
+                path,
                 formatter.FormatPrice(amount),
                 Math.Round(amount, 0, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture),
                 string.Create(CultureInfo.InvariantCulture, $"{length:0.##} {100m - length:0.##}"),
@@ -82,18 +82,18 @@ public sealed class WarframeSetSection(IWarframeSetQuery query, IDisplayFormatte
         }
 
         // The words of the script: {0} is the difference, which it counts itself.
-        var set = formatter.FormatPrice(model.Set.Price);
         var unit = text["Unit"].Value;
         return new WarframeSetRing(
             tint,
             pieces,
             Math.Round(sum, 0, MidpointRounding.AwayFromZero).ToString("N0", CultureInfo.InvariantCulture),
             unit,
+            ToRow(model.Set, shownItemIdentifier),
             model.Set.Price is { } whole ? Math.Round(whole, 0, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture) : null,
-            text["PartsStillCheaper", "{0}", set].Value,
-            text["SetNowCheaper", "{0}", set].Value,
-            text["SameNow", set].Value,
-            model.Set.Price is null ? text["CompleteWithoutPrice"].Value : text["Complete", set].Value);
+            text["PartsStillCheaper", "{0}"].Value,
+            text["SetNowCheaper", "{0}"].Value,
+            text["SameNow"].Value,
+            text["Complete"].Value);
     }
 
     /// <summary>"Chassis Blueprint" for "Akjagara Prime Chassis Blueprint" of the "Akjagara Prime Set".</summary>
@@ -114,20 +114,22 @@ public sealed class WarframeSetSection(IWarframeSetQuery query, IDisplayFormatte
 
         var difference = parts - whole;
         var key = difference > 0m ? "SetIsCheaper" : difference < 0m ? "PartsAreCheaper" : "Same";
-        return text[key, formatter.FormatPrice(whole), formatter.FormatPrice(parts), formatter.FormatPrice(Math.Abs(difference))].Value;
+        return text[key, formatter.FormatPrice(Math.Abs(difference))].Value;
     }
+
+    private static string? PathOf(WarframeSetItemReadModel item, int shownItemIdentifier) =>
+        item.Slug is null || item.ItemIdentifier == shownItemIdentifier ? null : ItemPageBodyBuilder.ItemPath(GameSlug, item.Slug);
 
     private WarframeSetRow ToRow(WarframeSetItemReadModel item, int shownItemIdentifier) => new(
         item.Name,
-        item.Slug is null || item.ItemIdentifier == shownItemIdentifier ? null : ItemPageBodyBuilder.ItemPath(GameSlug, item.Slug),
+        PathOf(item, shownItemIdentifier),
         item.ItemIdentifier == shownItemIdentifier,
         formatter.FormatCount(item.Quantity, CountContext.Table),
         formatter.FormatPrice(item.Price));
 }
 
 /// <summary>The model of <c>_WarframeSet.cshtml</c>.</summary>
-/// <param name="Heading">The heading of the ring.</param>
-/// <param name="TableHeading">The heading of the table.</param>
+/// <param name="Heading">The heading of the ring or the table.</param>
 /// <param name="Comparison">One sentence: which is cheaper and by how much.</param>
 /// <param name="Ring">The ring of parts, or null when a part has no price.</param>
 /// <param name="Caption">What the table lists.</param>
@@ -135,7 +137,6 @@ public sealed class WarframeSetSection(IWarframeSetQuery query, IDisplayFormatte
 /// <param name="Rows">The parts, then the set.</param>
 public sealed record WarframeSetSectionModel(
     string Heading,
-    string TableHeading,
     string Comparison,
     WarframeSetRing? Ring,
     string Caption,
@@ -147,6 +148,7 @@ public sealed record WarframeSetSectionModel(
 /// <param name="Pieces">The parts from the most to the least expensive.</param>
 /// <param name="TotalText">The price of all parts, without the unit.</param>
 /// <param name="Unit">The unit of the prices.</param>
+/// <param name="WholeSet">The set itself, the last line below the parts.</param>
 /// <param name="SetPrice">The price of the whole set for the script, or null when it is unknown.</param>
 /// <param name="PartsAreCheaper">The missing parts cost less than the set; {0} is the difference.</param>
 /// <param name="SetIsCheaper">The missing parts cost more than the set; {0} is the difference.</param>
@@ -157,14 +159,15 @@ public sealed record WarframeSetRing(
     IReadOnlyList<WarframeSetPiece> Pieces,
     string TotalText,
     string Unit,
+    WarframeSetRow WholeSet,
     string? SetPrice,
     string PartsAreCheaper,
     string SetIsCheaper,
     string Same,
     string Complete);
 
-/// <summary>One piece of the ring. The dashes are those of a circle whose circumference counts as 100.</summary>
-public sealed record WarframeSetPiece(string Name, string PriceText, string Amount, string Dashes, string DashOffset);
+/// <summary>One piece of the ring; <see cref="Path"/> is null for the item of the page and for a page that is not served. The dashes are those of a circle whose circumference counts as 100.</summary>
+public sealed record WarframeSetPiece(string Name, string? Path, string PriceText, string Amount, string Dashes, string DashOffset);
 
 /// <summary>One line of the table; <see cref="Path"/> is null for the item of the page and for a page that is not served.</summary>
 public sealed record WarframeSetRow(string Name, string? Path, bool IsCurrent, string QuantityText, string PriceText);

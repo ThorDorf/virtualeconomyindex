@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ArticleLayout;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
@@ -34,6 +35,7 @@ public sealed class ArticleModel(
     ToolCatalogue toolCatalogue,
     IEditorialShowcaseBuilder showcaseBuilder,
     IStringLocalizerFactory localizerFactory,
+    IOptions<LearnOptions> options,
     IStringLocalizer<ArticleModel> text) : EditorialPageModel(contentDocumentService, pagePatternBuilder)
 {
     private const string LinkModulePageType = "Article";
@@ -106,12 +108,9 @@ public sealed class ArticleModel(
             author?.Title ?? text["PublisherName"].Value,
             frontMatter.Author ?? string.Empty,
             AuthorPortraitUrl: null,
-            text["AuthorRole"].Value,
-            author?.Description ?? text["PublisherBiography"].Value,
             publishedOn,
             updatedOn > publishedOn ? updatedOn : null,
-            frontMatter.Takeaways,
-            [.. Document.Body.Headings.Select(heading => new ArticleHeading(heading.Text, heading.Identifier))],
+            Document.Body.WordCount < options.Value.ContentsMinimumWords ? [] : [.. Document.Body.Headings.Select(heading => new ArticleHeading(heading.Text, heading.Identifier))],
             [.. frontMatter.Sources.Select(source => new ArticleLink(source.Title, source.Url))],
             BuildRelated(frontMatter),
             showcase.ToStage(frontMatter.Title, frontMatter.Description, trail));

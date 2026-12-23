@@ -112,6 +112,7 @@ Lowercase, hyphenated, trailing slash, no file extensions, no query parameters o
 /cs2/collections/  /cs2/collections/{collection}/
 /cs2/stickers/  /cs2/agents/  /cs2/charms/ ...  further item classes on the same templates
 /cs2/movers/gainers/  /cs2/movers/losers/
+/cs2/prices/{list}/                            price list, for example /cs2/prices/ak-47-skins-under-10-dollars/ or /osrs/prices/prayer-training/
 /cs2/updates/                                  list of game updates and releases
 /cs2/updates/{slug}/                           release pages for new cases, collections and game updates
 /cs2/tools/{tool}/                             calculators
@@ -144,6 +145,7 @@ Lowercase, hyphenated, trailing slash, no file extensions, no query parameters o
 | URL-4 | Sorting, filtering and paging use query parameters; such URLs canonicalise to the bare URL (page numbers self-canonicalise). Filter combinations with no results return status 404. |
 | URL-5 | A URL never changes once released. Slugs are stored in the database with a redirect table for renamed items. Items that disappear keep their page with the last known price and history. |
 | URL-6 | Languages added later use a path prefix (`/de/`, `/pl/`, `/pt-br/`, `/tr/`, `/ru/`) with `hreflang`; English stays at the root. |
+| URL-7 | Price lists have one address pattern in every game: `/{game}/prices/{list}/`, such as `/cs2/prices/ak-47-skins-under-10-dollars/`, `/pokemon/prices/most-valuable-cards/` and the existing lists of Old School RuneScape (owner decision, 2026-12-23). A list needs enough items to be worth a page. Lists of rises stay at `/{game}/movers/gainers/`. |
 
 ## 6. Data
 

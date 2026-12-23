@@ -1,0 +1,18 @@
+@model string
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Features.Content.FigureShortCodes.FigureShortCodesModule> Text
+<require-style name="figures" />
+@{
+  // An example skin whose float value runs from 0.10 to 0.70, in hundredths. A wear that the range does not reach has no bar.
+  var wears = new (string Name, int From, int To)[] { ("FactoryNew", 0, 0), ("MinimalWear", 10, 15), ("FieldTested", 15, 38), ("WellWorn", 38, 45), ("BattleScarred", 45, 70) };
+}
+<figure class="figure" data-item-tint="7">
+  <figcaption class="figure__title">@Text["RangeTitle"]</figcaption>
+  <ol class="figure__rows">
+    @foreach (var wear in wears)
+    {
+      var exists = wear.To > wear.From;
+      <li><span class="figure__name">@Text["Wear." + wear.Name]</span><svg class="figure__bar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect x="@wear.From" width="@(wear.To - wear.From)" height="1" /></svg><span class="figure__range numeric">@(exists ? Text["Range." + wear.Name] : Text["RangeNone"])</span></li>
+    }
+  </ol>
+  <p class="figure__scale" aria-hidden="true"><span>@Text["WearScaleStart"]</span><span>@Text["WearScaleEnd"]</span></p>
+</figure>

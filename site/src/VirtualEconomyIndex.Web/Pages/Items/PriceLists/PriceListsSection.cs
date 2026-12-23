@@ -41,7 +41,11 @@ public sealed partial class PriceListsSection(
     public async ValueTask<object?> BuildModelAsync(GameHubContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return await BuildAsync(context.Hub.Game.Slug, null, cancellationToken);
+        // A game with one list ranked by value has it as the exchange board at the top of its hub.
+        var lists = options.Value.Games.GetValueOrDefault(context.Hub.Game.Slug)?.Lists;
+        return lists is { Count: 1 } && lists.Values.Single().IsRankedByValue
+            ? null
+            : await BuildAsync(context.Hub.Game.Slug, null, cancellationToken);
     }
 
     private async Task<PriceListsSectionModel?> BuildAsync(string gameSlug, string? name, CancellationToken cancellationToken)
@@ -77,7 +81,7 @@ public sealed partial class PriceListsSection(
             text.ForGame("ItemPageNote", gameSlug),
             items,
             text.ForGame("OtherListsHeading", gameSlug),
-            links,
+            links.Count > 1 ? links : [],
             list is { Rows.Count: > 0 } ? links[0] : null);
     }
 

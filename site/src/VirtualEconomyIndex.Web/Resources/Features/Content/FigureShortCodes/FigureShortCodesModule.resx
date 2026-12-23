@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WearTitle" xml:space="preserve"><value>Five names on one scale</value></data>
+  <data name="Wear.FactoryNew" xml:space="preserve"><value>Factory New</value></data>
+  <data name="Wear.FactoryNew.Range" xml:space="preserve"><value>0.00–0.07</value></data>
+  <data name="Wear.MinimalWear" xml:space="preserve"><value>Minimal Wear</value></data>
+  <data name="Wear.MinimalWear.Range" xml:space="preserve"><value>0.07–0.15</value></data>
+  <data name="Wear.FieldTested" xml:space="preserve"><value>Field-Tested</value></data>
+  <data name="Wear.FieldTested.Range" xml:space="preserve"><value>0.15–0.38</value></data>
+  <data name="Wear.WellWorn" xml:space="preserve"><value>Well-Worn</value></data>
+  <data name="Wear.WellWorn.Range" xml:space="preserve"><value>0.38–0.45</value></data>
+  <data name="Wear.BattleScarred" xml:space="preserve"><value>Battle-Scarred</value></data>
+  <data name="Wear.BattleScarred.Range" xml:space="preserve"><value>0.45–1.00</value></data>
+  <data name="WearScaleStart" xml:space="preserve"><value>0 clean</value></data>
+  <data name="WearScaleEnd" xml:space="preserve"><value>1 worn</value></data>
+  <data name="MedianTitle" xml:space="preserve"><value>Five offers, one price</value></data>
+  <data name="MedianLeftOut" xml:space="preserve"><value>too far off</value></data>
+  <data name="MedianResult" xml:space="preserve"><value>the middle of the four that count</value></data>
+  <data name="SpreadTitle" xml:space="preserve"><value>The gap between buying and selling</value></data>
+  <data name="SpreadBid" xml:space="preserve"><value>the most a buyer offers</value></data>
+  <data name="SpreadAsk" xml:space="preserve"><value>the least a seller wants</value></data>
+  <data name="FreshnessTitle" xml:space="preserve"><value>How old may a price be?</value></data>
+  <data name="Freshness.Current" xml:space="preserve"><value>Up to 6 hours</value></data>
+  <data name="Freshness.Current.Price" xml:space="preserve"><value>$31.10</value></data>
+  <data name="Freshness.Current.Text" xml:space="preserve"><value>Counts.</value></data>
+  <data name="Freshness.Stale" xml:space="preserve"><value>6 to 72 hours</value></data>
+  <data name="Freshness.Stale.Price" xml:space="preserve"><value>$31.10</value></data>
+  <data name="Freshness.Stale.Text" xml:space="preserve"><value>Shown in grey, does not count.</value></data>
+  <data name="Freshness.Expired" xml:space="preserve"><value>Older</value></data>
+  <data name="Freshness.Expired.Price" xml:space="preserve"><value>—</value></data>
+  <data name="Freshness.Expired.Text" xml:space="preserve"><value>Not shown.</value></data>
+  <data name="FeeTitle" xml:space="preserve"><value>Where 10 dollars go on the Steam Market</value></data>
+  <data name="FeeSeller" xml:space="preserve"><value>you receive</value></data>
+  <data name="FeeGame" xml:space="preserve"><value>the game</value></data>
+  <data name="FeeSteam" xml:space="preserve"><value>Steam</value></data>
+  <data name="SellerFeesTitle" xml:space="preserve"><value>What the seller pays on a sale of 100 dollars</value></data>
+  <data name="SellerFeesNote" xml:space="preserve"><value>The fee for selling. Taking the money out can cost extra. Checked {0}.</value></data>
+  <data name="RangeTitle" xml:space="preserve"><value>A skin that only goes from 0.10 to 0.70</value></data>
+  <data name="RangeNone" xml:space="preserve"><value>none</value></data>
+  <data name="Range.MinimalWear" xml:space="preserve"><value>0.10–0.15</value></data>
+  <data name="Range.FieldTested" xml:space="preserve"><value>0.15–0.38</value></data>
+  <data name="Range.WellWorn" xml:space="preserve"><value>0.38–0.45</value></data>
+  <data name="Range.BattleScarred" xml:space="preserve"><value>0.45–0.70</value></data>
+  <data name="OddsTitle" xml:space="preserve"><value>What comes out of a case</value></data>
+  <data name="Odds.MilSpec" xml:space="preserve"><value>Mil-Spec</value></data>
+  <data name="Odds.Restricted" xml:space="preserve"><value>Restricted</value></data>
+  <data name="Odds.Classified" xml:space="preserve"><value>Classified</value></data>
+  <data name="Odds.Covert" xml:space="preserve"><value>Covert</value></data>
+  <data name="Odds.RareSpecialItem" xml:space="preserve"><value>Knife or gloves</value></data>
+  <data name="TradeUpTitle" xml:space="preserve"><value>Ten skins in, one skin out</value></data>
+  <data name="TradeUp.First" xml:space="preserve"><value>from collection A</value></data>
+  <data name="TradeUp.First.Text" xml:space="preserve"><value>Seven of the ten came from it.</value></data>
+  <data name="TradeUp.Second" xml:space="preserve"><value>from collection B</value></data>
+  <data name="TradeUp.Second.Text" xml:space="preserve"><value>Three of the ten came from it.</value></data>
+</root>
