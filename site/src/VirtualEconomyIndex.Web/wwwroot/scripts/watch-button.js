@@ -1,5 +1,6 @@
 /* size-budget-bytes: 2048 */
-// The watchlist lives in this browser under the key "watchlist": {"version":1,"entries":[{"path":"/cs2/items/…/","addedAt":"…"}]}.
+// The watchlist lives in this browser under the key "watchlist": {"version":1,"entries":[{"path":"/cs2/items/…/","addedAt":"…","quantity":3}]}.
+// The quantity is how many the visitor owns; an item that is only followed has none.
 // This script shows the stars, marks what is watched and keeps the count in the header. Nothing is stored before a star is pressed.
 const link = document.querySelector("[data-watchlist]");
 const { maximum, address, textWatch, textWatching, textCard, textAdded, textRemoved, textFull, textBlocked } = link.dataset;
@@ -16,6 +17,18 @@ const read = () => {
   } catch {
     return [];
   }
+};
+
+const write = (entries) => {
+  try {
+    localStorage.setItem("watchlist", JSON.stringify({ version: 1, entries }));
+  } catch {
+    say(textBlocked);
+    return false;
+  }
+  paint();
+  document.dispatchEvent(new Event("watchlist-changed"));
+  return true;
 };
 
 // The default version of an item can be watched under its own address and under that of the item.
@@ -77,22 +90,16 @@ document.addEventListener("click", (event) => {
   const entries = read();
   const others = entries.filter((entry) => !addressesOf(button).includes(entry.path));
   const isNew = others.length === entries.length;
-  if (isNew && entries.length >= maximum) return say(textFull, link.pathname);
+  if (isNew && entries.filter(({ quantity }) => !quantity).length >= maximum) return say(textFull, link.pathname);
   // A star pressed by mistake and pressed again keeps the day the item was added.
   if (isNew) others.push(removed.get(path) ?? { path, addedAt: new Date().toISOString() });
   else removed.set(path, { ...entries.find((entry) => !others.includes(entry)), path });
-  try {
-    localStorage.setItem("watchlist", JSON.stringify({ version: 1, entries: others }));
-  } catch {
-    return say(textBlocked);
-  }
-  paint();
+  if (!write(others)) return;
   if (isNew) say(textAdded, link.pathname);
   else say(textRemoved);
-  document.dispatchEvent(new Event("watchlist-changed"));
 });
 
-window.virtualEconomyIndexWatchlist = { read };
+window.virtualEconomyIndexWatchlist = { read, write };
 addStars();
 ["calculator-answer", "stage-added"].forEach((name) => document.addEventListener(name, addStars));
 // Another tab, or the back button, may bring an older picture of the list.

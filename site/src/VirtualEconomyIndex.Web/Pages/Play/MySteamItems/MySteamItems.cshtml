@@ -21,6 +21,12 @@
             <button type="button" class="my-items__button" data-copy data-copied-text="@text["Copied"]" hidden>@text["CopyPicture"]</button>
             <a class="my-items__button" href="@picture" download="my-steam-items-@(summary.Year).png">@text["Save"]</a>
         </div>
+        <require-script name="watch-button" />
+        <require-script name="keep-items" />
+        <div class="my-items__keep" data-enhance="keep-items" data-items="@Model.KeptItems" hidden>
+            <button type="button" class="my-items__button" data-keep>@text["Keep"]</button>
+            <p class="my-items__note">@text["KeepNote"]</p>
+        </div>
         @if (Model.HasMoreGames)
         {
             <a class="my-items__link" href="?result=@Model.Read.Token&amp;all=1" rel="nofollow">@text["EveryGame"]</a>

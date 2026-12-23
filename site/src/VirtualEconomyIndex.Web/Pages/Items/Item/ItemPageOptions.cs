@@ -41,4 +41,7 @@ public sealed class ItemPageOptions
     /// <summary>An item has a similar price when it costs at most this many times as much, and at least that part; only for games with their own currency.</summary>
     [Range(1.0, 100.0)]
     public decimal SimilarPriceMaximumRatio { get; set; } = 2m;
+
+    /// <summary>The slugs of the games whose related items with a similar name stand before those of the same category, because their categories are wide and their names tell the set, the card or the hero.</summary>
+    public IReadOnlyList<string> GamesWithSimilarNamesFirst { get; set; } = [];
 }

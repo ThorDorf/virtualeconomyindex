@@ -16,9 +16,10 @@ namespace VirtualEconomyIndex.Data.Queries.Catalogue;
 /// </summary>
 /// <remarks>
 /// Related items, up to <see cref="RelatedItemCount"/>, never the item itself and never an item whose page is
-/// <c>Hidden</c>: first up to 8 of the same collection, then in the listed games up to 6 that share the rarest words of the
+/// <c>Hidden</c>: first what belongs to the item by the data of its game, up to 6 of the same kind and up to 6 materials and
+/// products (<see cref="ItemRelations"/>), then up to 8 of the same collection, then in the listed games up to 6 that share the rarest words of the
 /// name, then up to 6 of the same deepest category (a weapon), then up to 6 nearest in reference price within the item class
-/// (search playbook section 6.2, row Item). Inside the first groups the items nearest in reference price come first, items
+/// (search playbook section 6.2, row Item). Inside the groups after the relations the items nearest in reference price come first, items
 /// without a price last, then by name.
 /// </remarks>
 internal sealed class ItemPageQuery(
@@ -32,7 +33,8 @@ internal sealed class ItemPageQuery(
     internal const int SimilarNameCount = 6;
     internal const int SameCategoryCount = 6;
     internal const int NearestPriceCount = 6;
-    internal const int RelatedItemCount = SameCollectionCount + SimilarNameCount + SameCategoryCount + NearestPriceCount;
+    internal const int RelationCount = 6;
+    internal const int RelatedItemCount = RelationCount + RelationCount + SameCollectionCount + SimilarNameCount + SameCategoryCount + NearestPriceCount;
 
     private const int DropProbabilityDecimals = 10;
     private const string CacheKeyPrefix = "ItemPage";
@@ -137,6 +139,7 @@ internal sealed class ItemPageQuery(
                 GameShortName = item.Game.ShortName,
                 NativeCurrencyCode = context.Set<Currency>().Where(currency => currency.Identifier == item.Game.NativeCurrencyIdentifier).Select(currency => currency.Code).FirstOrDefault(),
                 ItemIdentifier = item.Identifier,
+                SourceKey = item.SourceKey,
                 Name = item.Name,
                 Slug = item.Slug,
                 Description = item.Description,
@@ -350,6 +353,15 @@ internal sealed class ItemPageQuery(
         var itemIdentifier = header.ItemIdentifier;
         IQueryable<ItemPageRelatedItemRow>? query = null;
 
+        var relations = ItemRelations.Read(header.GameSlug, header.SourceKey);
+        foreach (var relation in relations)
+        {
+            var sourceKeys = relation.SourceKeys;
+            query = Append(query, Candidates(header, relation.Group)
+                .Where(candidate => sourceKeys.Contains(candidate.Row.SourceKey))
+                .Select(candidate => candidate.Row));
+        }
+
         if (hasCollection)
         {
             query = Append(query, OrderByNearestPrice(
@@ -403,22 +415,33 @@ internal sealed class ItemPageQuery(
         }
 
         var rows = await query.ToListAsync(cancellationToken);
-        return SelectRelatedItems(rows, header.NativeCurrencyCode);
+        return SelectRelatedItems([.. InOrderOf(relations, rows), .. rows.Where(row => relations.All(relation => relation.Group != row.Group))], header.NativeCurrencyCode);
     }
 
-    /// <summary>Takes the groups in order, each up to its count, skipping items already taken.</summary>
+    /// <summary>The rows of the relations, in the order the file gives them.</summary>
+    private static IEnumerable<ItemPageRelatedItemRow> InOrderOf(IReadOnlyList<ItemRelation> relations, IReadOnlyList<ItemPageRelatedItemRow> rows) =>
+        relations.SelectMany(relation => relation.SourceKeys.SelectMany(sourceKey =>
+            rows.Where(row => row.Group == relation.Group && string.Equals(row.SourceKey, sourceKey, StringComparison.Ordinal))));
+
+    /// <summary>
+    /// Takes the groups in order, each up to its count, skipping items already taken. The relations come first, in the order of the rows.
+    /// </summary>
     internal static IReadOnlyList<ItemPageRelatedItemReadModel> SelectRelatedItems(IReadOnlyList<ItemPageRelatedItemRow> rows, string? nativeCurrencyCode = null)
     {
         var selected = new List<ItemPageRelatedItemRow>(RelatedItemCount);
         var takenIdentifiers = new HashSet<int>();
 
-        foreach (var (group, count) in new[]
-                 {
+        var relationGroups = rows.Select(row => row.Group)
+            .Where(group => group is ItemPageRelatedItemGroup.SameKind or ItemPageRelatedItemGroup.MaterialOrProduct)
+            .Distinct()
+            .Select(group => (group, RelationCount));
+        foreach (var (group, count) in relationGroups.Concat(
+                 [
                      (ItemPageRelatedItemGroup.SameCollection, SameCollectionCount),
                      (ItemPageRelatedItemGroup.SimilarName, SimilarNameCount),
                      (ItemPageRelatedItemGroup.SameCategory, SameCategoryCount),
                      (ItemPageRelatedItemGroup.NearestPrice, NearestPriceCount),
-                 })
+                 ]))
         {
             var taken = 0;
             foreach (var row in rows.Where(row => row.Group == group))
@@ -481,6 +504,7 @@ internal sealed class ItemPageQuery(
                 {
                     Group = relatedGroup,
                     Identifier = item.Identifier,
+                    SourceKey = item.SourceKey,
                     Name = item.Name,
                     Slug = item.Slug,
                     ImageSourceUrl = item.ImageSourceUrl,

@@ -68,6 +68,10 @@
   {
     <section aria-labelledby="watchlist-heading">
       <h2 id="watchlist-heading"><a href="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.PagePath">@Text["Watchlist"]<icon name="chevron-right" size="24" /></a></h2>
+      @if (Model.OwnedTotals.Count > 0)
+      {
+        <p class="account-home__total">@Text["WhatYouOwn"] <strong class="numeric">@string.Join(" + ", Model.OwnedTotals)</strong></p>
+      }
       <ul class="item-grid item-grid--four-columns">
         @foreach (var item in Model.Watched)
         {

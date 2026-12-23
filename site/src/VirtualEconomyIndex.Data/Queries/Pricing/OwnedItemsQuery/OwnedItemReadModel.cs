@@ -7,6 +7,7 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 /// <param name="CategoryPath">The path of its category, or null.</param>
 /// <param name="ImageSourceUrl">The key of its picture, or null.</param>
 /// <param name="PagePath">The address of its page, or null when it has none.</param>
+/// <param name="VariantPath">The address of this variant, or that of the item for its default variant; null when it has none.</param>
 /// <param name="Price">Today's reference price.</param>
 /// <param name="StartPrice">The middle one of the closes at the start of the period, so that one odd day does not count; null without a close.</param>
 public sealed record OwnedItemReadModel(
@@ -15,5 +16,6 @@ public sealed record OwnedItemReadModel(
     string? CategoryPath,
     string? ImageSourceUrl,
     string? PagePath,
+    string? VariantPath,
     decimal Price,
     decimal? StartPrice);

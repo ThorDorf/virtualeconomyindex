@@ -34,3 +34,8 @@ a.toast:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+/* The question about cookies lies over the foot of the window. */
+body:has(.consent-banner:not([hidden])) .toast {
+  inset-block: calc(52px + var(--spacing) * 3) auto;
+}

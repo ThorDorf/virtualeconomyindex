@@ -43,7 +43,7 @@ public sealed class ItemComparisonSection(
 
     /// <summary>The nearest relation first: another AK-47 says more beside an AK-47 than another item of its collection.</summary>
     private static readonly ItemPageRelatedItemGroup[] GroupOrder =
-        [ItemPageRelatedItemGroup.SameCategory, ItemPageRelatedItemGroup.SimilarName, ItemPageRelatedItemGroup.SameCollection, ItemPageRelatedItemGroup.NearestPrice];
+        [ItemPageRelatedItemGroup.SameKind, ItemPageRelatedItemGroup.MaterialOrProduct, ItemPageRelatedItemGroup.SameCategory, ItemPageRelatedItemGroup.SimilarName, ItemPageRelatedItemGroup.SameCollection, ItemPageRelatedItemGroup.NearestPrice];
 
     public int Order => 560;
 
