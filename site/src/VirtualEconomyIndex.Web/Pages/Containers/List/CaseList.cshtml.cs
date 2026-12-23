@@ -105,7 +105,8 @@ public sealed class CaseListModel(
         Heading = text["Heading", read.Game.Name].Value;
         DataUpdatedAtUtc = read.Containers.Max(container => container.ReferencePrice?.ObservedAtUtc);
         Pagination = new PaginationModel(window.CurrentPage, window.TotalPages, sort.BuildPath(BarePath, sort.Current), pageSize);
-        Cards = read.Containers.Select(container => new ItemGridEntry(
+        // A page opens with the containers that have something to show; the order within both halves is that of the list.
+        Cards = read.Containers.OrderBy(container => container.ReferencePrice is null || string.IsNullOrEmpty(container.ImageSourceUrl)).Select(container => new ItemGridEntry(
             container.ItemName,
             container.ReferencePrice is null ? null : CasePath(read.Game.Slug, container.Slug),
             container.ImageSourceUrl,

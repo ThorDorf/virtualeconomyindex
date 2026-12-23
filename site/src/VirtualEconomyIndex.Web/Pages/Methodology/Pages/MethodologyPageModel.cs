@@ -85,9 +85,12 @@ public sealed class MethodologyPageModel : EditorialPageModel
         };
         Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.Methodology, values);
         Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.Methodology, values);
-        Heading = pagePatternBuilder.BuildHeading(
-            PagePatternType.Methodology,
-            new Dictionary<string, string> { ["metric"] = LowerCaseFirstWord(MetricName), ["summary"] = frontMatter.Description });
+        // The sources are no metric that is calculated, so that page has the title of its file as heading.
+        Heading = metricSlug == MethodologyPaths.DataSourcesSlug
+            ? frontMatter.Title
+            : pagePatternBuilder.BuildHeading(
+                PagePatternType.Methodology,
+                new Dictionary<string, string> { ["metric"] = LowerCaseFirstWord(MetricName), ["summary"] = frontMatter.Description });
 
         LastUpdated = DateOnly.FromDateTime(Document.ModifiedAtUtc);
         Changelog = frontMatter.Changelog;

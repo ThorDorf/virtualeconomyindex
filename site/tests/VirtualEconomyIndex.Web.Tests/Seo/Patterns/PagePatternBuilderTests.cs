@@ -28,11 +28,11 @@ public sealed class PagePatternBuilderTests
             "Dragon bones Price and History (OSRS)",
             "Dragon bones costs 3,954 gp in Old School RuneScape. See how the price moved over a week, a month and three months, and compare similar items.",
             "Dragon bones" },
-        { PagePatternType.ItemList, ["weapon=AK-47", "count=62", "gameTag=CS2", "low=$1.20", "high=$9,800"],
+        { PagePatternType.ItemList, ["listName=AK-47 Skins", "unitName=Skins", "listPhrase=AK-47 skins", "sentenceStart=AK-47 skins", "count=62", "gameTag=CS2", "low=$1.20", "high=$9,800"],
             "AK-47 Skins: Prices for All 62 Skins (CS2)",
             "All 62 AK-47 skins from $1.20 to $9,800, with 30-day change, cheapest marketplace and liquidity for each.",
             "AK-47 skins and prices" },
-        { PagePatternType.Item, ["item=AK-47 | Redline", "gameTag=CS2", "low=$12.34", "marketplaceCount=9", "historyLength=2 years"],
+        { PagePatternType.Item, ["item=AK-47 | Redline", "gameTag=CS2", "low=$12.34", "marketplaceCount=9", "historyLength=2 years", "contents=the spread between markets and every exterior"],
             "AK-47 | Redline Price, Chart and Markets (CS2)",
             "AK-47 | Redline costs from $12.34 across 9 marketplaces. See 2 years of price history, the spread between markets and every exterior.",
             "AK-47 | Redline" },
@@ -42,11 +42,11 @@ public sealed class PagePatternBuilderTests
             "AK-47 | Redline (Field-Tested)" },
         { PagePatternType.Case, ["case=Revolution Case", "gameTag=CS2", "price=$0.55", "count=17"],
             "Revolution Case Price, Contents and Expected Value (CS2)",
-            "Revolution Case costs $0.55. It contains 17 skins; see each item's price and the computed expected value.",
+            "Revolution Case costs $0.55. It contains 17 items; see each item's price and the computed expected value.",
             "Revolution Case" },
         { PagePatternType.CaseWithoutExpectedValue, ["case=Revolution Case", "gameTag=CS2", "price=$0.55", "count=17"],
             "Revolution Case Price and Contents (CS2)",
-            "Revolution Case costs $0.55. It contains 17 skins; see every item by rarity with its current price. Updated daily from live market data.",
+            "Revolution Case costs $0.55. It contains 17 items; see every item by rarity with its current price. Updated daily from live market data.",
             "Revolution Case" },
         { PagePatternType.Collection, ["collection=The Dust 2 Collection", "gameTag=CS2", "count=13", "low=$0.10", "high=$250.00"],
             "The Dust 2 Collection: All Skins and Prices (CS2)",
@@ -152,7 +152,7 @@ public sealed class PagePatternBuilderTests
     [Fact]
     public void PageTwoAddsThePageSuffixBeforeTheBrandSuffix()
     {
-        var title = builder.BuildTitle(PagePatternType.ItemList, Values(("weapon", "AK-47"), ("count", "62"), ("gameTag", "CS2")), pageNumber: 2);
+        var title = builder.BuildTitle(PagePatternType.ItemList, Values(("listName", "AK-47 Skins"), ("unitName", "Skins"), ("count", "62"), ("gameTag", "CS2")), pageNumber: 2);
 
         Assert.Equal("AK-47 Skins: Prices for All 62 Skins (CS2) - Page 2", title);
     }

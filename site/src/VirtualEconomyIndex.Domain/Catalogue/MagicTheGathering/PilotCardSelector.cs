@@ -5,8 +5,9 @@ namespace VirtualEconomyIndex.Domain.Catalogue;
 /// <summary>
 /// The rule that chooses the pilot cards (EXP-043 step 1). Feed it every card object of the bulk file one at a time with
 /// <see cref="Add"/>, then call <see cref="Select"/>. Candidates are English paper printings with a non-foil finish, a
-/// United States dollar price, a popularity rank, a kind of set that is not excluded, and a layout that is not a token,
-/// double-faced token, emblem or art-series card. One printing per <c>oracle_id</c>: the cheapest, then the newest
+/// United States dollar price, a popularity rank, a set that is not excluded, and a layout that is not a token,
+/// double-faced token, emblem or art-series card. One printing per <c>oracle_id</c>: one
+/// that is old enough to have past prices if there is any, the cheapest of those, then the newest
 /// <c>released_at</c>, then the lower collector number. Cards whose cheapest printing costs less than the minimum are left
 /// out. The rest are ordered by popularity rank, lowest first, and the first <see cref="PilotCardSelectionOptions.MaximumCards"/> are taken. The selector holds one printing per card, not the file.
 /// </summary>
@@ -42,6 +43,7 @@ public sealed class PilotCardSelector(PilotCardSelectionOptions options)
             && card.Finishes.Contains(NonFoilFinish, StringComparer.Ordinal)
             && !ExcludedLayouts.Contains(card.Layout)
             && !options.ExcludedSetTypes.Contains(card.SetType, StringComparer.Ordinal)
+            && !options.ExcludedSetCodes.Contains(card.SetCode, StringComparer.Ordinal)
             && card.UnitedStatesDollarPrice is not null
             && card.PopularityRank is not null;
     }
@@ -82,7 +84,8 @@ public sealed class PilotCardSelector(PilotCardSelectionOptions options)
                 card.TypeLine,
                 card.ManaCost,
                 card.Colours,
-                card.PopularityRank!.Value))
+                card.PopularityRank!.Value,
+                card.TcgplayerProductIdentifier))
             .ToList();
 
         if (selected.Count < options.MinimumCards)
@@ -95,9 +98,15 @@ public sealed class PilotCardSelector(PilotCardSelectionOptions options)
         return selected;
     }
 
-    /// <summary>The cheaper printing wins, then the newer release; on equal dates the lower collector number (numeric part first, then text) wins.</summary>
-    internal static bool IsBetterPrinting(ScryfallCard candidate, ScryfallCard current)
+    /// <summary>A printing with a past wins, then the cheaper one, then the newer release; on equal dates the lower collector number (numeric part first, then text) wins.</summary>
+    internal bool IsBetterPrinting(ScryfallCard candidate, ScryfallCard current)
     {
+        var hasPast = HasPast(candidate);
+        if (hasPast != HasPast(current))
+        {
+            return hasPast;
+        }
+
         var byPrice = Nullable.Compare(candidate.UnitedStatesDollarPrice, current.UnitedStatesDollarPrice);
         if (byPrice != 0)
         {
@@ -112,6 +121,8 @@ public sealed class PilotCardSelector(PilotCardSelectionOptions options)
 
         return CompareCollectorNumbers(candidate.CollectorNumber, current.CollectorNumber) < 0;
     }
+
+    private bool HasPast(ScryfallCard card) => card.ReleasedOn <= options.PreferredReleasedOnOrBefore;
 
     internal static int CompareCollectorNumbers(string left, string right)
     {

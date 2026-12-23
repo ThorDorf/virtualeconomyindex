@@ -16,6 +16,7 @@ using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.ColourWalls;
+using VirtualEconomyIndex.Web.Pages.ItemLists.List;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.RouteMaps;
@@ -39,6 +40,7 @@ public sealed class GameHubModel(
     IIndexPageQuery indexPageQuery,
     IItemListQuery itemListQuery,
     IAllItemsPageQuery allItemsPageQuery,
+    IMostValuableItemQuery mostValuableItemQuery,
     IndexChartDataFactory chartDataFactory,
     IMarketMapQuery marketMapQuery,
     MarketMapBuilder marketMapBuilder,
@@ -76,7 +78,8 @@ public sealed class GameHubModel(
     /// <summary>The best trip between the markets of the game, or null for a game without a map or a day without one.</summary>
     public RouteMapPageModel? RouteMap { get; private set; }
 
-    public IReadOnlyList<BudgetItem> BudgetItems { get; private set; } = [];
+    /// <summary>The budget row, or null while too few items have a price.</summary>
+    public BudgetRow? Budget { get; private set; }
 
     public IReadOnlyList<GameHubMoverReadModel> Gainers { get; private set; } = [];
 
@@ -98,13 +101,13 @@ public sealed class GameHubModel(
     /// <summary>The background colour of the category cards.</summary>
     public string Tint { get; private set; } = string.Empty;
 
+    /// <summary>This many categories are cards; the others are named in one list.</summary>
+    public int CategoryCardCount => options.Value.CategoryCardCount;
+
     /// <summary>The heading over <see cref="Categories"/>.</summary>
     public string CategoriesHeading { get; private set; } = string.Empty;
 
     public IReadOnlyList<GameHubCategoryCard> Categories { get; private set; } = [];
-
-    /// <summary>The categories below the cards, folded; empty for a game whose cards name no items.</summary>
-    public IReadOnlyList<GameHubCategoryCard> MoreCategories { get; private set; } = [];
 
     public IReadOnlyList<RenderedPageSection> Sections { get; private set; } = [];
 
@@ -138,17 +141,21 @@ public sealed class GameHubModel(
         MarketMap = marketMapBuilder.BuildMap(hub.Game.Slug, items, chartRange, isRangeChosen: range is not null);
         ColourWall = await colourWalls.ReadForGameAsync(hub.Game.Slug, cancellationToken);
         RouteMap = await routeMaps.BuildForGameAsync(hub.Game.Slug, cancellationToken);
-        BudgetItems = marketMapBuilder.BuildBudget(items);
+        Budget = marketMapBuilder.BuildBudget(hub.Game.Slug, items);
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
         Categories = BuildCategories(hub, shortName, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken), items);
-        await AddShowpiecesAsync(hub, cancellationToken);
-        CategoriesHeading = text[priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading"].Value;
+        if (Categories.All(category => category.ImageKey is null))
+        {
+            Categories = await AddTopItemsAsync(hub.Game.Slug, Categories, cancellationToken);
+        }
+
+        CategoriesHeading = text.ForGame(priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading", shortName);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         // The list of all items is empty until the first item page is released.
         AllItemsPath = (await allItemsPageQuery.GetAsync(hub.Game.Slug, 1, cancellationToken))?.TotalCount > 0 ? GameHubPaths.AllItems(hub.Game.Slug) : null;
-        IntroductionParagraphs = text.ForGame("Introduction", shortName, hub.Game.Name, (Categories.Count + MoreCategories.Count).ToString(CultureInfo.InvariantCulture))
+        IntroductionParagraphs = text.ForGame("Introduction", shortName, hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture))
             .ReplaceLineEndings("\n")
             .Split(ParagraphSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -172,9 +179,12 @@ public sealed class GameHubModel(
             null,
             new ItemListFilter(null, minimumPrice, null, options.Value.RisingItemsFromMovers.Contains(game.Slug, StringComparer.Ordinal)),
             ItemListSort.Change7DaysDescending,
-            new PagedRequest(1, options.Value.RisingItemCount + 1),
+            new PagedRequest(1, options.Value.RisingItemCount + 1 + options.Value.RisingItemSpareCount),
             cancellationToken);
-        var rising = (list?.Items ?? []).Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m }).ToList();
+        var rising = (list?.Items ?? [])
+            .Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m } && item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent)
+            .Take(options.Value.RisingItemCount + 1)
+            .ToList();
         if (rising.Count == 0)
         {
             return;
@@ -338,34 +348,18 @@ public sealed class GameHubModel(
         return cards;
     }
 
-    /// <summary>Names the dearest item on every category card of a game that is configured for it, and folds the cheaper categories.</summary>
-    private async Task AddShowpiecesAsync(GameHubReadModel hub, CancellationToken cancellationToken)
+    /// <summary>A category without a picture shows its most valuable item instead, without the name of the category at its end.</summary>
+    private async Task<IReadOnlyList<GameHubCategoryCard>> AddTopItemsAsync(string gameSlug, IReadOnlyList<GameHubCategoryCard> categories, CancellationToken cancellationToken)
     {
-        if (!options.Value.ShowpieceMinimumTradedDays.TryGetValue(hub.Game.Slug, out var minimumTradedDays))
-        {
-            return;
-        }
-
-        var showpieces = (await showpieceQuery.GetAsync(hub.Game.Slug, minimumTradedDays, cancellationToken))
-            .Take(options.Value.ShowpieceCategoryCount)
-            .ToList();
-        var cards = Categories.ToDictionary(card => card.Path, StringComparer.Ordinal);
-        var shown = showpieces
-            .Where(showpiece => cards.ContainsKey(GameHubPaths.Category(hub.Game.Slug, showpiece.CategoryPath)))
-            .Select(showpiece => cards[GameHubPaths.Category(hub.Game.Slug, showpiece.CategoryPath)] with
-            {
-                DearestItemName = showpiece.Name,
-                DearestItemPrice = formatter.FormatMarketValue(showpiece.Price),
-            })
-            .ToList();
-        if (shown.Count == 0)
-        {
-            return;
-        }
-
-        var shownPaths = shown.Select(card => card.Path).ToHashSet(StringComparer.Ordinal);
-        MoreCategories = Categories.Where(card => !shownPaths.Contains(card.Path)).ToList();
-        Categories = shown;
+        // Where an exchange counts trades, an item has to be traded: a joke offer is then not the showpiece of its category.
+        var topItems = options.Value.ShowpieceMinimumTradedDays.TryGetValue(gameSlug, out var minimumTradedDays)
+            ? (await showpieceQuery.GetAsync(gameSlug, minimumTradedDays, cancellationToken))
+                .ToDictionary(entry => GameHubPaths.Category(gameSlug, entry.CategoryPath), entry => (entry.Name, entry.Price), StringComparer.Ordinal)
+            : (await mostValuableItemQuery.GetAsync(gameSlug, cancellationToken))
+                .ToDictionary(entry => GameHubPaths.Category(gameSlug, entry.Key), entry => (entry.Value.Name, entry.Value.Price), StringComparer.Ordinal);
+        return [.. categories.Select(category => topItems.TryGetValue(category.Path, out var top)
+            ? category with { TopItemName = ItemListPageModelBase.TileNameOf(top.Name, category.Name), TopItemPriceText = formatter.FormatPrice(top.Price) }
+            : category)];
     }
 
     private static bool IsWithin(string? path, string categoryPath) =>

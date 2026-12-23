@@ -249,14 +249,14 @@ public sealed class VariantImportStep(
     }
 
     /// <summary>
-    /// Sets <c>item_count</c> of every category of the game to the number of items in it or in its subcategories,
+    /// Sets <c>item_count</c> of every category of the game to the number of items with a variant in it or in its subcategories,
     /// touching only the rows whose count differs.
     /// </summary>
     private async Task RefreshItemCountsAsync(short gameIdentifier, CancellationToken cancellationToken)
     {
         var counts = await database.Set<Item>()
             .AsNoTracking()
-            .Where(item => item.GameIdentifier == gameIdentifier && item.CategoryIdentifier != null)
+            .Where(item => item.GameIdentifier == gameIdentifier && item.CategoryIdentifier != null && item.DefaultVariantIdentifier != null)
             .GroupBy(item => item.CategoryIdentifier!.Value)
             .Select(group => new { CategoryIdentifier = group.Key, Count = group.Count() })
             .ToDictionaryAsync(entry => entry.CategoryIdentifier, entry => entry.Count, cancellationToken);

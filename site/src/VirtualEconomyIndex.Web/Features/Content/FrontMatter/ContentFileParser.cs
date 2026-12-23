@@ -160,7 +160,7 @@ public sealed class ContentFileParser : IContentFileParser
 
         foreach (var candidate in Enum.GetValues<TEnumeration>())
         {
-            if (string.Equals(candidate.ToString(), text, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(candidate.ToString(), text.Replace("-", string.Empty, StringComparison.Ordinal), StringComparison.OrdinalIgnoreCase))
             {
                 return candidate;
             }

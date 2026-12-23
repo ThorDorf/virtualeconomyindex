@@ -100,7 +100,9 @@ public sealed partial class HistoryBackcastJob(
     /// <summary>Everything that decides which prices a series gives.</summary>
     private static string CalculationKey(HistoryBackcastJobOptions settings) => string.Create(
         CultureInfo.InvariantCulture,
-        $"{CalculationVersion};{string.Join(',', settings.SourcePriority)};{settings.MedianSaleWindowDays};{settings.AverageSaleWindowDays};{settings.MinimumShareOfDaysPercent};{settings.MaximumRateAgeDays};{settings.MaximumAnchorDistanceDays};{settings.MaximumScaleFactor}");
+        $"{CalculationVersion};{string.Join(',', settings.SourcePriority)};{settings.MedianSaleWindowDays};{settings.AverageSaleWindowDays};{settings.MinimumShareOfDaysPercent};{settings.MaximumRateAgeDays};{settings.MaximumAnchorDistanceDays};{settings.MaximumScaleFactor}")
+        + string.Concat(settings.SourceRules.OrderBy(rule => rule.Key, StringComparer.Ordinal).Select(rule => string.Create(
+            CultureInfo.InvariantCulture, $";{rule.Key}:{rule.Value.WindowDays}:{rule.Value.MaximumAnchorDistanceDays}")));
 
     private static string FormatPosition(int variantIdentifier, string? calculationKey) =>
         variantIdentifier.ToString(CultureInfo.InvariantCulture) + (calculationKey is null ? string.Empty : PositionSeparator + calculationKey);

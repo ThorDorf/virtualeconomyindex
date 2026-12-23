@@ -62,6 +62,7 @@ public sealed class DisplayFormatter : IDisplayFormatter
         ["PLATINUM"] = new("platinum", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["POECHAOS"] = new("chaos", SymbolPlacement.AfterWithSpace),
         ["POEEXALTED"] = new("exalted", SymbolPlacement.AfterWithSpace),
+        ["SKYCOINS"] = new("coins", SymbolPlacement.AfterWithSpace),
     };
 
     private readonly IStringLocalizer<DisplayFormatter> localizer;

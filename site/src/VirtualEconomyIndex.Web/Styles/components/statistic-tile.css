@@ -23,6 +23,7 @@
 }
 
 .page-section > p + .statistic-grid,
+.page-section > p + .item-grid,
 .page-section > .statistic-grid + p,
 .page-section .data-table__scroll + p {
   margin-block-start: calc(var(--spacing) * 4);

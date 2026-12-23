@@ -42,6 +42,13 @@
           "Frost Prime Set": { "Minimum": 20, "Maximum": 300 },
           "Arcane Energize": { "Minimum": 2, "Maximum": 100 }
         }
+      },
+      "pokemon": {
+        "MinimumPricedItems": 500,
+        "MaximumPriceAgeMinutes": 360,
+        "PlausiblePrices": {
+          "Charizard 004/102 Base Set": { "Minimum": 100, "Maximum": 3000 }
+        }
       }
     }
   }

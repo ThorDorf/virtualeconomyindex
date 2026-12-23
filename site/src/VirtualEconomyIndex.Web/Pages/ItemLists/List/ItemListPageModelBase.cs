@@ -74,19 +74,27 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var highest = facts?.DearestItemPrice is { } dearest ? services.Formatter.FormatPrice(dearest) : null;
         var count = services.Formatter.FormatCount(list.TotalCount, CountContext.Table);
 
+        var names = ItemListNames.For(text, list.Category.Path, list.Category.Name);
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["weapon"] = list.Category.Name,
+            ["listName"] = names.ListName,
+            ["unitName"] = names.UnitName,
+            ["listPhrase"] = names.ListPhrase,
+            ["sentenceStart"] = names.SentenceStart,
             ["count"] = list.TotalCount.ToString(CultureInfo.InvariantCulture),
             ["gameTag"] = list.Game.ShortName,
         };
         var isInGameCurrency = !services.Formatter.PricesAreConvertible;
-        var pattern = isInGameCurrency ? PagePatternType.ItemListInGameCurrency : PagePatternType.ItemList;
+
+        // "AK-47 skins" is right for a weapon. A whole category holds stickers, keys or rifles, which "skins" does not fit.
+        var isWholeCategory = !list.Category.Path.Contains('/', StringComparison.Ordinal);
+        var pattern = isInGameCurrency || isWholeCategory ? PagePatternType.ItemListInGameCurrency : PagePatternType.ItemList;
         var textSuffix = isInGameCurrency ? ItemListText.InGameCurrencySuffix : string.Empty;
         var heading = services.Patterns.BuildHeading(pattern, values);
         var introduction = lowest is not null && highest is not null
-            ? text.ForGame("IntroductionWithRange" + textSuffix, list.Game.ShortName, count, list.Category.Name, lowest, highest)
-            : text.ForGame("Introduction" + textSuffix, list.Game.ShortName, count, list.Category.Name);
+            ? text.ForGame("IntroductionWithRange" + textSuffix, list.Game.ShortName, count, list.Category.Name, lowest, highest, names.ListPhrase)
+            : text.ForGame("Introduction" + textSuffix, list.Game.ShortName, count, list.Category.Name, string.Empty, string.Empty, names.ListPhrase);
         DateTime? dataUpdated = list.Items.Max(item => item.ReferencePrice?.ObservedAtUtc);
 
         this.SetPageType(WebPageTypes.ItemList);
@@ -98,6 +106,10 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             values["low"] = lowest;
             values["high"] = highest;
             Metadata.Description = services.Patterns.BuildDescription(pattern, values);
+        }
+        else if (!request.IsFiltered && facts is null)
+        {
+            Metadata.Description = text.ForGame("DescriptionWithoutRange" + textSuffix, list.Game.ShortName, count, names.ListPhrase);
         }
 
         Metadata.CanonicalPath = services.CanonicalPaths.Build(barePath, Request.Query);
@@ -142,7 +154,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
                 text[isWeekShown ? "CardWindow7Days" : "CardWindow24Hours"].Value,
                 ItemPageBodyBuilder.ParseRarity(row.RarityName),
                 Tint: services.PictureColour.GetHueStep(row.ImageSourceUrl, list.Game.Slug))).ToList(),
-            hasPictures ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, row)).ToList(),
+            hasPictures ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, list.Category?.Name, row)).ToList(),
             text[!hasPictures ? "CardPeriod30Days" : isWeekShown ? "CardPeriod7Days" : "CardPeriod24Hours"].Value,
             BuildColumns(list.Game.Slug, isInGameCurrency),
             new PaginationModel(window.CurrentPage, window.TotalPages, request.BuildUrl(barePath, request.Sort), options.PageSize),
@@ -158,8 +170,14 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
     /// <summary>The path of an item page (decision URL-2).</summary>
     public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
 
-    private ItemGraphTileContent ItemGraphTileOf(string gameSlug, ItemListItemReadModel item) => new(
-        item.Name,
+    /// <summary>A name that ends with the name of the page, as a card's does with its set, stands on the tile without it.</summary>
+    internal static string TileNameOf(string itemName, string? categoryName) =>
+        categoryName is { Length: > 0 } && itemName.EndsWith(" " + categoryName, StringComparison.Ordinal)
+            ? itemName[..^(categoryName.Length + 1)]
+            : itemName;
+
+    private ItemGraphTileContent ItemGraphTileOf(string gameSlug, string? categoryName, ItemListItemReadModel item) => new(
+        TileNameOf(item.Name, categoryName),
         ItemPath(gameSlug, item.Slug),
         TintHue: services.PictureColour.GetHueStep(null, gameSlug),
         Price: item.ReferencePrice?.Amount,
