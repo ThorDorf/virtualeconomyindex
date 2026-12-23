@@ -6,6 +6,7 @@
     "ChartItemCount": 5,
     "VolumeWindowDays": 30,
     "MinimumTradedDays": 25,
+    "MinimumPricedItemsPercent": 75,
     "ChangeToleranceDays": 7,
     "MaximumDaysToBuyMethodItems": 30,
     "MaximumRecipeBars": 9,

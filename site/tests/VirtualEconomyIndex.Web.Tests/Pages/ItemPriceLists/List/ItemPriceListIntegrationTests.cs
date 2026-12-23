@@ -51,7 +51,7 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
     public async Task A_released_game_shows_its_list_in_game_gold_and_without_inline_styles()
     {
         await ExecuteAsync("UPDATE games SET is_released = 1 WHERE slug = 'osrs'");
-        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?> { ["ItemPriceLists:MinimumPricedItemsPercent"] = "0" });
         using var client = factory.CreateClient();
         using var response = await client.GetAsync(new Uri(PrayerPath, UriKind.Relative));
         var html = await response.Content.ReadAsStringAsync();
@@ -121,7 +121,7 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
     public async Task A_text_can_quote_the_methods_of_a_list()
     {
         await ExecuteAsync("UPDATE games SET is_released = 1 WHERE slug = 'osrs'");
-        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?> { ["ItemPriceLists:MinimumPricedItemsPercent"] = "0" });
         await using var scope = factory.Services.CreateAsyncScope();
         var context = new ShortCodeContext("/learn/example/", "osrs");
 
@@ -157,7 +157,7 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
 
     private async Task<(HttpStatusCode Status, string Html)> GetAsync(string path)
     {
-        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?> { ["ItemPriceLists:MinimumPricedItemsPercent"] = "0" });
         using var client = factory.CreateClient();
         using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
         return (response.StatusCode, await response.Content.ReadAsStringAsync());
