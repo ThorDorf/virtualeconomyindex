@@ -60,7 +60,12 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
         {
             // Height at 4 to 3.
             var height = (widthPixels * 3 / 4).ToString(CultureInfo.InvariantCulture);
-            return $"{options.SteamBaseUrl}{encodedKey}/{width}fx{height}f";
+
+            // The letter f fills up to the asked size with empty space. Many pictures are 256 pixels wide, so in the largest size
+            // they would stand small in the middle: that size is asked for without it.
+            return widthPixels == sizes.Max()
+                ? $"{options.SteamBaseUrl}{encodedKey}/{width}x{height}"
+                : $"{options.SteamBaseUrl}{encodedKey}/{width}fx{height}f";
         }
 
         var extension = format == ItemImageFormat.Avif ? "avif" : "webp";

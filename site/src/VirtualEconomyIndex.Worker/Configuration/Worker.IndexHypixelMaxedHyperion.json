@@ -1,0 +1,34 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "hypixel-maxed-hyperion": {
+        "Name": "VEI SkyBlock Maxed Hyperion Index",
+        "GameSlug": "hypixel-skyblock",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 13,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "HasNoPastLine": true,
+        "Rule": {
+          "Quantities": {
+            "IMPLOSION_SCROLL": 1,
+            "SHADOW_WARP_SCROLL": 1,
+            "WITHER_SHIELD_SCROLL": 1,
+            "FIRST_MASTER_STAR": 1,
+            "SECOND_MASTER_STAR": 1,
+            "THIRD_MASTER_STAR": 1,
+            "FOURTH_MASTER_STAR": 1,
+            "FIFTH_MASTER_STAR": 1,
+            "THE_ART_OF_WAR": 1,
+            "RECOMBOBULATOR_3000": 1,
+            "FUMING_POTATO_BOOK": 5,
+            "HOT_POTATO_BOOK": 10,
+            "ENCHANTMENT_ULTIMATE_WISE_5": 1
+          }
+        }
+      }
+    }
+  }
+}

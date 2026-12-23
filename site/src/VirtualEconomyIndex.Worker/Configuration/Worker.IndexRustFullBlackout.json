@@ -1,0 +1,27 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "rust-full-blackout": {
+        "Name": "VEI Rust Blackout Index",
+        "GameSlug": "rust",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 7,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "Blackout Facemask": 1,
+            "Blackout Chestplate": 1,
+            "Blackout Hoodie": 1,
+            "Blackout Pants": 1,
+            "Blackout Kilt": 1,
+            "Blackout Roadsign Gloves": 1,
+            "Blackout Boots": 1
+          }
+        }
+      }
+    }
+  }
+}

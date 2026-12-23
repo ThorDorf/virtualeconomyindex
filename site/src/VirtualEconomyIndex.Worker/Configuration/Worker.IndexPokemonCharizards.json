@@ -1,0 +1,30 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "pokemon-charizards": {
+        "Name": "VEI Pokémon Charizard Index",
+        "GameSlug": "pokemon",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 10,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "42382": 1,
+            "83861": 1,
+            "138497": 1,
+            "197780": 1,
+            "517045": 1,
+            "263873": 1,
+            "535090": 1,
+            "223078": 1,
+            "250320": 1,
+            "232496": 1
+          }
+        }
+      }
+    }
+  }
+}
