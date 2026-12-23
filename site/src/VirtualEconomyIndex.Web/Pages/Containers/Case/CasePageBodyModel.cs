@@ -22,4 +22,8 @@ public sealed record CasePageBodyModel(
     OutboundMarketplaceLink? CheapestLink,
     DateTime? DataUpdatedAtUtc,
     IReadOnlyList<MarketplaceOffer> Offers,
-    string AfterFeesMethodologyPath);
+    string AfterFeesMethodologyPath)
+{
+    /// <summary>What the star puts on the watchlist.</summary>
+    public string WatchPath => CasePageBodyBuilder.CasePath(Context.Container.Game.Slug, Context.Container.Container.Slug);
+}

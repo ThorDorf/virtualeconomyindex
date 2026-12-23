@@ -377,6 +377,7 @@ Methods (TECH-11): email magic link first, in Phase 2; Steam OpenID when the fea
 ### 6.2 Watchlist
 
 - **Stories:** "As Kasper I press Watch on an item page and see it on my watchlist with the change since I added it." "As Marta I see my watched items sorted by 24 hour change on my dashboard."
+- **Without an account (built 2026-12-22):** the star works before accounts exist. The list is kept in the browser (local storage key `watchlist`: `{"version":1,"entries":[{"path":"/cs2/items/ak-47-redline/","addedAt":"..."}]}`, up to the free limit of 200 entries) and `/account/watchlist/` shows it with prices, the 24 hour change and the change since the day each entry was added. The server stores nothing. Entries are items, one version of an item, or cases. The list needs JavaScript, because only the browser knows it; without it the page says so. ACC-017 and ACC-018 import this list into the account and extend this page instead of building a second one.
 - **States:** not watching, watching (`aria-pressed`), limit reached (inline message with the limit, and from Phase 3 an upgrade link).
 - **Limits:** Free: 1 watchlist, 200 entries (MON-1). Plus and Pro: 10 named watchlists, 500 entries each. Entries are variants, cases or indexes.
 
