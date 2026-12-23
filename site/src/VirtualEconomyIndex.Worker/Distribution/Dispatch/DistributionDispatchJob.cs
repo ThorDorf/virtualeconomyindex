@@ -138,12 +138,9 @@ public sealed partial class DistributionDispatchJob(
 
         try
         {
-            // A link that leads nowhere is worse than no post.
-            using var client = clients.CreateClient(DistributionDispatchServiceCollectionExtensions.TargetPageClientName);
-            using var page = await client.GetAsync(new Uri(post.TargetUrl!), HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
-            if (page.StatusCode != HttpStatusCode.OK)
+            if (await StatusOfPageAsync(post.TargetUrl!, cancellationToken).ConfigureAwait(false) is { } status and not HttpStatusCode.OK)
             {
-                return ChannelSendResult.NotYet($"The page answered {(int)page.StatusCode}");
+                return ChannelSendResult.NotYet($"The page answered {(int)status}");
             }
 
             return await adapter.SendAsync(new ChannelPost(post.Text, post.TargetUrl!, image, post.AlternativeText ?? string.Empty), cancellationToken).ConfigureAwait(false);
@@ -159,6 +156,24 @@ public sealed partial class DistributionDispatchJob(
         catch (JsonException)
         {
             return ChannelSendResult.NotConfirmed($"{post.ChannelName} gave an answer that could not be read");
+        }
+    }
+
+    /// <summary>
+    /// A link that leads nowhere is worse than no post. Null when the server cannot reach its own address, which some hosts do
+    /// not allow: this job runs inside the site, so the site is up, and the post may go.
+    /// </summary>
+    private async Task<HttpStatusCode?> StatusOfPageAsync(string address, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var client = clients.CreateClient(DistributionDispatchServiceCollectionExtensions.TargetPageClientName);
+            using var page = await client.GetAsync(new Uri(address), HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            return page.StatusCode;
+        }
+        catch (Exception exception) when (exception is HttpRequestException || (exception is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            return null;
         }
     }
 
