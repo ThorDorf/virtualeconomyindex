@@ -63,6 +63,20 @@ public sealed class IndexStateEvaluationJobIntegrationTests(DatabaseFixture fixt
     }
 
     [Fact]
+    public async Task An_index_page_opens_before_the_first_value_and_a_retired_index_has_none()
+    {
+        await ExecuteAsync(
+            "INSERT INTO indexes (game_identifier, slug, configuration_key, name, base_value, base_date, divisor, status, created_at_utc) VALUES "
+            + "(NULL, 'test-new-index', 'test-new-index', 'Test new index', 1000, '2027-01-01', 1, 'Draft', '2027-01-01 00:00:00'), "
+            + "(NULL, 'test-old-index', 'test-old-index', 'Test old index', 1000, '2027-01-01', 1, 'Retired', '2027-01-01 00:00:00')");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)));
+
+        Assert.Equal("NoIndex", await StringAsync(StateOf("/indexes/test-new-index/")));
+        Assert.Equal("Hidden", await StringAsync(StateOf("/indexes/test-old-index/")));
+    }
+
+    [Fact]
     public async Task A_new_item_without_data_gets_a_hidden_row_and_an_existing_row_keeps_its_path()
     {
         var existingPath = await StringAsync("SELECT url_path FROM page_index_states WHERE page_type = 'Item' AND entity_identifier = (SELECT identifier FROM items WHERE slug = 'ak-47-redline')");

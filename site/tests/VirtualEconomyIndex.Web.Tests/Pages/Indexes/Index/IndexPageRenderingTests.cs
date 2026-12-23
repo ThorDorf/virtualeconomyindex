@@ -1,5 +1,6 @@
 using System.Net;
 using AngleSharp.Dom;
+using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
 
@@ -147,6 +148,26 @@ public sealed class IndexPageRenderingTests
         var document = await host.GetAsync(Path);
 
         Assert.StartsWith("noindex", document.QuerySelector("meta[name='robots']")!.GetAttribute("content"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_index_without_a_value_says_what_it_measures_and_prints_no_figures()
+    {
+        var page = HubSamples.IndexPage(state: IndexState.NoIndex, withClose: false);
+        using var host = new HubTestHost(indexPage: page with
+        {
+            Index = page.Index with { CurrentValue = null, CurrentValueAtUtc = null, PreviousCloseValue = null },
+            Constituents = [],
+            Statistics = new IndexPageStatisticsReadModel(null, null, null, null, null, null, null, 0, null, 0),
+        });
+
+        var document = await host.GetAsync(Path);
+
+        Assert.NotEmpty(document.QuerySelector(".item-stage__lead")!.TextContent.Trim());
+        Assert.Equal("No value yet", Text(document.QuerySelector("[data-stage-note]")!));
+        Assert.NotNull(document.QuerySelector("#methodology-heading"));
+        Assert.Null(document.QuerySelector("#figures-heading"));
+        Assert.DoesNotContain("\"Dataset\"", StructuredData(document), StringComparison.Ordinal);
     }
 
     [Theory]
