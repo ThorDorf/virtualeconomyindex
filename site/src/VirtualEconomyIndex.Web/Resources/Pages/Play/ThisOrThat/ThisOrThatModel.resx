@@ -35,4 +35,5 @@
   <data name="SalesUntil" xml:space="preserve"><value>Sales on the Steam market in the {0} days to {1}</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No round today</value></data>
   <data name="EmptyText" xml:space="preserve"><value>There are not enough fresh sales for a fair round right now. Please come back later.</value></data>
+  <data name="OtherGame" xml:space="preserve"><value>Next game: One price is a lie</value></data>
 </root>

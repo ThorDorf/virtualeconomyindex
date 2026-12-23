@@ -174,6 +174,13 @@ public sealed class ThisOrThatModel(
         return question.First.SaleCount > question.Second.SaleCount;
     }
 
+    /// <summary>The answer in one line, for a screen reader.</summary>
+    public static string AnswerOf(ThisOrThatQuestion question)
+    {
+        ArgumentNullException.ThrowIfNull(question);
+        return string.Join(", ", new[] { question.First, question.Second }.Select(side => string.Create(CultureInfo.InvariantCulture, $"{HigherOrLowerItemName.Of(side.Item).Full}: {side.SaleCount:N0}")));
+    }
+
     public string PriceOf(ThisOrThatSide side)
     {
         ArgumentNullException.ThrowIfNull(side);

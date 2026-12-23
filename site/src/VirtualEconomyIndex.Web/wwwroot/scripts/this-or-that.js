@@ -1,6 +1,6 @@
 /* size-budget-bytes: 1024 */
-// This or that without a new page. The sales are in the page, so a tap answers at once; the vote is sent and the next question
-// fetched behind it. A failed request opens the next page itself.
+// This or that and One price is a lie without a new page. The answer is in the page, so a tap shows it at once; the vote is
+// sent and the next question fetched behind it. A failed request opens the next page itself.
 const holdTime = 2600;
 const countTime = 650;
 const smallestShare = 0.36;
@@ -52,7 +52,8 @@ const answer = async (button) => {
   address.searchParams.set("answers", (address.searchParams.get("answers") ?? "") + button.value);
   const next = read(address).catch(() => null);
 
-  const halves = [...form.querySelectorAll("button")];
+  // Only This or that has sales to count up to.
+  const halves = [...form.querySelectorAll("[data-sold]")];
   const sold = halves.map((half) => Number(half.dataset.sold));
   const share = Math.min(1 - smallestShare, Math.max(smallestShare, sold[0] / (sold[0] + sold[1])));
   halves.forEach((half, index) => {
@@ -61,7 +62,7 @@ const answer = async (button) => {
   });
   button.classList.add("this-or-that__panel--yours");
   form.classList.add("this-or-that__pair--taken");
-  document.querySelector("#play-status").textContent = halves.map((half) => `${half.querySelector(".price-game__name").textContent}: ${half.dataset.sold}`).join(", ");
+  document.querySelector("#play-status").textContent = form.dataset.answer;
   await look();
 
   const arriving = await next;
@@ -86,11 +87,12 @@ document.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!isBusy && event.submitter) answer(event.submitter);
 });
-// The keys lie as the halves do on a wide screen. Up and down stay free for scrolling.
+// The arrows lie as two halves do on a wide screen, more items have numbers. Up and down stay free for scrolling.
 document.addEventListener("keydown", (event) => {
-  const index = ["ArrowLeft", "ArrowRight"].indexOf(event.key);
+  const buttons = game.querySelectorAll("form[method=post] button:enabled");
+  const index = (buttons.length > 2 ? ["1", "2", "3", "4"] : ["ArrowLeft", "ArrowRight"]).indexOf(event.key);
   const isTyping = event.target.closest?.("input, select, textarea, [role=listbox]");
   if (index < 0 || isBusy || isTyping || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-  const button = game.querySelectorAll("form[method=post] button:enabled")[index];
+  const button = buttons[index];
   if (button) answer(button);
 });
