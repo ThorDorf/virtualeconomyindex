@@ -1,5 +1,6 @@
 using System.Globalization;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
@@ -13,12 +14,13 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
 
 namespace VirtualEconomyIndex.Web.Pages.Glossary.Terms;
 
-/// <summary><c>/glossary/</c>: every published term, grouped by its first letter (task WEB-042 step 5).</summary>
+/// <summary><c>/glossary/</c>: every published term of the open games, grouped by its first letter (task WEB-042 step 5).</summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Editorial)]
 public sealed class GlossaryHubModel(
     IContentDocumentService contentDocumentService,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
+    IGameListQuery gameListQuery,
     IStringLocalizer<GlossaryHubModel> text) : PublicPageModel
 {
     /// <summary>The groups of terms, by first letter in alphabetical order; empty when no term is published.</summary>
@@ -26,7 +28,11 @@ public sealed class GlossaryHubModel(
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
-        var terms = await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken);
+        // A term of a game that is not open yet keeps its page, but the list does not promise the game.
+        var openGames = (await gameListQuery.GetAsync(cancellationToken)).Games.Select(game => game.Slug).ToHashSet(StringComparer.Ordinal);
+        var terms = (await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken))
+            .Where(term => term.GameSlug is null || openGames.Contains(term.GameSlug))
+            .ToList();
         Groups = terms
             .OrderBy(term => term.Title, StringComparer.OrdinalIgnoreCase)
             .GroupBy(term => char.ToUpper(term.Title.FirstOrDefault(' '), CultureInfo.InvariantCulture).ToString())

@@ -5,7 +5,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>Virtual Economy Index: Virtual Item Prices and Indexes</value></data>
-  <data name="Description" xml:space="preserve"><value>Neutral prices, price history and marketplace comparison for virtual items, starting with Counter-Strike 2 skins, cases and indexes.</value></data>
+  <data name="Description" xml:space="preserve"><value>Neutral prices, price history and indexes for items from many games, compared across marketplaces. See what moved today and what anything is worth.</value></data>
   <data name="Heading" xml:space="preserve"><value>The index of virtual economies.</value></data>
   <data name="GamesHeading" xml:space="preserve"><value>Games</value></data>
   <data name="ToolsHeading" xml:space="preserve"><value>Tools</value></data>
@@ -22,7 +22,7 @@
   <data name="ItemOfTheDayAction" xml:space="preserve"><value>See this item</value></data>
   <data name="GainersHeading" xml:space="preserve"><value>Rose most today</value></data>
   <data name="LosersHeading" xml:space="preserve"><value>Fell most today</value></data>
-  <data name="IndexLead" xml:space="preserve"><value>The whole market in one number.</value></data>
+  <data name="IndexLead" xml:space="preserve"><value>A whole market in one number.</value></data>
   <data name="IndexNote" xml:space="preserve"><value>Daily close, last 90 days</value></data>
   <data name="IndexAction" xml:space="preserve"><value>See the index</value></data>
   <data name="ValuableHeading" xml:space="preserve"><value>Most valuable</value></data>

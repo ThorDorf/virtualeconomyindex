@@ -3,22 +3,14 @@
 @using VirtualEconomyIndex.Web.Pages.Errors
 @using VirtualEconomyIndex.Web.Components.Navigation
 @inject INavigationService NavigationService
-@inject VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolCatalogue ToolCatalogue
+@inject Microsoft.Extensions.Localization.IStringLocalizerFactory LocalizerFactory
 @using VirtualEconomyIndex.Web.Components.TagHelpers
 @addTagHelper *, VirtualEconomyIndex.Web
 @{
-    // A link is printed only while its target answers (owner report 2026-12-20): the game hub once its game menu entry is
-    // registered, the tools hub once a tool of the game is registered (the tools hub answers 404 without one).
-    const string CounterStrikePath = "/cs2/";
-    const string CounterStrikeSlug = "cs2";
-    var showCounterStrike = false;
-    var showTools = false;
-    if (Model.Kind == ErrorPageKind.NotFound)
-    {
-        var gameEntries = await NavigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, Context.RequestAborted);
-        showCounterStrike = gameEntries.Any(entry => string.Equals(entry.Path, CounterStrikePath, StringComparison.Ordinal));
-        showTools = ToolCatalogue.GetTools(CounterStrikeSlug).Count > 0;
-    }
+    // Only registered pages have a header entry, so no link leads to a page that answers 404 (owner report 2026-12-20).
+    var headerEntries = Model.Kind == ErrorPageKind.NotFound
+        ? await NavigationService.GetEntriesAsync(NavigationArea.Header, Context.RequestAborted)
+        : [];
 }
 @if (Model.Kind == ErrorPageKind.NotFound)
 {
@@ -30,13 +22,9 @@
         </div>
         <ul class="error-page__links">
             <li><a href="/">@Text["LinkHome"]</a></li>
-            @if (showCounterStrike)
+            @foreach (var entry in headerEntries)
             {
-                <li><a href="@CounterStrikePath">@Text["LinkCounterStrike"]</a></li>
-            }
-            @if (showTools)
-            {
-                <li><a href="@(CounterStrikePath + "tools/")">@Text["LinkTools"]</a></li>
+                <li><a href="@entry.Path">@NavigationLabel.Resolve(entry, LocalizerFactory)</a></li>
             }
         </ul>
     </div>

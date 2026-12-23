@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.GlossaryTermLayout;
 using VirtualEconomyIndex.Web.Components.Layout;
@@ -9,6 +10,7 @@ using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Pages.Glossary.Terms;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
+using VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Tests.Pages.Learn.Articles;
 using static VirtualEconomyIndex.Web.Tests.Pages.Glossary.Terms.GlossaryTestSupport;
 
@@ -56,6 +58,20 @@ public sealed class GlossaryTermModelTests
         Assert.Equal("Float value", layout.Term);
         Assert.Equal(ShortDefinition, layout.Definition.ToString());
         Assert.Equal(3, layout.Breadcrumb.Count);
+    }
+
+    [Theory]
+    [InlineData(ContentGame.All)]
+    [InlineData(ContentGame.Warframe)]
+    public async Task The_title_of_a_term_without_an_open_game_names_no_game(ContentGame game)
+    {
+        var document = Term("spread", "Spread");
+        document = document with { FrontMatter = document.FrontMatter with { Game = game } };
+        var model = CreateModel(new FakeDocumentService([document], []));
+
+        await model.OnGetAsync("spread", CancellationToken.None);
+
+        Assert.Equal("Spread: Meaning in Game Item Trading - Virtual Economy Index", model.Metadata.Title);
     }
 
     [Fact]
@@ -118,7 +134,8 @@ public sealed class GlossaryTermModelTests
             new ToolCatalogue([]),
             LocalizerFactory,
             new ArticleTestSupport.FakeShowcaseBuilder(),
-            Localizer<GlossaryTermModel>());
+            Localizer<GlossaryTermModel>(),
+            new FixedGameListQuery(new GameListEntryReadModel(1, "cs2", "Counter-Strike 2", "CS2", 10)));
         model.PageContext = new PageContext
         {
             ViewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary()),

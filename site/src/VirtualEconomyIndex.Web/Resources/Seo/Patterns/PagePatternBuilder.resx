@@ -106,6 +106,7 @@
   <data name="Release.Heading" xml:space="preserve"><value>{release}</value></data>
   <data name="GlossaryTerm.Title" xml:space="preserve"><value>{term}: Meaning in {gameTag} Trading</value></data>
   <data name="GlossaryTerm.TitleWithoutGameTag" xml:space="preserve"><value>{term}: Meaning in Trading</value></data>
+  <data name="GlossaryTerm.Title.EveryGame" xml:space="preserve"><value>{term}: Meaning in Game Item Trading</value></data>
   <data name="GlossaryTerm.TitleShortest" xml:space="preserve"><value>{term}: Meaning</value></data>
   <data name="GlossaryTerm.Description" xml:space="preserve"><value>{definition}</value></data>
   <data name="GlossaryTerm.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>

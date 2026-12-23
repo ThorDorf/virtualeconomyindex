@@ -189,7 +189,7 @@ public sealed class GlossaryPagesIntegrationTests : IClassFixture<GlossaryPagesI
 
     private HostHolder CreateHost(string root) => new(new HostingWebApplicationFactory(
         fixture.ConnectionString,
-        new Dictionary<string, string?> { ["Content:RootDirectory"] = root }));
+        new Dictionary<string, string?> { ["Content:RootDirectory"] = root, ["RateLimiting:Pages:PermitLimit"] = "100000" }));
 
     private async Task InsertCopyOfFloatValueRowAsync(string urlPath, string sourcePath, string title)
     {
