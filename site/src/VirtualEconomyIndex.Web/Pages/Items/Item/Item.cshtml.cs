@@ -54,6 +54,7 @@ public sealed class ItemModel(
         {
             ["item"] = item.Item.Name,
             ["gameTag"] = item.Game.ShortName,
+            ["wording"] = GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson),
             ["gameName"] = item.Game.Name,
             ["low"] = formatter.FormatPrice(variant?.LowestPrice?.Amount ?? variant?.ReferencePrice?.Amount),
             ["marketplaceCount"] = (variant?.MarketplaceCount ?? 0).ToString(CultureInfo.InvariantCulture),

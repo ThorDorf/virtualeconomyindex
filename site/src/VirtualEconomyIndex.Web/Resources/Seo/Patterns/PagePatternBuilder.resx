@@ -158,4 +158,10 @@
   <data name="Item.Title.Yu-Gi-Oh!" xml:space="preserve"><value>{item} Price and Chart</value></data>
   <data name="Item.TitleWithoutGameTag.Yu-Gi-Oh!" xml:space="preserve"><value>{item} Price and Chart</value></data>
   <data name="Item.Description.Yu-Gi-Oh!" xml:space="preserve"><value>{item}, a Yu-Gi-Oh! card, costs {low} ungraded. See its market price today and {historyLength} of price history.</value></data>
+  <data name="ItemList.Title.Pokémon.Sealed" xml:space="preserve"><value>Pokémon {weapon}: Prices and 30-Day Changes</value></data>
+  <data name="ItemList.TitleWithoutGameTag.Pokémon.Sealed" xml:space="preserve"><value>Pokémon {weapon}: Prices</value></data>
+  <data name="ItemList.TitleShortest.Pokémon.Sealed" xml:space="preserve"><value>{weapon}: Prices</value></data>
+  <data name="ItemList.Heading.Pokémon.Sealed" xml:space="preserve"><value>Pokémon {weapon}</value></data>
+  <data name="ItemList.Description.Pokémon.Sealed" xml:space="preserve"><value>What {count} sealed Pokémon products cost today in US dollars: {weapon} from {low} to {high}, with the 30-day change of each.</value></data>
+  <data name="Item.Description.Pokémon.Sealed" xml:space="preserve"><value>{item} costs {low} sealed. See its market price today and {historyLength} of price history.</value></data>
 </root>
