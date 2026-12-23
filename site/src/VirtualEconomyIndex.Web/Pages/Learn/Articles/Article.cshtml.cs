@@ -38,7 +38,6 @@ public sealed class ArticleModel(
 {
     private const string LinkModulePageType = "Article";
     private const string RelatedArticlesModuleName = "RelatedArticles";
-    private const string Cs2GameSlug = "cs2";
 
     /// <summary>The shared author name is no person, so the structured data names the publisher as the author instead.</summary>
     private const string EditorialTeamSlug = "editorial-team";
@@ -183,5 +182,7 @@ public sealed class ArticleModel(
             : [new ArticleLink(localizerFactory.Create(tool.ResourceType)[tool.TitleResourceKey].Value, ToolsDiscoveryPaths.ToolPagePath(tool))];
     }
 
-    private static string? GameSlug(ContentFrontMatter frontMatter) => frontMatter.Game == ContentGame.Cs2 ? Cs2GameSlug : null;
+    /// <summary>The names of <see cref="ContentGame"/> are the slugs of the games.</summary>
+    private static string? GameSlug(ContentFrontMatter frontMatter) =>
+        frontMatter.Game is null or ContentGame.All ? null : frontMatter.Game.Value.ToString().ToLowerInvariant();
 }

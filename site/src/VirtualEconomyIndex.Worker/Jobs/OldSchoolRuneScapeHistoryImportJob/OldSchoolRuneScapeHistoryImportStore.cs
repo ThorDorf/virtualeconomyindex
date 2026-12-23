@@ -21,14 +21,15 @@ public sealed class OldSchoolRuneScapeHistoryImportStore(MySqlDataSource dataSou
         SELECT leading_item.variant_identifier, leading_item.external_item_identifier
         FROM (
             SELECT mapping.variant_identifier, mapping.external_item_identifier, item.name MEMBER OF(CAST(@listedNames AS JSON)) AS is_listed,
-                COALESCE(summary.lowest_price * summary.sales_count_last_24_hours, 0) AS traded_value
+                COALESCE(summary.lowest_price * summary.sales_count_last_24_hours, 0) AS traded_value,
+                summary.lowest_price IS NOT NULL AS has_price
             FROM marketplace_variant_mappings AS mapping
             JOIN marketplaces AS marketplace ON marketplace.identifier = mapping.marketplace_identifier AND marketplace.slug = @marketplaceSlug
             JOIN item_variants AS variant ON variant.identifier = mapping.variant_identifier
             JOIN items AS item ON item.identifier = variant.item_identifier
             LEFT JOIN marketplace_listing_summaries AS summary ON summary.variant_identifier = mapping.variant_identifier
                 AND summary.marketplace_identifier = mapping.marketplace_identifier
-            HAVING is_listed OR traded_value > 0
+            HAVING is_listed OR has_price
             ORDER BY is_listed DESC, traded_value DESC, mapping.variant_identifier
             LIMIT @maximumItems
         ) AS leading_item
