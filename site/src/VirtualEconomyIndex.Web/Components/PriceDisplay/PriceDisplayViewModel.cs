@@ -14,6 +14,7 @@ namespace VirtualEconomyIndex.Web.Components.PriceDisplay;
 /// <param name="ChangeIcon">The arrow icon of the change, or null for neutral.</param>
 /// <param name="IsConvertible">False for a price in a game's own currency, which the currency selector leaves as it is.</param>
 /// <param name="ChangeWindowText">The hidden text " in {window}", or null.</param>
+/// <param name="TradeUnitText">The price in the item the players of the game pay with, such as "5.1 keys", or null.</param>
 public sealed record PriceDisplayViewModel(
     string SizeClass,
     string? InvariantAmount,
@@ -25,7 +26,8 @@ public sealed record PriceDisplayViewModel(
     string? ChangeClass,
     string? ChangeIcon,
     string? ChangeWindowText,
-    bool IsConvertible = true)
+    bool IsConvertible = true,
+    string? TradeUnitText = null)
 {
     /// <summary>The attribute <c>currency.js</c> converts by; empty for a price in a game's own currency. Razor prints a data attribute even when it is null.</summary>
     public IHtmlContent ConversionAttribute => IsConvertible && InvariantAmount is not null

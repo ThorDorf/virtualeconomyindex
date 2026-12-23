@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace VirtualEconomyIndex.Worker.Jobs.SourceHistoryImportJob;
 
@@ -9,6 +10,9 @@ namespace VirtualEconomyIndex.Worker.Jobs.SourceHistoryImportJob;
 /// </summary>
 internal sealed class SourceHistoryImportJobState
 {
+    /// <summary>Empty fields are left out: the runner keeps at most 4,000 characters, and every source has an entry per game.</summary>
+    private static readonly JsonSerializerOptions Compact = new() { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault };
+
     /// <summary>The cohorts the walk order was made from; when a cohort opens, every walk starts again so that its pages come first.</summary>
     public string? CohortKey { get; set; }
 
@@ -25,7 +29,10 @@ internal sealed class SourceHistoryImportJobState
         return progress;
     }
 
-    public string Serialise() => JsonSerializer.Serialize(this);
+    /// <summary>The progress of a source in a game besides the main one, kept under <c>&lt;source&gt;:&lt;game slug&gt;</c>.</summary>
+    public SourceProgress For(string sourceName, string gameSlug) => For($"{sourceName}:{gameSlug}");
+
+    public string Serialise() => JsonSerializer.Serialize(this, Compact);
 
     /// <summary>Reads saved state; null for no state. Unreadable state starts again, which only repeats requests.</summary>
     public static SourceHistoryImportJobState? Parse(string? savedState)
@@ -46,7 +53,10 @@ internal sealed class SourceHistoryImportJobState
     }
 }
 
-/// <summary>The progress of one source.</summary>
+/// <summary>
+/// The progress of one source in one game. The entry of the main game also holds what counts for the whole source: the pause, the
+/// time of the next request and the share of the other games.
+/// </summary>
 internal sealed class SourceProgress
 {
     /// <summary>When the window statistics were last imported.</summary>
@@ -77,6 +87,12 @@ internal sealed class SourceProgress
 
     /// <summary>When the source's rate limit allows its next request.</summary>
     public DateTime? NextRequestAtUtc { get; set; }
+
+    /// <summary>Requests for the main game since the source's last one for another game.</summary>
+    public int MainGameRequestCount { get; set; }
+
+    /// <summary>When the source was last asked for this game; the other games take turns by it.</summary>
+    public DateTime? LastRequestAtUtc { get; set; }
 
     /// <summary>The variant whose request the end of a step cut off once; a second cut skips it.</summary>
     public int? CutOffVariantIdentifier { get; set; }

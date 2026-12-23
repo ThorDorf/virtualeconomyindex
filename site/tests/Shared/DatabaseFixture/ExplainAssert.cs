@@ -67,6 +67,37 @@ public static class ExplainAssert
         }
     }
 
+    /// <summary>Throws when MySQL would run a part of <paramref name="sql"/> once for each row of another part.</summary>
+    public static async Task HasNoDependentSubqueryAsync(VirtualEconomyIndexDbContext context, string sql)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sql);
+
+        var plan = new List<string>();
+        await context.Database.OpenConnectionAsync();
+        try
+        {
+            await using var command = context.Database.GetDbConnection().CreateCommand();
+#pragma warning disable CA2100 // The statement is written by the test that calls this method.
+            command.CommandText = "EXPLAIN " + sql;
+#pragma warning restore CA2100
+            await using var reader = await command.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                plan.Add(ReadText(reader, "select_type") + " " + ReadText(reader, "table"));
+            }
+        }
+        finally
+        {
+            await context.Database.CloseConnectionAsync();
+        }
+
+        if (plan.Any(row => row.StartsWith("DEPENDENT", StringComparison.Ordinal)))
+        {
+            throw new XunitException($"The plan runs a subquery for every row. Statement: {sql}{Environment.NewLine}Plan: {string.Join(", ", plan)}");
+        }
+    }
+
     private static bool ContainsIndex(string list, string indexName)
     {
         return list.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)

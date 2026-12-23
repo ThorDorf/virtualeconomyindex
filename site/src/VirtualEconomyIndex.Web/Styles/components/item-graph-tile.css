@@ -146,11 +146,15 @@
   }
 }
 
-/* A price in coins fills the row of a narrow tile, so the change stands below it. */
+/* On a phone the change moves below the price instead of leaving the tile. */
 @media (width < 40rem) {
-  .item-graph-tile__figures:has(.coin) {
-    flex-direction: column;
-    gap: 0;
+  .item-graph-tile {
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .item-graph-tile__figures {
+    flex-wrap: wrap;
+    row-gap: 0;
   }
 
   .item-graph-tile__figures:has(.coin) .item-graph-tile__price {

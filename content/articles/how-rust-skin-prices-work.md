@@ -17,8 +17,12 @@ takeaways:
   - "A skin can end up far above or far below its store price. The store price is where it starts, not what it is worth."
   - "Items from the permanent store and some special packs cannot be resold, so they have no market price at all."
 related-tools: []
-related-items: []
+related-items:
+  - big-grin
+  - neon-dragon-garage-door
+  - glory-ak47
 related-terms:
+  - rust-item-store
   - steam-community-market
   - lowest-ask
   - spread
@@ -84,4 +88,4 @@ Compare the lowest offer on each marketplace for the same skin, and then look at
 
 We read the offers on Skinport, Waxpeer and the Rust market of Market.CSGO several times an hour and compare them for each item. The price shown on an item page is the middle of the lowest offers, so that one odd listing cannot move it alone. How that works in detail is on the page about the [reference price](/methodology/reference-price/).
 
-The history of our Rust prices starts on the day we began to record them. Older days are not filled in with guesses. You find all skins we follow on the [Rust page](/rust/).
+For skins that sell often, the graphs reach further back than our own records. Those older days are calculated from past sales on the Steam market. The page on our [data sources](/methodology/data-sources/) lists where prices come from. You find all skins we follow on the [Rust page](/rust/), and the dearest ones in our article on [the most expensive Rust skins](/learn/most-expensive-rust-skins-and-why-they-cost-so-much/).

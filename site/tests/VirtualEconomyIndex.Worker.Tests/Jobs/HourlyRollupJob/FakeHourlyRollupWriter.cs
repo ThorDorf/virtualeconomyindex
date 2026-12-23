@@ -11,7 +11,7 @@ internal sealed class FakeHourlyRollupWriter : IHourlyRollupWriter
 
     public List<(DateTime FromHourUtc, DateTime ToHourExclusiveUtc)> RollUps { get; } = [];
 
-    public List<DateTime> Snapshots { get; } = [];
+    public List<(DateTime FromHourUtc, DateTime ToHourExclusiveUtc)> Snapshots { get; } = [];
 
     public Task<int> RollUpAsync(DateTime fromHourUtc, DateTime toHourExclusiveUtc, CancellationToken cancellationToken)
     {
@@ -19,9 +19,9 @@ internal sealed class FakeHourlyRollupWriter : IHourlyRollupWriter
         return Task.FromResult(RowsPerRollUp);
     }
 
-    public Task<int> SnapshotReferencePricesAsync(DateTime bucketStartUtc, CancellationToken cancellationToken)
+    public Task<int> SnapshotReferencePricesAsync(DateTime fromHourUtc, DateTime toHourExclusiveUtc, CancellationToken cancellationToken)
     {
-        Snapshots.Add(bucketStartUtc);
+        Snapshots.Add((fromHourUtc, toHourExclusiveUtc));
         return Task.FromResult(RowsPerSnapshot);
     }
 }

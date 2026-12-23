@@ -16,6 +16,12 @@ public sealed class ConnectorPollingOptions
     public int UnmatchedNamesLogged { get; set; } = 20;
 
     /// <summary>
+    /// The highest price that counts as an offer, by game slug, in the currency of the source. Some sellers list ordinary items for hundreds of
+    /// thousands of dollars as a joke, and where nobody else sells the item that would be its price. A game that is not named has no limit.
+    /// </summary>
+    public Dictionary<string, decimal> MaximumPrices { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>
     /// Seconds a step must have left before its deadline to apply a prepared snapshot in the same step (architecture
     /// section 5.2, decision DATA-9); with less time left the snapshot is applied at the next step.
     /// </summary>

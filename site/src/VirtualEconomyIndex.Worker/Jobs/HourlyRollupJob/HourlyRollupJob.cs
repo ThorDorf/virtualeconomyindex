@@ -10,8 +10,9 @@ namespace VirtualEconomyIndex.Worker.Jobs.HourlyRollupJob;
 /// Turns raw observations into hourly rows and archives the hour's reference prices, so history survives the raw
 /// retention (architecture section 4.2; data model sections 2.2 and 3). Every run recomputes the hour buckets from the
 /// previous successful run's start minus one hour (a late observation is picked up by the next run) to the current hour,
-/// then snapshots the reference prices that changed in the current hour. Past buckets of <c>reference_price_hourly</c>
-/// are never touched. Every write is an upsert, so a repeated step or run leaves the same rows. Any failure is thrown, so
+/// then snapshots the reference prices that changed in those hours. A price that changed after the last run of its hour
+/// would otherwise be missing, and the daily close with it. A price has only its newest change, so an hour that is already
+/// archived stays as it is unless its price was the last one. Every write is an upsert, so a repeated step or run leaves the same rows. Any failure is thrown, so
 /// the runner records <c>Failed</c> and the next scheduled run retries.
 /// </summary>
 public sealed partial class HourlyRollupJob(
@@ -56,7 +57,7 @@ public sealed partial class HourlyRollupJob(
         }
 
         var referencePriceRowCount = await hourlyRollupWriter
-            .SnapshotReferencePricesAsync(state.ToHourUtc, cancellationToken)
+            .SnapshotReferencePricesAsync(state.FromHourUtc, state.ToHourUtc.AddHours(1), cancellationToken)
             .ConfigureAwait(false);
         LogCompleted(logger, state.FromHourUtc, state.ToHourUtc, state.BucketCount, state.RowCount, referencePriceRowCount);
         return JobStepResult.Completed(
