@@ -29,6 +29,7 @@ public static class ItemPriceListServiceCollectionExtensions
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<GameHubContext>, PriceListCardsSection>());
         services.TryAddScoped<ItemPriceListMethodComparisonBuilder>();
         services.TryAddScoped<ItemPriceListRecipeComparisonBuilder>();
+        services.TryAddScoped<ItemPriceListMethodComparer>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, ItemPriceListSitemapPathSource>());
         return services;
     }

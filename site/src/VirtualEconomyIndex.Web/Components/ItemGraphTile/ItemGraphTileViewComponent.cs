@@ -12,9 +12,6 @@ public sealed class ItemGraphTileViewComponent : ViewComponent
     private const int GraphWidth = 300;
     private const int GraphHeight = 100;
 
-    /// <summary>A price of more characters is shortened.</summary>
-    private const int LongPriceLength = 11;
-
     /// <summary>The ground below the line, so that the price printed on it never meets the line.</summary>
     private const int GroundHeight = 90;
 
@@ -43,7 +40,7 @@ public sealed class ItemGraphTileViewComponent : ViewComponent
                 CultureInfo.InvariantCulture,
                 $"{graph.PolylinePoints} {GraphWidth - RendererPadding},{GraphHeight + GroundHeight} {RendererPadding},{GraphHeight + GroundHeight}");
 
-        var valueText = content.ValueText ?? (content.Price is { } price ? FormatPrice(price) : null);
+        var valueText = content.ValueText ?? (content.Price is { } price ? formatter.FormatShortPrice(price) : null);
         var model = new ItemGraphTileViewModel(
             content.Name,
             content.Url,
@@ -59,10 +56,6 @@ public sealed class ItemGraphTileViewComponent : ViewComponent
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/ItemGraphTile/Default.cshtml", model);
     }
-
-    /// <summary>A price of many digits, such as "149,999,997 gp", is easier to grasp as "150.0M gp", and that fits a narrow tile.</summary>
-    private string FormatPrice(decimal price) =>
-        formatter.FormatPrice(price) is { Length: <= LongPriceLength } text ? text : formatter.FormatCompactPrice(price);
 
     /// <summary>Ink with an arrow: green and red text are not readable on every item colour.</summary>
     private string ChangeText(decimal changePercent)

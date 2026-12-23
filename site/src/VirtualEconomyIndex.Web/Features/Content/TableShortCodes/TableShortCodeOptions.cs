@@ -25,6 +25,32 @@ public sealed class TableShortCodeOptions
     [MinLength(1)]
     public string FeesMethodologyPath { get; set; } = "/methodology/marketplace-fees/";
 
+    /// <summary>
+    /// How many marketplaces must have a variant for sale before it can rank as cheapest or most expensive or count in the
+    /// StatTrak comparison, by game slug. A game that is not here needs one.
+    /// </summary>
+    public Dictionary<string, int> MinimumMarketplaceCounts { get; set; } = new(StringComparer.Ordinal);
+
+    /// <summary>The prices, in dollars and in rising order, at which the StatTrak table starts a new row.</summary>
+    public IList<decimal> StatTrakPriceSteps { get; } = [];
+
+    /// <summary>The fewest pairs a row of the StatTrak table needs, so that a typical value means something.</summary>
+    [Range(1, 1000)]
+    public int MinimumStatTrakPairs { get; set; } = 20;
+
+    /// <summary>The lowest price without StatTrak for the list of single StatTrak items; below it a cent moves the percentage.</summary>
+    [Range(0, 10000)]
+    public decimal MinimumStatTrakListPrice { get; set; } = 5m;
+
+    /// <summary>How much less, in percent, a skin must cost with StatTrak to be listed as cheaper; a smaller gap is chance.</summary>
+    [Range(0, 100)]
+    public decimal MinimumStatTrakSavingPercent { get; set; } = 5m;
+
+    /// <summary>How the high alchemy table counts, by game slug.</summary>
+    public Dictionary<string, HighAlchemyOptions> HighAlchemy { get; set; } = new(StringComparer.Ordinal);
+
+    public int MinimumMarketplaceCount(string gameSlug) => MinimumMarketplaceCounts.GetValueOrDefault(gameSlug, 1);
+
     /// <summary>What the data sources table says about each marketplace, by connector name.</summary>
     public Dictionary<string, DataSourceDescription> DataSources { get; set; } = new(StringComparer.Ordinal);
 }

@@ -45,4 +45,6 @@ Source: [Old School RuneScape Wiki, High Level Alchemy](https://oldschool.runesc
 - [Item sink](/glossary/item-sink/)
 - [Buy limit](/glossary/buy-limit/)
 
+Which items earn the most today: [What to high alch in OSRS](/learn/what-to-high-alch-in-osrs/).
+
 How it fits together: [How the Grand Exchange works](/learn/how-the-grand-exchange-works/).

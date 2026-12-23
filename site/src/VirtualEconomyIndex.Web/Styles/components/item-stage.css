@@ -362,6 +362,11 @@
     flex: 0 0 auto;
   }
 
+  /* The words beside a button alone make room for it. */
+  .item-stage__actions:not(:has(.choice-control)) {
+    flex: none;
+  }
+
   .item-stage--without-picture {
     min-height: 36rem;
   }
