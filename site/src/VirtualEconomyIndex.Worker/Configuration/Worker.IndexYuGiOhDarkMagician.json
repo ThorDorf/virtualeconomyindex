@@ -1,0 +1,28 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "yu-gi-oh-dark-magician": {
+        "Name": "VEI Yu-Gi-Oh! Dark Magician Index",
+        "GameSlug": "yu-gi-oh",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 8,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "235736": 1,
+            "22794": 1,
+            "46803": 1,
+            "263114": 1,
+            "627272": 1,
+            "21876": 1,
+            "22800": 1,
+            "478804": 1
+          }
+        }
+      }
+    }
+  }
+}

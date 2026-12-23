@@ -17,6 +17,7 @@ public sealed class CurrencyLadderModule : IFeatureModule
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddMarketMapQuery(configuration);
+        services.TryAddScoped<ComparedCurrencyReader>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<GameHubContext>, CurrencyLadderSection>());
     }
 }

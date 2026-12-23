@@ -1,0 +1,17 @@
+{
+  "LiveExchange": {
+    "GameSlug": "osrs",
+    "ConnectorName": "RuneScapeWiki",
+    "MarketplaceSlug": "grand-exchange",
+    "SourceUrl": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
+    "MaximumSaleCount": 220,
+    "MinimumSaleCount": 20,
+    "LargeSalePrice": 140000000,
+    "ListedSaleCount": 10,
+    "PublishDelaySeconds": 45,
+    "RetrySeconds": 30,
+    "FetchTimeoutSeconds": 5,
+    "MaximumAgeMinutes": 60,
+    "Tint": 3
+  }
+}
