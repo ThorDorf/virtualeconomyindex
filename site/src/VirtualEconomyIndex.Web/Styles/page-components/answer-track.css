@@ -65,8 +65,18 @@
   color: var(--color-canvas);
 }
 
+/* Beside the note the marks and the three ways on would run past the edge of the page. */
+.answer-result .item-stage__foot {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .answer-result .item-stage__foot > :first-child {
   flex: none;
+}
+
+.answer-result .item-stage__actions {
+  justify-content: flex-start;
 }
 
 @media (width < 48rem) {

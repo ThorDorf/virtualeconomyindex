@@ -20,6 +20,7 @@ internal sealed class HigherOrLowerItemsQuery(
 {
     private const string CacheKeyPrefix = "HigherOrLowerItems";
     private const string FirstHourCacheKeyPrefix = "HigherOrLowerItemsOfFirstHour";
+    private const string NewestPriceDateCacheKeyPrefix = "HigherOrLowerNewestPriceDate";
 
     public async Task<HigherOrLowerItemsReadModel?> GetAsync(HigherOrLowerItemsRequest request, CancellationToken cancellationToken)
     {
@@ -195,22 +196,31 @@ internal sealed class HigherOrLowerItemsQuery(
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// The newest day with closes of any game, read once for all games: before the first own daily close every calculated close
+    /// of the range has to be looked at, which takes seconds.
+    /// </summary>
     private async Task<DateOnly?> ReadNewestPriceDateAsync(HigherOrLowerItemsRequest request, CancellationToken cancellationToken)
     {
         var oldest = request.OldestPriceDate;
         var newest = request.NewestPriceDate;
 
         // The Oracle provider cannot read a DATE column into DateOnly, so the parts are read.
-        var parts = await context.Set<ReferencePriceDaily>()
-            .AsNoTracking()
-            .Where(daily => daily.PriceDate >= oldest
-                && daily.PriceDate <= newest
-                && daily.HistoryBasis == HistoryBasis.Archive
-                && daily.ClosePrice != null)
-            .OrderByDescending(daily => daily.PriceDate)
-            .Select(daily => new { daily.PriceDate.Year, daily.PriceDate.Month, daily.PriceDate.Day })
-            .FirstOrDefaultAsync(cancellationToken);
-        return parts is null ? null : new DateOnly(parts.Year, parts.Month, parts.Day);
+        var date = await cachedQuery.GetOrCreateAsync(
+            string.Create(CultureInfo.InvariantCulture, $"{NewestPriceDateCacheKeyPrefix}:{oldest:yyyyMMdd}:{newest:yyyyMMdd}"),
+            QueryCachePolicyNames.Tool,
+            [],
+            token => context.Set<ReferencePriceDaily>()
+                .AsNoTracking()
+                .Where(daily => daily.PriceDate >= oldest
+                    && daily.PriceDate <= newest
+                    && daily.HistoryBasis == HistoryBasis.Archive
+                    && daily.ClosePrice != null)
+                .OrderByDescending(daily => daily.PriceDate)
+                .Select(daily => new PriceDateParts(daily.PriceDate.Year, daily.PriceDate.Month, daily.PriceDate.Day))
+                .FirstOrDefaultAsync(token),
+            cancellationToken);
+        return date is null ? null : new DateOnly(date.Year, date.Month, date.Day);
     }
 
     private Task<List<HigherOrLowerItemReadModel>> ReadItemsAsync(
@@ -268,4 +278,6 @@ internal sealed class HigherOrLowerItemsQuery(
             .Take(request.MaximumItemCount)
             .ToListAsync(cancellationToken);
     }
+
+    private sealed record PriceDateParts(int Year, int Month, int Day);
 }

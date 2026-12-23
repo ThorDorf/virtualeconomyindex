@@ -132,6 +132,20 @@ public sealed class HigherOrLowerItemsQueryTests(DatabaseFixture fixture) : IAsy
     }
 
     [Fact]
+    public async Task The_newest_day_is_read_once_for_all_games()
+    {
+        await using var provider = CreateProvider();
+        var query = provider.GetRequiredService<IHigherOrLowerItemsQuery>();
+        await query.GetAsync(Request, CancellationToken.None);
+
+        fixture.StatementCounter.Reset();
+        await query.GetAsync(Request with { GameSlug = "osrs" }, CancellationToken.None);
+
+        // The game and its items, not the day.
+        Assert.Equal(2, fixture.StatementCounter.Count);
+    }
+
+    [Fact]
     public async Task Runs_at_most_three_statements_and_none_when_cached()
     {
         await using var provider = CreateProvider();
