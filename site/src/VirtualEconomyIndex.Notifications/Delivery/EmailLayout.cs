@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 
@@ -73,12 +74,12 @@ public static class EmailLayout
 
         if (action is not null)
         {
-            body.Append($"<p style=\"margin:28px 0\"><a href=\"{Encode(action.Url)}\" style=\"display:inline-block;padding:16px 36px;border-radius:999px;background:{Ink};color:#ffffff;font-size:18px;line-height:22px;font-weight:600;text-decoration:none\">{Encode(action.Text)}</a></p>");
+            body.Append(CultureInfo.InvariantCulture, $"<p style=\"margin:28px 0\"><a href=\"{Encode(action.Url)}\" style=\"display:inline-block;padding:16px 36px;border-radius:999px;background:{Ink};color:#ffffff;font-size:18px;line-height:22px;font-weight:600;text-decoration:none\">{Encode(action.Text)}</a></p>");
         }
 
         foreach (var paragraph in paragraphs)
         {
-            body.Append($"<p style=\"margin:0 0 8px;font-size:16px;line-height:24px;color:{Ink}\">{Encode(paragraph)}</p>");
+            body.Append(CultureInfo.InvariantCulture, $"<p style=\"margin:0 0 8px;font-size:16px;line-height:24px;color:{Ink}\">{Encode(paragraph)}</p>");
         }
 
         if (links.Count > 0)

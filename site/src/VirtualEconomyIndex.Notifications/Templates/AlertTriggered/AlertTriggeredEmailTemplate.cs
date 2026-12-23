@@ -68,7 +68,7 @@ public sealed class AlertTriggeredEmailTemplate(
             new EmailItem(
                 values.ItemName,
                 settings.BuildPictureUrl(values.PictureAddress),
-                ground?.Of(values.PictureAddress) ?? EmailLayout.NeutralGround,
+                ground?.ColourOf(values.PictureAddress) ?? EmailLayout.NeutralGround,
                 isAboutPrice ? reached : values.ReferencePriceText ?? reached,
                 isAboutPrice ? text["AskedFor", values.ThresholdText].Value : null,
                 itemUrl));

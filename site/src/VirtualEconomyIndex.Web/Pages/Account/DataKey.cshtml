@@ -7,6 +7,7 @@
 @using VirtualEconomyIndex.Web.Pages.Tools.Shared
 @inject Microsoft.Extensions.Localization.IStringLocalizer<DataKeyModel> Text
 <require-style name="account-page" />
+<require-style name="data-key" />
 <div class="account-page">
   <p class="account-page__back"><a href="@AccountPaths.Overview"><icon name="chevron-left" size="20" />@Text["Back"]</a></p>
   @if (Model.Key is not { } key)

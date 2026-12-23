@@ -185,7 +185,7 @@ public sealed class WeeklyEmailComposer(
         return $"<img src=\"{Encode(absolute)}\" alt=\"{Encode(card.Name)}\" style=\"display:block;margin:0 auto;border:0;{style}\">";
     }
 
-    private string Ground(Card card) => ground.Of(card.ImageSourceUrl, card.GameSlug);
+    private string Ground(Card card) => ground.ColourOf(card.ImageSourceUrl, card.GameSlug);
 
     private string FrameHtml(string subject, string body, string disclaimer) => $"""
         <!DOCTYPE html>

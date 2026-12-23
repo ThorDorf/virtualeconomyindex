@@ -4,5 +4,5 @@ namespace VirtualEconomyIndex.Notifications.Delivery;
 public interface IEmailGround
 {
     /// <summary>A colour as a mail program understands it, such as <c>#ffd0c7</c>.</summary>
-    string Of(string? imageSourceUrl);
+    string ColourOf(string? imageSourceUrl);
 }

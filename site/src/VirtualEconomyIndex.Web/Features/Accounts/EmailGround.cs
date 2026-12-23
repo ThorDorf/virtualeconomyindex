@@ -11,13 +11,13 @@ public sealed class EmailGround(IItemPictureColour pictureColour) : IEmailGround
     private static readonly string[] Grounds =
         ["#ffcedc", "#ffd0c7", "#fdd5b7", "#edddb1", "#d8e5b8", "#c3eac9", "#b3ecdf", "#b0eaf4", "#bbe4ff", "#ceddff", "#e4d6ff", "#f6d0f1"];
 
-    public string Of(string? imageSourceUrl) => pictureColour.IsFramed(imageSourceUrl)
+    public string ColourOf(string? imageSourceUrl) => pictureColour.IsFramed(imageSourceUrl)
         ? PhotographGround
-        : Of(pictureColour.GetHueStep(imageSourceUrl));
+        : ColourOf(pictureColour.GetHueStep(imageSourceUrl));
 
-    public string Of(string? imageSourceUrl, string gameSlug) => pictureColour.IsFramed(imageSourceUrl)
+    public string ColourOf(string? imageSourceUrl, string gameSlug) => pictureColour.IsFramed(imageSourceUrl)
         ? PhotographGround
-        : Of(pictureColour.GetHueStep(imageSourceUrl, gameSlug));
+        : ColourOf(pictureColour.GetHueStep(imageSourceUrl, gameSlug));
 
-    private static string Of(int? step) => step is { } known ? Grounds[known % Grounds.Length] : EmailLayout.NeutralGround;
+    private static string ColourOf(int? step) => step is { } known ? Grounds[known % Grounds.Length] : EmailLayout.NeutralGround;
 }

@@ -31,7 +31,7 @@ public sealed class MagicLinkEmailTemplate(
             new EmailLink(text["Action" + suffix].Value, link),
             [],
             text["Footer"].Value,
-            alert is null ? null : new EmailItem(alert.ItemName, options.Value.BuildPictureUrl(alert.PictureAddress), ground?.Of(alert.PictureAddress) ?? EmailLayout.NeutralGround, alert.Condition, Url: link));
+            alert is null ? null : new EmailItem(alert.ItemName, options.Value.BuildPictureUrl(alert.PictureAddress), ground?.ColourOf(alert.PictureAddress) ?? EmailLayout.NeutralGround, alert.Condition, Url: link));
         return new NotificationMessage(recipientAddress, alert is null ? text["Subject"].Value : text["SubjectAlert", alert.ItemName].Value, textBody, htmlBody);
     }
 }
