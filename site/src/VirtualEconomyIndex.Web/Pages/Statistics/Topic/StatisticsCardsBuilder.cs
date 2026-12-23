@@ -22,10 +22,10 @@ public sealed class StatisticsCardsBuilder(
         {
             var path = StatisticsPaths.Topic(topic.Slug);
             var statistics = await statisticsQuery.GetAsync(topic.Slug, cancellationToken);
-            var figure = statistics?.Figures.FirstOrDefault(candidate => candidate.Key == topic.Key(topic.CardFigure));
+            var figure = statistics?.Figures.Where(candidate => candidate.HasValue && topic.CardFigures.Any(name => candidate.Key == topic.Key(name))).MaxBy(candidate => candidate.Value);
             if (figure is not null && figureText.Format(figure) is { } value && await contentDocuments.GetByUrlPathAsync(path, cancellationToken) is not null)
             {
-                cards.Add(new StatisticsCard(path, value, text["Card." + topic.CardFigure].Value, topic.Tint));
+                cards.Add(new StatisticsCard(path, value, text["Card." + figure.Key[(topic.Slug.Length + 1)..]].Value, topic.Tint));
             }
         }
 

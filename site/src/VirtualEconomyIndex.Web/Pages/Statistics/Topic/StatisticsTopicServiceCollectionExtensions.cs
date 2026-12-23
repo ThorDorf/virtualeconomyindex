@@ -21,6 +21,7 @@ public static class StatisticsTopicServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddScoped<StatisticFigureText>();
+        services.AddScoped<IndexCloseStageBuilder>();
         services.AddScoped<StatisticsStageBuilder>();
         services.AddScoped<StatisticsPicturesBuilder>();
         services.AddScoped<StatisticsCardsBuilder>();

@@ -14,4 +14,7 @@ public static class StatisticsTopics
     internal const string CaseIndexSlug = "cs2-case-index";
 
     internal static readonly string[] SkinClassKeys = ["WeaponSkin", "Knife", "Gloves"];
+
+    /// <summary>Whether the statistics count items of this class as skins.</summary>
+    public static bool IsSkin(string? itemClassKey) => SkinClassKeys.Contains(itemClassKey);
 }

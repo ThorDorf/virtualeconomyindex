@@ -17,10 +17,10 @@ public sealed class StatisticsQueryTests(DatabaseFixture fixture)
     }
 
     [Theory]
-    [InlineData(StatisticsTopics.CasePrices, "median-case-price,cheapest-case-price,cheapest-case-name,most-expensive-case-price,cases-up-30-days,cases-down-30-days,cases-valued,median-return-ratio,case-index-value")]
+    [InlineData(StatisticsTopics.CasePrices, "median-case-price,cheapest-case-price,cheapest-case-name,most-expensive-case-price,cases-up-30-days,cases-unchanged-30-days,cases-down-30-days,cases-valued,median-return-ratio,case-index-value")]
     [InlineData(StatisticsTopics.MostExpensiveSkins, "top-price,top-item-name,items-above-100,items-above-1000,items-above-10000")]
     [InlineData(StatisticsTopics.MarketplaceFees, "as-of,marketplaces-tracked,fees-confirmed")]
-    [InlineData(StatisticsTopics.SkinPriceTrends, "as-of,cs2-100-value,cs2-100-change-30-days,gainers-share-30-days,losers-share-30-days,versions-compared")]
+    [InlineData(StatisticsTopics.SkinPriceTrends, "as-of,cs2-100-value,cs2-100-change-30-days,gainers-share-30-days,unchanged-share-30-days,losers-share-30-days,versions-compared")]
     public async Task A_topic_has_its_figures_with_their_times(string topic, string expectedNames)
     {
         await using var provider = CreateProvider();
@@ -62,7 +62,7 @@ public sealed class StatisticsQueryTests(DatabaseFixture fixture)
 
         decimal Value(string name) => statistics!.Figures.Single(figure => figure.Key == "cs2-case-prices." + name).Value!.Value;
         Assert.InRange(Value("median-case-price"), Value("cheapest-case-price"), Value("most-expensive-case-price"));
-        Assert.True(Value("cases-up-30-days") + Value("cases-down-30-days") <= Value("cases-tracked"));
+        Assert.True(Value("cases-up-30-days") + Value("cases-unchanged-30-days") + Value("cases-down-30-days") <= Value("cases-tracked"));
     }
 
     [Fact]

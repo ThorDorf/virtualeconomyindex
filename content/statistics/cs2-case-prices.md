@@ -27,18 +27,14 @@ disclosure: none
 
 {{table:case-prices:all}}
 
-{{chart:index:cs2-case-index:90-days}}
-
 ## Figures to quote
 
 - As of {{statistic:cs2-case-prices.as-of}}, we follow the prices of {{statistic:cs2-case-prices.cases-tracked}} Counter-Strike 2 cases.
 - The median case costs {{statistic:cs2-case-prices.median-case-price}}: half of all cases cost less, half cost more.
 - The cheapest case is the {{statistic:cs2-case-prices.cheapest-case-name}} at {{statistic:cs2-case-prices.cheapest-case-price}}.
 - The most expensive case is the {{statistic:cs2-case-prices.most-expensive-case-name}} at {{statistic:cs2-case-prices.most-expensive-case-price}}.
-- Cases that rose in price over the last 30 days: {{statistic:cs2-case-prices.cases-up-30-days}}. Cases that fell: {{statistic:cs2-case-prices.cases-down-30-days}}.
 - The median case changed by {{statistic:cs2-case-prices.median-change-30-days}} in those 30 days.
 - Across the {{statistic:cs2-case-prices.cases-valued}} cases whose contents we can value, the median return of an opening is {{statistic:cs2-case-prices.median-return-ratio}} of the price of the case and its key, on average over many openings.
-- The VEI CS2 Case Index, which follows cases as a group, stood at {{statistic:cs2-case-prices.case-index-value}} points at the last daily close.
 
 ## How we count
 

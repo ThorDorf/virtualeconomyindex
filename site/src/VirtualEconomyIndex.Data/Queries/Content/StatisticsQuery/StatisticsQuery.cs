@@ -143,7 +143,6 @@ internal sealed class StatisticsQuery(
         figures.AddText("lowest-seller-fee-marketplaces", NamesOf(lowest));
         figures.Add("highest-seller-fee", highest, StatisticsFigureUnit.Percent);
         figures.AddText("highest-seller-fee-marketplaces", NamesOf(highest));
-        figures.Add("median-seller-fee", Median(fixedFees.Select(marketplace => marketplace.Fee)), StatisticsFigureUnit.Percent);
         return figures.ToReadModel();
 
         string? NamesOf(decimal? fee)

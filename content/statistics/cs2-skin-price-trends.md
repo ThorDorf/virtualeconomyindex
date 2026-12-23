@@ -23,15 +23,12 @@ sources:
 disclosure: none
 ---
 
-{{chart:index:cs2-100:90-days}}
-
 ## Figures to quote
 
 - As of {{statistic:cs2-skin-price-trends.as-of}}, {{statistic:cs2-skin-price-trends.gainers-share-30-days}} of Counter-Strike 2 skin prices are higher than 30 days ago.
 - Over the same 30 days, {{statistic:cs2-skin-price-trends.losers-share-30-days}} of skin prices fell.
 - The comparison covers {{statistic:cs2-skin-price-trends.versions-compared}} versions of skins, knives and gloves.
 - The VEI CS2 100, an index of one hundred leading skins, stood at {{statistic:cs2-skin-price-trends.cs2-100-value}} points at the last daily close.
-- The index changed by {{statistic:cs2-skin-price-trends.cs2-100-change-7-days}} over the 7 days to that close.
 - The index changed by {{statistic:cs2-skin-price-trends.cs2-100-change-30-days}} over the 30 days to that close.
 
 ## How we count

@@ -20,12 +20,12 @@
 {
   <section class="page-section" aria-labelledby="indexes-heading">
     <h2 id="indexes-heading">@Text["IndexesHeading"]</h2>
-    <dl class="statistic-grid">
-      @foreach (var index in Model.Indexes)
+    <ul class="m-0 mb-8 grid list-none grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4 p-0">
+      @foreach (var tile in Model.Indexes)
       {
-        <vc:statistic-tile label="@index.Name" value="@index.Value" change-percent="@index.Change30DaysPercent" methodology-url="@index.Path" />
+        <li><vc:item-graph-tile content="@tile" /></li>
       }
-    </dl>
+    </ul>
   </section>
 }
 <section class="page-section press-logos" id="@PressModel.LogosAnchor" aria-labelledby="logos-heading">

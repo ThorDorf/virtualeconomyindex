@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Lead" xml:space="preserve"><value>Figures, charts and logos for your article, video or stream.</value></data>
   <data name="LogosAction" xml:space="preserve"><value>Get the logos</value></data>
-  <data name="IndexesHeading" xml:space="preserve"><value>Our indexes, 30 days</value></data>
+  <data name="IndexesHeading" xml:space="preserve"><value>More of our indexes</value></data>
   <data name="LogosHeading" xml:space="preserve"><value>Logos</value></data>
   <data name="Logo.logo-for-light" xml:space="preserve"><value>Logo for a light background</value></data>
   <data name="Logo.logo-for-dark" xml:space="preserve"><value>Logo for a dark background</value></data>

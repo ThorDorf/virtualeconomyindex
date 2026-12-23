@@ -2,7 +2,7 @@
 title: "CS2 Marketplace Fees"
 working-title: ""
 slug: "cs2-marketplace-fees"
-description: "What Counter-Strike 2 marketplaces charge sellers: the lowest, highest and median seller fee, and a table of every fee with the date we checked it."
+description: "What Counter-Strike 2 marketplaces charge sellers: the lowest and the highest seller fee, and a table of every fee with the date we checked it."
 type: statistics
 status: published
 game: cs2
@@ -38,7 +38,6 @@ A low fee is not always the most money: try your skin in the [profit calculator]
 - That lowest fixed fee is charged by {{statistic:cs2-marketplace-fees.lowest-seller-fee-marketplaces}}.
 - The highest fixed seller fee is {{statistic:cs2-marketplace-fees.highest-seller-fee}}.
 - That highest fixed fee is charged by {{statistic:cs2-marketplace-fees.highest-seller-fee-marketplaces}}.
-- The median of the fixed seller fees is {{statistic:cs2-marketplace-fees.median-seller-fee}}.
 
 ## How we count
 

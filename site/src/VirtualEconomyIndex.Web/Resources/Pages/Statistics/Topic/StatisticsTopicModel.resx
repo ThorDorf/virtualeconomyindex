@@ -11,18 +11,11 @@
   <data name="Copy" xml:space="preserve"><value>Copy</value></data>
   <data name="Copied" xml:space="preserve"><value>Copied</value></data>
   <data name="OtherTopicsHeading" xml:space="preserve"><value>More statistics</value></data>
-  <data name="LeadingItem" xml:space="preserve"><value>Typical price of the {0}</value></data>
-  <data name="LeadingItemVersion" xml:space="preserve"><value>Typical price of the {0}, {1}</value></data>
-  <data name="Note.median-case-price" xml:space="preserve"><value>Median price of a case</value></data>
-  <data name="Note.top-price" xml:space="preserve"><value>Highest typical price</value></data>
-  <data name="Note.median-seller-fee" xml:space="preserve"><value>Median of the fixed seller fees</value></data>
-  <data name="Note.losers-share-30-days" xml:space="preserve"><value>Skins that lost value in 30 days</value></data>
   <data name="Measured.cs2-case-prices" xml:space="preserve"><value>Price of a case in United States dollars</value></data>
   <data name="Measured.most-expensive-cs2-skins" xml:space="preserve"><value>Price of an item in United States dollars</value></data>
   <data name="Measured.cs2-marketplace-fees" xml:space="preserve"><value>Seller fee in percent</value></data>
   <data name="Measured.cs2-skin-price-trends" xml:space="preserve"><value>Price change in percent</value></data>
   <data name="Lead.cs2-case-prices" xml:space="preserve"><value>Every case, its price and where it went in 30 days.</value></data>
-  <data name="Lead.most-expensive-cs2-skins" xml:space="preserve"><value>The most expensive skins, knives and gloves you can buy today.</value></data>
   <data name="Lead.cs2-marketplace-fees" xml:space="preserve"><value>What each marketplace charges when you sell a skin.</value></data>
   <data name="Lead.cs2-skin-price-trends" xml:space="preserve"><value>Did your skins go up or down in 30 days?</value></data>
   <data name="Bars.cs2-case-prices" xml:space="preserve"><value>Cases by price change in 30 days</value></data>
@@ -48,7 +41,16 @@
   <data name="Window30Days" xml:space="preserve"><value>30 days</value></data>
   <data name="Card.median-case-price" xml:space="preserve"><value>Median price of a case</value></data>
   <data name="Card.items-above-1000" xml:space="preserve"><value>Skins that cost over $1,000</value></data>
-  <data name="Card.fees-confirmed" xml:space="preserve"><value>Marketplaces, compared by seller fee</value></data>
-  <data name="Card.losers-share-30-days" xml:space="preserve"><value>Skins that lost value in 30 days</value></data>
   <data name="ShowAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="Lead.most-expensive-cs2-skins" xml:space="preserve"><value>Skins, knives and gloves that at least three marketplaces have for sale today.</value></data>
+  <data name="CloseNote" xml:space="preserve"><value>{0}, close of {1}</value></data>
+  <data name="FeeOnTop" xml:space="preserve"><value>{0} on top</value></data>
+  <data name="FeesMissing" xml:space="preserve"><value>Seller fee not confirmed yet: {0}.</value></data>
+  <data name="Note.median-case-price" xml:space="preserve"><value>Median price of a case</value></data>
+  <data name="Note.items-above-1000" xml:space="preserve"><value>cost more than $1,000</value></data>
+  <data name="Note.lowest-seller-fee" xml:space="preserve"><value>Lowest fixed seller fee</value></data>
+  <data name="Note.losers-share-30-days" xml:space="preserve"><value>of skin prices fell in 30 days</value></data>
+  <data name="Card.lowest-seller-fee" xml:space="preserve"><value>Lowest fixed seller fee</value></data>
+  <data name="Card.losers-share-30-days" xml:space="preserve"><value>of CS2 skin prices fell in 30 days</value></data>
+  <data name="Card.gainers-share-30-days" xml:space="preserve"><value>of CS2 skin prices rose in 30 days</value></data>
 </root>

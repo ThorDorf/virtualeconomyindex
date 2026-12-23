@@ -14,10 +14,10 @@ public sealed class StatisticsTopicIntegrationTests(DatabaseFixture fixture) : I
 {
     public static TheoryData<string, int, int, int> Topics => new()
     {
-        { "cs2-case-prices", 8, 3, 1 },
+        { "cs2-case-prices", 6, 3, 1 },
         { "most-expensive-cs2-skins", 5, 3, 1 },
         { "cs2-marketplace-fees", 2, 3, 0 },
-        { "cs2-skin-price-trends", 5, 3, 2 },
+        { "cs2-skin-price-trends", 4, 3, 2 },
     };
 
     public Task InitializeAsync() => fixture.ResetAsync();
@@ -44,7 +44,9 @@ public sealed class StatisticsTopicIntegrationTests(DatabaseFixture fixture) : I
         Assert.All(rows, row => Assert.NotEmpty(row.QuerySelectorAll("a.item-card__link")));
         Assert.Contains($"https://virtualeconomyindex.com/statistics/{topic}/", page.QuerySelector("[data-citation]")!.TextContent, StringComparison.Ordinal);
         Assert.Contains("\"Dataset\"", page.QuerySelector("script[type='application/ld+json']")!.TextContent, StringComparison.Ordinal);
-        Assert.Equal(3, page.QuerySelectorAll("a.statistics-card[href^='/statistics/']").Length);
+
+        // The sample database has too few fixed fees for a lowest one, so the page of the fees gets no card.
+        Assert.Equal(topic == "cs2-marketplace-fees" ? 3 : 2, page.QuerySelectorAll("a.statistics-card[href^='/statistics/']").Length);
         Assert.Null(page.QuerySelector("meta[name='robots'][content*='noindex']"));
     }
 

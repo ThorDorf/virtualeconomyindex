@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Content;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Calculators.MarketplaceProfit;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -38,6 +39,7 @@ public sealed partial class StatisticsPicturesBuilder(
         ArgumentNullException.ThrowIfNull(topic);
         ArgumentNullException.ThrowIfNull(statistics);
 
+        var note = topic.Slug == StatisticsTopics.MarketplaceFees ? await UnconfirmedFeesAsync(cancellationToken) : null;
         var (bars, rows) = topic.Slug switch
         {
             StatisticsTopics.CasePrices => (Bars("cases-up-30-days", "cases-unchanged-30-days", "cases-down-30-days"), await CaseRowsAsync(cancellationToken)),
@@ -46,7 +48,7 @@ public sealed partial class StatisticsPicturesBuilder(
             StatisticsTopics.SkinPriceTrends => (Bars("gainers-share-30-days", "unchanged-share-30-days", "losers-share-30-days"), await MoverRowsAsync(cancellationToken)),
             _ => ([], (IReadOnlyList<StatisticsCardRow>)[]),
         };
-        return new StatisticsPictures(text["Bars." + topic.Slug].Value, bars, [.. rows.Where(row => row.Items.Count > 0)]);
+        return new StatisticsPictures(text["Bars." + topic.Slug].Value, bars, note, [.. rows.Where(row => row.Items.Count > 0)]);
 
         // Shares are already of one hundred; the steps of a price are each part of the lowest one, and counts are parts of their sum.
         IReadOnlyList<ShareBar> Bars(params string[] names)
@@ -74,20 +76,34 @@ public sealed partial class StatisticsPicturesBuilder(
     {
         var confirmed = (await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces
             .Where(marketplace => marketplace.Fees.IsConfirmed)
-            .Select(marketplace => (marketplace.Name, Percent: marketplace.Fees.Schedule.SellerFeePercent ?? UsualFee(marketplace.Fees.Notes.Seller), Varies: marketplace.Fees.Notes.Seller is not null))
+            .Select(marketplace => (marketplace.Name, Percent: marketplace.Fees.Schedule.SellerFeePercent ?? UsualFee(marketplace.Fees.Notes.Seller), Varies: marketplace.Fees.Notes.Seller is not null, IsOnTop: marketplace.Fees.Schedule.FeeModel == MarketplaceFeeModel.SteamExact))
             .Where(marketplace => marketplace.Percent is not null)
-            .Select(marketplace => (marketplace.Name, Fee: marketplace.Percent!.Value, marketplace.Varies))
+            .Select(marketplace => (marketplace.Name, Fee: marketplace.Percent!.Value, marketplace.Varies, marketplace.IsOnTop))
             .OrderBy(marketplace => marketplace.Fee)
             .ThenBy(marketplace => marketplace.Name, StringComparer.Ordinal)
             .ToList();
-        var highest = confirmed.Count == 0 ? 0m : confirmed.Max(marketplace => marketplace.Fee);
+        var highest = confirmed.Count == 0 ? 0m : confirmed.Max(marketplace => ShareOfPrice(marketplace.Fee, marketplace.IsOnTop));
         return
         [
             .. confirmed.Select(marketplace => new ShareBar(
                 marketplace.Name,
-                highest == 0m ? 0m : 100m * marketplace.Fee / highest,
-                marketplace.Varies ? text["UsualFee", formatter.FormatSharePercent(marketplace.Fee)].Value : formatter.FormatSharePercent(marketplace.Fee))),
+                highest == 0m ? 0m : 100m * ShareOfPrice(marketplace.Fee, marketplace.IsOnTop) / highest,
+                marketplace.IsOnTop ? text["FeeOnTop", formatter.FormatSharePercent(marketplace.Fee)].Value
+                : marketplace.Varies ? text["UsualFee", formatter.FormatSharePercent(marketplace.Fee)].Value
+                : formatter.FormatSharePercent(marketplace.Fee))),
         ];
+
+        // A fee on top of what the seller asks is a smaller part of what the buyer pays; the bars compare that part.
+        static decimal ShareOfPrice(decimal fee, bool isOnTop) => isOnTop ? 100m * fee / (100m + fee) : fee;
+    }
+
+    private async Task<string?> UnconfirmedFeesAsync(CancellationToken cancellationToken)
+    {
+        var names = (await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces
+            .Where(marketplace => !marketplace.Fees.IsConfirmed || (marketplace.Fees.Schedule.SellerFeePercent is null && UsualFee(marketplace.Fees.Notes.Seller) is null))
+            .Select(marketplace => marketplace.Name)
+            .ToList();
+        return names.Count == 0 ? null : text["FeesMissing", string.Join(", ", names)].Value;
     }
 
     /// <summary>The rate a note about a varying fee opens with, such as "8% (6% on high-value items)"; null for a range or a text.</summary>
@@ -145,7 +161,7 @@ public sealed partial class StatisticsPicturesBuilder(
 
         async Task<IReadOnlyList<ItemGridEntry>> ReadAsync(MoversDirection direction) =>
         [
-            .. ((await moversQuery.GetAsync(GameSlug, MoversWindowKeys.Days30, direction, cancellationToken))?.Rows ?? []).Take(RowSize).Select(row => new ItemGridEntry(
+            .. ((await moversQuery.GetAsync(GameSlug, MoversWindowKeys.Days30, direction, cancellationToken))?.Rows ?? []).Where(row => StatisticsTopics.IsSkin(row.ItemClassKey)).Take(RowSize).Select(row => new ItemGridEntry(
                 row.ItemName,
                 MoversPaths.Item(GameSlug, row.ItemSlug),
                 row.ImageSourceUrl,

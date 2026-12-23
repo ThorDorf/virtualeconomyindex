@@ -5,8 +5,13 @@
 @using VirtualEconomyIndex.Web.Pages.Statistics.Topic
 @inject Microsoft.Extensions.Localization.IStringLocalizer<StatisticsTopicModel> Text
 <require-script name="copy-text" />
+<require-style name="statistics-cards" />
 <vc:stage content="@Model.Stage" />
 <vc:share-bars label="@Model.Pictures.BarsLabel" tint="@Model.Stage.Tint" bars="@Model.Pictures.Bars" />
+@if (Model.Pictures.BarsNote is not null)
+{
+  <p class="statistics-bars-note">@Model.Pictures.BarsNote</p>
+}
 @for (var index = 0; index < Model.Pictures.Rows.Count; index++)
 {
   var row = Model.Pictures.Rows[index];

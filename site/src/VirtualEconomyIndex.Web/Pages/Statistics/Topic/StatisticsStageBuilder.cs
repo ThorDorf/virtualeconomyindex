@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries.Content;
-using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
@@ -9,12 +9,14 @@ using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 namespace VirtualEconomyIndex.Web.Pages.Statistics.Topic;
 
 /// <summary>
-/// The opening of a statistics page: the line of the index the text draws, or else the headline figure. The page of the most
+/// The opening of a statistics page: the line of its index, or else the headline figure. The page of the most
 /// expensive skins shows the item that leads the ranking today.
 /// </summary>
 public sealed class StatisticsStageBuilder(
     IEditorialShowcaseBuilder showcaseBuilder,
     IStatisticsQuery statisticsQuery,
+    IIndexListQuery indexListQuery,
+    IndexCloseStageBuilder indexStageBuilder,
     StatisticFigureText figureText,
     IStringLocalizer<StatisticsTopicModel> text)
 {
@@ -31,13 +33,16 @@ public sealed class StatisticsStageBuilder(
         ArgumentNullException.ThrowIfNull(statistics);
         ArgumentNullException.ThrowIfNull(document);
 
-        var showcase = await showcaseBuilder.BuildAsync(document, cancellationToken);
-        var stage = showcase.ToStage(document.FrontMatter.Title, text["Lead." + topic.Slug].Value, trail) with
+        var index = topic.IndexSlug is null ? null : (await indexListQuery.GetAsync(cancellationToken)).Indexes.FirstOrDefault(candidate => candidate.Slug == topic.IndexSlug);
+        var indexStage = indexStageBuilder.Build(index, document.FrontMatter.Title, trail);
+        var stage = (indexStage ?? new StageContent(document.FrontMatter.Title, Trail: trail)) with
         {
+            Lead = text["Lead." + topic.Slug].Value,
+            Tint = topic.Tint,
             ActionText = text["CiteAction"].Value,
             ActionUrl = CitationAnchor,
         };
-        if (showcase.Points.Count > 1)
+        if (indexStage is not null)
         {
             return stage;
         }
@@ -63,15 +68,8 @@ public sealed class StatisticsStageBuilder(
             return stage;
         }
 
-        // The builder finds the picture and its colour; the number stays that of the dearest version, not of the version its page opens with.
-        var item = items[0];
         var showcase = await showcaseBuilder.BuildAsync(
-            document with { FrontMatter = document.FrontMatter with { RelatedItems = [item.ItemSlug] } }, cancellationToken);
-        return stage with
-        {
-            ImageKey = showcase.ImageKey,
-            Tint = showcase.Tint,
-            Note = VariantLabels.Shown(item.VariantLabel) is { } label ? text["LeadingItemVersion", item.ItemName, label].Value : text["LeadingItem", item.ItemName].Value,
-        };
+            document with { FrontMatter = document.FrontMatter with { RelatedItems = [items[0].ItemSlug] } }, cancellationToken);
+        return stage with { ImageKey = showcase.ImageKey, Tint = showcase.Tint ?? stage.Tint };
     }
 }

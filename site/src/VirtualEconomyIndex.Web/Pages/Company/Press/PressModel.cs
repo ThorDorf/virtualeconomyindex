@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Embeds;
@@ -29,6 +30,7 @@ public sealed class PressModel(
     IIndexListQuery indexListQuery,
     IndexPageBodyBuilder indexText,
     StatisticsCardsBuilder cardsBuilder,
+    IndexCloseStageBuilder indexStageBuilder,
     EmbedLinks embedLinks,
     IStringLocalizer<EmbedModule> embedText,
     IStringLocalizer<PressModel> text,
@@ -39,8 +41,8 @@ public sealed class PressModel(
 
     public StageContent Stage { get; private set; } = null!;
 
-    /// <summary>Every index with a daily close, and the sentence to cite it with.</summary>
-    public IReadOnlyList<PressIndex> Indexes { get; private set; } = [];
+    /// <summary>The indexes, each with its line.</summary>
+    public IReadOnlyList<ItemGraphTileContent> Indexes { get; private set; } = [];
 
     /// <summary>The statistics pages, each with its figure of today.</summary>
     public IReadOnlyList<StatisticsCard> Statistics { get; private set; } = [];
@@ -60,16 +62,11 @@ public sealed class PressModel(
         var live = (await indexListQuery.GetAsync(cancellationToken)).Indexes
             .Where(index => index.CurrentValue is not null && indexText.UnitOf(index.Slug) == ChartUnit.IndexPoints)
             .ToList();
-        Indexes =
-        [
-            .. live.Select(index => new PressIndex(
-                index.Name,
-                IndexPageBodyBuilder.IndexPath(index.Slug),
-                indexText.FormatValue(index.Slug, index.CurrentValue!.Value),
-                index.Change30DaysPercent)),
-        ];
+        Indexes = indexText.BuildTilesOf(live.Skip(1));
         Statistics = await cardsBuilder.BuildAsync(shownTopic: null, cancellationToken);
-        Stage = BuildStage(live.Count == 0 ? null : live[0]);
+        var stage = indexStageBuilder.Build(live.Count == 0 ? null : live[0], Document.FrontMatter.Title, Trail)
+            ?? new StageContent(Document.FrontMatter.Title, Trail: Trail);
+        Stage = stage with { Lead = text["Lead"].Value, ActionText = text["LogosAction"].Value, ActionUrl = "#" + LogosAnchor };
         if (live.Count > 0 && embedLinks.IsEnabled)
         {
             var frame = EmbedLinks.IndexFrame(live[0].Slug);
@@ -80,40 +77,5 @@ public sealed class PressModel(
         }
 
         return Page();
-    }
-
-    private StageContent BuildStage(IndexListEntryReadModel? index)
-    {
-        var frontMatter = Document.FrontMatter;
-        var stage = new StageContent(
-            frontMatter.Title,
-            Lead: text["Lead"].Value,
-            Tint: indexText.StageHue(index?.Slug ?? string.Empty),
-            ActionText: text["LogosAction"].Value,
-            ActionUrl: "#" + LogosAnchor,
-            Trail: Trail);
-        if (index is null)
-        {
-            return stage;
-        }
-
-        // The stage of the index itself, so that the number, its change and its line are those of the index page.
-        var points = IndexPageBodyBuilder.EndAtCurrentValue(
-            [.. index.Sparkline.Select(point => new ChartPoint(point.Date, point.Value))], index.CurrentValue, index.CurrentValueAtUtc);
-        return indexText.BuildStage(
-            index.Slug,
-            frontMatter.Title,
-            Trail,
-            points,
-            indexText.FormatValue(index.Slug, index.CurrentValue!.Value),
-            index.Change30DaysPercent,
-            index.Name,
-            index.CurrentValueAtUtc) with
-        {
-            Lead = stage.Lead,
-            ActionText = stage.ActionText,
-            ActionUrl = stage.ActionUrl,
-            Identifier = null,
-        };
     }
 }

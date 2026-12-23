@@ -25,7 +25,7 @@ public sealed class PressIntegrationTests(DatabaseFixture fixture) : IAsyncLifet
         var page = new HtmlParser().ParseDocument(html);
 
         Assert.Equal("Press and media kit", Assert.Single(page.QuerySelectorAll("h1")).TextContent.Trim());
-        Assert.Contains("1,042.37", page.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("VEI CS2 100, close of ", page.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
         Assert.Equal(2, page.QuerySelector("main")!.TextContent.Split(SentenceToPaste).Length);
         Assert.Contains("Creative Commons Attribution 4.0", html, StringComparison.Ordinal);
         Assert.NotNull(page.QuerySelector("#embed-snippet"));
