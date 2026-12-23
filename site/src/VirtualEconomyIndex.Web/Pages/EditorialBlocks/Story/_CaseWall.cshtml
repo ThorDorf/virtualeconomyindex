@@ -1,0 +1,23 @@
+@using VirtualEconomyIndex.Web.Features.Content.StoryShortCodes
+@model CaseWallViewModel
+@addTagHelper *, VirtualEconomyIndex.Web
+<require-style name="story" />
+<div class="case-wall">
+  <dl class="case-wall__sum">
+    <div><dt>@Model.PaidLabel</dt><dd class="numeric">@Model.Paid</dd></div>
+    <div><dt>@Model.ReceivedLabel</dt><dd class="numeric">@Model.Received</dd></div>
+  </dl>
+  @foreach (var row in Model.Rows)
+  {
+      <div class="case-wall__row case-wall__row--@(row.Finds.Count switch { 1 => "single", <= 6 => "few", <= 24 => "some", _ => "many" })" data-item-tint="@(row.Tint?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "none")">
+        <p class="case-wall__caption"><strong>@row.Count</strong> <span class="numeric">@row.Value</span></p>
+        <ul class="case-wall__finds">
+          @foreach (var find in row.Finds)
+          {
+              <li><a href="@find.Url" title="@find.Name, @find.Price"><item-image image-key="@find.ImageKey" alt="@find.Name, @find.Price" size="@(row.Finds.Count <= 6 ? 256 : 128)" /></a></li>
+          }
+        </ul>
+      </div>
+  }
+  <p class="case-wall__note"><small>@Model.Note</small></p>
+</div>

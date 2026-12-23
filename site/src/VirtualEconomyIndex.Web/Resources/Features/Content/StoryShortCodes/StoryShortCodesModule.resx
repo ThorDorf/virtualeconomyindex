@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OpenUntilKnife" xml:space="preserve"><value>Open cases until you get a knife</value></data>
+  <data name="BuyTheKnife" xml:space="preserve"><value>Buy the knife</value></data>
+  <data name="TheCase" xml:space="preserve"><value>The case</value></data>
+  <data name="TheKey" xml:space="preserve"><value>The key</value></data>
+  <data name="WallCount" xml:space="preserve"><value>{0} skins</value></data>
+  <data name="WallCountOne" xml:space="preserve"><value>{0} skin</value></data>
+  <data name="WallValue" xml:space="preserve"><value>{0} together</value></data>
+  <data name="WallValueOne" xml:space="preserve"><value>{0}</value></data>
+  <data name="WallPaid" xml:space="preserve"><value>You pay</value></data>
+  <data name="WallReceived" xml:space="preserve"><value>You get</value></data>
+  <data name="WallNote" xml:space="preserve"><value>A typical 100 openings, by Valve's odds and today's prices. Tap a skin for its page.</value></data>
+  <data name="Cents" xml:space="preserve"><value>{0}¢</value></data>
+  <data name="BoardNote" xml:space="preserve"><value>Average for one dollar spent on the case and its key, at today's prices.</value></data>
+</root>

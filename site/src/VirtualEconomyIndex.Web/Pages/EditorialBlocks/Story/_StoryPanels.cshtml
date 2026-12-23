@@ -1,0 +1,18 @@
+@using VirtualEconomyIndex.Web.Features.Content.StoryShortCodes
+@model StoryPanelsViewModel
+@addTagHelper *, VirtualEconomyIndex.Web
+<require-style name="story" />
+<div class="story-panels@(Model.Panels.Count == 1 ? " story-panels--single" : null)">
+  @foreach (var panel in Model.Panels)
+  {
+      <a class="story-panel" href="@panel.Url" data-item-tint="@(panel.Tint?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "none")">
+        <item-image class="story-panel__picture" image-key="@panel.ImageKey" alt="" size="512" />
+        <span class="story-panel__label">@panel.Label</span>
+        @if (panel.Kind is not null)
+        {
+            <span class="story-panel__kind">@panel.Kind</span>
+        }
+        <strong class="story-panel__number numeric">@panel.Number</strong>
+      </a>
+  }
+</div>
