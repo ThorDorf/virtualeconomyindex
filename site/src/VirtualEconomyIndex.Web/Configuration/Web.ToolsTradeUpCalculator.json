@@ -7,6 +7,9 @@
       "ExampleCounts": [ 5, 3, 2 ],
       "OfferedSkins": 30,
       "MaximumOfferedReturnPercent": 40,
+      "MinimumMarketplaces": 2,
+      "MaximumPriceSpreadPercent": 30,
+      "MaximumPriceAgeHours": 24,
       "Examples": [
         { "Name": "Glock-18 | Vogue (Field-Tested)", "FloatValue": "0.20" },
         { "Name": "XM1014 | XOXO (Field-Tested)", "FloatValue": "0.20" },

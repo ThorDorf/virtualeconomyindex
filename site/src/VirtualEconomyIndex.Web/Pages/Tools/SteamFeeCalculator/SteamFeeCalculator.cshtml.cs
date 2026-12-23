@@ -60,7 +60,11 @@ public sealed class SteamFeeCalculatorModel(
 
         var minimumCents = IsSellerAmount ? MoneyAmountParser.MinimumCents : SteamMarketFeeCalculator.MinimumBuyerPriceCents(Rates);
         var itemCents = Item?.DefaultVariant()?.ReferencePrice is { } price ? CentRounding.RoundHalfUp(price.Amount * 100m) : 0;
-        var text = ToolPriceScale.Read(Request.Query, AmountField) ?? ToolPriceScale.TextOf(Math.Max(itemCents, minimumCents));
+        var startCents = Math.Max(itemCents, minimumCents);
+
+        // Steam cannot charge every amount, so the price of an item becomes the nearest one below that it can.
+        var text = ToolPriceScale.Read(Request.Query, AmountField)
+            ?? ToolPriceScale.TextOf(IsSellerAmount ? startCents : SteamMarketFeeCalculator.FromBuyerPrice(startCents, Rates).BuyerPaysCents);
         if (ToolInputReader.TryReadMoney(text, minimumCents, out var cents))
         {
             var split = IsSellerAmount

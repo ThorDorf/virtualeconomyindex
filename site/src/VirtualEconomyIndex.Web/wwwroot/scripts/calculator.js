@@ -1,4 +1,4 @@
-/* size-budget-bytes: 3072 */
+/* size-budget-bytes: 3584 */
 // A tool changes in place: a link to another state of the tool, or a field that changes, loads that state from the server and
 // swaps the parts of the page that carry an id and data-part. One change is loaded at a time, so that quick taps all count.
 const waiting = [];
@@ -84,3 +84,10 @@ document.addEventListener("submit", (event) => {
   clearTimeout(timer);
   run({ form, field: document.activeElement });
 });
+
+// On a phone the strip repeats the answer while the large one is out of view.
+const reminder = document.getElementById("tool-reminder");
+const heading = document.querySelector(".tool__heading");
+if (reminder && heading) {
+  new IntersectionObserver(([entry]) => reminder.toggleAttribute("data-shown", !entry.isIntersecting && entry.boundingClientRect.top < 0)).observe(heading);
+}

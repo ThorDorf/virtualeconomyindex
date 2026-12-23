@@ -37,10 +37,11 @@
   <data name="SearchLabel" xml:space="preserve"><value>Find a skin</value></data>
   <data name="Rarity" xml:space="preserve"><value>{0}</value></data>
   <data name="CardNote" xml:space="preserve"><value>{0} chance</value></data>
-  <data name="CardsHeading" xml:space="preserve"><value>You get one of these</value></data>
   <data name="Purpose" xml:space="preserve"><value>Ten skins in, one better skin out. Tap a skin to put it in.</value></data>
   <data name="StatTrak" xml:space="preserve"><value>StatTrak</value></data>
   <data name="WithSteamFee" xml:space="preserve"><value>After the Steam fee</value></data>
   <data name="WithoutSteamFee" xml:space="preserve"><value>Before fees</value></data>
   <data name="PriceNote" xml:space="preserve"><value>At today's typical price across marketplaces.</value></data>
+  <data name="CardsHeading" xml:space="preserve"><value>You get one of these {0}</value></data>
+  <data name="Surprise" xml:space="preserve"><value>Find me a good one</value></data>
 </root>

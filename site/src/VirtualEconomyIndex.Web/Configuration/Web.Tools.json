@@ -1,14 +1,12 @@
 {
   "Tools": {
-    "GlossaryLinksEnabled": false,
-    "MethodologyLinksEnabled": false,
     "OfferedItems": 30,
     "ItemGroups": {
       "cs2": [ "popular", "knives", "gloves", "rifles", "pistols", "smgs", "heavy", "stickers", "agents" ]
     },
     "Pictures": {
       "what-if-you-had-bought": "awp-dragon-lore",
-      "steam-fee-calculator": "clutch-case",
+      "steam-fee-calculator": "awp-asiimov",
       "float-ranges": "ak-47-case-hardened",
       "profit-calculator": "butterfly-knife-fade",
       "case-expected-value": "kilowatt-case",

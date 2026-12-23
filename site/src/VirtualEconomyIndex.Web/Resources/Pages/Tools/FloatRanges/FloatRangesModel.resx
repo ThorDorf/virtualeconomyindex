@@ -7,39 +7,14 @@
   <data name="Title" xml:space="preserve"><value>CS2 Float Ranges and Wear Values Lookup</value></data>
   <data name="Description" xml:space="preserve"><value>See which wear exteriors a Counter-Strike 2 float range can have, with the float interval of each and the share of the range it covers. No sign-in needed.</value></data>
   <data name="Heading" xml:space="preserve"><value>CS2 float ranges and wear values</value></data>
-  <data name="Formula" xml:space="preserve"><value>Share of range = (highest float of the exterior − lowest float of the exterior) ÷ (highest float of the range − lowest float of the range). Only the part of an exterior inside the range counts.</value></data>
-  <data name="HowItWorks" xml:space="preserve"><value>An item's own minimum and maximum float limit which exteriors it can have. An item whose range starts at 0.10, for example, has no Factory New version, because none of its possible floats falls below 0.07. For a float range, the calculator reports each exterior that overlaps it, the interval of that exterior and the share of the range it covers.</value></data>
-  <data name="WorkedExample" xml:space="preserve"><value>Take a float range from 0.10 to 0.70. Because the range starts at 0.10, there is no Factory New version. Minimal Wear covers 0.10 to 0.15, which is 8.3 percent of the range. Field-Tested covers 0.15 to 0.38, which is 38.3 percent. Well-Worn covers 0.38 to 0.45, which is 11.7 percent. Battle-Scarred covers 0.45 to 0.70, which is 41.7 percent. A float of 0.1500 is Field-Tested.</value></data>
-  <data name="Question1" xml:space="preserve"><value>What is a float value?</value></data>
-  <data name="Answer1" xml:space="preserve"><value>A float value is a number from 0.00 to 1.00 that places a skin in one of the five wear exteriors. Lower values are less worn: Factory New starts at 0.00, and Battle-Scarred runs up to 1.00.</value></data>
-  <data name="Question2" xml:space="preserve"><value>Does float change over time?</value></data>
-  <data name="Answer2" xml:space="preserve"><value>The exterior intervals on this page are fixed. This page does not track the float of any single item over time.</value></data>
-  <data name="Question3" xml:space="preserve"><value>Why does my skin have no Factory New version?</value></data>
-  <data name="Answer3" xml:space="preserve"><value>Factory New needs a float below 0.07. If the skin's own range starts at or above 0.07, none of its possible floats falls in that interval, so the item has no Factory New version. The same logic applies to every exterior.</value></data>
-  <data name="Question4" xml:space="preserve"><value>How much more is a low float worth?</value></data>
-  <data name="Answer4" xml:space="preserve"><value>It depends on the skin. The step from one exterior to the next is usually the largest, which is why a skin just below 0.07 can cost clearly more than one just above it. Within one exterior, a very low float can add something on skins where wear is easy to see, and close to nothing on others. Choose a skin above to compare the reference prices of its exteriors.</value></data>
-  <data name="ItemLabel" xml:space="preserve"><value>Skin (optional)</value></data>
-  <data name="ItemHelp" xml:space="preserve"><value>Start typing a name. The skin fills in its own float range.</value></data>
-  <data name="ItemUnknown" xml:space="preserve"><value>We do not know this item, or it has no float range.</value></data>
-  <data name="PriceColumn" xml:space="preserve"><value>Reference price</value></data>
-  <data name="ReferencePriceSource" xml:space="preserve"><value>Reference price across marketplaces</value></data>
-  <data name="MinimumLabel" xml:space="preserve"><value>Lowest float</value></data>
-  <data name="MaximumLabel" xml:space="preserve"><value>Highest float</value></data>
-  <data name="FloatLabel" xml:space="preserve"><value>Float to look up</value></data>
-  <data name="FloatHelp" xml:space="preserve"><value>The float of one skin, such as 0.15.</value></data>
-  <data name="MinimumInvalid" xml:space="preserve"><value>Enter a value from 0.00 to 1.00.</value></data>
-  <data name="MaximumInvalid" xml:space="preserve"><value>Enter a value from 0.00 to 1.00 that is above the minimum.</value></data>
-  <data name="FloatInvalid" xml:space="preserve"><value>Enter a float from {0} to {1}.</value></data>
-  <data name="ResultCaption" xml:space="preserve"><value>Exteriors for a float range from {0} to {1}</value></data>
-  <data name="ExteriorColumn" xml:space="preserve"><value>Exterior</value></data>
-  <data name="FromColumn" xml:space="preserve"><value>Float from</value></data>
-  <data name="ToColumn" xml:space="preserve"><value>Float to</value></data>
-  <data name="ShareColumn" xml:space="preserve"><value>Share of range</value></data>
-  <data name="NotInRange" xml:space="preserve"><value>Not available in this range: {0}.</value></data>
-  <data name="StandardHeading" xml:space="preserve"><value>Standard float ranges</value></data>
-  <data name="StandardIntro" xml:space="preserve"><value>Every skin has a float value from 0.00 to 1.00, and its exterior depends on where that value falls. The five exteriors use these intervals. The lower bound is included and the upper bound is not, except for Battle-Scarred, which includes 1.00.</value></data>
-  <data name="StandardCaption" xml:space="preserve"><value>The five exteriors</value></data>
-  <data name="FloatAnswerLabel" xml:space="preserve"><value>A float of {0} is</value></data>
-  <data name="WidestAnswerLabel" xml:space="preserve"><value>The largest part of this range is</value></data>
   <data name="Purpose" xml:space="preserve"><value>Slide from new to worn and watch the price.</value></data>
+  <data name="ItemUnknown" xml:space="preserve"><value>This item has no wear. Pick another one below.</value></data>
+  <data name="AnswerWithoutPrice" xml:space="preserve"><value>This wear is</value></data>
+  <data name="NoPrice" xml:space="preserve"><value>No current price for this wear.</value></data>
+  <data name="NoPriceShort" xml:space="preserve"><value>No price</value></data>
+  <data name="PriceNote" xml:space="preserve"><value>Typical price across marketplaces.</value></data>
+  <data name="FloatLabel" xml:space="preserve"><value>Float</value></data>
+  <data name="RowsHeading" xml:space="preserve"><value>Every wear and its price</value></data>
+  <data name="Range" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="Show" xml:space="preserve"><value>Show</value></data>
 </root>

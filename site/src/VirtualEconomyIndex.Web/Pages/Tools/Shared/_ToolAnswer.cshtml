@@ -1,6 +1,9 @@
 @model VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolAnswer
+@functions {
+  private static string? Colour(int direction) => direction switch { > 0 => "tool__value--gain", < 0 => "tool__value--loss", _ => null };
+}
 <p class="tool__label">@Model.Label</p>
-<p class="tool__value numeric">@Model.Value</p>
+<p class="tool__value numeric @Colour(Model.Direction)">@Model.Value</p>
 @if (Model.Note is not null)
 {
   <p class="tool__note">@Model.Note</p>
@@ -12,7 +15,7 @@
     {
       <div>
         <dt>@fact.Label</dt>
-        <dd class="numeric">@fact.Value</dd>
+        <dd class="numeric @Colour(fact.Direction)">@fact.Value</dd>
       </div>
     }
   </dl>

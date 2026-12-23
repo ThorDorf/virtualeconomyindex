@@ -31,6 +31,18 @@ public sealed class TradeUpCalculatorOptions
     [Range(typeof(decimal), "0", "1000")]
     public decimal MaximumOfferedReturnPercent { get; set; } = 40m;
 
+    /// <summary>A contract the page recommends by itself uses only prices from at least this many marketplaces.</summary>
+    [Range(1, 20)]
+    public int MinimumMarketplaces { get; set; } = 2;
+
+    /// <summary>And only prices whose highest marketplace is at most this much above the lowest.</summary>
+    [Range(typeof(decimal), "0", "1000")]
+    public decimal MaximumPriceSpreadPercent { get; set; } = 30m;
+
+    /// <summary>And only prices calculated in the last hours.</summary>
+    [Range(1, 720)]
+    public int MaximumPriceAgeHours { get; set; } = 24;
+
     /// <summary>The contracts the page opens with when no skin pays off, ten of one skin each; the first one with a price for everything is shown.</summary>
     [MaxLength(ITradeUpContractQuery.MaximumReferences)]
     public IList<TradeUpExampleOptions> Examples { get; } = [];

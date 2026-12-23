@@ -15,7 +15,7 @@ public sealed record ToolPicture(string Name, string? ImageKey, string? Url, str
     {
         ArgumentNullException.ThrowIfNull(item);
         return new(
-            item.Item.Name,
+            ToolItemName.Shown(item.Item.Name),
             item.Item.ImageSourceUrl,
             item.IndexState == IndexState.Hidden ? null : $"/{item.Game.Slug}/items/{item.Item.Slug}/",
             variant is null || variant.Label == item.Item.Name ? null : VariantLabels.Shown(variant.Label));

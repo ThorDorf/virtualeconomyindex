@@ -15,11 +15,11 @@
   <data name="ModeLabel" xml:space="preserve"><value>What you set</value></data>
   <data name="ModeBuyerPays" xml:space="preserve"><value>Set the price</value></data>
   <data name="ModeSellerReceives" xml:space="preserve"><value>Set what you receive</value></data>
-  <data name="RowsHeading" xml:space="preserve"><value>Where the {0} go</value></data>
   <data name="SellerLine" xml:space="preserve"><value>You</value></data>
   <data name="SteamLine" xml:space="preserve"><value>Steam</value></data>
   <data name="PublisherLine" xml:space="preserve"><value>Counter-Strike 2</value></data>
   <data name="WalletNote" xml:space="preserve"><value>Paid into your Steam Wallet. It cannot be withdrawn.</value></data>
   <data name="Unreachable" xml:space="preserve"><value>Steam cannot charge exactly {0}. The nearest price below is {1}.</value></data>
   <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="RowsHeading" xml:space="preserve"><value>Where the {0} goes</value></data>
 </root>

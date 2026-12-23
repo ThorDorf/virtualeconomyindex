@@ -22,11 +22,12 @@
         new(Text["ExpectedValueLabel"].Value, Dollars(result.ExpectedValueCents!.Value)),
         new(Text["ChanceLabel"].Value, Formatter.FormatSharePercent(result.ChanceOfProfitPercent!.Value)),
       ],
-      Text["PriceNote"].Value),
+      Text["PriceNote"].Value,
+      Math.Sign(profit)),
     _ => new ToolAnswer(Text["CostLabel"].Value, Dollars(result.CostCents), [], Text["Unpriced", result.UnpricedOutcomeCount].Value),
   };
-  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(Model.Tint, answer is null ? null : $"{answer.Label}: {answer.Value}");
-  var results = new ToolResults(Text["CardsHeading"].Value, Model.Outcomes
+  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(Model.Tint, answer);
+  var results = new ToolResults(Text["CardsHeading", Model.Outcomes.Count].Value, Model.Outcomes
     .OrderByDescending(row => row.Outcome.PriceCents)
     .Select(row => new ToolStripItem(
       row.Outcome.ItemKey,
@@ -42,6 +43,10 @@
   {
     <partial name="~/Pages/Tools/Shared/_ToolAnswer.cshtml" model="answer" />
     <vc:choice-control label="@Text["FeeChoiceLabel"].Value" items="@(new List<ChoiceItem> { new(Text["WithSteamFee"].Value, Model.AddressWithSteamFee(true), Model.IsSteamFeeApplied, "nofollow"), new(Text["WithoutSteamFee"].Value, Model.AddressWithSteamFee(false), !Model.IsSteamFeeApplied, "nofollow") })" />
+    @if (Model.SurpriseAddress is not null)
+    {
+      <p class="tool__action"><a class="item-stage__button" id="trade-up-surprise" href="@Model.SurpriseAddress" rel="nofollow">@Text["Surprise"]</a></p>
+    }
   }
   else
   {

@@ -104,14 +104,21 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
 
     /// <summary>What the tool layout prints around the tool: keys <c>Heading</c> and <c>Purpose</c>, the trail and the other tools.</summary>
     /// <param name="tint">The colour of the ground, usually that of the item on it; null for the colour of the tool.</param>
-    /// <param name="status">The answer in one sentence for screen readers.</param>
-    public ToolFrame BuildFrame(int? tint, string? status) => new(
+    /// <param name="answer">The answer, or null when a value is wrong.</param>
+    public ToolFrame BuildFrame(int? tint, ToolAnswer? answer) => new(
         toolLocalizer!["Heading"].Value,
         toolLocalizer["Purpose"].Value,
         Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
         tint ?? Descriptor!.Tint,
-        status,
+        answer,
         OtherTools);
+
+    /// <summary>Forgets every recorded message, before a page tries its next example.</summary>
+    protected void ForgetFieldErrors()
+    {
+        fieldErrors.Clear();
+        ModelState.Clear();
+    }
 
     /// <summary>A text of the tool's own resource file.</summary>
     protected string Localise(string resourceKey, params object[] arguments) => toolLocalizer![resourceKey, arguments].Value;

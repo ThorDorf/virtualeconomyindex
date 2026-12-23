@@ -20,7 +20,7 @@
       [],
       result.UnreachableBuyerPriceCents is { } entered ? Text["Unreachable", Dollars(entered), Dollars(result.Split.BuyerPaysCents)].Value : null)
     : null;
-  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(PictureColour.GetHueStep(Model.Item?.Item.ImageSourceUrl), answer is null ? null : $"{answer.Label}: {answer.Value}");
+  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(PictureColour.GetHueStep(Model.Item?.Item.ImageSourceUrl), answer);
   var modes = new List<ChoiceItem>
   {
     new(Text["ModeBuyerPays"].Value, Model.AddressOfMode(false), !Model.IsSellerAmount, "nofollow"),

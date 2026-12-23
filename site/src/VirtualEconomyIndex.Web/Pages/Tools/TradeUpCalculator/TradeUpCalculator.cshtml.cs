@@ -66,6 +66,9 @@ public sealed class TradeUpCalculatorModel(
     /// <summary>The skins that can be put in.</summary>
     public ToolStrip? Strip { get; private set; }
 
+    /// <summary>The contract behind "Find me a good one"; null when no skin pays off.</summary>
+    public string? SurpriseAddress { get; private set; }
+
     /// <summary>The colour of the page: that of the most valuable result.</summary>
     public int? Tint => pictureColour.GetHueStep(Outcomes.MaxBy(row => row.Outcome.PriceCents)?.ImageKey);
 
@@ -159,14 +162,15 @@ public sealed class TradeUpCalculatorModel(
         var offers = new List<TradeUpOffer>();
         foreach (var rarity in rarities.Where(rarity => isSearch || rarity.Name == asked))
         {
-            offers.AddRange(await skinOffers.GetAsync(GameSlug, rarity.Name, isStatTrak, OptionsFor(int.MaxValue), cancellationToken));
+            offers.AddRange((await skinOffers.GetAsync(GameSlug, rarity.Name, isStatTrak, OptionsFor(int.MaxValue), cancellationToken)).Skins);
         }
 
         var words = search.Split([' ', '|', '-'], StringSplitOptions.RemoveEmptyEntries);
         var shown = (isSearch
                 ? offers.Where(offer => Array.TrueForAll(words, word => offer.Skin.ItemName.Contains(word, StringComparison.OrdinalIgnoreCase)))
                 : offers.Where(offer => offer.ReturnPercent <= settings.MaximumOfferedReturnPercent))
-            .OrderByDescending(offer => offer.ReturnPercent)
+            .OrderByDescending(offer => offer.IsConfirmed)
+            .ThenByDescending(offer => offer.ReturnPercent)
             .Take(settings.OfferedSkins)
             .Select(offer => new ToolStripItem(
                 offer.Skin.ItemSlug,
@@ -187,6 +191,7 @@ public sealed class TradeUpCalculatorModel(
             string.Empty,
             [.. contract.Select(field => KeyValuePair.Create(field.Key, (string?)field.Value)), new(RarityField, raritySlug), new(KindField, statTrak ? StatTrakKind : "normal")]);
 
+        SurpriseAddress = await FindSurpriseAsync(cancellationToken);
         var askedSlug = rarities.First(rarity => rarity.Name == asked).Slug;
         contract.Add(new(KindField, isStatTrak ? StatTrakKind : "normal"));
         Strip = new ToolStrip(
@@ -225,13 +230,13 @@ public sealed class TradeUpCalculatorModel(
     }
 
     /// <summary>
-    /// Fills the page with a contract that pays off at today's prices, or with the first configured example that has a price for
-    /// everything when there is none. False when the game is unknown.
+    /// Fills the page with a contract that pays off at confirmed prices, or with the first configured example that has a price for
+    /// everything when there is none. An example never shows a gain that rests on an unconfirmed price. False when the game is unknown.
     /// </summary>
     private async Task<bool> ShowExampleAsync(CancellationToken cancellationToken)
     {
         var emptyRows = Rows;
-        var mix = await FindExampleAsync(cancellationToken);
+        List<TradeUpRow> mix = await GetGoodMixesAsync(cancellationToken) is [var good, ..] ? RowsOf(good) : [];
         if (mix.Count > 0 && await contractQuery.GetAsync(GameSlug, [.. mix.Select(row => row.Variant).Distinct(StringComparer.Ordinal)], cancellationToken) is { } mixContract)
         {
             Rows = FindItems([.. mix.Zip(emptyRows).Select(pair => pair.First with { Number = pair.Second.Number })], mixContract);
@@ -255,7 +260,7 @@ public sealed class TradeUpCalculatorModel(
         {
             Rows = FindItems([.. emptyRows.Select(row => row with { Variant = example.Name, FloatText = example.FloatValue })], contract);
             Calculate(contract);
-            if (Result is { UnpricedOutcomeCount: 0 })
+            if (Result is { UnpricedOutcomeCount: 0 } result && (result.ProfitCents <= 0 || IsConfirmed(result, contract)))
             {
                 return true;
             }
@@ -272,25 +277,40 @@ public sealed class TradeUpCalculatorModel(
         (Result, Outcomes, Groups, Rows) = (null, [], [], rows);
     }
 
-    /// <summary>The best skins of the highest rarity that has any with a gain, each from another collection, as ten rows.</summary>
-    private async Task<List<TradeUpRow>> FindExampleAsync(CancellationToken cancellationToken)
+    private bool IsConfirmed(TradeUpResult result, TradeUpContractReadModel contract)
     {
-        var settings = options.Value;
-        foreach (var rarity in settings.Rarities.Reverse())
+        var check = skinOffers.PriceCheck();
+        return Rows.All(row => check.IsConfirmed(row.Item!.ReferencePrice, row.Item.Evidence)) && check.IsConfirmed(result, contract.Candidates, Rows[0].Item!.IsStatTrak);
+    }
+
+    private static List<TradeUpRow> RowsOf(TradeUpMix mix) =>
+        [.. mix.Parts.SelectMany(part => Enumerable.Repeat(
+            new TradeUpRow(0, $"{part.Offer.Skin.ItemSlug}.{part.Offer.Skin.VariantSlug}", part.Offer.FloatValue.ToString("0.0##", CultureInfo.InvariantCulture), string.Empty),
+            part.Count))];
+
+    /// <summary>The next good contract after the shown one, for the button that surprises; null when there is none.</summary>
+    private async Task<string?> FindSurpriseAsync(CancellationToken cancellationToken)
+    {
+        var mixes = await GetGoodMixesAsync(cancellationToken);
+        if (mixes.Count == 0)
         {
-            var best = (await skinOffers.GetAsync(GameSlug, rarity, isStatTrak: false, OptionsFor(int.MaxValue), cancellationToken))
-                .Where(offer => offer.ReturnPercent > 0m && offer.ReturnPercent <= settings.MaximumOfferedReturnPercent)
-                .OrderByDescending(offer => offer.ReturnPercent)
-                .DistinctBy(offer => offer.Skin.CollectionIdentifier)
-                .Take(settings.ExampleCounts.Count)
-                .ToList();
-            if (best.Count == settings.ExampleCounts.Count)
+            return null;
+        }
+
+        var shown = Groups.Count > 0 ? mixes.ToList().FindIndex(mix => Groups[0].IsSameSkin(mix.Parts[0].Offer.Skin.ItemSlug)) : -1;
+        return BuildAddress(
+            mixes[(shown + 1) % mixes.Count].Parts.Select(part => string.Create(CultureInfo.InvariantCulture, $"{part.Offer.Compact}:{part.Count}")),
+            IsSteamFeeApplied);
+    }
+
+    /// <summary>The good contracts of the highest rarity that has any.</summary>
+    private async Task<IReadOnlyList<TradeUpMix>> GetGoodMixesAsync(CancellationToken cancellationToken)
+    {
+        foreach (var rarity in options.Value.Rarities.Reverse())
+        {
+            if ((await skinOffers.GetAsync(GameSlug, rarity, isStatTrak: false, OptionsFor(int.MaxValue), cancellationToken)).GoodMixes is { Count: > 0 } mixes)
             {
-                return [.. best
-                    .Zip(settings.ExampleCounts)
-                    .SelectMany(entry => Enumerable.Repeat(
-                        new TradeUpRow(0, $"{entry.First.Skin.ItemSlug}.{entry.First.Skin.VariantSlug}", entry.First.FloatValue.ToString("0.0##", CultureInfo.InvariantCulture), string.Empty),
-                        entry.Second))];
+                return mixes;
             }
         }
 

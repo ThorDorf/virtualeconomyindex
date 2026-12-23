@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Options;
@@ -8,7 +6,6 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Calculators.MarketplaceProfit;
 using VirtualEconomyIndex.Domain.Calculators.Shared;
 using VirtualEconomyIndex.Domain.Calculators.SteamMarketFee;
-using VirtualEconomyIndex.Domain.Slugs;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared.MarketplaceFees;
@@ -16,60 +13,55 @@ using VirtualEconomyIndex.Web.Seo;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.ProfitCalculator;
 
-/// <summary><c>/{gameSlug}/tools/profit-calculator/</c>: what is left after every fee when an item is bought on one marketplace and sold on another (task TLS-011).</summary>
+/// <summary>
+/// <c>/{gameSlug}/tools/profit-calculator/</c>: what is left after every known fee when an item is bought on one marketplace and
+/// sold on another (task TLS-011). It opens with the best trade of the item at the current prices; a visitor can choose other
+/// marketplaces and set other prices.
+/// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Tool)]
 public sealed class ProfitCalculatorModel(
     ToolPageContext context,
     IToolMarketplaceFeeProvider feeProvider,
     ICalculatorPricesQuery calculatorPricesQuery,
     IItemPageQuery itemPageQuery,
+    ToolItemPicker itemPicker,
     IDisplayFormatter formatter,
     IOptions<SteamMarketFeeOptions> steamFeeOptions) : ToolPageModel(context)
 {
     public const string Slug = "profit-calculator";
-    private const int MaximumItemTextLength = 80;
+    public const string BuyField = "buy";
+    public const string SellField = "sell";
+    public const string BuyPriceName = "buy-price";
+    public const string SellPriceName = "sell-price";
+
+    private readonly SteamMarketFeeRates steamRates = steamFeeOptions.Value.ToRates();
 
     public override string ToolSlug => Slug;
 
-    [BindProperty(SupportsGet = true, Name = "buy")]
-    public string? Buy { get; set; }
+    public ItemPageReadModel? Item { get; private set; }
 
-    [BindProperty(SupportsGet = true, Name = "sell")]
-    public string? Sell { get; set; }
+    public ItemPageVariantReadModel? Variant { get; private set; }
 
-    [BindProperty(SupportsGet = true, Name = "buy-price")]
-    [DisplayFormat(ConvertEmptyStringToNull = false)]
-    public string? BuyPrice { get; set; }
+    public ToolStrip? Strip { get; private set; }
 
-    [BindProperty(SupportsGet = true, Name = "sell-price")]
-    [DisplayFormat(ConvertEmptyStringToNull = false)]
-    public string? SellPrice { get; set; }
+    /// <summary>The marketplaces to buy on, the cheapest first.</summary>
+    public IReadOnlyList<ProfitOffer> BuyOffers { get; private set; } = [];
 
-    [BindProperty(SupportsGet = true, Name = "item")]
-    public string? Item { get; set; }
-
-    [BindProperty(SupportsGet = true, Name = "include-withdrawal")]
-    public string? IncludeWithdrawalText { get; set; }
-
-    [BindProperty(SupportsGet = true, Name = "quantity")]
-    public string? Quantity { get; set; }
-
-    public IReadOnlyList<ToolMarketplaceFee> Marketplaces { get; } = feeProvider.GetAll();
-
-    public SteamMarketFeeRates SteamRates { get; } = steamFeeOptions.Value.ToRates();
-
-    public bool IncludeWithdrawal => IncludeWithdrawalText is "on" or "true" or "1";
+    /// <summary>The marketplaces to sell on, the one that leaves most first.</summary>
+    public IReadOnlyList<ProfitOffer> SellOffers { get; private set; } = [];
 
     public ToolMarketplaceFee? BuyMarketplace { get; private set; }
 
     public ToolMarketplaceFee? SellMarketplace { get; private set; }
 
-    /// <summary>The variant whose current prices filled an empty price field, or null.</summary>
-    public CalculatorPricesVariantReadModel? PricedVariant { get; private set; }
+    public ToolPrice BuyPrice { get; private set; } = new(BuyPriceName, string.Empty, string.Empty, 0);
 
-    public MarketplaceProfitInput? Input { get; private set; }
+    public ToolPrice SellPrice { get; private set; } = new(SellPriceName, string.Empty, string.Empty, 0);
 
-    /// <summary>The result, or null when an input is wrong.</summary>
+    /// <summary>The marketplaces of this trade whose fee is not confirmed and therefore left out.</summary>
+    public IReadOnlyList<string> Unconfirmed { get; private set; } = [];
+
+    /// <summary>The result, or null when a price is wrong or the item is on fewer than two marketplaces.</summary>
     public MarketplaceProfitResult? Result { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
@@ -80,153 +72,116 @@ public sealed class ProfitCalculatorModel(
         }
 
         DescribePage();
-        if (Marketplaces.Count == 0)
+        var asked = Request.Query[ToolItemPicker.ItemField].ToString();
+        Item = await itemPageQuery.FindAsync(GameSlug, asked.Length > 0 ? asked : Context.Cards.GetExampleItem(ToolSlug), cancellationToken);
+        Variant = Item?.DefaultVariant();
+        if (Variant is null)
         {
-            return Page();
+            AddFieldError(ToolItemPicker.ItemField, "ItemUnknown");
+        }
+        else if (await CalculateAsync(Variant, cancellationToken) is { } redirect)
+        {
+            return redirect;
         }
 
-        // A link that names an item but no price asks for the current prices.
-        var isItemGiven = !string.IsNullOrWhiteSpace(Item);
-        var confirmedFirst = Marketplaces.OrderByDescending(marketplace => marketplace.IsConfirmed).ToList();
-        Buy ??= confirmedFirst[0].Slug;
-        Sell ??= confirmedFirst[Math.Min(1, confirmedFirst.Count - 1)].Slug;
-        BuyPrice ??= isItemGiven ? string.Empty : "50.00";
-        SellPrice ??= isItemGiven ? string.Empty : "56.00";
-        Quantity ??= "1";
-
-        BuyMarketplace = feeProvider.FindBySlug(Buy);
-        SellMarketplace = feeProvider.FindBySlug(Sell);
-        if (BuyMarketplace is null)
-        {
-            AddFieldError("buy", "MarketplaceUnknown");
-        }
-
-        if (SellMarketplace is null)
-        {
-            AddFieldError("sell", "MarketplaceUnknown");
-        }
-
-        if (isItemGiven)
-        {
-            await FillPricesAsync(cancellationToken);
-        }
-
-        var buyPriceCents = ReadPrice("buy-price", BuyPrice, BuyMarketplace);
-        var sellPriceCents = ReadPrice("sell-price", SellPrice, SellMarketplace);
-        if (!ToolInputReader.TryReadInteger(Quantity, MarketplaceProfitCalculator.MinimumQuantity, MarketplaceProfitCalculator.MaximumQuantity, 1, out var quantity))
-        {
-            AddFieldError("quantity", "QuantityInvalid");
-        }
-
-        if (!HasFieldErrors)
-        {
-            Input = new MarketplaceProfitInput(
-                buyPriceCents,
-                sellPriceCents,
-                BuyMarketplace!.Schedule,
-                SellMarketplace!.Schedule,
-                IncludeWithdrawal,
-                quantity,
-                SteamRates);
-            Result = MarketplaceProfitCalculator.Calculate(Input);
-        }
-
+        Strip = await itemPicker.GetStripAsync(new ToolItemChoice(GameSlug, Item?.Item.Slug, []), Request.Query, cancellationToken);
         return Page();
     }
 
-    private long ReadPrice(string fieldName, string? text, ToolMarketplaceFee? marketplace)
+    private async Task<IActionResult?> CalculateAsync(ItemPageVariantReadModel variant, CancellationToken cancellationToken)
     {
-        if (FieldErrors.ContainsKey(fieldName))
+        var prices = await calculatorPricesQuery.GetAsync(new CalculatorPricesRequest(GameSlug, [variant.Identifier], []), cancellationToken);
+        var asks = (prices is { Variants.Count: > 0 } ? prices.Variants[0].Marketplaces : [])
+            .Select(price => (Fee: feeProvider.FindBySlug(price.MarketplaceSlug), Cents: CentRounding.RoundHalfUp(price.LowestAsk.Amount * 100m), price.LowestAsk.ObservedAtUtc))
+            .Where(ask => ask.Fee is not null && ask.Cents >= MinimumCents(ask.Fee))
+            .Select(ask => (Fee: ask.Fee!, ask.Cents, ask.ObservedAtUtc))
+            .ToList();
+        if (asks.Count < 2)
         {
-            return 0;
+            AddFieldError(ToolItemPicker.ItemField, "TooFewMarketplaces", Item!.Item.Name);
+            return null;
         }
 
-        if (!ToolInputReader.TryReadMoney(text, MoneyAmountParser.MinimumCents, out var cents))
-        {
-            AddFieldError(fieldName, "PriceInvalid");
-            return 0;
-        }
+        DescribePage(asks.Max(ask => ask.ObservedAtUtc));
+        var buying = asks.OrderBy(ask => Trade(ask.Cents, ask.Cents, ask.Fee, ask.Fee).CostCents).ToList();
+        var selling = asks.OrderByDescending(ask => Trade(ask.Cents, ask.Cents, ask.Fee, ask.Fee).ProceedsCents).ToList();
 
-        var steamMinimumCents = SteamMarketFeeCalculator.MinimumBuyerPriceCents(SteamRates);
-        if (marketplace?.Schedule.FeeModel == MarketplaceFeeModel.SteamExact && cents < steamMinimumCents)
-        {
-            AddFieldError(fieldName, "SteamPriceTooLow", formatter.FormatPrice(steamMinimumCents / 100m));
-        }
+        // The page opens with the best trade whose fees are all known. Money that cannot leave Steam is no profit to open with.
+        var asked = (Buy: buying.FindAll(ask => IsAsked(BuyField, ask.Fee)), Sell: selling.FindAll(ask => IsAsked(SellField, ask.Fee)));
+        var (buy, sell) = (from buyer in asked.Buy.Count > 0 ? asked.Buy : buying
+                           from seller in asked.Sell.Count > 0 ? asked.Sell : selling
+                           where buyer.Fee != seller.Fee || (asked.Buy.Count > 0 && asked.Sell.Count > 0)
+                           orderby IsBuyerFeeKnown(buyer.Fee) && IsSellerFeeKnown(seller.Fee) descending,
+                               seller.Fee.Schedule.FeeModel == MarketplaceFeeModel.SteamExact,
+                               Trade(buyer.Cents, seller.Cents, buyer.Fee, seller.Fee).ProfitCents descending
+                           select (buyer, seller)).First();
+        (BuyMarketplace, SellMarketplace) = (buy.Fee, sell.Fee);
 
-        return cents;
-    }
+        BuyOffers = [.. buying.Select(ask => new ProfitOffer(ask.Fee, Trade(ask.Cents, ask.Cents, ask.Fee, ask.Fee).CostCents, AddressOf(ask.Fee, sell.Fee), ask.Fee == buy.Fee))];
+        SellOffers = [.. selling.Select(ask => new ProfitOffer(ask.Fee, Trade(ask.Cents, ask.Cents, ask.Fee, ask.Fee).ProceedsCents, AddressOf(buy.Fee, ask.Fee), ask.Fee == sell.Fee))];
+        Unconfirmed =
+        [
+            .. new[] { (buy.Fee.Name, IsKnown: IsBuyerFeeKnown(buy.Fee)), (sell.Fee.Name, IsKnown: IsSellerFeeKnown(sell.Fee)) }
+                .Where(side => !side.IsKnown)
+                .Select(side => side.Name)
+                .Distinct(),
+        ];
 
-    /// <summary>Checks the item, and fills each empty price field with the lowest ask of the item on that side's marketplace.</summary>
-    private async Task FillPricesAsync(CancellationToken cancellationToken)
-    {
-        // A visitor without the suggestions script types the name, not the slug.
-        var name = Item!.Trim();
-        var item = name.Length <= MaximumItemTextLength && ReadItemSlug(name) is { } itemSlug
-            ? await itemPageQuery.GetAsync(GameSlug, itemSlug, cancellationToken)
-            : null;
-        var variantIdentifier = item?.DefaultVariantIdentifier ?? (item is { Variants.Count: > 0 } ? item.Variants[0].Identifier : null);
-        if (variantIdentifier is null)
-        {
-            AddFieldError("item", "ItemUnknown");
-            return;
-        }
-
-        var isBuyPriceEmpty = string.IsNullOrWhiteSpace(BuyPrice);
-        var isSellPriceEmpty = string.IsNullOrWhiteSpace(SellPrice);
-        if (!isBuyPriceEmpty && !isSellPriceEmpty)
-        {
-            return;
-        }
-
-        var prices = await calculatorPricesQuery.GetAsync(new CalculatorPricesRequest(GameSlug, [variantIdentifier.Value], []), cancellationToken);
-        var variant = prices is { Variants.Count: > 0 } ? prices.Variants[0] : null;
-        if (isBuyPriceEmpty)
-        {
-            BuyPrice = FillPrice("buy-price", variant, BuyMarketplace);
-        }
-
-        if (isSellPriceEmpty)
-        {
-            SellPrice = FillPrice("sell-price", variant, SellMarketplace);
-        }
-    }
-
-    /// <summary>The slug of a typed name, or null when the text holds something that is no character.</summary>
-    private static string? ReadItemSlug(string name)
-    {
-        try
-        {
-            return SlugGenerator.Generate(name, nameof(Item), 0).Value;
-        }
-        catch (ArgumentException)
+        BuyPrice = ReadPrice(BuyPriceName, "BuyPriceLabel", buy.Fee, buy.Cents, out var buyCents);
+        SellPrice = ReadPrice(SellPriceName, "SellPriceLabel", sell.Fee, sell.Cents, out var sellCents);
+        if (HasFieldErrors)
         {
             return null;
         }
+
+        if (ToolPriceScale.IsFormRequest(Request.Query))
+        {
+            var own = new List<KeyValuePair<string, string>>(TradeFields(buy.Fee, sell.Fee));
+            if (buyCents != buy.Cents)
+            {
+                own.Add(new(BuyPriceName, BuyPrice.Text));
+            }
+
+            if (sellCents != sell.Cents)
+            {
+                own.Add(new(SellPriceName, SellPrice.Text));
+            }
+
+            return Redirect(Metadata.CanonicalPath + ToolItemPicker.Address(own));
+        }
+
+        Result = Trade(buyCents, sellCents, buy.Fee, sell.Fee);
+        return null;
     }
 
-    private string FillPrice(string fieldName, CalculatorPricesVariantReadModel? variant, ToolMarketplaceFee? marketplace)
+    private static bool IsBuyerFeeKnown(ToolMarketplaceFee marketplace) =>
+        marketplace.Schedule.FeeModel == MarketplaceFeeModel.SteamExact || marketplace.Schedule.BuyerFeePercent is not null;
+
+    private static bool IsSellerFeeKnown(ToolMarketplaceFee marketplace) =>
+        marketplace.Schedule.FeeModel == MarketplaceFeeModel.SteamExact || marketplace.Schedule.SellerFeePercent is not null;
+
+    private MarketplaceProfitResult Trade(long buyCents, long sellCents, ToolMarketplaceFee buy, ToolMarketplaceFee sell) =>
+        MarketplaceProfitCalculator.Calculate(new MarketplaceProfitInput(buyCents, sellCents, buy.Schedule, sell.Schedule, IncludeWithdrawal: false, 1, steamRates));
+
+    private bool IsAsked(string field, ToolMarketplaceFee marketplace) => string.Equals(Request.Query[field], marketplace.Slug, StringComparison.OrdinalIgnoreCase);
+
+    private long MinimumCents(ToolMarketplaceFee marketplace) =>
+        marketplace.Schedule.FeeModel == MarketplaceFeeModel.SteamExact ? SteamMarketFeeCalculator.MinimumBuyerPriceCents(steamRates) : MoneyAmountParser.MinimumCents;
+
+    private ToolPrice ReadPrice(string name, string labelKey, ToolMarketplaceFee marketplace, long currentCents, out long cents)
     {
-        if (marketplace is null)
+        var text = ToolPriceScale.Read(Request.Query, name) is { Length: > 0 } entered ? entered : ToolPriceScale.TextOf(currentCents);
+        var minimumCents = MinimumCents(marketplace);
+        if (!ToolInputReader.TryReadMoney(text, minimumCents, out cents))
         {
-            return string.Empty;
+            AddFieldError(name, "PriceInvalid", formatter.FormatPrice(minimumCents / 100m));
         }
 
-        var ask = variant?.Marketplaces
-            .FirstOrDefault(price => string.Equals(price.MarketplaceSlug, marketplace.Slug, StringComparison.Ordinal))?.LowestAsk;
-        if (ask is null)
-        {
-            AddFieldError(fieldName, "NoCurrentPrice", marketplace.Name);
-            return string.Empty;
-        }
-
-        PricedVariant = variant;
-        if (Metadata.ContentModifiedAtUtc is null || ask.ObservedAtUtc > Metadata.ContentModifiedAtUtc)
-        {
-            DescribePage(ask.ObservedAtUtc);
-        }
-
-        // The field shows the text of the request unless it is forgotten.
-        ModelState.Remove(fieldName);
-        return Math.Round(ask.Amount, 2, MidpointRounding.AwayFromZero).ToString("0.00", CultureInfo.InvariantCulture);
+        return new ToolPrice(name, Localise(labelKey, marketplace.Name), text, ToolPriceScale.PositionOf(cents), FieldErrors.GetValueOrDefault(name));
     }
+
+    private string AddressOf(ToolMarketplaceFee buy, ToolMarketplaceFee sell) => ToolItemPicker.Address(TradeFields(buy, sell));
+
+    private KeyValuePair<string, string>[] TradeFields(ToolMarketplaceFee buy, ToolMarketplaceFee sell) =>
+        [new(ToolItemPicker.ItemField, Item!.Item.Slug), new(BuyField, buy.Slug), new(SellField, sell.Slug)];
 }

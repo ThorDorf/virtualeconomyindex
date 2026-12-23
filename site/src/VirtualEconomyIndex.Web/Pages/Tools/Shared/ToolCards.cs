@@ -30,7 +30,7 @@ public sealed class ToolCards(
                 text[tool.TitleResourceKey].Value,
                 text[tool.SummaryResourceKey].Value,
                 picture is null ? tool.Tint : pictureColour.GetHueStep(picture),
-                picture));
+                picture ?? tool.ImageKey));
         }
 
         return cards;

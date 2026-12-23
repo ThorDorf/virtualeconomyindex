@@ -16,13 +16,7 @@ public sealed class WhatIfPurchaseToolDescriptor : IToolDescriptor
 
     public int Order => 5;
 
-    public IReadOnlyList<string> RelatedToolSlugs { get; } = ["profit-calculator", "steam-fee-calculator", "case-expected-value"];
-
-    public IReadOnlyList<string> RelatedGlossarySlugs { get; } = ["reference-price", "daily-close", "return-on-investment"];
-
-    public string? MethodologySlug => null;
-
-    public DateOnly LastModifiedOn { get; } = new(2026, 12, 22);
+    public DateOnly LastModifiedOn { get; } = new(2026, 12, 23);
 
     public int? Tint => 2;
 

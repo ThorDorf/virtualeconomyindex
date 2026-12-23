@@ -8,24 +8,19 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Calculators.Shared;
 using VirtualEconomyIndex.Domain.Calculators.WhatIfPurchase;
-using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
-using VirtualEconomyIndex.Web.Components.Breadcrumb;
-using VirtualEconomyIndex.Domain.Slugs;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo;
-using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase;
 
 /// <summary>
 /// <c>/{gameSlug}/tools/what-if-you-had-bought/</c>: what an amount spent on an item on a past day is worth at the latest price
-/// (task TLS-021). The bare address shows examples taken from the movers snapshots; an address with a question is an answer that
-/// can be shared and is never indexed.
+/// (task TLS-021). Item, day and amount are chosen by tapping; below stand examples taken from the movers snapshots. An address
+/// with a question is an answer that can be shared and is never indexed.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Tool)]
 public sealed class WhatIfPurchaseModel(
@@ -33,67 +28,48 @@ public sealed class WhatIfPurchaseModel(
     IItemPageQuery itemPageQuery,
     IPurchaseHistoryQuery purchaseHistoryQuery,
     IMoversQuery moversQuery,
-    IWebPageNodeBuilder webPageNodeBuilder,
+    ToolItemPicker itemPicker,
     IDisplayFormatter formatter,
     TimeProvider timeProvider,
     IOptions<WhatIfPurchaseOptions> options,
     IStringLocalizer<WhatIfPurchaseModel> text) : ToolPageModel(context)
 {
     public const string Slug = "what-if-you-had-bought";
-    public const string ItemField = "item";
     public const string DateField = "date";
     public const string AmountField = "amount";
 
     private const string DateFormat = "yyyy-MM-dd";
-    private const int MaximumItemTextLength = 120;
-
-    /// <summary>Stands between item and variant in a name, and is read back when the form sends that name.</summary>
-    private const string VariantSeparator = ", ";
+    private const char VariantSeparator = '.';
 
     /// <summary>The examples follow the movers of this window, so their purchase lies as many days back.</summary>
     private const string ExampleWindowKey = MoversWindowKeys.Days30;
     private const int ExampleDays = 30;
 
-    private readonly Dictionary<string, string> errors = new(StringComparer.Ordinal);
-
     public override string ToolSlug => Slug;
 
-    [BindProperty(SupportsGet = true, Name = ItemField)]
-    public string? Item { get; set; }
+    public ItemPageReadModel? Item { get; private set; }
 
-    [BindProperty(SupportsGet = true, Name = DateField)]
-    public string? Date { get; set; }
+    public ItemPageVariantReadModel? Variant { get; private set; }
 
-    [BindProperty(SupportsGet = true, Name = AmountField)]
-    public string? Amount { get; set; }
+    /// <summary>The day of the purchase as the date field takes it, with the first and last day that can be chosen.</summary>
+    public (string Value, string First, string Last) Day { get; private set; }
 
-    /// <summary>The message of each field that is wrong.</summary>
-    public IReadOnlyDictionary<string, string> Errors => errors;
-
-    public int MaximumDays => options.Value.MaximumDays;
-
-    /// <summary>The amount of the examples, in dollars.</summary>
-    public decimal DefaultAmount => options.Value.DefaultAmountCents / 100m;
-
-    public string EarliestDate { get; private set; } = string.Empty;
-
-    public string LatestDate { get; private set; } = string.Empty;
-
-    /// <summary>The breadcrumb as the stage prints it.</summary>
-    public IReadOnlyList<BreadcrumbItem> Trail => [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))];
-
-    /// <summary>When the price at the end of the graph was calculated; null without an answer.</summary>
-    public DateTimeOffset? PriceUpdatedAt =>
-        Metadata.ContentModifiedAtUtc is { } updatedAt ? new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)) : null;
-
-    /// <summary>The answer, or null when a field is wrong or nothing is asked and there is no example.</summary>
+    /// <summary>The answer, or null when the item is unknown or has no history.</summary>
     public WhatIfPurchaseOutcome? Outcome { get; private set; }
+
+    /// <summary>The same question for other amounts.</summary>
+    public IReadOnlyList<ChoiceItem> Amounts { get; private set; } = [];
+
+    /// <summary>The same question for other days.</summary>
+    public IReadOnlyList<ChoiceItem> Periods { get; private set; } = [];
 
     /// <summary>The same question for every version of the item that has a price, the asked one included.</summary>
     public IReadOnlyList<ChoiceItem> Variants { get; private set; } = [];
 
-    /// <summary>Whether <see cref="Outcome"/> is an example of ours and not the answer to a question.</summary>
-    public bool IsExample { get; private set; }
+    public ToolStrip? Strip { get; private set; }
+
+    /// <summary>The amount of the examples, in dollars.</summary>
+    public decimal DefaultAmount => options.Value.DefaultAmountCents / 100m;
 
     /// <summary>The items whose price rose most, strongest first.</summary>
     public IReadOnlyList<WhatIfPurchaseOutcome> RisenExamples { get; private set; } = [];
@@ -108,51 +84,69 @@ public sealed class WhatIfPurchaseModel(
             return notFound;
         }
 
+        DescribePage();
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         var firstDay = today.AddDays(-options.Value.MaximumDays);
-        EarliestDate = FormatField(firstDay);
-        LatestDate = FormatField(today.AddDays(-1));
-        Metadata.Title = text["Title"].Value;
-        Metadata.Description = text["Description"].Value;
-
         RisenExamples = await LoadExamplesAsync(MoversDirection.Gainers, firstDay, cancellationToken);
         FallenExamples = await LoadExamplesAsync(MoversDirection.Losers, firstDay, cancellationToken);
-        if (!Request.Query.ContainsKey(ItemField) && !Request.Query.ContainsKey(DateField) && !Request.Query.ContainsKey(AmountField))
+
+        var asked = Request.Query[ToolItemPicker.ItemField].ToString();
+        if (Request.Query.ContainsKey(ToolItemPicker.ItemField) || Request.Query.ContainsKey(DateField) || Request.Query.ContainsKey(AmountField))
         {
-            ShowStrongestExample(today);
+            Metadata.IndexState = IndexState.NoIndex;
+        }
+
+        var amountCents = ToolInputReader.TryReadMoney(Request.Query[AmountField], MoneyAmountParser.MinimumCents, out var entered) ? entered : options.Value.DefaultAmountCents;
+        if (asked.Length > 0)
+        {
+            await AnswerAsync(asked, amountCents, firstDay, today, cancellationToken);
         }
         else
         {
-            Metadata.IndexState = IndexState.NoIndex;
-            await AnswerAsync(firstDay, today, cancellationToken);
+            await OpenAsync(amountCents, firstDay, today, cancellationToken);
         }
 
-        Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
-        ViewData[LayoutViewDataKeys.Title] = Metadata.Title;
-        ViewData[LayoutViewDataKeys.PageType] = ToolPageModel.PageType;
+        IReadOnlyList<KeyValuePair<string, string>> kept = Request.Query.ContainsKey(DateField) || Request.Query.ContainsKey(AmountField)
+            ? [.. Day.Value is null ? Array.Empty<KeyValuePair<string, string>>() : [new(DateField, Day.Value)], new(AmountField, FormatAmount(amountCents))]
+            : [];
+        Strip = await itemPicker.GetStripAsync(new ToolItemChoice(GameSlug, Item?.Item.Slug, kept), Request.Query, cancellationToken);
         return Page();
     }
 
-    public static DateTimeOffset AsMoment(DateOnly date) => new(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-
-    private void ShowStrongestExample(DateOnly today)
+    /// <summary>
+    /// Opens with the first well-known item that has a long history, or else with the one whose history is longest. The strongest
+    /// moves come last: they are often items nobody knows.
+    /// </summary>
+    private async Task OpenAsync(long amountCents, DateOnly firstDay, DateOnly today, CancellationToken cancellationToken)
     {
-        // The form starts with the strongest move, whether it went up or down.
-        Outcome = RisenExamples.Concat(FallenExamples).MaxBy(example => Math.Abs(example.Result.ChangePercent));
-        if (Outcome is not null)
+        var movers = RisenExamples.Concat(FallenExamples).Select(example => QueryHelpers.ParseQuery(example.Address)[ToolItemPicker.ItemField].ToString());
+        var wanted = today.AddDays(-options.Value.OpeningHistoryDays);
+        (string Item, DateOnly Start)? longest = null;
+        foreach (var example in options.Value.OpeningItems.Concat(movers))
         {
-            var question = QueryHelpers.ParseQuery(Outcome.Address);
-            IsExample = true;
-            Item = FieldTextFor(Outcome);
-            Date = question[DateField];
-            Amount = question[AmountField];
+            ForgetFieldErrors();
+            await AnswerAsync(example, amountCents, firstDay, today, cancellationToken);
+            if (Outcome?.Purchase.Date is not { } start)
+            {
+                continue;
+            }
+
+            if (start <= wanted)
+            {
+                return;
+            }
+
+            longest = longest is { } best && best.Start <= start ? best : (example, start);
         }
-        else
+
+        if (longest is { } found)
         {
-            Date = FormatField(today.AddDays(-ExampleDays));
-            Amount = FormatAmount(options.Value.DefaultAmountCents);
+            ForgetFieldErrors();
+            await AnswerAsync(found.Item, amountCents, firstDay, today, cancellationToken);
         }
     }
+
+    public static DateTimeOffset AsMoment(DateOnly date) => new(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
 
     private async Task<IReadOnlyList<WhatIfPurchaseOutcome>> LoadExamplesAsync(MoversDirection direction, DateOnly firstDay, CancellationToken cancellationToken)
     {
@@ -178,7 +172,7 @@ public sealed class WhatIfPurchaseModel(
 
             var days = await purchaseHistoryQuery.GetAsync(movers.Game.Identifier, row.VariantIdentifier, firstDay, cancellationToken);
             var outcome = Calculate(
-                NameOf(row.ItemName, row.VariantLabel),
+                row.ItemName,
                 row.ImageSourceUrl,
                 itemUrl: null,
                 BuildAddress(row.ItemSlug, row.VariantSlug, date, options.Value.DefaultAmountCents),
@@ -191,7 +185,6 @@ public sealed class WhatIfPurchaseModel(
             {
                 examples.Add(outcome with
                 {
-                    CardName = row.ItemName,
                     VariantLabel = string.Equals(row.ItemName, row.VariantLabel, StringComparison.Ordinal) ? null : row.VariantLabel,
                 });
             }
@@ -200,138 +193,102 @@ public sealed class WhatIfPurchaseModel(
         return examples;
     }
 
-    private async Task AnswerAsync(DateOnly firstDay, DateOnly today, CancellationToken cancellationToken)
+    private async Task AnswerAsync(string asked, long amountCents, DateOnly firstDay, DateOnly today, CancellationToken cancellationToken)
     {
-        // A field left empty arrives as null and is an error; only a field the address does not have gets a default.
-        Date ??= Request.Query.ContainsKey(DateField) ? string.Empty : FormatField(today.AddDays(-ExampleDays));
-        Amount ??= Request.Query.ContainsKey(AmountField) ? string.Empty : FormatAmount(options.Value.DefaultAmountCents);
-
-        if (!ToolInputReader.TryReadMoney(Amount, MoneyAmountParser.MinimumCents, out var amountCents))
+        (Item, Variant) = await FindVariantAsync(asked, cancellationToken);
+        if (Item is not { } item || Variant is not { } variant)
         {
-            errors[AmountField] = text["AmountInvalid", formatter.FormatPrice(MoneyAmountParser.MinimumCents / 100m), formatter.FormatPrice(MoneyAmountParser.MaximumCents / 100m)].Value;
-        }
-
-        if (!DateOnly.TryParseExact(Date.Trim(), DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-        {
-            errors[DateField] = text["DateInvalid"].Value;
-        }
-        else if (date < firstDay)
-        {
-            errors[DateField] = text["DateTooEarly", FormatDate(firstDay)].Value;
-        }
-        else if (date >= today)
-        {
-            errors[DateField] = text["DateNotPast"].Value;
-        }
-
-        var (item, variant) = await FindVariantAsync(cancellationToken);
-        if (item is null || variant is null)
-        {
-            errors[ItemField] = text[string.IsNullOrWhiteSpace(Item) ? "ItemMissing" : "ItemUnknown"].Value;
-        }
-        else if (variant.ReferencePrice is null)
-        {
-            // The daily closes repeat the last known price for ever, so without a current price their end is not today's (PROD-5).
-            errors[ItemField] = text["ItemWithoutPrice"].Value;
-        }
-
-        if (errors.Count > 0)
-        {
+            AddFieldError(ToolItemPicker.ItemField, "ItemUnknown");
             return;
         }
 
-        var days = await purchaseHistoryQuery.GetAsync(item!.Game.Identifier, variant!.Identifier, firstDay, cancellationToken);
+        // The daily closes repeat the last known price for ever, so without a current price their end is not today's (PROD-5).
+        var days = variant.ReferencePrice is null
+            ? []
+            : await purchaseHistoryQuery.GetAsync(item.Game.Identifier, variant.Identifier, firstDay, cancellationToken);
+
+        // The last day is the latest price itself, so the day before it is the last one that can be bought on.
+        if (days.Count < 2)
+        {
+            AddFieldError(ToolItemPicker.ItemField, "ItemWithoutHistory", item.Item.Name);
+            return;
+        }
+
+        var purchase = DateOnly.TryParseExact(Request.Query[DateField], DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            ? NearestDay(days, date)
+            : ClearStart(days);
+        var question = $"{item.Item.Slug}{VariantSeparator}{variant.Slug}";
         Outcome = Calculate(
-            NameOf(item.Item.Name, variant.Label),
+            item.Item.Name,
             item.Item.ImageSourceUrl,
             item.IndexState == IndexState.Hidden ? null : $"/{GameSlug}/items/{item.Item.Slug}/",
-            BuildAddress(item.Item.Slug, variant.Slug, date, amountCents),
+            BuildAddress(item.Item.Slug, variant.Slug, purchase, amountCents),
             amountCents,
-            date,
+            purchase,
             days);
         if (Outcome is null)
         {
-            ExplainMissingDay(date, days);
             return;
         }
 
-        Metadata.ContentModifiedAtUtc = variant.ReferencePrice!.ObservedAtUtc;
-        Item = FieldTextFor(Outcome);
-        Variants = item.Variants
-            .Where(candidate => candidate.ReferencePrice is not null)
-            .Select(candidate => new ChoiceItem(candidate.Label, BuildAddress(item.Item.Slug, candidate.Slug, date, amountCents), candidate.Identifier == variant.Identifier))
-            .ToList();
-        Metadata.Title = text["ResultTitle", formatter.FormatPrice(amountCents / 100m), Outcome.ItemName].Value;
-        Metadata.Description = text[
-            "ResultDescription",
-            formatter.FormatPrice(amountCents / 100m),
-            Outcome.ItemName,
-            FormatDate(Outcome.Purchase.Date),
-            formatter.FormatPrice(Outcome.Result.WorthCents / 100m),
-            FormatDate(Outcome.Latest.Date)].Value;
-    }
+        Day = (FormatField(purchase), FormatField(days[0].Date), FormatField(days[^2].Date));
+        Amounts = [.. options.Value.AmountsCents.Append(amountCents).Distinct().Order().Select(cents =>
+            new ChoiceItem(formatter.FormatPrice(cents / 100m).Replace(".00", string.Empty, StringComparison.Ordinal), Address(purchase, cents), cents == amountCents, "nofollow"))];
 
-    /// <summary>
-    /// Finds the variant of <c>item-slug.variant-slug</c>, which the suggestions fill in, or of "item name, variant", which the
-    /// form starts with, or the default variant of an item slug or item name, which a visitor types.
-    /// </summary>
-    private async Task<(ItemPageReadModel? Item, ItemPageVariantReadModel? Variant)> FindVariantAsync(CancellationToken cancellationToken)
-    {
-        var typed = Item?.Trim() ?? string.Empty;
-        if (typed.Length is 0 or > MaximumItemTextLength)
+        var periods = options.Value.PeriodDays
+            .Where(period => today.AddDays(-period) >= days[0].Date)
+            .Select(period => (Text: text[$"Period{period}"].Value, Date: NearestDay(days, today.AddDays(-period))))
+            .ToList();
+        if (periods.TrueForAll(period => period.Date != days[0].Date))
         {
-            return (null, null);
+            periods.Add((text["PeriodFirst"].Value, days[0].Date));
         }
 
-        var parts = typed.Split('.');
-        if (parts.Length == 2 && ToolInputReader.TryReadSlug(parts[0], out var itemSlug) && ToolInputReader.TryReadSlug(parts[1], out var variantSlug))
+        Periods = [.. periods.DistinctBy(period => period.Date).Select(period => new ChoiceItem(period.Text, Address(period.Date, amountCents), period.Date == purchase, "nofollow"))];
+        Variants = [.. item.Variants
+            .Where(candidate => candidate.ReferencePrice is not null)
+            .Select(candidate => new ChoiceItem(candidate.Label, BuildAddress(item.Item.Slug, candidate.Slug, purchase, amountCents), candidate.Identifier == variant.Identifier, "nofollow"))];
+        DescribePage(variant.ReferencePrice!.ObservedAtUtc);
+
+        string Address(DateOnly day, long cents) => ToolItemPicker.Address(
+            [new(ToolItemPicker.ItemField, question), new(DateField, FormatField(day)), new(AmountField, FormatAmount(cents))]);
+    }
+
+    /// <summary>The first day with a price on or after a date, but never the last day of all.</summary>
+    private static DateOnly NearestDay(IReadOnlyList<PurchaseHistoryDayReadModel> days, DateOnly date) =>
+        days.Take(days.Count - 1).FirstOrDefault(day => day.Date >= date)?.Date ?? days[^2].Date;
+
+    /// <summary>
+    /// The day the page opens with: the first one after the last jump that is too large for one day. Such a jump is a wrong price
+    /// far more often than a real one, and no example should rest on it.
+    /// </summary>
+    private DateOnly ClearStart(IReadOnlyList<PurchaseHistoryDayReadModel> days)
+    {
+        var limit = 1m + (options.Value.MaximumDailyChangePercent / 100m);
+        for (var index = days.Count - 1; index > 0; index--)
         {
-            var exact = await itemPageQuery.GetAsync(GameSlug, itemSlug, cancellationToken);
+            var (before, after) = (days[index - 1].Close, days[index].Close);
+            if (after > before * limit || before > after * limit)
+            {
+                return days[Math.Min(index, days.Count - 2)].Date;
+            }
+        }
+
+        return days[0].Date;
+    }
+
+    /// <summary>Finds the variant of <c>item-slug.variant-slug</c>, or the default one of an item slug or name.</summary>
+    private async Task<(ItemPageReadModel? Item, ItemPageVariantReadModel? Variant)> FindVariantAsync(string asked, CancellationToken cancellationToken)
+    {
+        var parts = asked.Split(VariantSeparator);
+        if (parts.Length == 2 && ToolInputReader.TryReadSlug(parts[0], out _) && ToolInputReader.TryReadSlug(parts[1], out var variantSlug))
+        {
+            var exact = await itemPageQuery.FindAsync(GameSlug, parts[0], cancellationToken);
             return (exact, exact?.Variants.FirstOrDefault(variant => string.Equals(variant.Slug, variantSlug, StringComparison.Ordinal)));
         }
 
-        var item = await FindItemByNameAsync(typed, cancellationToken);
-        if (item is null && typed.LastIndexOf(VariantSeparator, StringComparison.Ordinal) is > 0 and var separator)
-        {
-            var label = typed[(separator + VariantSeparator.Length)..];
-            var named = await FindItemByNameAsync(typed[..separator], cancellationToken);
-            return (named, named?.Variants.FirstOrDefault(variant => string.Equals(variant.Label, label, StringComparison.OrdinalIgnoreCase)));
-        }
-
-        var variants = item?.Variants ?? [];
-        return (item, variants.FirstOrDefault(variant => variant.Identifier == item!.DefaultVariantIdentifier) ?? (variants.Count > 0 ? variants[0] : null));
-    }
-
-    /// <summary>The name of the answer, or its slugs when the name alone would lead to another item with the same slug.</summary>
-    private static string FieldTextFor(WhatIfPurchaseOutcome outcome)
-    {
-        var name = outcome.ItemName;
-        var slugs = QueryHelpers.ParseQuery(outcome.Address)[ItemField].ToString();
-        var separator = name.LastIndexOf(VariantSeparator, StringComparison.Ordinal);
-        var itemName = separator > 0 ? name[..separator] : name;
-        return string.Equals(SlugGenerator.Generate(itemName, nameof(Item), 0).Value, slugs.Split('.')[0], StringComparison.Ordinal) ? name : slugs;
-    }
-
-    private Task<ItemPageReadModel?> FindItemByNameAsync(string name, CancellationToken cancellationToken) =>
-        itemPageQuery.GetAsync(GameSlug, SlugGenerator.Generate(name, nameof(Item), 0).Value, cancellationToken);
-
-    private void ExplainMissingDay(DateOnly date, IReadOnlyList<PurchaseHistoryDayReadModel> days)
-    {
-        if (days.Count < 2)
-        {
-            errors[ItemField] = text["ItemWithoutHistory"].Value;
-            return;
-        }
-
-        // The last day is the latest price itself, so the day before it is the last one that can be bought on.
-        var before = days.LastOrDefault(day => day.Date < date && day != days[^1]);
-        var after = days.FirstOrDefault(day => day.Date > date && day != days[^1]);
-        errors[DateField] = (before, after) switch
-        {
-            (null, { } first) => text["DateBeforeFirst", FormatDate(first.Date)].Value,
-            ({ } last, null) => text["DateAfterLast", FormatDate(last.Date)].Value,
-            _ => text["DateWithoutPrice", FormatDate(date), FormatDate(before!.Date), FormatDate(after!.Date)].Value,
-        };
+        var item = await itemPageQuery.FindAsync(GameSlug, asked, cancellationToken);
+        return (item, item?.DefaultVariant());
     }
 
     private static WhatIfPurchaseOutcome? Calculate(
@@ -352,15 +309,10 @@ public sealed class WhatIfPurchaseModel(
     private static string BuildAddress(string itemSlug, string variantSlug, DateOnly date, long amountCents) =>
         QueryHelpers.AddQueryString(string.Empty, new Dictionary<string, string?>
         {
-            [ItemField] = $"{itemSlug}.{variantSlug}",
+            [ToolItemPicker.ItemField] = $"{itemSlug}.{variantSlug}",
             [DateField] = FormatField(date),
             [AmountField] = FormatAmount(amountCents),
         });
-
-    private static string NameOf(string itemName, string variantLabel) =>
-        VariantLabels.Shown(variantLabel) is null || string.Equals(itemName, variantLabel, StringComparison.Ordinal) ? itemName : itemName + VariantSeparator + variantLabel;
-
-    private string FormatDate(DateOnly date) => formatter.FormatDate(AsMoment(date));
 
     private static string FormatField(DateOnly date) => date.ToString(DateFormat, CultureInfo.InvariantCulture);
 

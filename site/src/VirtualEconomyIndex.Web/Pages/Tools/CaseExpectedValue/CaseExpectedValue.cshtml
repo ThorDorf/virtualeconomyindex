@@ -24,10 +24,11 @@
         new(Text["ExpectedValueTile"].Value, Formatter.FormatPrice(Model.Quantity * expectedValue)),
         new(Text["ChanceTile"].Value, result.ChanceOfProfit is { } chance ? Formatter.FormatSharePercent(chance * 100m) : null),
       ],
-      Text["LongRunAverage"].Value);
+      Text["LongRunAverage"].Value,
+      Math.Sign(expectedValue - result.Cost));
   }
 
-  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(PictureColour.GetHueStep(container?.Container.ImageSourceUrl), answer is null ? null : $"{answer.Label}: {answer.Value}");
+  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(PictureColour.GetHueStep(container?.Container.ImageSourceUrl), answer);
 }
 @section Answer {
   @if (answer is not null)

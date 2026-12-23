@@ -32,11 +32,15 @@
   @if (IsSectionDefined("Strip"))
   {
     <div class="tool__strip">
+      @if (frame.Answer is { } answer)
+      {
+        <p class="tool__reminder" id="tool-reminder" aria-hidden="true"><span id="tool-reminder-label" data-part>@(answer.ShortLabel ?? answer.Label)</span><strong class="numeric" id="tool-reminder-value" data-part>@answer.Value</strong></p>
+      }
       @RenderSection("Strip")
     </div>
   }
 </div>
-<p class="visually-hidden" role="status" data-status>@frame.Status</p>
+<p class="visually-hidden" role="status" data-status>@(frame.Answer is { } status ? $"{status.Label}: {status.Value}" : null)</p>
 @if (IsSectionDefined("Details"))
 {
   <div id="tool-details" data-part>
