@@ -88,18 +88,27 @@
   transition: transform 350ms var(--ease-standard);
 }
 
-/* The pictures of some games are only about 100 pixels wide: three times that is sharp enough, more is not. */
+/*
+  The pictures of some games are only 64 to 108 pixels wide. They are never enlarged: each lies in its own size on a light disc,
+  and colour, name and price fill the row, which is lower for it.
+*/
 .item-deck .item-deck__image:is(.item-image--pixels, .item-image--small) {
-  flex: 0 1 auto;
-  width: auto;
-  height: 288px;
-  max-width: 100%;
+  flex: none;
+  width: 11rem;
+  height: 11rem;
   margin-block: auto;
+  padding: calc(var(--spacing) * 4);
+  background: rgb(255 255 255 / 0.42);
+  border-radius: var(--radius-full);
+  object-fit: scale-down;
+  image-rendering: auto;
+  filter: none;
   scale: none;
 }
 
-.item-deck .item-deck__image.item-image--small {
-  height: 200px;
+.item-deck__items:has(.item-image--pixels, .item-image--small) .item-deck__item {
+  height: auto;
+  min-height: 24rem;
 }
 
 /* A photograph with its own background (Dota 2): whole, with rounded corners in place of its thin grey frame. */
