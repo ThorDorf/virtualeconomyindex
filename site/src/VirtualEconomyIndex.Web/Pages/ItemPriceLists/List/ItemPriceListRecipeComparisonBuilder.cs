@@ -55,11 +55,11 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
             BuildBars(shown),
             text["RecipesNote", options.Value.MaximumDaysToBuyMethodItems, options.Value.RecipeAverageDays, experience].Value
                 + (recipes.Exists(recipe => recipe.Recipe.Product is not null) ? " " + text["RecipesNoteSale"].Value : string.Empty),
-            [BuildTable(listSlug, recipes)],
+            [BuildTable(gameSlug, listSlug, recipes)],
             null,
             [.. methods.Select(method => new ItemPriceListMethodExplanation(
-                text[listSlug + ".Method." + method.Key].Value,
-                text[listSlug + ".Method." + method.Key + ".Text"].Value,
+                text.OfGame(gameSlug, listSlug + ".Method." + method.Key).Value,
+                text.OfGame(gameSlug, listSlug + ".Method." + method.Key + ".Text").Value,
                 method.Value.SourceUrl))],
             new ItemPriceListMethodLead(lead.Recipe.Title, lead.Recipe.RequiredLevel, lead.Cost, lead.Recipe.Product is not null, lead.Shown, BuildPoints(game, lead.Recipe, prices, methodPrices!.LastDate)));
     }
@@ -166,7 +166,7 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
         return IsTradedEnough(recipe) ? note : note + ". " + text["MethodHardlyTraded", options.Value.MaximumDaysToBuyMethodItems].Value;
     }
 
-    private ItemPriceListMethodTable BuildTable(string listSlug, List<PricedRecipe> recipes)
+    private ItemPriceListMethodTable BuildTable(string gameSlug, string listSlug, List<PricedRecipe> recipes)
     {
         var sells = recipes.Exists(recipe => recipe.Recipe.Product is not null);
         var columns = new List<ColumnDefinition>
@@ -184,8 +184,8 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
         }
 
         return new ItemPriceListMethodTable(
-            text[listSlug + ".MethodsTableHeading"].Value,
-            text[listSlug + ".MethodsTableText"].Value,
+            text.OfGame(gameSlug, listSlug + ".MethodsTableHeading").Value,
+            text.OfGame(gameSlug, listSlug + ".MethodsTableText").Value,
             columns,
             [.. recipes.Select(recipe => new DataTableRow(new Dictionary<string, IHtmlContent>
             {

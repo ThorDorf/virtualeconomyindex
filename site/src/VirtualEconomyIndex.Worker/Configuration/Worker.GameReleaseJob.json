@@ -17,13 +17,6 @@
           "Twisted bow": { "Minimum": 300000000, "Maximum": 5000000000 }
         }
       },
-      "pokemon": {
-        "MinimumPricedItems": 500,
-        "MaximumPriceAgeMinutes": 360,
-        "PlausiblePrices": {
-          "Charizard 004/102 Base Set": { "Minimum": 100, "Maximum": 3000 }
-        }
-      },
       "rs3": {
         "MinimumPricedItems": 100,
         "MaximumPriceAgeMinutes": 120,
@@ -32,6 +25,13 @@
           "Grimy torstol": { "Minimum": 300, "Maximum": 20000 },
           "Bond": { "Minimum": 40000000, "Maximum": 500000000 },
           "Ek-ZekKil": { "Minimum": 400000000, "Maximum": 8000000000 }
+        }
+      },
+      "pokemon": {
+        "MinimumPricedItems": 500,
+        "MaximumPriceAgeMinutes": 360,
+        "PlausiblePrices": {
+          "Charizard 004/102 Base Set": { "Minimum": 100, "Maximum": 3000 }
         }
       }
     }

@@ -12,12 +12,14 @@ using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemTint;
+using VirtualEconomyIndex.Web.Components.ItemShowroom;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.TradingCardBinder;
 using VirtualEconomyIndex.Web.Components.TradingCardFan;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.ItemLists.List;
+using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -52,11 +54,13 @@ public sealed class GameHubModel(
     TradingCardFactory tradingCards,
     ICategoryHighlightsQuery categoryHighlightsQuery,
     IStringLocalizer<GameHubModel> text,
-    IOptions<GameHubOptions> options) : PublicPageModel
+    IOptions<GameHubOptions> options,
+    ItemPriceListShowroomBuilder showroomBuilder) : PublicPageModel
 {
     /// <summary>A section below this order stands right below the opening and may take its place.</summary>
     private const int OpeningOrderEnd = 400;
 
+    private const char NoBreakSpace = '\u00A0';
     private const string ParagraphSeparator = "\n\n";
 
     public string Heading { get; private set; } = string.Empty;
@@ -84,6 +88,9 @@ public sealed class GameHubModel(
 
     /// <summary>Whether the first section carries the heading of the page.</summary>
     public bool IsOpenedBySection { get; private set; }
+
+    /// <summary>The famous items that open the hub in place of <see cref="Stage"/>; usually null.</summary>
+    public ItemShowroomContent? Showroom { get; private set; }
 
     /// <summary>The items that rose most this week, after the one on the stage.</summary>
     public IReadOnlyList<ItemGraphTileContent> RisingItems { get; private set; } = [];
@@ -142,7 +149,23 @@ public sealed class GameHubModel(
         Tiles = BuildTiles(hub, listEntry);
         Chart = chartIndex is null ? null : await BuildChartAsync(chartIndex, chartRange, cancellationToken);
         var items = await marketMapQuery.GetAsync(hub.Game.Slug, options.Value.MarketItemReadCount, cancellationToken);
-        MarketMap = marketMapBuilder.BuildMap(hub.Game.Slug, items, chartRange, isRangeChosen: range is not null);
+        FillMetadata(hub, listEntry, chartIndex);
+
+        // The name of the game stays in one row; a number at its end does not start the next.
+        Showroom = await showroomBuilder.BuildAsync(
+            hub.Game.Slug,
+            new StageContent(
+                string.Empty,
+                Kind: Heading.Replace(hub.Game.Name, hub.Game.Name.Replace(' ', NoBreakSpace), StringComparison.Ordinal),
+                Trail: [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))]),
+            cancellationToken);
+        if (Showroom is not null)
+        {
+            // Only these few items have pictures, so a map or a row of pictures would show them once more.
+            items = [];
+        }
+
+        MarketMap = marketMapBuilder.BuildMap(hub.Game.Slug, items, chartRange, isRangeChosen: range is not null) is { } map ? map with { GameShortName = shortName } : null;
         BudgetItems = marketMapBuilder.BuildBudget(items);
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
@@ -159,14 +182,13 @@ public sealed class GameHubModel(
 
         CategoriesHeading = text.ForGame("CategoriesHeading", shortName);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
-        IsOpenedBySection = Sections is [{ Order: < OpeningOrderEnd, Model: IPageOpening }, ..];
+        IsOpenedBySection = Showroom is null && Sections is [{ Order: < OpeningOrderEnd, Model: IPageOpening }, ..];
         // The list of all items is empty until the first item page is released.
         AllItemsPath = (await allItemsPageQuery.GetAsync(hub.Game.Slug, 1, cancellationToken))?.TotalCount > 0 ? GameHubPaths.AllItems(hub.Game.Slug) : null;
         IntroductionParagraphs = text.ForGame("Introduction", shortName, hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture))
             .ReplaceLineEndings("\n")
             .Split(ParagraphSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-        FillMetadata(hub, listEntry, chartIndex);
         GameShortName = shortName;
         Tint = ItemTintColour.AttributeValue(pictureColour.GetHueStep(null, hub.Game.Slug));
         if (hub.Indexes.Count == 0 && hub.CapitalisationSeries.Count == 0)
@@ -178,7 +200,7 @@ public sealed class GameHubModel(
         if (IsOpenedBySection)
         {
             var trail = Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
-            Sections = [Sections[0] with { Model = ((IPageOpening)Sections[0].Model).OpenPage(Heading, trail, Metadata.ContentModifiedAtUtc) }, .. Sections.Skip(1)];
+            Sections = [Sections[0] with { Model = ((IPageOpening)Sections[0].Model).OpenPage(Heading, trail) }, .. Sections.Skip(1)];
             Stage = null;
         }
 
@@ -234,7 +256,7 @@ public sealed class GameHubModel(
                 .ToList();
         }
 
-        RisingItems = RisingCards.Count > 0 ? [] : rising.Skip(IsOpenedBySection ? 0 : 1).Take(options.Value.RisingItemCount)
+        RisingItems = RisingCards.Count > 0 ? [] : rising.Skip(IsOpenedBySection || Showroom is not null ? 0 : 1).Take(options.Value.RisingItemCount)
             .Select(item => new ItemGraphTileContent(
                 item.Name,
                 ItemPageBodyBuilder.ItemPath(game.Slug, item.Slug),

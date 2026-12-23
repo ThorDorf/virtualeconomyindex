@@ -33,13 +33,15 @@ public sealed class PriceDisplayViewComponent : ViewComponent
     /// <param name="size">The size.</param>
     /// <param name="observedAt">When the price was observed; at the stale level the price is muted and a freshness badge follows it.</param>
     /// <param name="source">Where the price comes from, for the <c>title</c>.</param>
+    /// <param name="isShort">Shortens a price of many digits, for a narrow card.</param>
     public IViewComponentResult Invoke(
         decimal? amount,
         decimal? changePercent = null,
         string changeWindow = "24 hours",
         PriceDisplaySize size = PriceDisplaySize.Medium,
         DateTimeOffset? observedAt = null,
-        string? source = null)
+        string? source = null,
+        bool isShort = false)
     {
         var direction = formatter.GetChangeDirection(changePercent);
         var hasChange = changePercent is not null && direction != ChangeDirection.Missing;
@@ -60,7 +62,7 @@ public sealed class PriceDisplayViewComponent : ViewComponent
         var model = new PriceDisplayViewModel(
             SizeClass: size.ToString().ToLowerInvariant(),
             InvariantAmount: amount is null ? null : formatter.FormatInvariantAmount(amount.Value),
-            PriceText: amount is null ? null : formatter.FormatPrice(amount),
+            PriceText: amount is not { } price ? null : isShort ? formatter.FormatShortPrice(price) : formatter.FormatPrice(price),
             MissingValue: formatter.MissingValueHtml(),
             Title: title,
             StaleObservedAt: isStale ? observedAt : null,

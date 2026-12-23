@@ -133,11 +133,3 @@
     grid-column: 1 / -1;
   }
 }
-
-/* Two tiles share the width of a phone: a price of nine digits or more, such as 81,799,000,000 gp, gets figures that fit. */
-@media (width < 40rem) {
-  .item-graph-tile__price--long {
-    font-size: min(var(--text-heading-3), 4.4vw);
-    white-space: nowrap;
-  }
-}

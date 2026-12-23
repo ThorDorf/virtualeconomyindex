@@ -1,14 +1,14 @@
 @model VirtualEconomyIndex.Web.Pages.Items.MagicCardDetails.MagicCardDetailsModel
 <section class="page-section" aria-labelledby="card-details-heading">
   <h2 id="card-details-heading">@Model.Heading</h2>
-  <div class="prose">
-    <p>@Model.PrintingText</p>
-    <ul>
-      @foreach (var fact in Model.Facts)
-      {
-        <li>@fact</li>
-      }
-    </ul>
-    <p>@Model.FanContentNotice</p>
-  </div>
+  <dl class="card-facts">
+    @foreach (var fact in Model.Facts)
+    {
+      <div>
+        <dt>@fact.Label</dt>
+        <dd>@fact.Value</dd>
+      </div>
+    }
+  </dl>
+  <p class="card-facts__notice">@Model.FanContentNotice</p>
 </section>

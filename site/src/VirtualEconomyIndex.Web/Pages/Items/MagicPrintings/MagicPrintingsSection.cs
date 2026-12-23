@@ -58,20 +58,9 @@ public sealed class MagicPrintingsSection(
         var cheapest = printings.Shown[0].PriceUnitedStatesDollars;
         var dearest = printings.Shown[^1].PriceUnitedStatesDollars;
         var ratio = Math.Round(dearest / cheapest, MidpointRounding.AwayFromZero);
-        var sentences = new List<string>();
-        if (ratio >= SmallestToldRatio)
-        {
-            sentences.Add(text["Ratio", ratio.ToString("N0", CultureInfo.InvariantCulture)].Value);
-        }
-
-        if (printings.TotalCount > cards.Count)
-        {
-            sentences.Add(text["Spread", cards.Count].Value);
-        }
-
         return new MagicPrintingsModel(
             text["Heading", printings.TotalCount, formatter.FormatPrice(cheapest), formatter.FormatPrice(dearest)].Value,
-            sentences.Count == 0 ? null : string.Join(' ', sentences),
+            ratio >= SmallestToldRatio ? text["Ratio", ratio.ToString("N0", CultureInfo.InvariantCulture)].Value : null,
             cards);
     }
 }

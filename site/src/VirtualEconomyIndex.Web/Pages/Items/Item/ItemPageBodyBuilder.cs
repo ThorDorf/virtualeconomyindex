@@ -67,8 +67,15 @@ public sealed class ItemPageBodyBuilder(
             cheapestLink = linkBuilder.Build(lowest.MarketplaceSlug, item.Item.Slug, variant.Slug, AffiliatePlacement.ItemSummary);
         }
 
+        // An item of a game with its own exchange can go weeks without a sale; its last daily close is then the price people know.
+        var lastClose = isOnlyOnOwnExchange && reference is null ? history?.Series is [.., { } last] ? last : null : null;
+        var headlineAmount = reference?.Amount ?? lastClose?.Value;
         string? lastKnownText = null;
-        if (!hasCurrentPrice && reference is not null)
+        if (lastClose is not null)
+        {
+            lastKnownText = text["LastKnownPrice", formatter.FormatDate(new DateTimeOffset(lastClose.Date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))].Value;
+        }
+        else if (!hasCurrentPrice && reference is not null)
         {
             lastKnownText = text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
         }
@@ -108,7 +115,8 @@ public sealed class ItemPageBodyBuilder(
             ImageAlternativeText: imageAlternativeText,
             Rarity: ParseRarity(item.Item.RarityName),
             HasCurrentPrice: hasCurrentPrice,
-            HeadlineAmount: reference?.Amount,
+            HeadlineAmount: headlineAmount,
+            LongNumberClass: StageViewComponent.LongNumberClass(headlineAmount is null ? null : formatter.FormatPrice(headlineAmount)),
             HeadlineObservedAt: reference is null ? null : AsUtc(reference.ObservedAtUtc),
             HeadlineSource: reference?.MarketplaceName,
             LastKnownPriceText: lastKnownText,

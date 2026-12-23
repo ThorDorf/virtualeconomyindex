@@ -10,6 +10,8 @@
   <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
   <data name="RangeNinetyDays" xml:space="preserve"><value>3M</value></data>
   <data name="Caption" xml:space="preserve"><value>The bigger the tile, the more money is listed for that item. Green rose, red fell.</value></data>
+  <data name="Caption.Magic" xml:space="preserve"><value>The bigger the tile, the dearer the card. Green rose, red fell.</value></data>
+  <data name="CaptionWithoutChanges.Magic" xml:space="preserve"><value>The bigger the tile, the dearer the card.</value></data>
   <data name="CaptionWithoutChanges" xml:space="preserve"><value>The bigger the tile, the more money is listed for that item.</value></data>
   <data name="BudgetHeading" xml:space="preserve"><value>What does your budget buy?</value></data>
   <data name="BudgetHeadingWithPrice" xml:space="preserve"><value>What does {0} buy?</value></data>

@@ -28,6 +28,14 @@ public sealed class PageCurrencyTests
             pageCurrency: new PageCurrency(new HttpContextAccessor { HttpContext = httpContext }, new FakeGameSlugCache(), configuration));
     }
 
+    [Theory]
+    [InlineData("osrs", 1_234_567, "1.2M gp")]
+    [InlineData("osrs", 12_345_678_901, "12.3B gp")]
+    [InlineData("osrs", 476_800, "476,800 gp")]
+    [InlineData("cs2", 12_345, "$12,345")]
+    public void A_tile_shortens_a_price_of_many_digits(string gameSlug, long price, string expected) =>
+        Assert.Equal(expected, CreateFormatter(gameSlug).FormatShortPrice(price));
+
     [Fact]
     public void A_page_of_a_game_with_its_own_currency_shows_whole_gold_pieces()
     {
@@ -55,6 +63,22 @@ public sealed class PageCurrencyTests
         Assert.Equal("1,234 gp", CreateFormatter(null, "osrs-100").FormatPrice(1234m));
         Assert.Equal("$1,234.00", CreateFormatter(null, "cs2-100").FormatPrice(1234m));
         Assert.Equal("$1,234.00", CreateFormatter(null, "unknown").FormatPrice(1234m));
+    }
+
+    [Fact]
+    public async Task A_text_shows_the_currency_of_the_game_it_is_about_and_only_that_text()
+    {
+        var formatter = CreateFormatter(null);
+
+        Assert.Equal("1,234 gp", await FormatInTextAsync("osrs"));
+        Assert.Equal("$1,234.00", formatter.FormatPrice(1234m));
+
+        async Task<string> FormatInTextAsync(string gameSlug)
+        {
+            PageCurrency.UseGameOfText(gameSlug);
+            await Task.Yield();
+            return formatter.FormatPrice(1234m);
+        }
     }
 
     [Fact]

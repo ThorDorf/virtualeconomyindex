@@ -1,0 +1,25 @@
+/* The properties of a card: a small label over each value, side by side as far as they fit. */
+
+.card-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: calc(var(--spacing) * 6);
+  margin: 0;
+}
+
+.card-facts dt,
+.card-facts__notice {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+.card-facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.card-facts__notice {
+  max-width: 65ch;
+  margin-block-start: calc(var(--spacing) * 6);
+}

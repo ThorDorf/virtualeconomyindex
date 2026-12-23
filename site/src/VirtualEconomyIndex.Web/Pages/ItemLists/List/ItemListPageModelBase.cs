@@ -135,7 +135,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var parentListPath = (list.Breadcrumb.Count > 1 ? list.Breadcrumb[^2].Path : null) ?? "/" + list.Game.Slug + "/";
 
         // Items without pictures stand on their own 30 day line instead, so the change is that of the same days.
-        var hasPictures = rows.Any(row => !string.IsNullOrWhiteSpace(row.ImageSourceUrl));
+        // A few drawings among them do not make a page of pictures.
+        var hasPictures = rows.Count(row => !string.IsNullOrWhiteSpace(row.ImageSourceUrl)) * 2 > rows.Count;
         var pockets = rows
             .Select(row => (Row: row, Card: CardOf(list.Game.Slug, row, ItemPath(list.Game.Slug, row.Slug))))
             .Where(entry => entry.Card is not null)
@@ -195,7 +196,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
     private ItemGraphTileContent ItemGraphTileOf(string gameSlug, string? categoryName, ItemListItemReadModel item) => new(
         TileNameOf(item.Name, categoryName),
         ItemPath(gameSlug, item.Slug),
-        TintHue: services.PictureColour.GetHueStep(null, gameSlug),
+        TintHue: services.PictureColour.GetHueStep(item.ImageSourceUrl, gameSlug),
         Price: item.ReferencePrice?.Amount,
         ChangePercent: item.ChangePercent30Days,
         DailyCloses: item.Sparkline.Select(point => point.Value).ToList());

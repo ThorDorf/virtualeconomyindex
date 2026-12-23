@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.Extensions.Options;
 
@@ -8,6 +9,9 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 {
     /// <summary>The path before the key in every Steam item picture address, on every Steam host.</summary>
     private const string SteamPicturePath = "/economy/image/";
+
+    /// <summary>The folder of the pictures we drew ourselves (<c>infrastructure/drawn_item_pictures.py</c>): one file for every size.</summary>
+    private const string DrawnPicturePath = "/images/drawn/";
 
     private readonly ItemImageOptions options;
     private readonly HashSet<int> sizes;
@@ -23,6 +27,11 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
     public string? GetUrl(string? imageKey, int widthPixels, ItemImageFormat format = ItemImageFormat.Default)
     {
+        if (IsDrawn(imageKey))
+        {
+            return imageKey;
+        }
+
         if (string.IsNullOrWhiteSpace(imageKey) || options.Mode == ItemImageMode.Placeholder)
         {
             return null;
@@ -67,6 +76,9 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
         var path = imageKey[options.ScryfallBaseUrl.Length..];
         return options.ScryfallBaseUrl + sizeName + Path.ChangeExtension(path[path.IndexOf('/', StringComparison.Ordinal)..], options.ScryfallExtension);
     }
+
+    /// <summary>Whether the picture is one of our own, which no size, format or image host applies to.</summary>
+    internal static bool IsDrawn([NotNullWhen(true)] string? imageKey) => imageKey?.StartsWith(DrawnPicturePath, StringComparison.Ordinal) == true;
 
     /// <summary>
     /// The catalogue import stores the whole address, so a Steam address is cut back to its key. A picture on another host

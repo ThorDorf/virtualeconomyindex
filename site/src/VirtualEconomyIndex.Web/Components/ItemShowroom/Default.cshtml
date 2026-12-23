@@ -1,0 +1,15 @@
+@model VirtualEconomyIndex.Web.Components.ItemShowroom.ItemShowroomContent
+@using VirtualEconomyIndex.Web.Components.PictureNavigation
+<require-script name="item-showroom" />
+<div class="item-showroom" data-enhance="item-showroom">
+  <vc:stage content="@Model.Stages[0]" />
+  <vc:picture-navigation label="@Model.Label" items="@Model.Stages.Select(stage => new PictureNavigationItem(stage.Name, stage.ActionUrl!, stage.ImageKey)).ToList()" />
+  @if (Model.Choices is { Count: > 0 })
+  {
+    <vc:choice-control label="@Model.ChoicesLabel" items="@Model.Choices" />
+  }
+  @foreach (var stage in Model.Stages)
+  {
+    <template><vc:stage content="@stage" /></template>
+  }
+</div>

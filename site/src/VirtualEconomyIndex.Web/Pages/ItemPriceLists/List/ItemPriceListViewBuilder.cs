@@ -19,8 +19,6 @@ public sealed class ItemPriceListViewBuilder(
     IOptions<ItemPriceListOptions> options)
 {
     private const decimal ChartStart = 100m;
-    private const decimal Billion = 1_000_000_000m;
-
     public ItemPriceListView Build(string gameSlug, string listSlug, ItemPriceListReadModel list)
     {
         ArgumentNullException.ThrowIfNull(list);
@@ -118,24 +116,19 @@ public sealed class ItemPriceListViewBuilder(
         // The large number and the line are the same figure: the price, or the price of one point of experience.
         var isTraining = lead.Experience > 0m;
         var divisor = isTraining ? lead.Experience : 1m;
-        var decimals = isTraining ? 1 : 0;
+        var scale = StageNumberScale.For(lead.Row.Price / divisor);
         var noteKey = isTraining ? listSlug + ".StageNote" : game.Lists[listSlug].IsRankedByValue ? "StageNoteMostTraded" : "StageNoteMove";
         return stage with
         {
-            Number = StageNumber(lead.Row.Price / divisor, decimals),
+            Number = isTraining ? (lead.Row.Price / divisor).ToString("N1", CultureInfo.InvariantCulture) : scale.Print(lead.Row.Price),
             Unit = text[isTraining ? "UnitPerExperience" : "UnitGold"].Value,
             ChangePercent = lead.Row.ChangeWindowPercent,
             ChangeWindow = text.OfGame(gameSlug, "StageChangeWindow").Value,
             Note = noteKey == "StageNoteMove" && lead.Row.ChangeWindowPercent is null ? lead.Row.Name : text[noteKey, lead.Row.Name].Value,
-            Points = [.. lead.Row.Closes.Select(close => new ChartPoint(close.Date, close.Price / divisor))],
-            PointFormat = new StageNumberFormat("", decimals),
+            Points = [.. lead.Row.Closes.Select(close => new ChartPoint(close.Date, close.Price / divisor / (isTraining ? 1m : scale.Size)))],
+            PointFormat = isTraining ? new StageNumberFormat(Decimals: 1) : scale.Format,
         };
     }
-
-    /// <summary>Every digit below a billion, then short: the item page has them all.</summary>
-    private static string StageNumber(decimal amount, int decimals) => amount >= Billion
-        ? (amount / Billion).ToString("0.00", CultureInfo.InvariantCulture) + "B"
-        : amount.ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
 
     /// <summary>What the stage does not say already.</summary>
     private List<ItemPriceListTile> BuildTiles(string gameSlug, List<PricedRow> rows, PricedRow? lead, bool isTraining)
