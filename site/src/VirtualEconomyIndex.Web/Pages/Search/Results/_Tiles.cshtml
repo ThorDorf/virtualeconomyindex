@@ -1,0 +1,17 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Search.Results.SearchTile>
+<ul class="search-tiles">
+  @foreach (var tile in Model)
+  {
+    <li>
+      <a class="search-tile" href="@tile.Url">
+        <span class="search-tile__ground" data-item-tint="@tile.Tint">@if (!string.IsNullOrEmpty(tile.ImageKey)) {<item-image image-key="@tile.ImageKey" alt="" size="256" />}</span>
+        <span class="search-tile__title">@tile.Title</span>
+        <span class="search-tile__kind">@tile.Kind</span>
+        @if (tile.Price is not null)
+        {
+          <span class="search-tile__price"><vc:price-display amount="@tile.Price" currency-code="@tile.CurrencyCode" size="Small" /></span>
+        }
+      </a>
+    </li>
+  }
+</ul>

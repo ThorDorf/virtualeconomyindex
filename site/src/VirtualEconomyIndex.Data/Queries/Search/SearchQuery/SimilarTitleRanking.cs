@@ -8,7 +8,7 @@ namespace VirtualEconomyIndex.Data.Queries.Search;
 /// </summary>
 internal static class SimilarTitleRanking
 {
-    private const double MinimumWordSimilarity = 0.7;
+    private const double MinimumWordSimilarity = 0.78;
 
     /// <summary>People rarely mistype the first letter, so a word with another one must be closer.</summary>
     private const double MinimumWordSimilarityWithOtherFirstLetter = 0.85;

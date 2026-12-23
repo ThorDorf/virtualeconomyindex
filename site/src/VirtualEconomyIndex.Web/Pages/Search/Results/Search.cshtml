@@ -1,33 +1,61 @@
 @page "/search/"
 @model VirtualEconomyIndex.Web.Pages.Search.Results.SearchModel
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.SearchResults
+@using VirtualEconomyIndex.Web.Components.TagHelpers
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Search.Results.SearchModel> Text
-@inject Microsoft.Extensions.Localization.IStringLocalizer<SearchResultsViewComponent> ResultsText
-@section Rail {
-  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
-}
-@if (Model.Query.Length == 0)
-{
-  <div class="page-header">
-    <h1>@Text["Heading"]</h1>
-    <p>@Text["Introduction"]</p>
-  </div>
-  <section class="page-section">
-    <vc:search-box identifier="search-page-input" query="@Model.SearchText" />
-    <partial name="~/Components/SearchResults/_Suggestions.cshtml" model="SearchResultsViewComponent.Suggestions(ResultsText)" />
-  </section>
-}
-else
-{
-  <section class="page-section">
-    <vc:search-results query="@Model.Query" groups="@Model.Groups" rows="@Model.Rows" current-type="@Model.CurrentType" pagination="@Model.Pagination" />
-  </section>
-  @if (Model.Groups.Count == 0)
-  {
-    <div class="page-section">
-      <vc:search-box identifier="search-page-input" query="@Model.SearchText" />
+<require-style name="search-page" />
+<require-script name="search-page" />
+<require-script name="count-up" />
+<div class="search-page">
+  <h1 class="visually-hidden">@Text["Heading"]</h1>
+  <form class="search-page__form" action="/search/" method="get" role="search" data-enhance="search-page">
+    <button class="search-page__submit" type="submit" aria-label="@Text["Heading"]"><icon name="@IconNames.Search" size="24" /></button>
+    <input class="search-page__input" name="q" type="search" value="@Model.SearchText" minlength="@SearchModel.MinimumQueryLength" maxlength="@SearchModel.MaximumQueryLength" placeholder="@Text["Placeholder"]" aria-label="@Text["Placeholder"]" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" autofocus="@(Model.SearchText.Length == 0)">
+  </form>
+  <div class="search-page__answer@(Model.Best is null ? " search-page__answer--missing" : null)" data-search-answer>
+    @if (Model.MissingText is not null)
+    {
+      <p class="search-page__missing">@Text["Missing", Model.MissingText]</p>
+    }
+    @if (Model.Best is { } best)
+    {
+      var length = best.Title.Length > 26 ? " search-best--long" : null;
+      <a class="search-best@(length)" href="@best.Url" data-item-tint="@best.Tint">
+        @if (!string.IsNullOrEmpty(best.ImageKey))
+        {
+          <span class="search-best__picture"><item-image image-key="@best.ImageKey" alt="" size="512" priority="true" /></span>
+        }
+        <span class="search-best__words">
+          <strong class="search-best__title">@best.Title</strong>
+          <span class="search-best__kind">@best.Kind</span>
+          @if (best.Price is not null)
+          {
+            <span class="search-best__price" data-enhance="count-up" data-count-from="0" data-count-to="@(best.Price.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))"><vc:price-display amount="@best.Price" currency-code="@best.CurrencyCode" size="Large" /></span>
+          }
+        </span>
+      </a>
+    }
+    <div class="search-page__others">
+      @if (Model.Tiles.Count > 0)
+      {
+        <partial name="_Tiles" model="Model.Tiles" />
+      }
+      @if (Model.Neighbours.Count > 0)
+      {
+        <h2 class="search-page__heading">@Model.NeighbourHeading</h2>
+        <partial name="_Tiles" model="Model.Neighbours" />
+      }
+      @if (Model.TextLinks.Count > 0)
+      {
+        <ul class="search-page__links">
+          @foreach (var link in Model.TextLinks)
+          {
+            <li><a href="@link.Url"><span>@link.Title</span><span class="search-page__type">@link.TypeLabel</span></a></li>
+          }
+        </ul>
+      }
     </div>
-  }
-}
+  </div>
+  <p class="visually-hidden" role="status" data-search-status></p>
+</div>
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
