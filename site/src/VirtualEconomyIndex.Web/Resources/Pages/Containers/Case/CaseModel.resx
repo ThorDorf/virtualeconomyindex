@@ -22,4 +22,6 @@
   <data name="RangeSevenDays" xml:space="preserve"><value>1W</value></data>
   <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
   <data name="RangeNinetyDays" xml:space="preserve"><value>3M</value></data>
+  <data name="RangeOneYear" xml:space="preserve"><value>1Y</value></data>
+  <data name="RangeMonths" xml:space="preserve"><value>{0}M</value><comment>{0} the whole months of prices there are, when they do not fill the range, such as "5M".</comment></data>
 </root>

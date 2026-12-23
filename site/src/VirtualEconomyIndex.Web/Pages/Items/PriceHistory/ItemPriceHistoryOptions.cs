@@ -7,6 +7,14 @@ public sealed class ItemPriceHistoryOptions
 {
     public const string SectionName = "ItemPriceHistory";
 
+    /// <summary>The longest history a graph on our own pages shows, in days (decision MON-1). What leaves our pages keeps <c>PublicData:ChartSeries:MaximumDays</c>.</summary>
+    [Range(90, 3650)]
+    public int MaximumDays { get; set; } = 365;
+
+    /// <summary>A history that starts this many days late still fills its range.</summary>
+    [Range(0, 30)]
+    public int AllowedMissingDays { get; set; } = 4;
+
     [Required]
     public string LowestAskMethodologyPath { get; set; } = "/methodology/lowest-ask/";
 

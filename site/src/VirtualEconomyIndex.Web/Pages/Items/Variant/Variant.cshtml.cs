@@ -41,7 +41,7 @@ public sealed class VariantModel(
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string variantSlug, string? range, CancellationToken cancellationToken, [FromQuery(Name = ItemPageContextFactory.CompareParameter)] string? compare = null)
     {
-        if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
+        if (!ItemPageContextFactory.TryParseItemRange(range, out var chartRange))
         {
             return NotFound();
         }

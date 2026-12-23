@@ -5,13 +5,14 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.PictureNavigation;
-using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.PublicData.ChartSeries;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.Comparison;
@@ -25,10 +26,11 @@ public sealed class ItemComparisonSection(
     IComparisonItemQuery comparisonItemQuery,
     IPriceHistoryQuery priceHistoryQuery,
     IIndexListQuery indexListQuery,
+    IIndexValuesQuery indexValuesQuery,
     IDisplayFormatter formatter,
     IStringLocalizer<ItemComparisonSection> text,
     IOptions<ItemComparisonOptions> options,
-    IOptions<ChartSeriesOptions> chartSeriesOptions,
+    IOptions<ItemPriceHistoryOptions> historyOptions,
     TimeProvider timeProvider) : IPageSection<ItemPageContext>
 {
     /// <summary>Before the slug of an index in the <c>compare</c> parameter. A slug has no full stop, so no item is meant.</summary>
@@ -50,12 +52,12 @@ public sealed class ItemComparisonSection(
     public async ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (context.SelectedVariant is not { ReferencePrice: not null } variant || !ChartSeriesRange.TryGetDays(ChartRangeLinks.Value(context.Range), out var days))
+        if (context.SelectedVariant is not { ReferencePrice: not null } variant || !ItemHistoryRanges.TryGetDays(context.Range, historyOptions.Value.MaximumDays, out var days))
         {
             return null;
         }
 
-        var window = ChartSeriesWindow.Create(timeProvider.GetUtcNow().UtcDateTime, Math.Min(days, chartSeriesOptions.Value.MaximumDays));
+        var window = ChartSeriesWindow.Create(timeProvider.GetUtcNow().UtcDateTime, days);
         var own = await ReadHistoryAsync(variant.Identifier, window, cancellationToken);
         if (!PeriodChange.IsLine(own))
         {
@@ -155,7 +157,8 @@ public sealed class ItemComparisonSection(
                 index.Name,
                 null,
                 $"/indexes/{index.Slug}/",
-                index.Sparkline.Where(point => point.Date >= window.FirstDay).Select(point => new ChartPoint(point.Date, point.Value)).ToList()))
+                index.Sparkline.Where(point => point.Date >= window.FirstDay).Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
+                index.Identifier))
             .ToList();
     }
 
@@ -163,7 +166,7 @@ public sealed class ItemComparisonSection(
     {
         if (value.StartsWith(IndexPrefix, StringComparison.Ordinal))
         {
-            return indexes.FirstOrDefault(index => index.Value == value);
+            return indexes.FirstOrDefault(index => index.Value == value) is { } index ? await WithWholeWindowAsync(index, window, cancellationToken) : null;
         }
 
         if (value.Length is 0 or > MaximumParameterLength
@@ -182,8 +185,22 @@ public sealed class ItemComparisonSection(
             await ReadHistoryAsync(found.VariantIdentifier, window, cancellationToken));
     }
 
+    /// <summary>The list of indexes holds the last 90 days only; a longer window needs the values of the one that is drawn.</summary>
+    private async Task<Partner> WithWholeWindowAsync(Partner index, ChartSeriesWindow window, CancellationToken cancellationToken)
+    {
+        if (index.IndexIdentifier is not { } identifier || index.Points.Count == 0 || index.Points[0].Date <= window.FirstDay.AddDays(1))
+        {
+            return index;
+        }
+
+        var values = await indexValuesQuery.GetAsync(identifier, window.FromUtc, window.ToUtc, IndexValueGranularity.Daily, cancellationToken);
+        return values is null
+            ? index
+            : index with { Points = values.Values.Select(value => new ChartPoint(DateOnly.FromDateTime(value.PeriodStartUtc), value.Value)).ToList() };
+    }
+
     /// <summary>The window is that of the price history above, so the line of the item itself costs no second read.</summary>
-    private async Task<IReadOnlyList<ChartPoint>> ReadHistoryAsync(int variantIdentifier, ChartSeriesWindow window, CancellationToken cancellationToken)
+    private async Task<List<ChartPoint>> ReadHistoryAsync(int variantIdentifier, ChartSeriesWindow window, CancellationToken cancellationToken)
     {
         var history = await priceHistoryQuery.GetAsync(variantIdentifier, null, window.FromUtc, window.ToUtc, PriceHistoryGranularity.Daily, cancellationToken);
         return (history?.Points ?? [])
@@ -193,7 +210,7 @@ public sealed class ItemComparisonSection(
     }
 
     /// <summary>Both lines over the days they have in common, as the change since the first of them; null when that is no line.</summary>
-    private static PairedLines? Pair(IReadOnlyList<ChartPoint> own, IReadOnlyList<ChartPoint> other)
+    private static PairedLines? Pair(List<ChartPoint> own, List<ChartPoint> other)
     {
         if (own.Count == 0 || other.Count == 0)
         {
@@ -248,7 +265,7 @@ public sealed class ItemComparisonSection(
 
     private sealed record Choice(string Value, string Name, string? ImageKey, ComparisonItemReadModel? Item = null);
 
-    private sealed record Partner(string Value, string Name, string LongName, string? ImageKey, string? Url, IReadOnlyList<ChartPoint> Points);
+    private sealed record Partner(string Value, string Name, string LongName, string? ImageKey, string? Url, List<ChartPoint> Points, short? IndexIdentifier = null);
 
     private sealed record PairedLines(IReadOnlyList<ChartPoint> Own, IReadOnlyList<ChartPoint> Partner, decimal OwnChange, decimal PartnerChange, int Days);
 }
