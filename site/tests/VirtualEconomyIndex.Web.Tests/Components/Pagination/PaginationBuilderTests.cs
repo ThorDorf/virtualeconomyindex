@@ -8,18 +8,33 @@ public sealed class PaginationBuilderTests
     private const string BaseUrl = "/cs2/rifles/ak-47/?sort=price-ascending";
 
     [Theory]
-    [InlineData(1, "1*,2,3,…,40,>")]
-    [InlineData(2, "<,1,2*,3,4,…,40,>")]
-    [InlineData(3, "<,1,2,3*,4,5,…,40,>")]
-    [InlineData(4, "<,1,2,3,4*,5,6,…,40,>")]
-    [InlineData(20, "<,1,…,18,19,20*,21,22,…,40,>")]
-    [InlineData(40, "<,1,…,38,39,40*")]
-    [InlineData(39, "<,1,…,37,38,39*,40,>")]
+    [InlineData(1, "1*,2,3,…,10,20,30,40,>")]
+    [InlineData(2, "<,1,2*,3,4,…,10,20,30,40,>")]
+    [InlineData(3, "<,1,2,3*,4,5,…,10,20,30,40,>")]
+    [InlineData(4, "<,1,2,3,4*,5,6,…,10,20,30,40,>")]
+    [InlineData(20, "<,1,10,…,15,16,17,18,19,20*,21,22,23,24,25,…,30,40,>")]
+    [InlineData(40, "<,1,10,20,30,…,35,36,37,38,39,40*")]
+    [InlineData(39, "<,1,10,20,30,…,37,38,39*,40,>")]
     public void Forty_pages_show_the_neighbours_the_first_and_last_page_and_ellipses(int currentPage, string expected)
     {
         var entries = PaginationBuilder.Build(new PaginationModel(currentPage, 40, BaseUrl));
 
         Assert.Equal(expected, Describe(entries));
+    }
+
+    [Theory]
+    [InlineData(12)]
+    [InlineData(94)]
+    [InlineData(100)]
+    public void Every_page_is_at_most_two_clicks_from_the_first_one(int totalPages)
+    {
+        HashSet<int> reached = [1];
+        for (var click = 1; click <= 2; click++)
+        {
+            reached.UnionWith([.. reached.SelectMany(page => PaginationBuilder.Build(new PaginationModel(page, totalPages, BaseUrl))).Where(entry => entry.Url is not null).Select(entry => entry.PageNumber)]);
+        }
+
+        Assert.Equal(totalPages, reached.Count);
     }
 
     [Fact]

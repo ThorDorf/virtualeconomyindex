@@ -187,6 +187,22 @@ public sealed class HistoryBackcastSeriesTests
         Assert.Equal([100m, 104m, 104m, 103m, 103m, 101m, 100m, 300m, 310m, 305m, 300m], days.Select(day => day.Price));
     }
 
+    /// <summary>As while an import still runs: a line over the days that it has not reached would end in a jump to our own price.</summary>
+    [Theory]
+    [InlineData(new[] { 0, 1, 2 }, 15, new int[0])]
+    [InlineData(new[] { 0, 1, 12, 13 }, 15, new[] { 12, 13, 14 })]
+    [InlineData(new[] { 0, 8, 10 }, 12, new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 })]
+    public void The_history_of_the_games_own_exchange_starts_after_the_last_long_gap(int[] pricedDays, int ownCloseDay, int[] expectedDays)
+    {
+        var options = CreateOptions();
+        options.MaximumGapDays = 7;
+        var points = pricedDays.Select(day => new BackcastSourcePoint(1, "PathOfExile", Friday.AddDays(day), SourcePriceKind.AverageSale, 100m + day, SourcePriceDaily.GameCurrencyCode, null));
+
+        var days = HistoryBackcastSeries.Create(1, points, new FirstOwnClose(Friday.AddDays(ownCloseDay), 300m), Friday.AddDays(ownCloseDay), Rates, options, out _);
+
+        Assert.Equal(expectedDays.Select(day => Friday.AddDays(day)), days.Select(day => day.PriceDate));
+    }
+
     [Fact]
     public void A_source_with_too_few_prices_gives_no_history()
     {
@@ -250,6 +266,7 @@ public sealed class HistoryBackcastSeriesTests
         Assert.Equal(365, options.MaximumDays);
         Assert.Equal((5, 15, 50), (options.MedianSaleWindowDays, options.AverageSaleWindowDays, options.MinimumShareOfDaysPercent));
         Assert.Equal((3, 2m, 5, 10), (options.MinimumNeighbourPrices, options.MaximumOutlierFactor, options.OutlierNeighbourPrices, options.MinimumPriceDays));
+        Assert.Equal(7, options.MaximumGapDays);
     }
 
     private static IConfigurationRoot ReadFragment() => new ConfigurationBuilder()
