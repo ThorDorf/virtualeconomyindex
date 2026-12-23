@@ -82,6 +82,13 @@ public sealed class ItemPageBodyBuilder(
             lastKnownText = text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
         }
 
+        // Offers that say too little to make a price: the page names the cheapest, so a collector does not find an empty page.
+        var askedRows = headlineAmount is null ? context.Comparison?.Rows ?? [] : [];
+        var cheapestOffer = askedRows.MinBy(row => row.ListedAsk.Amount);
+        var offerText = cheapestOffer is null
+            ? null
+            : text[askedRows is [{ Quantity: 1 }] ? "OneOffer" : "CheapestOffer", formatter.FormatPrice(cheapestOffer.ListedAsk.Amount), cheapestOffer.MarketplaceName].Value;
+
         var offers = new List<MarketplaceOffer>();
         foreach (var row in isOnlyOnOwnExchange ? [] : context.Comparison?.Rows ?? [])
         {
@@ -119,6 +126,7 @@ public sealed class ItemPageBodyBuilder(
             HeadlineObservedAt: reference is null ? null : AsUtc(reference.ObservedAtUtc),
             HeadlineSource: reference?.MarketplaceName,
             LastKnownPriceText: lastKnownText,
+            OfferText: offerText,
             ChangePercent24Hours: hasCurrentPrice ? variant!.ChangePercent24Hours : null,
             ChangePercent7Days: hasCurrentPrice ? variant!.ChangePercent7Days : null,
             CheapestMarketplaceName: hasCurrentPrice ? lowest!.MarketplaceName : null,

@@ -6,7 +6,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob.Evidence;
 /// Keeps prices off the site that a player would laugh at, after the outlier rule of the reference price.
 /// <list type="number">
 /// <item>One offer is no evidence for a very high price: anyone can ask 100,000 dollars for a sticker. Above the limit of the game a
-/// price needs a second marketplace with another offer, recent sales or a buy order near it; without them the variant has no price.</item>
+/// price needs a buy order or sales near it, or, for an item without sales, a second marketplace with another offer; without them the
+/// variant has no price.</item>
 /// <item>A jump that only one marketplace shows waits for a second reading. Until then the last good price stays.</item>
 /// </list>
 /// </summary>
@@ -30,20 +31,25 @@ public sealed class PriceEvidenceFilter(IPriceEvidenceStore store, IOptions<Pric
 
         var settings = options.Value;
         var variants = await store.ReadVariantsAsync(rows[0].VariantIdentifier, rows[^1].VariantIdentifier, cancellationToken).ConfigureAwait(false);
-        var needSales = rows
+        var doubtful = rows
             .Where(row => variants.TryGetValue(row.VariantIdentifier, out var variant)
-                && NeedsSales(row, variant, asksByVariant[row.VariantIdentifier], settings))
+                && IsDoubtful(row, variant, asksByVariant[row.VariantIdentifier], settings))
             .ToList();
-        var sales = needSales.Count == 0
+        var sales = doubtful.Count == 0
             ? new Dictionary<int, decimal>()
             : await store
                 .ReadAverageSalesAsync(
-                    [.. needSales.Select(row => row.VariantIdentifier)],
-                    DateOnly.FromDateTime(needSales[0].CalculatedAtUtc).AddDays(-settings.SalesDays),
+                    [.. doubtful.Select(row => row.VariantIdentifier)],
+                    DateOnly.FromDateTime(doubtful[0].CalculatedAtUtc).AddDays(-settings.SalesDays),
                     cancellationToken)
                 .ConfigureAwait(false);
-        var withoutEvidence = needSales
-            .Where(row => !sales.TryGetValue(row.VariantIdentifier, out var average) || row.Price > average * settings.EvidenceFactor)
+        var withoutEvidence = doubtful
+            .Where(row => !HasEvidence(
+                row,
+                variants[row.VariantIdentifier],
+                asksByVariant[row.VariantIdentifier],
+                sales.TryGetValue(row.VariantIdentifier, out var average) ? average : null,
+                settings))
             .Select(row => row.VariantIdentifier)
             .ToHashSet();
 
@@ -77,14 +83,28 @@ public sealed class PriceEvidenceFilter(IPriceEvidenceStore store, IOptions<Pric
     internal static bool IsJump(decimal fromPrice, decimal toPrice, decimal jumpPercent) =>
         fromPrice > 0m && Math.Abs((toPrice / fromPrice) - 1m) * 100m > jumpPercent;
 
-    /// <summary>Whether only sales can still tell that this price is real.</summary>
-    private static bool NeedsSales(ReferencePriceRow row, PriceEvidenceVariant variant, IEnumerable<ReferencePriceAskRow> asks, PriceEvidenceOptions settings) =>
+    /// <summary>Whether the price is above the limit of the game and nobody offers to buy near it.</summary>
+    private static bool IsDoubtful(ReferencePriceRow row, PriceEvidenceVariant variant, IEnumerable<ReferencePriceAskRow> asks, PriceEvidenceOptions settings) =>
         row.Price is { } price
         && settings.Games.TryGetValue(variant.GameSlug, out var game)
         && price > game.EvidenceNeededAbove
-        && !(variant.MarketHashName is { } name && game.BelievedNames.Contains(name, StringComparer.Ordinal))
-        && !(game.MarketplacesAreEvidence && CountOffers(row, asks) > 1)
         && !asks.Any(ask => ask.HighestBuyOrderPrice * settings.EvidenceFactor >= price);
+
+    /// <summary>Sales outweigh offers: what several sellers ask for an item that sells for a hundredth of it is still no price.</summary>
+    private static bool HasEvidence(
+        ReferencePriceRow row,
+        PriceEvidenceVariant variant,
+        IEnumerable<ReferencePriceAskRow> asks,
+        decimal? averageSale,
+        PriceEvidenceOptions settings)
+    {
+        var game = settings.Games[variant.GameSlug];
+        var sale = averageSale
+            ?? (variant.MarketHashName is { } name && game.KnownSales.TryGetValue(name, out var known) ? known.Price : null);
+        return sale is { } soldFor
+            ? row.Price <= soldFor * settings.EvidenceFactor
+            : game.MarketplacesAreEvidence && CountOffers(row, asks) > 1;
+    }
 
     private static ReferencePriceRow WithoutPrice(ReferencePriceRow row) => row with
     {

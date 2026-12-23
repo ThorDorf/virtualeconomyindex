@@ -24,6 +24,7 @@ public sealed record ItemPageBodyModel(
     DateTimeOffset? HeadlineObservedAt,
     string? HeadlineSource,
     string? LastKnownPriceText,
+    string? OfferText,
     decimal? ChangePercent24Hours,
     decimal? ChangePercent7Days,
     string? CheapestMarketplaceName,

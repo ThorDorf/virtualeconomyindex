@@ -61,9 +61,26 @@ public sealed class PriceEvidenceFilterTests
     }
 
     [Fact]
-    public async Task A_believed_item_a_cheap_item_and_a_game_without_a_limit_need_no_evidence()
+    public async Task A_known_sale_is_evidence_until_there_are_newer_ones()
     {
-        Assert.NotNull(Assert.Single(await FilterAsync("cs2", stored: null, "Believed", Ask(1, 68_000m))).Price);
+        Assert.NotNull(Assert.Single(await FilterAsync("cs2", stored: null, "Rare", Ask(1, 68_000m))).Price);
+        Assert.Null(Assert.Single(await FilterAsync("cs2", stored: null, "Rare", Ask(1, 999_999m))).Price);
+
+        store.AverageSales[Variant] = 10_000m;
+        Assert.Null(Assert.Single(await FilterAsync("cs2", stored: null, "Rare", Ask(1, 68_000m))).Price);
+    }
+
+    [Fact]
+    public async Task Two_offers_far_above_the_sales_are_no_price()
+    {
+        store.AverageSales[Variant] = 378m;
+
+        Assert.Null(Assert.Single(await FilterAsync("cs2", stored: null, Ask(1, 5_400m), Ask(2, 5_800m))).Price);
+    }
+
+    [Fact]
+    public async Task A_cheap_item_and_a_game_without_a_limit_need_no_evidence()
+    {
         Assert.NotNull(Assert.Single(await FilterAsync("cs2", stored: null, Ask(1, 4_999m))).Price);
         Assert.NotNull(Assert.Single(await FilterAsync("osrs", stored: null, Ask(1, 8_200_000_000m))).Price);
     }
@@ -112,7 +129,7 @@ public sealed class PriceEvidenceFilterTests
         {
             Games =
             {
-                ["cs2"] = new PriceEvidenceGameOptions { EvidenceNeededAbove = 5_000m, BelievedNames = ["Believed"] },
+                ["cs2"] = new PriceEvidenceGameOptions { EvidenceNeededAbove = 5_000m, KnownSales = { ["Rare"] = new KnownSaleOptions { Price = 60_000m, Source = "Test" } } },
                 ["ffxiv"] = new PriceEvidenceGameOptions { EvidenceNeededAbove = 10_000m, MarketplacesAreEvidence = false },
             },
         };
