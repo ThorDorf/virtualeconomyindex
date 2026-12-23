@@ -15,8 +15,12 @@ namespace VirtualEconomyIndex.Worker.Jobs.EveOnline;
 public sealed class EveOnlineCatalogueImportJob(
     IEveItemClient itemClient,
     ExchangeCatalogueWriter writer,
-    IOptions<EveOnlineOptions> options) : IBackgroundJob
+    IOptions<EveOnlineOptions> options,
+    TimeProvider timeProvider) : IBackgroundJob
 {
+    /// <summary>The state from which <see cref="ExchangeCatalogueWriter"/> starts at the first item.</summary>
+    private const string FirstBatch = "0";
+
     public string Name => nameof(EveOnlineCatalogueImportJob);
 
     public async Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken)
@@ -32,7 +36,13 @@ public sealed class EveOnlineCatalogueImportJob(
             settings.BatchSize);
         await writer.EnsureReadyAsync(target, cancellationToken);
 
-        IReadOnlyList<EveItem> items = await itemClient.GetItemsAsync(cancellationToken);
+        // The list takes most of a step to read, so the writing usually starts in the next one.
+        var stopAtUtc = context.DeadlineUtc.AddSeconds(-settings.SecondsKeptForWriting);
+        IReadOnlyList<EveItem>? items = await itemClient.GetItemsAsync(stopAtUtc, cancellationToken);
+        if (items is null || timeProvider.GetUtcNow().UtcDateTime >= stopAtUtc)
+        {
+            return JobStepResult.Continue(context.SavedState ?? FirstBatch, 0, 0, null, "Reading the item list.");
+        }
 
         if (items.Count < settings.MinimumItems)
         {

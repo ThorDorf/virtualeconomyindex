@@ -42,6 +42,14 @@ public interface IReferencePriceChangeStore
         DateTime oldestSeenAtUtc,
         CancellationToken cancellationToken);
 
+    /// <summary>By variant of the game, whether it is traded and offered as often as <paramref name="rule"/> asks; the variants of every other game are absent.</summary>
+    Task<IReadOnlyDictionary<int, bool>> ReadTradedEnoughAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        string gameSlug,
+        ReferencePriceChangeRuleOptions rule,
+        DateOnly tradedSince,
+        CancellationToken cancellationToken);
+
     /// <summary>One statement that sets the change columns and the liquidity score of every row.</summary>
     Task UpdateAsync(IReadOnlyList<ReferencePriceChangeRow> rows, CancellationToken cancellationToken);
 

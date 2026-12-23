@@ -83,6 +83,19 @@ internal sealed class FakeReferencePriceChangeStore : IReferencePriceChangeStore
             [.. variantIdentifiers.Where(Volumes.ContainsKey).Select(variant => new ReferencePriceVolumeRow(variant, Volumes[variant]))]);
     }
 
+    public Dictionary<int, bool> TradedEnough { get; } = [];
+
+    public Task<IReadOnlyDictionary<int, bool>> ReadTradedEnoughAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        string gameSlug,
+        ReferencePriceChangeRuleOptions rule,
+        DateOnly tradedSince,
+        CancellationToken cancellationToken)
+    {
+        StatementCount++;
+        return Task.FromResult<IReadOnlyDictionary<int, bool>>(TradedEnough.Where(entry => variantIdentifiers.Contains(entry.Key)).ToDictionary());
+    }
+
     public Task UpdateAsync(IReadOnlyList<ReferencePriceChangeRow> rows, CancellationToken cancellationToken)
     {
         StatementCount++;

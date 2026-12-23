@@ -48,6 +48,31 @@ public sealed class ReferencePriceChangeStepIntegrationTests(DatabaseFixture fix
         Assert.True(await ScalarAsync("SELECT COUNT(*) FROM reference_prices WHERE price IS NOT NULL AND liquidity_score IS NULL") == 0);
     }
 
+    [Theory]
+    [InlineData(10, 4, true)]
+    [InlineData(11, 4, false)]
+    [InlineData(10, 5, false)]
+    public async Task An_item_that_is_rarely_traded_or_on_too_few_marketplaces_has_no_change(int minimumTradedDays, int minimumMarketplaces, bool hasChange)
+    {
+        await ExecuteAsync($"DELETE FROM source_price_daily WHERE variant_identifier = {pinnedVariant}");
+        for (var day = 1; day <= 10; day++)
+        {
+            await ExecuteAsync($"INSERT INTO source_price_daily (variant_identifier, source_name, price_date, price_kind, price_amount, currency_code, volume, imported_at_utc) VALUES ({pinnedVariant}, 'SampleTrades', '{SampleNow.AddDays(-day):yyyy-MM-dd}', 'average', 30, 'USD', 1, '2027-01-01')");
+        }
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null, new()
+        {
+            ["ReferencePrice:ChangeRules:cs2:MinimumTradedDays"] = minimumTradedDays.ToString(CultureInfo.InvariantCulture),
+            ["ReferencePrice:ChangeRules:cs2:MinimumMarketplaces"] = minimumMarketplaces.ToString(CultureInfo.InvariantCulture),
+        });
+
+        var row = await ReadPinnedAsync();
+        Assert.Equal(hasChange, row.Change24Hours is not null);
+        Assert.Equal(hasChange, row.Change7Days is not null);
+        Assert.Equal(hasChange, row.Change30Days is not null);
+        Assert.Equal(70, row.Liquidity);
+    }
+
     [Fact]
     public async Task Running_the_job_twice_changes_no_row_of_reference_prices()
     {
@@ -131,9 +156,9 @@ public sealed class ReferencePriceChangeStepIntegrationTests(DatabaseFixture fix
         Assert.Equal(0, await ScalarAsync("SELECT COUNT(*) FROM reference_prices WHERE price IS NOT NULL AND liquidity_score IS NULL"));
     }
 
-    private async Task RunJobAsync(FakeTimeProvider clock, DateTime? previousSuccess)
+    private async Task RunJobAsync(FakeTimeProvider clock, DateTime? previousSuccess, Dictionary<string, string?>? settings = null)
     {
-        var configuration = new ConfigurationBuilder().AddConfiguration(fixture.SampleConfiguration).Build();
+        var configuration = new ConfigurationBuilder().AddConfiguration(fixture.SampleConfiguration).AddInMemoryCollection(settings).Build();
         await using var provider = fixture.CreateServiceProvider(services =>
         {
             services.AddSingleton<TimeProvider>(clock);

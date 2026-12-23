@@ -28,6 +28,9 @@ public sealed partial class ReferencePriceChangeStep(
     public const int ExecutionOrder = 100;
 
     private static readonly TimeSpan HourlyLookBack = TimeSpan.FromHours(24);
+    /// <summary>Below every change there can be: a price cannot fall by more than 100 percent.</summary>
+    private const decimal NoChange = -101m;
+
     private const int WeekDays = 7;
     private const int MonthDays = 30;
 
@@ -114,6 +117,19 @@ public sealed partial class ReferencePriceChangeStep(
         decimal? Confirmed(decimal? change) => change is { } percent && rule.IsConfirmed(percent, closes) ? change : null;
     }
 
+    /// <summary>The changes of the row without those above the largest one that is believed.</summary>
+    private static ReferencePriceChangeRow UpTo(ReferencePriceChangeRow row, decimal largest)
+    {
+        return row with
+        {
+            ChangePercent24Hours = Believed(row.ChangePercent24Hours),
+            ChangePercent7Days = Believed(row.ChangePercent7Days),
+            ChangePercent30Days = Believed(row.ChangePercent30Days),
+        };
+
+        decimal? Believed(decimal? change) => change <= largest ? change : null;
+    }
+
     /// <summary>A change that does not fit the column <c>DECIMAL(9,4)</c> comes from a wrong price, not from the market: it is not shown.</summary>
     private static decimal? Storable(decimal? percent) => percent < 99_999m ? percent : null;
 
@@ -144,6 +160,15 @@ public sealed partial class ReferencePriceChangeStep(
         var volumes = (await store.ReadVolumesAsync(chunk, oldestSeenAtUtc, cancellationToken).ConfigureAwait(false))
             .ToDictionary(row => row.VariantIdentifier, row => row.SalesCountLast24Hours);
 
+        var largestChanges = new Dictionary<int, decimal>();
+        foreach (var (gameSlug, rule) in changesOptions.Value.ChangeRules)
+        {
+            foreach (var (variant, isTradedEnough) in await store.ReadTradedEnoughAsync(chunk, gameSlug, rule, today.AddDays(-MonthDays), cancellationToken).ConfigureAwait(false))
+            {
+                largestChanges[variant] = isTradedEnough ? rule.MaximumChangePercent : NoChange;
+            }
+        }
+
         var rows = new List<ReferencePriceChangeRow>(chunk.Length);
         foreach (var variant in chunk)
         {
@@ -159,6 +184,11 @@ public sealed partial class ReferencePriceChangeStep(
                 week.GetValueOrDefault(variant),
                 month.GetValueOrDefault(variant),
                 volumes.TryGetValue(variant, out var volume) ? volume : null);
+            if (largestChanges.TryGetValue(variant, out var largest))
+            {
+                row = UpTo(row, largest);
+            }
+
             rows.Add(current.Price is { } price && cardCloses.Contains(variant) ? OnlyConfirmed(row, [.. cardCloses[variant], price], confirmationRule) : row);
         }
 

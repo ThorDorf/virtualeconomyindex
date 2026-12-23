@@ -56,7 +56,8 @@ internal static class UniversalisResponseParser
                     new UniversalisItemKey((int)itemIdentifier, isHighQuality),
                     price,
                     ReadNumber(lowest, "worldId") is { } world && uploads.TryGetValue(world, out DateTime uploadedAtUtc) ? uploadedAtUtc : null,
-                    ReadNumber(Child(Child(quality, "dailySaleVelocity"), "dc"), "quantity")));
+                    ReadNumber(Child(Child(quality, "dailySaleVelocity"), "dc"), "quantity"),
+                    ReadNumber(Child(Child(quality, "averageSalePrice"), "dc"), "price") ?? ReadNumber(Child(Child(quality, "recentPurchase"), "dc"), "price")));
             }
         }
 

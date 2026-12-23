@@ -19,6 +19,7 @@
     "MarketplaceSlugs": [ "ffxiv-aether", "ffxiv-light", "ffxiv-mana", "ffxiv-materia" ],
     "MinimumItems": 10000,
     "BatchSize": 200,
+    "SecondsKeptForWriting": 12,
     "HistoryConnectorName": "UniversalisLight"
   },
   "DailySeriesImport": {
@@ -30,6 +31,11 @@
       "FirstItemIdentifiers": ["5057", "5057-hq", "2", "4868", "13114", "13115", "13116", "13117", "13708", "13709", "13710", "13711", "13712", "13713", "13714", "13715", "13716", "13717", "13718", "13719", "13720", "13721", "13722", "13723"],
       "ItemsPerRequest": 50,
       "SecondsPerStep": 60
+    }
+  },
+  "ReferencePrice": {
+    "ChangeRules": {
+      "ffxiv": { "MinimumTradedDays": 15, "MinimumMarketplaces": 3, "MaximumChangePercent": 300 }
     }
   },
   "Movers": {

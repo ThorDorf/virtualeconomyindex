@@ -86,7 +86,7 @@ public sealed class EveSwaggerInterfaceConnectorTests
             pageCount: 1,
             errorsLeft: 100);
 
-        var items = await provider.GetRequiredService<IEveItemClient>().GetItemsAsync(CancellationToken.None);
+        var items = await provider.GetRequiredService<IEveItemClient>().GetItemsAsync(DateTime.MaxValue, CancellationToken.None);
 
         Assert.Equal([new EveItem(34, "Tritanium", "Ship Equipment", "Minerals"), new EveItem(587, "Rifter", "Ships", "Standard Frigates")], items);
     }

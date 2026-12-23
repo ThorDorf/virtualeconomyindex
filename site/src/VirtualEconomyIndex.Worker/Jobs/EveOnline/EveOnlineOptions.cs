@@ -28,6 +28,10 @@ public sealed class EveOnlineOptions
     [Range(1, 1000)]
     public int BatchSize { get; set; }
 
+    /// <summary>A step stops reading the item list, and starts no writing, with less time left than this: names and a batch of items still need it.</summary>
+    [Range(0, 100)]
+    public int SecondsKeptForWriting { get; set; }
+
     /// <summary>The shortest time between two batches of history requests. The source allows 300 history requests per minute.</summary>
     [Range(0, 60)]
     public int SecondsPerHistoryBatch { get; set; }
