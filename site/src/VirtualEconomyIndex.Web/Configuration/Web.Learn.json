@@ -1,5 +1,13 @@
 {
   "Learn": {
-    "ContentsMinimumWords": 1500
+    "ContentsMinimumWords": 1500,
+    "UnlistedSlugBeginnings": [
+      "how-we-measure-",
+      "how-the-vei-cs2-100-index-is-built"
+    ],
+    "MovedArticles": {
+      "most-traded-items-in-old-school-runescape": "/osrs/prices/most-traded/",
+      "most-traded-items-in-runescape-3": "/rs3/prices/most-traded/"
+    }
   }
 }

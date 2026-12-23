@@ -7,8 +7,3 @@ public sealed record CaseWallViewModel(IReadOnlyList<CaseWallRow> Rows, string P
 public sealed record CaseWallRow(int? Tint, string Count, string Value, IReadOnlyList<CaseWallFind> Finds);
 
 public sealed record CaseWallFind(string Name, string ImageKey, string Price, string Url);
-
-/// <summary>Cases and what one dollar spent on opening them gives back on average.</summary>
-public sealed record CaseBoardViewModel(IReadOnlyList<CaseBoardEntry> Cases, string Note);
-
-public sealed record CaseBoardEntry(string Name, string? ImageKey, int? Tint, string Number, string Url);

@@ -86,6 +86,11 @@ public sealed class GameHubMoreBuilder(
             tiles.Add(Tile(text["MoreSurprise"].Value, SurpriseMeEndpointModule.PathFor(slug), surpriseImageKey));
         }
 
+        if (tiles.Count < options.Value.MoreMinimumTileCount)
+        {
+            return [];
+        }
+
         // One flat colour for each tile: that of its picture, and never that of its neighbour.
         for (var position = 0; position < tiles.Count; position++)
         {

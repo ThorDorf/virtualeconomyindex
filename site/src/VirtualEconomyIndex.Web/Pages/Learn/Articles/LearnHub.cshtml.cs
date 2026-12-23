@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Site;
@@ -27,6 +28,7 @@ public sealed class LearnHubModel(
     IWebPageNodeBuilder webPageNodeBuilder,
     IEditorialShowcaseBuilder showcaseBuilder,
     IGameListQuery gameListQuery,
+    IOptions<LearnOptions> options,
     IStringLocalizer<LearnHubModel> text) : PublicPageModel
 {
     /// <summary>The articles by game; empty when nothing is published.</summary>
@@ -44,7 +46,7 @@ public sealed class LearnHubModel(
             return NotFound();
         }
 
-        var articles = await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken);
+        var articles = (await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken)).Where(article => options.Value.IsListed(article.UrlPath)).ToList();
         var games = await gameListQuery.GetAsync(cancellationToken);
         Groups = await BuildGroupsAsync(articles, games, cancellationToken);
 

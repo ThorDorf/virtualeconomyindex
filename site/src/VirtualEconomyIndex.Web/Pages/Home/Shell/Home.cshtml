@@ -3,15 +3,12 @@
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Components.ItemTint
-@using VirtualEconomyIndex.Web.Components.Stage
 @using VirtualEconomyIndex.Web.Features.Images
-@using VirtualEconomyIndex.Web.Pages.Items.Surprise
 @using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Pages.Home.Shell
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel> Text
 @inject IDisplayFormatter Format
 @inject IItemPictureColour PictureColour
-@inject VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexPageBodyBuilder IndexPages
 @{
     var trackedItemCount = Model.Games.Sum(game => game.ItemCount);
     var lead = Model.Games.Count > 1 && trackedItemCount > 0
@@ -26,29 +23,40 @@
 <require-style name="home" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 200)" />
 <div class="home-opening" data-item-tint="@ItemTintColour.AttributeValue(today is null ? NeutralOpeningTint : PictureColour.GetHueStep(today.ImageSourceUrl))">
-    <div class="home-opening__ask">
+    <div class="home-opening__title">
         <h1>@Model.Heading</h1>
         <p class="home-opening__lead">@lead</p>
+    </div>
+    @if (today is not null)
+    {
+        <form class="home-guess" action="@HomeModel.ItemPath(today.GameSlug, today.ItemSlug)">
+            <item-image image-key="@today.ImageSourceUrl" alt="" size="512" priority="true" />
+            <p class="home-guess__name">@today.ItemName</p>
+            <fieldset class="home-guess__prices">
+                <legend class="visually-hidden">@Text["Guess.Label", today.ItemName]</legend>
+                @foreach (var guess in Model.Guesses)
+                {
+                    <label class="@(guess.IsRight ? "home-guess__right" : null)"><input class="visually-hidden" type="radio" name="guess" autocomplete="off"><span class="numeric">@guess.PriceText</span></label>
+                }
+            </fieldset>
+            <div class="home-guess__result" role="status">
+                <p><span class="home-guess__yes">@Text["Guess.Right"]</span><span class="home-guess__no">@Text["Guess.Wrong"]</span> <strong class="numeric">@Format.FormatPrice(today.ReferencePrice.Amount, today.ReferencePrice.CurrencyCode)</strong></p>
+                <p><a href="@HomeModel.ItemPath(today.GameSlug, today.ItemSlug)">@Text["Guess.History"]</a> <a href="@WhereNext.Path(WhereNextPlace.Game)">@Text["Guess.Another"]</a></p>
+            </div>
+        </form>
+    }
+    <div class="home-opening__search">
         @await Component.InvokeAsync("SearchBox", new { identifier = "home-search" })
-        @if (today is not null)
+        @if (Model.Examples.Count > 0)
         {
             <nav class="home-opening__examples" aria-label="@Text["ExamplesLabel"]">
                 @foreach (var example in Model.Examples)
                 {
                     <a href="@example.Path">@example.Name</a>
                 }
-                <a href="@SurpriseMeEndpointModule.PathFor(today.GameSlug)" rel="nofollow">@Text["SurpriseAction"]</a>
             </nav>
         }
     </div>
-    @if (today is not null)
-    {
-        <a class="home-opening__answer" href="@HomeModel.ItemPath(today.GameSlug, today.ItemSlug)">
-            <item-image image-key="@today.ImageSourceUrl" alt="" size="512" priority="true" />
-            <span class="home-opening__price numeric">@Format.FormatPrice(today.ReferencePrice.Amount, today.ReferencePrice.CurrencyCode)</span>
-            <span>@today.ItemName</span>
-        </a>
-    }
 </div>
 @if (Model.GameLinks.Count > 1)
 {
@@ -64,6 +72,10 @@
                         {
                             <item-image image-key="@game.ImageKey" alt="" size="256" />
                         }
+                        else if (game.ItemName is not null)
+                        {
+                            <strong class="home-games__item">@game.ItemName</strong>
+                        }
                         @if (game.PriceText is not null)
                         {
                             <span class="numeric">@game.PriceText</span>
@@ -77,20 +89,20 @@
 <section class="page-section home-offers" aria-label="@Text["OffersLabel"]">
     @if (Model.Moves.Count > 0)
     {
-        <article class="home-offer home-offer--wide" data-item-tint="5">
+        <article class="home-offer" data-item-tint="5">
             <p class="home-offer__word">@Text["Movers.Word"]</p>
-            <h2><a href="@WhereNext.Path(WhereNextPlace.Movers)">@Text[Model.AreMovesOfToday ? "Movers.Title" : "Movers.TitleOfDays"]</a></h2>
+            <h2><a href="@WhereNext.Path(WhereNextPlace.Movers)">@Text["Movers.Title." + (Model.MovesWindowKey ?? "mixed")]</a></h2>
             <ul class="home-offer__rows">
                 @foreach (var move in Model.Moves)
                 {
-                    <li><item-image image-key="@move.ImageKey" alt="" size="128" /><span>@move.ItemName <small>@move.GameName@(Model.AreMovesOfToday ? null : ", " + Text["Window." + move.WindowKey].Value)</small></span><span class="numeric"><icon name="@(move.ChangePercent < 0 ? "arrow-down" : "arrow-up")" size="16" />@Format.FormatChangePercent(move.ChangePercent)</span></li>
+                    <li><item-image image-key="@move.ImageKey" alt="" size="128" /><span>@move.ItemName <small>@move.GameName@(Model.MovesWindowKey is not null ? null : ", " + Text["Window." + move.WindowKey].Value)</small></span><span class="numeric"><icon name="@(move.ChangePercent < 0 ? "arrow-down" : "arrow-up")" size="16" />@Format.FormatChangePercent(move.ChangePercent)</span></li>
                 }
             </ul>
         </article>
     }
     @if (Model.Offers.Count > 1 && Model.ComparedItem is { } compared)
     {
-        <article class="home-offer home-offer--wide" data-item-tint="8">
+        <article class="home-offer" data-item-tint="8">
             <p class="home-offer__word">@Text["Marketplaces.Word"]</p>
             <h2><a href="@WhereNext.Path(WhereNextPlace.Marketplaces)">@Text["Marketplaces.Title"]</a></h2>
             <p class="home-offer__subject"><item-image image-key="@compared.ImageSourceUrl" alt="" size="128" />@compared.ItemName</p>
@@ -112,37 +124,7 @@
             {<strong class="numeric">@tool.Answer</strong>}</p>
         </article>
     }
-    @if (Model.PlayPictures is [var first, var second])
-    {
-        <article class="home-offer" data-item-tint="10">
-            <p class="home-offer__word">@Text["Play.Word"]</p>
-            <h2><a href="@WhereNext.Path(WhereNextPlace.Game)">@Text["Play.Title"]</a></h2>
-            <div class="home-offer__pair"><item-image image-key="@first" alt="" size="256" /><span>@Text["Play.Or"]</span><item-image image-key="@second" alt="" size="256" /></div>
-        </article>
-    }
-    @if (Model.WatchedItem is { } watched)
-    {
-        <article class="home-offer" data-item-tint="@ItemTintColour.AttributeValue(watched.Tint)">
-            <p class="home-offer__word">@Text["Watchlist.Word"]</p>
-            <h2><a href="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.PagePath">@Text["Watchlist.Title"]</a></h2>
-            <item-image class="home-offer__image" image-key="@watched.ImageKey" alt="" size="256" />
-            <div class="home-offer__watch"><p class="home-offer__answer"><span>@watched.Name</span> <strong class="numeric">@watched.PriceText</strong></p><vc:watch-button path="@watched.Path" /></div>
-        </article>
-    }
 </section>
-@if (Model.Articles.Count > 0)
-{
-    <section class="page-section" aria-labelledby="articles-heading">
-        <h2 id="articles-heading">@Text["ArticlesHeading"]</h2>
-        <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.Articles" />
-    </section>
-}
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
-@if (Model.FeaturedIndex is { Value: not null } index)
-{
-    <div class="page-section home-index">
-        <vc:stage heading-level="2" content="@(new StageContent(index.Name, Lead: Text["IndexLead"].Value, Tint: IndexPages.StageHue(index.Slug), Number: Format.FormatIndexValue(index.Value.Value), ChangePercent: PeriodChange.IsLine(Model.FeaturedIndexPoints) ? null : index.ChangePercent, ChangeWindow: Text["Window24Hours"].Value, Note: Text["IndexNote"].Value, Points: Model.FeaturedIndexPoints, PointFormat: new StageNumberFormat("", 2), ActionText: Text["IndexAction"].Value, ActionUrl: HomeModel.IndexPath(index.Slug)))" />
-    </div>
-}
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 200, 700)" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

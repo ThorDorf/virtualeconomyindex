@@ -39,7 +39,7 @@
 {
     <nav class="game-row" aria-label="@game.Name">
       <div class="game-row__content">
-        <a class="game-row__name" href="@game.Path" aria-current="@(Context.Request.Path == game.Path ? "page" : null)">@if (game.PictureUrl is not null){<img src="@game.PictureUrl" alt="" width="28" height="28">}<span>@game.Name</span></a>
+        <a class="game-row__name" href="@game.Path" aria-current="@(Context.Request.Path == game.Path ? "page" : null)">@if (game.ImageKey is not null){<item-image image-key="@game.ImageKey" alt="" size="64" />}<span>@game.Name</span></a>
         @foreach (var link in Model.GameLinks)
         {
             <a class="game-row__link" href="@link.Path" aria-current="@CurrentOf(link)">@link.Text</a>

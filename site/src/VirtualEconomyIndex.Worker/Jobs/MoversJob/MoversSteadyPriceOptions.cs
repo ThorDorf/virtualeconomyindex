@@ -16,4 +16,11 @@ public sealed record MoversSteadyPriceOptions
     /// <summary>The days on both sides of the start of the 7 and 30 day windows.</summary>
     [Range(0, 3)]
     public int DaysAroundOlderStarts { get; set; } = 1;
+
+    /// <summary>
+    /// A change of more than this percentage counts only when the highest buy order has made at least half of it, so an item without buy
+    /// orders is left out. Null where the source gives no buy orders.
+    /// </summary>
+    [Range(0, 1000)]
+    public int? ConfirmedByBuyOrdersAbovePercent { get; set; }
 }

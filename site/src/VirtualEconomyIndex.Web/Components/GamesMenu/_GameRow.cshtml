@@ -1,9 +1,10 @@
+@addTagHelper *, VirtualEconomyIndex.Web
 @using VirtualEconomyIndex.Web.Components.GamesMenu
 @model IReadOnlyList<GamesMenuGame>
 @* The games as pictures, each leading to its own page of the same kind. *@
 <ul class="games-menu__games games-menu__games--in-page">
   @foreach (var game in Model)
   {
-    <li><a class="games-menu__tile" href="@game.Path" data-item-tint="@game.Tint">@if (game.PictureUrl is not null){<img src="@game.PictureUrl" alt="" width="96" height="96">}<span>@game.Name</span></a></li>
+    <li><a class="games-menu__tile" href="@game.Path" data-item-tint="@game.Tint">@if (game.ImageKey is not null){<item-image image-key="@game.ImageKey" alt="" size="128" />}<span>@game.Name</span></a></li>
   }
 </ul>

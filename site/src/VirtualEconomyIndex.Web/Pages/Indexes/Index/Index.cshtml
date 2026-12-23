@@ -36,6 +36,7 @@
     </dl>
     @if (body.Chart.Points.Count >= SvgChartRenderer.MinimumPoints)
     {
+      <require-style name="marketplace-comparison-table" />
       <div class="price-history-table"><vc:price-chart series="@body.Chart.Points" title="@body.Name" summary="@Text["AllDailyCloses"].Value" range="@body.Chart.Range" unit="@body.Unit" table-only="true" /></div>
     }
   </section>

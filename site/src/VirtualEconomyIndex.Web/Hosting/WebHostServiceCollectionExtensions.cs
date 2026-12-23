@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Hosting.Development;
 
 namespace VirtualEconomyIndex.Web.Hosting;
 
@@ -61,6 +62,8 @@ public static class WebHostServiceCollectionExtensions
             .AddOptions<OutputCacheOptions>()
             .Configure<IOptions<OutputCacheHostOptions>>((options, hostOptions) =>
                 options.SizeLimit = (long)hostOptions.Value.OutputCacheSizeLimitMegabytes * BytesPerMegabyte);
+
+        builder.AddShowChangesAtOnce();
 
         services.AddRateLimiter(_ => { });
         services.AddAuthentication();

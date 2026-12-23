@@ -152,4 +152,11 @@ public sealed class GameHubOptions
     /// <summary>This many of the most valuable items are read to fill a deck that has too few chosen ones.</summary>
     [Range(1, 200)]
     public int DeckCandidateCount { get; set; } = 40;
+
+    /// <summary>The labels of ordinary variants that the opening leaves out, because they tell a player nothing.</summary>
+    public IReadOnlyList<string> DeckOrdinaryVariantLabels { get; set; } = [];
+
+    /// <summary>The fewest tiles that make the row "More prices" worth its place.</summary>
+    [Range(1, 20)]
+    public int MoreMinimumTileCount { get; set; } = 2;
 }

@@ -84,6 +84,16 @@
   transition: translate 0.25s ease;
 }
 
+/* A photograph with a background of its own is a card, not a cut-out item. */
+.index-panel__pictures .item-image.item-image--framed {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
 .index-panel__pictures .item-image--small {
   scale: 0.8;
 }

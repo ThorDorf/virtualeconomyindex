@@ -235,6 +235,7 @@ internal sealed class IndexPageQuery(
                 header.PreviousCloseValue)
             {
                 GameName = header.GameName,
+                CurrencyCode = header.NativeCurrencyCode ?? ReferenceCurrencyCode,
                 Divisor = header.Divisor,
             },
             header.IndexState ?? IndexState.Hidden,
