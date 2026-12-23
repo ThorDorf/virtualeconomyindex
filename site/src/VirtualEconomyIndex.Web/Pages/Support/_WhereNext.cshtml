@@ -1,10 +1,18 @@
 @model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Support.WhereNextPlace>
-@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Support.WhereNext> Text
+@using VirtualEconomyIndex.Web.Components.Navigation
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject INavigationService Navigation
+@inject Microsoft.Extensions.Localization.IStringLocalizer<WhereNext> Text
+@{
+  // The indexes are left out as long as the header has no entry for them: before the first value there is nothing to see.
+  var header = await Navigation.GetEntriesAsync(NavigationArea.Header, Context.RequestAborted);
+  var places = Model.Where(place => place != WhereNextPlace.Indexes || header.Any(entry => entry.Path == WhereNext.Path(place)));
+}
 <nav class="page-section" aria-label="@Text["Heading"]">
   <ul class="headline-list">
-    @foreach (var place in Model)
+    @foreach (var place in places)
     {
-      <li><a class="headline-list__link" href="@VirtualEconomyIndex.Web.Pages.Support.WhereNext.Path(place)"><span class="headline-list__title">@Text[place + ".Title"]</span><span class="headline-list__text">@Text[place + ".Text"]</span></a></li>
+      <li><a class="headline-list__link" href="@WhereNext.Path(place)"><span class="headline-list__title">@Text[place + ".Title"]</span><span class="headline-list__text">@Text[place + ".Text"]</span></a></li>
     }
   </ul>
 </nav>

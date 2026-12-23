@@ -11,7 +11,8 @@ public sealed record ItemGraphTileViewModel(
     string? LinePoints,
     string? GroundPoints,
     string ViewBox,
-    string? Caption)
+    string? Caption,
+    string? Note)
 {
     private const int LongPriceLength = 11;
 

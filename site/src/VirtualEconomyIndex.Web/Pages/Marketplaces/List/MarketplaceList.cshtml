@@ -73,16 +73,34 @@
   }
 }
 <vc:stage content="@Model.Stage" />
-<vc:share-bars label="@Text["BarsLabel"].Value" tint="@Model.Stage.Tint" bars="@Model.Bars" />
+@if (Model.GameTiles.Count > 0)
+{
+  <section class="page-section" aria-labelledby="marketplace-games-heading">
+    <h2 id="marketplace-games-heading">@Text["GamesHeading"]</h2>
+    <ul class="item-grid item-grid--games">
+      @foreach (var tile in Model.GameTiles)
+      {
+        <li><vc:item-graph-tile content="@tile" /></li>
+      }
+    </ul>
+  </section>
+}
+@foreach (var game in Model.ComparedGames)
+{
+  <div class="page-section">
+    <vc:stage heading-level="2" content="@game.Stage" />
+    <vc:share-bars label="@Text["BarsLabel"].Value" tint="@game.Stage.Tint" bars="@game.Bars" />
+  </div>
+}
 <section class="page-section" aria-labelledby="marketplace-list-heading">
-  <h2 id="marketplace-list-heading">@Text["ListHeading"]</h2>
+  <h2 id="marketplace-list-heading">@Text["ListHeading", Model.MainGameName]</h2>
   @if (rows.Count == 0)
   {
     <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
   }
   else
   {
-    <vc:data-table caption="@Text["ListHeading"].Value" columns="@columns" rows="@rows" sort="@Model.TableSort" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
+    <vc:data-table caption="@Text["ListHeading", Model.MainGameName].Value" columns="@columns" rows="@rows" sort="@Model.TableSort" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
     @if (hasUnknownFee)
     {
       <p class="mt-3 text-data text-ink-secondary" data-unknown-fee>@Text["UnknownFee"]</p>
@@ -102,13 +120,6 @@
     </ul>
   </section>
 }
-<section class="page-section" aria-labelledby="marketplace-excluded-heading">
-  <h2 id="marketplace-excluded-heading">@Text["ExcludedHeading"]</h2>
-  <div class="prose">
-    <p>@Text["ExcludedGambling"]</p>
-    <p>@Text["ExcludedPermission"]</p>
-    <p><a href="@Model.FeeMethodologyPath">@Text["FeeMethodology"]</a></p>
-  </div>
-</section>
+<p class="page-section text-data text-ink-secondary">@Text["Excluded"] <a href="@Model.FeeMethodologyPath">@Text["FeeMethodology"]</a></p>
 <vc:related-articles />
 <partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Indexes, WhereNextPlace.Game })" />

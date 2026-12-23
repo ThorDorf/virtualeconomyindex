@@ -44,13 +44,34 @@
   font-weight: 650;
 }
 
-.answer-track__count {
-  margin: 0;
+/* At the end of a round the marks are the picture of the result. */
+.answer-result .answer-track {
+  flex-basis: 100%;
+  gap: calc(var(--spacing) * 2);
 }
 
-/* A phone has room for the row alone; the number stays for those who listen. */
+.answer-result .answer-track__step {
+  width: clamp(1.5rem, 7vw, 3rem);
+  height: clamp(1.5rem, 7vw, 3rem);
+}
+
+.answer-result .answer-track__step--right {
+  background: var(--color-gain);
+  color: var(--color-canvas);
+}
+
+.answer-result .answer-track__step--wrong {
+  background: var(--color-loss);
+  color: var(--color-canvas);
+}
+
+.answer-result .item-stage__foot > :first-child {
+  flex: none;
+}
+
 @media (width < 48rem) {
-  .answer-track__count {
+  /* The mark on the seam and the row of answers say it; a word more would push the halves down. */
+  .answer-outcome {
     position: absolute;
     width: 1px;
     height: 1px;

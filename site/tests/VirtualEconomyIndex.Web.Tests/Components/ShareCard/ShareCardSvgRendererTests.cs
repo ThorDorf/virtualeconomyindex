@@ -35,7 +35,8 @@ public sealed partial class ShareCardSvgRendererTests
         var marks = card.Descendants(Svg + "circle").Select(circle => circle.Attribute("fill")!.Value).ToList();
         Assert.Equal(10, marks.Count);
         Assert.Equal([ShareCardPalette.Gain, ShareCardPalette.Loss], marks.Take(2));
-        Assert.Contains("translate(1053 400)", card.ToString(), StringComparison.Ordinal);
+        // Ten marks of 89 and nine gaps of 20 fill the 1,072 between the margins.
+        Assert.Contains("translate(1045 400)", card.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]

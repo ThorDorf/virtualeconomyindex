@@ -95,8 +95,6 @@ public sealed class HigherOrLowerModel(
 
     public string Heading { get; private set; } = string.Empty;
 
-    public string Introduction { get; private set; } = string.Empty;
-
     /// <summary>Where the visitor stands, or null when there are not enough items for a round.</summary>
     public HigherOrLowerProgress? Progress { get; private set; }
 
@@ -153,6 +151,9 @@ public sealed class HigherOrLowerModel(
 
     /// <summary>The result of a finished daily round as plain text, without the items or their prices.</summary>
     public string ResultText { get; private set; } = string.Empty;
+
+    /// <summary>The words sent with the link of a finished daily round.</summary>
+    public string ShareText { get; private set; } = string.Empty;
 
     /// <summary>The finished daily round as its link carries it; empty before the end.</summary>
     public string SharedResult { get; private set; } = string.Empty;
@@ -232,14 +233,17 @@ public sealed class HigherOrLowerModel(
         if (Progress is { IsFinished: true } && IsDaily)
         {
             SharedResult = HigherOrLowerResult.Write(Progress.Outcomes);
-            ResultText = CreateResultText(Progress);
+            ShareText = CreateShareText(Progress);
+            ResultText = string.Join('\n', ShareText, absoluteUrlBuilder.Build($"{PagePath}?{SourceParameter}={SharedResultSource}&{RoundParameter}={Round}&{FriendParameter}={SharedResult}"));
             await SetPreviousRoundAsync(round!.PriceDate.AddDays(-1), cancellationToken);
         }
 
-        if (Progress is { AnswerCount: > 0 })
+        // The script fetches the pages behind both answers ahead; such a request says that the question before it was reached.
+        var answeredCount = (Progress?.AnswerCount ?? 0) - (Request.Headers.ContainsKey(VisitEstimator.ShownByScriptHeader) ? 1 : 0);
+        if (answeredCount > 0)
         {
             HttpContext.AddVisitEvent(VisitCounterKeys.QuestionsAnswered);
-            if (Progress.AnswerCount == 1)
+            if (answeredCount == 1)
             {
                 HttpContext.AddVisitEvent(VisitCounterKeys.GamesStarted);
             }
@@ -259,18 +263,18 @@ public sealed class HigherOrLowerModel(
         return VariantLabels.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName;
     }
 
-    /// <summary>The half of an item whose price is known.</summary>
+    /// <summary>The half of an item whose price is known: the price needs no words.</summary>
     public StageContent CreateKnownStage(HigherOrLowerItemReadModel item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return CreateStage(item) with { Number = displayFormatter.FormatPrice(item.ClosePrice), Note = PriceSourceText };
+        return CreateStage(item) with { Number = displayFormatter.FormatPrice(item.ClosePrice) };
     }
 
     /// <summary>The half of the item whose price is asked for: neither its price nor its page link may be in the HTML.</summary>
     public StageContent CreateHiddenStage(HigherOrLowerItemReadModel item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return CreateStage(item) with { Number = text["HiddenNumber"].Value, Note = text["HiddenPrice"].Value };
+        return CreateStage(item) with { Number = text["HiddenNumber"].Value };
     }
 
     /// <summary>The end of a round, in the colour of its last item.</summary>
@@ -281,13 +285,12 @@ public sealed class HigherOrLowerModel(
             ? IsOlderRound ? "ResultNameOlder" : "ResultNameDaily"
             : progress.CorrectCount == progress.QuestionCount ? "ResultNameComplete" : "ResultNameFree";
         return new StageContent(
-            text[name, PriceDateText].Value,
-            Kind: FriendResult is { } friend ? CompareWithFriend(progress.CorrectCount, friend) : null,
-            Lead: text["LastItem", NameOf(progress.KnownItem), displayFormatter.FormatPrice(progress.KnownItem.ClosePrice)].Value,
+            IsDaily ? text["ResultDaily", progress.CorrectCount, progress.QuestionCount].Value : text["ResultFree", progress.CorrectCount].Value,
+            Kind: text[name, PriceDateText].Value,
+            Lead: FriendResult is { } friend ? CompareWithFriend(progress.CorrectCount, friend) : null,
             ImageKey: ImageKeyOf(progress.KnownItem),
             Tint: TintOf(progress.KnownItem),
-            Number: progress.CorrectCount.ToString(CultureInfo.InvariantCulture),
-            Unit: IsDaily ? text["ResultUnitDaily", progress.QuestionCount].Value : text["ResultUnitFree"].Value);
+            Note: IsDaily && !IsOlderRound ? text["NextDaily", NewRoundTimeText].Value : null);
     }
 
     private string CompareWithFriend(int correctCount, IReadOnlyList<bool> friend)
@@ -299,11 +302,12 @@ public sealed class HigherOrLowerModel(
 
     private StageContent CreateStage(HigherOrLowerItemReadModel item)
     {
-        var name = NameOf(item);
+        var name = item.ItemName;
         var bar = name.IndexOf(NameBar, StringComparison.Ordinal);
         return new StageContent(
             bar > 0 ? name[(bar + NameBar.Length)..] : name,
             Kind: bar > 0 ? name[..bar] : null,
+            Note: VariantLabels.Shown(item.VariantLabel),
             ImageKey: ImageKeyOf(item),
             Tint: TintOf(item));
     }
@@ -362,7 +366,7 @@ public sealed class HigherOrLowerModel(
         FreeGamePath = $"{PagePath}?{RoundParameter}={Round}&{GameParameter}={nextGameNumber}";
     }
 
-    private string CreateResultText(HigherOrLowerProgress progress)
+    private string CreateShareText(HigherOrLowerProgress progress)
     {
         var symbols = new StringBuilder();
         foreach (var outcome in progress.Outcomes)
@@ -373,14 +377,12 @@ public sealed class HigherOrLowerModel(
         return string.Join(
             '\n',
             text.ForGame("ResultFirstLine", GameSlug, GameName, PriceDateText, progress.CorrectCount, progress.QuestionCount),
-            symbols.ToString(),
-            absoluteUrlBuilder.Build($"{PagePath}?{SourceParameter}={SharedResultSource}&{RoundParameter}={Round}&{FriendParameter}={SharedResult}"));
+            symbols.ToString());
     }
 
     private void FillMetadata(bool isStart, string shortName)
     {
         Heading = text.ForGame("Heading", GameSlug, GameName);
-        Introduction = text.ForGame("Introduction", GameSlug, options.Value.DailyQuestionCount, GameName);
         this.SetPageType(PageType);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text.ForGame("PageTitle", GameSlug, shortName));
         Metadata.Description = text.ForGame("PageDescription", GameSlug, GameName);

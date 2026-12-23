@@ -1,12 +1,16 @@
 @model VirtualEconomyIndex.Web.Components.ItemGraphTile.ItemGraphTileViewModel
 <a class="item-graph-tile" href="@Model.Url" data-item-tint="@Model.Tint">
-  @if (Model.Caption is null)
+  @if (Model.Caption is null && Model.Note is null)
   {
       <span class="item-graph-tile__name"><item-name text="@Model.Name" /></span>
   }
   else
   {
       <h3 class="item-graph-tile__name">@Model.Name</h3>
+  }
+  @if (Model.Note is not null)
+  {
+      <span class="item-graph-tile__note"><item-name text="@Model.Note" /></span>
   }
   @if (Model.ImageKey is not null)
   {

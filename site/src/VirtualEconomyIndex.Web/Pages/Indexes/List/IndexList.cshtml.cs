@@ -60,13 +60,15 @@ public sealed class IndexListModel(
             Metadata.CacheTags.Add(CacheTags.Index(index.Identifier));
         }
 
-        Rows = rows;
+        // Before the first close a table would hold only dashes.
+        var hasValue = rows.Any(row => row.ValueText is not null);
+        Rows = hasValue ? rows : [];
 
         this.SetPageType(WebPageTypes.IndexList);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value);
         Metadata.Description = text["Description"].Value;
         Metadata.CanonicalPath = ListPath;
-        Metadata.IndexState = IndexState.Indexable;
+        Metadata.IndexState = hasValue ? IndexState.Indexable : IndexState.NoIndex;
         Metadata.ContentModifiedAtUtc = read.Indexes.Max(index => index.CurrentValueAtUtc);
         Metadata.Breadcrumb =
         [

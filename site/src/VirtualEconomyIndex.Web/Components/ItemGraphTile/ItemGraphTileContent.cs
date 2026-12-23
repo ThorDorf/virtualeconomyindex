@@ -21,4 +21,7 @@ public sealed record ItemGraphTileContent(
 {
     /// <summary>The value as text for something that is not priced in dollars, such as an index; it is printed instead of <see cref="Price"/>.</summary>
     public string? ValueText { get; init; }
+
+    /// <summary>A quiet line below the name, such as the item that stands for a game. The name is then a heading of level 3.</summary>
+    public string? Note { get; init; }
 }

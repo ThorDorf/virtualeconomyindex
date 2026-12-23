@@ -119,6 +119,10 @@ internal sealed class HigherOrLowerItemsQuery(
                             && state.EntityIdentifier == candidate.Item.Identifier
                             && state.State != IndexState.Hidden)
                         .Select(state => state.UrlPath)
+                        .FirstOrDefault(),
+                    context.Set<ItemCategory>()
+                        .Where(category => category.Identifier == candidate.Item.CategoryIdentifier)
+                        .Select(category => category.Path)
                         .FirstOrDefault()))
             .Take(request.MaximumItemCount)
             .ToListAsync(cancellationToken);
@@ -256,6 +260,10 @@ internal sealed class HigherOrLowerItemsQuery(
                             && state.EntityIdentifier == item.Identifier
                             && state.State != IndexState.Hidden)
                         .Select(state => state.UrlPath)
+                        .FirstOrDefault(),
+                    context.Set<ItemCategory>()
+                        .Where(category => category.Identifier == item.CategoryIdentifier)
+                        .Select(category => category.Path)
                         .FirstOrDefault()))
             .Take(request.MaximumItemCount)
             .ToListAsync(cancellationToken);
