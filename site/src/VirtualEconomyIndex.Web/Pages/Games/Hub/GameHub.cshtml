@@ -27,6 +27,10 @@ else if (Model.RouteMap is not null)
 {
   <partial name="~/Pages/RouteMaps/_RouteMapPage.cshtml" model="Model.RouteMap" />
 }
+else if (Model.Deck is not null)
+{
+  <vc:item-deck content="@Model.Deck" />
+}
 else if (Model.Stage is not null)
 {
   <vc:stage content="@Model.Stage" />

@@ -1,0 +1,264 @@
+/*
+  ItemDeck: the opening of a page as a row of items that touch each other and both edges of the window. Every item stands on one
+  flat colour of its own: the picture by far the largest, below it name, detail, price and change, each always on the same line.
+  The next item always shows at the edge, so the row asks to be swiped.
+*/
+
+.item-deck__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 4);
+}
+
+.item-deck__head .breadcrumb {
+  display: none;
+}
+
+.item-deck__head h1 {
+  margin: 0;
+  font-size: 1.3125rem;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.item-deck__all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: calc(var(--spacing) * 5);
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.item-deck__frame {
+  position: relative;
+  margin-inline: calc(50% - 50vw);
+}
+
+.item-deck__items {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.item-deck__items > li {
+  flex: 0 0 86vw;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.item-deck__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: min(34rem, 66svh);
+  min-height: 25rem;
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 6);
+  background: var(--color-tint-ground);
+  color: var(--color-ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.item-deck .item-deck__image {
+  flex: 1 1 0;
+  width: 100%;
+  height: 0;
+  min-height: 0;
+  margin-block-end: calc(var(--spacing) * 4);
+  overflow: visible;
+  background: transparent;
+  border-radius: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 16px rgb(0 0 0 / 0.26));
+  transition: transform 350ms var(--ease-standard);
+}
+
+/* The pictures of some games are only about 100 pixels wide: three times that is sharp enough, more is not. */
+.item-deck .item-deck__image:is(.item-image--pixels, .item-image--small) {
+  flex: 0 1 auto;
+  width: auto;
+  height: 288px;
+  max-width: 100%;
+  margin-block: auto;
+  scale: none;
+}
+
+.item-deck .item-deck__image.item-image--small {
+  height: 200px;
+}
+
+/* A photograph with its own background (Dota 2): whole, with rounded corners in place of its thin grey frame. */
+.item-deck .item-deck__image.item-image.item-image--framed {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  margin-block: auto calc(var(--spacing) * 4);
+  object-fit: cover;
+  filter: none;
+  clip-path: inset(1.5% round var(--radius-large));
+}
+
+.item-deck__name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 1.625rem;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.item-deck__name--long {
+  font-size: 1.25rem;
+  line-height: 1.95rem;
+}
+
+/* An empty line keeps its height, so that all prices stand on one line. */
+.item-deck__detail {
+  min-height: 1.5em;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.item-deck__price {
+  margin-block-start: calc(var(--spacing) * 2);
+  font-size: 2.75rem;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.item-deck__price--medium {
+  font-size: min(2.75rem, 9.6vw);
+  line-height: 3.025rem;
+}
+
+.item-deck__price--long {
+  font-size: min(2.75rem, 7vw);
+  line-height: 3.025rem;
+}
+
+.item-deck__change {
+  min-height: 1.5em;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+/* Mixed with the ink, so that the colour stays readable on every ground. */
+.item-deck__change--gain {
+  color: color-mix(in oklab, var(--color-gain) 72%, var(--color-ink));
+}
+
+.item-deck__change--loss {
+  color: color-mix(in oklab, var(--color-loss) 72%, var(--color-ink));
+}
+
+.item-deck__item:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -6px;
+}
+
+.item-deck__step {
+  position: absolute;
+  inset-block-start: 38%;
+  inset-inline-end: calc(var(--spacing) * 6);
+  display: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0 0 4px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.item-deck__step--back {
+  inset-inline: calc(var(--spacing) * 6) auto;
+}
+
+@media (hover: hover) {
+  .item-deck__item:hover .item-deck__image {
+    transform: scale(1.06);
+  }
+}
+
+@media (width >= 48rem) {
+  .item-deck__head {
+    padding-block: calc(var(--spacing) * 5);
+  }
+
+  .item-deck__head .breadcrumb {
+    display: block;
+    margin: 0 0 calc(var(--spacing) * 1);
+  }
+
+  .item-deck__head h1 {
+    font-size: 2.25rem;
+  }
+
+  .item-deck__items > li {
+    flex-basis: 42vw;
+  }
+
+  .item-deck__item {
+    height: clamp(27rem, 62svh, 44rem);
+    padding: calc(var(--spacing) * 8) calc(var(--spacing) * 10);
+  }
+
+  .item-deck__name {
+    font-size: 2.25rem;
+  }
+
+  .item-deck__name--long {
+    font-size: min(2.25rem, 2.2vw);
+    line-height: 2.7rem;
+  }
+
+  .item-deck__price {
+    font-size: 4rem;
+  }
+
+  .item-deck__price--medium {
+    font-size: min(4rem, 4.6vw);
+    line-height: 4.4rem;
+  }
+
+  .item-deck__price--long {
+    font-size: min(4rem, 3.8vw);
+    line-height: 4.4rem;
+  }
+
+  .item-deck__step:not([hidden]) {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-deck .item-deck__image {
+    transition: none;
+  }
+}
