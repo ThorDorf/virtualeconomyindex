@@ -23,7 +23,7 @@ public sealed class ItemPriceListReader(IItemPriceListQuery query, IOptions<Item
             return null;
         }
 
-        return await QueryAsync(gameSlug, listSlug, [.. list.Items.Select(item => item.Name)], game, cancellationToken);
+        return await QueryAsync(gameSlug, listSlug, [.. list.Items.Select(item => item.Name)], game, game.ChangeWindowDaysOf(listSlug), cancellationToken);
     }
 
     /// <summary>The prices of everything the training methods of a list use; null when the list compares no methods.</summary>
@@ -35,16 +35,16 @@ public sealed class ItemPriceListReader(IItemPriceListQuery query, IOptions<Item
             .Concat(methods.SelectMany(method => method.Recipes).SelectMany(recipe => recipe.Parts).Select(material => material.Name))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-        return names.Count == 0 ? null : await QueryAsync(gameSlug, listSlug + MethodsSuffix, names, game, cancellationToken);
+        return names.Count == 0 ? null : await QueryAsync(gameSlug, listSlug + MethodsSuffix, names, game, game.ChangeWindowDaysOf(listSlug), cancellationToken);
     }
 
     /// <summary>The items of the showroom and the one they are counted in; null for a game without a showroom.</summary>
     public async Task<ItemPriceListReadModel?> ReadShowroomAsync(string gameSlug, CancellationToken cancellationToken) =>
         options.Value.Games.TryGetValue(gameSlug, out var game) && game.Showroom is { } showroom
-            ? await QueryAsync(gameSlug, ShowroomSuffix, [.. showroom.ItemNames, showroom.ComparisonItemName], game, cancellationToken)
+            ? await QueryAsync(gameSlug, ShowroomSuffix, [.. showroom.ItemNames, showroom.ComparisonItemName], game, game.ChangeWindowDaysOf(showroom.ListSlug), cancellationToken)
             : null;
 
-    private Task<ItemPriceListReadModel?> QueryAsync(string gameSlug, string cacheSlug, List<string> names, ItemPriceListGameOptions game, CancellationToken cancellationToken)
+    private Task<ItemPriceListReadModel?> QueryAsync(string gameSlug, string cacheSlug, List<string> names, ItemPriceListGameOptions game, int changeWindowDays, CancellationToken cancellationToken)
     {
         var settings = options.Value;
         return query.GetAsync(
@@ -57,7 +57,7 @@ public sealed class ItemPriceListReader(IItemPriceListQuery query, IOptions<Item
                 settings.VolumeWindowDays,
                 settings.MinimumTradedDays,
                 settings.ChangeToleranceDays,
-                game.ChangeWindowDays,
+                changeWindowDays,
                 settings.ChartItemCount),
             cancellationToken);
     }

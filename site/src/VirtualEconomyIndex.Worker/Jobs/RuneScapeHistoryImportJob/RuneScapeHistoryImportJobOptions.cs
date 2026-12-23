@@ -32,6 +32,21 @@ public sealed class RuneScapeHistoryImportJobOptions
     [Range(0, 60)]
     public int SecondsBetweenItems { get; set; }
 
+    /// <summary>An item whose history was imported before this moment is imported once more, because the import has learned to read more since; null for none.</summary>
+    public DateTimeOffset? ImportedAgainBeforeUtc { get; set; }
+
+    /// <summary>The guide price is only used when it is at most this far from the trades, on half of the days both have.</summary>
+    [Range(0, 100)]
+    public decimal MaximumGuideDeviationPercent { get; set; }
+
+    /// <summary>It must change on at least this share of its days: that of a rare item stands still while the trades move.</summary>
+    [Range(0, 100)]
+    public int MinimumGuideChangedDaysPercent { get; set; }
+
+    /// <summary>The fewest days with a guide price and a trade for the comparison.</summary>
+    [Range(1, 365)]
+    public int MinimumGuideOverlapDays { get; set; } = 1;
+
     /// <summary>The configuration section with the price list pages of the game, whose items are always included.</summary>
     [Required]
     public string ListedItemsSection { get; set; } = string.Empty;

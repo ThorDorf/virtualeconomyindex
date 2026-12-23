@@ -86,7 +86,7 @@ else
     @if (Model.View.Chart is not null)
     {
         <section class="page-section">
-            <h2>@Model.Text.OfGame(Model.GameSlug, "ChartHeading").Value</h2>
+            <h2>@Model.Text.OfWindow("ChartHeading", Model.ChangeWindowDays).Value</h2>
             <partial name="~/Pages/ItemPriceLists/List/_ComparisonChart.cshtml" model="Model.View.Chart" />
             <p>@Model.Text["ChartNote"].Value</p>
         </section>

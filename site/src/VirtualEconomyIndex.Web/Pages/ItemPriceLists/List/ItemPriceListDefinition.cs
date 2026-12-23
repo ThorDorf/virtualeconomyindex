@@ -12,6 +12,10 @@ public sealed class ItemPriceListDefinition
     /// <summary>True when the items stand on tiles in their own colours above the table: for items people know by their looks.</summary>
     public bool HasTiles { get; set; }
 
+    /// <summary>The days of the long price change when they differ from those of the game, for items whose history is shorter.</summary>
+    [Range(31, 365)]
+    public int? ChangeWindowDays { get; set; }
+
     /// <summary>The colour of the list on its stage and its card: a hue step of the design system. Null takes that of the game.</summary>
     [Range(0, ItemTintColour.HueCount - 1)]
     public int? Tint { get; set; }

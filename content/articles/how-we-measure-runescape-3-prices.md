@@ -46,15 +46,15 @@ We lead with the first, since most visitors want to know what an item costs. The
 
 ## How old can a price be?
 
-At most 72 hours. If the last trade is older, the page shows no current price, and you find the last one in the price history.
+At most 14 days. If the last trade is older, the page shows the last known price and its date.
 
-For runes and potions this never happens. For the rare items it happens all the time. A party hat can go a week without a sale, and we would rather show nothing than a number that no longer means much. The [rare item list](/rs3/prices/rares/) shows the last daily close instead, and that can be weeks old.
+For runes and potions this never happens. For the rare items it can. A party hat can go a week without a sale, so its latest price can be a few days old.
 
 ## Where does the history come from?
 
-From the day we started following the game, it is our own record of each day's last price. Before that we use the daily averages that the same source publishes. They begin on 23 July 2026, so no RuneScape 3 chart here goes further back. The price chart says where one ends and the other begins.
+From the day we started following the game, it is our own record of each day's last price. Before that we use the daily averages that the same source publishes. They begin on 23 July 2026. For the days before that we use the guide price of the Grand Exchange, which the game works out from the trades. For items that are traded every day the two are within a few percent of each other. For rare items the guide price stands still for months, so we leave it out, and the charts of the party hats begin in July 2026.
 
-That import covers 1,000 items: every item on our [price lists](/rs3/prices/most-traded/), and then those with the most gold traded. For any other item the chart starts on the day we first saw it.
+That import covers 2,500 items: every item on our [price lists](/rs3/prices/most-traded/), and then those with the most gold traded. For any other item the chart starts on the day we first saw it.
 
 ## Why is there no price in dollars?
 

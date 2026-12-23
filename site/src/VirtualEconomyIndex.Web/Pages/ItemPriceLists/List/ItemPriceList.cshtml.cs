@@ -121,12 +121,12 @@ public sealed class ItemPriceListModel(
         var listNote = text.OfGame(gameSlug, listSlug + ".Note", game.Lists[listSlug].ExperienceMultiplier, game.ExperienceForHighestLevel.ToString("N0", CultureInfo.InvariantCulture));
         Notes =
         [
-            text["NotePrices", formatter.FormatDate(lastDate), game.ChangeWindowDays].Value,
+            text["NotePrices", formatter.FormatDate(lastDate), game.ChangeWindowDaysOf(listSlug)].Value,
             text["NoteTrades", options.Value.VolumeWindowDays].Value,
             .. listNote.ResourceNotFound ? Array.Empty<string>() : [listNote.Value],
         ];
 
-        ChangeWindowDays = game.ChangeWindowDays;
+        ChangeWindowDays = game.ChangeWindowDaysOf(listSlug);
         TileGroups = game.Lists[listSlug].HasTiles ? BuildTileGroups(gameSlug, list) : [];
 
         this.SetPageType(WebPageTypes.ItemList);

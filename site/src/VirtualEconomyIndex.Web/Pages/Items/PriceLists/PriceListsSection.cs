@@ -62,7 +62,7 @@ public sealed partial class PriceListsSection(
         var links = lists.Select(slug => new ChoiceItem(text.OfGame(gameSlug, slug + ".LinkText").Value, ItemPriceListReader.PathOf(gameSlug, slug))).ToList();
         return new PriceListsSectionModel(
             items.Count > 0 ? links[0].Text : sectionText["HeadingWithoutItems"].Value,
-            text.OfGame(gameSlug, "ItemPageNote").Value,
+            text.OfWindow("ItemPageNote", game.ChangeWindowDaysOf(lists[0])).Value,
             items,
             text["OtherListsHeading"].Value,
             links,

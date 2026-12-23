@@ -32,7 +32,7 @@ public sealed class RuneScapeHistoryImportStore(MySqlDataSource dataSource)
             ORDER BY is_listed DESC, traded_value DESC, mapping.variant_identifier
             LIMIT @maximumItems
         ) AS leading_item
-        WHERE NOT EXISTS (SELECT 1 FROM source_price_daily AS daily WHERE daily.variant_identifier = leading_item.variant_identifier AND daily.source_name = @sourceName)
+        WHERE NOT EXISTS (SELECT 1 FROM source_price_daily AS daily WHERE daily.variant_identifier = leading_item.variant_identifier AND daily.source_name = @sourceName AND daily.imported_at_utc >= @importedSinceUtc)
             AND NOT JSON_CONTAINS(@withoutHistory, CAST(leading_item.variant_identifier AS JSON))
         ORDER BY leading_item.is_listed DESC, leading_item.traded_value DESC, leading_item.variant_identifier
         LIMIT 1
@@ -46,7 +46,7 @@ public sealed class RuneScapeHistoryImportStore(MySqlDataSource dataSource)
         ON DUPLICATE KEY UPDATE saved_state = @progress, updated_at_utc = @nowUtc
         """;
 
-    public async Task<NextHistoryItem?> ReadNextAsync(string gameName, string sourceName, string marketplaceSlug, int maximumItems, string listedNames, DateTime nowUtc, CancellationToken cancellationToken)
+    public async Task<NextHistoryItem?> ReadNextAsync(string gameName, string sourceName, string marketplaceSlug, int maximumItems, string listedNames, DateTime? importedAgainBeforeUtc, DateTime nowUtc, CancellationToken cancellationToken)
     {
         var withoutHistory = await ReadListAsync(gameName + ProgressNameEnding, DateTime.UnixEpoch, cancellationToken).ConfigureAwait(false);
         var failed = await ReadListAsync(gameName + FailedNameEnding, nowUtc.AddDays(-1), cancellationToken).ConfigureAwait(false);
@@ -57,6 +57,7 @@ public sealed class RuneScapeHistoryImportStore(MySqlDataSource dataSource)
         command.Parameters.AddWithValue("@maximumItems", maximumItems);
         command.Parameters.AddWithValue("@listedNames", listedNames);
         command.Parameters.AddWithValue("@sourceName", sourceName);
+        command.Parameters.AddWithValue("@importedSinceUtc", importedAgainBeforeUtc ?? DateTime.UnixEpoch);
         command.Parameters.AddWithValue("@withoutHistory", JsonSerializer.Serialize(withoutHistory.Union(failed)));
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         return await reader.ReadAsync(cancellationToken).ConfigureAwait(false)

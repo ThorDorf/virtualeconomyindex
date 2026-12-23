@@ -28,6 +28,7 @@ public sealed class ItemPriceListViewBuilder(
         var definition = game.Lists[listSlug];
         var rows = OrderRows(definition, list);
         var isTraining = IsTraining(definition);
+        var windowDays = game.ChangeWindowDaysOf(listSlug);
         var lead = FindLead(definition, rows, game.ExperienceForHighestLevel);
         return new ItemPriceListView(
             BuildStage(gameSlug, listSlug, list, rows, lead) with
@@ -40,9 +41,9 @@ public sealed class ItemPriceListViewBuilder(
                     .Select(choice => new ChoiceItem(text.OfGame(gameSlug, choice.Key + ".Choice").Value, ItemPriceListReader.PathOf(gameSlug, choice.Key), choice.Key == listSlug))],
                 ChoicesLabel = text["ChoicesLabel"].Value,
             },
-            BuildTiles(gameSlug, rows, lead, isTraining),
-            BuildChart(gameSlug, list.Rows),
-            BuildColumns(gameSlug, isTraining, definition.IsRankedByValue),
+            BuildTiles(windowDays, rows, lead, isTraining),
+            BuildChart(windowDays, list.Rows),
+            BuildColumns(windowDays, isTraining, definition.IsRankedByValue),
             [.. rows.Select(entry => BuildRow(entry.Row, entry.Experience, game.ExperienceForHighestLevel))]);
     }
 
@@ -124,7 +125,7 @@ public sealed class ItemPriceListViewBuilder(
             Number = isTraining ? (lead.Row.Price / divisor).ToString("N1", CultureInfo.InvariantCulture) : scale.Print(lead.Row.Price),
             Unit = text[isTraining ? "UnitPerExperience" : "UnitGold"].Value,
             ChangePercent = lead.Row.ChangeWindowPercent,
-            ChangeWindow = text.OfGame(gameSlug, "StageChangeWindow").Value,
+            ChangeWindow = text.OfWindow("StageChangeWindow", game.ChangeWindowDaysOf(listSlug)).Value,
             Note = noteKey == "StageNoteMove" && lead.Row.ChangeWindowPercent is null ? lead.Row.Name : text[noteKey, lead.Row.Name].Value,
             Points = [.. lead.Row.Closes.Select(close => new ChartPoint(close.Date, close.Price / divisor / (isTraining ? 1m : scale.Size)))],
             PointFormat = isTraining ? new StageNumberFormat(Decimals: 1) : scale.Format,
@@ -132,7 +133,7 @@ public sealed class ItemPriceListViewBuilder(
     }
 
     /// <summary>What the stage does not say already.</summary>
-    private List<ItemPriceListTile> BuildTiles(string gameSlug, List<PricedRow> rows, PricedRow? lead, bool isTraining)
+    private List<ItemPriceListTile> BuildTiles(int windowDays, List<PricedRow> rows, PricedRow? lead, bool isTraining)
     {
         var tiles = new List<ItemPriceListTile>();
         if (lead is null)
@@ -148,18 +149,18 @@ public sealed class ItemPriceListViewBuilder(
         var changed = rows.Where(entry => entry != lead && entry.Row.ChangeWindowPercent is not null).Select(entry => entry.Row).ToList();
         if (changed.MaxBy(row => row.ChangeWindowPercent) is { ChangeWindowPercent: > 0m } risen && !(lead.Row.ChangeWindowPercent > risen.ChangeWindowPercent))
         {
-            tiles.Add(new ItemPriceListTile(text.OfGame(gameSlug, "TileRise").Value, formatter.FormatChangePercent(risen.ChangeWindowPercent), risen.Name));
+            tiles.Add(new ItemPriceListTile(text.OfWindow("TileRise", windowDays).Value, formatter.FormatChangePercent(risen.ChangeWindowPercent), risen.Name));
         }
 
         if (changed.MinBy(row => row.ChangeWindowPercent) is { ChangeWindowPercent: < 0m } fallen && !(lead.Row.ChangeWindowPercent < fallen.ChangeWindowPercent))
         {
-            tiles.Add(new ItemPriceListTile(text.OfGame(gameSlug, "TileFall").Value, formatter.FormatChangePercent(fallen.ChangeWindowPercent), fallen.Name));
+            tiles.Add(new ItemPriceListTile(text.OfWindow("TileFall", windowDays).Value, formatter.FormatChangePercent(fallen.ChangeWindowPercent), fallen.Name));
         }
 
         return tiles;
     }
 
-    private ComparisonChart? BuildChart(string gameSlug, IReadOnlyList<ItemPriceListRowReadModel> rows)
+    private ComparisonChart? BuildChart(int windowDays, IReadOnlyList<ItemPriceListRowReadModel> rows)
     {
         var charted = rows.Where(row => row.Closes.Count >= SvgChartRenderer.MinimumPoints).Take(options.Value.ChartItemCount).ToList();
         var series = charted
@@ -178,11 +179,11 @@ public sealed class ItemPriceListViewBuilder(
         var legend = series
             .Select(line => new ComparisonChartLegendEntry(line.Slot, line.Name, formatter.FormatChangePercent(line.Points[^1].Value - ChartStart)))
             .ToList();
-        var summary = text.OfGame(gameSlug, "ChartSummary", string.Join(", ", legend.Select(entry => entry.Name + " " + entry.ChangeText))).Value;
+        var summary = text.OfWindow("ChartSummary", windowDays, string.Join(", ", legend.Select(entry => entry.Name + " " + entry.ChangeText))).Value;
         return new ComparisonChart(rendering, legend, summary);
     }
 
-    private List<ColumnDefinition> BuildColumns(string gameSlug, bool isTraining, bool isRankedByValue) => isTraining
+    private List<ColumnDefinition> BuildColumns(int windowDays, bool isTraining, bool isRankedByValue) => isTraining
         ?
         [
             new("name", text["ColumnItem"].Value),
@@ -191,14 +192,14 @@ public sealed class ItemPriceListViewBuilder(
             new("experience", text["ColumnExperience"].Value, Numeric: true, Priority: 3),
             new("highestLevel", text["ColumnHighestLevel"].Value, Numeric: true, Priority: 2),
             new("month", text["ColumnMonth"].Value, Numeric: true, Priority: 2),
-            new("year", text.OfGame(gameSlug, "ColumnYear").Value, Numeric: true),
+            new("year", text.OfWindow("ColumnYear", windowDays).Value, Numeric: true),
         ]
         :
         [
             new("name", text["ColumnItem"].Value),
             new("price", text["ColumnPrice"].Value, Numeric: true, Priority: isRankedByValue ? 2 : 1),
             new("month", text["ColumnMonth"].Value, Numeric: true, Priority: 2),
-            new("year", text.OfGame(gameSlug, "ColumnYear").Value, Numeric: true),
+            new("year", text.OfWindow("ColumnYear", windowDays).Value, Numeric: true),
             new("value", text["ColumnDailyValue"].Value, Numeric: true, Priority: isRankedByValue ? 1 : 2),
             new("volume", text["ColumnDailyVolume"].Value, Numeric: true, Priority: 3),
         ];

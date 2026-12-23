@@ -108,15 +108,15 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
     /// The average close of the days up to <paramref name="date"/>. A recipe lives on the small difference
     /// between two large prices, so the noise of a single day would decide the order. Null without a close in those days.
     /// </summary>
-    private decimal? AveragePrice(ItemPriceListRowReadModel row, DateOnly date)
+    private decimal? AveragePrice(IReadOnlyList<ItemPriceListCloseReadModel> closes, DateOnly date)
     {
         var first = date.AddDays(1 - options.Value.RecipeAverageDays);
-        var closes = row.Closes.Where(close => close.Date >= first && close.Date <= date).Select(close => close.Price).ToList();
-        return closes.Count == 0 ? null : closes.Average();
+        var averaged = closes.Where(close => close.Date >= first && close.Date <= date).Select(close => close.Price).ToList();
+        return averaged.Count == 0 ? null : averaged.Average();
     }
 
-    /// <summary>The price on the last day; the latest close when an item has none in the days averaged.</summary>
-    private decimal PriceOn(ItemPriceListRowReadModel row, DateOnly lastDate) => AveragePrice(row, lastDate) ?? row.Price;
+    /// <summary>The price on the last day, also of an item whose history is shorter than the change window; the latest close when it has none in the days averaged.</summary>
+    private decimal PriceOn(ItemPriceListRowReadModel row, DateOnly lastDate) => AveragePrice(row.Closes.Count > 0 ? row.Closes : row.RecentCloses, lastDate) ?? row.Price;
 
     /// <summary>The cost of the highest level on every day all parts have a price; it ends with the cost on the page.</summary>
     private List<ChartPoint> BuildPoints(ItemPriceListGameOptions game, ItemPriceListRecipe recipe, Dictionary<string, ItemPriceListRowReadModel> prices, DateOnly lastDate)
@@ -127,7 +127,7 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
         {
             var onDate = recipe.Parts.ToDictionary(
                 part => part.Name,
-                part => date == lastDate && prices[part.Name].Closes.Count > 0 ? PriceOn(prices[part.Name], date) : AveragePrice(prices[part.Name], date),
+                part => date == lastDate && prices[part.Name].Closes.Count > 0 ? PriceOn(prices[part.Name], date) : AveragePrice(prices[part.Name].Closes, date),
                 StringComparer.OrdinalIgnoreCase);
             if (!onDate.ContainsValue(null))
             {

@@ -11,7 +11,7 @@
   <data name="ImportedSource" xml:space="preserve"><value>imported prices, scaled to our own price</value></data>
   <data name="ImportedSource.cs2" xml:space="preserve"><value>sale prices from the Steam Community Market or CSFloat, scaled to our own price</value></data>
   <data name="ImportedSource.osrs" xml:space="preserve"><value>daily averages from the RuneScape Wiki real-time prices</value></data>
-  <data name="ImportedSource.rs3" xml:space="preserve"><value>daily averages from the RuneScape Wiki real-time prices</value></data>
+  <data name="ImportedSource.rs3" xml:space="preserve"><value>daily averages from the RuneScape Wiki real-time prices, and until 22 July 2026 the guide price of the Grand Exchange</value></data>
   <data name="ImportedSource.pokemon" xml:space="preserve"><value>daily TCGplayer market prices, collected by TCGCSV, scaled to our own price</value></data>
   <data name="ImportedSource.mtg" xml:space="preserve"><value>daily TCGplayer market prices, collected by TCGCSV, scaled to our own price</value></data>
   <data name="ImportedSource.yu-gi-oh" xml:space="preserve"><value>daily TCGplayer market prices, collected by TCGCSV, scaled to our own price</value></data>
