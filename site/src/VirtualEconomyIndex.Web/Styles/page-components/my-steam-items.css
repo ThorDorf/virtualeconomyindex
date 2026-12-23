@@ -1,0 +1,220 @@
+/*
+  MyItems: "My Steam items". One flat colour from edge to edge. The finished picture lies on its own colour, so it has no edge;
+  before that the words stand beside, or on a phone above, the picture of an example.
+*/
+
+.my-items {
+  --my-items-ink: #17171a;
+
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  box-sizing: border-box;
+  min-height: calc(100svh - 56px);
+  padding: 16px 16px 28px;
+  background: oklch(0.84 0.105 var(--tint-hue));
+  color: var(--my-items-ink);
+}
+
+/* The colour reaches the edges of the screen; what follows keeps the width of the site. */
+.page:has(.my-items) {
+  max-width: none;
+  padding-inline: 0;
+}
+
+.my-items ~ .page-section {
+  box-sizing: border-box;
+  width: min(100%, 80rem);
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.my-items__picture {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100svh - 56px - 152px);
+  border-radius: 24px;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.22);
+}
+
+.my-items__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 480px);
+}
+
+.my-items__actions > * {
+  flex: 1 1 0;
+}
+
+.my-items__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 54px;
+  padding-inline: 22px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--my-items-ink);
+  color: #fff;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 160ms, background-color 160ms;
+}
+
+.my-items__button[hidden] {
+  display: none;
+}
+
+.my-items__button:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) {
+  .my-items__button:hover {
+    background: #3a3a41;
+  }
+}
+
+.my-items__button:focus-visible,
+.my-items__field:focus-visible,
+.my-items__link:focus-visible {
+  outline: 3px solid var(--my-items-ink);
+  outline-offset: 3px;
+}
+
+.my-items__words {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 460px);
+  margin-top: 12px;
+}
+
+.my-items__words p {
+  margin: 0;
+}
+
+.my-items__heading {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(2.75rem, 6vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.my-items__lead,
+.my-items__problem {
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+
+.my-items__problem {
+  font-weight: 600;
+}
+
+.my-items__form {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 0;
+}
+
+.my-items__label {
+  font-weight: 600;
+}
+
+.my-items__field {
+  box-sizing: border-box;
+  width: 100%;
+  height: 54px;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: var(--my-items-ink);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.my-items__field::placeholder {
+  color: #63636b;
+  opacity: 1;
+}
+
+.my-items__link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.my-items__example {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+.my-items__example figcaption {
+  margin-top: 10px;
+}
+
+.my-items__games {
+  display: grid;
+  gap: 12px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.375rem;
+  letter-spacing: -0.015em;
+}
+
+.my-items__game {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  opacity: 0.45;
+}
+
+.my-items__game--read,
+.my-items__game--now {
+  opacity: 1;
+}
+
+.my-items__game--now {
+  animation: my-items-reading 1.4s ease-in-out infinite;
+}
+
+@keyframes my-items-reading {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-items__game--now {
+    animation: none;
+  }
+}
+
+@media (width >= 56rem) {
+  .my-items:has(.my-items__example) {
+    grid-template-columns: minmax(0, 460px) auto;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(48px, 8vw, 140px);
+  }
+
+  .my-items__example .my-items__picture {
+    max-height: calc(100svh - 56px - 130px);
+  }
+}
