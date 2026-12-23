@@ -6,7 +6,6 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
-using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Features.Images;
@@ -44,12 +43,11 @@ public sealed class MoversOverviewModel(
     /// <summary>The items of a game that stand large.</summary>
     public const int LargeTileCount = 2;
 
+    private const string MixedWindows = "Mixed";
+
     public string Heading { get; private set; } = string.Empty;
 
     public IReadOnlyList<MoversOverviewGame> Games { get; private set; } = [];
-
-    /// <summary>The way to each game of the page; empty while there is one game.</summary>
-    public IReadOnlyList<ChoiceItem> GameChoices => Games.Count < 2 ? [] : [.. Games.Select(game => new ChoiceItem(game.Name, "#" + game.SectionIdentifier, false))];
 
     public string MethodologyPath => options.Value.MethodologyPath;
 
@@ -102,11 +100,9 @@ public sealed class MoversOverviewModel(
             displayFormatter.FormatShortPrice(item.Price, game.NativeCurrencyCode));
     }
 
-    /// <summary>The longest window of the page once no game has one of 24 hours, so that "today" is never untrue.</summary>
+    /// <summary>The window of the page: that of its games, or <see cref="MixedWindows"/> when they differ, so that "today" is never untrue.</summary>
     private static string WindowOf(MoversOverviewReadModel overview) =>
-        overview.Games.Count == 0 || overview.Games.Any(game => game.WindowKey == MoversWindowKeys.Hours24)
-            ? MoversWindowKeys.Hours24
-            : MoversWindowKeys.All.Last(key => overview.Games.Any(game => game.WindowKey == key));
+        overview.Games.Select(game => game.WindowKey).Distinct(StringComparer.Ordinal).Take(2).ToList() is [var only] ? only : MixedWindows;
 
     private static string HeadingKey(MoversOverviewReadModel overview) => "Heading." + WindowOf(overview);
 

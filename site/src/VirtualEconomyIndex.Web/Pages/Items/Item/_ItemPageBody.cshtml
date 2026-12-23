@@ -41,8 +41,6 @@
   var version = Model.ShownVariantLabel is not null && Model.HeadingName.EndsWith(ending, StringComparison.Ordinal) ? Model.ShownVariantLabel : null;
   var name = version is null ? Model.HeadingName : Model.HeadingName[..^ending.Length];
 
-  // After another wear is chosen the price counts on from that of the last one.
-  var countsUp = Model.HasCurrentPrice && !Model.HistoryFormat.IsCopper && Model.HeadlineAmount is not null;
   var bestSale = Model.Sections.Select(section => section.Model).OfType<SellingModel>().FirstOrDefault()?.Lines[0];
   var frontActions = Model.HasCurrentPrice ? Model.Sections.Select(section => section.Model).OfType<IItemFrontActions>().Select(section => section.FrontActions).FirstOrDefault(actions => actions.Count > 0) : null;
   var trail = new List<BreadcrumbItem> { new(Text["BreadcrumbHome"].Value, "/") };
@@ -53,7 +51,6 @@
   }
 }
 <require-style name="item-front" />
-<require-script name="item-front" />
 <div class="item-front@(Model.HasPicture || Model.Card is not null ? null : " item-front--without-picture")@(Model.LongNumberClass is null ? null : " item-front--long-number")" id="chart" data-stage data-item-tint="@Model.Tint" data-colour-ink="@Model.Colour?.Ink">
   <div class="item-front__ground">@if (Model.Colour is not null)
     {<svg class="item-front__colour" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="@Model.Colour.Hex" /></svg>}</div>
@@ -79,7 +76,7 @@
       {
         <p class="item-front__lead">@lead</p>
       }
-      <section class="item-front__price" aria-label="@Text["PriceHeading"]" data-count-to="@(countsUp ? Format.FormatInvariantAmount(Model.HeadlineAmount!.Value) : null)" data-count-item="@(countsUp ? item.Game.Slug + "/" + item.Item.Slug : null)">
+      <section class="item-front__price" aria-label="@Text["PriceHeading"]">
         @if (Model.HeadlineAmount is null)
         {
           <p class="item-front__empty">@(Model.OfferText ?? Text["NoPrice"].Value)</p>

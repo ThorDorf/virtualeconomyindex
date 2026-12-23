@@ -31,7 +31,7 @@ public sealed record AlertDraft(string? ItemPath, string? ChoiceKey, string? Thr
 
     private const int MaximumThresholdLength = 20;
     private const int MaximumDecimals = 4;
-    private const decimal MaximumPrice = 1_000_000_000m;
+    private const decimal MaximumPrice = 100_000_000_000m;
     private const decimal MaximumRisePercent = 1000m;
     private const decimal MaximumFallPercent = 99m;
 
@@ -94,7 +94,8 @@ public sealed record AlertDraft(string? ItemPath, string? ChoiceKey, string? Thr
 
     /// <summary>
     /// Reads the threshold: digits with one decimal point or comma, and a currency or percent sign around them. A comma with
-    /// three digits after it could be a thousand or a decimal, so it is refused instead of guessed.
+    /// three digits after it could be a thousand or a decimal, so it is refused instead of guessed. The same separator twice, as
+    /// in 1,250,000, can only separate thousands.
     /// </summary>
     public bool TryReadThreshold(out decimal threshold)
     {
@@ -106,7 +107,17 @@ public sealed record AlertDraft(string? ItemPath, string? ChoiceKey, string? Thr
         }
 
         var separator = text.LastIndexOfAny(['.', ',']);
-        if (separator >= 0)
+        if (separator > 0 && text.IndexOf(text[separator], StringComparison.Ordinal) != separator)
+        {
+            var thousands = text.Split(text[separator]);
+            if (thousands[0].Length is 0 or > 3 || thousands[0].Any(character => !char.IsAsciiDigit(character)) || thousands.Skip(1).Any(group => group.Length != 3 || group.Any(character => !char.IsAsciiDigit(character))))
+            {
+                return false;
+            }
+
+            text = string.Concat(thousands);
+        }
+        else if (separator >= 0)
         {
             var whole = text[..separator];
             var decimals = text[(separator + 1)..];

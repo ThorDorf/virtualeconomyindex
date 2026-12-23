@@ -12,7 +12,7 @@
         "SettledWeeks": 3,
         "MaximumSettlingWeeks": 26,
         "MinimumWeeks": 26,
-        "ItemsPerRun": 5,
+        "ItemsPerRun": 25,
         "RefreshDays": 7,
         "LatestPerRequest": 100,
         "LatestIntervalHours": 12,

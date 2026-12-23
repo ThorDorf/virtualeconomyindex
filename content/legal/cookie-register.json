@@ -7,6 +7,13 @@
     "category": "necessary"
   },
   {
+    "name": "__Secure-virtualeconomyindex-sign-in",
+    "purpose": "Remembers which sign-in link this browser asked for, so the link in the email works at once here and asks first anywhere else. Set only when you ask for a sign-in link, and sent only to the sign-in pages.",
+    "duration": "15 minutes",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
     "name": "Form protection (set when accounts open)",
     "purpose": "Protects account forms against cross-site request forgery.",
     "duration": "Session",
@@ -43,7 +50,7 @@
   },
   {
     "name": "watchlist-account (browser storage, not a cookie)",
-    "purpose": "Remembers which entries of your watchlist were saved in your account and the number of that account, so the list is the same on all your devices. Set only when you are signed in and open your watchlist.",
+    "purpose": "Remembers which entries of your watchlist were saved in your account and the number of that account, so the list is the same on all your devices. Set only when you are signed in and open your account or your watchlist.",
     "duration": "Until you clear your browser data",
     "provider": "virtualeconomyindex.com (this site)",
     "category": "necessary"

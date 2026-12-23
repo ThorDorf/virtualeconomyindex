@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Your items | Virtual Economy Index</value></data>
+  <data name="EmptyHeading" xml:space="preserve"><value>What do you want to follow?</value></data>
+  <data name="EmptyLead" xml:space="preserve"><value>Pick an item and we email you at your price.</value></data>
+  <data name="Alerts" xml:space="preserve"><value>Your alerts</value></data>
+  <data name="Watchlist" xml:space="preserve"><value>Your watchlist</value></data>
+  <data name="Suggestions" xml:space="preserve"><value>Add another</value></data>
+  <data name="Settings" xml:space="preserve"><value>Account settings</value></data>
+  <data name="SavedHeading" xml:space="preserve"><value>Your alert is on</value></data>
+  <data name="SavedLead" xml:space="preserve"><value>We email you when it {0}.</value></data>
+  <data name="SavedLeadLowest" xml:space="preserve"><value>We email you when the {0}.</value></data>
+  <data name="SeeItem" xml:space="preserve"><value>See the item</value></data>
+  <data name="BackToItem" xml:space="preserve"><value>Back to the item</value></data>
+  <data name="Up" xml:space="preserve"><value>Up {0}</value></data>
+  <data name="Down" xml:space="preserve"><value>Down {0}</value></data>
+  <data name="InDay" xml:space="preserve"><value>In 24 hours, the biggest move among your items</value></data>
+  <data name="Yesterday" xml:space="preserve"><value>Since yesterday, the biggest move among your items</value></data>
+  <data name="SinceDay" xml:space="preserve"><value>Since you were here on {0}, the biggest move among your items</value></data>
+  <data name="WindowDay" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="WindowSince" xml:space="preserve"><value>since your last visit</value></data>
+  <data name="ItemGone" xml:space="preserve"><value>This item is no longer available</value></data>
+  <data name="ToGo" xml:space="preserve"><value>{0} to go</value></data>
+  <data name="Reached" xml:space="preserve"><value>Reached {0}</value></data>
+  <data name="Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="ChannelFailed" xml:space="preserve"><value>Email failed</value></data>
+  <data name="EmailStopped" xml:space="preserve"><value>Our emails to you came back, so your alerts are waiting.</value></data>
+  <data name="RestartEmail" xml:space="preserve"><value>Try again</value></data>
+</root>

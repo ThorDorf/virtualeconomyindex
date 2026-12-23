@@ -23,6 +23,7 @@ public sealed class OnePriceIsALieModule : IFeatureModule
             .ValidateOnStart();
         services.AddGameListQuery(configuration);
         services.AddSingleton(new DailyGame(OnePriceIsALieModel.DailyGameKey, OnePriceIsALieModel.PagePath, "One price is a lie", 3));
+        services.TryAddScoped<KnownItemPrices>();
         services.TryAddScoped<OnePriceIsALieRounds>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<INavigationEntryProvider, OnePriceIsALieNavigationEntryProvider>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, OnePriceIsALieSitemapPathSource>());
