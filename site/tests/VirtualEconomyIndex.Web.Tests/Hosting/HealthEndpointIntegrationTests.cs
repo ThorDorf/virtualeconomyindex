@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using VirtualEconomyIndex.Data.Composition.Migration;
 using VirtualEconomyIndex.Testing;
 
@@ -32,6 +33,11 @@ public sealed class HealthEndpointIntegrationTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.True(response.Headers.CacheControl?.NoStore);
-        Assert.Equal("{\"status\":\"healthy\"}", await response.Content.ReadAsStringAsync());
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("healthy", document.RootElement.GetProperty("status").GetString());
+        var jobs = document.RootElement.GetProperty("jobs");
+        Assert.NotEqual(default, jobs.GetProperty("processStartedAtUtc").GetDateTime());
+        Assert.Equal(JsonValueKind.Null, jobs.GetProperty("lastCallAtUtc").ValueKind);
+        Assert.Equal(JsonValueKind.Null, jobs.GetProperty("runningJob").ValueKind);
     }
 }

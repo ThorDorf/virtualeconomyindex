@@ -15,7 +15,10 @@ const tell = () => {
   for (const listener of listeners) listener(choice === "accepted");
   if (choice === "accepted") return;
   // Here and not in google-analytics.js, so it also works when that script is switched off or blocked.
-  for (const [name] of document.cookie.matchAll(/_ga\w*(?==)/g)) document.cookie = `${name}=;max-age=0;path=/`;
+  for (const [name] of document.cookie.matchAll(/_ga\w*(?==)/g)) {
+    document.cookie = `${name}=;max-age=0;path=/`;
+    document.cookie = `${name}=;max-age=0;path=/;domain=${location.hostname}`;
+  }
 };
 
 document.addEventListener("click", ({ target }) => {

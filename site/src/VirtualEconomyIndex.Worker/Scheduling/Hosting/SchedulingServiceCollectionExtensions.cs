@@ -34,6 +34,7 @@ public static class SchedulingServiceCollectionExtensions
         services.TryAddSingleton<IJobRunLock, MySqlJobRunLock>();
         services.TryAddSingleton<IJobRunRecorder, MySqlJobRunRecorder>();
         services.TryAddSingleton<IJobStateStore, MySqlJobStateStore>();
+        services.TryAddSingleton<JobCallActivity>();
         services.TryAddSingleton<JobRunner>();
         services.TryAddEnumerable(ServiceDescriptor.Transient<IStartupFilter, JobScheduleValidationStartupFilter>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IHostCommand, RunJobHostCommand>());
