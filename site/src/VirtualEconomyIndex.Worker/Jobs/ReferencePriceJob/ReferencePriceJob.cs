@@ -26,6 +26,9 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
     /// <summary>What the price columns hold. Some items cost less than a hundredth of a game's currency, and a price of 0.00 is none.</summary>
     private const int GameCurrencyPriceDecimals = 4;
 
+    /// <summary>Raise this when the rule gives other prices from the same offers (<see cref="ReferencePriceJobOptions.RemoveOwnPricesAbovePercent"/>).</summary>
+    private const int RuleVersion = 2;
+
     /// <summary>A run that is not full starts this long before the previous successful run's start (ING-030 step 2).</summary>
     private static readonly TimeSpan ChangedSinceOverlap = TimeSpan.FromSeconds(60);
 
@@ -67,7 +70,7 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
 
         var settings = options.Value;
         var state = context.SavedState is null
-            ? StartRun(context, settings)
+            ? StartRun(context, settings, await store.ReadRuleVersionAsync(cancellationToken).ConfigureAwait(false) < RuleVersion)
             : JsonSerializer.Deserialize<ReferencePriceJobState>(context.SavedState)
                 ?? throw new InvalidOperationException("The saved state of ReferencePriceJob is empty.");
 
@@ -107,6 +110,11 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
                 LastVariantIdentifier = batch[^1],
                 RecomputedCount = state.RecomputedCount + batch.Count,
             };
+        }
+
+        if (state.IsFirstRunOfRule)
+        {
+            await store.WriteRuleVersionAsync(RuleVersion, timeProvider.GetUtcNow().UtcDateTime, cancellationToken).ConfigureAwait(false);
         }
 
         var changedCount = await store.CountChangedVariantsAsync(state.CalculatedAtUtc, cancellationToken).ConfigureAwait(false);
@@ -155,7 +163,9 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
         var asks = eligibleRows
             .Select(row => new MarketplaceAsk(row.MarketplaceIdentifier, row.LowestPrice, row.Quantity ?? 1, row.LastSeenAtUtc, true))
             .ToList();
-        var ownRule = eligibleRows.Any(row => row.IsInGameExchange) ? rule with { PriceDecimals = GameCurrencyPriceDecimals } : rule;
+        var ownRule = eligibleRows.Any(row => row.IsInGameExchange)
+            ? rule with { PriceDecimals = GameCurrencyPriceDecimals }
+            : rule with { CheapestOfferLeads = true };
         var result = ReferencePriceCalculator.Calculate(asks, ownRule, calculatedAtUtc, previousDailyClose);
         var highestBid = SpreadCalculator.HighestBid(eligibleRows.Select(row => row.HighestBuyOrderPrice));
         var spread = SpreadCalculator.Calculate(result.LowestPrice, highestBid);
@@ -173,13 +183,23 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
             calculatedAtUtc);
     }
 
-    private ReferencePriceJobState StartRun(JobStepContext context, ReferencePriceJobOptions settings)
+    /// <summary>
+    /// Whether the new rule, and not the market, moved the price since the last run a few minutes ago. A single offer that keeps its price was not touched by it.
+    /// </summary>
+    internal static bool IsCorrected(ReferencePriceRow row, IReadOnlyDictionary<int, decimal> storedPrices, IEnumerable<ReferencePriceAskRow> asks, int limitPercent) =>
+        storedPrices.TryGetValue(row.VariantIdentifier, out var stored)
+        && !asks.Any(ask => ask.IsInGameExchange)
+        && (row.Price is { } price
+            ? asks.Skip(1).Any() && PriceEvidenceFilter.IsJump(stored, price, limitPercent)
+            : asks.Any());
+
+    private ReferencePriceJobState StartRun(JobStepContext context, ReferencePriceJobOptions settings, bool isFirstRunOfRule)
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var calculatedAtUtc = new DateTime(now.Ticks - (now.Ticks % TimeSpan.TicksPerSecond), DateTimeKind.Utc);
-        var isFullRun = IsFullRun(calculatedAtUtc, context.PreviousSuccessStartedAtUtc, settings.FullRecalculationMinutes);
+        var isFullRun = isFirstRunOfRule || IsFullRun(calculatedAtUtc, context.PreviousSuccessStartedAtUtc, settings.FullRecalculationMinutes);
         DateTime? changedSinceUtc = isFullRun ? null : context.PreviousSuccessStartedAtUtc!.Value - ChangedSinceOverlap;
-        return new ReferencePriceJobState(calculatedAtUtc, isFullRun, changedSinceUtc, 0, 0);
+        return new ReferencePriceJobState(calculatedAtUtc, isFullRun, changedSinceUtc, 0, 0, isFirstRunOfRule);
     }
 
     private async Task RecomputeBatchAsync(
@@ -205,7 +225,16 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
             rows.Add(Calculate(variant, [.. asksByVariant[variant]], rule, state.CalculatedAtUtc, close));
         }
 
-        var believable = await evidenceFilter.FilterAsync(rows, asksByVariant, cancellationToken).ConfigureAwait(false);
+        var believable = await evidenceFilter.FilterAsync(rows, asksByVariant, closes, jumpsWait: !state.IsFirstRunOfRule, cancellationToken).ConfigureAwait(false);
+        if (state.IsFirstRunOfRule && options.Value.RemoveOwnPricesAbovePercent is { } limit)
+        {
+            var stored = await store.ReadStoredPricesAsync(first, last, cancellationToken).ConfigureAwait(false);
+            await store.RemoveOwnPricesAsync(
+                [.. believable.Where(row => IsCorrected(row, stored, asksByVariant[row.VariantIdentifier], limit))],
+                state.CalculatedAtUtc,
+                cancellationToken).ConfigureAwait(false);
+        }
+
         await store.UpsertAsync(believable, cancellationToken).ConfigureAwait(false);
 
         foreach (var step in steps)
