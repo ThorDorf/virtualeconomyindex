@@ -1,0 +1,8 @@
+{
+  "MemoryLimit": {
+    "CollectAboveMegabytes": 170,
+    "KeepAtMostMegabytes": 120,
+    "MinimumSecondsBetween": 20,
+    "DroppedAnswersPercent": 50
+  }
+}

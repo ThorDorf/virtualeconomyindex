@@ -3,6 +3,10 @@
   <PropertyGroup>
     <!-- Decision HOST-1: the site runs inside the IIS worker process; the arbitrage application is the suite's out-of-process one. -->
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
+    <!-- The web default keeps one large heap per processor. The hosting plan has 1 GB for the whole suite, so one small heap it is. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <!-- Measuring running code to optimise it further costs 20 MB here and made no page faster. -->
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
 
   <!--

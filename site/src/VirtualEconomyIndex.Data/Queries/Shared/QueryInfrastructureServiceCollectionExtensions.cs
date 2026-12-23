@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Composition.MemoryLimit;
 
 namespace VirtualEconomyIndex.Data.Queries;
 
@@ -19,9 +20,11 @@ public static class QueryInfrastructureServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddHybridCache();
+        services.AddMemoryLimit(configuration);
         services.TryAddSingleton<ICachedQuery>(serviceProvider => new CachedQuery(
             serviceProvider.GetRequiredService<HybridCache>(),
-            configuration));
+            configuration,
+            serviceProvider.GetRequiredService<MemoryLimiter>()));
         services.TryAddSingleton(TimeProvider.System);
 
         if (!services.Any(descriptor => descriptor.ServiceType == typeof(IValidateOptions<FreshnessOptions>)))
