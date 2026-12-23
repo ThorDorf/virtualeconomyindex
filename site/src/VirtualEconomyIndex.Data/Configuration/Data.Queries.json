@@ -1,5 +1,6 @@
 {
   "Caching": {
+    "MaximumQueryResultBytes": 8388608,
     "Policies": {
       "Home": { "DurationSeconds": 60 },
       "GameHub": { "DurationSeconds": 120 },

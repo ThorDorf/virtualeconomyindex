@@ -65,6 +65,13 @@ public sealed class JobRunnerOptions
     [Range(0, 604800)]
     public int LastJobMaximumWaitSeconds { get; set; } = 900;
 
+    /// <summary>
+    /// For this long after a failure a job goes behind the others of its place. Then it gets its turn again, because a call that is
+    /// always full would otherwise never reach it.
+    /// </summary>
+    [Range(0, 604800)]
+    public int FailedJobStepsBackSeconds { get; set; } = 900;
+
     /// <summary>What follows a step (<c>IJobStepCompletedHandler</c>) is left behind after this long, so that it cannot keep the lock either.</summary>
     [Range(1, 3600)]
     public int HandlerSeconds { get; set; } = 30;

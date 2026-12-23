@@ -196,6 +196,7 @@ public sealed class MarketCapitalisationJobIntegrationTests(DatabaseFixture fixt
         {
             services.AddMarketCapitalisationJob(fixture.SampleConfiguration);
             services.AddSingleton<TimeProvider>(clock);
+            services.Configure<MarketCapitalisationJobOptions>(options => options.VariantsPerStatement = 2);
         });
         await using var scope = provider.CreateAsyncScope();
         var job = scope.ServiceProvider.GetServices<IBackgroundJob>().OfType<Job>().Single();

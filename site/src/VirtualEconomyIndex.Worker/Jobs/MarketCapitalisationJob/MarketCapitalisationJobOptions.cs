@@ -24,4 +24,11 @@ public sealed class MarketCapitalisationJobOptions
     /// <summary><c>MarketCapitalisation:BatchSize</c>: rows per upsert statement, at most 1,000 (TECH-3; default 1000).</summary>
     [Range(1, 1000)]
     public int BatchSize { get; set; } = 1000;
+
+    /// <summary>
+    /// <c>MarketCapitalisation:VariantsPerStatement</c>: the range of variant identifiers one statement reads the daily rows of
+    /// (default 5000). The table is ordered by variant and holds a year for each, so one statement for a whole game takes too long.
+    /// </summary>
+    [Range(1, 1000000)]
+    public int VariantsPerStatement { get; set; } = 5000;
 }

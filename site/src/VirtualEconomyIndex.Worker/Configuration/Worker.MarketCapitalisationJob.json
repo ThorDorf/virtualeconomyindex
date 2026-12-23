@@ -8,6 +8,7 @@
   "MarketCapitalisation": {
     "SupplyMedianDays": 7,
     "MinimumMarketplaces": 2,
-    "BatchSize": 1000
+    "BatchSize": 1000,
+    "VariantsPerStatement": 5000
   }
 }
