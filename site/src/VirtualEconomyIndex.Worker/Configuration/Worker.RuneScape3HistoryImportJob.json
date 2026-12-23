@@ -13,9 +13,9 @@
       "MaximumItems": 2500,
       "ListedItemsSection": "ItemPriceLists:Games:rs3:Lists",
       "MaximumDays": 365,
-      "DaysPerRun": 12,
+      "DaysPerRun": 30,
       "ItemsPerRun": 10,
-      "SecondsBetweenItems": 2
+      "SecondsBetweenItems": 1
     }
   }
 }
