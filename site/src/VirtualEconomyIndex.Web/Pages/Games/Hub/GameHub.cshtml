@@ -19,6 +19,10 @@
 @{
   var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
+@if (Model.IsShort)
+{
+  <require-style name="hub-more" />
+}
 @if (Model.Showroom is not null)
 {
   <vc:item-showroom content="@Model.Showroom" />
@@ -188,7 +192,10 @@ else
 {
   <partial name="_BudgetRow" model="Model.Budget" />
 }
-<vc:latest-updates game-slug="@Model.GameSlug" />
+@if (!Model.IsShort)
+{
+  <vc:latest-updates game-slug="@Model.GameSlug" />
+}
 @if (Model.Chart is { ValueText: not null } chart)
 {
   <div class="page-section hub-index">
@@ -210,12 +217,16 @@ else
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 400, 600)" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 600, 1000)" />
-<div class="page-section@(Model.PricePlay is null ? string.Empty : " stage-pair")">
+@{ var isPair = Model.PricePlay is not null && !Model.IsShort; }
+<div class="page-section@(isPair ? " stage-pair" : Model.IsShort ? " hub-play" : string.Empty)">
   @if (Model.PricePlay is not null)
   {
     <vc:stage heading-level="2" content="@Model.PricePlay" />
   }
-  <vc:stage heading-level="2" content="@(new StageContent(Text["SurpriseHeading"].Value, Lead: Text.ForGame("SurpriseLead", Model.GameShortName), ImageKey: Model.SurpriseImageKey, Tint: PictureColour.GetHueStep(Model.SurpriseImageKey) ?? SurpriseTint, ActionText: Text["SurpriseAction"].Value, ActionUrl: SurpriseMeEndpointModule.PathFor(Model.GameSlug)))" />
+  @if (Model.PricePlay is null || isPair)
+  {
+    <vc:stage heading-level="2" content="@(new StageContent(Text["SurpriseHeading"].Value, Lead: Text.ForGame("SurpriseLead", Model.GameShortName), ImageKey: Model.SurpriseImageKey, Tint: PictureColour.GetHueStep(Model.SurpriseImageKey) ?? SurpriseTint, ActionText: Text["SurpriseAction"].Value, ActionUrl: SurpriseMeEndpointModule.PathFor(Model.GameSlug)))" />
+  }
 </div>
 @if (Model.Tiles.Count >= Model.MarketTileMinimumCount && Model.Stage is null && Model.RouteMap is null)
 {
@@ -229,6 +240,30 @@ else
     </dl>
   </section>
 }
+@if (Model.More.Count > 0)
+{
+  <section class="page-section hub-more" aria-labelledby="more-heading">
+    <h2 id="more-heading">@Text["MoreHeading", Model.GameShortName]</h2>
+    <ul class="hub-more__tiles">
+      @foreach (var tile in Model.More)
+      {
+        <li>
+          <a class="hub-more__tile" href="@tile.Url" data-item-tint="@ItemTintColour.AttributeValue(tile.TintHue)">
+            <span class="hub-more__name">@tile.Name</span>
+            @if (tile.ImageKey is not null)
+            {
+              <item-image class="hub-more__image" image-key="@tile.ImageKey" alt="" size="128" />
+            }
+            else if (tile.Figure is not null)
+            {
+              <span class="hub-more__figure numeric">@tile.Figure</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
 <section class="hub-source" aria-label="@Text["SourceMethod"]">
   <p>@Text.ForGame("Source", Model.GameShortName) <a href="@Model.SourceMethodologyPath">@Text["SourceMethod"]</a></p>
   @if (Text.ForGame("SourceNotice", Model.GameShortName) is { Length: > 0 } notice)
@@ -237,5 +272,5 @@ else
   }
 </section>
 <vc:validation-slot name="hub-footer" />
-<vc:related-articles />
+<div class="@(Model.IsShort ? "hub-articles" : null)"><vc:related-articles /></div>
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

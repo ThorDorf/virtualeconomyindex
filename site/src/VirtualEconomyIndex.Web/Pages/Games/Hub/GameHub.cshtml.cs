@@ -54,6 +54,7 @@ public sealed class GameHubModel(
     IMarketMapQuery marketMapQuery,
     MarketMapBuilder marketMapBuilder,
     GameDeckBuilder deckBuilder,
+    GameHubMoreBuilder moreBuilder,
     ColourWallReader colourWalls,
     ICategoryShowpieceQuery showpieceQuery,
     RouteMapBuilder routeMaps,
@@ -114,6 +115,12 @@ public sealed class GameHubModel(
 
     /// <summary>The items that open the page side by side; null for a game with too few real pictures.</summary>
     public ItemDeckContent? Deck { get; private set; }
+
+    /// <summary>Whether the page shows one thing after its opening and names the rest in <see cref="More"/>.</summary>
+    public bool IsShort { get; private set; }
+
+    /// <summary>The other pages of the game, as one row; empty when there is nothing but a random item to lead to.</summary>
+    public IReadOnlyList<GameHubMoreTile> More { get; private set; } = [];
 
     /// <summary>The famous items that open the hub in place of <see cref="Stage"/>; usually null.</summary>
     public ItemShowroomContent? Showroom { get; private set; }
@@ -275,7 +282,41 @@ public sealed class GameHubModel(
                 hub, HeadingWithNumber(hub.Game.Name), [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))], listEntry?.ItemCount, GameHubPaths.AllItems(hub.Game.Slug), cancellationToken);
         }
 
+        if (RouteMap is null && Stage?.Cards is null)
+        {
+            await ShortenAsync(hub, cancellationToken);
+        }
+
         return Page();
+    }
+
+    /// <summary>
+    /// One thing after the opening, not ten: what only this game has, or else its map and its budget row. Everything with an
+    /// address of its own becomes a tile in one row, so nothing is lost and nobody has to scroll past it.
+    /// </summary>
+    private async Task ShortenAsync(GameHubReadModel hub, CancellationToken cancellationToken)
+    {
+        IsShort = true;
+        var hasPriceBrackets = Sections.Any(section => section.Model is IReadOnlyList<ItemGraphTileContent>);
+        More = await moreBuilder.BuildAsync(hub, Sections, MoversPath, Chart, PricePlay is null ? null : SurpriseImageKey, PricePlay is not null, cancellationToken);
+        Sections = [.. Sections.Where(section => !GameHubMoreBuilder.IsListOfPages(section))];
+        if (ColourWall is not null || Sections.Count > 0)
+        {
+            MarketMap = null;
+        }
+
+        // The pages by budget answer the same question better.
+        if (MarketMap is null || hasPriceBrackets)
+        {
+            Budget = null;
+        }
+
+        RisingItems = Deck is null ? [.. RisingItems.Take(options.Value.CardCount)] : [];
+        Gainers = [];
+        Losers = [];
+        NewestContainers = [];
+        MoversPath = null;
+        Chart = null;
     }
 
     /// <summary>The items that rose most this week open the hub of a game without an index: the first on the stage, the others below it.</summary>

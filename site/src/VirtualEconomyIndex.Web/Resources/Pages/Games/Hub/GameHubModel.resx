@@ -43,6 +43,11 @@
   <data name="SourceNotice.Pokémon" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer.</value></data>
   <data name="SourceNotice.Yu-Gi-Oh!" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer.</value></data>
   <data name="SourceMethod" xml:space="preserve"><value>How we price</value></data>
+  <data name="MoreHeading" xml:space="preserve"><value>More {0} prices</value></data>
+  <data name="MoreMovers" xml:space="preserve"><value>What moved today</value></data>
+  <data name="MoreCases" xml:space="preserve"><value>Every case</value></data>
+  <data name="MoreUpdates" xml:space="preserve"><value>What updates did to prices</value></data>
+  <data name="MoreSurprise" xml:space="preserve"><value>Surprise me</value></data>
   <data name="DeckAction" xml:space="preserve"><value>All {0} items</value></data>
   <data name="DeckWeek" xml:space="preserve"><value>this week</value></data>
   <data name="DeckDay" xml:space="preserve"><value>today</value></data>

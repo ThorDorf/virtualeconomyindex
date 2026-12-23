@@ -2,7 +2,7 @@
   "ItemPriceLists": {
     "NavigationListCount": 1,
     "MaximumItems": 50,
-    "BoardExcerptItems": 10,
+    "BoardExcerptItems": 5,
     "ChartItemCount": 5,
     "VolumeWindowDays": 30,
     "MinimumTradedDays": 25,
