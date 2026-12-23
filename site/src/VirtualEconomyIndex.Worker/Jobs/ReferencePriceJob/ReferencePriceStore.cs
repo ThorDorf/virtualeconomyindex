@@ -91,28 +91,43 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
     /// <summary>The <c>job_state</c> row with the version of the price rule. It is not a job, so the runner never runs or changes it.</summary>
     private const string RuleVersionName = "ReferencePriceRule";
 
-    private const string StoredPricesStatement = """
-        SELECT variant_identifier, price
-        FROM reference_prices
-        WHERE variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier AND price > 0
-        """;
-
     /// <summary>Always read first: with old statistics MySQL would otherwise read every price there is, for each batch.</summary>
-    private const string CorrectedVariants = "JSON_TABLE(@corrected, '$[*]' COLUMNS (identifier INT PATH '$[0]', has_price INT PATH '$[1]')) AS corrected";
+    private const string CorrectedVariants = "JSON_TABLE(@corrected, '$[*]' COLUMNS (identifier INT PATH '$[0]', highest_price DECIMAL(18,4) PATH '$[1]', last_wrong_day DATE PATH '$[2]')) AS corrected";
+
+    /// <summary>
+    /// When the rule that made the wrong prices was replaced: the last completed first run of a rule. Later prices are the market's and stay, however much
+    /// they fell since.
+    /// </summary>
+    private const string WrongRuleEndedAt = "COALESCE((SELECT updated_at_utc FROM job_state WHERE job_name = '" + RuleVersionName + "'), @nowUtc)";
+
+    /// <summary>
+    /// The last own day on which an item stood above its highest believable price. Own days are at most a week old wherever a price rule was wrong, and
+    /// the high of a day also holds the close of the day before.
+    /// </summary>
+    private const string LastWrongDayStatement = "SELECT corrected.identifier, MAX(daily.price_date) FROM " + CorrectedVariants + """
+
+        STRAIGHT_JOIN reference_price_daily AS daily FORCE INDEX (PRIMARY) ON daily.variant_identifier = corrected.identifier
+            AND daily.price_date >= @nowUtc - INTERVAL 7 DAY AND daily.price_date <= 
+        """ + WrongRuleEndedAt + """
+         + INTERVAL 1 DAY
+            AND daily.history_basis = 'Archive' AND daily.high_price > corrected.highest_price
+        GROUP BY corrected.identifier
+        """;
 
     private const string HourlyToRemove = CorrectedVariants + """
 
         STRAIGHT_JOIN reference_price_hourly AS hourly FORCE INDEX (PRIMARY) ON hourly.variant_identifier = corrected.identifier
-        """;
+            AND hourly.price > corrected.highest_price AND hourly.bucket_start_utc <= 
+        """ + WrongRuleEndedAt;
 
     /// <summary>
-    /// Our own days, and with a new price also the days that were scaled to them: HistoryBackcastJob writes those again from the imported prices as
-    /// soon as there is an own close. Without a price there is none, so the scaled days stay.
+    /// Our own days up to the last wrong one, and the days that were scaled to them: HistoryBackcastJob writes those again from the imported prices as
+    /// soon as the first own close is right. An item without a wrong day keeps every day.
     /// </summary>
     private const string DailyToRemove = CorrectedVariants + """
 
         STRAIGHT_JOIN reference_price_daily AS daily FORCE INDEX (PRIMARY) ON daily.variant_identifier = corrected.identifier
-            AND (daily.history_basis = 'Archive' OR corrected.has_price = 1)
+            AND corrected.last_wrong_day IS NOT NULL AND (daily.history_basis <> 'Archive' OR daily.price_date <= corrected.last_wrong_day)
         """;
 
     /// <summary>Each copy and the delete it belongs to.</summary>
@@ -283,33 +298,29 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         }
     }
 
-    public async Task<IReadOnlyDictionary<int, decimal>> ReadStoredPricesAsync(int firstVariantIdentifier, int lastVariantIdentifier, CancellationToken cancellationToken)
+    public async Task RemoveOwnPricesAsync(IReadOnlyDictionary<int, decimal> highestPrices, DateTime nowUtc, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
-        await using var command = connection.CreateCommand();
-        command.CommandText = StoredPricesStatement;
-        command.Parameters.AddWithValue("@firstVariantIdentifier", firstVariantIdentifier);
-        command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
-        var prices = new Dictionary<int, decimal>();
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
-        {
-            prices[reader.GetInt32(0)] = reader.GetDecimal(1);
-        }
-
-        return prices;
-    }
-
-    public async Task RemoveOwnPricesAsync(IReadOnlyCollection<ReferencePriceRow> corrected, DateTime nowUtc, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(corrected);
-        if (corrected.Count == 0)
+        ArgumentNullException.ThrowIfNull(highestPrices);
+        if (highestPrices.Count == 0)
         {
             return;
         }
 
-        var variants = JsonSerializer.Serialize(corrected.Select(row => new[] { row.VariantIdentifier, row.Price is null ? 0 : 1 }));
+        var lastWrongDays = new Dictionary<int, DateTime>();
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = LastWrongDayStatement;
+            command.Parameters.AddWithValue("@corrected", Serialize());
+            command.Parameters.AddWithValue("@nowUtc", nowUtc);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                lastWrongDays[reader.GetInt32(0)] = reader.GetDateTime(1);
+            }
+        }
+
+        var variants = Serialize();
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
         foreach (var (copy, delete) in RemovalStatements)
         {
@@ -324,6 +335,13 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         }
 
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+
+        string Serialize() => JsonSerializer.Serialize(highestPrices.Select(pair => new object?[]
+        {
+            pair.Key,
+            pair.Value,
+            lastWrongDays.TryGetValue(pair.Key, out var day) ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null,
+        }));
 
         async Task<int> ExecuteAsync(string statement)
         {
