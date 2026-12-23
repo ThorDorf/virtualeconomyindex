@@ -38,6 +38,10 @@ public sealed class HomeShellOptions
     [Range(0, 100000)]
     public decimal ItemOfTheDayMinimumPrice { get; set; } = 50m;
 
+    /// <summary>The number of items to guess one after the other, each of another game.</summary>
+    [Range(1, 5)]
+    public int GuessRoundCount { get; set; } = 3;
+
     /// <summary>The number of prices to choose from in the guess.</summary>
     [Range(2, 4)]
     public int GuessCount { get; set; } = 3;

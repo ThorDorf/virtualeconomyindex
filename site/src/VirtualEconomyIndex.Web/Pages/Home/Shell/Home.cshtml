@@ -27,23 +27,38 @@
         <h1>@Model.Heading</h1>
         <p class="home-opening__lead">@lead</p>
     </div>
-    @if (today is not null)
+    @if (Model.GuessRounds.Count > 0)
     {
-        <form class="home-guess" action="@HomeModel.ItemPath(today.GameSlug, today.ItemSlug)">
-            <item-image image-key="@today.ImageSourceUrl" alt="" size="512" priority="true" />
-            <p class="home-guess__name">@today.ItemName</p>
-            <fieldset class="home-guess__prices">
-                <legend class="visually-hidden">@Text["Guess.Label", today.ItemName]</legend>
-                @foreach (var guess in Model.Guesses)
-                {
-                    <label class="@(guess.IsRight ? "home-guess__right" : null)"><input class="visually-hidden" type="radio" name="guess" autocomplete="off"><span class="numeric">@guess.PriceText</span></label>
-                }
-            </fieldset>
-            <div class="home-guess__result" role="status">
-                <p><span class="home-guess__yes">@Text["Guess.Right"]</span><span class="home-guess__no">@Text["Guess.Wrong"]</span> <strong class="numeric">@Format.FormatPrice(today.ReferencePrice.Amount, today.ReferencePrice.CurrencyCode)</strong></p>
-                <p><a href="@HomeModel.ItemPath(today.GameSlug, today.ItemSlug)">@Text["Guess.History"]</a> <a href="@WhereNext.Path(WhereNextPlace.Game)">@Text["Guess.Another"]</a></p>
-            </div>
-        </form>
+        <div class="home-guess">
+            @for (var number = 0; number < Model.GuessRounds.Count; number++)
+            {
+                var round = Model.GuessRounds[number];
+                var isLast = number == Model.GuessRounds.Count - 1;
+                <section class="home-guess__round" data-item-tint="@round.Tint" aria-label="@Text["Guess.Label", round.ItemName]">
+                    <item-image image-key="@round.ImageKey" alt="" size="512" priority="@(number == 0)" />
+                    <p class="home-guess__name">@round.ItemName <span>@round.GameName</span></p>
+                    <fieldset class="home-guess__prices@(round.Guesses.Any(guess => guess.PriceText.Contains(' ')) ? " home-guess__prices--units" : null)">
+                        <legend class="visually-hidden">@Text["Guess.Label", round.ItemName]</legend>
+                        @foreach (var guess in round.Guesses)
+                        {
+                            <label class="@(guess.IsRight ? "home-guess__right" : null)"><input class="visually-hidden" type="radio" name="guess-@number" autocomplete="off"><span class="numeric">@guess.PriceText</span></label>
+                        }
+                    </fieldset>
+                    <div class="home-guess__result" role="status">
+                        <p><span class="home-guess__yes">@Text["Guess.Right"]</span><span class="home-guess__no">@Text["Guess.Wrong"]</span> <a href="@round.Path"><strong class="numeric">@round.PriceText</strong><span class="visually-hidden"> @round.ItemName</span></a>@if (isLast && number > 0)
+                        {<span class="home-guess__score">@Text["Guess.Score", Model.GuessRounds.Count]</span>}</p>
+                        @if (isLast)
+                        {
+                            <a class="home-guess__next" href="@VirtualEconomyIndex.Web.Pages.Play.ThisOrThat.ThisOrThatModel.PagePath">@Text["Guess.PlayOn"]</a>
+                        }
+                        else
+                        {
+                            <label class="home-guess__next"><input class="visually-hidden" type="checkbox" autocomplete="off">@Text["Guess.Next"]</label>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
     }
     <div class="home-opening__search">
         @await Component.InvokeAsync("SearchBox", new { identifier = "home-search" })
@@ -66,19 +81,11 @@
             @foreach (var game in Model.GameLinks)
             {
                 <li>
-                    <a href="@game.Path" data-item-tint="@game.Tint" title="@game.ItemName">
+                    <a class="@(game.FillsTile && game.ImageKey is not null ? "home-games__filled" : null)" href="@game.Path" data-item-tint="@game.Tint">
                         <span class="home-games__name">@game.Name</span>
                         @if (game.ImageKey is not null)
                         {
                             <item-image image-key="@game.ImageKey" alt="" size="256" />
-                        }
-                        else if (game.ItemName is not null)
-                        {
-                            <strong class="home-games__item">@game.ItemName</strong>
-                        }
-                        @if (game.PriceText is not null)
-                        {
-                            <span class="numeric">@game.PriceText</span>
                         }
                     </a>
                 </li>
