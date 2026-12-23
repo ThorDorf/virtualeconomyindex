@@ -1,6 +1,6 @@
 /*
   Pagination (design document section 4.3). Targets are 40 by 40 pixels with an 8 pixel gap. Below 48 rem only
-  Previous, the status text and Next are shown, and they wrap onto two rows.
+  Previous, the status text and Next are shown, on one row.
 */
 
 .pagination {
@@ -8,6 +8,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  margin-block-start: calc(var(--spacing) * 10);
   font-size: var(--text-data);
   line-height: var(--text-data--line-height);
   font-weight: 500;
@@ -88,14 +89,25 @@
     display: none;
   }
 
+  .pagination {
+    display: grid;
+  }
+
+  /* The status stands between the two links, on their line. */
+  .pagination__list,
+  .pagination__status {
+    grid-area: 1 / 1;
+  }
+
   .pagination__list {
-    flex: 1 1 100%;
-    justify-content: space-between;
     flex-wrap: nowrap;
   }
 
+  .pagination__item--next {
+    margin-inline-start: auto;
+  }
+
   .pagination__status {
-    flex: 1 1 100%;
-    text-align: center;
+    justify-self: center;
   }
 }
