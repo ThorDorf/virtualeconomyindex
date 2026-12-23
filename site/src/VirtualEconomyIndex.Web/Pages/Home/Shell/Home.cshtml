@@ -36,7 +36,7 @@
             <div data-return-items data-address="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.SinceAddress"></div>
             @foreach (var game in DailyGames.OrderBy(game => game.Order))
             {
-                <a class="home-guess__next" href="@game.Path" data-daily-game="@game.Key" hidden>@Text["Return.Play", game.Name]</a>
+                <a class="home-guess__next" href="@game.Path" data-daily-game="@game.Key" hidden>@Text["Return.Play"] <span>@game.Name</span></a>
             }
         </div>
     </div>
