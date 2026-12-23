@@ -52,6 +52,17 @@ public sealed class MoversJobIntegrationTests(DatabaseFixture fixture) : IAsyncL
     }
 
     [Fact]
+    public async Task An_item_that_is_rarely_traded_is_no_mover_where_the_game_publishes_its_trades()
+    {
+        var variants = await PrepareVariantsAsync();
+
+        // No item has trades on 31 of 30 days.
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)), new() { ["Movers:Games:cs2:MinimumTradedDays"] = "31" });
+
+        Assert.Equal(0, await ScalarAsync($"SELECT COUNT(*) FROM movers_snapshots WHERE variant_identifier IN ({string.Join(',', variants)})"));
+    }
+
+    [Fact]
     public async Task A_game_with_rules_of_its_own_lists_only_well_traded_items_whose_price_holds()
     {
         var variants = await PrepareVariantsAsync();

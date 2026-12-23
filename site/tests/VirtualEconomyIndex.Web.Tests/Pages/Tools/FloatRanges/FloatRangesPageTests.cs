@@ -1,3 +1,9 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
+
 namespace VirtualEconomyIndex.Web.Tests.Pages.Tools.FloatRanges;
 
 [Trait("Category", "Integration")]
@@ -57,4 +63,59 @@ public sealed class FloatRangesPageTests : IDisposable
         Assert.Equal([fieldName], document.InvalidFields());
         Assert.Empty(document.QuerySelectorAll("output table"));
     }
+
+    [Fact]
+    public async Task A_chosen_item_gives_its_own_range_and_the_price_of_each_exterior()
+    {
+        using var itemHost = HostWith(Redline());
+
+        var document = await itemHost.GetAsync(PagePath + "?item=AK-47+%7C+Redline&minimum=0&maximum=1&float=0.15");
+
+        Assert.Equal(["0.10", "0.15", "8.3%", "$60.00"], document.ResultRow("Minimal Wear"));
+        Assert.Equal(["0.15", "0.38", "38.3%", "$31.20"], document.ResultRow("Field-Tested"));
+        Assert.Equal(["0.38", "0.45", "11.7%", "$25.00"], document.ResultRow("Well-Worn"));
+        Assert.Equal(["0.45", "0.70", "41.7%", "$20.00"], document.ResultRow("Battle-Scarred"));
+        Assert.Contains("A float of 0.1500 is Field-Tested", document.Results(), StringComparison.Ordinal);
+        Assert.NotNull(document.QuerySelector("output a[href='/cs2/items/ak-47-redline/']"));
+        Assert.Equal("0.10", document.QuerySelector("#minimum[readonly]")!.GetAttribute("value"));
+        Assert.Equal("0.70", document.QuerySelector("#maximum[readonly]")!.GetAttribute("value"));
+    }
+
+    [Fact]
+    public async Task An_item_that_is_unknown_or_has_no_range_marks_the_item_field()
+    {
+        using var unknown = HostWith(null);
+        using var withoutRange = HostWith(VariantTestSupport.StandardItem());
+
+        foreach (var itemHost in new[] { unknown, withoutRange })
+        {
+            var document = await itemHost.GetAsync(PagePath + "?item=ak-47-redline");
+            Assert.Equal(["item"], document.InvalidFields());
+            Assert.Empty(document.QuerySelectorAll("output table"));
+        }
+    }
+
+    private static ToolPageHost HostWith(ItemPageReadModel? item) => new(services =>
+    {
+        services.RemoveAll<IItemPageQuery>();
+        services.AddSingleton<IItemPageQuery>(new VariantTestSupport.FakeItemPageQuery(item));
+    });
+
+    private static ItemPageReadModel Redline()
+    {
+        var item = VariantTestSupport.MakeItem(
+            Version(1, Exterior.MinimalWear, 900m, isStatTrak: true),
+            Version(2, Exterior.MinimalWear, 60m),
+            Version(3, Exterior.FieldTested, 31.20m),
+            Version(4, Exterior.WellWorn, 25m),
+            Version(5, Exterior.BattleScarred, 20m));
+        return item with { Item = item.Item with { AttributesJson = GameAttributeSerializer.Serialize(new CounterStrike2ItemAttributes("AK-47", "Redline", 0.10m, 0.70m)) } };
+    }
+
+    private static ItemPageVariantReadModel Version(int identifier, Exterior exterior, decimal price, bool isStatTrak = false) =>
+        VariantTestSupport.MakeVariant(identifier, "version-" + identifier, exterior.ToString(), null) with
+        {
+            AttributesJson = GameAttributeSerializer.Serialize(new CounterStrike2VariantAttributes(exterior, isStatTrak, false)),
+            ReferencePrice = VariantTestSupport.Price(price, null) with { ObservedAtUtc = DateTime.UtcNow },
+        };
 }

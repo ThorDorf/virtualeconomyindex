@@ -1,0 +1,35 @@
+@* Currencies on one scale. Without the script it is a list of links with prices; the script turns the rungs into buttons. *@
+@model VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder.CurrencyLadderModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder.CurrencyLadderModel> Text
+@{
+  var isBetween = false;
+}
+<require-script name="currency-ladder" />
+<section class="page-section currency-ladder" aria-labelledby="currency-ladder-heading" data-item-tint="@Model.Tint" data-enhance="currency-ladder">
+  <div class="currency-ladder__answer">
+    <h2 id="currency-ladder-heading" class="currency-ladder__heading">@Text["Heading"]</h2>
+    <p class="currency-ladder__sentence" aria-live="polite">
+      1 <a data-upper href="@Model.Upper.Path">@Model.Upper.Name</a> @Text["IsWorth"] <strong class="numeric" data-amount>@Model.AmountText</strong> <a data-lower href="@Model.Lower.Path">@(Model.AmountText == "1" ? Model.Lower.Name : Model.Lower.Plural)</a>
+    </p>
+    <p class="currency-ladder__note"><span data-hint hidden>@Text["Hint"] </span>@Text["Note"]</p>
+  </div>
+  <ol class="currency-ladder__rungs">
+    @foreach (var rung in Model.Rungs)
+    {
+      var isChosen = rung == Model.Upper || rung == Model.Lower;
+      <li data-gap="@rung.Gap" data-price="@rung.PriceValue" data-name="@rung.Name" data-plural="@rung.Plural" data-chosen="@(isChosen ? "true" : "false")" data-between="@(isBetween ? "true" : "false")">
+        <button class="currency-ladder__choice" type="button" aria-pressed="@(isChosen ? "true" : "false")" hidden>@rung.Name</button>
+        @if (rung.Path is null)
+        {
+          <span class="currency-ladder__name">@rung.Name</span>
+        }
+        else
+        {
+          <a class="currency-ladder__name" href="@rung.Path">@rung.Name</a>
+        }
+        <span class="currency-ladder__price numeric">@rung.PriceText</span>
+      </li>
+      isBetween = rung == Model.Upper || (isBetween && rung != Model.Lower);
+    }
+  </ol>
+</section>

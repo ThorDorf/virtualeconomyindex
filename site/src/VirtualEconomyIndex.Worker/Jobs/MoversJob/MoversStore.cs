@@ -24,6 +24,10 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
                 SELECT COALESCE(SUM(summary.sales_count_last_24_hours), 0)
                 FROM marketplace_listing_summaries AS summary
                 WHERE summary.variant_identifier = reference_price.variant_identifier))
+            AND (@minimumTradedDays IS NULL OR @minimumTradedDays <= (
+                SELECT COUNT(DISTINCT daily.price_date)
+                FROM source_price_daily AS daily
+                WHERE daily.variant_identifier = reference_price.variant_identifier AND daily.price_date >= UTC_DATE() - INTERVAL 30 DAY))
         """;
 
     // The hourly table has a row only when the price changed, so the price in force at the start of each range of hours belongs to it.
@@ -107,6 +111,7 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
         command.Parameters.AddWithValue("@minimumMarketplaces", rules.MinimumMarketplaces);
         command.Parameters.AddWithValue("@minimumLiquidityScore", rules.MinimumLiquidityScore);
         command.Parameters.AddWithValue("@minimumDailyTradedValue", rules.MinimumDailyTradedValue);
+        command.Parameters.AddWithValue("@minimumTradedDays", rules.MinimumTradedDays);
         var candidates = new List<MoverCandidate>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))

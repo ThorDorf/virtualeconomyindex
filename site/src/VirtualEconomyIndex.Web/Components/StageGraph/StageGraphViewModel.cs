@@ -11,4 +11,5 @@ public sealed record StageGraphViewModel(
     string Values,
     string Prefix,
     string Suffix,
-    int Decimals);
+    int Decimals,
+    bool IsCopper);

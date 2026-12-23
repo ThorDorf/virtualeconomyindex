@@ -55,6 +55,20 @@
   <data name="IntroductionWithRange.Magic" xml:space="preserve"><value>{1}: {0} cards, priced from {2} to {3}.</value></data>
   <data name="LinkGameHubInGameCurrency" xml:space="preserve"><value>{0} item prices</value></data>
   <data name="LinkAllItems" xml:space="preserve"><value>All {0} items</value></data>
+  <data name="PriceFromLabel.gwcopper" xml:space="preserve"><value>Price from (gold)</value></data>
+  <data name="PriceToLabel.gwcopper" xml:space="preserve"><value>Price to (gold)</value></data>
+  <data name="LinkCategory.Rust" xml:space="preserve"><value>{0}</value></data>
+  <data name="LinkGameHub.Rust" xml:space="preserve"><value>{0} skin prices</value></data>
+  <data name="Introduction.Rust" xml:space="preserve"><value>{1}: {0} skins with prices.</value></data>
+  <data name="IntroductionWithRange.Rust" xml:space="preserve"><value>{1}: {0} skins, priced from {2} to {3}.</value></data>
+  <data name="LinkCategory.Dota 2" xml:space="preserve"><value>{0}</value></data>
+  <data name="LinkGameHub.Dota 2" xml:space="preserve"><value>{0} item prices</value></data>
+  <data name="Introduction.Dota 2" xml:space="preserve"><value>{1}: {0} items with prices.</value></data>
+  <data name="IntroductionWithRange.Dota 2" xml:space="preserve"><value>{1}: {0} items, priced from {2} to {3}.</value></data>
+  <data name="LinkCategory.TF2" xml:space="preserve"><value>{0}</value></data>
+  <data name="LinkGameHub.TF2" xml:space="preserve"><value>{0} item prices</value></data>
+  <data name="Introduction.TF2" xml:space="preserve"><value>{1}: {0} items with prices.</value></data>
+  <data name="IntroductionWithRange.TF2" xml:space="preserve"><value>{1}: {0} items, priced from {2} to {3}.</value></data>
   <data name="ViewLabel" xml:space="preserve"><value>View</value></data>
   <data name="ViewPictures" xml:space="preserve"><value>Pictures</value></data>
   <data name="ViewTable" xml:space="preserve"><value>Table</value></data>
@@ -66,6 +80,9 @@
   <data name="CardWindow7Days" xml:space="preserve"><value>7 days</value></data>
   <data name="CardPeriod24Hours" xml:space="preserve"><value>Change in 24 hours</value></data>
   <data name="CardPeriod7Days" xml:space="preserve"><value>Change in 7 days</value></data>
+  <data name="StageWindow30Days" xml:space="preserve"><value>in 30 days</value></data>
+  <data name="StageNoteMostValuable" xml:space="preserve"><value>{0}, the most valuable here</value></data>
+  <data name="ViewCards" xml:space="preserve"><value>Cards</value></data>
   <data name="ViewLines" xml:space="preserve"><value>Price lines</value></data>
   <data name="CardPeriod30Days" xml:space="preserve"><value>Change in 30 days</value></data>
   <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
@@ -123,4 +140,7 @@
   <data name="LinkAllItems.Yu-Gi-Oh!" xml:space="preserve"><value>All Yu-Gi-Oh! cards</value></data>
   <data name="DescriptionWithoutRange.Pokémon" xml:space="preserve"><value>Prices of {0} Pokémon cards of this set, with the change of each card over a day, a week and a month.</value></data>
   <data name="DescriptionWithoutRange.Yu-Gi-Oh!" xml:space="preserve"><value>Prices of {0} Yu-Gi-Oh! cards of this set, with the change of each card over a day, a week and a month.</value></data>
+  <data name="Introduction.Pokémon.Sealed" xml:space="preserve"><value>{0} sealed products, the most valuable first.</value></data>
+  <data name="IntroductionWithRange.Pokémon.Sealed" xml:space="preserve"><value>{0} sealed products, from {2} to {3}.</value></data>
+  <data name="StageAction.Pokémon.Sealed" xml:space="preserve"><value>See this product</value></data>
 </root>

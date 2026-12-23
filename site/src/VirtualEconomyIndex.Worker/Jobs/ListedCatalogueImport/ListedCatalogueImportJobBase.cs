@@ -17,7 +17,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.ListedCatalogueImport;
 
 /// <summary>
 /// Creates and updates the catalogue of a game from a configured item list (EXP-033; the pattern of
-/// <see cref="OldSchoolRuneScapeCatalogueImportJob.OldSchoolRuneScapeCatalogueImportJob"/>): the price source has no names, so they are
+/// <see cref="RuneScapeCatalogueImportJob.RuneScapeCatalogueImportJob"/>): the price source has no names, so they are
 /// configuration. Writes the categories, then per item its one <c>standard</c> variant and the mapping to the identifier of the
 /// game, by which prices are matched. Never deletes a row, never changes a slug: a new league keeps every address (decision URL-5).
 /// While the game or the exchange is missing, or the connector is switched off, it does nothing.

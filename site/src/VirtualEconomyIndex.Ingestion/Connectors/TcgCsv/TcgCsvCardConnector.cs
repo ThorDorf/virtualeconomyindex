@@ -172,7 +172,7 @@ public abstract partial class TcgCsvCardConnector(
         DateOnly today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         await using Stream body = await GetAsync(client, FormatSetPath(options.SetsPath, options.CategoryIdentifier, 0), cancellationToken);
         List<TcgCsvSet> sets = [.. (await TcgCsvResponseParser.ParseSetsAsync(body, cancellationToken))
-            .Where(set => set.PublishedOn <= today && !options.ExcludedSets.Contains(set.Name))];
+            .Where(set => set.PublishedOn <= today && (!options.ExcludedSets.Contains(set.Name) || (options.IncludeSealedProducts && options.SealedProductSets.Contains(set.Name))))];
         if (sets.Count == 0)
         {
             throw new InvalidDataException("The source lists no sets.");

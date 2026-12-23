@@ -24,6 +24,13 @@ public sealed class MoversGameOptions
     public decimal? MinimumDailyTradedValue { get; set; }
 
     /// <summary>
+    /// For a game whose exchange publishes its trades: the days with trades an item needs in the last 30. The offers of a rarely
+    /// traded item jump by a thousand percent without any news in it. Null for no such filter.
+    /// </summary>
+    [Range(1, 31)]
+    public int? MinimumTradedDays { get; set; }
+
+    /// <summary>
     /// For a price that one trade can set: how long a move must hold at both ends of its window (<see cref="MoverPriceRanges"/>).
     /// Null for no such filter.
     /// </summary>
