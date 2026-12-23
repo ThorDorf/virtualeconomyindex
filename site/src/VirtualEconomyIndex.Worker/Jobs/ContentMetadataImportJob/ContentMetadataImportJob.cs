@@ -144,6 +144,7 @@ public partial class ContentMetadataImportJob(
         }
 
         await WritePageIndexStatesAsync(writtenPages, nowUtc, cancellationToken);
+        await HideFormerAddressesAsync(nowUtc, cancellationToken);
         counts.Linked = await LinkUpdatePagesAsync(cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
@@ -304,6 +305,17 @@ public partial class ContentMetadataImportJob(
         await database.SaveChangesAsync(cancellationToken);
         database.ChangeTracker.Clear();
     }
+
+    /// <summary>A page that moved to another address answers 404 at the old one, which must leave the sitemap.</summary>
+    private Task<int> HideFormerAddressesAsync(DateTime nowUtc, CancellationToken cancellationToken) =>
+        database.Set<PageIndexState>()
+            .Where(state => (state.PageType == PageType.Content || state.PageType == PageType.Statistics) && state.State != IndexState.Hidden
+                && database.Set<ContentPage>().Any(page => page.Identifier == state.EntityIdentifier && page.UrlPath != state.UrlPath))
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(state => state.State, IndexState.Hidden)
+                    .SetProperty(state => state.ContentChangedAtUtc, nowUtc),
+                cancellationToken);
 
     /// <summary>
     /// Step 5, the update link: for every published update page whose slug equals a <c>game_updates.slug</c> of the same game, the

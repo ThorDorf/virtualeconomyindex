@@ -1,0 +1,18 @@
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolCard>
+<require-style name="tools" />
+<ul class="tool-cards">
+  @foreach (var card in Model)
+  {
+    <li>
+      <a class="tool-card" data-item-tint="@ItemTintColour.AttributeValue(card.Tint)" href="@card.Url">
+        @if (card.ImageKey is not null)
+        {
+          <item-image class="tool-card__image" image-key="@card.ImageKey" alt="" size="256" />
+        }
+        <h3 class="tool-card__title">@card.Title</h3>
+        <span>@card.Summary</span>
+      </a>
+    </li>
+  }
+</ul>

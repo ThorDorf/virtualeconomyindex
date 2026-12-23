@@ -120,7 +120,7 @@
   font-weight: 600;
 }
 
-/* Age of a price: the same price fades. */
+/* A trade-up: ten squares. */
 .prose .figure__slots {
   display: block;
   width: 100%;
@@ -128,6 +128,7 @@
   fill: var(--color-ink);
 }
 
+/* Large numbers beside each other. An old price fades. */
 .prose .figure__ages {
   display: grid;
   gap: calc(var(--spacing) * 6);
@@ -142,10 +143,9 @@
   opacity: 0.5;
 }
 
-/* Fee: three shares of one amount, as wide as they are large. */
+/* Fee: three shares of one amount, the largest in ink. */
 .prose .figure__shares {
   display: grid;
-  grid-template-columns: 87fr 9fr 4fr;
   gap: 3px;
 }
 
@@ -202,14 +202,7 @@
     margin-inline: calc(11rem + var(--spacing) * 4) calc(6rem + var(--spacing) * 4);
   }
 
-  .prose .figure__slots {
-  display: block;
-  width: 100%;
-  margin-block-end: calc(var(--spacing) * 6);
-  fill: var(--color-ink);
-}
-
-.prose .figure__ages {
+  .prose .figure__ages {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 

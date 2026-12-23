@@ -22,7 +22,7 @@ public sealed class SearchDocumentRefreshJobTests
 
         Assert.True(result.IsComplete);
         Assert.Equal(Enum.GetValues<SearchDocumentType>(), builder.Calls);
-        Assert.Equal(14, result.ProcessedCount);
+        Assert.Equal(16, result.ProcessedCount);
         Assert.Equal(0, result.FailedCount);
     }
 
@@ -48,14 +48,14 @@ public sealed class SearchDocumentRefreshJobTests
 
         Assert.False(first.IsComplete);
         Assert.Equal([SearchDocumentType.Item], builder.Calls);
-        Assert.Equal(6, first.RemainingCount);
+        Assert.Equal(7, first.RemainingCount);
         Assert.NotNull(first.SavedState);
 
         var second = await job.RunStepAsync(Context(Now.AddHours(1), first.SavedState), CancellationToken.None);
 
         Assert.True(second.IsComplete);
         Assert.Equal(Enum.GetValues<SearchDocumentType>(), builder.Calls);
-        Assert.Equal(6, second.ProcessedCount);
+        Assert.Equal(7, second.ProcessedCount);
     }
 
     [Fact]

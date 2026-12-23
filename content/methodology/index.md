@@ -29,32 +29,32 @@ Every number names its source and the time it was seen. Every formula is on thes
 
 ## Prices
 
-- [Reference price](/methodology/reference-price/): the one price we show for an item.
-- [Lowest ask](/methodology/lowest-ask/): the cheapest offer right now.
-- [Highest bid](/methodology/highest-bid/): the most a buyer offers right now.
-- [Spread](/methodology/spread/): the gap between the two.
-- [Price change](/methodology/price-change/): over 24 hours, 7 days and 30 days.
-- [All-time high and low](/methodology/all-time-high-and-low/): the highest and lowest daily close.
-- [Prices in game gold](/methodology/prices-in-game-gold/): how a game with its own exchange is priced.
+- [Reference price](/methodology/reference-price/) The one price we show for an item.
+- [Lowest ask](/methodology/lowest-ask/) The cheapest offer right now.
+- [Highest bid](/methodology/highest-bid/) The most a buyer offers right now.
+- [Spread](/methodology/spread/) The gap between the two.
+- [Price change](/methodology/price-change/) Over 24 hours, 7 days and 30 days.
+- [All-time high and low](/methodology/all-time-high-and-low/) The highest and lowest daily close.
+- [Prices in game gold](/methodology/prices-in-game-gold/) How a game with its own exchange is priced.
 
 ## Market
 
-- [Volume and listings](/methodology/volume-and-listings/): how many are sold and how many are for sale.
-- [Liquidity score](/methodology/liquidity-score/): how easy an item is to trade, from 0 to 100.
-- [Market capitalisation](/methodology/market-capitalisation/): what everything on offer is worth.
-- [Movers](/methodology/movers/): which rises and falls are listed.
-- [Case expected value](/methodology/case-expected-value/): what one Counter-Strike 2 case returns on average.
+- [Volume and listings](/methodology/volume-and-listings/) How many are sold and how many are for sale.
+- [Liquidity score](/methodology/liquidity-score/) How easy an item is to trade, from 0 to 100.
+- [Market capitalisation](/methodology/market-capitalisation/) What everything on offer is worth.
+- [Movers](/methodology/movers/) Which rises and falls are listed.
+- [Case expected value](/methodology/case-expected-value/) What one Counter-Strike 2 case returns on average.
 
 ## Indexes
 
-- [Index rules](/methodology/index-rules/): the rules every index shares.
-- [Every index](/indexes/): each one links to its own rules.
-- [VEI CS2 100](/methodology/cs2-100/): the 100 largest skins, knives and gloves.
-- [VEI CS2 Case Index](/methodology/cs2-case-index/): every weapon case, weighted equally.
-- [CS2 listed market capitalisation](/methodology/cs2-market-capitalisation/): the whole Counter-Strike 2 market in dollars.
+- [Index rules](/methodology/index-rules/) The rules every index shares.
+- [Every index](/indexes/) Each one links to its own rules.
+- [VEI CS2 100](/methodology/cs2-100/) The 100 largest skins, knives and gloves.
+- [VEI CS2 Case Index](/methodology/cs2-case-index/) Every weapon case, weighted equally.
+- [CS2 listed market capitalisation](/methodology/cs2-market-capitalisation/) The whole Counter-Strike 2 market in dollars.
 
 ## Data
 
-- [Data sources](/methodology/data-sources/): where the prices come from.
-- [Data freshness](/methodology/data-freshness/): when a price is too old.
-- [Marketplace fees](/methodology/marketplace-fees/): what each marketplace charges, and when we checked.
+- [Data sources](/methodology/data-sources/) Where the prices come from.
+- [Data freshness](/methodology/data-freshness/) When a price is too old.
+- [Marketplace fees](/methodology/marketplace-fees/) What each marketplace charges, and when we checked.

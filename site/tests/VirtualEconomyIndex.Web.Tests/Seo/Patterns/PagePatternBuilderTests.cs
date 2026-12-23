@@ -151,7 +151,7 @@ public sealed class PagePatternBuilderTests
     }
 
     [Fact]
-    public void ASixtyCharacterItemNameGivesATitleOfThirtyToSixtyCharacters()
+    public void ASixtyCharacterItemNameIsTheWholeTitle()
     {
         var itemName = "Sticker Capsule Souvenir Package Dust Two Champion Winners";
         itemName = itemName.PadRight(60, 'x').Insert(30, " ")[..60];
@@ -159,8 +159,7 @@ public sealed class PagePatternBuilderTests
 
         var title = builder.BuildTitle(PagePatternType.Item, Values(("item", itemName), ("gameTag", "CS2")));
 
-        Assert.InRange(title.Length, 30, 60);
-        Assert.EndsWith(" Price and Chart", title);
+        Assert.Equal(itemName, title);
     }
 
     [Theory]
@@ -217,6 +216,14 @@ public sealed class PagePatternBuilderTests
             "A hand written title that is already long enough to refuse the brand",
             builder.FinishHandWrittenTitle("A hand written title that is already long enough to refuse the brand"));
         Assert.Equal("CS2 Float Calculator - Page 3 - Virtual Economy Index", builder.FinishHandWrittenTitle("CS2 Float Calculator", 3));
+    }
+
+    [Theory]
+    [InlineData("Sticker | Ninjas in Pyjamas (Holo) | Katowice 2014", "Sticker | Ninjas in Pyjamas (Holo) | Katowice 2014 Price")]
+    [InlineData("Sticker | Virtus.Pro (Holo) | Katowice 2014 Challengers Two", "Sticker | Virtus.Pro (Holo) | Katowice 2014 Challengers Two")]
+    public void ALongNameKeepsItsLastWordsInTheTitle(string item, string expected)
+    {
+        Assert.Equal(expected, builder.BuildTitle(PagePatternType.Item, Values(("item", item), ("gameTag", "CS2"))));
     }
 
     [Theory]

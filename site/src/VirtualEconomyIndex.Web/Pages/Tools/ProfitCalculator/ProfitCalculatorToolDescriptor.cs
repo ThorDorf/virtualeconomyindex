@@ -16,13 +16,7 @@ public sealed class ProfitCalculatorToolDescriptor : IToolDescriptor
 
     public int Order => 30;
 
-    public IReadOnlyList<string> RelatedToolSlugs { get; } = ["steam-fee-calculator", "case-expected-value"];
-
-    public IReadOnlyList<string> RelatedGlossarySlugs { get; } = ["lowest-ask", "steam-wallet", "cash-out"];
-
-    public string? MethodologySlug => null;
-
-    public DateOnly LastModifiedOn { get; } = new(2026, 12, 22);
+    public DateOnly LastModifiedOn { get; } = new(2026, 12, 23);
 
     public int? Tint => 5;
 

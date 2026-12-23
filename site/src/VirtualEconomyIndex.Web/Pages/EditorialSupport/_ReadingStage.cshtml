@@ -1,0 +1,7 @@
+@model VirtualEconomyIndex.Web.Pages.EditorialSupport.ReadingStageModel
+@using VirtualEconomyIndex.Web.Components.Stage
+@inject VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase.IEditorialShowcaseBuilder ShowcaseBuilder
+@{
+    var picture = await ShowcaseBuilder.BuildPictureAsync(Model.Document, Context.RequestAborted);
+}
+<vc:stage content="@(new StageContent(Model.Heading, Lead: Model.Lead, ImageKey: picture.ImageKey, Tint: picture.Tint, Trail: Model.Trail))" />

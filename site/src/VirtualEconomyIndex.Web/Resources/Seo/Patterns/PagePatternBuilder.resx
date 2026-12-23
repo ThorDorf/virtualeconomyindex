@@ -31,30 +31,40 @@
   <data name="Item.Title" xml:space="preserve"><value>{item} Price, Chart and Markets ({gameTag})</value></data>
   <data name="Item.TitleWithoutGameTag" xml:space="preserve"><value>{item} Price, Chart and Markets</value></data>
   <data name="Item.TitleShortest" xml:space="preserve"><value>{item} Price and Chart</value></data>
+  <data name="Item.TitleNameAndPrice" xml:space="preserve"><value>{item} Price</value></data>
+  <data name="Item.TitleNameOnly" xml:space="preserve"><value>{item}</value></data>
   <data name="Item.Description" xml:space="preserve"><value>{item} costs from {low} across {marketplaceCount} marketplaces. See {historyLength} of price history, {contents}.</value></data>
   <data name="Item.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Item.Heading" xml:space="preserve"><value>{item}</value></data>
   <data name="ItemInGameCurrency.Title" xml:space="preserve"><value>{item} Price and History ({gameTag})</value></data>
   <data name="ItemInGameCurrency.TitleWithoutGameTag" xml:space="preserve"><value>{item} Price and History</value></data>
   <data name="ItemInGameCurrency.TitleShortest" xml:space="preserve"><value>{item} Price</value></data>
+  <data name="ItemInGameCurrency.TitleNameAndPrice" xml:space="preserve"><value>{item} Price</value></data>
+  <data name="ItemInGameCurrency.TitleNameOnly" xml:space="preserve"><value>{item}</value></data>
   <data name="ItemInGameCurrency.Description" xml:space="preserve"><value>{item} costs {low} in {gameName}. See how the price moved over a week, a month and three months, and compare similar items.</value></data>
   <data name="ItemInGameCurrency.DescriptionExtension" xml:space="preserve"><value>Updated through the day.</value></data>
   <data name="ItemInGameCurrency.Heading" xml:space="preserve"><value>{item}</value></data>
   <data name="Variant.Title" xml:space="preserve"><value>{item} ({variant}) Price and Chart ({gameTag})</value></data>
   <data name="Variant.TitleWithoutGameTag" xml:space="preserve"><value>{item} ({variant}) Price and Chart</value></data>
   <data name="Variant.TitleShortest" xml:space="preserve"><value>{item} ({variant}) Price</value></data>
+  <data name="Variant.TitleNameAndPrice" xml:space="preserve"><value>{item} ({variant}) Price</value></data>
+  <data name="Variant.TitleNameOnly" xml:space="preserve"><value>{item} ({variant})</value></data>
   <data name="Variant.Description" xml:space="preserve"><value>{item} in {variant} costs from {low} on {cheapestMarketplace}. Compare {marketplaceCount} marketplaces and see price history.</value></data>
   <data name="Variant.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Variant.Heading" xml:space="preserve"><value>{item} ({variant})</value></data>
   <data name="Case.Title" xml:space="preserve"><value>{case} Price, Contents and Expected Value ({gameTag})</value></data>
   <data name="Case.TitleWithoutGameTag" xml:space="preserve"><value>{case} Price, Contents and Expected Value</value></data>
   <data name="Case.TitleShortest" xml:space="preserve"><value>{case} Price and Contents</value></data>
+  <data name="Case.TitleNameAndPrice" xml:space="preserve"><value>{case} Price</value></data>
+  <data name="Case.TitleNameOnly" xml:space="preserve"><value>{case}</value></data>
   <data name="Case.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} items; see each item's price and the computed expected value.</value></data>
   <data name="Case.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Case.Heading" xml:space="preserve"><value>{case}</value></data>
   <data name="CaseWithoutExpectedValue.Title" xml:space="preserve"><value>{case} Price and Contents ({gameTag})</value></data>
   <data name="CaseWithoutExpectedValue.TitleWithoutGameTag" xml:space="preserve"><value>{case} Price and Contents</value></data>
   <data name="CaseWithoutExpectedValue.TitleShortest" xml:space="preserve"><value>{case} Price</value></data>
+  <data name="CaseWithoutExpectedValue.TitleNameAndPrice" xml:space="preserve"><value>{case} Price</value></data>
+  <data name="CaseWithoutExpectedValue.TitleNameOnly" xml:space="preserve"><value>{case}</value></data>
   <data name="CaseWithoutExpectedValue.Description" xml:space="preserve"><value>{case} costs {price}. It contains {count} items; see every item by rarity with its current price.</value></data>
   <data name="CaseWithoutExpectedValue.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="CaseWithoutExpectedValue.Heading" xml:space="preserve"><value>{case}</value></data>

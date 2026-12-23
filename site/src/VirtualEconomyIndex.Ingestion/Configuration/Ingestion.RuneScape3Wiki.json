@@ -19,6 +19,7 @@
       "TermsReviewedOnDate": "2026-12-22",
       "LatestPath": "api/v2/rs/latest",
       "DailyVolumePath": "api/v2/rs/24h",
+      "DayTradesPath": "api/v2/rs/24h?timestamp={0}",
       "MappingPath": "api/v2/rs/mapping",
       "DailySeriesPath": "api/v2/rs/timeseries?lookback=1y&id={0}",
       "ItemUrlTemplate": "https://runescape.wiki/w/Special:Lookup?type=item&id={0}",

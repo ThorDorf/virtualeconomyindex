@@ -1,0 +1,44 @@
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ToolShared> Text
+@* The frame of every tool: one coloured screen with the answer, the item it is about and a strip of pictures to choose from. *@
+@{
+    Layout = "_Layout";
+    var frame = ViewData[ToolFrame.ViewDataKey] as ToolFrame
+        ?? throw new InvalidOperationException("The tool layout needs a ToolFrame in the view data.");
+}
+<require-style name="tools" />
+<require-script name="calculator" />
+<div class="tool">
+  <div class="tool__ground" id="tool-ground" data-part data-item-tint="@ItemTintColour.AttributeValue(frame.Tint)"></div>
+  <div class="tool__heading">
+    <vc:breadcrumb trail="@frame.Trail" />
+    <h1>@frame.Heading</h1>
+    <p>@frame.Purpose</p>
+  </div>
+  <div class="tool__answer" id="tool-answer" data-part>
+    @RenderSection("Answer")
+  </div>
+  <div class="tool__object">
+    @RenderSection("Object")
+  </div>
+  @if (IsSectionDefined("Results"))
+  {
+    <div class="tool__results" id="tool-results" data-part>
+      @RenderSection("Results")
+    </div>
+  }
+  @if (IsSectionDefined("Strip"))
+  {
+    <div class="tool__strip">
+      @if (frame.Answer is { } answer)
+      {
+        <p class="tool__reminder" id="tool-reminder" aria-hidden="true"><span id="tool-reminder-label" data-part>@(answer.ShortLabel ?? answer.Label)</span><strong class="numeric" id="tool-reminder-value" data-part>@answer.Value</strong></p>
+      }
+      @RenderSection("Strip")
+    </div>
+  }
+</div>
+<p class="visually-hidden" role="status" data-status>@(frame.Answer is { } status ? $"{status.Label}: {status.Value}" : null)</p>
+@RenderBody()
+<partial name="~/Pages/Tools/Shared/_ToolEnding.cshtml" model="frame" />

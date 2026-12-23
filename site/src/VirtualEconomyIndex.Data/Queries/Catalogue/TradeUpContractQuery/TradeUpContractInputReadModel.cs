@@ -22,4 +22,9 @@ public sealed record TradeUpContractInputReadModel(
 {
     /// <summary>The name on the Steam market, such as "AK-47 | Redline (Field-Tested)".</summary>
     public string? MarketHashName { get; init; }
+
+    public string? ImageSourceUrl { get; init; }
+
+    /// <summary>What <see cref="ReferencePrice"/> rests on; null without a price.</summary>
+    public TradeUpPriceEvidence? Evidence { get; init; }
 }

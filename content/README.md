@@ -41,7 +41,7 @@ Every file starts with a YAML block between two lines of three hyphens. Field na
 | `reviewer` | all | Slug of a file in `authors/`; differs from `author` when the text was drafted by a machine. |
 | `reviewed` | all | Date of the review pass. Required before `status: published` (playbook 03 section 7.6 item 1); empty while `draft`. |
 | `published`, `updated` | all | Dates; `updated` changes only on a material change. |
-| `takeaways` | article, guide, update | Exactly 3 strings. |
+| `takeaways` | article, guide, update | Exactly 3 strings. Not printed on the page. |
 | `related-tools`, `related-items`, `related-terms` | optional | Lists of slugs; the build fails on an unknown slug. |
 | `sources` | article, guide, update, statistics | List of entries with `title` and `url`; at least 2. |
 | `disclosure` | marketplace, any text with affiliate links | `affiliate` or `none`. |
@@ -136,6 +136,20 @@ Block codes (each alone on a line):
 | `{{chart:market-capitalisation:cs2:<range>}}` | Chart of CS2 market capitalisation. |
 
 `<range>` is `30-days`, `90-days`, `1-year` or `all`.
+
+`{{figure:<name>}}` draws an explanation in place of a paragraph; the names are these and no others:
+
+| Code | Draws |
+|---|---|
+| `{{figure:wear-scale}}` | The five wears on the float scale from 0 to 1. |
+| `{{figure:float-range}}` | The wears of an example skin whose float value runs from 0.10 to 0.70. |
+| `{{figure:seller-fees}}` | What the seller pays on a sale of 100 dollars, for every marketplace whose fee is confirmed. The only figure with live data. |
+| `{{figure:steam-fee}}` | How 10 dollars on the Steam Market are divided. |
+| `{{figure:reference-price}}` | How the median of the offers is found. |
+| `{{figure:spread}}` | The gap between the highest bid and the lowest ask. |
+| `{{figure:data-freshness}}` | How old a price may be. |
+| `{{figure:trade-up}}` | Ten skins in, one skin out. |
+| `{{figure:case-odds}}` | The official chances of a case. |
 
 `{{items:<key>}}` shows items as large tiles with picture, price and graph. Prefer it to a table for up to 12 items:
 

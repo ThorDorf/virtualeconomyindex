@@ -118,7 +118,7 @@ public sealed class ItemComparisonSection(
             chart?.Summary ?? (partner is null ? text["NotFound"].Value : text["NoHistory", partner.Name].Value),
             chart,
             tools.Find(item.Game.Slug, WhatIfPurchaseModel.Slug) is { } tool
-                ? $"{ToolsDiscoveryPaths.ToolPagePath(tool)}?{WhatIfPurchaseModel.ItemField}={item.Item.Slug}.{variant.Slug}"
+                ? $"{ToolsDiscoveryPaths.ToolPagePath(tool)}?{ToolItemPicker.ItemField}={item.Item.Slug}.{variant.Slug}"
                 : null);
     }
 

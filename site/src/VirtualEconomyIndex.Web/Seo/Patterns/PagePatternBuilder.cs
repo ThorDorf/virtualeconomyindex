@@ -41,6 +41,17 @@ public sealed partial class PagePatternBuilder : IPagePatternBuilder
             return AppendBrand(shortest + pageSuffix);
         }
 
+        // Long names differ in their last words, such as the event of a sticker, so the words around the name go before the name is cut.
+        foreach (var part in new[] { "TitleNameAndPrice", "TitleNameOnly" })
+        {
+            if (localizer[type + "." + part] is { ResourceNotFound: false } ofName
+                && Render(ofName.Value, values) is var nameTitle
+                && nameTitle.Length + pageSuffix.Length <= PatternLengthLimits.TitleMaximum)
+            {
+                return AppendBrand(nameTitle + pageSuffix);
+            }
+        }
+
         var shortened = new Dictionary<string, string>(values);
         var tokens = TokenNames(shortestPattern);
         while (shortest.Length + pageSuffix.Length > PatternLengthLimits.TitleMaximum)

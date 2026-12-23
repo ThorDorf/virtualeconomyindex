@@ -193,7 +193,7 @@ public sealed class ItemTileShortCodeResolverTests
 
     private sealed class FakePictureColour : IItemPictureColour
     {
-        public bool IsFramed(string? imageSourceUrl) => false;
+        public bool IsFramed(string? imageKey) => false;
 
         public int? GetHueStep(string? imageSourceUrl) => null;
 
