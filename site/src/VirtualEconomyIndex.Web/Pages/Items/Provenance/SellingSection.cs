@@ -30,7 +30,7 @@ public sealed class SellingSection(
     /// <summary>One line compares nothing.</summary>
     private const int MinimumLines = 2;
 
-    public int Order => 950;
+    public int Order => 553;
 
     public string PartialPath => "~/Pages/Items/Provenance/_Selling.cshtml";
 

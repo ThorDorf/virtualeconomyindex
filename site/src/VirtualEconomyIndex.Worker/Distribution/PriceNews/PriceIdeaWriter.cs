@@ -1,0 +1,157 @@
+using System.Globalization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Imaging;
+using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Pricing;
+using VirtualEconomyIndex.Worker.Distribution.Core;
+
+namespace VirtualEconomyIndex.Worker.Distribution.PriceNews;
+
+/// <summary>Makes a post from an idea and the prices of the moment.</summary>
+public sealed class PriceIdeaWriter(
+    IPricedItemReader items,
+    IPriceHistoryQuery history,
+    IItemPictureReader pictures,
+    IPriceTextFormatter prices,
+    ISvgRasteriser rasteriser,
+    IOptions<PriceNewsOptions> options,
+    TimeProvider timeProvider)
+{
+    public const string PostType = "Idea";
+
+    private const string Period = "in a year";
+    private const int LargeSide = 420;
+    private const int ChangeSide = 330;
+    private const int HalfSide = 290;
+    private const int SmallSide = 210;
+    private const decimal TimesFrom = 3m;
+
+    /// <summary>Null while the idea is not true, or when a price, a page or a real picture is missing.</summary>
+    public async Task<DistributionPostContent?> WriteAsync(PriceIdeaOptions idea, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(idea);
+        if (await FindAsync(idea.First, cancellationToken).ConfigureAwait(false) is not { } first)
+        {
+            return null;
+        }
+
+        var second = idea.Second is null ? null : await FindAsync(idea.Second, cancellationToken).ConfigureAwait(false);
+        var card = (idea.Kind, second) switch
+        {
+            (PriceIdeaKind.YearChange, _) => await YearChangeAsync(idea, first, cancellationToken).ConfigureAwait(false),
+            (PriceIdeaKind.YearRace, { } other) => await YearRaceAsync(idea, first, other, cancellationToken).ConfigureAwait(false),
+            (_, { } other) => await CompareAsync(idea, first, other, cancellationToken).ConfigureAwait(false),
+            _ => null,
+        };
+        if (card is null)
+        {
+            return null;
+        }
+
+        var sentence = card.Text;
+        var whole = $"{sentence} #{options.Value.Games[idea.First.Game].Hashtag}";
+        return new DistributionPostContent(
+            PostType,
+            KeyOf(idea),
+            maximumLength => whole.Length <= maximumLength ? whole : sentence,
+            first.PagePath,
+            await rasteriser.RenderPngAsync(card.Svg, PriceCardSvg.Width, PriceCardSvg.Height, cancellationToken).ConfigureAwait(false),
+            card.Description);
+    }
+
+    public static string KeyOf(PriceIdeaOptions idea) => $"{PostType}:{idea?.Name}";
+
+    private Task<PricedItem?> FindAsync(PriceIdeaItemOptions item, CancellationToken cancellationToken) =>
+        items.ReadAsync(item, options.Value.Games[item.Game].MinimumOffers, timeProvider.GetUtcNow().UtcDateTime.AddHours(-options.Value.MaximumAgeHours), cancellationToken);
+
+    private async Task<Card?> CompareAsync(PriceIdeaOptions idea, PricedItem first, PricedItem second, CancellationToken cancellationToken)
+    {
+        var isOneItem = idea.Kind == PriceIdeaKind.TwoStates;
+        if (PriceIdeaCheck.Times(idea, first.Price, second.Price) is not { } times
+            || await CardItemAsync(idea.First, first, PriceOf(first, first.Price), isOneItem ? LargeSide : HalfSide, cancellationToken).ConfigureAwait(false) is not { } firstCard
+            || await CardItemAsync(idea.Second!, second, PriceOf(second, second.Price), HalfSide, cancellationToken).ConfigureAwait(false) is not { } secondCard)
+        {
+            return null;
+        }
+
+        return new Card(
+            isOneItem ? PriceCardSvg.TwoStates(firstCard, secondCard, idea.Grounds) : PriceCardSvg.SideBySide(firstCard, secondCard, idea.Grounds),
+            Fill(idea.Text, firstCard.Statement, string.Empty, secondCard.Statement, times),
+            $"{firstCard.Label}: {firstCard.Statement}. {secondCard.Label}: {secondCard.Statement}.");
+    }
+
+    private async Task<Card?> YearRaceAsync(PriceIdeaOptions idea, PricedItem first, PricedItem second, CancellationToken cancellationToken)
+    {
+        if (await YearAsync(first, cancellationToken).ConfigureAwait(false) is not { } firstYear
+            || await YearAsync(second, cancellationToken).ConfigureAwait(false) is not { } secondYear
+            || PriceIdeaCheck.Times(idea, firstYear[^1] / firstYear[0], secondYear[^1] / secondYear[0]) is not { } times
+            || await CardItemAsync(idea.First, first, ChangeOf(firstYear), SmallSide, cancellationToken).ConfigureAwait(false) is not { } firstCard
+            || await CardItemAsync(idea.Second!, second, ChangeOf(secondYear), SmallSide, cancellationToken).ConfigureAwait(false) is not { } secondCard)
+        {
+            return null;
+        }
+
+        return new Card(
+            PriceCardSvg.YearRace(firstCard, firstYear, secondCard, secondYear, Period, idea.Grounds),
+            Fill(idea.Text, firstCard.Statement, string.Empty, secondCard.Statement, times),
+            $"{firstCard.Label} {firstCard.Statement}, {secondCard.Label} {secondCard.Statement} {Period}.");
+    }
+
+    private async Task<Card?> YearChangeAsync(PriceIdeaOptions idea, PricedItem item, CancellationToken cancellationToken)
+    {
+        if (await YearAsync(item, cancellationToken).ConfigureAwait(false) is not { } year
+            || PriceIdeaCheck.Times(idea, year[^1], year[0]) is not { } times)
+        {
+            return null;
+        }
+
+        var statement = times >= TimesFrom ? "×" + times.ToString("0", CultureInfo.InvariantCulture) : ChangeOf(year);
+        if (await CardItemAsync(idea.First, item, statement, ChangeSide, cancellationToken).ConfigureAwait(false) is not { } card)
+        {
+            return null;
+        }
+
+        var (start, price) = (PriceOf(item, year[0]), PriceOf(item, item.Price));
+        return new Card(
+            PriceCardSvg.YearChange(card, year, Period, idea.Grounds),
+            Fill(idea.Text, price, start, string.Empty, times),
+            $"{card.Label}: {start} a year ago, {price} now.");
+    }
+
+    /// <summary>The closes of a year and the price now; null when the history is shorter or starts with a strange price.</summary>
+    private async Task<IReadOnlyList<decimal>?> YearAsync(PricedItem item, CancellationToken cancellationToken)
+    {
+        var today = timeProvider.GetUtcNow().UtcDateTime.Date;
+        var points = (await history.GetAsync(item.VariantIdentifier, null, today.AddDays(-365), today, PriceHistoryGranularity.Daily, cancellationToken).ConfigureAwait(false))?
+            .Points.Where(point => !point.IsCarriedForward && point.PeriodStartUtc < today).ToList() ?? [];
+        List<decimal> closes = [.. points.Select(point => point.Close)];
+        return points.Count > 0 && points[0].PeriodStartUtc <= today.AddDays(-options.Value.YearDays) && PriceIdeaCheck.HasSoundStart(closes)
+            ? [.. closes, item.Price]
+            : null;
+    }
+
+    private async Task<CardItem?> CardItemAsync(PriceIdeaItemOptions idea, PricedItem item, string statement, int side, CancellationToken cancellationToken) =>
+        await pictures.ReadAsync(item.ImageSourceUrl, side, options.Value.Games[idea.Game].HasPixelPictures, cancellationToken).ConfigureAwait(false) is { } picture
+            ? new CardItem(PriceCardSvg.Shorten(idea.Label.Length > 0 ? idea.Label : item.Name), statement, picture)
+            : null;
+
+    private string PriceOf(PricedItem item, decimal price) => ShortPrice.Of(prices.FormatPrice(price, item.CurrencyCode));
+
+    private static string ChangeOf(IReadOnlyList<decimal> year)
+    {
+        var change = (year[^1] / year[0] - 1) * 100;
+        return (change < 0 ? "−" : "+") + Math.Abs(change).ToString("0", CultureInfo.InvariantCulture) + "%";
+    }
+
+    private static string Fill(string text, string price, string start, string other, decimal times) => text
+        .Replace("{price}", price, StringComparison.Ordinal)
+        .Replace("{start}", start, StringComparison.Ordinal)
+        .Replace("{other}", other, StringComparison.Ordinal)
+        .Replace("{times}", TimesOf(times), StringComparison.Ordinal);
+
+    private static string TimesOf(decimal times) => times >= 1_000_000
+        ? (times / 1_000_000).ToString("0.#", CultureInfo.InvariantCulture) + " million"
+        : (times < 10 ? Math.Floor(times * 10) / 10 : Math.Floor(times)).ToString("#,0.#", CultureInfo.InvariantCulture);
+
+    private sealed record Card(string Svg, string Text, string Description);
+}

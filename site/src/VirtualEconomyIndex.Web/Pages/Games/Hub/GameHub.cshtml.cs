@@ -1,4 +1,3 @@
-using VirtualEconomyIndex.Web.Components.GamesMenu;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
@@ -12,6 +11,7 @@ using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemDeck;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.ItemShowroom;
@@ -25,7 +25,6 @@ using VirtualEconomyIndex.Web.Pages.ItemLists.List;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
-using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 using VirtualEconomyIndex.Web.Pages.RouteMaps;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -51,12 +50,12 @@ public sealed class GameHubModel(
     IndexChartDataFactory chartDataFactory,
     IMarketMapQuery marketMapQuery,
     MarketMapBuilder marketMapBuilder,
+    GameDeckBuilder deckBuilder,
     ColourWallReader colourWalls,
     ICategoryShowpieceQuery showpieceQuery,
     RouteMapBuilder routeMaps,
     IPageIndexStateResolver indexStates,
     IPageSectionLoader<GameHubContext> sectionLoader,
-    HigherOrLowerGames playableGames,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
@@ -68,13 +67,9 @@ public sealed class GameHubModel(
     IOptions<GameHubOptions> options,
     IOptions<MoversListOptions> moversOptions,
     IOptions<GameShowpieceQueryOptions> showpieceOptions,
-    IOptions<GamesMenuOptions> gamesMenuOptions,
     ItemPriceListShowroomBuilder showroomBuilder) : PublicPageModel
 {
     private const char NoBreakSpace = '\u00A0';
-
-    /// <summary>The colour of the price game for a game without pictures.</summary>
-    private const int PlayTint = 7;
 
     public string Heading { get; private set; } = string.Empty;
 
@@ -97,9 +92,6 @@ public sealed class GameHubModel(
     /// <summary>The budget row, or null while too few items have a price.</summary>
     public BudgetRow? Budget { get; private set; }
 
-    /// <summary>The picture of the "Surprise me" stage: an item of the game, or the drawing that stands for the game.</summary>
-    public string? SurpriseImageKey { get; private set; }
-
     public IReadOnlyList<GameHubMoverReadModel> Gainers { get; private set; } = [];
 
     public IReadOnlyList<GameHubMoverReadModel> Losers { get; private set; } = [];
@@ -108,6 +100,9 @@ public sealed class GameHubModel(
 
     /// <summary>The opening of a game without an index: the item that rose most this week, or the one that stands for the game when nothing rose. Null when the game has an index or no price.</summary>
     public StageContent? Stage { get; private set; }
+
+    /// <summary>The items that open the page side by side; null for a game with too few real pictures.</summary>
+    public ItemDeckContent? Deck { get; private set; }
 
     /// <summary>The famous items that open the hub in place of <see cref="Stage"/>; usually null.</summary>
     public ItemShowroomContent? Showroom { get; private set; }
@@ -149,9 +144,6 @@ public sealed class GameHubModel(
     public IReadOnlyList<RenderedPageSection> Sections { get; private set; } = [];
 
     public string SourceMethodologyPath => options.Value.SourceMethodologyPath;
-
-    /// <summary>The price game with the items of this hub, or null while it has no round.</summary>
-    public StageContent? PricePlay { get; private set; }
 
     /// <summary>The full list of the day's rises, or null while it is hidden.</summary>
     public string? MoversPath { get; private set; }
@@ -199,10 +191,10 @@ public sealed class GameHubModel(
         ColourWall = await colourWalls.ReadForGameAsync(hub.Game.Slug, cancellationToken);
         RouteMap = await routeMaps.BuildForGameAsync(hub.Game.Slug, cancellationToken);
         Budget = marketMapBuilder.BuildBudget(hub.Game.Slug, ranked);
-        SurpriseImageKey = items.Where(item => pictureColour.HasClearColour(item.ImageSourceUrl)).Select(item => item.ImageSourceUrl).Skip(options.Value.SurprisePictureRank - 1).FirstOrDefault()
-            ?? gamesMenuOptions.Value.Games.GetValueOrDefault(hub.Game.Slug)?.Picture;
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
+        Gainers = Gainers.Count < options.Value.MoverMinimumItemCount ? [] : Gainers;
+        Losers = Losers.Count < options.Value.MoverMinimumItemCount ? [] : Losers;
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
         var categories = await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken);
         Categories = BuildCategories(hub, shortName, categories, items);
@@ -217,15 +209,6 @@ public sealed class GameHubModel(
         CategoriesHeading = text.ForGame("CategoriesHeading", shortName);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
 
-        var play = (await playableGames.GetPlayableAsync(cancellationToken)).FirstOrDefault(game => game.GameSlug == hub.Game.Slug);
-        var playPicture = items.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl))?.ImageSourceUrl;
-        PricePlay = play is null ? null : new StageContent(
-            text["GameTitle"].Value,
-            Lead: text["GameLead"].Value,
-            ImageKey: playPicture,
-            Tint: playPicture is null ? PlayTint : pictureColour.GetHueStep(playPicture),
-            ActionText: text["GameAction"].Value,
-            ActionUrl: play.Path);
         MoversPath = await indexStates.ResolveAsync(MoversPaths.Gainers(hub.Game.Slug), cancellationToken) == IndexState.Hidden ? null : MoversPaths.Gainers(hub.Game.Slug);
         GameShortName = shortName;
         if (RouteMap is not null)
@@ -250,6 +233,13 @@ public sealed class GameHubModel(
         else
         {
             Stage = await BuildShowpieceStageAsync(hub.Game, shortName, listEntry?.ItemCount, cancellationToken);
+        }
+
+        // A map of the markets, drawn cards or a wall of colours already show the game itself.
+        if (Showroom is null && RouteMap is null && Stage?.Cards is null)
+        {
+            Deck = await deckBuilder.BuildAsync(
+                hub, HeadingWithNumber(hub.Game.Name), [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))], listEntry?.ItemCount, GameHubPaths.AllItems(hub.Game.Slug), cancellationToken);
         }
 
         return Page();
@@ -327,6 +317,7 @@ public sealed class GameHubModel(
                 item.ChangePercent7Days,
                 item.Sparkline.Select(point => point.Value).ToList()))
             .ToList();
+        RisingItems = RisingItems.Count < options.Value.MoverMinimumItemCount ? [] : RisingItems;
     }
 
     private async Task<StageContent?> BuildShowpieceStageAsync(GameHubGameReadModel game, string shortName, int? itemCount, CancellationToken cancellationToken)
@@ -349,6 +340,12 @@ public sealed class GameHubModel(
                 ActionUrl: showpiece.IsItemPageServed ? ItemPageBodyBuilder.ItemPath(game.Slug, showpiece.ItemSlug) : null,
                 Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
     }
+
+    /// <summary>A number at the end of the name of the game does not start the next row.</summary>
+    private string HeadingWithNumber(string gameName) =>
+        gameName.LastIndexOf(' ') is var space and >= 0 && char.IsAsciiDigit(gameName[^1])
+            ? Heading.Replace(gameName, gameName[..space] + NoBreakSpace + gameName[(space + 1)..], StringComparison.Ordinal)
+            : Heading;
 
     private string? StageLead(string shortName, int? itemCount) =>
         itemCount is { } count ? text.ForGame("StageLead", shortName, formatter.FormatCount(count, CountContext.Table)) : null;

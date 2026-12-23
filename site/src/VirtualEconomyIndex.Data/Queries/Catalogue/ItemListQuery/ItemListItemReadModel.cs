@@ -19,4 +19,7 @@ public sealed record ItemListItemReadModel(
 {
     /// <summary>The game-specific JSON column of the item, read only for trading card games, whose cards are drawn from it.</summary>
     public string? AttributesJson { get; init; }
+
+    /// <summary>The label of the variant whose price this is, such as <c>Field-Tested</c>.</summary>
+    public string? VariantLabel { get; init; }
 }

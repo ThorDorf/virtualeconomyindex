@@ -1,4 +1,4 @@
-/* size-budget-bytes: 640 */
+/* size-budget-bytes: 704 */
 // The picture that is tapped grows into the large picture of the page it leads to. Browsers without page transitions just open the page.
 const parts = ".item-card, .item-graph-tile, .market-map__tile, .budget-row__item";
 let tapped = [];
@@ -20,7 +20,7 @@ addEventListener("click", (event) => {
   const picture = pictureOf(event);
   if (!picture || !event.target.closest("a")) return;
   release();
-  tapped = [picture, ...document.querySelectorAll(".item-stage__image")];
+  tapped = [picture, ...document.querySelectorAll(".item-stage__image, .item-front__picture, .item-front__card")];
   for (const other of tapped) other.style.viewTransitionName = "none";
   picture.style.viewTransitionName = "item-picture";
 }, true);

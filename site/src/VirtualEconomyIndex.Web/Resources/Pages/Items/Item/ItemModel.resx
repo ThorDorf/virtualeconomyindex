@@ -18,6 +18,8 @@
   <data name="Window7Days" xml:space="preserve"><value>7 days</value></data>
   <data name="LowConfidence" xml:space="preserve"><value>Low confidence</value></data>
   <data name="ViewOffer" xml:space="preserve"><value>View {0} offer on {1}</value></data>
+  <data name="Buy" xml:space="preserve"><value>Buy for {0}</value><comment>{0} the cheapest offer; the marketplace stands below</comment></data>
+  <data name="Sell" xml:space="preserve"><value>Sell, keep {0}</value><comment>{0} what remains after the fee; the marketplace stands below</comment></data>
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="ViewPriceHistory" xml:space="preserve"><value>View price history</value></data>
   <data name="WearHeading" xml:space="preserve"><value>Price by wear</value></data>

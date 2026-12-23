@@ -11,6 +11,17 @@ public sealed class SearchPageOptions
     [Range(1, 50)]
     public int MaximumResults { get; set; } = 50;
 
+    /// <summary>Pictures beside the best result. Who wants another one types more.</summary>
     [Range(1, 50)]
-    public int PageSize { get; set; } = 20;
+    public int MaximumTiles { get; set; } = 24;
+
+    [Range(1, 50)]
+    public int MaximumTextLinks { get; set; } = 6;
+
+    /// <summary>With fewer pictures than this, items of the same kind follow.</summary>
+    [Range(0, 50)]
+    public int NeighboursBelow { get; set; } = 6;
+
+    [Range(1, 50)]
+    public int MaximumNeighbours { get; set; } = 12;
 }
