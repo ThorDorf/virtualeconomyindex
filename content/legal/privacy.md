@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-22
+updated: 2026-12-23
 machine-assisted: true
 related-tools: []
 related-items: []
@@ -49,7 +49,7 @@ We collect only what is in this table. We do not collect your date of birth, you
 
 Profiles, inventories and portfolios are private by default. A profile becomes public only when you turn on a clearly worded switch, which is off by default and is not part of sign-up. Public profile pages are hidden from search engines unless you turn on a second switch. We never build pages about Steam users who have not signed in.
 
-No advertising or analytics cookie is set before you consent. Our own page-view counter sets no cookie and stores no address. See the [cookie page](/legal/cookies/) for the full list.
+No analytics cookie is set before you consent. We show no advertising from others today, so no advertising cookie is set at all. When we start showing advertising from Google, Google and its partners will use cookies to show advertisements based on your visits to this and other sites. In the European Economic Area, the United Kingdom and Switzerland that happens only after you consent, and everyone can switch off personalised advertising in [Google's Ads Settings](https://www.google.com/settings/ads). The [cookie page](/legal/cookies/) says more. Our own page-view counter sets no cookie and stores no address. See the [cookie page](/legal/cookies/) for the full list.
 
 ## Which legitimate interests do we rely on?
 
