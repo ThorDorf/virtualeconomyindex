@@ -93,4 +93,20 @@ public sealed class ExchangeRatesQueryTests
             "exchange_rates",
             "PRIMARY");
     }
+
+    [Fact]
+    public async Task NewestOfEachCurrencyReturnsOneRowPerCurrencyWithoutComparingTheRowsWithEachOther()
+    {
+        await using var provider = fixture.CreateServiceProvider(services => services.AddExchangeRatesQuery(fixture.SampleConfiguration));
+        await using var scope = provider.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>();
+        var newest = context.Set<ExchangeRate>().AsNoTracking().NewestOfEachCurrency();
+
+        var newestCurrencies = await newest.Select(rate => rate.CurrencyIdentifier).ToListAsync();
+        var currencies = await context.Set<ExchangeRate>().AsNoTracking().Select(rate => rate.CurrencyIdentifier).Distinct().ToListAsync();
+        Assert.Equal(currencies.Order(), newestCurrencies.Order());
+
+        // On the real table, with every day since 1999, a dependent subquery took minutes and stopped the price jobs.
+        await ExplainAssert.HasNoDependentSubqueryAsync(context, newest.ToQueryString());
+    }
 }

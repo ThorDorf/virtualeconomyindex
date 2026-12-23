@@ -247,7 +247,7 @@ public sealed class GameHubRenderingTests
     }
 
     [Fact]
-    public async Task A_young_price_history_shows_the_longest_range_it_has_and_none_shows_no_colour()
+    public async Task A_young_price_history_shows_the_longest_range_it_has_and_none_shows_calm_tiles()
     {
         using var young = new HubTestHost(HubSamples.Hub(), marketItems: Enumerable.Range(1, 12).Select(rank => HubSamples.MarketItem(rank, change7: 5m)).ToArray());
         using var fresh = new HubTestHost(HubSamples.Hub(), marketItems: Enumerable.Range(1, 12).Select(rank => HubSamples.MarketItem(rank)).ToArray());
@@ -256,19 +256,18 @@ public sealed class GameHubRenderingTests
         var freshPage = await fresh.GetAsync(Path);
 
         Assert.All(youngPage.QuerySelectorAll(".market-map__tile"), tile => Assert.Equal("2", tile.GetAttribute("data-change-step")));
-        Assert.All(freshPage.QuerySelectorAll(".market-map__tile"), tile => Assert.True(string.IsNullOrEmpty(tile.GetAttribute("data-change-step"))));
+        Assert.All(freshPage.QuerySelectorAll(".market-map__tile"), tile => Assert.Equal(string.Empty, tile.GetAttribute("data-change-step")));
         Assert.Empty(freshPage.QuerySelectorAll(".market-map .choice-control, .market-map__change"));
     }
 
     [Fact]
-    public async Task A_map_on_which_most_items_have_no_older_price_shows_no_colour()
+    public async Task A_map_on_which_most_items_have_no_older_price_stays_calm()
     {
         using var host = new HubTestHost(HubSamples.Hub(), marketItems: Enumerable.Range(1, 12).Select(rank => HubSamples.MarketItem(rank, change7: rank <= 5 ? 5m : null)).ToArray());
 
         var page = await host.GetAsync(Path);
 
-        Assert.Equal(11, page.QuerySelectorAll(".market-map__tile").Length);
-        Assert.Empty(page.QuerySelectorAll(".market-map__tile[data-change-step]:not([data-change-step=''])"));
+        Assert.Equal(12, page.QuerySelectorAll(".market-map__tile[data-change-step='']").Length);
         Assert.Empty(page.QuerySelectorAll(".market-map__change"));
     }
 

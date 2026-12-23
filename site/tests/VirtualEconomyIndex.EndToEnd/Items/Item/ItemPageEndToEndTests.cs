@@ -30,7 +30,7 @@ public sealed class ItemPageEndToEndTests(SiteFixture site)
             Assert.True(await page.Locator("section[aria-labelledby=related-items-heading] a.item-card__link").CountAsync() >= 2, "The related items are missing.");
             Assert.Equal(2, await page.Locator("section[aria-labelledby=wear-range-heading] .statistic-tile").CountAsync());
             Assert.True(await page.Locator("section[aria-labelledby=contained-in-heading] tbody tr").CountAsync() >= 1, "The case of the item is missing.");
-            var summary = await page.Locator("section[aria-labelledby=data-summary-heading] p.data-summary").InnerTextAsync();
+            var summary = await page.Locator("section[aria-labelledby=data-summary-heading] p.data-summary").TextContentAsync() ?? string.Empty;
             Assert.True(summary.Split(". ").Length >= 3, $"The data summary has fewer than 3 sentences: {summary}");
 
             // The sticky header must not lie over the first row: that row is the cheapest offer.

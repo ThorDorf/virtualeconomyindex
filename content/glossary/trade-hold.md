@@ -2,50 +2,47 @@
 title: "Trade hold"
 working-title: ""
 slug: "trade-hold"
-description: "A trade hold is a period in which Steam keeps items received in a trade from being delivered or traded on. Learn what triggers it."
+description: "A trade hold is a delay of up to 15 days that Steam puts on trades of accounts without its mobile authenticator. See when it applies and how to avoid it."
 type: glossary
 status: published
-game: cs2
+game: all
 author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-23
 machine-assisted: true
 term: "Trade hold"
-short-definition: "A trade hold is a period in which Steam keeps items received in a trade from being delivered or traded on, so the account can be checked."
+short-definition: "A trade hold is a delay of up to 15 days that Steam puts on trades of accounts without the Steam Guard Mobile Authenticator."
 related-tools: []
 related-items: []
 related-terms:
   - trade-protection
   - steam-community-market
-  - lowest-ask
-  - liquidity
+  - peer-to-peer-marketplace
+disclosure: none
 ---
 
-A trade hold is a period in which Steam keeps items received in a trade from being delivered or traded on, so the account can be checked.
+A trade hold is a delay of up to 15 days that Steam puts on trades of accounts without the Steam Guard Mobile Authenticator.
 
 ## Explanation
 
-Steam applies a trade hold when an account receives items in a trade and the account has not used the security setting that confirms trades. The hold gives the account owner time to notice a theft before the items can leave the account. Valve announced trade holds in 2015, when it described the exemptions for accounts that confirm trades with the Steam Guard Mobile Authenticator.
+Stolen accounts used to be emptied within minutes. Since the items are held for a while, the owner has time to notice and to cancel the trade.
 
-This site does not state how long a hold lasts. The only primary source the site has found is Valve's 2015 announcement, which gave a number for the period and warned that the rules may have changed. Check Steam Support for the current period before you plan a sale.
+The delay affects accounts that do not confirm trades with the Steam Guard Mobile Authenticator. Valve set it to 15 days in March 2016, and to one day for people who have been friends on Steam for more than a year. Offers on the Steam Community Market wait for the same 15 days. With the authenticator, both go through at once.
 
-For prices, the practical effect is that an item under a hold cannot be listed on the Steam Community Market. It adds nothing to the market's listed supply until the hold ends, and it cannot be sold while it is held.
+Do not mix it up with trade protection. A hold comes before the item arrives. Protection comes after it, and it applies even if you use the authenticator.
 
-Holds are one reason a marketplace's listings can change without a price change. The site records what each marketplace shows at the time of observation, so a sudden drop in listings is worth checking against the trade-hold rules before you draw a conclusion.
+Marketplaces outside Steam deliver by trade, so most of them ask you to switch the authenticator on before you can sell. Valve can change the periods, so check Steam before you rely on a date.
 
 ## Example
 
-An item received in a trade with an account that has no mobile confirmation appears in the inventory, but it cannot be listed for sale until the hold ends. The item therefore adds no listing to the market while it waits.
+You sell a skin and have no authenticator. The buyer waits up to 15 days for it. A second seller has the authenticator and delivers within the hour, so the buyer picks that offer.
 
-Sources: [Valve, "Steam trade holds" announcement, December 2015](https://store.steampowered.com/news/19618/). The current period is not confirmed.
+Source: [Valve, announcement of March 2016](https://store.steampowered.com/news/20631).
 
 ## Related terms
 
 - [Trade protection](/glossary/trade-protection/)
 - [Steam Community Market](/glossary/steam-community-market/)
-- [Lowest ask](/glossary/lowest-ask/)
-- [Liquidity](/glossary/liquidity/)
-
-See it on the site: [Marketplaces](/marketplaces/) and [How Counter-Strike 2 skin prices work](/learn/how-counter-strike-2-skin-prices-work/).
+- [Peer-to-peer marketplace](/glossary/peer-to-peer-marketplace/)

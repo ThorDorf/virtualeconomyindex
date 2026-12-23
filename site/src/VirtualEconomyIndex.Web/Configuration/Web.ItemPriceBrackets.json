@@ -1,0 +1,159 @@
+{
+  "ItemPriceBrackets": {
+    "ItemCount": 24,
+    "MinimumItemCount": 8,
+    "Games": {
+      "cs2": {
+        "cheapest-knives": {
+          "SortOrder": 1,
+          "CategoryPath": "knives",
+          "IsOnGamePage": true
+        },
+        "knives-under-100-dollars": {
+          "SortOrder": 2,
+          "CategoryPath": "knives",
+          "MaximumPrice": 100
+        },
+        "knives-under-200-dollars": {
+          "SortOrder": 3,
+          "CategoryPath": "knives",
+          "MaximumPrice": 200,
+          "IsOnGamePage": true
+        },
+        "knives-under-500-dollars": {
+          "SortOrder": 4,
+          "CategoryPath": "knives",
+          "MaximumPrice": 500
+        },
+        "cheapest-gloves": {
+          "SortOrder": 5,
+          "CategoryPath": "gloves",
+          "IsOnGamePage": true
+        },
+        "gloves-under-100-dollars": {
+          "SortOrder": 6,
+          "CategoryPath": "gloves",
+          "MaximumPrice": 100
+        },
+        "gloves-under-200-dollars": {
+          "SortOrder": 7,
+          "CategoryPath": "gloves",
+          "MaximumPrice": 200
+        },
+        "cheapest-ak-47-skins": {
+          "SortOrder": 8,
+          "CategoryPath": "rifles/ak-47"
+        },
+        "ak-47-skins-under-10-dollars": {
+          "SortOrder": 9,
+          "CategoryPath": "rifles/ak-47",
+          "MaximumPrice": 10,
+          "IsOnGamePage": true
+        },
+        "ak-47-skins-under-50-dollars": {
+          "SortOrder": 10,
+          "CategoryPath": "rifles/ak-47",
+          "MaximumPrice": 50,
+          "IsOnGamePage": true
+        },
+        "ak-47-skins-under-100-dollars": {
+          "SortOrder": 11,
+          "CategoryPath": "rifles/ak-47",
+          "MaximumPrice": 100
+        },
+        "cheapest-awp-skins": {
+          "SortOrder": 12,
+          "CategoryPath": "rifles/awp"
+        },
+        "awp-skins-under-10-dollars": {
+          "SortOrder": 13,
+          "CategoryPath": "rifles/awp",
+          "MaximumPrice": 10,
+          "IsOnGamePage": true
+        },
+        "awp-skins-under-50-dollars": {
+          "SortOrder": 14,
+          "CategoryPath": "rifles/awp",
+          "MaximumPrice": 50
+        },
+        "awp-skins-under-100-dollars": {
+          "SortOrder": 15,
+          "CategoryPath": "rifles/awp",
+          "MaximumPrice": 100
+        },
+        "cheapest-m4a4-skins": {
+          "SortOrder": 16,
+          "CategoryPath": "rifles/m4a4"
+        },
+        "m4a4-skins-under-10-dollars": {
+          "SortOrder": 17,
+          "CategoryPath": "rifles/m4a4",
+          "MaximumPrice": 10
+        },
+        "m4a4-skins-under-50-dollars": {
+          "SortOrder": 18,
+          "CategoryPath": "rifles/m4a4",
+          "MaximumPrice": 50
+        },
+        "cheapest-m4a1-s-skins": {
+          "SortOrder": 19,
+          "CategoryPath": "rifles/m4a1-s"
+        },
+        "m4a1-s-skins-under-10-dollars": {
+          "SortOrder": 20,
+          "CategoryPath": "rifles/m4a1-s",
+          "MaximumPrice": 10,
+          "IsOnGamePage": true
+        },
+        "m4a1-s-skins-under-50-dollars": {
+          "SortOrder": 21,
+          "CategoryPath": "rifles/m4a1-s",
+          "MaximumPrice": 50
+        },
+        "cheapest-desert-eagle-skins": {
+          "SortOrder": 22,
+          "CategoryPath": "pistols/desert-eagle"
+        },
+        "desert-eagle-skins-under-5-dollars": {
+          "SortOrder": 23,
+          "CategoryPath": "pistols/desert-eagle",
+          "MaximumPrice": 5,
+          "IsOnGamePage": true
+        },
+        "desert-eagle-skins-under-20-dollars": {
+          "SortOrder": 24,
+          "CategoryPath": "pistols/desert-eagle",
+          "MaximumPrice": 20
+        },
+        "cheapest-usp-s-skins": {
+          "SortOrder": 25,
+          "CategoryPath": "pistols/usp-s"
+        },
+        "usp-s-skins-under-5-dollars": {
+          "SortOrder": 26,
+          "CategoryPath": "pistols/usp-s",
+          "MaximumPrice": 5
+        },
+        "usp-s-skins-under-20-dollars": {
+          "SortOrder": 27,
+          "CategoryPath": "pistols/usp-s",
+          "MaximumPrice": 20
+        },
+        "cheapest-glock-18-skins": {
+          "SortOrder": 28,
+          "CategoryPath": "pistols/glock-18"
+        },
+        "glock-18-skins-under-5-dollars": {
+          "SortOrder": 29,
+          "CategoryPath": "pistols/glock-18",
+          "MaximumPrice": 5
+        },
+        "glock-18-skins-under-20-dollars": {
+          "SortOrder": 30,
+          "CategoryPath": "pistols/glock-18",
+          "MaximumPrice": 20
+        }
+      }
+    }
+  }
+}

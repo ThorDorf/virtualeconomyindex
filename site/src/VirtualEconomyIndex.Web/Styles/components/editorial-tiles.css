@@ -16,32 +16,8 @@
   }
 }
 
-.editorial-tiles__description {
-  margin: calc(var(--spacing) * 4) 0 0;
-  padding-inline: calc(var(--spacing) * 1);
-  color: var(--color-ink-secondary);
-  font-size: var(--text-data);
-  line-height: 1.5;
-}
-
 /* A page of prose keeps its sections as narrow as the text; pictures use the whole width. */
 .page__main > .page-section:has(> .editorial-tiles) {
   width: 100%;
   max-width: none;
-}
-
-/* The items of an article stand under the same heading as every section after a stage. */
-.article-layout ~ .item-grid-section > .item-grid-section__heading {
-  margin-block: calc(var(--spacing) * 16) calc(var(--spacing) * 6);
-  color: var(--color-ink);
-  font-size: 2rem;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
-@media (width >= 48rem) {
-  .article-layout ~ .item-grid-section > .item-grid-section__heading {
-    margin-block-start: calc(var(--spacing) * 26);
-    font-size: 2.75rem;
-  }
 }

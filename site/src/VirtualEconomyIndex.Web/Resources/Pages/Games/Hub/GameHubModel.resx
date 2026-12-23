@@ -69,41 +69,23 @@ Prices are in game gold, as items trade on the Grand Exchange. They come from th
 An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
 
 Virtual Economy Index sells no items and no gold, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
-  <data name="Introduction.FFXIV" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
-
-Prices are in gil, as items stand on the market board. We read one data center in each region: Aether, Light, Mana and Materia. The prices come from Universalis, where players upload what they see on the market board. Normal and high quality have prices of their own.
-
-An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
+  <data name="Introduction.FFXIV" xml:space="preserve"><value>Prices are in gil, from one data center in each region: Aether, Light, Mana and Materia. Players upload them to Universalis from the market board.
 
 Virtual Economy Index sells no items and no gil, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
-  <data name="Introduction.EVE" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
-
-Prices are in ISK, as items stand on the regional market. We read the sell orders in the five big trade hubs: Jita, Amarr, Dodixie, Rens and Hek. The price of an item is its lowest sell order in Jita, where most of the trade is. The orders come from the interface that CCP, the developer of the game, offers for this.
-
-An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
+  <data name="Introduction.EVE" xml:space="preserve"><value>Prices are in ISK: the lowest sell order in Jita, read from CCP's own interface. The map compares it with Amarr, Dodixie, Rens and Hek.
 
 Virtual Economy Index sells no items and no ISK, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
   <data name="AllItemsLink" xml:space="preserve"><value>All items, listed alphabetically</value></data>
   <data name="MarketplaceCountInWords" xml:space="preserve"><value>several</value><comment>Takes the place of the number in "from {n} marketplaces" of the page description.</comment></data>
-  <data name="Introduction.GW2" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+  <data name="Introduction.GW2" xml:space="preserve"><value>Every price is the lowest sell offer on the trading post, read from the game every hour. Older days come from DataWars2, a project of the community.
 
-Prices are the lowest sell offers on the trading post, in gold, silver and copper, read from the game itself every hour. We follow the items that players spend the most gold on: crafting materials, runes and sigils, legendary weapons, dyes, food and much more. An item nobody trades is not here.
-
-The history before we started comes from DataWars2, a project of the community that has watched the trading post for years. From then on, every day closes with a price of our own, and those closes draw the graphs.
-
-Remember the fees when you compare: the trading post keeps 5 percent of your asking price when you list an item and another 10 percent when it sells.
-
-Virtual Economy Index sells no items and no gold, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
+The trading post keeps 15 percent of every sale. We sell no items and no gold, and nothing here is advice to buy or sell.</value></data>
   <data name="Introduction.Rust" xml:space="preserve"><value>{0} skin prices from Waxpeer, Skinport and rust.tm, read every half hour. They are what sellers ask, not what was paid. The more copies are for sale, the more the price can be trusted.</value></data>
   <data name="Introduction.Dota 2" xml:space="preserve"><value>{0} item prices from Waxpeer, Skinport and market.dota2.net, read every half hour. They are what sellers ask, not what was paid. The more copies are for sale, the more the price can be trusted.</value></data>
   <data name="Introduction.TF2" xml:space="preserve"><value>{0} item prices from Waxpeer, Skinport and tf2.tm, read every half hour. They are what sellers ask, not what was paid. The more copies are for sale, the more the price can be trusted.</value></data>
-  <data name="Introduction.Warframe" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+  <data name="Introduction.Warframe" xml:space="preserve"><value>Every price is the lowest offer in platinum of a player who is online on warframe.market. Older days are averages of the trades players reported there.
 
-Prices are in platinum and come from warframe.market, where players offer items to each other. Each one is the lowest price asked by a seller who is online. We follow the items that players spend the most platinum on: prime sets and their parts, arcanes, mods and rare weapons.
-
-A mod or an arcane has two prices, one unranked and one at its highest rank. On the page of a set you can see whether it is cheaper to buy it whole or part by part.
-
-The history before we started is the average price of the trades that players reported each day. From then on, every day closes with a price of our own, and those closes draw the graphs.</value></data>
+Mods and arcanes have two prices: unranked and at their highest rank.</value></data>
   <data name="ItemCount.Magic" xml:space="preserve"><value>{0} cards</value></data>
   <data name="ItemCountOne.Magic" xml:space="preserve"><value>{0} card</value></data>
   <data name="ItemsTrackedLabel.Magic" xml:space="preserve"><value>Cards tracked</value></data>
@@ -112,7 +94,6 @@ The history before we started is the average price of the trades that players re
   <data name="StageLead.Magic" xml:space="preserve"><value>{0} of the most played cards, priced every day.</value></data>
   <data name="StageWindow" xml:space="preserve"><value>in 7 days</value></data>
   <data name="StageWindow30Days" xml:space="preserve"><value>in 30 days</value></data>
-  <data name="StageNoteMostValuable" xml:space="preserve"><value>{0}, one of the most valuable</value></data>
   <data name="CategoryTopPrice" xml:space="preserve"><value>Up to {0}</value></data>
   <data name="StageNote" xml:space="preserve"><value>{0}, up most this week</value></data>
   <data name="StageAction" xml:space="preserve"><value>See this item</value></data>
@@ -140,16 +121,12 @@ The history before we started is the average price of the trades that players re
   <data name="ItemCountOne.Pokémon" xml:space="preserve"><value>{0} card</value></data>
   <data name="ItemsTrackedLabel.Pokémon" xml:space="preserve"><value>Cards and products tracked</value></data>
   <data name="AllItemsLink.Pokémon" xml:space="preserve"><value>All cards and sealed products, listed alphabetically</value></data>
-  <data name="StageLead.Pokémon" xml:space="preserve"><value>{0} cards and sealed products, priced every day.</value></data>
+  <data name="StageLead.Pokémon" xml:space="preserve"><value>{0} cards and sealed products</value></data>
   <data name="StageAction.Pokémon" xml:space="preserve"><value>See this card</value></data>
   <data name="SurpriseLead.Pokémon" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
-  <data name="Introduction.Pokémon" xml:space="preserve"><value>This page is the starting point for Pokémon card prices on Virtual Economy Index. We follow the most valuable cards of the English sets, from the first Base Set of 1999 to the newest release, and the sealed products: booster boxes, Elite Trainer Boxes, tins and collections. Each set and each kind of product above leads to its price list.
+  <data name="Introduction.Pokémon" xml:space="preserve"><value>The most valuable cards of every English set since 1999, and sealed products, at the TCGplayer market price. Cards are ungraded and products unopened.
 
-Every price is the TCGplayer market price in United States dollars for an ungraded card. It follows what buyers paid lately, not what sellers ask. A card printed in several finishes, such as holofoil and reverse holofoil, has a price for each.
-
-TCGCSV collects these prices once a day, so a price here can be up to a day old, and each page shows when we read it. We keep every daily price, and the graph of a card shows how it moved.
-
-This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.</value></data>
+Updated once a day by TCGCSV. This site is not endorsed or certified by TCGplayer.</value></data>
   <data name="MoreCategoriesHeading.Yu-Gi-Oh!" xml:space="preserve"><value>Older sets</value></data>
   <data name="CategoriesHeading.Yu-Gi-Oh!" xml:space="preserve"><value>The most valuable cards of every set</value></data>
   <data name="ItemCount.Yu-Gi-Oh!" xml:space="preserve"><value>{0} cards</value></data>
@@ -159,13 +136,7 @@ This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Vir
   <data name="StageLead.Yu-Gi-Oh!" xml:space="preserve"><value>{0} of the most valuable cards, priced every day.</value></data>
   <data name="StageAction.Yu-Gi-Oh!" xml:space="preserve"><value>See this card</value></data>
   <data name="SurpriseLead.Yu-Gi-Oh!" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
-  <data name="Introduction.Yu-Gi-Oh!" xml:space="preserve"><value>This page is the starting point for Yu-Gi-Oh! card prices on Virtual Economy Index. We follow the most valuable cards of the English sets, from Legend of Blue Eyes White Dragon of 2002 to the newest release, and each set above leads to its price list.
+  <data name="Introduction.Yu-Gi-Oh!" xml:space="preserve"><value>The most valuable cards of every English set since 2002, at the TCGplayer market price for an ungraded card. The code after a name, such as LOB-EN005, names the set.
 
-Every price is the TCGplayer market price in United States dollars for an ungraded card. It follows what buyers paid lately, not what sellers ask. A card printed as 1st Edition and as Unlimited has a price for each, because the two often sell for very different amounts.
-
-The code after the name of a card, such as LOB-EN005, is printed on the card and names its set. The same card can be in many sets, and each printing has its own page and its own price.
-
-TCGCSV collects these prices once a day, so a price here can be up to a day old, and each page shows when we read it. We keep every daily price, and the graph of a card shows how it moved.
-
-This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.</value></data>
+Updated once a day by TCGCSV. This site is not endorsed or certified by TCGplayer.</value></data>
 </root>

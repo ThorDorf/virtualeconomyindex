@@ -1,26 +1,18 @@
 @page "/learn/"
 @model VirtualEconomyIndex.Web.Pages.Learn.Articles.LearnHubModel
-@using System.Globalization
 @using Microsoft.Extensions.Localization
-@using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Pages.Learn.Articles
 @inject IStringLocalizer<LearnHubModel> Text
-@inject IDisplayFormatter Formatter
+<require-style name="reading" />
 <vc:stage content="@Model.Stage" />
-<section class="page-section" aria-labelledby="articles-heading">
-    <h2 id="articles-heading">@Text["ArticlesHeading"]</h2>
-    @if (Model.Metadata.ContentModifiedAtUtc is { } updatedAt)
-    {
-        var updated = new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc));
-        <p class="mt-2 text-data text-ink-muted">@Text["LastUpdated"] <time datetime="@updated.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(updated)</time></p>
-    }
-    @if (Model.Articles.Count == 0)
-    {
-        <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="/" />
-    }
-    else
-    {
-        <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.Articles" />
-        <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@LearnPaths.Hub" page-size="@Model.PageSize" />
-    }
-</section>
+@if (Model.Groups.Count == 0)
+{
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="/" />
+}
+@foreach (var group in Model.Groups)
+{
+    <section class="page-section text-group editorial-shelf" aria-labelledby="@group.Identifier">
+        <h2 id="@group.Identifier">@(group.Game?.Name ?? Text["AllGames"].Value)</h2>
+        <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="group.Entries" />
+    </section>
+}

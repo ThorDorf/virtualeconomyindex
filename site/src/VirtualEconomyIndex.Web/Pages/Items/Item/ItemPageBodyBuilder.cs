@@ -215,10 +215,11 @@ public sealed class ItemPageBodyBuilder(
         return WithParameters(
             isPageServed ? VariantPath(item.Game.Slug, item.Item.Slug, variantSlug) : ItemPath(item.Game.Slug, item.Item.Slug),
             !isPageServed && !isDefault ? variantSlug : null,
-            context.Range);
+            context.Range,
+            context.Compare);
     }
 
-    private static string WithParameters(string path, string? variantSlug, ChartRange range)
+    private static string WithParameters(string path, string? variantSlug, ChartRange range, string? compare = null)
     {
         var parameters = new List<string>();
         if (variantSlug is not null)
@@ -231,7 +232,26 @@ public sealed class ItemPageBodyBuilder(
             parameters.Add(ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(range));
         }
 
+        if (compare is not null)
+        {
+            parameters.Add(ItemPageContextFactory.CompareParameter + "=" + Uri.EscapeDataString(compare));
+        }
+
         return parameters.Count == 0 ? path : path + "?" + string.Join('&', parameters);
+    }
+
+    /// <summary>The address of the page as it is shown, with another range or another comparison.</summary>
+    public static string SamePagePath(ItemPageContext context, ChartRange range, string? compare)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var path = context.IsVariantPage && context.SelectedVariant is not null
+            ? VariantPath(context.Item.Game.Slug, context.Item.Item.Slug, context.SelectedVariant.Slug)
+            : ItemPath(context.Item.Game.Slug, context.Item.Item.Slug);
+
+        var chosenVariant = !context.IsVariantPage && context.SelectedVariant is { } selected && selected.Identifier != context.Item.DefaultVariantIdentifier
+            ? selected.Slug
+            : null;
+        return WithParameters(path, chosenVariant, range, compare);
     }
 
     /// <summary>The open ranges as plain links to the same page; the default range is left out of the address.</summary>
@@ -243,18 +263,10 @@ public sealed class ItemPageBodyBuilder(
             return [];
         }
 
-        var path = context.IsVariantPage && context.SelectedVariant is not null
-            ? VariantPath(context.Item.Game.Slug, context.Item.Item.Slug, context.SelectedVariant.Slug)
-            : ItemPath(context.Item.Game.Slug, context.Item.Item.Slug);
-
-        var chosenVariant = !context.IsVariantPage && context.SelectedVariant is { } selected && selected.Identifier != context.Item.DefaultVariantIdentifier
-            ? selected.Slug
-            : null;
-
         return new[] { ChartRange.SevenDays, ChartRange.ThirtyDays, ChartRange.NinetyDays }
             .Select(range => new ChoiceItem(
                 text["Range" + range].Value,
-                WithParameters(path, chosenVariant, range),
+                SamePagePath(context, range, context.Compare),
                 range == context.Range))
             .ToList();
     }

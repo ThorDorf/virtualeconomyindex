@@ -21,4 +21,7 @@ public sealed class ItemsRelatedOptions
 
     /// <summary>The methodology pages of the numbers on the item page, in the order they are listed.</summary>
     public IReadOnlyList<string> MethodologyPaths { get; set; } = [];
+
+    /// <summary>The same for a game whose item pages show fewer numbers, by game slug.</summary>
+    public Dictionary<string, string[]> MethodologyPathsOfGames { get; } = new(StringComparer.Ordinal);
 }
