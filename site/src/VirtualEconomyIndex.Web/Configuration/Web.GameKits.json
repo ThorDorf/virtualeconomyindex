@@ -1,0 +1,16 @@
+{
+  "GameKits": {
+    "ItemsPerSlot": 12,
+    "CandidatesPerSlot": 80,
+    "Games": {
+      "rust": [
+        { "Key": "Weapon", "Kinds": [ "AK47u", "Semi Auto Rifle", "Bolt Rifle", "Mp5", "Thompson", "SMG" ] },
+        { "Key": "Helmet", "Kinds": [ "Metal Facemask", "Coffeecan Helmet" ] },
+        { "Key": "Chest", "Kinds": [ "Metal Torso Plate", "Roadsign Jacket" ] },
+        { "Key": "Legs", "Kinds": [ "Pants", "Roadsign Kilt" ] },
+        { "Key": "Boots", "Kinds": [ "Boots" ] },
+        { "Key": "Door", "Kinds": [ "Sheet Metal Door", "Armored Metal Door" ] }
+      ]
+    }
+  }
+}
