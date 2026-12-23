@@ -20,7 +20,7 @@ internal sealed class UpdatePageQuery(
     ICachedQuery cachedQuery,
     IOptions<UpdatePageMoversOptions> options) : IUpdatePageQuery
 {
-    internal const int MoversListSize = 5;
+    internal const int MoversListSize = 6;
 
     private const string CacheKeyPrefix = "UpdatePage";
     private const string GameCacheKeyPrefix = "UpdatePageGame";
@@ -289,6 +289,7 @@ internal sealed class UpdatePageQuery(
                     ClosePrice = candidate.Close,
                     CurrentPrice = candidate.Current,
                     CalculatedAtUtc = candidate.CalculatedAtUtc,
+                    ImageSourceUrl = candidate.item.ImageSourceUrl,
 
                     // A case is an item too, but its page is the page of the container.
                     UrlPath = ServedPages(PageType.Item).Where(page => page.EntityIdentifier == candidate.item.Identifier).Select(page => page.UrlPath).FirstOrDefault()
@@ -316,6 +317,7 @@ internal sealed class UpdatePageQuery(
                     ChangePercent(mover.ClosePrice, mover.CurrentPrice)!.Value)
                 {
                     UrlPath = mover.UrlPath,
+                    ImageSourceUrl = mover.ImageSourceUrl,
                 });
 
             return (isGainer ? models.OrderByDescending(model => model.ChangePercent) : models.OrderBy(model => model.ChangePercent)).ToList();

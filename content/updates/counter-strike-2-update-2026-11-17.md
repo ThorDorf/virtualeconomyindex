@@ -61,9 +61,3 @@ Music kits also exist in a StatTrak version, which counts how often you were the
 - **Boulder, Fachwerk and Shelter** left official matchmaking.
 - **Animation:** the head no longer dips too low at extreme aim angles.
 - **Retakes:** defuse kits are handed out correctly again, and bots on the attacking side now attack players who defuse.
-
-## How has the market moved since?
-
-The VEI CS2 100, our index of 100 skins, knives and gloves weighted by the value of everything listed for sale, stands at {{index-value:cs2-100}}. Over the last thirty days it changed by {{index-change:cs2-100:30d}}.
-
-{{chart:index:cs2-100:90-days}}

@@ -21,7 +21,8 @@ public sealed partial class UpdatesSitemapPathSource(
             foreach (var game in (await gameListQuery.GetAsync(cancellationToken)).Games)
             {
                 var updates = await updateTiles.ReadAsync(game.Slug, cancellationToken);
-                if (updates.Count > 0)
+                // As on the page: a list that shows no tile is not for search engines.
+                if ((await updateTiles.BuildAsync(updates, cancellationToken)).Count > 0)
                 {
                     paths.Add(new SitemapUrl(UpdatePaths.List(game.Slug), updates.Max(update => update.UpdatedOn).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc)));
                 }

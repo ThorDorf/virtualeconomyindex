@@ -12,10 +12,9 @@
 {
   <affiliate-disclosure />
 }
-@if (Model.NewItems is { } newItems)
+@if (Model.NewItems.Count > 0)
 {
-  <h2 id="@UpdateModel.NewItemsHeadingIdentifier">@Text["NewItemsHeading"]</h2>
-  <partial name="~/Pages/EditorialBlocks/Tables/_TableBlock.cshtml" model="newItems" />
+  <vc:item-grid items="@Model.NewItems" heading="@Text["NewItemsHeading"].Value" maximum-columns="4" />
 }
 @if (Model.ReleaseLinks.Count > 0)
 {
@@ -27,19 +26,19 @@
     }
   </ul>
 }
-<partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyView" />
 @if (Model.HasMarketEffect)
 {
-  <h2 id="@UpdateModel.MarketHeadingIdentifier">@Text["MarketHeading"]</h2>
-  @if (Model.IndexEffect is { } effect)
-  {
-    <p>@effect.Before <a href="@effect.Url">@effect.LinkText</a></p>
-  }
-  @if (Model.Movers is { } movers)
-  {
-    <partial name="~/Pages/EditorialBlocks/Tables/_TableBlock.cshtml" model="movers" />
-  }
+  <section>
+    <h2 id="@UpdateModel.MarketHeadingIdentifier">@Text["MarketHeading"]</h2>
+    @if (Model.IndexEffect is { } effect)
+    {
+      <p>@effect.Before <a href="@effect.Url">@effect.LinkText</a></p>
+    }
+    <vc:item-grid items="@Model.Gainers" heading="@Text["GainersHeading"].Value" heading-level="3" maximum-columns="4" />
+    <vc:item-grid items="@Model.Losers" heading="@Text["LosersHeading"].Value" heading-level="3" maximum-columns="4" />
+  </section>
 }
+<partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyView" />
 @section Next {
   @if (Model.NextUpdates.Count > 0)
   {

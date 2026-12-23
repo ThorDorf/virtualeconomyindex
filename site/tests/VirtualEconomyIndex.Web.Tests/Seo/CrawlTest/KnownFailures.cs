@@ -17,6 +17,7 @@ public static class KnownFailures
         new("/learn/what-is-float-value/", nameof(SiteGraphChecks.InternalLinks), "name an article of content/articles in the sample data (follow-up for workstream DAT)"),
 
         // The sample prices do not fill a round of the game: the page then says so and stays out of search engines.
+        new("/cs2/updates/", nameof(CommonChecks.Robots), "the sample update has no text in content/updates, so the list is empty and rightly noindex; UpdatePagesIntegrationTests cover the full page"),
         new("/play/higher-or-lower/", nameof(CommonChecks.Robots), "give the sample data enough items with a picture and a daily close (follow-up for workstream DAT); HigherOrLowerPageTests cover the full page"),
         new("/play/higher-or-lower/", nameof(CommonChecks.Freshness), "the same: without a round there is no price date"),
 

@@ -13,4 +13,7 @@ public sealed record UpdatePageMoverReadModel(
     decimal ChangePercent)
 {    /// <summary>The path of the page, or null when it is not served.</summary>
     public string? UrlPath { get; init; }
+
+    /// <summary>The source address of the item's picture, or null.</summary>
+    public string? ImageSourceUrl { get; init; }
 }

@@ -58,7 +58,7 @@ public sealed class UpdatePagesIntegrationTests(DatabaseFixture fixture) : IAsyn
         Assert.Equal(
             document.QuerySelectorAll("article.prose h2").Select(heading => "#" + heading.Id),
             document.QuerySelectorAll(".article-layout > .article-contents a").Select(link => link.GetAttribute("href")));
-        var table = document.QuerySelector("article.prose table")!;
+        var table = document.QuerySelector(".item-grid")!;
         Assert.NotNull(table.QuerySelector("a[href^='/cs2/items/']"));
         Assert.Contains("$", table.TextContent, StringComparison.Ordinal);
         Assert.NotNull(document.QuerySelector("article.prose a[href='/cs2/cases/kilowatt-case/']"));
@@ -77,7 +77,7 @@ public sealed class UpdatePagesIntegrationTests(DatabaseFixture fixture) : IAsyn
 
         var html = await client.GetStringAsync(new Uri(releasePath, UriKind.Relative));
 
-        Assert.Contains("Price pending", new HtmlParser().ParseDocument(html).QuerySelector("article.prose table")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Price pending", new HtmlParser().ParseDocument(html).QuerySelector(".item-grid")!.TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class UpdatePagesIntegrationTests(DatabaseFixture fixture) : IAsyn
         var html = await response.Content.ReadAsStringAsync();
 
         PublicPageAssertions.AssertPublicPage(response, html, "/cs2/updates/older/", Robots, "public");
-        Assert.Null(new HtmlParser().ParseDocument(html).QuerySelector("article.prose table"));
+        Assert.Null(new HtmlParser().ParseDocument(html).QuerySelector("article.prose .item-grid, #market-since"));
     }
 
     [Fact]

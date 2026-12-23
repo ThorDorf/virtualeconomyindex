@@ -7,11 +7,6 @@
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbUpdates" xml:space="preserve"><value>Updates</value></data>
   <data name="NewItemsHeading" xml:space="preserve"><value>New items</value></data>
-  <data name="NewItemsCaption" xml:space="preserve"><value>Prices of the new items</value></data>
-  <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>
-  <data name="ColumnFirstPrice" xml:space="preserve"><value>First price</value></data>
-  <data name="ColumnCurrentPrice" xml:space="preserve"><value>Price now</value></data>
-  <data name="ColumnChange" xml:space="preserve"><value>Change</value></data>
   <data name="PricePending" xml:space="preserve"><value>Price pending</value></data>
   <data name="ReleaseHeading" xml:space="preserve"><value>The case or collection</value></data>
   <data name="MarketHeading" xml:space="preserve"><value>What the market did since</value></data>
@@ -24,4 +19,9 @@
   <data name="AuthorRole" xml:space="preserve"><value>Author</value></data>
   <data name="PublisherName" xml:space="preserve"><value>Virtual Economy Index</value></data>
   <data name="PublisherBiography" xml:space="preserve"><value>Virtual Economy Index publishes prices, price history and indexes of virtual items.</value></data>
+  <data name="GainersHeading" xml:space="preserve"><value>Rose most</value></data>
+  <data name="LosersHeading" xml:space="preserve"><value>Fell most</value></data>
+  <data name="SinceUpdate" xml:space="preserve"><value>since the update</value></data>
+  <data name="SinceRelease" xml:space="preserve"><value>since release</value></data>
+  <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value></data>
 </root>
