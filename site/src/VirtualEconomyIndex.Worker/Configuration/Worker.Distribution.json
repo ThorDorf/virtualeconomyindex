@@ -6,7 +6,7 @@
     },
     "PriceNewsPostJob": {
       "Enabled": true,
-      "IntervalSeconds": 10800
+      "IntervalSeconds": 600
     }
   },
   "Distribution": {
@@ -45,6 +45,8 @@
     "PriceNews": {
       "MaximumAgeHours": 6,
       "PostsPerDay": 4,
+      "MinutesBetweenPosts": 180,
+      "FirstHourUtc": 11,
       "DaysBetweenRepeats": 120,
       "YearDays": 355,
       "Games": {
