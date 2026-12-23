@@ -10,4 +10,7 @@ public sealed class EditorialShowcaseOptions
     /// A game without an entry keeps <see cref="EditorialShowcase.ReadingTint"/>.
     /// </summary>
     public Dictionary<string, int> GameTints { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A line shorter than this many days shows no change beside the number.</summary>
+    public int MinimumChangeDays { get; set; } = 7;
 }

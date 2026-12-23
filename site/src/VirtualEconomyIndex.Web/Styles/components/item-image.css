@@ -144,3 +144,9 @@ picture.item-image > img {
   filter: none;
   scale: 1.03;
 }
+
+.item-graph-tile .item-graph-tile__image.item-image.item-image--framed {
+  overflow: clip;
+  filter: none;
+  clip-path: inset(1.5% round var(--radius-medium));
+}

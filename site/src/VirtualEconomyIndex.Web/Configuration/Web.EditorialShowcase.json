@@ -1,5 +1,6 @@
 {
   "EditorialShowcase": {
+    "MinimumChangeDays": 7,
     "GameTints": {
       "rust": 1,
       "dota2": 0,
