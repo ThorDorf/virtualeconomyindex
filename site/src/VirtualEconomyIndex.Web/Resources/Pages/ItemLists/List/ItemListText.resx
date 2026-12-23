@@ -143,6 +143,4 @@
   <data name="IntroductionWithRange.Pokémon.Sealed" xml:space="preserve"><value>{0} sealed products, {2} to {3}</value></data>
   <data name="StageAction.Pokémon.Sealed" xml:space="preserve"><value>See this product</value></data>
   <data name="DescriptionWithoutRange.Pokémon.Sealed" xml:space="preserve"><value>Prices of {0} sealed Pokémon products, with the change of each over a day, a week and a month.</value></data>
-  <data name="DescriptionWithoutRange.Pokémon" xml:space="preserve"><value>Prices of {0} Pokémon cards of this set, with the change of each card over a day, a week and a month.</value></data>
-  <data name="DescriptionWithoutRange.Yu-Gi-Oh!" xml:space="preserve"><value>Prices of {0} Yu-Gi-Oh! cards of this set, with the change of each card over a day, a week and a month.</value></data>
 </root>

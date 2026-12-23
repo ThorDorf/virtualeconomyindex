@@ -223,9 +223,9 @@ public sealed class GameHubRenderingTests
 
         var cards = (await host.GetAsync(Path)).QuerySelectorAll("section[aria-labelledby=categories-heading] .item-card");
 
-        Assert.Equal("$1,234.00", Text(cards[0].QuerySelector(".item-card__figure")!));
+        Assert.Equal("$1,234.00", Text(cards[0].QuerySelector(".category-card__price")!));
         Assert.Contains("Rifle | Gold Finish", cards[0].TextContent, StringComparison.Ordinal);
-        Assert.Null(cards[1].QuerySelector(".item-card__figure"));
+        Assert.Null(cards[1].QuerySelector(".category-card__price"));
     }
 
     [Fact]

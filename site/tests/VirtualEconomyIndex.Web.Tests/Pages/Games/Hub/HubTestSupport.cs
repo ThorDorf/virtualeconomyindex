@@ -40,11 +40,14 @@ internal sealed class FixedGameListQuery(params GameListEntryReadModel[] games) 
     public Task<GameListReadModel> GetAsync(CancellationToken cancellationToken) => Task.FromResult(new GameListReadModel(games));
 }
 
-/// <summary>Answers the given items, whatever is asked.</summary>
+/// <summary>One category has a most expensive item, the others have none.</summary>
 internal sealed class FakeMostValuableItemQuery : IMostValuableItemQuery
 {
     public Task<IReadOnlyDictionary<string, MostValuableItemReadModel>> GetAsync(string gameSlug, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyDictionary<string, MostValuableItemReadModel>>(new Dictionary<string, MostValuableItemReadModel>(StringComparer.Ordinal));
+        Task.FromResult<IReadOnlyDictionary<string, MostValuableItemReadModel>>(new Dictionary<string, MostValuableItemReadModel>(StringComparer.Ordinal)
+        {
+            ["rifles"] = new("rifles", "Rifle | Gold Finish", 1234m),
+        });
 }
 
 internal sealed class FixedItemListQuery(IReadOnlyList<ItemListItemReadModel> items) : IItemListQuery
