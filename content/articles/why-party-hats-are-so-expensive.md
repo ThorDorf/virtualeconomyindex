@@ -23,6 +23,12 @@ related-terms:
   - liquidity
   - gold-piece
 sources:
+  - title: "PCGamesN, the story of the party hat, with Mark Ogilvie"
+    url: "https://www.pcgamesn.com/runescape/party-hat-most-expensive-item"
+  - title: "RuneScape Wiki, Christmas cracker: contents and chances"
+    url: "https://runescape.wiki/w/Christmas_cracker"
+  - title: "Old School RuneScape Wiki, Christmas cracker"
+    url: "https://oldschool.runescape.wiki/w/Christmas_cracker"
   - title: "RuneScape Wiki, Discontinued rares"
     url: "https://runescape.wiki/w/Discontinued_rares"
   - title: "RuneScape Wiki, most expensive items"
@@ -32,46 +38,34 @@ sources:
 disclosure: none
 ---
 
-A party hat is a paper crown that does nothing in a fight. The six old colours cost tens of billions of gold in RuneScape 3, because they were handed out on one day, 25 December 2001, and never again.
+{{pair:blue-partyhat@rs3:blue-partyhat@osrs}}
 
-{{items:pick:christmas-cracker:blue-partyhat:white-partyhat:red-partyhat:purple-partyhat:yellow-partyhat:green-partyhat}}
+The same paper hat in two games. One RuneScape 3 hat is worth {{times:blue-partyhat@rs3:blue-partyhat@osrs}} of the other.
 
-A colour is missing here when nobody has sold one in the last three days. In December 2026 the RuneScape Wiki listed them all:
+The reason is Christmas. Old School RuneScape gives out new party hats every Christmas. RuneScape 3 did it once, on 25 December 2001, and never again.
 
-| Item | Gold pieces, about |
-|---|---:|
-| Christmas cracker | 214 billion |
-| Blue party hat | 87 billion |
-| White party hat | 78 billion |
-| Red party hat | 54 billion |
-| Purple party hat | 51 billion |
-| Yellow party hat | 39 billion |
-| Green party hat | 35 billion |
+## The hat was the junk
 
-A blue one was worth more than 600 [bonds](/glossary/runescape-3-bond/) that month, or some 24 years of membership.
+{{pair:rune-kiteshield:blue-partyhat}}
 
-## Why do people pay that?
+The hats came in Christmas crackers, together with a second prize. In 2001 that prize was what people wanted: a piece of rune armour was worth a fortune, and a paper hat did nothing.
 
-- **There are fewer every year.** Hats are lost with abandoned accounts, and none are added.
-- **Everybody sees it** on your head in the middle of town.
-- **It holds gold.** [Gold pieces](/glossary/gold-piece/) lose value over the years. Something scarce is a way to save.
+"The hat is the junk item," designer Mark Ogilvie said later. "It was intended to be the item you didn't want." Most went into the bank and were forgotten.
 
-## What else came from those years?
+## Do not open this
 
-| Item | Handed out |
-|---|---|
-| Disk of returning | July 2001 to February 2002 |
-| Pumpkin | 31 October 2001 |
-| Easter egg | 31 March 2002 |
-| Hallowe'en masks | 31 October 2002 |
-| Santa hat | 25 December 2002 |
+{{show:christmas-cracker}}
 
-Players call them [rares](/rs3/prices/rares/). The black party hat is different: it has been a rare Christmas prize every year since 2023.
+An unopened cracker costs as much as {{times:christmas-cracker:blue-partyhat}} blue hats. Open it, and a blue hat is the best thing you can get.
 
-## Is it a safe place for gold?
+## Purple was the rarest
 
-No. Jagex can release something similar. Only the golden party hat of 2021 has been declared discontinued for good. And there are few buyers: from 23 July to 21 December 2026, a blue one was sold on 64 of 152 days. If you need the gold this week, you take what you are offered. The [exchange](/learn/runescape-3-grand-exchange-explained/) keeps 2 percent, which is more than 1.7 billion on a blue hat.
+{{board:blue-partyhat:white-partyhat:red-partyhat:purple-partyhat:yellow-partyhat:green-partyhat}}
 
-If a stranger wants to sell you one in person and is in a hurry, walk away.
+Only 8 crackers in 100 held a purple hat, and 12 held a blue one. Blue still costs the most. Being rare is not enough, people have to want it.
 
-This is information, not financial advice.
+## Try selling one
+
+A blue hat was sold on 64 of the 152 days before 21 December 2026. On the other days there was no sale at all, and the exchange keeps 2 percent of every one.
+
+See what else was handed out once and never again: [the rares of RuneScape 3](/rs3/prices/rares/).

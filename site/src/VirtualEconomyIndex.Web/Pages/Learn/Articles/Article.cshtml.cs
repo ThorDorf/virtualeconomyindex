@@ -78,6 +78,11 @@ public sealed class ArticleModel(
     {
         ArgumentException.ThrowIfNullOrEmpty(articleSlug);
 
+        if (options.Value.MovedArticles.TryGetValue(articleSlug, out var newPath))
+        {
+            return RedirectPermanent(newPath);
+        }
+
         var notFound = await LoadDocumentAsync(LearnPaths.Article(articleSlug), cancellationToken);
         if (notFound is not null)
         {
@@ -174,6 +179,7 @@ public sealed class ArticleModel(
         var gameSlug = frontMatter.Game?.ToGameSlug();
         var games = await gameListQuery.GetAsync(cancellationToken);
         var candidates = (await ArticleList.ReadAllAsync(contentDocuments, cancellationToken))
+            .Where(article => options.Value.IsListed(article.UrlPath))
             .Where(article => GameGroups.IsOpen(article.GameSlug, games))
             .Where(article => article.GameSlug is null || gameSlug is null || article.GameSlug == gameSlug)
             .OrderByDescending(article => article.GameSlug == gameSlug)

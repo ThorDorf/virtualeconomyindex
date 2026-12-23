@@ -31,34 +31,28 @@ sources:  # at least 2 entries
 disclosure: none  # affiliate when the text contains a marketplace-link short code, otherwise none
 ---
 
-Every copy of a skin has its own float. 0 is as clean as it gets, 1 is as worn as it gets, and it decides which of five exteriors the copy has. Here is one rifle in four of them:
+{{pair:bowie-knife-crimson-web/field-tested:bowie-knife-crimson-web/battle-scarred}}
 
-{{items:pick:ak-47-redline/minimal-wear:ak-47-redline/field-tested:ak-47-redline/well-worn:ak-47-redline/battle-scarred}}
+The same knife, and the scratched one costs {{times:bowie-knife-crimson-web/battle-scarred:bowie-knife-crimson-web/field-tested}} times as much. Wear sets the price of a skin, but not always the way you think.
 
-## Which float is which exterior?
+Every copy gets a number between 0 and 1 when it is made. That number is its float, and it decides which of five names it carries.
 
 {{figure:wear-scale}}
 
-A float of exactly 0.15 is Field-Tested: the number on the border belongs to the more worn side. Within one exterior, copies still differ, and buyers pay more for a very low number.
+It never changes. You can play a thousand matches and your skin will not get a single scratch.
 
-## Why is there no Factory New Redline?
+## Clean can be worth a lot
 
-Each skin has its own lowest and highest float. This example starts at 0.10, so no copy can ever be [Factory New](/glossary/factory-new/):
+{{pair:glock-18-sand-dune/battle-scarred:glock-18-sand-dune/factory-new}}
 
-{{figure:float-range}}
+This is about the plainest skin there is. A clean one costs {{times:glock-18-sand-dune/factory-new:glock-18-sand-dune/battle-scarred}} times as much as a worn one.
 
-The Redline starts at 0.10 too. Look up any skin in the [float range tool](/cs2/tools/float-ranges/).
+The reason is in the numbers. Factory New ends at 0.07, and no Sand Dune is made below 0.06. Almost none fit in between.
 
-## How much does wear change the price?
+## Some skins are never clean
 
-{{table:variant-prices:ak-47-redline}}
+{{pair:ak-47-redline/field-tested:ak-47-redline/minimal-wear}}
 
-Every exterior is bought and sold on its own. A cleaner one usually costs more, but not always: some designs hardly show [wear](/glossary/wear/), and a few look better worn. The [page of the AK-47 | Redline](/cs2/items/ak-47-redline/) has the offers for each.
+There is no Factory New Redline. Every skin has its own lowest and highest float, and the Redline starts at 0.10, where Factory New has already ended. So Minimal Wear is the best there is, and it costs {{times:ak-47-redline/minimal-wear:ak-47-redline/field-tested}} times as much as a Field-Tested one.
 
-{{chart:item:ak-47-redline:90-days}}
-
-## Does a skin wear out when you play?
-
-No. The float is fixed when the skin is made and never changes, however many matches you play. Only a [trade-up](/learn/how-trade-up-contracts-work-in-counter-strike-2/) gives a new float, because it makes a new skin.
-
-You see the float of your own copy when you inspect it in the game.
+Look up how clean your skin can get in the [float range tool](/cs2/tools/float-ranges/).

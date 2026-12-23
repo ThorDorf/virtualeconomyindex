@@ -18,26 +18,43 @@ public sealed class StoryPanelFactory(
 {
     private const int HueSteps = 12;
 
+    /// <summary>Stands between an item and the game it is from.</summary>
+    private const char GameSeparator = '@';
+
     /// <summary>The game puts a star before the name of every knife and pair of gloves.</summary>
     private const char KnifeStar = '\u2605';
 
     /// <summary>From this amount on the cents say nothing.</summary>
     private const decimal WholeAmountStart = 100m;
 
+    /// <summary>From this amount on nobody reads the digits: 81,750,000,000 is 81.8B.</summary>
+    private const decimal CompactAmountStart = 1_000_000m;
+
     /// <summary>The slugs of the ordinary variant of an item, whose label says nothing to a reader.</summary>
     private static readonly string[] OrdinaryVariantSlugs = ["standard", "normal-quality"];
 
-    /// <summary>An item with its price, or null when it has no price now.</summary>
-    public async Task<(StoryPanel Panel, decimal Price)?> CreateAsync(string gameSlug, ItemReference reference, CancellationToken cancellationToken)
+    /// <summary>
+    /// The item <c>item-slug</c> or <c>item-slug/variant-slug</c> with its price, or null when it is unknown or has no price now.
+    /// With <c>@game-slug</c> behind it the item is one of another game, whose name is then printed.
+    /// </summary>
+    public async Task<(StoryPanel Panel, decimal Price)?> CreateAsync(string pageGameSlug, string argument, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(reference);
+        ArgumentNullException.ThrowIfNull(argument);
+        var parts = argument.Split(GameSeparator, 2);
+        var gameSlug = parts.Length == 2 ? parts[1] : pageGameSlug;
+        if (!ItemReference.TryParse(parts[0], out var reference))
+        {
+            return null;
+        }
+
         var item = await itemPageQuery.GetAsync(gameSlug, reference.ItemSlug, cancellationToken);
         if (item is null || item.FindVariant(reference.VariantSlug) is not { ReferencePrice: { } price } variant)
         {
             return null;
         }
 
-        return (Create(gameSlug, item, variant, price.Amount, await FindPathAsync(item, cancellationToken)), price.Amount);
+        var panel = Create(gameSlug, item, variant, price.Amount, await FindPathAsync(item, cancellationToken));
+        return (parts.Length == 2 ? panel with { Kind = item.Game.Name } : panel, price.Amount);
     }
 
     /// <summary>One version of an item, by the identifiers a case page gives, or null when it is not served.</summary>
@@ -69,6 +86,11 @@ public sealed class StoryPanelFactory(
         if (Math.Abs(amount) < WholeAmountStart)
         {
             return formatter.FormatPrice(amount);
+        }
+
+        if (Math.Abs(amount) >= CompactAmountStart)
+        {
+            return formatter.FormatCompactPrice(amount);
         }
 
         var whole = formatter.FormatPrice(Math.Round(amount, 0, MidpointRounding.AwayFromZero));

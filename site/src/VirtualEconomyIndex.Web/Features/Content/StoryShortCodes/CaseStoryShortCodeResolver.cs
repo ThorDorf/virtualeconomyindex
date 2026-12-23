@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
-using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 using VirtualEconomyIndex.Web.Pages.Containers.Case;
@@ -23,7 +22,7 @@ public sealed class CaseStoryShortCodeResolver(
 {
     internal const int MaximumCount = 200;
     private const string WallPartialPath = "~/Pages/EditorialBlocks/Story/_CaseWall.cshtml";
-    private const string BoardPartialPath = "~/Pages/EditorialBlocks/Story/_CaseBoard.cshtml";
+    private const string BoardPartialPath = "~/Pages/EditorialBlocks/Story/_StoryBoard.cshtml";
     private const int CentsPerDollar = 100;
 
     /// <summary>The colour of the money side of a comparison whose picture is the case itself.</summary>
@@ -134,9 +133,7 @@ public sealed class CaseStoryShortCodeResolver(
     {
         foreach (var choice in choices)
         {
-            if (ItemReference.TryParse(choice, out var reference)
-                && await panels.CreateAsync(gameSlug, reference, cancellationToken) is { } item
-                && item.Price <= budget)
+            if (await panels.CreateAsync(gameSlug, choice, cancellationToken) is { } item && item.Price <= budget)
             {
                 return new BlockShortCodeResult(ItemStoryShortCodeResolver.PanelsPartialPath, new StoryPanelsViewModel([item.Panel]));
             }
@@ -155,14 +152,14 @@ public sealed class CaseStoryShortCodeResolver(
         var entries = valued
             .Where(container => container.ValuationDate >= oldestDate)
             .Take(count)
-            .Select(container => new CaseBoardEntry(
+            .Select(container => new StoryBoardEntry(
                 container.ItemName,
                 container.ImageSourceUrl,
                 panels.Tint(container.ImageSourceUrl, gameSlug),
                 panels.Text("Cents", Math.Round(container.ReturnRatio!.Value * CentsPerDollar, 0, MidpointRounding.AwayFromZero)),
                 CasePageBodyBuilder.CasePath(gameSlug, container.Slug)))
             .ToList();
-        return entries.Count == 0 ? null : new BlockShortCodeResult(BoardPartialPath, new CaseBoardViewModel(entries, panels.Text("BoardNote")));
+        return entries.Count == 0 ? null : new BlockShortCodeResult(BoardPartialPath, new StoryBoardViewModel(entries, panels.Text("BoardNote")));
     }
 
     private static string ItemPath(string gameSlug, ContainerPageItemReadModel item) => $"/{gameSlug}/items/{item.Slug}/";
