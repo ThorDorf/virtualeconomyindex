@@ -90,6 +90,8 @@ public sealed class JobRunnerHarness : IAsyncDisposable
 
     public JobRunner Runner => provider.GetRequiredService<JobRunner>();
 
+    public JobCallActivity Activity => provider.GetRequiredService<JobCallActivity>();
+
     public DateTime NowUtc => TimeProvider.GetUtcNow().UtcDateTime;
 
     public IReadOnlyList<CapturedLogEntry> RunnerLogs =>

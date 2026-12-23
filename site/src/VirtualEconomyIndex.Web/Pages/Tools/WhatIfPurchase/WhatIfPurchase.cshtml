@@ -9,6 +9,7 @@
 @inject IDisplayFormatter Formatter
 @inject Microsoft.Extensions.Localization.IStringLocalizer<WhatIfPurchaseModel> Text
 @inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
+<require-style name="what-if" />
 @functions {
     private const string FormIdentifier = "what-if-form";
     private const int CardColumns = 4;

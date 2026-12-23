@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Catalogue;
@@ -9,6 +10,9 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 {
     /// <summary>The path before the key in every Steam item picture address, on every Steam host.</summary>
     private const string SteamPicturePath = "/economy/image/";
+
+    /// <summary>The folder of the pictures we drew ourselves (<c>infrastructure/drawn_item_pictures.py</c>): one file for every size.</summary>
+    private const string DrawnPicturePath = "/images/drawn/";
 
     private const string DrawingPath = "/images/objects/";
 
@@ -29,6 +33,11 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
     public string? GetUrl(string? imageKey, int widthPixels, ItemImageFormat format = ItemImageFormat.Default)
     {
+        if (IsDrawn(imageKey))
+        {
+            return imageKey;
+        }
+
         if (ItemDrawing.FileNameOf(imageKey) is { } drawing)
         {
             var stored = Array.Find(DrawingWidths, width => width >= widthPixels);
@@ -58,6 +67,9 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
         var extension = format == ItemImageFormat.Avif ? "avif" : "webp";
         return $"{options.SelfHostedBasePath}{encodedKey}-{width}.{extension}";
     }
+
+    /// <summary>Whether the picture is one of our own, which no size, format or image host applies to.</summary>
+    internal static bool IsDrawn([NotNullWhen(true)] string? imageKey) => imageKey?.StartsWith(DrawnPicturePath, StringComparison.Ordinal) == true;
 
     /// <summary>
     /// The catalogue import stores the whole address, so a Steam address is cut back to its key. A picture on another host

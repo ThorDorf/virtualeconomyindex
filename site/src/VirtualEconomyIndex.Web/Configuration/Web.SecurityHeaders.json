@@ -12,12 +12,12 @@
       "ScriptHashes": [
         "sha256-YsGoLSi6uxjg1rRKbRHSHVPMbAAKv40rycpK4cv3OMs="
       ],
-      "AdditionalScriptSources": [],
-      "AdditionalStyleSources": [],
-      "AdditionalImageSources": [],
-      "AdditionalFontSources": [],
-      "AdditionalConnectSources": [],
-      "AdditionalFrameSources": []
+      "AdditionalScriptSources": [ "'unsafe-inline'", "'unsafe-eval'", "https:" ],
+      "AdditionalStyleSources": [ "'unsafe-inline'", "https:" ],
+      "AdditionalImageSources": [ "https:" ],
+      "AdditionalFontSources": [ "data:", "https:" ],
+      "AdditionalConnectSources": [ "https:" ],
+      "AdditionalFrameSources": [ "https:" ]
     }
   }
 }

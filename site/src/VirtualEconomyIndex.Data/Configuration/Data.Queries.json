@@ -37,6 +37,7 @@
       "rs3": { "SameCategory": false },
       "mtg": { "SameCategory": true },
       "pokemon": { "SameCategory": true },
+      "yu-gi-oh": { "SameCategory": false },
       "rust": { "SameCategory": true },
       "dota2": { "SameCategory": true },
       "tf2": { "SameCategory": true },

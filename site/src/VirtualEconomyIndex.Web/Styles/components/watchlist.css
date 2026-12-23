@@ -81,6 +81,7 @@
   flex: none;
 }
 
+.watchlist__account,
 .watchlist__notice {
   margin-block: calc(var(--spacing) * 8);
   color: var(--color-ink-secondary);

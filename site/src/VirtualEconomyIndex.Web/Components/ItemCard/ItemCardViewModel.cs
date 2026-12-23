@@ -11,7 +11,8 @@ public sealed record ItemCardViewModel(
     string? EdgeClass,
     string Tint,
     string? Note = null,
-    string? WatchPath = null)
+    string? WatchPath = null,
+    string? CurrencyCode = null)
 {
     private const string Bar = " | ";
 

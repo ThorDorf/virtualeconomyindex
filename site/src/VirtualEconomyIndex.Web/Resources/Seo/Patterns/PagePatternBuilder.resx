@@ -64,10 +64,14 @@
   <data name="Collection.Description" xml:space="preserve"><value>All {count} skins in {collection} by rarity, with prices from {low} to {high} and 30-day change.</value></data>
   <data name="Collection.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Collection.Heading" xml:space="preserve"><value>{collection}</value></data>
-  <data name="Movers.Title" xml:space="preserve"><value>Biggest {gameTag} Skin Price {direction}: 24 Hours, 7 and 30 Days</value></data>
-  <data name="Movers.TitleWithoutGameTag" xml:space="preserve"><value>Biggest Skin Price {direction}: 24 Hours, 7 and 30 Days</value></data>
-  <data name="Movers.TitleShortest" xml:space="preserve"><value>Biggest Skin Price {direction}: 24 Hours and 7 Days</value></data>
-  <data name="Movers.Description" xml:space="preserve"><value>The {gameTag} skins that {movement} most in price, filtered for real trading volume. Updated daily.</value></data>
+  <data name="Movers.Title.CS2" xml:space="preserve"><value>Biggest {gameTag} Skin Price {direction}: 24 Hours, 7 and 30 Days</value></data>
+  <data name="Movers.Title" xml:space="preserve"><value>Biggest {gameTag} Item Price {direction}: 24 Hours, 7 and 30 Days</value></data>
+  <data name="Movers.TitleWithoutGameTag.CS2" xml:space="preserve"><value>Biggest Skin Price {direction}: 24 Hours, 7 and 30 Days</value></data>
+  <data name="Movers.TitleWithoutGameTag" xml:space="preserve"><value>Biggest Item Price {direction}: 24 Hours, 7 and 30 Days</value></data>
+  <data name="Movers.TitleShortest.CS2" xml:space="preserve"><value>Biggest Skin Price {direction}: 24 Hours and 7 Days</value></data>
+  <data name="Movers.TitleShortest" xml:space="preserve"><value>Biggest Item Price {direction}: 24 Hours and 7 Days</value></data>
+  <data name="Movers.Description.CS2" xml:space="preserve"><value>The {gameTag} skins that {movement} most in price, filtered for real trading volume. Updated daily.</value></data>
+  <data name="Movers.Description" xml:space="preserve"><value>The {gameTag} items that {movement} most in price, filtered for real trading volume. Updated every hour.</value></data>
   <data name="Movers.DescriptionExtension" xml:space="preserve"><value>Updated daily from live market data.</value></data>
   <data name="Movers.Heading" xml:space="preserve"><value>{gameTag} price {directionLowerCase}</value></data>
   <data name="Marketplace.Title" xml:space="preserve"><value>{marketplace} Fees, Price Level and Liquidity</value></data>

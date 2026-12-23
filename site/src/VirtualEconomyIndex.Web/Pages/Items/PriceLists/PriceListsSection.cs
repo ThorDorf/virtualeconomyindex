@@ -18,7 +18,6 @@ namespace VirtualEconomyIndex.Web.Pages.Items.PriceLists;
 public sealed partial class PriceListsSection(
     ItemPriceListReader reader,
     IOptions<ItemPriceListOptions> options,
-    IOptions<ItemPageOptions> itemPageOptions,
     IItemPictureColour pictureColour,
     IStringLocalizer<ItemPriceListModel> text,
     IStringLocalizer<PriceListsSection> sectionText,
@@ -64,12 +63,13 @@ public sealed partial class PriceListsSection(
         var list = await ReadWithinLimitAsync(gameSlug, lists[0], cancellationToken);
         var items = (list?.Rows ?? [])
             .Where(row => row.UrlPath is not null && row.Closes.Count > 1 && !string.Equals(row.Name, name, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(row => row.ImageSourceUrl is null)
             .Take(MaximumItems)
             .Select(row => new ItemGraphTileContent(
                 row.Name,
                 row.UrlPath!,
                 row.ImageSourceUrl,
-                pictureColour.GetHueStep(row.ImageSourceUrl, gameSlug) ?? (itemPageOptions.Value.GameTints.TryGetValue(gameSlug, out var tint) ? tint : null),
+                pictureColour.GetHueStep(row.ImageSourceUrl, gameSlug),
                 Price: row.Price,
                 ChangePercent: row.ChangeWindowPercent,
                 DailyCloses: [.. row.Closes.Select(close => close.Price)]))

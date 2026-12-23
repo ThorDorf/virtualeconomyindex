@@ -13,7 +13,8 @@ public sealed record ItemGridEntry(
     RarityGrade? Grade = null,
     string? Note = null,
     int? Tint = null,
-    string? WatchPath = null)
+    string? WatchPath = null,
+    string? CurrencyCode = null)
 {
     /// <summary>The <see cref="WatchPath"/> of a card that gets no star, because it shows a version whose address is not known.</summary>
     public const string NotWatchable = "none";

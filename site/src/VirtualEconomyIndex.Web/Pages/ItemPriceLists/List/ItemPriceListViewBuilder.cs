@@ -120,24 +120,24 @@ public sealed class ItemPriceListViewBuilder(
         // The large number and the line are the same figure: the price, or the price of one point of experience.
         var isTraining = lead.Experience > 0m;
         var divisor = isTraining ? lead.Experience : 1m;
-        var decimals = isTraining ? 1 : 0;
+        var scale = StageNumberScale.For(lead.Row.Price / divisor);
         var noteKey = isTraining ? listSlug + ".StageNote" : game.Lists[listSlug].IsRankedByValue ? "StageNoteMostTraded" : "StageNoteMove";
         var pageFormat = formatter.PageNumberFormat;
 
         // Gold is written out beside the number; every other currency is printed as on the item pages.
-        var isGold = isTraining || !pageFormat.IsCopper;
+        var isGold = isTraining || pageFormat.Suffix.Trim() == text["UnitGold"].Value;
         var image = game.Lists[listSlug].IsRankedByValue ? lead.Row.ImageSourceUrl : null;
         return stage with
         {
             ImageKey = image,
             Tint = pictureColour.GetHueStep(image, gameSlug) ?? stage.Tint,
-            Number = !isGold ? formatter.FormatPrice(lead.Row.Price) : (lead.Row.Price / divisor).ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture),
-            Unit = !isGold ? null : isTraining ? text["UnitPerExperience"].Value : text.ForGame("UnitGold", gameSlug),
+            Number = !isGold ? formatter.FormatPrice(lead.Row.Price) : isTraining ? (lead.Row.Price / divisor).ToString("N1", CultureInfo.InvariantCulture) : scale.Print(lead.Row.Price),
+            Unit = !isGold ? null : text[isTraining ? "UnitPerExperience" : "UnitGold"].Value,
             ChangePercent = lead.Row.ChangeWindowPercent,
             ChangeWindow = text.ForGame("StageChangeWindow", gameSlug),
             Note = noteKey == "StageNoteMove" && lead.Row.ChangeWindowPercent is null ? lead.Row.Name : text.ForGame(noteKey, gameSlug, lead.Row.Name),
-            Points = [.. lead.Row.Closes.Select(close => new ChartPoint(close.Date, close.Price / divisor))],
-            PointFormat = isGold ? new StageNumberFormat("", decimals) : pageFormat,
+            Points = [.. lead.Row.Closes.Select(close => new ChartPoint(close.Date, close.Price / divisor / (isGold && !isTraining ? scale.Size : 1m)))],
+            PointFormat = !isGold ? pageFormat : isTraining ? new StageNumberFormat(Decimals: 1) : scale.Format,
         };
     }
 

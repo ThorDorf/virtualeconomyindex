@@ -32,6 +32,14 @@ public sealed class AdsTxtTests
     }
 
     [Fact]
+    public async Task The_AdSense_account_is_named_as_soon_as_it_is_known()
+    {
+        using var response = await GetAsync(new() { ["Advertising:Networks:AdSense:PublisherIdentifier"] = "pub-0000000000000000" });
+
+        Assert.Equal("google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0\nOWNERDOMAIN=virtualeconomyindex.com\n", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task A_network_may_keep_the_file()
     {
         using var response = await GetAsync(new()

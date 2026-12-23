@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Items.PriceLists;
@@ -69,8 +70,7 @@ public sealed class PriceListsSectionTests
         var section = new PriceListsSection(
             new ItemPriceListReader(new FakeQuery(answer), Options.Create(options)),
             Options.Create(options),
-            Options.Create(new ItemPageOptions()),
-            new VirtualEconomyIndex.Web.Tests.Pages.Items.Variant.FakeItemPictureColour(),
+            new ItemPictureColour(Options.Create(new ItemPageOptions())),
             Localizer<ItemPriceListModel>(),
             Localizer<PriceListsSection>(),
             TimeProvider.System,

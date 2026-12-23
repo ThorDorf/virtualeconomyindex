@@ -1,0 +1,96 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
+using VirtualEconomyIndex.Data.Identity;
+using VirtualEconomyIndex.Web.Features.Accounts;
+using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
+using VirtualEconomyIndex.Web.Features.Accounts.SavedWatchlist;
+
+namespace VirtualEconomyIndex.Web.Pages.Account;
+
+/// <summary><c>/account/settings/</c>: the address, signing out, a copy of the data and the way to deletion.</summary>
+public sealed class SettingsModel(
+    UserManager<ApplicationUser> userManager,
+    SignInManager<ApplicationUser> signInManager,
+    IAlertService alertService,
+    AlertText alertText,
+    ISavedWatchlistService savedWatchlistService,
+    IStringLocalizer<SettingsModel> text) : AccountPageModel
+{
+    public const string ActionField = "action";
+    public const string SignOutAction = "sign-out";
+    public const string SignOutEverywhereAction = "sign-out-everywhere";
+    public const string DownloadAction = "download";
+
+    private const string DownloadFileName = "virtual-economy-index-account.json";
+
+    private static readonly JsonSerializerOptions DownloadOptions = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+
+    public string? Address { get; private set; }
+
+    protected override string PageTitle => text["Title"].Value;
+
+    protected override string PagePath => AccountPaths.Settings;
+
+    public async Task<IActionResult> OnGetAsync()
+    {
+        if (await userManager.GetUserAsync(User) is not { } user)
+        {
+            return await LeaveAsync();
+        }
+
+        Address = user.Email;
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync([FromForm(Name = ActionField)] string? action, CancellationToken cancellationToken)
+    {
+        if (action == SignOutAction || await userManager.GetUserAsync(User) is not { } user)
+        {
+            return await LeaveAsync();
+        }
+
+        switch (action)
+        {
+            case SignOutEverywhereAction:
+                await userManager.UpdateSecurityStampAsync(user);
+                return await LeaveAsync();
+            case DownloadAction:
+                return File(await BuildDownloadAsync(user, cancellationToken), "application/json", DownloadFileName);
+            default:
+                return BadRequest();
+        }
+    }
+
+    private async Task<IActionResult> LeaveAsync()
+    {
+        await signInManager.SignOutAsync();
+        return SeeOther("/");
+    }
+
+    private async Task<byte[]> BuildDownloadAsync(ApplicationUser user, CancellationToken cancellationToken)
+    {
+        var alerts = await alertService.ListAsync(user.Id, cancellationToken);
+        return JsonSerializer.SerializeToUtf8Bytes(
+            new
+            {
+                user.Email,
+                user.CreatedAtUtc,
+                user.LastSignedInAtUtc,
+                Alerts = alerts.Select(entry => new
+                {
+                    Item = entry.Item?.DisplayName,
+                    Page = entry.Item?.Path,
+                    Condition = alertText.Condition(entry.Alert, entry.Item),
+                    State = entry.Alert.State.ToString(),
+                    entry.Alert.IsRepeating,
+                    entry.Alert.CreatedAtUtc,
+                    entry.Alert.LastTriggeredAtUtc,
+                    entry.Alert.TriggerCount,
+                }),
+                Watchlist = await savedWatchlistService.ListAsync(user.Id, cancellationToken),
+            },
+            DownloadOptions);
+    }
+}

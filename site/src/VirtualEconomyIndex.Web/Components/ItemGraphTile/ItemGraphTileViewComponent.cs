@@ -40,7 +40,7 @@ public sealed class ItemGraphTileViewComponent : ViewComponent
                 CultureInfo.InvariantCulture,
                 $"{graph.PolylinePoints} {GraphWidth - RendererPadding},{GraphHeight + GroundHeight} {RendererPadding},{GraphHeight + GroundHeight}");
 
-        var valueText = content.ValueText ?? (content.Price is { } price ? PriceText(price) : null);
+        var valueText = content.ValueText ?? (content.Price is { } price ? formatter.FormatShortPrice(price) : null);
         var model = new ItemGraphTileViewModel(
             content.Name,
             content.Url,
@@ -57,9 +57,6 @@ public sealed class ItemGraphTileViewComponent : ViewComponent
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/ItemGraphTile/Default.cshtml", model);
     }
-
-    /// <summary>A price in the currency of a game can have twelve digits, which no tile can hold: from a million on it is short.</summary>
-    private string PriceText(decimal price) => formatter.PricesAreConvertible ? formatter.FormatPrice(price) : formatter.FormatMarketValue(price);
 
     /// <summary>Ink with an arrow: green and red text are not readable on every item colour.</summary>
     private string ChangeText(decimal changePercent)

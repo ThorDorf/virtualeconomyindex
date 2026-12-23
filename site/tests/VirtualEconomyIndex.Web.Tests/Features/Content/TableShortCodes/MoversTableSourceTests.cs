@@ -53,7 +53,7 @@ public sealed class MoversTableSourceTests
             return Task.FromResult(count is null
                 ? null
                 : new MoversReadModel(
-                    new MoversGameReadModel(1, "cs2", "Counter-Strike 2"),
+                    new MoversGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
                     windowKey,
                     direction,
                     ObservedAtUtc,

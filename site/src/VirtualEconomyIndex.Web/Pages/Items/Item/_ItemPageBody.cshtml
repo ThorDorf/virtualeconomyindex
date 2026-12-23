@@ -15,7 +15,14 @@
 @{
   var item = Model.Context.Item;
   var wording = GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson);
-  var priceBasis = Model.PriceSourceUrl is null ? Text.ForGame("PriceBasis", wording) : Text.ForGame("PriceBasis", GameText.WordingOf(item.Game.Slug, item.Item.AttributesJson));
+
+  // A game with several markets names their number; an item for sale in one of them has no middle price. PLEX has a market of its own.
+  var marketCount = Model.Context.SelectedVariant?.MarketplaceCount ?? 0;
+  var ofItem = Text["PriceBasis." + item.Game.Slug + "." + item.Item.Slug];
+  var oneMarketBasis = ofItem.ResourceNotFound ? Text["PriceBasisOneMarket." + item.Game.Slug] : ofItem;
+  var priceBasis = Model.PriceSourceUrl is null ? Text.ForGame("PriceBasis", wording)
+    : marketCount == 1 && !oneMarketBasis.ResourceNotFound ? oneMarketBasis.Value
+    : Text.ForGame("PriceBasis", GameText.WordingOf(item.Game.Slug, item.Item.AttributesJson), marketCount);
   if (Model.ShownVariantLabel is { } variantLabel)
   {
     var ofGame = Text["PriceBasisVariant." + item.Game.Slug, variantLabel];
@@ -31,7 +38,7 @@
     trail.Add(new BreadcrumbItem(item.Item.Name, null));
   }
 }
-<div class="item-stage@(Model.HasPicture || Model.Card is not null ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 || Model.Versions.Count > 0 ? " item-stage--with-variants" : null)" id="chart" data-stage data-item-tint="@Model.Tint" data-colour-ink="@Model.Colour?.Ink">
+<div class="item-stage@(Model.HasPicture || Model.Card is not null ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 || Model.Versions.Count > 0 ? " item-stage--with-variants" : null)@(Model.LongNumberClass is null ? null : " " + Model.LongNumberClass)" id="chart" data-stage data-item-tint="@Model.Tint" data-colour-ink="@Model.Colour?.Ink">
   <div class="item-stage__ground">@if (Model.Colour is not null)
     {<svg class="item-stage__colour" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="@Model.Colour.Hex" /></svg>}<vc:stage-graph points="@Model.History" format="@Model.HistoryFormat" /></div>
   <vc:breadcrumb trail="@trail" />
@@ -79,7 +86,7 @@
       }
       else
       {
-        <vc:price-display amount="@Model.HeadlineAmount" change-percent="@(periodChange?.Percent ?? Model.ChangePercent24Hours)" change-window="@(periodChange is null ? Text["Window24Hours"].Value : Text["WindowDays", periodChange.Days].Value)" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
+        <vc:price-display amount="@Model.HeadlineAmount" change-percent="@(periodChange?.Percent ?? Model.ChangePercent24Hours)" change-window="@(periodChange is null ? Text["Window24Hours"].Value : Text[periodChange.Days == 1 ? "WindowOneDay" : "WindowDays", periodChange.Days].Value)" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
         <p class="item-stage__note"><span data-stage-note>@(Model.LastKnownPriceText ?? priceBasis)</span>
           @if (Model.PriceSourceUrl is not null)
           {
@@ -118,6 +125,7 @@
       {
         <a class="item-stage__button" href="@Model.PriceListLink.Url">@Model.PriceListLink.Text</a>
       }
+      <vc:alert-link path="@(Model.ShownVariantUrl ?? ViewContext.HttpContext.Request.Path.Value!)" />
     </div>
   </div>
 </div>

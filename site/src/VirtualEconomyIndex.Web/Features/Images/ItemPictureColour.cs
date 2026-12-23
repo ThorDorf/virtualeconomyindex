@@ -39,6 +39,11 @@ public sealed class ItemPictureColour(IOptions<ItemPageOptions> options) : IItem
             return null;
         }
 
+        if (ItemImageUrlProvider.IsDrawn(imageSourceUrl))
+        {
+            return options.Value.PictureTints.TryGetValue(imageSourceUrl, out var drawnStep) ? drawnStep : null;
+        }
+
         if (ItemDrawing.IsDrawing(imageSourceUrl))
         {
             return GetDrawingHue(imageSourceUrl!);

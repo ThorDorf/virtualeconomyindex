@@ -20,6 +20,7 @@ public sealed partial class ReferencePriceChangeStep(
     IReferencePriceChangeStore store,
     IOptions<ReferencePriceChangesOptions> changesOptions,
     IOptions<ReferencePriceJobOptions> jobOptions,
+    PriceConfirmationRule confirmationRule,
     TimeProvider timeProvider,
     ILogger<ReferencePriceChangeStep> logger) : IReferencePriceStep
 {
@@ -100,6 +101,19 @@ public sealed partial class ReferencePriceChangeStep(
             checked((byte)score));
     }
 
+    /// <summary>The changes of a card without those that one odd sale made.</summary>
+    internal static ReferencePriceChangeRow OnlyConfirmed(ReferencePriceChangeRow row, IReadOnlyList<decimal> closes, PriceConfirmationRule rule)
+    {
+        return row with
+        {
+            ChangePercent24Hours = Confirmed(row.ChangePercent24Hours),
+            ChangePercent7Days = Confirmed(row.ChangePercent7Days),
+            ChangePercent30Days = Confirmed(row.ChangePercent30Days),
+        };
+
+        decimal? Confirmed(decimal? change) => change is { } percent && rule.IsConfirmed(percent, closes) ? change : null;
+    }
+
     /// <summary>A change that does not fit the column <c>DECIMAL(9,4)</c> comes from a wrong price, not from the market: it is not shown.</summary>
     private static decimal? Storable(decimal? percent) => percent < 99_999m ? percent : null;
 
@@ -124,6 +138,8 @@ public sealed partial class ReferencePriceChangeStep(
         var hourly = ToLookup(await store.ReadHourlyPricesAsync(chunk, now - HourlyLookBack, cancellationToken).ConfigureAwait(false));
         var week = ToLookup(await store.ReadDailyClosesAsync(chunk, today.AddDays(-WeekDays), cancellationToken).ConfigureAwait(false));
         var month = ToLookup(await store.ReadDailyClosesAsync(chunk, today.AddDays(-MonthDays), cancellationToken).ConfigureAwait(false));
+        var cardCloses = (await store.ReadTradingCardClosesAsync(chunk, today.AddDays(-MonthDays - 1), cancellationToken).ConfigureAwait(false))
+            .ToLookup(row => row.VariantIdentifier, row => row.Price);
         var oldestSeenAtUtc = now - TimeSpan.FromMinutes(jobOptions.Value.MaximumAgeMinutes);
         var volumes = (await store.ReadVolumesAsync(chunk, oldestSeenAtUtc, cancellationToken).ConfigureAwait(false))
             .ToDictionary(row => row.VariantIdentifier, row => row.SalesCountLast24Hours);
@@ -136,13 +152,14 @@ public sealed partial class ReferencePriceChangeStep(
                 continue;
             }
 
-            rows.Add(Calculate(
+            var row = Calculate(
                 variant,
                 current,
                 hourly.GetValueOrDefault(variant),
                 week.GetValueOrDefault(variant),
                 month.GetValueOrDefault(variant),
-                volumes.TryGetValue(variant, out var volume) ? volume : null));
+                volumes.TryGetValue(variant, out var volume) ? volume : null);
+            rows.Add(current.Price is { } price && cardCloses.Contains(variant) ? OnlyConfirmed(row, [.. cardCloses[variant], price], confirmationRule) : row);
         }
 
         await store.UpdateAsync(rows, cancellationToken).ConfigureAwait(false);

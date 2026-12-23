@@ -114,7 +114,7 @@ public sealed class TcgCsvArchiveClient(
             if (FindFolder(entry.Name) is { } folder)
             {
                 remaining--;
-                prices.AddRange((await TcgCsvResponseParser.ParsePricesAsync(new MemoryStream(buffer, 0, entry.Size, writable: false), cancellationToken)).Select(price => (folders[folder], price)));
+                prices.AddRange((await TcgCsvResponseParser.ParsePricesAsync(new MemoryStream(buffer, 0, entry.Size, writable: false), settings.MaximumOfferToMarketPriceRatio, cancellationToken)).Select(price => (folders[folder], price)));
             }
         }
 

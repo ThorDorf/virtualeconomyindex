@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Fees;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
 using VirtualEconomyIndex.Domain.Catalogue;
@@ -21,9 +22,6 @@ using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
 
 namespace VirtualEconomyIndex.Web.Pages.Marketplaces.Comparison;
-
-/// <summary>One fee that is confirmed for both marketplaces.</summary>
-public sealed record ComparisonFeeRow(string Name, string First, string Second);
 
 /// <summary>
 /// Two marketplaces side by side, <c>/marketplaces/{a}-vs-{b}/</c> (task WEB-038; product specification section 3.13). The
@@ -55,7 +53,11 @@ public sealed class MarketplaceComparisonModel(
 
     public MarketplaceVisit SecondVisit { get; private set; } = null!;
 
-    public IReadOnlyList<string> Verdict { get; private set; } = [];
+    /// <summary>The same measures of both, one round each.</summary>
+    public IReadOnlyList<ComparisonRoundRow> Rounds { get; private set; } = [];
+
+    /// <summary>The fees that one number cannot state on at least one side, both sides in a sentence.</summary>
+    public IReadOnlyList<string> FeesInWords { get; private set; } = [];
 
     public IReadOnlyList<ItemGridEntry> CheaperOnFirst { get; private set; } = [];
 
@@ -64,13 +66,8 @@ public sealed class MarketplaceComparisonModel(
     /// <summary>Shared items that cost the same on both.</summary>
     public int EqualCount => Comparison.OverlapCount - Comparison.CheaperCountFirst - Comparison.CheaperCountSecond;
 
-    /// <summary>The fees that are confirmed for both; a fee of one alone compares nothing.</summary>
-    public IReadOnlyList<ComparisonFeeRow> FeeRows { get; private set; } = [];
-
-    /// <summary>Items with a current price on each marketplace; <c>null</c> while there are none.</summary>
-    public int? FirstCoverage { get; private set; }
-
-    public int? SecondCoverage { get; private set; }
+    /// <summary>Whether the fees of both are confirmed; a fee of one alone compares nothing.</summary>
+    public bool HasFees => Comparison.First.Fees.IsConfirmed && Comparison.Second.Fees.IsConfirmed;
 
     /// <summary>Up to four other comparisons that share a marketplace with this one (playbook section 6.2).</summary>
     public IReadOnlyList<(string Text, string Path)> OtherComparisons { get; private set; } = [];
@@ -110,14 +107,15 @@ public sealed class MarketplaceComparisonModel(
 
         Comparison = comparison;
         var marketplaces = (await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces;
-        FirstCoverage = CoverageOf(marketplaces, comparison.First);
-        SecondCoverage = CoverageOf(marketplaces, comparison.Second);
         FirstVisit = VisitOf(comparison.First);
         SecondVisit = VisitOf(comparison.Second);
-        Verdict = ComparisonVerdictBuilder.Build(comparison, FirstCoverage, SecondCoverage).Select(VerdictText).ToList();
+        Rounds = ComparisonRoundBuilder
+            .Build(comparison, CoverageOf(marketplaces, comparison.First), CoverageOf(marketplaces, comparison.Second))
+            .Select(round => RowOf(comparison, round))
+            .ToList();
+        FeesInWords = BuildFeesInWords(comparison);
         CheaperOnFirst = BuildCards(comparison, cheaperOnFirst: true);
         CheaperOnSecond = BuildCards(comparison, cheaperOnFirst: false);
-        FeeRows = BuildFeeRows(comparison);
         OtherComparisons = await BuildOtherComparisonsAsync(marketplaces, comparison, cancellationToken);
         var updatedAtUtc = marketplaces
             .Where(marketplace => IsOneOf(comparison, marketplace.MarketplaceIdentifier))
@@ -200,11 +198,87 @@ public sealed class MarketplaceComparisonModel(
                 ? text["NoOverlap"].Value
                 : text["CheaperNote", formatter.FormatCount(cheaperCount, CountContext.Table), formatter.FormatCount(comparison.OverlapCount, CountContext.Table)].Value);
 
-    private string VerdictText(ComparisonVerdict verdict) => verdict.Kind switch
+    private ComparisonRoundRow RowOf(MarketplaceVersusReadModel comparison, ComparisonRound round)
     {
-        ComparisonVerdictKind.LowerPrice => text["Verdict.LowerPrice", formatter.FormatSharePercent(verdict.Value), verdict.Marketplace, verdict.OtherMarketplace].Value,
-        ComparisonVerdictKind.LowerSellerFee => text["Verdict.LowerSellerFee", verdict.Marketplace, formatter.FormatSharePercent(verdict.Value), verdict.OtherMarketplace, formatter.FormatSharePercent(verdict.OtherValue!.Value)].Value,
-        _ => text["Verdict.LargerCoverage", verdict.Marketplace, formatter.FormatCount((long)verdict.Value, CountContext.Table), verdict.OtherMarketplace, formatter.FormatCount((long)verdict.OtherValue!.Value, CountContext.Table)].Value,
+        Func<decimal, string> format = round.Kind switch
+        {
+            ComparisonRoundKind.Price => value => formatter.FormatPrice(value),
+            ComparisonRoundKind.Coverage => value => formatter.FormatCount((long)value, CountContext.Table),
+            _ => value => formatter.FormatSharePercent(value),
+        };
+        return new ComparisonRoundRow(
+            text["Round." + round.Kind].Value,
+            format(round.First),
+            format(round.Second),
+            BarOf(round.First),
+            BarOf(round.Second),
+            round.Better,
+            RoundText(comparison, round));
+
+        decimal BarOf(decimal value) => round.Largest == 0m ? 0m : value / round.Largest * Hundred;
+    }
+
+    private string? RoundText(MarketplaceVersusReadModel comparison, ComparisonRound round)
+    {
+        var first = comparison.First;
+        var second = comparison.Second;
+        if (round.Kind == ComparisonRoundKind.Price)
+        {
+            return round.Better switch
+            {
+                ComparisonSide.First => text["PriceText", formatter.FormatSharePercent(round.Second - round.First), first.Name, second.Name].Value,
+                ComparisonSide.Second => text["PriceText", formatter.FormatSharePercent(round.First - round.Second), second.Name, first.Name].Value,
+                _ => text["PriceTextEqual"].Value,
+            };
+        }
+
+        if (round.Kind == ComparisonRoundKind.Coverage)
+        {
+            return text["CoverageText", formatter.FormatCount(comparison.OverlapCount, CountContext.Table)].Value;
+        }
+
+        // A fee that varies is explained in words.
+        var notes = new[] { (first.Name, Note: NoteOf(first.Fees.Notes, round.Kind)), (second.Name, Note: NoteOf(second.Fees.Notes, round.Kind)) }
+            .Where(side => side.Note is not null)
+            .Select(side => text["FeeNote", side.Name, side.Note!].Value)
+            .ToList();
+        return notes.Count == 0 ? null : string.Join(' ', notes);
+    }
+
+    private List<string> BuildFeesInWords(MarketplaceVersusReadModel comparison)
+    {
+        if (!HasFees)
+        {
+            return [];
+        }
+
+        var first = comparison.First.Fees;
+        var second = comparison.Second.Fees;
+        var fees = new (ComparisonRoundKind Kind, decimal? First, decimal? Second)[]
+        {
+            (ComparisonRoundKind.SellerFee, first.Schedule.SellerFeePercent, second.Schedule.SellerFeePercent),
+            (ComparisonRoundKind.BuyerFee, first.Schedule.BuyerFeePercent, second.Schedule.BuyerFeePercent),
+            (ComparisonRoundKind.DepositFee, first.Schedule.DepositFeePercent, second.Schedule.DepositFeePercent),
+            (ComparisonRoundKind.WithdrawalFee, first.Schedule.WithdrawalFeePercent, second.Schedule.WithdrawalFeePercent),
+        };
+        return fees
+            .Where(fee => fee.First is null || fee.Second is null)
+            .Select(fee => (fee.Kind, First: WordsOf(first, fee.Kind, fee.First), Second: WordsOf(second, fee.Kind, fee.Second)))
+            .Where(fee => fee.First is not null && fee.Second is not null)
+            .Select(fee => text["FeeInWords", text["Round." + fee.Kind].Value, comparison.First.Name, fee.First!, comparison.Second.Name, fee.Second!].Value)
+            .ToList();
+
+        string? WordsOf(MarketplaceFeeSettings fees, ComparisonRoundKind kind, decimal? percent) =>
+            NoteOf(fees.Notes, kind) ?? (percent is { } value ? formatter.FormatSharePercent(value) : null);
+    }
+
+    private static string? NoteOf(MarketplaceFeeNotes notes, ComparisonRoundKind kind) => kind switch
+    {
+        ComparisonRoundKind.SellerFee => notes.Seller,
+        ComparisonRoundKind.BuyerFee => notes.Buyer,
+        ComparisonRoundKind.DepositFee => notes.Deposit,
+        ComparisonRoundKind.WithdrawalFee => notes.Withdrawal,
+        _ => null,
     };
 
     /// <summary>The largest gaps in favour of one marketplace, one card per item: its price there and how far that is below the other.</summary>
@@ -223,28 +297,6 @@ public sealed class MarketplaceComparisonModel(
             Note: ItemGridEntry.NoteOf(VariantLabels.Shown(gap.Item.VariantLabel), text["Gap", formatter.FormatSharePercent((gap.Higher - gap.Lower) / gap.Higher * Hundred), cheaperOnFirst ? comparison.Second.Name : comparison.First.Name].Value),
             WatchPath: ItemGridEntry.NotWatchable))
         .ToList();
-
-    private List<ComparisonFeeRow> BuildFeeRows(MarketplaceVersusReadModel comparison)
-    {
-        var first = comparison.First.Fees;
-        var second = comparison.Second.Fees;
-        if (!first.IsConfirmed || !second.IsConfirmed)
-        {
-            return [];
-        }
-
-        var fees = new (string Key, decimal? First, decimal? Second)[]
-        {
-            ("SellerFee", first.Schedule.SellerFeePercent, second.Schedule.SellerFeePercent),
-            ("BuyerFee", first.Schedule.BuyerFeePercent, second.Schedule.BuyerFeePercent),
-            ("DepositFee", first.Schedule.DepositFeePercent, second.Schedule.DepositFeePercent),
-            ("WithdrawalFee", first.Schedule.WithdrawalFeePercent, second.Schedule.WithdrawalFeePercent),
-        };
-        return fees
-            .Where(fee => fee.First is not null && fee.Second is not null)
-            .Select(fee => new ComparisonFeeRow(text[fee.Key].Value, formatter.FormatSharePercent(fee.First!.Value), formatter.FormatSharePercent(fee.Second!.Value)))
-            .ToList();
-    }
 
     /// <summary>The comparisons that are served and share a marketplace with this one: the indexed ones first, then those with the most items.</summary>
     private async Task<IReadOnlyList<(string Text, string Path)>> BuildOtherComparisonsAsync(

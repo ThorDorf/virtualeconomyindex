@@ -2,7 +2,7 @@ namespace VirtualEconomyIndex.Web.Components.ItemGraphTile;
 
 /// <summary>What a tile shows about one item, or about a text that has an item or a line of its own. Everything but the name and the address may be missing.</summary>
 /// <param name="Name">The item name, such as "AK-47 | Redline".</param>
-/// <param name="Url">The item page.</param>
+/// <param name="Url">The item page, or null for a tile that leads nowhere, such as a sum.</param>
 /// <param name="ImageKey">The catalogue's <c>icon_url</c>.</param>
 /// <param name="TintHue">The stored background hue, 0 to 11.</param>
 /// <param name="Price">The reference price in US dollars.</param>
@@ -11,7 +11,7 @@ namespace VirtualEconomyIndex.Web.Components.ItemGraphTile;
 /// <param name="Caption">Words in place of the price, such as "4 minute read"; null prints the price. The name is then the title of a text, a heading of level 3.</param>
 public sealed record ItemGraphTileContent(
     string Name,
-    string Url,
+    string? Url,
     string? ImageKey = null,
     int? TintHue = null,
     decimal? Price = null,

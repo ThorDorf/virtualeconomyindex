@@ -78,7 +78,7 @@ An index follows a fixed group of items over time. It starts at a round base val
 Virtual Economy Index sells no items and no gil, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
   <data name="Introduction.EVE" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
 
-Prices are in ISK, as items stand on the regional market. We read the sell orders in the five big trade hubs: Jita, Amarr, Dodixie, Rens and Hek. They come from the interface that CCP, the developer of the game, offers for this.
+Prices are in ISK, as items stand on the regional market. We read the sell orders in the five big trade hubs: Jita, Amarr, Dodixie, Rens and Hek. The price of an item is its lowest sell order in Jita, where most of the trade is. The orders come from the interface that CCP, the developer of the game, offers for this.
 
 An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
 
@@ -133,6 +133,10 @@ Mods and arcanes have two prices: unranked and at their highest rank.</value></d
   <data name="IndexNote" xml:space="preserve"><value>The whole market in one number, daily close</value></data>
   <data name="IndexAction" xml:space="preserve"><value>See the index</value></data>
   <data name="NewestHeading" xml:space="preserve"><value>Newest cases</value></data>
+  <data name="MoversLink" xml:space="preserve"><value>See everything that moved today</value></data>
+  <data name="GameTitle" xml:space="preserve"><value>Higher or lower?</value></data>
+  <data name="GameLead" xml:space="preserve"><value>Two items, one price. Guess whether the other one costs more, ten times in a row.</value></data>
+  <data name="GameAction" xml:space="preserve"><value>Play today’s round</value></data>
   <data name="SurpriseHeading" xml:space="preserve"><value>Not sure what to look for?</value></data>
   <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
   <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>

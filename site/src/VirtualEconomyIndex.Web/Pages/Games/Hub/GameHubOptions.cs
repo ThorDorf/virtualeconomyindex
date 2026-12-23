@@ -54,6 +54,10 @@ public sealed class GameHubOptions
     /// </summary>
     public Dictionary<string, int> ShowpieceMinimumTradedDays { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The number of these cards; the other categories are folded away.</summary>
+    [Range(1, 100)]
+    public int ShowpieceCategoryCount { get; set; } = 12;
+
     /// <summary>A larger rise in a week comes from a single odd sale of a thinly traded item, not from the market, so it is not shown among them.</summary>
     [Range(1, 10000)]
     public decimal RisingItemMaximumChangePercent { get; set; } = 60;

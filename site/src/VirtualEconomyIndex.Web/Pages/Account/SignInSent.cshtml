@@ -1,0 +1,11 @@
+@page "/account/sign-in/sent/"
+@model VirtualEconomyIndex.Web.Pages.Account.SignInSentModel
+@using VirtualEconomyIndex.Web.Features.Accounts
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.SignInSentModel> Text
+<div class="account-page">
+  <header class="page-header">
+    <h1>@Text["Heading"]</h1>
+    <p>@Text["Lead", Model.ExpiryMinutes]</p>
+  </header>
+  <p>@Text["NotThere"] <a href="@AccountPaths.SignIn">@Text["TryAgain"]</a></p>
+</div>
