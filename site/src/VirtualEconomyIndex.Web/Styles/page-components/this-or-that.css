@@ -156,6 +156,15 @@ a.this-or-that__question:hover {
   background: var(--game-mark-wrong);
 }
 
+.this-or-that__other {
+  display: inline-block;
+  margin-block-start: 12px;
+  padding: 8px 12px;
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
 @media (min-aspect-ratio: 1/1) {
   .this-or-that button.price-game__panel,
   .this-or-that button.price-game__panel:first-of-type,

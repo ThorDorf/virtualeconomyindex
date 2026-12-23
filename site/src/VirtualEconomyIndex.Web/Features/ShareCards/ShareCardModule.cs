@@ -40,6 +40,8 @@ public sealed partial class ShareCardModule : IFeatureModule, IEndpointModule
             AnswerAsync(context, factory.ForHigherOrLowerAsync(gameSlug, result, context.RequestAborted)));
         Map(endpoints, ShareCardPaths.ThisOrThatRoute, (string result, HttpContext context, ShareCardFactory factory) =>
             AnswerAsync(context, Task.FromResult(factory.ForThisOrThat(result))));
+        Map(endpoints, ShareCardPaths.OnePriceIsALieRoute, (string result, HttpContext context, ShareCardFactory factory) =>
+            AnswerAsync(context, Task.FromResult(factory.ForOnePriceIsALie(result))));
         Map(endpoints, ShareCardPaths.IndexRoute, (string indexSlug, HttpContext context, ShareCardFactory factory) =>
             AnswerAsync(context, factory.ForIndexAsync(indexSlug, context.RequestAborted)));
     }

@@ -16,6 +16,8 @@ internal sealed class SaleCountsQuery(VirtualEconomyIndexDbContext context) : IS
         decimal minimumPrice,
         int minimumMarketplaceCount,
         int maximumCount,
+        DateTime? calculatedSinceUtc,
+        int? maximumNameLength,
         CancellationToken cancellationToken) =>
         await (
                 from item in context.Set<Item>().AsNoTracking()
@@ -27,6 +29,8 @@ internal sealed class SaleCountsQuery(VirtualEconomyIndexDbContext context) : IS
                     && price.Price != null
                     && price.Price >= minimumPrice
                     && price.MarketplaceCount >= minimumMarketplaceCount
+                    && (calculatedSinceUtc == null || price.CalculatedAtUtc >= calculatedSinceUtc)
+                    && (maximumNameLength == null || item.Name.Length <= maximumNameLength)
                 orderby price.ListedValue descending, price.VariantIdentifier
                 select new { price.VariantIdentifier, price.Price })
             .Take(maximumCount)
@@ -66,4 +70,25 @@ internal sealed class SaleCountsQuery(VirtualEconomyIndexDbContext context) : IS
             .GroupBy(daily => daily.VariantIdentifier)
             .Select(variant => new { VariantIdentifier = variant.Key, SaleCount = variant.Sum(daily => daily.Volume!.Value) })
             .ToDictionaryAsync(variant => variant.VariantIdentifier, variant => variant.SaleCount, cancellationToken);
+
+    public async Task<IReadOnlyDictionary<int, SoldValueReadModel>> GetSoldValuesAsync(
+        IReadOnlyCollection<int> variantIdentifiers,
+        string sourceName,
+        DateOnly first,
+        DateOnly last,
+        CancellationToken cancellationToken)
+    {
+        var sold = await context.Set<SourcePriceDaily>()
+            .AsNoTracking()
+            .Where(daily => variantIdentifiers.Contains(daily.VariantIdentifier) && daily.SourceName == sourceName && daily.PriceDate >= first && daily.PriceDate <= last && daily.Volume > 0)
+            .GroupBy(daily => daily.VariantIdentifier)
+            .Select(variant => new
+            {
+                VariantIdentifier = variant.Key,
+                Units = variant.Sum(daily => (decimal)daily.Volume!.Value),
+                Value = variant.Sum(daily => daily.PriceAmount * daily.Volume!.Value),
+            })
+            .ToListAsync(cancellationToken);
+        return sold.ToDictionary(variant => variant.VariantIdentifier, variant => new SoldValueReadModel(variant.Value / variant.Units, variant.Value));
+    }
 }
