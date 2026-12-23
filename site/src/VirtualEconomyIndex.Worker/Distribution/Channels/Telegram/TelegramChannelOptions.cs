@@ -11,4 +11,7 @@ public sealed class TelegramChannelOptions
 
     /// <summary>The public name of the channel, such as <c>@virtualeconomyindex</c>.</summary>
     public string ChannelIdentifier { get; set; } = string.Empty;
+
+    /// <summary>The words that open the page.</summary>
+    public string LinkTitle { get; set; } = "See the live price and full graph";
 }

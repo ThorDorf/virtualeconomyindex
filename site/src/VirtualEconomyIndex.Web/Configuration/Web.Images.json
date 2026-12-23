@@ -1,4 +1,11 @@
 {
+  "Jobs": {
+    "StoredPictureJob": {
+      "Enabled": true,
+      "IntervalSeconds": 21600,
+      "RunAtStartup": true
+    }
+  },
   "Images": {
     "Mode": "SteamHotLink",
     "SteamBaseUrl": "https://community.akamai.steamstatic.com/economy/image/",
@@ -7,6 +14,18 @@
     "ScryfallBaseUrl": "https://cards.scryfall.io/",
     "ScryfallSizeNames": { "64": "thumb", "128": "thumb", "256": "thumb", "512": "grid" },
     "ScryfallWidths": { "thumb": 146, "grid": 488, "display": 672 },
-    "ScryfallExtension": ".webp"
+    "ScryfallExtension": ".webp",
+    "WholePictureBaseUrls": [
+      "https://web.poecdn.com/image/",
+      "https://repoe-fork.github.io/poe2/Art/"
+    ],
+    "SmallPictureBaseUrls": [
+      "https://web.poecdn.com/image/Art/",
+      "https://repoe-fork.github.io/poe2/Art/"
+    ],
+    "StoredPictures": {
+      "osrs": "https://secure.runescape.com/m=itemdb_oldschool/obj_big.gif?id=",
+      "rs3": "https://secure.runescape.com/m=itemdb_rs/obj_big.gif?id="
+    }
   }
 }

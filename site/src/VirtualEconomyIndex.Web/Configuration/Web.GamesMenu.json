@@ -2,13 +2,13 @@
   "GamesMenu": {
     "Games": {
       "cs2": { "ShortName": "CS2", "Drawing": "crate-orange", "Tint": 3 },
-      "osrs": { "ShortName": "OSRS", "Drawing": "coins-orange", "Tint": 2 },
-      "rs3": { "ShortName": "RS3", "Drawing": "crown-blue", "Tint": 8 },
+      "osrs": { "ShortName": "OSRS", "Drawing": "https://secure.runescape.com/m=itemdb_oldschool/obj_big.gif?id=20997", "Tint": 2 },
+      "rs3": { "ShortName": "RS3", "Drawing": "https://secure.runescape.com/m=itemdb_rs/obj_big.gif?id=1042", "Tint": 8 },
       "mtg": { "ShortName": "Magic", "Drawing": "card-red", "Tint": 0 },
       "pokemon": { "ShortName": "Pokémon", "Drawing": "pack-teal", "Tint": 6 },
       "yu-gi-oh": { "ShortName": "Yu-Gi-Oh!", "Drawing": "card-violet", "Tint": 9 },
-      "poe": { "ShortName": "PoE", "Drawing": "orb-orange", "Tint": 1 },
-      "poe2": { "ShortName": "PoE 2", "Drawing": "orb-teal", "Tint": 5 },
+      "poe": { "ShortName": "PoE", "Drawing": "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyModValues.png", "Tint": 1 },
+      "poe2": { "ShortName": "PoE 2", "Drawing": "https://repoe-fork.github.io/poe2/Art/2DItems/Currency/CurrencyModValues.webp", "Tint": 5 },
       "hypixel-skyblock": { "ShortName": "SkyBlock", "Drawing": "pickaxe-teal", "Tint": 5 },
       "albion": { "ShortName": "Albion", "Drawing": "shield-green", "Tint": 4 },
       "ffxiv": { "ShortName": "FFXIV", "Drawing": "crystal-blue", "Tint": 7 },
