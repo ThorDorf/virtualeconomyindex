@@ -13,6 +13,9 @@ namespace VirtualEconomyIndex.Web.Components.SiteHeader;
 /// <param name="GameLinks">The pages of the current game, for the row below the bar.</param>
 /// <param name="SignInLabel">The text of the sign-in link.</param>
 /// <param name="SignInPath">The target of the sign-in link; null while accounts are switched off, and the link is then left out.</param>
+/// <param name="SearchPath">The search page, for the header of the front page.</param>
+/// <param name="SearchLabel">The accessible name of the link to it.</param>
+/// <param name="ProfileLabel">The text of the sign-in link on the front page.</param>
 public sealed record SiteHeaderViewModel(
     string SiteName,
     string HomePath,
@@ -23,7 +26,10 @@ public sealed record SiteHeaderViewModel(
     IReadOnlyList<SiteHeaderLink> SiteLinks,
     IReadOnlyList<SiteHeaderLink> GameLinks,
     string SignInLabel,
-    string? SignInPath)
+    string? SignInPath,
+    string SearchPath,
+    string SearchLabel,
+    string ProfileLabel)
 {
     /// <summary>The links with an icon, for the bar at the foot of a phone.</summary>
     public IReadOnlyList<SiteHeaderLink> FootLinks => [.. SiteLinks.Where(link => link.Icon is not null)];

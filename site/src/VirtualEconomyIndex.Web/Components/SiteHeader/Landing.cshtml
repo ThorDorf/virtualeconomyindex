@@ -1,0 +1,11 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderViewModel
+@* The front page has one question, "which game?", so its header holds only the name, the search and the way to the profile. *@
+<header class="landing-header">
+  <a class="landing-header__name" href="@Model.HomePath">@Model.SiteName</a>
+  <a href="@Model.SearchPath"><icon name="search" size="24" /><span class="visually-hidden">@Model.SearchLabel</span></a>
+  @if (Model.SignInPath is not null)
+  {
+      <a href="@Model.SignInPath"><icon name="user" size="24" /><span>@Model.ProfileLabel</span></a>
+  }
+</header>

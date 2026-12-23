@@ -72,10 +72,13 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
             SiteLinks: BuildSiteLinks(headerEntries, gamePages, requestPath),
             GameLinks: BuildLinks([.. gamePages.Where(entry => entry.InPlaceOf is null && entry.Path != hub)], requestPath),
             SignInLabel: localizer["SignIn"].Value,
-            SignInPath: configuration.GetValue<bool>(AccountsEnabledKey) ? SignInPath : null);
+            SignInPath: configuration.GetValue<bool>(AccountsEnabledKey) ? SignInPath : null,
+            SearchPath: Pages.Search.Results.SearchModel.SearchPath,
+            SearchLabel: localizer["Search"].Value,
+            ProfileLabel: localizer["Profile"].Value);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
-        return View("/Components/SiteHeader/Default.cshtml", model);
+        return View(requestPath == HomePath ? "/Components/SiteHeader/Landing.cshtml" : "/Components/SiteHeader/Default.cshtml", model);
     }
 
     /// <summary>The header stands on the error pages too, so a failure costs the pictures and not the page.</summary>

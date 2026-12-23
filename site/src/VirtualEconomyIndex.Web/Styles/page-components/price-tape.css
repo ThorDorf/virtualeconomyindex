@@ -1,0 +1,121 @@
+/*
+  The moving prices at the top of a dark page. The page around it gives the light. The run holds the prices twice or more in
+  equal parts, and moves by one half.
+*/
+.price-tape {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  height: 40px;
+  overflow: hidden;
+  border-block-end: 1px solid rgb(255 255 255 / 0.12);
+  background: oklch(0.17 0.06 var(--light-hue));
+  color: #fff;
+}
+
+.price-tape__run {
+  display: flex;
+  flex: none;
+  animation: price-tape 170s linear infinite;
+}
+
+.price-tape:hover .price-tape__run,
+.price-tape:has(input:checked) .price-tape__run,
+.price-tape__run:has(:focus-visible) {
+  animation-play-state: paused;
+}
+
+@keyframes price-tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.price-tape ul {
+  display: flex;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.price-tape a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 39px;
+  padding-inline: 16px;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.price-tape a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+
+.price-tape .item-image {
+  width: 30px;
+  height: 26px;
+  border-radius: 0;
+  background: transparent;
+  image-rendering: auto;
+}
+
+.price-tape__change[data-direction="gain"] {
+  color: #7ff0ad;
+}
+
+.price-tape__change[data-direction="loss"] {
+  color: #ffaaa0;
+}
+
+.price-tape__stop {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  background: oklch(0.17 0.06 var(--light-hue));
+  box-shadow: -12px 0 14px oklch(0.17 0.06 var(--light-hue));
+  cursor: pointer;
+}
+
+/* Two bars while the prices move, a triangle while they stand. */
+.price-tape__stop::after {
+  content: "";
+  width: 4px;
+  height: 12px;
+  border: solid rgb(255 255 255 / 0.7);
+  border-width: 0 4px;
+}
+
+.price-tape__stop:has(:checked)::after {
+  width: 0;
+  height: 0;
+  border-width: 7px 0 7px 12px;
+  border-color: transparent transparent transparent rgb(255 255 255 / 0.7);
+}
+
+.price-tape__stop:has(:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-tape {
+    overflow-x: auto;
+  }
+
+  .price-tape__run {
+    animation: none;
+  }
+
+  .price-tape__stop {
+    display: none;
+  }
+}
