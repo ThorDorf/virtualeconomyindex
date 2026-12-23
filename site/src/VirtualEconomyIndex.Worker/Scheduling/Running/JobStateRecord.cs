@@ -28,6 +28,6 @@ public sealed record JobStateRecord(
     /// <summary>The part of the row that decides whether the job is due (architecture section 4.1 step 5).</summary>
     public JobProgressSnapshot ToSnapshot()
     {
-        return new JobProgressSnapshot(HasPendingWork, LastStepFinishedAtUtc, LastCompletedRunStartedAtUtc, CreatedAtUtc);
+        return new JobProgressSnapshot(HasPendingWork, LastStepFinishedAtUtc, LastCompletedRunStartedAtUtc, CreatedAtUtc, ConsecutiveFailureCount > 0);
     }
 }
