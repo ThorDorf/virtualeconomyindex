@@ -1,6 +1,6 @@
-/* size-budget-bytes: 704 */
+/* size-budget-bytes: 720 */
 // The picture that is tapped grows into the large picture of the page it leads to. Browsers without page transitions just open the page.
-const parts = ".item-card, .item-graph-tile, .market-map__tile, .budget-row__item";
+const parts = ".item-card, .item-graph-tile, .market-map__tile, .budget-row__item, .item-wall__tile";
 let tapped = [];
 
 const release = () => {
