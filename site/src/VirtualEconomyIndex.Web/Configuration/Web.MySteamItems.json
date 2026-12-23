@@ -5,7 +5,6 @@
   "MySteamItems": {
     "IsListed": false,
     "GameSlugs": [ "cs2", "rust", "dota2", "tf2" ],
-    "FramedGameSlugs": [ "dota2" ],
     "KeepMinutes": 60,
     "MaximumKeptResults": 500,
     "BusyWaitSeconds": 4,

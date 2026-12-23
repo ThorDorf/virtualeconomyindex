@@ -27,6 +27,7 @@
   <data name="Copied" xml:space="preserve"><value>Copied</value></data>
   <data name="Save" xml:space="preserve"><value>Save picture</value></data>
   <data name="ShareText" xml:space="preserve"><value>My Steam items. What are yours worth?</value></data>
+  <data name="EveryGame" xml:space="preserve"><value>Add my other games</value></data>
   <data name="Compared" xml:space="preserve"><value>The change is measured on the items that had a price in January: {0}% of the total.</value></data>
   <data name="NotCompared" xml:space="preserve"><value>Too few of these items had a price in January to say what the year did.</value></data>
   <data name="Incomplete" xml:space="preserve"><value>Steam stopped answering before every game was read. Try again in a few minutes for the rest.</value></data>

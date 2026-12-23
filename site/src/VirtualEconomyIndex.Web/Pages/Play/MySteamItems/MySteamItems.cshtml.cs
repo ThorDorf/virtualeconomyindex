@@ -46,6 +46,12 @@ public sealed class MySteamItemsModel(
     [BindProperty(SupportsGet = true, Name = "read")]
     public string? Step { get; set; }
 
+    /// <summary>Present when the visitor wants the other games in the picture too.</summary>
+    [BindProperty(SupportsGet = true, Name = "all")]
+    public string? EveryGame { get; set; }
+
+    public bool HasMoreGames => Read!.Games.Count < options.Value.GameSlugs.Count;
+
     public MySteamItemsRead? Read { get; private set; }
 
     /// <summary>What went wrong, as the key of its text; null when nothing did.</summary>
@@ -87,6 +93,12 @@ public sealed class MySteamItemsModel(
         {
             Problem = "Expired";
             return Page();
+        }
+
+        if (EveryGame is not null && Read.State == MySteamItemsState.Done && HasMoreGames)
+        {
+            (Read.IsEveryGameWanted, Read.IsIncomplete, Read.State) = (true, false, MySteamItemsState.Reading);
+            return SeeOther($"{MySteamItemsPaths.Page}?result={Read.Token}");
         }
 
         if (Read.State == MySteamItemsState.Reading)

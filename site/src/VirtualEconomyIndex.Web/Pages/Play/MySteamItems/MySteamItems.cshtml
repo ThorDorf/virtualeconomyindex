@@ -11,7 +11,7 @@
 <section class="my-items" data-item-tint="@Model.Hue">
     @if (summary is not null)
     {
-        var picture = MySteamItemsPaths.Picture(Model.Read!.Token);
+        var picture = $"{MySteamItemsPaths.Picture(Model.Read!.Token)}?games={Model.Read.Games.Count}";
         <require-script name="share-picture" />
         <h1 class="visually-hidden">@text["Heading"], @summary.Year</h1>
         <img class="my-items__picture" src="@picture" width="@MySteamItemsPicture.Width" height="@MySteamItemsPicture.Height" alt="@text["PictureAlternative", Count(summary.PieceCount), MySteamItemsPicture.Money(summary.Total)]" />
@@ -20,13 +20,17 @@
             <button type="button" class="my-items__button" data-copy data-copied-text="@text["Copied"]" hidden>@text["CopyPicture"]</button>
             <a class="my-items__button" href="@picture" download="my-steam-items-@(summary.Year).png">@text["Save"]</a>
         </div>
+        @if (Model.HasMoreGames)
+        {
+            <a class="my-items__link" href="?result=@Model.Read.Token&amp;all=1" rel="nofollow">@text["EveryGame"]</a>
+        }
     }
     else if (Model.Read is { State: MySteamItemsState.Reading } read)
     {
         <div class="my-items__words" role="status">
             <h1 class="my-items__heading">@text["ReadingHeading"]</h1>
             <ol class="my-items__games">
-                @for (var index = 0; index < Model.Games.Count; index++)
+                @for (var index = 0; index < (read.IsEveryGameWanted ? Model.Games.Count : Math.Min(Model.Games.Count, read.Games.Count + 1)); index++)
                 {
                     var game = Model.Games[index];
                     var found = read.Games.FirstOrDefault(entry => entry.GameSlug == game.Slug);

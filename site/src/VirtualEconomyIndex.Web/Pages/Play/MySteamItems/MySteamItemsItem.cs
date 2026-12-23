@@ -1,7 +1,6 @@
 namespace VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
 
 /// <summary>One kind of item in the inventory, with all pieces of it.</summary>
-/// <param name="GameSlug">The game it belongs to.</param>
 /// <param name="Title">What it is called, such as "Redline".</param>
 /// <param name="Kind">What it is, such as "AK-47, Field-Tested", or empty.</param>
 /// <param name="ImageKey">The key of its picture, or null.</param>
@@ -9,7 +8,7 @@ namespace VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
 /// <param name="Quantity">How many pieces there are.</param>
 /// <param name="Price">Today's price of one.</param>
 /// <param name="StartPrice">The price of one at the start of the year, or null.</param>
-public sealed record MySteamItemsItem(string GameSlug, string Title, string Kind, string? ImageKey, string? PagePath, int Quantity, decimal Price, decimal? StartPrice)
+public sealed record MySteamItemsItem(string Title, string Kind, string? ImageKey, string? PagePath, int Quantity, decimal Price, decimal? StartPrice)
 {
     public decimal Value => Price * Quantity;
 

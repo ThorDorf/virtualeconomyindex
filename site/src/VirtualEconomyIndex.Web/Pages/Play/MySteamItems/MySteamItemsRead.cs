@@ -28,6 +28,9 @@ public sealed class MySteamItemsRead(string token, SteamProfileReference profile
     /// <summary>The pieces of each game read so far, in the order of the games.</summary>
     public IReadOnlyList<MySteamItemsGameRead> Games { get; set; } = [];
 
+    /// <summary>The visitor asked for the other games too. Without it the reading ends at the first game with a price: every request counts against Steam's limit.</summary>
+    public bool IsEveryGameWanted { get; set; }
+
     /// <summary>Steam stopped answering after the first game, so the others are missing.</summary>
     public bool IsIncomplete { get; set; }
 

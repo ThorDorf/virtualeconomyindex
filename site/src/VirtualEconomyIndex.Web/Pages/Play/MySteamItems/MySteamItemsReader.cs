@@ -4,7 +4,7 @@ using VirtualEconomyIndex.Ingestion.SteamInventory;
 namespace VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
 
 /// <summary>
-/// Reads an inventory from Steam while its visitor waits, one game per call. One visitor at a time: the others ask again, so a rush
+/// Reads an inventory from Steam while its visitor waits, one game per call, and stops at the first game with a price unless the visitor wants them all. One visitor at a time: the others ask again, so a rush
 /// of visitors never becomes a rush of requests. The pause between two requests is <c>Connectors:SteamInventory:RateLimit</c>.
 /// </summary>
 public sealed class MySteamItemsReader(ISteamInventoryClient client, IOptions<MySteamItemsOptions> options) : IDisposable
@@ -45,7 +45,10 @@ public sealed class MySteamItemsReader(ISteamInventoryClient client, IOptions<My
             }
 
             await ReadNextGameAsync(read, read.SteamIdentifier, prices);
-            if (read.State == MySteamItemsState.Reading && (read.IsIncomplete || read.Games.Count == options.Value.GameSlugs.Count))
+            var isEnough = read.IsIncomplete
+                || read.Games.Count == options.Value.GameSlugs.Count
+                || (!read.IsEveryGameWanted && read.Games.Any(game => game.Items.Count > 0));
+            if (read.State == MySteamItemsState.Reading && isEnough)
             {
                 read.Summary = MySteamItemsSummary.Create(prices.Year, read.Games.SelectMany(game => game.Items), options.Value);
                 read.State = MySteamItemsState.Done;

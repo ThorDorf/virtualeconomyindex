@@ -34,8 +34,6 @@ public sealed class MySteamItemsPicture(
 
     /// <summary>How much further down everything reaches when there is no line about the best item.</summary>
     private const int RoomWithoutBest = 110;
-    /// <summary>The bevelled edge of such a photograph, which is cut away.</summary>
-    private const int FrameEdge = 7;
     private const int QuantityHeight = 40;
     private const int FootTop = 1238;
 
@@ -60,7 +58,7 @@ public sealed class MySteamItemsPicture(
     {
         ArgumentNullException.ThrowIfNull(summary);
 
-        var shown = summary.Items.Where(item => !string.IsNullOrEmpty(item.ImageKey)).Take(options.Value.MaximumPictures).ToList();
+        var shown = summary.Items.Where(item => !string.IsNullOrEmpty(item.ImageKey)).DistinctBy(item => item.ImageKey).Take(options.Value.MaximumPictures).ToList();
         var best = summary.BestKeep;
         var loaded = await Task.WhenAll(shown.Append(best).Select(async item =>
             item is null ? null : await pictures.ReadAsync(item.ImageKey, SourceSide, hasPixels: false, cancellationToken)));
@@ -92,7 +90,7 @@ public sealed class MySteamItemsPicture(
 
     internal static string Percent(decimal percent) => (percent >= 0m ? "+" : "−") + Math.Abs(percent).ToString("#,##0", CultureInfo.InvariantCulture) + "%";
 
-    private void AppendItems(StringBuilder svg, List<(MySteamItemsItem Item, ItemPicture Picture)> tiles, int bottom)
+    private static void AppendItems(StringBuilder svg, List<(MySteamItemsItem Item, ItemPicture Picture)> tiles, int bottom)
     {
         if (tiles.Count == 0)
         {
@@ -115,7 +113,7 @@ public sealed class MySteamItemsPicture(
             for (var column = 0; column < rows[row]; column++, index++)
             {
                 var left = Margin + column * (width + Gap);
-                AppendPicture(svg, tiles[index].Item, tiles[index].Picture, left, top, width, pictureHeight);
+                AppendPicture(svg, tiles[index].Picture, left, top, width, pictureHeight);
                 if (tiles[index].Item.Quantity > 1)
                 {
                     AppendText(labels, (int)(left + width / 2), (int)(top + height), 32, 600, string.Create(CultureInfo.InvariantCulture, $"{tiles[index].Item.Quantity:#,##0}×"), "middle");
@@ -128,21 +126,12 @@ public sealed class MySteamItemsPicture(
         svg.Append("</g>").Append(labels);
     }
 
-    private void AppendPicture(StringBuilder svg, MySteamItemsItem item, ItemPicture picture, double left, double top, double width, double height)
+    private static void AppendPicture(StringBuilder svg, ItemPicture picture, double left, double top, double width, double height)
     {
         var scale = Math.Min(width / picture.Width, height / picture.Height);
         var (shownWidth, shownHeight) = (picture.Width * scale, picture.Height * scale);
         var (x, y) = (left + (width - shownWidth) / 2, top + (height - shownHeight) / 2);
-        var clip = string.Empty;
-        if (options.Value.FramedGameSlugs.Contains(item.GameSlug) || pictureColour.IsFramed(item.ImageKey))
-        {
-            // A photograph with its own background, as in Dota 2, is a card and not a cut-out object.
-            var identifier = string.Create(CultureInfo.InvariantCulture, $"card-{x:0}-{y:0}");
-            Append(svg, $"<defs><clipPath id=\"{identifier}\" clipPathUnits=\"userSpaceOnUse\"><rect x=\"{x + FrameEdge:0.#}\" y=\"{y + FrameEdge:0.#}\" width=\"{shownWidth - 2 * FrameEdge:0.#}\" height=\"{shownHeight - 2 * FrameEdge:0.#}\" rx=\"24\" ry=\"24\"/></clipPath></defs>");
-            clip = $" clip-path=\"url(#{identifier})\"";
-        }
-
-        Append(svg, $"<g{clip}><image x=\"{x:0.#}\" y=\"{y:0.#}\" width=\"{shownWidth:0.#}\" height=\"{shownHeight:0.#}\" xlink:href=\"{picture.Address}\"/></g>");
+        Append(svg, $"<image x=\"{x:0.#}\" y=\"{y:0.#}\" width=\"{shownWidth:0.#}\" height=\"{shownHeight:0.#}\" xlink:href=\"{picture.Address}\"/>");
     }
 
     private void AppendTotal(StringBuilder svg, MySteamItemsSummary summary, int room)
@@ -176,7 +165,7 @@ public sealed class MySteamItemsPicture(
         if (picture is not null)
         {
             svg.Append("<g filter=\"url(#shadow)\">");
-            AppendPicture(svg, best, picture, left, Top, BoxWidth, BoxHeight);
+            AppendPicture(svg, picture, left, Top, BoxWidth, BoxHeight);
             svg.Append("</g>");
             left += BoxWidth + Gap;
         }

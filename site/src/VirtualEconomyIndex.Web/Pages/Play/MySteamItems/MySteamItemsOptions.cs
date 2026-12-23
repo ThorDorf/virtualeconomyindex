@@ -17,9 +17,6 @@ public sealed class MySteamItemsOptions
     [MinLength(1)]
     public IList<string> GameSlugs { get; init; } = [];
 
-    /// <summary>The games whose pictures are photographs with their own background; they get round corners.</summary>
-    public IList<string> FramedGameSlugs { get; init; } = [];
-
     /// <summary>How long a result stays in memory. It is never written to disk or to the database.</summary>
     [Range(15, 1440)]
     public int KeepMinutes { get; set; } = 60;

@@ -22,7 +22,7 @@ public sealed class MySteamItemsPrices(IOwnedItemsQuery query, IOptions<MySteamI
             if (quantity > 0 && known.TryGetValue(marketName, out var item))
             {
                 var name = HigherOrLowerItemName.Of(item.ItemName, item.VariantLabel, item.CategoryPath);
-                items.Add(new MySteamItemsItem(gameSlug, name.Title, name.Kind, item.ImageSourceUrl, item.PagePath, quantity, item.Price, item.StartPrice));
+                items.Add(new MySteamItemsItem(name.Title, name.Kind, item.ImageSourceUrl, item.PagePath, quantity, item.Price, item.StartPrice));
             }
         }
 
