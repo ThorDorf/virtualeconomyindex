@@ -46,15 +46,9 @@ Virtual Economy Index sells no items and no ISK, and it links to nobody who does
   <data name="Introduction.GW2" xml:space="preserve"><value>Every price is the lowest sell offer on the trading post, read from the game every hour. Older days come from DataWars2, a project of the community.
 
 The trading post keeps 15 percent of every sale. We sell no items and no gold, and nothing here is advice to buy or sell.</value></data>
-  <data name="Introduction.Rust" xml:space="preserve"><value>Prices are the lowest asks at Waxpeer, Skinport and rust.tm, read every half hour. The Steam Community Market is not among them and usually costs more. When only one or two copies are for sale, one seller sets the price.
-
-We sell nothing, and nothing here is advice to buy or sell. This site is not affiliated with or endorsed by Facepunch Studios.</value></data>
-  <data name="Introduction.Dota 2" xml:space="preserve"><value>Prices are the lowest asks at Waxpeer, Skinport and market.dota2.net, read every half hour. The Steam Community Market is not among them and usually costs more. When only one or two copies are for sale, one seller sets the price.
-
-We sell nothing, and nothing here is advice to buy or sell. This site is not affiliated with or endorsed by Valve Corporation.</value></data>
-  <data name="Introduction.TF2" xml:space="preserve"><value>Prices are the lowest asks at Waxpeer, Skinport and tf2.tm, read every half hour. The Steam Community Market is not among them and usually costs more. When only one or two copies are for sale, one seller sets the price.
-
-We sell nothing, and nothing here is advice to buy or sell. This site is not affiliated with or endorsed by Valve Corporation.</value></data>
+  <data name="Introduction.Rust" xml:space="preserve"><value>{0} skin prices from Waxpeer, Skinport and rust.tm, read every half hour. They are what sellers ask, not what was paid. The more copies are for sale, the more the price can be trusted.</value></data>
+  <data name="Introduction.Dota 2" xml:space="preserve"><value>{0} item prices from Waxpeer, Skinport and market.dota2.net, read every half hour. They are what sellers ask, not what was paid. The more copies are for sale, the more the price can be trusted.</value></data>
+  <data name="Introduction.TF2" xml:space="preserve"><value>{0} item prices from Waxpeer, Skinport and tf2.tm, read every half hour. They are what sellers ask, not what was paid. The more copies are for sale, the more the price can be trusted.</value></data>
   <data name="Introduction.Warframe" xml:space="preserve"><value>Every price is the lowest offer in platinum of a player who is online on warframe.market. Older days are averages of the trades players reported there.
 
 Mods and arcanes have two prices: unranked and at their highest rank.</value></data>

@@ -11,8 +11,8 @@ public interface ISourceHistoryImportStore
     /// <summary>Every variant of the game that has a market hash name.</summary>
     Task<IReadOnlyList<ImportVariant>> ReadVariantsAsync(short gameIdentifier, CancellationToken cancellationToken);
 
-    /// <summary>The default variants of the game with the most sales in the last 30 days, by any source's window statistics; those without a sale are left out.</summary>
-    Task<IReadOnlyList<ImportVariant>> ReadMostSoldVariantsAsync(short gameIdentifier, int maximumCount, CancellationToken cancellationToken);
+    /// <summary>The default variants of the game with the most money listed (<paramref name="mostListedCount"/>), then those with the most sales in the last 30 days, by any source's window statistics; the others without a sale are left out.</summary>
+    Task<IReadOnlyList<ImportVariant>> ReadVariantsOfOtherGameAsync(short gameIdentifier, int mostListedCount, int maximumCount, CancellationToken cancellationToken);
 
     /// <summary>
     /// The item, variant and container pages of the open cohorts, and those that would fill the next planned cohort: the unreleased

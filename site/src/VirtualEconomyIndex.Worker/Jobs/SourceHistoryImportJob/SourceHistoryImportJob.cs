@@ -92,11 +92,11 @@ public sealed partial class SourceHistoryImportJob(
         {
             foreach (var otherGame in otherGames)
             {
-                var mostSold = await store.ReadMostSoldVariantsAsync(otherGame.Identifier, options.Value.MaximumItemsOfOtherGames, cancellationToken);
+                var variantsOfGame = await store.ReadVariantsOfOtherGameAsync(otherGame.Identifier, options.Value.MostListedItemsOfOtherGames, options.Value.MaximumItemsOfOtherGames, cancellationToken);
                 var clientsOfGame = enabledClients.Where(client => Serves(client, otherGame)).ToList();
-                if (mostSold.Count > 0)
+                if (variantsOfGame.Count > 0)
                 {
-                    walks.AddRange(StartWalks(clientsOfGame, state, new GameSeries(otherGame, SourceHistoryImportOrder.CreateBySaleCount(mostSold)), isMainGame: false));
+                    walks.AddRange(StartWalks(clientsOfGame, state, new GameSeries(otherGame, SourceHistoryImportOrder.CreateForOtherGame(variantsOfGame)), isMainGame: false));
                 }
             }
         }

@@ -39,15 +39,30 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
         WHERE variant.game_identifier = @gameIdentifier AND variant.market_hash_name IS NOT NULL
         """;
 
-    private const string MostSoldVariantsStatement = """
-        SELECT variant.identifier, variant.item_identifier, variant.market_hash_name, MAX(statistic.volume) AS sale_count
-        FROM source_sales_statistics AS statistic
-        JOIN item_variants AS variant ON variant.identifier = statistic.variant_identifier
-        JOIN items AS item ON item.identifier = variant.item_identifier AND item.default_variant_identifier = variant.identifier
-        WHERE variant.game_identifier = @gameIdentifier AND variant.market_hash_name IS NOT NULL
-            AND statistic.window_days = 30 AND statistic.volume > 0
-        GROUP BY variant.identifier, variant.item_identifier, variant.market_hash_name
-        ORDER BY sale_count DESC, variant.identifier
+    private const string VariantsOfOtherGameStatement = """
+        WITH candidate AS (
+            SELECT variant.identifier, variant.item_identifier, variant.market_hash_name,
+                COALESCE(sold.sale_count, 0) AS sale_count,
+                COALESCE(reference_price.listed_value, 0) AS listed_value,
+                ROW_NUMBER() OVER (ORDER BY COALESCE(reference_price.listed_value, 0) DESC, variant.identifier) AS listed_place
+            FROM item_variants AS variant
+            JOIN items AS item ON item.identifier = variant.item_identifier AND item.default_variant_identifier = variant.identifier
+            LEFT JOIN reference_prices AS reference_price ON reference_price.variant_identifier = variant.identifier
+            LEFT JOIN (
+                SELECT statistic.variant_identifier, MAX(statistic.volume) AS sale_count
+                FROM source_sales_statistics AS statistic
+                WHERE statistic.window_days = 30
+                GROUP BY statistic.variant_identifier
+            ) AS sold ON sold.variant_identifier = variant.identifier
+            WHERE variant.game_identifier = @gameIdentifier AND variant.market_hash_name IS NOT NULL
+        ),
+        placed AS (
+            SELECT candidate.*, listed_value > 0 AND listed_place <= @mostListedCount AS is_most_listed FROM candidate
+        )
+        SELECT identifier, item_identifier, market_hash_name, sale_count, listed_value, is_most_listed
+        FROM placed
+        WHERE is_most_listed OR sale_count > 0
+        ORDER BY is_most_listed DESC, sale_count DESC, identifier
         LIMIT @maximumCount
         """;
 
@@ -117,17 +132,19 @@ public sealed class SourceHistoryImportStore(MySqlDataSource dataSource) : ISour
                 reader.GetDecimal(8)),
             cancellationToken).ConfigureAwait(false);
 
-    public async Task<IReadOnlyList<ImportVariant>> ReadMostSoldVariantsAsync(short gameIdentifier, int maximumCount, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<ImportVariant>> ReadVariantsOfOtherGameAsync(short gameIdentifier, int mostListedCount, int maximumCount, CancellationToken cancellationToken) =>
         await ReadAsync(
-            MostSoldVariantsStatement,
+            VariantsOfOtherGameStatement,
             command =>
             {
                 command.Parameters.AddWithValue("@gameIdentifier", gameIdentifier);
+                command.Parameters.AddWithValue("@mostListedCount", mostListedCount);
                 command.Parameters.AddWithValue("@maximumCount", maximumCount);
             },
-            reader => new ImportVariant(reader.GetInt32(0), reader.GetInt32(1), reader.GetString(2), IsDefaultVariant: true, ContainerIdentifier: null, ListedValue: 0m)
+            reader => new ImportVariant(reader.GetInt32(0), reader.GetInt32(1), reader.GetString(2), IsDefaultVariant: true, ContainerIdentifier: null, reader.GetDecimal(4))
             {
                 SaleCount = Convert.ToInt32(reader.GetValue(3), CultureInfo.InvariantCulture),
+                IsMostListed = Convert.ToInt32(reader.GetValue(5), CultureInfo.InvariantCulture) == 1,
             },
             cancellationToken).ConfigureAwait(false);
 
