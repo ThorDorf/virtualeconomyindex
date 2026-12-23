@@ -100,10 +100,10 @@ public sealed class ItemListPageModelTests : IDisposable
     [Fact]
     public async Task The_filters_reach_the_query_and_a_filtered_view_has_no_summary()
     {
-        var (model, result) = await GetWeaponAsync("?rarity=rarity_ancient_weapon&price-from=1.50&price-to=200&sort=price");
+        var (model, result) = await GetWeaponAsync("?rarity=rarity_ancient_weapon&exterior=field-tested&price-from=1.50&price-to=200&sort=price");
 
         Assert.IsType<PageResult>(result);
-        Assert.Equal(new ItemListFilter("rarity_ancient_weapon", 1.50m, 200m), query.LastFilter);
+        Assert.Equal(new ItemListFilter("rarity_ancient_weapon", 1.50m, 200m) { VariantSlug = "field-tested" }, query.LastFilter);
         Assert.Empty(model.Body.Summary);
         Assert.Equal(BarePath, model.Metadata.CanonicalPath);
         Assert.Contains("price-from=1.50", model.Body.Pagination.BaseUrl, StringComparison.Ordinal);
@@ -125,6 +125,8 @@ public sealed class ItemListPageModelTests : IDisposable
     [InlineData("?direction=ascending")]
     [InlineData("?columns=some")]
     [InlineData("?rarity=gold")]
+    [InlineData("?exterior=polished")]
+    [InlineData("?exterior=factory-new")]
     [InlineData("?price-from=-1")]
     [InlineData("?price-to=abc")]
     [InlineData("?price-to=1&price-to=2")]
@@ -243,7 +245,7 @@ public sealed class ItemListPageModelTests : IDisposable
 
         await model.OnGetAsync("mtg", "creatures", CancellationToken.None);
 
-        Assert.DoesNotContain(model.Body.Request.Filters, filter => filter.ParameterName == "rarity");
+        Assert.DoesNotContain(model.Body.FilterBar.Chips, row => row.Label == "Rarity");
     }
 
     [Fact]
@@ -322,6 +324,52 @@ public sealed class ItemListPageModelTests : IDisposable
         Assert.DoesNotContain(model.Body.RelatedGroups!.Entries, entry => entry.Text.Contains("skin", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public async Task Only_choices_with_results_are_links_and_the_chosen_one_takes_itself_away()
+    {
+        query.Items.Add(Item("Elite Build", 1m) with { RarityName = "Mil-Spec Grade" });
+
+        var (model, _) = await GetWeaponAsync("?rarity=rarity_ancient_weapon&price-from=2");
+
+        var rarities = Assert.Single(model.Body.FilterBar.Chips, row => row.Label == "Rarity").Chips;
+        Assert.Equal(["Mil-Spec", "Covert"], rarities.Select(chip => chip.Text));
+        Assert.Null(rarities[0].Url);
+        Assert.True(rarities[1].IsCurrent);
+        Assert.Equal(BarePath + "?price-from=2#list", rarities[1].Url);
+        Assert.Equal(BarePath + "#list", model.Body.FilterBar.ClearUrl);
+
+        // Only the field-tested ones exist here, and one wear is no choice.
+        Assert.DoesNotContain(model.Body.FilterBar.Chips, row => row.Label == "Wear");
+    }
+
+    [Fact]
+    public async Task The_price_slider_counts_every_item_and_keeps_the_chosen_ends()
+    {
+        var (model, _) = await GetWeaponAsync("?price-from=5");
+
+        var price = model.Body.FilterBar.Price!;
+        Assert.Equal(3, price.Bars.Sum());
+        Assert.Equal("5", price.Stops[price.FromIndex].Value);
+        Assert.Equal(price.Stops.Count - 1, price.ToIndex);
+        Assert.Equal("$5.00 and over", price.ChosenText);
+        Assert.Equal(BarePath + "#list", price.BaseUrl);
+        Assert.Equal("Any price", price.Bands[0].Text);
+    }
+
+    [Theory]
+    [InlineData("0.03", "7000", "0.02", "10000")]
+    [InlineData("3", "110", "3", "150")]
+    [InlineData("1", "10", "1", "10")]
+    public void The_stops_of_the_slider_enclose_every_price(string lowest, string highest, string first, string last)
+    {
+        static decimal Number(string value) => decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture);
+
+        var stops = ItemListFilterBarBuilder.StopsOf(Number(lowest), Number(highest));
+
+        Assert.Equal((Number(first), Number(last)), (stops.Min, stops.Max));
+        Assert.InRange(stops.Count, 7, 40);
+    }
+
     private static ItemListItemReadModel Item(string finish, decimal? price) => new(
         "AK-47 | " + finish,
         "ak-47-" + finish.ToLowerInvariant().Replace(' ', '-'),
@@ -359,6 +407,7 @@ public sealed class ItemListPageModelTests : IDisposable
                 text,
                 formatter,
                 new FixedAllItemsPageQuery(totalCount: 1)),
+            new ItemListFilterBarBuilder(new FakeItemListRowQuery(query), indexStates, formatter, text, provider.GetRequiredService<IOptions<ItemListOptions>>()),
             formatter,
             new FakeItemPictureColour(),
             provider.GetRequiredService<ColourWallReader>(),
@@ -422,6 +471,30 @@ public sealed class ItemListPageModelTests : IDisposable
                     Items.Count);
             return Task.FromResult(result);
         }
+    }
+
+    /// <summary>The same items as the list query, all of them sold field-tested only.</summary>
+    private sealed class FakeItemListRowQuery(FakeItemListQuery list) : IItemListRowQuery
+    {
+        public Task<IReadOnlyList<ItemListRowReadModel>> GetAsync(string gameSlug, string categoryPath, IReadOnlyList<string> variantSlugs, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<ItemListRowReadModel>>(list.Items
+                .Select((item, index) => new ItemListRowReadModel(
+                    index,
+                    item.Name,
+                    "rifles/ak-47",
+                    "AK-47",
+                    item.RarityName == "Covert"
+                        ? new ItemListRarityReadModel("rarity_ancient_weapon", "Covert", "#eb4b4b", 6)
+                        : new ItemListRarityReadModel("rarity_rare_weapon", item.RarityName!, "#4b69ff", 3),
+                    item.ReferencePrice?.Amount,
+                    new Dictionary<string, decimal?> { ["field-tested"] = item.ReferencePrice?.Amount }))
+                .ToList());
+
+        public Task<IReadOnlyList<ItemListGroupReadModel>> GetGroupsAsync(string gameSlug, int maximumCount, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<ItemListGroupReadModel>>([]);
+
+        public Task<IReadOnlyDictionary<int, string>> GetPicturesAsync(IReadOnlyCollection<int> itemIdentifiers, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyDictionary<int, string>>(new Dictionary<int, string>());
     }
 
     private sealed class FakeIndexStates : IPageIndexStateResolver

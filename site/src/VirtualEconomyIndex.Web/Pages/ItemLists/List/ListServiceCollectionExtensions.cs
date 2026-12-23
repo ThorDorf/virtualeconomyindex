@@ -17,9 +17,11 @@ public static class ListServiceCollectionExtensions
             .ValidateOnStart();
         services.AddLocalization();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IItemListFilterDefinition, RarityFilterDefinition>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IItemListFilterDefinition, ExteriorFilterDefinition>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IItemListFilterDefinition, PriceFromFilterDefinition>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IItemListFilterDefinition, PriceToFilterDefinition>());
         services.TryAddScoped<ItemListLinks>();
+        services.TryAddScoped<ItemListFilterBarBuilder>();
         services.TryAddScoped<ItemListPageServices>();
         return services;
     }

@@ -18,23 +18,19 @@ public sealed class ItemListOptions : IValidatableObject
     [Range(1, 500)]
     public int ReadBlockSize { get; set; } = 500;
 
-    /// <summary>The catalogue rarity keys the rarity filter offers, lowest grade first.</summary>
-    public IList<string> RarityKeys { get; init; } =
-    [
-        "rarity_common_weapon",
-        "rarity_uncommon_weapon",
-        "rarity_rare_weapon",
-        "rarity_mythical_weapon",
-        "rarity_legendary_weapon",
-        "rarity_ancient_weapon",
-        "rarity_contraband_weapon",
-    ];
+    /// <summary>The variants the wear filter offers, best first. Only items that come in different wears have them.</summary>
+    public IList<string> ExteriorSlugs { get; init; } = ["factory-new", "minimal-wear", "field-tested", "well-worn", "battle-scarred"];
 
-    /// <summary>The games whose items carry the rarities of <see cref="RarityKeys"/>; the lists of other games offer no rarity filter.</summary>
-    public IList<string> GamesWithRarityFilter { get; init; } = ["cs2"];
+    /// <summary>The games whose items come in the wears of <see cref="ExteriorSlugs"/>.</summary>
+    public IList<string> GamesWithExteriors { get; init; } = ["cs2"];
 
-    /// <summary>Top categories whose items have other rarities, so the rarity filter is not offered there.</summary>
-    public IList<string> CategoriesWithoutRarityFilter { get; init; } = ["stickers", "agents", "charms", "containers"];
+    /// <summary>The most groups in the picture row of a list without groups of its own, such as the sets of a card game.</summary>
+    [Range(2, 100)]
+    public int MaximumGroups { get; set; } = 24;
+
+    /// <summary>The price choices shown where the slider does not work, without JavaScript.</summary>
+    [Range(2, 8)]
+    public int PriceBandCount { get; set; } = 4;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

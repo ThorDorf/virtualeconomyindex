@@ -1,42 +1,51 @@
 using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
-using VirtualEconomyIndex.Web.Components.Formatting;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
 
-/// <summary>The <c>rarity</c> filter. A game priced in its own currency has no skin rarities, so it is not offered there.</summary>
-public sealed class RarityFilterDefinition(IOptions<ItemListOptions> options, IStringLocalizer<ItemListText> text, IDisplayFormatter formatter)
-    : IItemListFilterDefinition
+/// <summary>The <c>rarity</c> filter: the rarities the items of the list have, lowest first. A list with one rarity or none does not show it.</summary>
+public sealed class RarityFilterDefinition(IStringLocalizer<ItemListText> text) : IItemListFilterDefinition
 {
+    /// <summary>The longest value the catalogue can hold; anything longer is not a rarity.</summary>
+    private const int MaximumLength = 100;
+
     public string ParameterName => "rarity";
 
     public int Order => 10;
 
-    public ItemListFilterControl Control => ItemListFilterControl.Select;
+    public ItemListFilterControl Control => ItemListFilterControl.Chips;
 
     public string Label => text["RarityLabel"].Value;
 
-    public IReadOnlyList<string> AllowedValues => options.Value.RarityKeys.ToList();
-
-    public string ValueLabel(string value)
+    public IReadOnlyList<ItemListFilterValue> ChoicesFor(IReadOnlyList<ItemListRowReadModel> rows)
     {
-        var label = text["Rarity." + value];
-        return label.ResourceNotFound ? value : label.Value;
+        ArgumentNullException.ThrowIfNull(rows);
+
+        // The printed rarities of a trading card have no order of their own, so the ones most cards have stand first.
+        // A name with an underscore is a key the source has no name for.
+        return rows
+            .Where(row => row.Rarity is { } rarity && !rarity.Name.Contains('_', StringComparison.Ordinal))
+            .GroupBy(row => row.Rarity!.Key, StringComparer.Ordinal)
+            .OrderBy(rarity => rarity.First().Rarity!.SortOrder)
+            .ThenByDescending(rarity => rarity.Count())
+            .ThenBy(rarity => rarity.Key, StringComparer.Ordinal)
+            .Select(rarity => new ItemListFilterValue(rarity.Key, LabelOf(rarity.First().Rarity!), rarity.First().Rarity!.ColourHex))
+            .ToList();
     }
 
-    public bool AppliesTo(string categoryPath)
-    {
-        ArgumentNullException.ThrowIfNull(categoryPath);
-        var topCategory = categoryPath.Split('/')[0];
-        return formatter.PricesAreConvertible && !options.Value.CategoriesWithoutRarityFilter.Contains(topCategory, StringComparer.Ordinal);
-    }
+    public bool AppliesTo(string categoryPath) => true;
 
     public bool TryApply(string value, ItemListFilter filter, out ItemListFilter updated)
     {
+        ArgumentNullException.ThrowIfNull(value);
         ArgumentNullException.ThrowIfNull(filter);
-        var allowed = options.Value.RarityKeys.Contains(value, StringComparer.Ordinal);
-        updated = allowed ? filter with { RarityKey = value } : filter;
-        return allowed;
+        updated = filter with { RarityKey = value };
+        return value.Length <= MaximumLength;
+    }
+
+    private string LabelOf(ItemListRarityReadModel rarity)
+    {
+        var label = text["Rarity." + rarity.Key];
+        return label.ResourceNotFound ? rarity.Name : label.Value;
     }
 }

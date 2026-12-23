@@ -18,9 +18,7 @@ public sealed class ClassListEndToEndTests(SiteFixture site)
 
         await PageSmoke.RunAsync(site, ListPath, async page =>
         {
-            await page.Locator(".item-list-controls__filters > summary").ClickAsync();
-            await page.Locator("select[name='finish']").SelectOptionAsync("foil");
-            await page.GetByRole(Microsoft.Playwright.AriaRole.Button, new() { Name = "Apply filters" }).ClickAsync();
+            await page.Locator(".item-list-filter__chip[href*='finish=foil']").ClickAsync();
             await page.WaitForURLAsync("**finish=foil**");
 
             Assert.True(await page.Locator(".item-grid > li").CountAsync() >= 1, "The foil stickers are not listed.");

@@ -16,13 +16,12 @@ public abstract class NamePartFilterDefinition(string listPath, IEnumerable<stri
 
     public abstract int Order { get; }
 
-    public ItemListFilterControl Control => ItemListFilterControl.Select;
+    public virtual ItemListFilterControl Control => ItemListFilterControl.Chips;
 
     public string Label => text["Label." + ParameterName].Value;
 
-    public IReadOnlyList<string> AllowedValues => namesBySlug.ConvertAll(pair => pair.Key);
-
-    public string ValueLabel(string value) => Find(value) ?? value;
+    public IReadOnlyList<ItemListFilterValue> ChoicesFor(IReadOnlyList<ItemListRowReadModel> rows) =>
+        namesBySlug.ConvertAll(pair => new ItemListFilterValue(pair.Key, pair.Value));
 
     public bool AppliesTo(string categoryPath) => namesBySlug.Count > 0 && string.Equals(categoryPath, listPath, StringComparison.Ordinal);
 

@@ -22,9 +22,10 @@ public sealed class ClassListIntegrationTests(DatabaseFixture fixture)
 
         PublicPageAssertions.AssertPublicPage(response, html, "/cs2/stickers/", "index, follow, max-image-preview:large", "public");
         var document = new HtmlParser().ParseDocument(html);
-        Assert.NotNull(document.QuerySelector("form select[name='tournament']"));
-        Assert.NotNull(document.QuerySelector("form select[name='team']"));
-        Assert.Equal("foil", document.QuerySelector("form select[name='finish'] option[selected]")?.GetAttribute("value"));
+        var chosen = document.QuerySelector(".item-list-filter__chip[aria-current]");
+        Assert.Equal("Foil", chosen?.TextContent.Trim());
+        Assert.Equal("/cs2/stickers/#list", chosen?.GetAttribute("href"));
+        Assert.Empty(document.QuerySelectorAll(".item-list-region details, .item-list-region input:not([type='range'])"));
         Assert.NotNull(document.QuerySelector(".item-grid a[href='/cs2/items/sticker-crown-foil/']"));
         Assert.Null(document.QuerySelector(".item-grid a[href='/cs2/items/sticker-howling-dawn/']"));
     }
@@ -39,7 +40,7 @@ public sealed class ClassListIntegrationTests(DatabaseFixture fixture)
         var rifles = await client.GetStringAsync(new Uri("/cs2/rifles/", UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.NotFound, team.StatusCode);
-        Assert.DoesNotContain("name=\"tournament\"", rifles, StringComparison.Ordinal);
+        Assert.DoesNotContain("tournament=", rifles, StringComparison.Ordinal);
     }
 
     [Fact]

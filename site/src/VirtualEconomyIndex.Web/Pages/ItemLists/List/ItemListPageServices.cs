@@ -25,6 +25,7 @@ public sealed record ItemListPageServices(
     IItemListNodeBuilder StructuredData,
     IDataSummaryBuilder<GroupSummaryFacts> Summaries,
     ItemListLinks Links,
+    ItemListFilterBarBuilder FilterBars,
     IDisplayFormatter Formatter,
     IItemPictureColour PictureColour,
     ColourWallReader ColourWalls,

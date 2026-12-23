@@ -9,15 +9,8 @@
   <data name="IntroductionInGameCurrency" xml:space="preserve"><value>{0} items with a price in the game's own currency.</value></data>
   <data name="IntroductionWithRange" xml:space="preserve"><value>{0} {4}, priced from {2} to {3}.</value></data>
   <data name="IntroductionWithRangeInGameCurrency" xml:space="preserve"><value>{0} items, priced from {2} to {3}.</value></data>
-  <data name="FiltersSummary" xml:space="preserve"><value>Filters</value></data>
-  <data name="ApplyFilters" xml:space="preserve"><value>Apply filters</value></data>
-  <data name="ClearFilters" xml:space="preserve"><value>Clear</value></data>
-  <data name="AnyValue" xml:space="preserve"><value>Any</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Clear all</value></data>
   <data name="RarityLabel" xml:space="preserve"><value>Rarity</value></data>
-  <data name="PriceFromLabel" xml:space="preserve"><value>Price from (US dollars)</value></data>
-  <data name="PriceFromLabelInGameCurrency" xml:space="preserve"><value>Price from</value></data>
-  <data name="PriceToLabel" xml:space="preserve"><value>Price to (US dollars)</value></data>
-  <data name="PriceToLabelInGameCurrency" xml:space="preserve"><value>Price to</value></data>
   <data name="Rarity.rarity_common_weapon" xml:space="preserve"><value>Consumer Grade</value></data>
   <data name="Rarity.rarity_uncommon_weapon" xml:space="preserve"><value>Industrial Grade</value></data>
   <data name="Rarity.rarity_rare_weapon" xml:space="preserve"><value>Mil-Spec</value></data>
@@ -55,8 +48,6 @@
   <data name="IntroductionWithRange.Magic" xml:space="preserve"><value>{1}: {0} cards, priced from {2} to {3}.</value></data>
   <data name="LinkGameHubInGameCurrency" xml:space="preserve"><value>{0} item prices</value></data>
   <data name="LinkAllItems" xml:space="preserve"><value>All {0} items</value></data>
-  <data name="PriceFromLabel.gwcopper" xml:space="preserve"><value>Price from (gold)</value></data>
-  <data name="PriceToLabel.gwcopper" xml:space="preserve"><value>Price to (gold)</value></data>
   <data name="LinkCategory.Rust" xml:space="preserve"><value>{0}</value></data>
   <data name="LinkGameHub.Rust" xml:space="preserve"><value>{0} skin prices</value></data>
   <data name="Introduction.Rust" xml:space="preserve"><value>{1}: {0} skins with prices.</value></data>
@@ -142,5 +133,22 @@
   <data name="Introduction.Pokémon.Sealed" xml:space="preserve"><value>{0} sealed products</value></data>
   <data name="IntroductionWithRange.Pokémon.Sealed" xml:space="preserve"><value>{0} sealed products, {2} to {3}</value></data>
   <data name="StageAction.Pokémon.Sealed" xml:space="preserve"><value>See this product</value></data>
+  <data name="ExteriorLabel" xml:space="preserve"><value>Wear</value></data>
+  <data name="Exterior.factory-new" xml:space="preserve"><value>Factory New</value></data>
+  <data name="Exterior.minimal-wear" xml:space="preserve"><value>Minimal Wear</value></data>
+  <data name="Exterior.field-tested" xml:space="preserve"><value>Field-Tested</value></data>
+  <data name="Exterior.well-worn" xml:space="preserve"><value>Well-Worn</value></data>
+  <data name="Exterior.battle-scarred" xml:space="preserve"><value>Battle-Scarred</value></data>
+  <data name="PriceLabel" xml:space="preserve"><value>Price</value></data>
+  <data name="PriceFromLabel" xml:space="preserve"><value>Lowest price</value></data>
+  <data name="PriceToLabel" xml:space="preserve"><value>Highest price</value></data>
+  <data name="PriceAny" xml:space="preserve"><value>Any price</value></data>
+  <data name="PriceUnder" xml:space="preserve"><value>Under {0}</value></data>
+  <data name="PriceOver" xml:space="preserve"><value>{0} and over</value></data>
+  <data name="PriceBetween" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="GroupsLabel" xml:space="preserve"><value>Groups</value></data>
+  <data name="AllOfGroup" xml:space="preserve"><value>All</value></data>
+  <data name="ResultCountOne" xml:space="preserve"><value>{0} result</value></data>
+  <data name="ResultCount" xml:space="preserve"><value>{0} results</value></data>
   <data name="DescriptionWithoutRange.Pokémon.Sealed" xml:space="preserve"><value>Prices of {0} sealed Pokémon products, with the change of each over a day, a week and a month.</value></data>
 </root>
