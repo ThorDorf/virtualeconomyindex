@@ -261,13 +261,13 @@ public sealed class GameHubRenderingTests
     }
 
     [Fact]
-    public async Task A_map_on_which_most_items_have_no_older_price_keeps_the_picture_colours()
+    public async Task A_map_on_which_most_items_have_no_older_price_stays_calm()
     {
         using var host = new HubTestHost(HubSamples.Hub(), marketItems: Enumerable.Range(1, 12).Select(rank => HubSamples.MarketItem(rank, change7: rank <= 5 ? 5m : null)).ToArray());
 
         var page = await host.GetAsync(Path);
 
-        Assert.Equal(12, page.QuerySelectorAll(".market-map__tile--picture-colour").Length);
+        Assert.Equal(12, page.QuerySelectorAll(".market-map__tile:not([data-change-step])").Length);
         Assert.Empty(page.QuerySelectorAll(".market-map__change"));
     }
 
