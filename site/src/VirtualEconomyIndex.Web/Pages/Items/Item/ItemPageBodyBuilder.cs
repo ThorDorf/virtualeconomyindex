@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
+using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
@@ -31,7 +32,8 @@ public sealed class ItemPageBodyBuilder(
     IDisplayFormatter formatter,
     IStringLocalizer<ItemModel> text,
     IOptions<ItemPageOptions> options,
-    IItemPictureColour pictureColour)
+    IItemPictureColour pictureColour,
+    TradingCardFactory tradingCards)
 {
     /// <summary>The path of the item page.</summary>
     public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
@@ -93,6 +95,9 @@ public sealed class ItemPageBodyBuilder(
 
         var hasOnePriceSource = options.Value.GamesWithOnePriceSource.Contains(item.Game.Slug, StringComparer.Ordinal);
         var marketplaceCount = variant?.MarketplaceCount ?? 0;
+        var card = string.IsNullOrWhiteSpace(item.Item.ImageSourceUrl)
+            ? tradingCards.Create(item.Game.Slug, item.Item.AttributesJson, history?.Series.Select(point => point.Value).ToList() ?? [])
+            : null;
         var cells = BuildVariantCells(item, variant?.Identifier);
         return new ItemPageBodyModel(
             Context: context,
@@ -123,7 +128,7 @@ public sealed class ItemPageBodyBuilder(
             Offers: offers,
             HasMarketplaceComparison: !hasOnePriceSource,
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
-            Tint: ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug)),
+            Tint: ItemTintColour.AttributeValue(card is null ? pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug) : card.Look.Hue),
             HistoryFormat: formatter.PageNumberFormat,
             History: history?.Series ?? [],
             Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : [],
@@ -131,6 +136,7 @@ public sealed class ItemPageBodyBuilder(
             Exteriors: BuildExteriorChoices(context, cells),
             Versions: cells.Count == 0 ? BuildVersionChoices(context) : [],
             IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)),
+            Card: card,
             Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)));
     }
 

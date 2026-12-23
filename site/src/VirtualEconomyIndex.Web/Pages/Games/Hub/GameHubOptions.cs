@@ -15,6 +15,14 @@ public sealed class GameHubOptions
     [Range(1, 200)]
     public int CategoryCardCount { get; set; } = 24;
 
+    /// <summary>The number of drawn cards under "Up most this week".</summary>
+    [Range(1, 24)]
+    public int RisingCardCount { get; set; } = 5;
+
+    /// <summary>The number of cards in the small fan of a category, in games whose cards are drawn.</summary>
+    [Range(1, 5)]
+    public int CategoryFanCardCount { get; set; } = 3;
+
     /// <summary>The games that have cases and collections, whose hubs link to those two lists.</summary>
     [Required]
     public IReadOnlyList<string> GamesWithCases { get; set; } = ["cs2"];

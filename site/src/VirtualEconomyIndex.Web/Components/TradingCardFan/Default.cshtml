@@ -1,0 +1,7 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Components.TradingCard.TradingCardContent>
+<span class="trading-card-fan">
+  @foreach (var card in Model)
+  {
+    <vc:trading-card content="@card" />
+  }
+</span>

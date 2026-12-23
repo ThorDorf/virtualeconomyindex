@@ -4,6 +4,7 @@ using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -48,6 +49,7 @@ public sealed record ItemPageBodyModel(
     IReadOnlyList<ChoiceItem> Exteriors,
     IReadOnlyList<ChoiceItem> Versions,
     bool IsNameFirst = false,
+    TradingCardContent? Card = null,
     ItemColour? Colour = null)
 {
     private const string Bar = " | ";

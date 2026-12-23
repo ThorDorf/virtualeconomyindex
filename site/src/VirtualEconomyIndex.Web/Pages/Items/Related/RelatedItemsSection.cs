@@ -45,8 +45,8 @@ public sealed class RelatedItemsSection(
 
         return ValueTask.FromResult<object?>(new RelatedItemsModel(
             item.Game.Slug,
-            text.ForGame("Heading", item.Game.ShortName),
-            text.ForGame("HeadingWithoutItems", item.Game.ShortName),
+            text.ForGame("Heading", GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson)),
+            text.ForGame("HeadingWithoutItems", GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson)),
             groups));
     }
 
