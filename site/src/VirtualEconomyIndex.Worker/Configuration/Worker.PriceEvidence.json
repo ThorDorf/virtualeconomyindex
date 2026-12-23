@@ -4,7 +4,8 @@
     "JumpMinimumPrice": 1,
     "ConfirmAfterMinutes": 30,
     "EvidenceFactor": 3,
-    "SalesDays": 90,
+    "SalesDays": 365,
+    "OffersOutweighSales": 3,
     "Games": {
       "cs2": {
         "EvidenceNeededAbove": 5000,
@@ -52,6 +53,11 @@
           "Souvenir M4A4 | Howl (Factory New)": {
             "Price": 4929.75,
             "Date": "2026-12-10",
+            "Source": "CSFloat sales history"
+          },
+          "★ StatTrak™ Navaja Knife | Blue Steel (Factory New)": {
+            "Price": 249,
+            "Date": "2026-09-14",
             "Source": "CSFloat sales history"
           }
         }

@@ -25,7 +25,14 @@ public sealed class PriceEvidenceOptions
 
     /// <summary>The days that a sale counts as evidence.</summary>
     [Range(1, 365)]
-    public int SalesDays { get; set; } = 90;
+    public int SalesDays { get; set; } = 365;
+
+    /// <summary>
+    /// From this many different offers on, the sales do not count: Steam's wallet limit keeps the sales of the dearest items far below
+    /// what they cost everywhere else.
+    /// </summary>
+    [Range(2, 100)]
+    public int OffersOutweighSales { get; set; } = 3;
 
     /// <summary>By game slug. A game that is not named needs no evidence.</summary>
     public Dictionary<string, PriceEvidenceGameOptions> Games { get; init; } = new(StringComparer.Ordinal);

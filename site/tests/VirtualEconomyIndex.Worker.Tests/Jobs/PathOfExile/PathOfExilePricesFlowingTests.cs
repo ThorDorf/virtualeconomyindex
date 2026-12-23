@@ -35,6 +35,7 @@ public sealed class PathOfExilePricesFlowingTests(DatabaseFixture fixture) : IAs
     private const string League = "First League";
     private const string AddressesStatement = "SELECT GROUP_CONCAT(slug ORDER BY slug) FROM items WHERE game_identifier = (SELECT identifier FROM games WHERE slug = 'poe')";
     private const string OfGame = " JOIN item_variants AS variant ON variant.identifier = facts.variant_identifier JOIN games AS game ON game.identifier = variant.game_identifier AND game.slug = 'poe' ";
+    private const string HalfAnHourLater = "UPDATE price_observations AS facts" + OfGame + "SET facts.observed_at_utc = facts.observed_at_utc - INTERVAL 30 MINUTE; SELECT ROW_COUNT()";
 
     private static readonly DateTime NowUtc = DatabaseFixture.SampleNowUtc;
 
@@ -94,12 +95,16 @@ public sealed class PathOfExilePricesFlowingTests(DatabaseFixture fixture) : IAs
         }
 
         // A new league: other prices, the same items at the same addresses.
+        await ReadAsync(HalfAnHourLater);
         AnswerHour(NowUtc.AddHours(-1), "Next League", divineOrbs: 20, vaalOrbs: 30000);
         await using var nextLeague = CreateProvider("Next League", NowUtc.Date);
         Assert.Contains("0 added, 0 changed", (await RunAsync(nextLeague, "PathOfExileCatalogueImportJob")).Summary, StringComparison.Ordinal);
         await RunAsync(nextLeague, JobScheduleReader.ConnectorPollingJobNamePrefix + "PathOfExile");
 
-        // Five times the last price is shown at once, and a small price keeps four decimals.
+        // Five times the last price waits for a second reading half an hour later; a small price keeps four decimals.
+        await RunAsync(nextLeague, "ReferencePriceJob");
+        Assert.Equal(200m, await ReadAsync("SELECT MAX(facts.price) FROM reference_prices AS facts" + OfGame));
+        await ReadAsync(HalfAnHourLater);
         await RunAsync(nextLeague, "ReferencePriceJob");
         Assert.Equal(1000m, await ReadAsync("SELECT MAX(facts.price) FROM reference_prices AS facts" + OfGame));
         Assert.Equal(0.0667m, await ReadAsync("SELECT MIN(facts.price) FROM reference_prices AS facts" + OfGame));

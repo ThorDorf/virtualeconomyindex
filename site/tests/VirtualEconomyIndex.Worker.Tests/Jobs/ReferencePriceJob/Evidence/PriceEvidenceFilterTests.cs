@@ -71,11 +71,12 @@ public sealed class PriceEvidenceFilterTests
     }
 
     [Fact]
-    public async Task Two_offers_far_above_the_sales_are_no_price()
+    public async Task Two_offers_far_above_the_sales_are_no_price_and_three_are()
     {
         store.AverageSales[Variant] = 378m;
 
         Assert.Null(Assert.Single(await FilterAsync("cs2", stored: null, Ask(1, 5_400m), Ask(2, 5_800m))).Price);
+        Assert.NotNull(Assert.Single(await FilterAsync("cs2", stored: null, Ask(1, 5_400m), Ask(2, 5_800m), Ask(3, 5_900m))).Price);
     }
 
     [Fact]
