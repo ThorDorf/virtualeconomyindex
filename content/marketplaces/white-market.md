@@ -10,7 +10,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-23  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 marketplace: white-market  # slug matching the database
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
@@ -19,57 +19,10 @@ related-terms: []  # optional list of glossary slugs, unknown slug fails the bui
 disclosure: none  # affiliate when the text contains a marketplace-link short code, otherwise none
 ---
 
-White.market is a marketplace where people buy and sell Counter-Strike 2 items from each other. This page describes how it works, what it charges, and how the prices it shows compare with those on the other marketplaces that the index tracks.
+Players sell to each other here. You can buy a listing at once, or name your own price and wait for a seller.
 
-## What it is
+- **Pay with:** bank card, cryptocurrency (USDT, BTC, ETH, WBT) or skins.
+- **Cash out to:** bank card, national currencies or the same cryptocurrencies.
+- **Run by:** white.market Limited.
 
-White.market is a peer-to-peer marketplace with an order book. Sellers list items at their own asking prices, and buyers can either buy a listing or place a limit order at a price they choose. The operating company is white.market Limited, as named on the marketplace's home page. Its country and founding year are not stated there.
-
-Sources: white.market home page, read 17 December 2026 (https://white.market/).
-
-The site reads the public price export that White.market publishes and does not hold any items, money or accounts on White.market's behalf. Every price on this page is the lowest current ask that White.market shows for an item. The page shows when its prices were last collected.
-
-## What it costs
-
-White.market charges sellers a commission on each sale. The current rates are shown here from the site's own fee data:
-
-- Seller fee: {{fee:white-market:seller}}
-- Buyer fee: {{fee:white-market:buyer}}
-- Deposit fee: {{fee:white-market:deposit}}
-- Withdrawal fee: {{fee:white-market:withdrawal}}
-
-The fees were last checked on {{fee-checked:white-market}}. A fee we have not confirmed on the marketplace's own fee page is shown as "fee not confirmed". The site does not add its own charge to any of these fees.
-
-A seller receives the sale price minus the seller fee. A buyer pays the listed price plus any buyer fee. The profit calculator shows the amount a seller would receive for a given price, with the fee shown beside each figure.
-
-## Payment and cash-out
-
-White.market's home page lists bank card and cryptocurrency (USDT, BTC, ETH and WBT) as ways to add funds, and skins as a way to deposit items. It lists bank card, national currencies and the same cryptocurrencies as ways to cash out. The home page was read on 17 December 2026 and is the source for both lists. The fees above come from the marketplace's own help page and carry their own check date.
-
-## How its prices compare
-
-The table below shows, for each marketplace, how many items have a price there and how many of them have their lowest price there.
-
-{{table:marketplace-price-levels}}
-
-A larger share means that more items are cheapest on that marketplace. It says nothing about one item: open the page of the item to see its price on every marketplace.
-
-## Things to know
-
-- White.market offers limit orders, which let a buyer set the price they want to pay for an item, including an item that no one has listed yet. The home page is the source for this.
-- The site reads the lowest price and the number of listings for each item from White.market's public price export, at intervals set by the site's configuration. The page shows when its prices were last collected.
-- A price shown for an item is the price for the listed variant. Other variants of the same skin are listed on their own item pages.
-
-## Questions and answers
-
-### What does it cost to sell on White.market?
-
-The seller fee is {{fee:white-market:seller}}, and the site last checked it on {{fee-checked:white-market}}. Deposit and withdrawal fees are listed in the fee section above. Any fee not confirmed on the marketplace's own fee page is shown as "fee not confirmed".
-
-### How do its prices compare with other marketplaces?
-
-The table above shows how often White.market has the lowest price. Prices differ by item and by day, so compare the item you want.
-
-### Where do the numbers on this page come from?
-
-Every figure on this page is filled in from the site's own data when the page is built. The data comes from White.market's public price export. Fee figures carry the date on which they were last checked. The method behind the reference price is described on the methodology pages.
+Source: [white.market](https://white.market/), read 17 December 2026.

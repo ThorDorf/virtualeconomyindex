@@ -1,7 +1,7 @@
 #pragma warning disable IDE0130 // The namespace is the project name plus the area folder (conventions of workstream DAT).
 namespace VirtualEconomyIndex.Data.Queries.Pricing;
 
-/// <summary>The largest moves of the last 24 hours in every released game.</summary>
+/// <summary>The largest moves of the last 24 hours in every released game, or of 7 days in a game without a move in 24 hours.</summary>
 public interface IMoversOverviewQuery
 {
     /// <summary>

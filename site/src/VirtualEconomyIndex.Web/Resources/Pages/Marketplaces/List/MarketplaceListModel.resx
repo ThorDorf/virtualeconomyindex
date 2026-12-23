@@ -4,9 +4,6 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="PageTitle" xml:space="preserve"><value>CS2 Skin Marketplaces Compared: Fees and Prices</value></data>
-  <data name="Description" xml:space="preserve"><value>{0} Counter-Strike 2 marketplaces compared on seller fees, buyer fees and item coverage. Neutral data, no marketplace owns this site.</value></data>
-  <data name="DescriptionOne" xml:space="preserve"><value>One Counter-Strike 2 marketplace shown with its seller fee, buyer fee and item coverage. Neutral data, no marketplace owns this site.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbMarketplaces" xml:space="preserve"><value>Marketplaces</value></data>
   <data name="ColumnName" xml:space="preserve"><value>Marketplace</value></data>
@@ -21,19 +18,24 @@
   <data name="Type.CommunityMarket" xml:space="preserve"><value>Community market</value></data>
   <data name="Type.InGameExchange" xml:space="preserve"><value>In-game exchange</value></data>
   <data name="Type.PriceAggregator" xml:space="preserve"><value>Price aggregator</value></data>
-  <data name="ExcludedHeading" xml:space="preserve"><value>What is not listed and why</value></data>
-  <data name="ExcludedGambling" xml:space="preserve"><value>We do not list gambling, case-opening or skin-betting sites, and we take no money from them.</value></data>
-  <data name="ExcludedPermission" xml:space="preserve"><value>A marketplace is also left out when we have no permitted way to read its prices.</value></data>
-  <data name="FeeMethodology" xml:space="preserve"><value>How we record marketplace fees</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No marketplaces yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>Marketplaces appear here once their prices have been collected.</value></data>
-  <data name="Heading" xml:space="preserve"><value>Which Counter-Strike 2 marketplace is cheapest?</value></data>
-  <data name="Lead" xml:space="preserve"><value>We take the lowest asking price of every item we follow, before buyer fees, and count where it is. Every wear counts on its own. If two are equal, the one we checked last counts.</value></data>
-  <data name="LeaderNote" xml:space="preserve"><value>of items have their lowest listed price on {0}, fees not included</value><comment>{0} the name of the marketplace</comment></data>
   <data name="BarsLabel" xml:space="preserve"><value>Share of items with the lowest price on each marketplace</value></data>
-  <data name="ListHeading" xml:space="preserve"><value>Every marketplace</value></data>
   <data name="UnknownFee" xml:space="preserve"><value>A dash means that we have not confirmed that fee yet.</value></data>
   <data name="ComparisonsHeading" xml:space="preserve"><value>Two side by side</value></data>
-  <data name="ComparisonTitle" xml:space="preserve"><value>{0} vs {1}</value><comment>{0} and {1} the two marketplaces</comment></data>
-  <data name="ComparisonText" xml:space="preserve"><value>{0} prices against {1}</value><comment>{0} and {1} price counts, in the order of the title</comment></data>
+  <data name="PageTitle" xml:space="preserve"><value>Game Item Marketplaces Compared: Prices and Fees</value></data>
+  <data name="Description" xml:space="preserve"><value>See where the items of every game are traded, which marketplace has the lowest prices most often, and what each one takes when you sell.</value></data>
+  <data name="Heading" xml:space="preserve"><value>Where every game trades</value></data>
+  <data name="StageUnit" xml:space="preserve"><value>prices</value></data>
+  <data name="StageNote" xml:space="preserve"><value>on {0} marketplaces, for {1} games</value></data>
+  <data name="StageNoteOneGame" xml:space="preserve"><value>on {0} marketplaces for {1}</value></data>
+  <data name="GamesHeading" xml:space="preserve"><value>Pick a game</value></data>
+  <data name="TileMarketplaces" xml:space="preserve"><value>{0} marketplaces</value></data>
+  <data name="GameHeading" xml:space="preserve"><value>{0}: who is cheapest?</value></data>
+  <data name="LeaderNote" xml:space="preserve"><value>of items are cheapest on {0}, before fees</value></data>
+  <data name="ListHeading" xml:space="preserve"><value>{0} marketplaces and their fees</value></data>
+  <data name="Excluded" xml:space="preserve"><value>No gambling, case-opening or betting sites.</value></data>
+  <data name="FeeMethodology" xml:space="preserve"><value>How we record fees</value></data>
+  <data name="TilePrices" xml:space="preserve"><value>{0} prices</value></data>
+  <data name="Versus" xml:space="preserve"><value>vs</value></data>
 </root>

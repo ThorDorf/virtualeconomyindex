@@ -43,6 +43,8 @@ public sealed class ShareCardIntegrationTests(DatabaseFixture fixture)
     [InlineData("/images/share-cards/cs2/items/ak-47-redline/not-a-variant.png")]
     [InlineData("/images/share-cards/cs2/cases/ak-47-redline.png")]
     [InlineData("/images/share-cards/indexes/not-an-index.png")]
+    [InlineData("/images/share-cards/cs2/higher-or-lower/11.png")]
+    [InlineData("/images/share-cards/mtg/higher-or-lower/1111111111.png")]
     public async Task There_is_no_card_without_a_page(string card)
     {
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
@@ -51,6 +53,18 @@ public sealed class ShareCardIntegrationTests(DatabaseFixture fixture)
         using var response = await client.GetAsync(new Uri(card, UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_finished_price_game_has_a_card()
+    {
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(new Uri("/images/share-cards/cs2/higher-or-lower/1101110111.png", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("image/png", response.Content.Headers.ContentType?.MediaType);
     }
 
     [Fact]

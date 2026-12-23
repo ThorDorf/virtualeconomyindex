@@ -20,7 +20,7 @@ public sealed class MarketplaceProfileOptions
 
     /// <summary>How many pairs of marketplaces the list offers to compare.</summary>
     [Range(1, 45)]
-    public int ComparisonLinkCount { get; set; } = 10;
+    public int ComparisonLinkCount { get; set; } = 6;
 
     /// <summary>How many other comparisons a comparison links to. With the list and the two profiles this gives each pair its inbound links.</summary>
     [Range(1, 20)]
@@ -29,6 +29,10 @@ public sealed class MarketplaceProfileOptions
     /// <summary>How many of the largest price gaps the comparison shows as cards; the rest is a folded table.</summary>
     [Range(1, 24)]
     public int GapCardCount { get; set; } = 12;
+
+    /// <summary>The price of the example sale that shows what a seller keeps.</summary>
+    [Range(100, 1_000_000)]
+    public int SaleExamplePriceCents { get; set; } = 10_000;
 
     public int? StageHue(string marketplaceSlug) => StageHues.TryGetValue(marketplaceSlug, out var hue) ? hue : null;
 }

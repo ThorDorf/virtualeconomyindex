@@ -10,7 +10,7 @@ using VirtualEconomyIndex.Web.Seo.Metadata;
 namespace VirtualEconomyIndex.Web.Features.ShareCards;
 
 /// <summary>
-/// The pictures a link to an item, one variant of it, a case or an index shows in Discord, on Reddit and elsewhere (architecture section 3.9).
+/// The pictures a link to an item, one variant of it, a case, an index or a finished price game shows in Discord, on Reddit and elsewhere (architecture section 3.9).
 /// A card is drawn at most once a day per page. When it cannot be drawn, the picture of the whole site is shown instead.
 /// </summary>
 public sealed partial class ShareCardModule : IFeatureModule, IEndpointModule
@@ -36,6 +36,8 @@ public sealed partial class ShareCardModule : IFeatureModule, IEndpointModule
             AnswerAsync(context, factory.ForVariantPageAsync(gameSlug, itemSlug, variantSlug, context.RequestAborted)));
         Map(endpoints, ShareCardPaths.CaseRoute, (string gameSlug, string containerSlug, HttpContext context, ShareCardFactory factory) =>
             AnswerAsync(context, factory.ForCaseAsync(gameSlug, containerSlug, context.RequestAborted)));
+        Map(endpoints, ShareCardPaths.HigherOrLowerRoute, (string gameSlug, string result, HttpContext context, ShareCardFactory factory) =>
+            AnswerAsync(context, factory.ForHigherOrLowerAsync(gameSlug, result, context.RequestAborted)));
         Map(endpoints, ShareCardPaths.IndexRoute, (string indexSlug, HttpContext context, ShareCardFactory factory) =>
             AnswerAsync(context, factory.ForIndexAsync(indexSlug, context.RequestAborted)));
     }

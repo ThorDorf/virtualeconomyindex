@@ -1,0 +1,84 @@
+/* MarketplacePairs: two marketplaces as one tile in two colours, with "vs" on the seam. The whole tile leads to their comparison. */
+
+.marketplace-pairs {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  margin: calc(var(--spacing) * 6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marketplace-pair {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  overflow: clip;
+  border-radius: calc(var(--spacing) * 7);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.marketplace-pair__half {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 10);
+  min-height: calc(var(--spacing) * 40);
+  padding: calc(var(--spacing) * 5);
+  background: var(--color-tint-stage);
+}
+
+.marketplace-pair__half:last-child {
+  text-align: end;
+}
+
+.marketplace-pair__name {
+  font-size: var(--text-body);
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.marketplace-pair__value {
+  font-size: var(--text-heading-2);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: var(--text-heading-2--letter-spacing);
+}
+
+.marketplace-pair__seam {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  translate: -50% -50%;
+  border-radius: var(--radius-full);
+  background: var(--color-canvas);
+  font-size: var(--text-data);
+  font-weight: 650;
+}
+
+.marketplace-pair:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .marketplace-pair:hover .marketplace-pair__half {
+    background: var(--color-tint-ground);
+  }
+}
+
+@media (width >= 48rem) {
+  .marketplace-pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 80rem) {
+  .marketplace-pairs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

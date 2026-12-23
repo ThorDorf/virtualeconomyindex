@@ -27,7 +27,7 @@ public sealed class IndexListRenderingTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Null(document.QuerySelector("table.data-table"));
-        Assert.Contains("No indexes yet", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("The first index is on its way", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
     }
 
     private sealed class NoIndexes : IIndexListQuery
