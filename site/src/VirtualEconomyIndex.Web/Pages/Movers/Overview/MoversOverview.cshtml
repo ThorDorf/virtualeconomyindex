@@ -46,9 +46,6 @@
     </ul>
   </div>
 }
-<section class="page-section" aria-labelledby="movers-rules-heading">
-  <h2 id="movers-rules-heading">@Model.Text["RulesHeading"]</h2>
-  <p>@Model.Text["RulesText"] <a href="@Model.MethodologyPath">@Model.Text["RulesLink"]</a></p>
-</section>
+<p class="page-section text-data text-ink-secondary">@Model.Text["RulesText"] <a href="@Model.MethodologyPath">@Model.Text["RulesLink"]</a></p>
 <partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Indexes })" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

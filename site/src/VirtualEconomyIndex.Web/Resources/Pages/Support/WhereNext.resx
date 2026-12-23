@@ -9,7 +9,7 @@
   <data name="Game.Text" xml:space="preserve"><value>Guess the dearer item, ten times.</value></data>
   <data name="Movers.Title" xml:space="preserve"><value>What moved today</value></data>
   <data name="Movers.Text" xml:space="preserve"><value>Today’s biggest rises and falls.</value></data>
-  <data name="Indexes.Title" xml:space="preserve"><value>The CS2 market in one number</value></data>
+  <data name="Indexes.Title" xml:space="preserve"><value>A whole market in one number</value></data>
   <data name="Indexes.Text" xml:space="preserve"><value>The whole market on one line.</value></data>
   <data name="Marketplaces.Title" xml:space="preserve"><value>Where every game trades</value></data>
   <data name="Marketplaces.Text" xml:space="preserve"><value>Who is cheapest, game by game.</value></data>

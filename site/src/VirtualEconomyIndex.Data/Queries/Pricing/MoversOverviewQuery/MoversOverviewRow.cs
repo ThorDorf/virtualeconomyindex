@@ -10,6 +10,8 @@ internal sealed class MoversOverviewRow
 
     public required string GameName { get; init; }
 
+    public required string WindowKey { get; init; }
+
     public string? CurrencyCode { get; init; }
 
     public MoversDirection Direction { get; init; }

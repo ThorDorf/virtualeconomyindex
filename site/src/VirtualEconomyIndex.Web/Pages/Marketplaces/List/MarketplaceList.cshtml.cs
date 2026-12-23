@@ -30,8 +30,11 @@ public sealed record MarketplaceListRow(MarketplaceListEntryReadModel Marketplac
 /// <summary>A game sold on several marketplaces: the one with the most lowest prices on a stage, and all of them as bars.</summary>
 public sealed record MarketplaceListGame(string Slug, StageContent Stage, IReadOnlyList<ShareBar> Bars);
 
-/// <summary>One link to the comparison of two marketplaces.</summary>
-public sealed record MarketplaceListComparison(string Title, string Text, string Path);
+/// <summary>One link to the comparison of two marketplaces, drawn as its two halves.</summary>
+public sealed record MarketplaceListComparison(MarketplaceListComparisonHalf First, MarketplaceListComparisonHalf Second, string Path);
+
+/// <summary>One marketplace of a pair, with its colour and the share of items that are cheapest there.</summary>
+public sealed record MarketplaceListComparisonHalf(string Name, int? Tint, string ShareText);
 
 /// <summary>
 /// The marketplace list <c>/marketplaces/</c> (task WEB-035): where the items of every released game are traded, which
@@ -167,7 +170,7 @@ public sealed class MarketplaceListModel(
     }
 
     /// <summary>
-    /// The marketplaces of the table: those that sell the first game, with its price counts. Before the first prices every
+    /// The marketplaces of the table: those with prices of the first game, with their number. Before its first prices every
     /// marketplace stays, except one that is known to sell only other games.
     /// </summary>
     private static MarketplaceListReadModel SelectMarketplaces(MarketplaceListReadModel read, IReadOnlyList<GameMarketplacesReadModel> games, string? mainGameSlug)
@@ -175,7 +178,7 @@ public sealed class MarketplaceListModel(
         var counts = games.Where(game => game.GameSlug == mainGameSlug).SelectMany(game => game.Marketplaces).ToDictionary(place => place.MarketplaceIdentifier, place => place.PriceCount);
         var others = games.Where(game => game.GameSlug != mainGameSlug).SelectMany(game => game.Marketplaces).Select(place => place.MarketplaceIdentifier).ToHashSet();
         return new MarketplaceListReadModel([.. read.Marketplaces
-            .Where(entry => counts.ContainsKey(entry.MarketplaceIdentifier) || !others.Contains(entry.MarketplaceIdentifier))
+            .Where(entry => counts.ContainsKey(entry.MarketplaceIdentifier) || (counts.Count == 0 && !others.Contains(entry.MarketplaceIdentifier)))
             .Select(entry => counts.TryGetValue(entry.MarketplaceIdentifier, out var count) ? entry with { ItemCoverage = count } : entry)]);
     }
 
@@ -276,16 +279,13 @@ public sealed class MarketplaceListModel(
             var path = MarketplaceComparisonModel.ComparisonPath(first.Slug, second.Slug);
             if (await indexStates.ResolveAsync(path, cancellationToken) != IndexState.Hidden)
             {
-                comparisons.Add(new MarketplaceListComparison(
-                    text["ComparisonTitle", first.Name, second.Name].Value,
-                    text[
-                        "ComparisonText",
-                        formatter.FormatCount(first.ItemCoverage, CountContext.Table),
-                        formatter.FormatCount(second.ItemCoverage, CountContext.Table)].Value,
-                    path));
+                comparisons.Add(new MarketplaceListComparison(HalfOf(first), HalfOf(second), path));
             }
         }
 
         return comparisons;
+
+        MarketplaceListComparisonHalf HalfOf(MarketplaceListEntryReadModel marketplace) =>
+            new(marketplace.Name, profileOptions.Value.StageHue(marketplace.Slug), formatter.FormatSharePercent(marketplace.CheapestShare * Hundred));
     }
 }

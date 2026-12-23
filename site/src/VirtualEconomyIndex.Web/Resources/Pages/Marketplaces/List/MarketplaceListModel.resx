@@ -23,8 +23,6 @@
   <data name="BarsLabel" xml:space="preserve"><value>Share of items with the lowest price on each marketplace</value></data>
   <data name="UnknownFee" xml:space="preserve"><value>A dash means that we have not confirmed that fee yet.</value></data>
   <data name="ComparisonsHeading" xml:space="preserve"><value>Two side by side</value></data>
-  <data name="ComparisonTitle" xml:space="preserve"><value>{0} vs {1}</value><comment>{0} and {1} the two marketplaces</comment></data>
-  <data name="ComparisonText" xml:space="preserve"><value>{0} prices against {1}</value><comment>{0} and {1} price counts, in the order of the title</comment></data>
   <data name="PageTitle" xml:space="preserve"><value>Game Item Marketplaces Compared: Prices and Fees</value></data>
   <data name="Description" xml:space="preserve"><value>See where the items of every game are traded, which marketplace has the lowest prices most often, and what each one takes when you sell.</value></data>
   <data name="Heading" xml:space="preserve"><value>Where every game trades</value></data>
@@ -39,4 +37,5 @@
   <data name="Excluded" xml:space="preserve"><value>No gambling, case-opening or betting sites.</value></data>
   <data name="FeeMethodology" xml:space="preserve"><value>How we record fees</value></data>
   <data name="TilePrices" xml:space="preserve"><value>{0} prices</value></data>
+  <data name="Versus" xml:space="preserve"><value>vs</value></data>
 </root>

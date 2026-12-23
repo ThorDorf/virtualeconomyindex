@@ -20,7 +20,7 @@ public sealed class MarketplaceProfileOptions
 
     /// <summary>How many pairs of marketplaces the list offers to compare.</summary>
     [Range(1, 45)]
-    public int ComparisonLinkCount { get; set; } = 10;
+    public int ComparisonLinkCount { get; set; } = 6;
 
     /// <summary>How many other comparisons a comparison links to. With the list and the two profiles this gives each pair its inbound links.</summary>
     [Range(1, 20)]

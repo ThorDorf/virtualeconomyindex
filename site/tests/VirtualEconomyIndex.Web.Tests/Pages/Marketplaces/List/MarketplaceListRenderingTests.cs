@@ -52,7 +52,8 @@ public sealed class MarketplaceListRenderingTests
             ],
             Entry(1, "Alpha", 2m, true),
             Entry(2, "Beta", 5m, true),
-            Entry(4, "Delta", 5m, true));
+            Entry(4, "Delta", 5m, true),
+            Entry(5, "Epsilon", 5m, true));
 
         var tiles = document.QuerySelectorAll(".item-grid--games .item-graph-tile");
         Assert.Equal(["#cs2", "/osrs/", "#rust"], tiles.Select(tile => tile.GetAttribute("href")));
@@ -61,9 +62,20 @@ public sealed class MarketplaceListRenderingTests
         Assert.Equal(["cs2", "rust"], document.QuerySelectorAll(".item-stage[id]").Select(stage => stage.Id));
         Assert.Equal(["Beta", "Alpha", "Delta", "Beta"], document.QuerySelectorAll(".share-bars__name").Select(name => name.TextContent));
 
-        // Delta sells only Rust items, so it is not in the table of the first game.
+        // Delta sells only Rust items and Epsilon has no price now, so they are not in the table of the first game.
         Assert.Equal(["Alpha", "Beta"], document.QuerySelectorAll("table.data-table tbody th").Select(name => name.TextContent.Trim()).Order());
         Assert.Contains("3,000", document.QuerySelector("table.data-table")!.TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Pairs_are_tiles_of_two_halves_with_the_share_of_each()
+    {
+        var document = await GetDocumentAsync("/marketplaces/", [], Entry(1, "Alpha", 2m, true), Entry(2, "Beta", 5m, true));
+
+        var pair = Assert.Single(document.QuerySelectorAll(".marketplace-pair"));
+        Assert.Equal("/marketplaces/alpha-vs-beta/", pair.GetAttribute("href"));
+        Assert.Equal(["Alpha", "Beta"], pair.QuerySelectorAll(".marketplace-pair__name").Select(name => name.TextContent));
+        Assert.All(pair.QuerySelectorAll(".marketplace-pair__value"), value => Assert.Equal("50.0%", value.TextContent));
     }
 
     private static GameMarketplaceReadModel Place(short identifier, string name, int priceCount, decimal cheapestShare) => new(
@@ -136,6 +148,6 @@ public sealed class MarketplaceListRenderingTests
     private sealed class BetaIsServed : IPageIndexStateResolver
     {
         public Task<IndexState> ResolveAsync(string urlPath, CancellationToken cancellationToken) =>
-            Task.FromResult(urlPath == "/marketplaces/beta/" ? IndexState.Indexable : IndexState.Hidden);
+            Task.FromResult(urlPath is "/marketplaces/beta/" or "/marketplaces/alpha-vs-beta/" ? IndexState.Indexable : IndexState.Hidden);
     }
 }

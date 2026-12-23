@@ -6,16 +6,16 @@ namespace VirtualEconomyIndex.Web.Pages.Indexes.List;
 
 /// <summary>
 /// The header and footer entry "Indexes" (navigation table of <c>docs/tasks/WEB-pages.md</c>). The header has it once an
-/// index has a value; the footer always, because it is the heading of a column.
+/// index has a value; until then the footer keeps the entry only as the heading of its column, without a link.
 /// </summary>
 public sealed class IndexesNavigationEntryProvider(IIndexListQuery indexListQuery) : INavigationEntryProvider
 {
     public async ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken)
     {
-        var footer = new NavigationEntry(NavigationArea.Footer, "Indexes", typeof(IndexesNavigationEntryProvider), "/indexes/", 40, "/indexes/");
+        var heading = new NavigationEntry(NavigationArea.Footer, "Indexes", typeof(IndexesNavigationEntryProvider), "/indexes/", 40, null);
         return await HasValueAsync(cancellationToken)
-            ? [new NavigationEntry(NavigationArea.Header, "Indexes", typeof(IndexesNavigationEntryProvider), "/indexes/", 40, null), footer]
-            : [footer];
+            ? [heading with { Area = NavigationArea.Header }, heading with { ParentPath = "/indexes/" }]
+            : [heading];
     }
 
     /// <summary>A failed read says nothing about the indexes, so the entry stays.</summary>
