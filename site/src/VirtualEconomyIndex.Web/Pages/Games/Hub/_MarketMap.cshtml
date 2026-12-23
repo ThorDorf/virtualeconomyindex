@@ -15,7 +15,7 @@
     @foreach (var tile in Model.Tiles)
     {
       <li>
-        <a class="market-map__tile" href="@tile.Path" data-change-step="@tile.Step">
+        <a class="market-map__tile" href="@tile.Path" data-item-tint="none" data-change-step="@tile.Step">
           @if (!string.IsNullOrWhiteSpace(tile.ImageKey))
           {
             <item-image class="market-map__image" image-key="@tile.ImageKey" alt="" size="256" />

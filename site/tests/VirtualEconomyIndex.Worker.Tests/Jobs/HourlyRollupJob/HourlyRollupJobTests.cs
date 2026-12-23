@@ -55,13 +55,13 @@ public sealed class HourlyRollupJobTests
     }
 
     [Fact]
-    public async Task Only_the_current_hour_of_the_reference_price_table_is_written()
+    public async Task The_reference_prices_of_the_same_hours_are_written_in_one_call()
     {
         var harness = new Harness();
 
         var result = await harness.RunAsync(previousSuccessStartedAtUtc: Now.AddHours(-5));
 
-        Assert.Equal([CurrentHour], harness.Writer.Snapshots);
+        Assert.Equal([(CurrentHour.AddHours(-6), CurrentHour.AddHours(1))], harness.Writer.Snapshots);
         Assert.Contains("3 reference price rows", result.Summary, StringComparison.Ordinal);
     }
 
@@ -88,7 +88,7 @@ public sealed class HourlyRollupJobTests
         Assert.Equal(5, steps);
         Assert.Equal(CurrentHour.AddHours(-4), harness.Writer.RollUps[0].FromHourUtc);
         Assert.Equal(5, harness.Writer.RollUps.Select(rollUp => rollUp.FromHourUtc).Distinct().Count());
-        Assert.Equal([CurrentHour], harness.Writer.Snapshots);
+        Assert.Equal([(CurrentHour.AddHours(-4), CurrentHour.AddHours(1))], harness.Writer.Snapshots);
         Assert.Equal(5, step.ProcessedCount);
     }
 
@@ -174,7 +174,7 @@ public sealed class HourlyRollupJobTests
         public Task<int> RollUpAsync(DateTime fromHourUtc, DateTime toHourExclusiveUtc, CancellationToken cancellationToken)
             => throw new InvalidOperationException("The database is unavailable.");
 
-        public Task<int> SnapshotReferencePricesAsync(DateTime bucketStartUtc, CancellationToken cancellationToken)
+        public Task<int> SnapshotReferencePricesAsync(DateTime fromHourUtc, DateTime toHourExclusiveUtc, CancellationToken cancellationToken)
             => throw new InvalidOperationException("The database is unavailable.");
     }
 

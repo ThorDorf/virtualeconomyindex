@@ -188,7 +188,8 @@ internal sealed class HubTestHost : IDisposable
         IReadOnlyDictionary<string, string?>? settings = null,
         IReadOnlyList<ItemListItemReadModel>? items = null,
         MarketMapItemReadModel[]? marketItems = null,
-        IReadOnlyList<GameShowpieceReadModel>? showpieces = null)
+        IReadOnlyList<GameShowpieceReadModel>? showpieces = null,
+        Action<IServiceCollection>? configureServices = null)
     {
         baseFactory = new HostingWebApplicationFactory(additionalSettings: settings);
         factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
@@ -217,6 +218,7 @@ internal sealed class HubTestHost : IDisposable
             services.AddScoped<IIndexListQuery>(_ => new FixedIndexListQuery(HubSamples.IndexList));
             services.RemoveAll<IIndexValuesQuery>();
             services.AddScoped<IIndexValuesQuery>(_ => values ?? new FakeIndexValuesQuery());
+            configureServices?.Invoke(services);
         }));
     }
 

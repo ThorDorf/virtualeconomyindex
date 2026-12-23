@@ -17,8 +17,12 @@ takeaways:
   - "How much metal a key costs is not fixed. Metal is made from weapons that drop for free, while every key was once bought from the store."
   - "To compare two offers, turn both into dollars through the price of a key, and check whether each price is for buying or for selling."
 related-tools: []
-related-items: []
+related-items:
+  - mann-co-supply-crate-key
+  - strange-australium-scattergun
+  - strange-scattergun
 related-terms:
+  - refined-metal
   - virtual-economy
   - case-key
   - spread
@@ -87,6 +91,6 @@ Always check which side you are on. If you own keys and need metal, the lower nu
 
 ## Which unit do we use?
 
-Dollars. We read offers on Skinport, Waxpeer and the Team Fortress 2 market of Market.CSGO, and all of them ask for real money. That way you can compare an item across marketplaces, and across games, without a table of metal prices next to you.
+Dollars first, and keys next to them. We read offers on Skinport, Waxpeer and the Team Fortress 2 market of Market.CSGO, and all of them ask for real money. That way you can compare an item across marketplaces, and across games, without a table of metal prices next to you.
 
-We do not show prices in keys or metal. If you trade in them, take the dollar price of the item, divide it by the dollar price of a key, and you have the number of keys. How we get from many offers to one price is described under [reference price](/methodology/reference-price/).
+The number of keys on an item page is the dollar price of the item divided by the dollar price of a key. We leave out metal, because none of these marketplaces sells it for dollars. How we get from many offers to one price is described under [reference price](/methodology/reference-price/).

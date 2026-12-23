@@ -42,6 +42,7 @@ public sealed class LinkGraphJobIntegrationTests(DatabaseFixture fixture) : IAsy
         await ExecuteAsync("DELETE FROM internal_links");
         await ExecuteAsync("DELETE FROM page_index_states");
         await ExecuteAsync("DELETE FROM link_graph_reports");
+        await ExecuteAsync("DELETE FROM url_redirects");
         await InsertPagesAsync(
             (1, "/", "Indexable"),
             (2, "/a/", "Indexable"),
