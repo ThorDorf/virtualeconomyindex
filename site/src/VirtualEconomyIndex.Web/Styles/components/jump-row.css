@@ -1,0 +1,49 @@
+/* JumpRow: one row of links to the sections of a long page. */
+
+/* Stays below the header of the site, from edge to edge. */
+.jump-row {
+  position: sticky;
+  inset-block-start: 56px;
+  z-index: var(--layer-sticky);
+  margin-inline: calc(50% - 50vw);
+  overflow-x: auto;
+  background: var(--color-canvas);
+  border-block-end: var(--border-width) solid var(--color-border);
+  scrollbar-width: none;
+}
+
+/* Centred when it fits, scrolled from its beginning when it does not. */
+.jump-row__links {
+  display: flex;
+  width: max-content;
+  margin-inline: auto;
+  padding-inline: calc(var(--spacing) * 3);
+}
+
+.jump-row__link {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 48px;
+  padding-inline: calc(var(--spacing) * 2.5);
+  color: var(--color-ink);
+  font-size: var(--text-data);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.jump-row__link[aria-current] {
+  scroll-initial-target: nearest;
+}
+
+.jump-row__link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .jump-row__link:hover {
+    color: var(--color-ink-secondary);
+  }
+}

@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Api.Composition;
+using VirtualEconomyIndex.Api.Keys;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -23,6 +25,7 @@ public sealed class FreeDataModel(
     IWebPageNodeBuilder webPageNodeBuilder,
     IStringLocalizer<FreeDataModel> text,
     IOptions<ApiOptions> apiOptions,
+    IOptions<ApiKeyOptions> keyOptions,
     IOptions<SeoOptions> seoOptions,
     IOptions<FreshnessOptions> freshnessOptions,
     IConfiguration configuration) : PublicPageModel
@@ -33,6 +36,11 @@ public sealed class FreeDataModel(
 
     public ApiOptions Limits => apiOptions.Value;
 
+    public ApiKeyOptions KeyLimits => keyOptions.Value;
+
+    /// <summary>A key hangs on an account, so there are none while accounts are off.</summary>
+    public bool OffersKey => configuration.GetValue<bool>(AccountsOptions.FeatureKey);
+
     public double PriceExpiryDays => TimeSpan.FromMinutes(freshnessOptions.Value.ExpiredAfterMinutes).TotalDays;
 
     public string PublicOrigin => seoOptions.Value.PublicOrigin;
@@ -42,6 +50,8 @@ public sealed class FreeDataModel(
     public string ExamplePath => ApiRouteGroups.VersionOnePrefix + ExampleIndexPath;
 
     public string CommandLineExample => $"curl {BaseAddress}{ExampleIndexPath}";
+
+    public string KeyExample => $"curl -H \"Authorization: Bearer YOUR_KEY\" {BaseAddress}{ExampleIndexPath}";
 
     public string BrowserExample => $$"""
         const response = await fetch("{{BaseAddress}}{{ExampleIndexPath}}");

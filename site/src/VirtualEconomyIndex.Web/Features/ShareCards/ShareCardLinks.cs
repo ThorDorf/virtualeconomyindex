@@ -22,5 +22,8 @@ public sealed class ShareCardLinks(IConfiguration configuration)
     /// <summary>The card of a finished round of "This or that"; <paramref name="result"/> as <c>HigherOrLowerResult</c> writes it.</summary>
     public string? ForThisOrThat(string result) => IsEnabled ? $"/images/share-cards/this-or-that/{result}.png" : null;
 
+    /// <summary>The card of a finished round of "One price is a lie"; <paramref name="result"/> as <c>HigherOrLowerResult</c> writes it.</summary>
+    public string? ForOnePriceIsALie(string result) => IsEnabled ? $"/images/share-cards/one-price-is-a-lie/{result}.png" : null;
+
     public string? ForIndex(string indexSlug) => IsEnabled ? $"/images/share-cards/indexes/{indexSlug}.png" : null;
 }

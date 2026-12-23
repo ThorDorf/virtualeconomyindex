@@ -18,4 +18,8 @@ public sealed class WatchlistOptions
     /// <summary>The items offered to a visitor below the list.</summary>
     [Range(0, 24)]
     public int SuggestionCount { get; set; } = 6;
+
+    /// <summary>The number of starred items the front page shows to someone who comes back.</summary>
+    [Range(1, 12)]
+    public int FrontPageItemCount { get; set; } = 4;
 }

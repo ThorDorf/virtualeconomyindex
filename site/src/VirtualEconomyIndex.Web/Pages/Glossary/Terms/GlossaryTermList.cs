@@ -44,7 +44,7 @@ public static class GlossaryTermList
         var links = new List<GlossaryLink>();
         foreach (var term in terms)
         {
-            var document = await contentDocumentService.GetByUrlPathAsync(term.UrlPath, cancellationToken);
+            var document = await contentDocumentService.GetOutlineAsync(term.UrlPath, cancellationToken);
             var picture = document is null ? null : await showcaseBuilder.BuildPictureAsync(document, cancellationToken);
             var name = document?.FrontMatter.Term is { Length: > 0 } text ? text : term.Title;
             links.Add(new GlossaryLink(name, term.UrlPath, picture?.ImageKey, picture?.Tint));

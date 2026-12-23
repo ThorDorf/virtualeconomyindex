@@ -47,6 +47,32 @@ public sealed class WatchlistViewBuilder(
                 missing);
     }
 
+    /// <summary>The items with the largest change since <paramref name="lastVisit"/>, or over 24 hours when it is null or no item has a price of that day.</summary>
+    public SinceLastVisitView BuildSince(IReadOnlyList<WatchedItemReadModel> items, DateOnly? lastVisit, int maximumCount)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        var current = items.Where(item => item.IsPriceCurrent).DistinctBy(item => (item.PagePath, item.VariantIdentifier)).ToList();
+        var sinceVisit = lastVisit is not null && current.Exists(item => item.ChangePercentSinceAdded is not null);
+        return new SinceLastVisitView(
+            sinceVisit ? text["SinceVisit", ShortDate(lastVisit!.Value)].Value : text["Window24HoursHeading"].Value,
+            [
+                .. current
+                    .Select(item => (Item: item, Change: sinceVisit ? item.ChangePercentSinceAdded : item.ChangePercent24Hours))
+                    .OrderByDescending(entry => Math.Abs(entry.Change ?? 0m))
+                    .ThenBy(entry => entry.Item.ItemName, StringComparer.Ordinal)
+                    .Take(maximumCount)
+                    .Select(entry => new SinceLastVisitItem(
+                        entry.Item.ItemName,
+                        PageUrl(entry.Item),
+                        entry.Item.ImageSourceUrl,
+                        pictureColour.GetHueStep(entry.Item.ImageSourceUrl, entry.Item.GameSlug),
+                        entry.Change is { } change && formatter.GetChangeDirection(change) is ChangeDirection.Gain or ChangeDirection.Loss
+                            ? ChangeText(entry.Change.Value)
+                            : formatter.FormatCompactPrice(entry.Item.Price!.Value, entry.Item.CurrencyCode))),
+            ]);
+    }
+
     /// <summary>The opening of the page while there is nothing to show: what the star does.</summary>
     public static StageContent BuildEmptyStage(IStringLocalizer<IndexModel> text)
     {

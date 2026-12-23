@@ -74,26 +74,47 @@
     }));
   }
 }
-<vc:stage content="@Model.Stage" />
-@if (Model.GameTiles.Count > 0)
+<require-style name="cheapest-places" />
+<div class="page-opening"><h1>@Model.Heading</h1></div>
+@if (Model.ComparedGames.Count > 1)
 {
-  <section class="page-section" aria-labelledby="marketplace-games-heading">
-    <h2 id="marketplace-games-heading">@Text["GamesHeading"]</h2>
-    <ul class="item-grid item-grid--games">
-      @foreach (var tile in Model.GameTiles)
+  <nav class="jump-row" aria-label="@Text["GamesLabel"]">
+    <div class="jump-row__links">
+      @foreach (var game in Model.ComparedGames)
       {
-        <li><vc:item-graph-tile content="@tile" /></li>
+        <a class="jump-row__link" href="#@game.Slug">@game.Name</a>
       }
-    </ul>
-  </section>
+    </div>
+  </nav>
 }
-@foreach (var game in Model.ComparedGames)
-{
-  <div class="page-section">
-    <vc:stage heading-level="2" content="@game.Stage" />
-    <vc:share-bars label="@Text["BarsLabel"].Value" tint="@game.Stage.Tint" bars="@game.Bars" />
-  </div>
-}
+<div class="cheapest-places">
+  @foreach (var game in Model.ComparedGames)
+  {
+    <section class="cheapest-place" id="@game.Slug" aria-labelledby="@(game.Slug)-heading" data-item-tint="@game.Tint">
+      <item-image class="cheapest-place__image" image-key="@game.ImageKey" alt="" size="128" />
+      <h2 class="cheapest-place__game" id="@(game.Slug)-heading">@game.Name</h2>
+      <p class="cheapest-place__winner">@game.Places[0].Name</p>
+      <p class="cheapest-place__note">@Text["LeaderNote", game.Places[0].ShareText]</p>
+      <ol class="cheapest-place__bars" aria-label="@Text["BarsLabel"]">
+        @foreach (var place in game.Places)
+        {
+          <li class="cheapest-place__row">
+            <svg class="cheapest-place__plot" aria-hidden="true" focusable="false"><rect width="@(place.BarPercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%" height="100%" rx="10" /></svg>
+            @if (place.Path is null)
+            {
+              <span>@place.Name</span>
+            }
+            else
+            {
+              <a class="cheapest-place__link" href="@place.Path">@place.Name</a>
+            }
+            <span class="numeric">@place.ShareText</span>
+          </li>
+        }
+      </ol>
+    </section>
+  }
+</div>
 <section class="page-section" aria-labelledby="marketplace-list-heading">
   <h2 id="marketplace-list-heading">@Text["ListHeading", Model.MainGameName]</h2>
   @if (rows.Count == 0)

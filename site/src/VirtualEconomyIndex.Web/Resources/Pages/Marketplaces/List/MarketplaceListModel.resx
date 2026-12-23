@@ -25,17 +25,11 @@
   <data name="ComparisonsHeading" xml:space="preserve"><value>Two side by side</value></data>
   <data name="PageTitle" xml:space="preserve"><value>Game Item Marketplaces Compared: Prices and Fees</value></data>
   <data name="Description" xml:space="preserve"><value>See where the items of every game are traded, which marketplace has the lowest prices most often, and what each one takes when you sell.</value></data>
-  <data name="Heading" xml:space="preserve"><value>Where every game trades</value></data>
-  <data name="StageUnit" xml:space="preserve"><value>prices</value></data>
-  <data name="StageNote" xml:space="preserve"><value>on {0} marketplaces, for {1} games</value></data>
-  <data name="StageNoteOneGame" xml:space="preserve"><value>on {0} marketplaces for {1}</value></data>
-  <data name="GamesHeading" xml:space="preserve"><value>Pick a game</value></data>
-  <data name="TileMarketplaces" xml:space="preserve"><value>{0} marketplaces</value></data>
-  <data name="GameHeading" xml:space="preserve"><value>{0}: who is cheapest?</value></data>
-  <data name="LeaderNote" xml:space="preserve"><value>of items are cheapest on {0}, before fees</value></data>
+  <data name="Heading" xml:space="preserve"><value>Who is cheapest?</value></data>
+  <data name="GamesLabel" xml:space="preserve"><value>Go to a game</value></data>
+  <data name="LeaderNote" xml:space="preserve"><value>cheapest for {0} of items, before fees</value></data>
   <data name="ListHeading" xml:space="preserve"><value>{0} marketplaces and their fees</value></data>
   <data name="Excluded" xml:space="preserve"><value>No gambling, case-opening or betting sites.</value></data>
   <data name="FeeMethodology" xml:space="preserve"><value>How we record fees</value></data>
-  <data name="TilePrices" xml:space="preserve"><value>{0} prices</value></data>
   <data name="Versus" xml:space="preserve"><value>vs</value></data>
 </root>

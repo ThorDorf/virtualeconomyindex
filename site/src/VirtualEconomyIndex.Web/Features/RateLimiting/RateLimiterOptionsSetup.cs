@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
+using VirtualEconomyIndex.Api.Composition;
 using VirtualEconomyIndex.Worker.Jobs.LinkGraphJob;
 
 namespace VirtualEconomyIndex.Web.Features.RateLimiting;
@@ -21,9 +22,9 @@ public sealed class RateLimiterOptionsSetup(
     /// Never limited by <see cref="RateLimitingPolicyNames.Pages"/>: the health probe of the publish workflow, and the
     /// URL cron, which always comes from the same simply.com address (<c>/jobs/run</c> limits itself with
     /// <see cref="RateLimitingPolicyNames.SignIn"/>), and the commands of the Discord bot, which all come from the addresses
-    /// of Discord, are signed and are limited per server.
+    /// of Discord, are signed and are limited per server. The data interface counts by itself, per key or per address.
     /// </summary>
-    public static IReadOnlyList<PathString> ExemptPaths { get; } = [new("/health"), new("/jobs/run"), new("/webhooks/discord"), new("/webhooks/telegram"), new("/images/games")];
+    public static IReadOnlyList<PathString> ExemptPaths { get; } = [new("/health"), new("/jobs/run"), new("/webhooks/discord"), new("/webhooks/telegram"), new("/images/games"), new(ApiRouteGroups.VersionOnePrefix)];
 
     private const string ExemptPartitionKey = "exempt";
 

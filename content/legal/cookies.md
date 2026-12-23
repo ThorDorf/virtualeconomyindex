@@ -24,7 +24,11 @@ Some cookies are needed for the site to work, or remember a choice you made: a s
 
 ## Your watchlist
 
-When you press the star on an item, your browser remembers it so that you can follow its price without an account. This is browser storage, not a cookie, and nothing is stored before you press a star. When you open your watchlist, your browser sends the list to us to get the prices, and we do not keep it. Only when you have signed in to an account is the list also saved there, and a second entry in your browser then remembers what was saved, so that both stay the same. Clearing your browser data for this site deletes the list.
+When you press the star on an item, your browser remembers it so that you can follow its price without an account. This is browser storage, not a cookie, and nothing is stored before you press a star. When you open your watchlist, your browser sends the list to us to get the prices, and we do not keep it. Only when you have signed in to an account is the list also saved there, and a second entry in your browser then remembers what was saved, so that both stay the same. Clearing your browser data for this site deletes the list. While something is starred, your browser also remembers the last two days you opened the front page, so that it can show what changed in between.
+
+## The daily games
+
+When you guess tomorrow's price after a round, your browser remembers the guess, the days you played and how many guesses were right. That is how you get the answer the next day and see your days in a row. This is browser storage too, and nothing is stored before you press a guess. When you come back, your browser sends us the item, the day and your guess to get the answer, and we do not keep them; we only count how many answers were asked for. Clearing your browser data for this site deletes it all.
 
 ## Google Analytics
 

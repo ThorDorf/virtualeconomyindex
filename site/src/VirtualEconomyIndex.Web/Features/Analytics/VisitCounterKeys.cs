@@ -18,6 +18,9 @@ public static class VisitCounterKeys
     /// <summary>Questions of a game that were answered.</summary>
     public const string QuestionsAnswered = "QuestionsAnswered";
 
+    /// <summary>Visitors who guessed tomorrow's price and came back on a later day to see the answer, once per guess.</summary>
+    public const string ReturnedForAnswer = "ReturnedForAnswer";
+
     /// <summary><see cref="Pages"/> of one kind.</summary>
     public static string PagesOf(VisitPageType type) => Pages + ":" + type;
 

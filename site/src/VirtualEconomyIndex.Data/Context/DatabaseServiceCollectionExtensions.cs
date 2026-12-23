@@ -36,6 +36,8 @@ public static class DatabaseServiceCollectionExtensions
         services.TryAddSingleton(serviceProvider => new QueryTimeLimitInterceptor(
             serviceProvider.GetRequiredService<IOptions<DatabaseOptions>>().Value.CommandTimeoutSeconds));
 
+        services.TryAddSingleton<DatabaseTimesInterceptor>();
+
         services.AddDbContext<VirtualEconomyIndexDbContext>((serviceProvider, options) =>
         {
             var connectionString = DatabaseConnectionString.Read(configuration);
@@ -45,7 +47,8 @@ public static class DatabaseServiceCollectionExtensions
                 mySqlOptions => mySqlOptions.CommandTimeout(databaseOptions.CommandTimeoutSeconds));
             options.AddInterceptors(
                 serviceProvider.GetRequiredService<KeepConnectionOpenInterceptor>(),
-                serviceProvider.GetRequiredService<QueryTimeLimitInterceptor>());
+                serviceProvider.GetRequiredService<QueryTimeLimitInterceptor>(),
+                serviceProvider.GetRequiredService<DatabaseTimesInterceptor>());
         });
 
         return services;
