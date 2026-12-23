@@ -77,7 +77,7 @@ public sealed class PriceNewsPostJob(
                     story = story with { Strength = story.Strength * settings.KnownItemWeight };
                 }
 
-                if (Math.Abs(story.ChangePercent) >= settings.MinimumChangePercent)
+                if (Math.Abs(story.ChangePercent) >= settings.MinimumChangePercent && story.ChangePercent <= settings.MaximumStoryChangePercent)
                 {
                     stories.Add((candidate, story, points));
                 }

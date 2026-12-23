@@ -48,7 +48,7 @@
       "MaximumAgeHours": 6,
       "DaysBetweenPostsOfAnItem": 14,
       "HistoryDays": 90,
-      "MinimumHistoryPoints": 45,
+      "MinimumHistoryPoints": 30,
       "CandidatesPerGame": 12,
       "KnownItemWeight": 4,
       "PostsPerGamePerDay": 6,
@@ -165,13 +165,38 @@
           "Name": "Path of Exile",
           "Hashtag": "PathOfExile",
           "ShowsPictures": true,
-          "PictureSide": 240
+          "PictureSide": 240,
+          "KnownItems": [
+            "Divine Orb",
+            "Mirror of Kalandra",
+            "Mirror Shard",
+            "Hinekora's Lock",
+            "Fracturing Orb",
+            "Awakener's Orb",
+            "Orb of Dominance",
+            "Simulacrum",
+            "The Doctor",
+            "The Apothecary",
+            "The Fiend",
+            "The Demon",
+            "The Immortal",
+            "House of Mirrors",
+            "Unrequited Love",
+            "Seven Years Bad Luck"
+          ]
         },
         "poe2": {
           "Name": "Path of Exile 2",
           "Hashtag": "PathOfExile2",
           "ShowsPictures": true,
-          "PictureSide": 240
+          "PictureSide": 240,
+          "KnownItems": [
+            "Divine Orb",
+            "Mirror of Kalandra",
+            "Chaos Orb",
+            "Perfect Jeweller's Orb",
+            "Hinekora's Lock"
+          ]
         },
         "gw2": {
           "Name": "Guild Wars 2",
@@ -203,7 +228,8 @@
           "Hashtag": "AlbionOnline",
           "ShowsPictures": false
         }
-      }
+      },
+      "MaximumStoryChangePercent": 150
     }
   }
 }

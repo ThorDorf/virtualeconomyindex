@@ -11,6 +11,10 @@ public sealed class PriceNewsOptions
     [Range(0.1, 1000)]
     public decimal MinimumChangePercent { get; set; } = 10m;
 
+    /// <summary>A larger rise says more about a new season or a thin market than about the item.</summary>
+    [Range(1, 100000)]
+    public decimal MaximumStoryChangePercent { get; set; } = 150m;
+
     /// <summary>A larger move is more often a fault in the data than news, so it is left out.</summary>
     [Range(1, 10000)]
     public decimal MaximumChangePercent { get; set; } = 60m;
