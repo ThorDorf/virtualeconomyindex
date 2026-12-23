@@ -15,5 +15,8 @@ public sealed record IndexPageIndexReadModel(
 {
     public string? GameName { get; init; }
 
+    /// <summary>The currency its prices are in.</summary>
+    public string? CurrencyCode { get; init; }
+
     public decimal Divisor { get; init; }
 }

@@ -95,6 +95,12 @@
   transition: translate 0.2s ease;
 }
 
+.index-stage__pictures .item-image.item-image--framed {
+  aspect-ratio: 3 / 2;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
 .index-stage__pictures a:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;

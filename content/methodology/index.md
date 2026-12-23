@@ -54,6 +54,9 @@ Every number names its source and the time it was seen. Every formula is on thes
 - [CS2 listed market capitalisation](/methodology/cs2-market-capitalisation/) The whole Counter-Strike 2 market in dollars.
 - [VEI OSRS Raid Gear Index](/methodology/osrs-raid-gear/) What the best raid gear of Old School RuneScape costs.
 - [VEI GW2 Legendary Materials Index](/methodology/gw2-legendary-materials/) What the materials of a Guild Wars 2 legendary weapon cost.
+- [VEI Dota 2 Arcana Index](/methodology/dota2-arcanas/) What ten Arcanas cost.
+- [VEI RS3 Boss Weapons Index](/methodology/rs3-boss-weapons/) What eight tier 95 weapons of RuneScape 3 cost.
+- [VEI EVE Battleship Minerals Index](/methodology/eve-battleship-minerals/) What the minerals of an EVE Online battleship cost.
 
 ## Data
 
