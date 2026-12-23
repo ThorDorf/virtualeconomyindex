@@ -7,7 +7,8 @@ namespace VirtualEconomyIndex.Ingestion.Connectors.Waxpeer;
 
 /// <summary>
 /// Waxpeer public price list (data sources section 2.6): one keyless request per poll, one observation per market
-/// hash name. The kill switch is <c>Connectors:Waxpeer:Enabled</c>.
+/// hash name. The kill switch is <c>Connectors:Waxpeer:Enabled</c>. The same list serves several games: a game of
+/// <c>Connectors:Waxpeer:Games</c> is asked for by its <c>SourceGameKey</c>, every other by <c>GameParameter</c>.
 /// </summary>
 public sealed partial class WaxpeerConnector(
     IHttpClientFactory httpClientFactory,
@@ -28,7 +29,8 @@ public sealed partial class WaxpeerConnector(
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        if (!connectorOptions.Get(ConnectorName).Enabled)
+        ConnectorOptions shared = connectorOptions.Get(ConnectorName);
+        if (!shared.Enabled)
         {
             LogPollSkippedWhileSwitchedOff(logger);
             yield break;
@@ -36,7 +38,8 @@ public sealed partial class WaxpeerConnector(
 
         WaxpeerOptions options = waxpeerOptions.CurrentValue;
         using HttpClient client = httpClientFactory.CreateClient(ConnectorName);
-        string path = $"v1/prices?game={Uri.EscapeDataString(options.GameParameter)}";
+        string gameKey = shared.Games.TryGetValue(context.GameSlug, out ConnectorGameOptions? game) ? game.SourceGameKey : options.GameParameter;
+        string path = $"v1/prices?game={Uri.EscapeDataString(gameKey)}";
         using HttpResponseMessage response = await client.GetAsync(new Uri(path, UriKind.Relative), cancellationToken);
         response.EnsureSuccessStatusCode();
 

@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-20
-updated: 2026-12-22
+updated: 2026-12-23
 machine-assisted: true
 ---
 
@@ -21,6 +21,10 @@ This page explains which cookies virtualeconomyindex.com stores on your device, 
 Some cookies are needed for the site to work, or remember a choice you made: a sign-in session for account pages, a form-protection cookie, your display currency, your theme and colour preferences, and your answer about cookies. These do not need your consent. The two statistics cookies are set by Google Analytics, and only after you accept. The table lists each cookie with its purpose, duration, provider and category.
 
 {{cookie-register}}
+
+## Your watchlist
+
+When you press the star on an item, your browser remembers it so that you can follow its price without an account. This is browser storage, not a cookie, and nothing is stored before you press a star. When you open your watchlist, your browser sends the list to us to get the prices, and we do not keep it. Only when you have signed in to an account is the list also saved there, and a second entry in your browser then remembers what was saved, so that both stay the same. Clearing your browser data for this site deletes the list.
 
 ## Google Analytics
 
@@ -34,7 +38,13 @@ Our own page-view counter runs on our server for every visit. It sets no cookie,
 
 ## Advertising
 
-We store nothing for advertising. If we introduce it, we will ask you first, and declining will be as easy as accepting.
+Today we show no advertising from others, and nothing is stored for it. When we start, it will come from Google, and then this applies:
+
+- Other companies, including Google, use cookies to show advertisements based on your earlier visits to this site or to other sites.
+- Google's advertising cookies let Google and its partners show you advertisements based on your visits to this site and to other sites on the internet.
+- You can switch off personalised advertising in [Google's Ads Settings](https://www.google.com/settings/ads), and that of other companies at [aboutads.info](https://www.aboutads.info).
+
+In the European Economic Area, the United Kingdom and Switzerland, a message from Google asks you first. No advertising cookie is set before you accept, and declining is as easy as accepting. That message then also asks about statistics, in place of our own question. To change that answer, press Cookie settings on a page that shows advertising. Pages about your account, prices for subscriptions and legal matters, and search results, never show advertising.
 
 ## How to change your choice
 

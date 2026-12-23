@@ -111,11 +111,11 @@ public sealed class SearchModelTests
     [Fact]
     public async Task A_price_in_the_currency_of_a_game_is_never_shown_in_dollars()
     {
-        var (model, _, _) = await GetAsync("?q=dragon bones", results: [Results[0] with { ReferencePrice = new PriceReadModel(1830m, "OSRSCOINS", null, null, Observed) }]);
+        var (model, _, _) = await GetAsync("?q=ectoplasm", results: [Results[0] with { ReferencePrice = new PriceReadModel(1830m, "GWCOPPER", null, null, Observed) }]);
 
         var row = Assert.Single(model.Rows);
         Assert.Null(row.Price);
-        Assert.EndsWith(", 1,830 gp", row.TypeLabel, StringComparison.Ordinal);
+        Assert.EndsWith(", 18s 30c", row.TypeLabel, StringComparison.Ordinal);
     }
 
     private static async Task<(SearchModel Model, FakeSearchQuery Query, IActionResult Result)> GetAsync(

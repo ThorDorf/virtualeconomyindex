@@ -10,7 +10,13 @@ internal sealed class ItemPriceListItemRow
 
     public string? UrlPath { get; set; }
 
+    public string? ImageSourceUrl { get; set; }
+
     public decimal? DailyVolume { get; set; }
 
     public decimal? DailyValue { get; set; }
+
+    public decimal? TotalDailyValue { get; set; }
+
+    public int TotalItemCount { get; set; }
 }

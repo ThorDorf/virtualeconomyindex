@@ -176,7 +176,7 @@ public sealed class HourlyRollupWriterTests(MySqlContainerFixture fixture) : IAs
 
         await counter.Measure(() => writer.RollUpAsync(hour, hour.AddHours(24), CancellationToken.None));
         var rollUpCommand = Assert.Single(counter.CommandTexts);
-        await counter.Measure(() => writer.SnapshotReferencePricesAsync(hour, CancellationToken.None));
+        await counter.Measure(() => writer.SnapshotReferencePricesAsync(hour, hour.AddHours(1), CancellationToken.None));
         var snapshotCommand = Assert.Single(counter.CommandTexts);
 
         Assert.StartsWith("INSERT INTO price_rollups_hourly", rollUpCommand.TrimStart(), StringComparison.Ordinal);
@@ -216,7 +216,7 @@ public sealed class HourlyRollupWriterTests(MySqlContainerFixture fixture) : IAs
         var writer = scope.ServiceProvider.GetRequiredService<IHourlyRollupWriter>();
 
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
-            () => writer.SnapshotReferencePricesAsync(Day.AddHours(10).AddSeconds(1), CancellationToken.None));
+            () => writer.SnapshotReferencePricesAsync(Day.AddHours(10).AddSeconds(1), Day.AddHours(11), CancellationToken.None));
     }
 
     [Fact]
@@ -285,7 +285,7 @@ public sealed class HourlyRollupWriterTests(MySqlContainerFixture fixture) : IAs
         await using var services = BuildServices();
         using var scope = services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<IHourlyRollupWriter>()
-            .SnapshotReferencePricesAsync(bucketStartUtc, CancellationToken.None);
+            .SnapshotReferencePricesAsync(bucketStartUtc, bucketStartUtc.AddHours(1), CancellationToken.None);
     }
 
     private async Task InsertObservationsAsync(

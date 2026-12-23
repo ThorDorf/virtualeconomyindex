@@ -1,0 +1,96 @@
+{
+  "Jobs": {
+    "FinalFantasy14CatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 86400,
+      "RunAtStartup": true,
+      "TimeoutSeconds": 120
+    },
+    "FinalFantasy14HistoryImportJob": {
+      "Enabled": true,
+      "DailyAtUtc": "02:40",
+      "RunAtStartup": true,
+      "TimeoutSeconds": 120
+    }
+  },
+  "FinalFantasy14": {
+    "GameSlug": "ffxiv",
+    "ItemClassKey": "Item",
+    "MarketplaceSlugs": [ "ffxiv-aether", "ffxiv-light", "ffxiv-mana", "ffxiv-materia" ],
+    "MinimumItems": 10000,
+    "BatchSize": 200,
+    "HistoryConnectorName": "UniversalisLight"
+  },
+  "DailySeriesImport": {
+    "FinalFantasy14": {
+      "MarketplaceSlug": "ffxiv-light",
+      "SourceName": "UniversalisSales",
+      "LaterDaysSourceName": "UniversalisLaterSales",
+      "MaximumDays": 90,
+      "FirstItemIdentifiers": ["5057", "5057-hq", "2", "4868", "13114", "13115", "13116", "13117", "13708", "13709", "13710", "13711", "13712", "13713", "13714", "13715", "13716", "13717", "13718", "13719", "13720", "13721", "13722", "13723"],
+      "ItemsPerRequest": 50,
+      "SecondsPerStep": 60
+    }
+  },
+  "Movers": {
+    "Games": {
+      "ffxiv": {
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0,
+        "MinimumTradedDays": 25,
+        "MinimumDailyTradedValue": 250000,
+        "SteadyPrices": { "RecentHours": 12, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+      }
+    }
+  },
+  "HistoryBackcast": {
+    "SourcePriority": {
+      "40": "UniversalisSales"
+    },
+    "SourceRules": {
+      "UniversalisSales": {
+        "WindowDays": 5,
+        "MaximumAnchorDistanceDays": 7
+      }
+    }
+  },
+  "IndexationGate": {
+    "SingleSourceGames": {
+      "ffxiv": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 100 }
+    }
+  },
+  "GameRelease": {
+    "Games": {
+      "ffxiv": {
+        "MinimumPricedItems": 1000,
+        "MaximumPriceAgeMinutes": 360,
+        "PlausiblePrices": {
+          "Fire Shard": { "Minimum": 5, "Maximum": 1000 },
+          "Darksteel Ore": { "Minimum": 50, "Maximum": 20000 },
+          "General-purpose Jet Black Dye": { "Minimum": 50000, "Maximum": 5000000 }
+        }
+      }
+    }
+  },
+  "Indexes": {
+    "Definitions": {
+      "ffxiv-100": {
+        "Name": "VEI FFXIV 100",
+        "GameSlug": "ffxiv",
+        "SelectionRule": "TradedValue",
+        "ConstituentCount": 100,
+        "Weighting": "TradedValueWeightedCapped",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "",
+        "Rule": {
+          "SourceNames": [ "UniversalisSales", "UniversalisLaterSales" ],
+          "WindowDays": 30,
+          "MinimumTradedDays": 25,
+          "MinimumHistoryDays": 80,
+          "MaximumWeightPercent": 5
+        }
+      }
+    }
+  }
+}

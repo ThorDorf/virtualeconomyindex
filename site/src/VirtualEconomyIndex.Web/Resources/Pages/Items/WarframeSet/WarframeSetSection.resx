@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>Build the set</value></data>
+  <data name="SetIsCheaper" xml:space="preserve"><value>Buy the whole set and save {0}.</value></data>
+  <data name="PartsAreCheaper" xml:space="preserve"><value>Buy the parts and save {0}.</value></data>
+  <data name="Same" xml:space="preserve"><value>The set and its parts cost the same.</value></data>
+  <data name="Incomplete" xml:space="preserve"><value>Not every part has a price yet.</value></data>
+  <data name="Caption" xml:space="preserve"><value>{0} and its parts with their prices</value></data>
+  <data name="ColumnPart" xml:space="preserve"><value>Part</value></data>
+  <data name="ColumnQuantity" xml:space="preserve"><value>Needed</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Price of one</value></data>
+  <data name="PieceName" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="Unit" xml:space="preserve"><value>platinum</value></data>
+  <data name="Hint" xml:space="preserve"><value>Tick what you own.</value></data>
+  <data name="PartsStillCheaper" xml:space="preserve"><value>Buy the missing parts and save {0} platinum.</value></data>
+  <data name="SetNowCheaper" xml:space="preserve"><value>Buy the whole set and save {0} platinum.</value></data>
+  <data name="SameNow" xml:space="preserve"><value>The set and the missing parts cost the same.</value></data>
+  <data name="Complete" xml:space="preserve"><value>You own every part.</value></data>
+  <data name="PartsLabel" xml:space="preserve"><value>Parts</value></data>
+  <data name="WholeSet" xml:space="preserve"><value>Whole set</value></data>
+  <data name="OwnLabel" xml:space="preserve"><value>I own {0}</value></data>
+</root>

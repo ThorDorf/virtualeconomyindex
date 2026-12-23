@@ -43,7 +43,7 @@ The first value is exactly 1,000.00 on the base date. The value is recalculated 
 
 The rules are:
 
-- **Traded value.** The average gold traded in an item per day over the last 30 days: for each day, the instant-buy price at 23:50 Coordinated Universal Time multiplied by the number traded in the 24 hours before. For imported days it is the average price of the day. A day without trades counts as zero.
+- **Traded value.** The average gold traded in an item per day over the last 30 days: for each day, in Coordinated Universal Time, the average instant-buy price multiplied by the number traded. A day without trades counts as zero.
 - **Eligibility.** Trades on at least 25 of the last 30 days and at least 330 daily prices in the last year.
 - **Selection.** The top 100 by traded value.
 - **Weights.** Proportional to traded value, capped at 5 percent for each constituent. The excess is redistributed pro rata until no weight exceeds the cap.
@@ -71,10 +71,6 @@ The ten largest current constituents:
 ## Worked example
 
 Illustrative example: an index has two constituents with weights of 60 and 40 percent and stands at 1,000.00 at the rebalance. The first rises from 100 to 110 gold pieces, the second falls from 2,000,000 to 1,900,000. The price ratios are 1.10 and 0.95, and the weighted sum is 0.60 × 1.10 + 0.40 × 0.95 = 1.04. The index is 1,040.00. The size of a price plays no part, only its change does.
-
-## Change log
-
-Each change and dated correction is listed here with its date and reason.
 
 ## Related metrics
 

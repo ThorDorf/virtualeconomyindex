@@ -15,7 +15,7 @@ namespace VirtualEconomyIndex.Web.Tests.Layout.SiteFooter;
 public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.Host>
 {
     /// <summary>Section 5.4 of the data sources and compliance document, word for word.</summary>
-    public const string DisclaimerText = "virtualeconomyindex.com is an independent price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.";
+    public const string DisclaimerText = "virtualeconomyindex.com is an independent price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation, the publisher of any other game or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.";
 
     private readonly Host host;
 
@@ -73,7 +73,7 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
 
         Assert.Empty(document.QuerySelectorAll(".site-footer__legal a"));
         Assert.Null(document.QuerySelector("p.site-footer__data-line a"));
-        Assert.StartsWith("Prices come from the marketplaces named beside each price.", document.QuerySelector("p.site-footer__data-line")!.TextContent, StringComparison.Ordinal);
+        Assert.StartsWith("Prices come from the sources named beside them.", document.QuerySelector("p.site-footer__data-line")!.TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
         var document = await LoadAsync(host.Disabled);
 
         var line = document.QuerySelector("p.site-footer__data-line")!;
-        Assert.StartsWith("Prices come from the marketplaces named beside each price. Exchange rates: European Central Bank.", line.TextContent, StringComparison.Ordinal);
+        Assert.StartsWith("Prices come from the sources named beside them. Exchange rates: European Central Bank.", line.TextContent, StringComparison.Ordinal);
         Assert.Equal("/methodology/data-sources/", line.QuerySelector("a")!.GetAttribute("href"));
     }
 
@@ -118,14 +118,14 @@ public sealed class SiteFooterMarkupTests : IClassFixture<SiteFooterMarkupTests.
     }
 
     [Fact]
-    public async Task The_consent_button_is_a_tertiary_button_when_the_consent_platform_is_enabled()
+    public async Task The_consent_button_looks_like_the_links_beside_it_when_the_consent_platform_is_enabled()
     {
         var document = await LoadAsync(host.Enabled);
 
         var button = document.QuerySelector("[data-consent-settings]")!;
         Assert.Equal("BUTTON", button.TagName);
         Assert.Equal("button", button.GetAttribute("type"));
-        Assert.Equal("button button--tertiary button--medium", button.ClassName);
+        Assert.Equal("site-footer__link site-footer__button", button.ClassName);
         Assert.Equal("Cookie settings", button.TextContent.Trim());
         Assert.Same(document.QuerySelector(".site-footer__legal"), button.ParentElement);
     }

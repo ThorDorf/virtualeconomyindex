@@ -1,0 +1,9 @@
+{
+  "TradeUnits": {
+    "ItemSlugs": {
+      "tf2": "mann-co-supply-crate-key"
+    },
+    "MinimumUnits": 0.1,
+    "HistoryDays": 365
+  }
+}

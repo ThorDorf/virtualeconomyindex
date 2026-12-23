@@ -35,6 +35,7 @@ public sealed class SearchModel(
     /// <summary>The <c>type</c> values in tab order, with the key of their tab label and of their row label.</summary>
     private static readonly (string Type, string LabelKey, string RowKey)[] Types =
     [
+        ("games", "TabGames", "TypeGame"),
         ("items", "TabItems", "TypeItem"),
         ("cases", "TabCases", "TypeCase"),
         ("collections", "TabCollections", "TypeCollection"),
@@ -110,6 +111,7 @@ public sealed class SearchModel(
     /// <summary>The <c>type</c> value of a result; null for an index, which only the "All" tab lists.</summary>
     private static string? TypeOf(SearchResultReadModel result) => result.DocumentType switch
     {
+        SearchDocumentType.Game => "games",
         SearchDocumentType.Item => "items",
         SearchDocumentType.Container => "cases",
         SearchDocumentType.Collection => "collections",
@@ -147,7 +149,7 @@ public sealed class SearchModel(
         var picture = result.ImageSourceUrl ?? result.ImageFileName;
         if (result.ReferencePrice is { CurrencyCode: not DollarCode } price)
         {
-            // The cards print dollars. A price in the currency of a game stands beside the kind of result: "Item, 1,830 gp".
+            // The cards print dollars. A price in the currency of a game stands beside the kind of result: "Item, 18s 30c".
             return new SearchResultRow(result.Title, result.UrlPath, picture, typeLabel + ", " + formatter.FormatPrice(price.Amount, price.CurrencyCode), null, null);
         }
 

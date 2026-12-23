@@ -2,6 +2,9 @@
   "IndexationGate": {
     "SingleSourceGames": {
       "osrs": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 90 },
+      "gw2": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 91 },
+      "rs3": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 95 },
+      "warframe": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 92 },
       "pokemon": { "MinimumHistoryDays": 30, "RequiresImage": false, "CohortNumber": 96 }
     }
   }

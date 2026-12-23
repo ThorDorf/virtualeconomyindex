@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
+using VirtualEconomyIndex.Web.Features.WarmUp;
 
 namespace VirtualEconomyIndex.Web.Features.Analytics;
 
@@ -23,7 +24,8 @@ public sealed class PageViewCounterMiddleware(
 
         await next(context);
 
-        if (!HttpMethods.IsGet(context.Request.Method)
+        if (RequestPipeline.IsWarmUp(context)
+            || !HttpMethods.IsGet(context.Request.Method)
             || context.Response.StatusCode is not (StatusCodes.Status200OK or StatusCodes.Status304NotModified)
             || context.Response.ContentType?.StartsWith(HtmlContentTypePrefix, StringComparison.OrdinalIgnoreCase) != true
             || IsExcludedPath(context.Request.Path.Value)

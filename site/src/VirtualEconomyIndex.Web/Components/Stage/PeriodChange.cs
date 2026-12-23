@@ -13,10 +13,17 @@ public sealed record PeriodChange(decimal Percent, int Days)
     /// <summary>The ranges a visitor can choose. A line may start a day late, which does not make "89 days" of 90.</summary>
     private static readonly int[] KnownPeriods = [7, 30, 90, 365];
 
+    /// <summary>A line over fewer days is one stroke that tells nothing, so a stage draws none and names no change.</summary>
+    public const int MinimumDays = 6;
+
+    /// <summary>True when <paramref name="points"/>, oldest first, cover enough days for the line of a stage.</summary>
+    public static bool IsLine(IReadOnlyList<ChartPoint>? points) =>
+        points is { Count: >= SvgChartRenderer.MinimumPoints } && points[^1].Date.DayNumber - points[0].Date.DayNumber >= MinimumDays;
+
     /// <summary>The change over <paramref name="points"/>, oldest first, or null when they draw no line.</summary>
     public static PeriodChange? Over(IReadOnlyList<ChartPoint>? points)
     {
-        if (points is not { Count: >= SvgChartRenderer.MinimumPoints } || points[0].Value <= 0m)
+        if (points is null || !IsLine(points) || points[0].Value <= 0m)
         {
             return null;
         }

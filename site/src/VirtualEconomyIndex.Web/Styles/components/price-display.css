@@ -35,6 +35,17 @@
   line-height: var(--text-body--line-height);
 }
 
+.price-display__units {
+  color: var(--color-ink-secondary);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.price-display--large .price-display__units {
+  font-size: var(--text-lead);
+  letter-spacing: 0;
+}
+
 .price-display__change {
   display: inline-flex;
   align-items: center;

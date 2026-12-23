@@ -1,0 +1,5 @@
+{
+  "Pages": {
+    "Watchlist": { "MaximumEntries": 200, "HistoryDays": 30, "SuggestionCount": 6 }
+  }
+}

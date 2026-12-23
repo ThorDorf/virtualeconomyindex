@@ -28,6 +28,14 @@ public sealed class PageCurrencyTests
             pageCurrency: new PageCurrency(new HttpContextAccessor { HttpContext = httpContext }, new FakeGameSlugCache(), configuration));
     }
 
+    [Theory]
+    [InlineData("osrs", 1_234_567, "1.2M gp")]
+    [InlineData("osrs", 12_345_678_901, "12.3B gp")]
+    [InlineData("osrs", 476_800, "476,800 gp")]
+    [InlineData("cs2", 12_345, "$12,345")]
+    public void A_tile_shortens_a_price_of_many_digits(string gameSlug, long price, string expected) =>
+        Assert.Equal(expected, CreateFormatter(gameSlug).FormatShortPrice(price));
+
     [Fact]
     public void A_page_of_a_game_with_its_own_currency_shows_whole_gold_pieces()
     {
@@ -80,10 +88,35 @@ public sealed class PageCurrencyTests
         Assert.Equal("13 gp", CreateFormatter(null).FormatPrice(12.5m, "OSRSCOINS"));
     }
 
+    [Theory]
+    [InlineData(0, "0c")]
+    [InlineData(35, "35c")]
+    [InlineData(1998, "19s 98c")]
+    [InlineData(20999, "2g 9s 99c")]
+    [InlineData(260000, "26g")]
+    [InlineData(999999.4, "99g 99s 99c")]
+    [InlineData(32009988, "3,201g")]
+    [InlineData(-1998, "\u221219s 98c")]
+    public void Copper_is_shown_as_the_coins_of_the_game(double copper, string expected)
+    {
+        Assert.Equal(expected, CreateFormatter("gw2").FormatPrice((decimal)copper));
+        Assert.Equal(expected, CreateFormatter("gw2").FormatCompactPrice((decimal)copper));
+    }
+
+    [Fact]
+    public void Changes_and_large_values_in_copper_are_coins_too()
+    {
+        var formatter = CreateFormatter("gw2");
+        Assert.Equal("+1s 20c", formatter.FormatSignedAmount(120m));
+        Assert.Equal("\u22121s 20c", formatter.FormatSignedAmount(-120m));
+        Assert.Equal("0c", formatter.FormatSignedAmount(0.2m));
+        Assert.Equal("1.3M gold", formatter.FormatMarketValue(12_976_681_570m));
+    }
+
     private sealed class FakeGameSlugCache : IGameSlugCache
     {
         public bool Contains(string slug) => true;
 
-        public string? GetCurrencyCode(string slug) => slug == "osrs" ? "OSRSCOINS" : null;
+        public string? GetCurrencyCode(string slug) => slug switch { "osrs" => "OSRSCOINS", "gw2" => "GWCOPPER", _ => null };
     }
 }

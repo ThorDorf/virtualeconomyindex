@@ -58,6 +58,27 @@ public sealed class MarketplaceListQueryTests
     }
 
     [Fact]
+    public async Task ItemsOfAnotherGameAreNotCounted()
+    {
+        const string pricedItem = "(SELECT identifier FROM (SELECT MIN(variant.item_identifier) AS identifier FROM reference_prices AS price JOIN item_variants AS variant ON variant.identifier = price.variant_identifier WHERE price.lowest_marketplace_identifier IS NOT NULL) AS first)";
+        var before = await GetAsync();
+        await ExecuteAsync($"UPDATE item_variants SET game_identifier = (SELECT identifier FROM games WHERE slug = 'osrs') WHERE item_identifier = {pricedItem}");
+
+        try
+        {
+            var after = await GetAsync();
+
+            Assert.True(after.Marketplaces.Sum(entry => entry.ItemCoverage) < before.Marketplaces.Sum(entry => entry.ItemCoverage));
+            Assert.True(after.Marketplaces.Sum(entry => entry.CheapestCount) < before.Marketplaces.Sum(entry => entry.CheapestCount));
+            Assert.Equal(1m, after.Marketplaces.Sum(entry => entry.CheapestShare), 3);
+        }
+        finally
+        {
+            await fixture.ResetAsync();
+        }
+    }
+
+    [Fact]
     public async Task UndisplayedMarketplaceIsAbsent()
     {
         await ExecuteAsync("UPDATE marketplaces SET is_displayed = 0 WHERE slug = 'bitskins'");
@@ -89,6 +110,26 @@ public sealed class MarketplaceListQueryTests
             var after = (await GetAsync()).Marketplaces.Single(entry => entry.Slug == "skinport").ItemCoverage;
 
             Assert.Equal(before - 1, after);
+        }
+        finally
+        {
+            await fixture.ResetAsync();
+        }
+    }
+
+    [Fact]
+    public async Task ItemsOfAnotherGameDoNotCount()
+    {
+        var before = (await GetAsync()).Marketplaces.Single(entry => entry.Slug == "skinport");
+        await ExecuteAsync(
+            "UPDATE item_variants SET game_identifier = 30 WHERE identifier = (SELECT MIN(variant_identifier) FROM marketplace_listing_summaries WHERE marketplace_identifier = (SELECT identifier FROM marketplaces WHERE slug = 'skinport'))");
+
+        try
+        {
+            var list = await GetAsync();
+
+            Assert.Equal(before.ItemCoverage - 1, list.Marketplaces.Single(entry => entry.Slug == "skinport").ItemCoverage);
+            Assert.Equal(1m, list.Marketplaces.Sum(entry => entry.CheapestShare), 4);
         }
         finally
         {

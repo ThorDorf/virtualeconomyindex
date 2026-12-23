@@ -1,4 +1,5 @@
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 
 namespace VirtualEconomyIndex.Data.Tests.Queries.Catalogue;
 
@@ -52,6 +53,24 @@ public sealed class ContainerPageTierBuilderTests
         Assert.Null(unpriced.LowestVariantPrice);
         Assert.Null(unpriced.HighestVariantPrice);
         Assert.Null(Assert.Single(unpriced.Variants).ReferencePriceAmount);
+    }
+
+    [Fact]
+    public void ASouvenirCountsForAPackageOnly()
+    {
+        var souvenir = new ContainerPageVariantRow
+        {
+            ItemIdentifier = 10,
+            Identifier = 101,
+            Label = "Souvenir Battle-Scarred",
+            AttributesJson = GameAttributeSerializer.Serialize(new CounterStrike2VariantAttributes(Exterior.BattleScarred, IsStatTrak: false, IsSouvenir: true)),
+            ReferencePrice = 1000m,
+            CalculatedAtUtc = CalculatedAtUtc,
+        };
+        ContainerPageVariantRow[] rows = [Variant(10, 100, 0.05m), souvenir];
+
+        Assert.Equal([100], ContainerPageQuery.WhatCanDrop(ContainerType.Case, rows).Select(row => row.Identifier));
+        Assert.Equal([100, 101], ContainerPageQuery.WhatCanDrop(ContainerType.Package, rows).Select(row => row.Identifier));
     }
 
     private static ContainerPageTierRow Tier(short rarityIdentifier, string rarityKey, short sortOrder, decimal probability) =>

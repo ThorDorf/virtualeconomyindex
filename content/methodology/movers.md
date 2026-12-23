@@ -1,21 +1,23 @@
 ---
-title: "Movers: methodology"  # H1 of the page, 30 to 60 characters
+title: "How movers are chosen"
 working-title: ""  # optional: full title of specification section 9.3 when title is shortened
 slug: "movers"  # lowercase, hyphenated, equals the file name, never changes after publication
-description: "How Counter-Strike 2 gainers and losers lists are filtered for liquidity, recalculated hourly, and frozen as a Market today snapshot at the daily close."  # 120 to 155 characters
+description: "How the lists of the largest price rises and falls are made: which items count, how often the lists are calculated and why some prices are left out."
 type: methodology  # content type of this template
 status: published
-game: cs2  # cs2 or all
+game: all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-23
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: movers  # metric key of the derived metric
 changelog:  # list of date and change
   - date: 2026-12-18  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
+  - date: 2026-12-22
+    change: "Some games have limits of their own, and all games share the page What moved today"
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
 related-items: []  # optional list of item slugs, unknown slug fails the build
 related-terms:  # optional list of glossary slugs, unknown slug fails the build
@@ -25,48 +27,34 @@ related-terms:  # optional list of glossary slugs, unknown slug fails the build
 disclosure: none  # affiliate when the text contains a marketplace-link short code, otherwise none
 ---
 
-The movers lists show the Counter-Strike 2 variants whose reference price rose or fell most over a chosen window, after filters that leave out prices nobody can reliably trade on.
+The movers are the items that rose or fell most. Prices that nobody can really trade at are left out.
 
 ## Formula
 
-Each eligible variant has a change over the chosen window. The window is 24 hours by default, or 7 days or 30 days:
-
-- 24 hour change = reference price now ÷ hourly reference price 24 hours ago − 1
-- 7 day and 30 day change = reference price now ÷ daily close 7 (or 30) days ago − 1
-
-The gainers list shows the largest rises first, and the losers list shows the largest falls first. Each list shows the top 50 variants. The lists are recalculated hourly. Once a day, at the daily close at 00:00 Coordinated Universal Time, a fixed snapshot named "Market today" is taken. The snapshot does not change during the day, while the live lists do.
+The lists rank the [price change](/methodology/price-change/) over 24 hours, 7 days or 30 days. Each shows up to 50 items and is recalculated every hour. [What moved today](/movers/) shows the first rows of every game.
 
 ## Inputs and sources
 
-- **Reference price:** the change is measured on the reference price, which is the median of the lowest asks across eligible marketplaces. See [Reference price](/methodology/reference-price/) and [Price change](/methodology/price-change/).
-- **Eligibility:** a variant appears on a movers list only when all four of the following hold:
-  - its reference price is at least 1.00 dollar;
-  - it has at least 3 marketplaces with a current price;
-  - its [liquidity score](/methodology/liquidity-score/) is at least 40;
-  - it is not marked low confidence.
-- **Visitor filters:** a visitor may set a minimum price and a category. These filters narrow the list. They never change the ranking rule or the eligibility rule.
-- **Windows:** a window other than 24 hours is chosen with its own window link. The window link does not change which variants are eligible.
+Where several marketplaces sell the items of a game, an item is listed when:
+
+- it costs at least $1.00;
+- at least 3 marketplaces have a current price;
+- its [liquidity score](/methodology/liquidity-score/) is at least 40;
+- its price has no low-confidence badge.
+
+A game with its own exchange has limits of its own, because there one careless trade can set a price. An item must then be traded often enough for its price to mean something.
 
 ## Edge cases
 
-- **Outlier hold:** when the reference price of a variant moves more than 50 percent in one hour, the previous value is held until two consecutive hourly calculations confirm the move. A variant under hold is excluded from the movers lists, even when its move looks large.
-- **Low confidence:** a variant with only one or two marketplaces carries the low-confidence badge and is excluded.
-- **Stale and expired prices:** only current marketplace prices count toward the marketplace count and the reference price. Stale and expired prices are described on the [data freshness](/methodology/data-freshness/) page.
-- **Missing earlier value:** when the earlier value needed for a window is missing, the change is shown as "—" and the variant is not ranked, because no change can be calculated. The site does not interpolate a value.
-- **Gate:** the specification sets a gate of at least 20 eligible rows for the movers pages. What the page shows below that gate is not yet specified.
+- **No earlier price.** The item is left out.
+- **Your own filters.** They shorten the list and never change its order.
 
 ## Worked example
 
-Illustrative example: a variant has a reference price of 31.20 dollars now and a daily close of 30.00 dollars seven days ago. Its 7 day change is 31.20 ÷ 30.00 − 1 = 0.04, shown as ▲ +4.0 percent. If it passes every eligibility rule, it can appear on the gainers list for the 7 day window. The amounts are round and chosen for illustration. They are not the price of any real item.
-
-## Change log
-
-Thresholds can change; every change is listed in the change log.
-
-- 18 Dec 2026: First publication.
+Illustrative example: an item costs $31.20 and closed at $30.00 seven days ago. It rose 4.0 percent. If it meets the rules above, it is among the week's gainers with that figure.
 
 ## Related metrics
 
-- [Price change](/methodology/price-change/): the percentage change that the movers lists rank.
-- [Liquidity score](/methodology/liquidity-score/): the score that a variant must reach to be listed.
-- [All-time high and low](/methodology/all-time-high-and-low/): the record values that a large move can reach.
+- [Price change](/methodology/price-change/)
+- [Liquidity score](/methodology/liquidity-score/)
+- [Data freshness](/methodology/data-freshness/)

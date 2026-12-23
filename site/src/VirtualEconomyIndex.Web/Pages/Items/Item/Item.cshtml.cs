@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -34,7 +36,7 @@ public sealed class ItemModel(
 {
     public ItemPageBodyModel Body { get; private set; } = null!;
 
-    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string? range, CancellationToken cancellationToken, [FromQuery(Name = ItemPageContextFactory.VariantParameter)] string? variantSlug = null)
+    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string? range, CancellationToken cancellationToken, [FromQuery(Name = ItemPageContextFactory.VariantParameter)] string? variantSlug = null, [FromQuery(Name = ItemPageContextFactory.CompareParameter)] string? compare = null)
     {
         if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
         {
@@ -47,6 +49,7 @@ public sealed class ItemModel(
             return NotFound();
         }
 
+        context = context with { Compare = compare };
         var item = context.Item;
         var variant = context.SelectedVariant;
         var path = ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug);
@@ -68,14 +71,14 @@ public sealed class ItemModel(
             ? imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name, variantSlug is null ? null : variant?.Label)
             : item.Item.Name;
         var sections = await sectionLoader.LoadAsync(context, cancellationToken);
-        Body = bodyBuilder.Build(context, sections, heading, imageAlternativeText);
+        Body = bodyBuilder.Build(context, sections, heading, ItemDrawing.IsDrawing(item.Item.ImageSourceUrl) ? string.Empty : imageAlternativeText);
 
         this.SetPageType(WebPageTypes.Item);
         this.SetGame(item.Game.Slug, item.Game.Identifier);
         Metadata.Title = pagePatternBuilder.BuildTitle(pattern, values);
         Metadata.Description = pagePatternBuilder.BuildDescription(pattern, values);
         Metadata.CanonicalPath = path;
-        Metadata.IndexState = item.IndexState;
+        Metadata.IndexState = compare is null || item.IndexState == IndexState.Hidden ? item.IndexState : IndexState.NoIndex;
         Metadata.Breadcrumb = BuildBreadcrumb(item.Breadcrumb, item.Item.Name);
         Metadata.CacheTags.Add(CacheTags.Item(item.Item.Identifier));
         Metadata.CacheTags.Add(CacheTags.Prices(item.Game.Identifier));
@@ -88,7 +91,7 @@ public sealed class ItemModel(
         }
 
         // The Product node needs an image path on this site; the structured data builder makes it absolute.
-        var productImagePath = imageUrlProvider.GetUrl(item.Item.ImageSourceUrl, options.Value.ProductImageWidthPixels);
+        var productImagePath = imageUrlProvider.GetUrl(ItemDrawing.RealPicture(item.Item.ImageSourceUrl), options.Value.ProductImageWidthPixels);
         var nodes = item.Variants.Count == 1 && variant is not null && productImagePath is not null && productImagePath.StartsWith('/')
             ? productNodeBuilder.BuildProductNodes(Metadata, new ProductFacts(
                 Name: item.Item.Name,

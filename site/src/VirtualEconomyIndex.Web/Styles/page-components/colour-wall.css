@@ -1,0 +1,122 @@
+/*
+  ColourWall: items that are a colour as large swatches that touch each other and both edges of the window. The colour is an SVG
+  fill attribute. The text on it is pure black or white (data-colour-ink in tokens/item-tint.css).
+*/
+
+.colour-wall__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+}
+
+.page-section > .colour-wall__head > h2 {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.colour-wall__lead {
+  max-width: 44rem;
+  margin: calc(var(--spacing) * 3) 0 0;
+  color: var(--color-ink-secondary);
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+.colour-wall__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  margin: calc(var(--spacing) * 6) calc(50% - 50vw) 0;
+  padding: 0;
+  list-style: none;
+  /* The tile that grows under the pointer must not widen the page. */
+  overflow-x: clip;
+}
+
+/* The last row fills the width whatever the number of swatches. */
+.colour-wall__tiles > li {
+  position: relative;
+  flex: 1 0 50%;
+  height: 50vw;
+}
+
+.colour-wall__tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  padding: calc(var(--spacing) * 4);
+  overflow: hidden;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.colour-wall__colour,
+.item-stage__colour {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A metallic colour catches a soft light across its whole width from above, clear of the words. */
+[data-metallic="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 50%;
+  z-index: -1;
+  background: linear-gradient(rgb(255 255 255 / 0.3), transparent);
+}
+
+.colour-wall__name {
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.colour-wall__price {
+  font-size: var(--text-body);
+}
+
+.colour-wall__tile:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -6px;
+}
+
+.colour-wall__more {
+  margin: calc(var(--spacing) * 6) 0 0;
+}
+
+@media (hover: hover) {
+  .colour-wall__tiles > li {
+    transition: scale var(--duration-base) var(--ease-standard);
+  }
+
+  .colour-wall__tiles > li:hover {
+    z-index: 1;
+    scale: 1.06;
+  }
+}
+
+@media (width >= 48rem) {
+  .page-section > .colour-wall__head > h2 {
+    font-size: 2.75rem;
+  }
+
+  .colour-wall__tiles > li {
+    flex-basis: 20%;
+    height: 18vw;
+  }
+
+  .colour-wall__tile {
+    padding: calc(var(--spacing) * 5);
+  }
+}

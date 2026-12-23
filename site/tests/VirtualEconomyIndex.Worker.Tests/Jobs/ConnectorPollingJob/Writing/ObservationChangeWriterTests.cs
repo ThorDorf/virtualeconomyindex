@@ -287,7 +287,7 @@ public sealed class ObservationChangeWriterTests : IClassFixture<ObservationChan
         new(variantIdentifiers[index], new MarketplaceObservation(Name(index), null, price, currencyCode, quantity, null, null, null, null, observedAtUtc, null));
 
     private PollBatch Batch(DateTime pollStartedAtUtc, IEnumerable<MatchedObservation> observations, bool isCompleteSnapshot = false) =>
-        new(marketplaceIdentifier, "ChangeWriter" + suffix, observations.ToList(), isCompleteSnapshot, pollStartedAtUtc);
+        new(marketplaceIdentifier, 1, "ChangeWriter" + suffix, observations.ToList(), isCompleteSnapshot, pollStartedAtUtc);
 
     private async Task<PollWriteResult> WriteAsync(PollBatch batch)
     {

@@ -23,7 +23,8 @@ public sealed class MethodologyLinksSection(
     public async ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         var published = await contentDocuments.ListAsync(ContentType.Methodology, 1, cancellationToken);
-        var links = options.Value.MethodologyPaths
+        ArgumentNullException.ThrowIfNull(context);
+        var links = (options.Value.MethodologyPathsOfGames.GetValueOrDefault(context.Item.Game.Slug) ?? options.Value.MethodologyPaths)
             .Select(path => published.FirstOrDefault(page => page.UrlPath == path))
             .OfType<ContentSummary>()
             .Select(page => new MethodologyLink(page.Title, page.UrlPath))

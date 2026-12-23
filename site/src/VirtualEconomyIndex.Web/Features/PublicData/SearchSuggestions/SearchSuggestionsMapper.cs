@@ -6,8 +6,8 @@ using VirtualEconomyIndex.Web.Features.Images;
 namespace VirtualEconomyIndex.Web.Features.PublicData.SearchSuggestions;
 
 /// <summary>
-/// Groups the ranked search results into the suggestion groups, in the order <c>items</c>, <c>cases</c>, <c>collections</c>,
-/// <c>marketplaces</c>, <c>articles</c>. Search documents of type <see cref="SearchDocumentType.Content"/> (articles and
+/// Groups the ranked search results into the suggestion groups <c>games</c>, <c>items</c>, <c>cases</c>, <c>collections</c>,
+/// <c>marketplaces</c> and <c>articles</c>. The group with the best result comes first, so "kilowatt" starts with the case. Search documents of type <see cref="SearchDocumentType.Content"/> (articles and
 /// glossary terms) go into <c>articles</c>. Index documents have no group in the task and are left out. Empty groups are
 /// left out, and the query's order is kept inside a group.
 /// </summary>
@@ -16,8 +16,9 @@ public sealed class SearchSuggestionsMapper(IItemImageUrlProvider imageUrlProvid
     /// <summary>The width of the suggestion image in pixels, twice its printed width (a configured size of <c>Images:Sizes</c>).</summary>
     public const int ImageWidthPixels = 128;
 
-    private static readonly (SearchDocumentType DocumentType, string GroupType)[] GroupOrder =
+    private static readonly (SearchDocumentType DocumentType, string GroupType)[] GroupTypes =
     [
+        (SearchDocumentType.Game, "games"),
         (SearchDocumentType.Item, "items"),
         (SearchDocumentType.Container, "cases"),
         (SearchDocumentType.Collection, "collections"),
@@ -35,7 +36,7 @@ public sealed class SearchSuggestionsMapper(IItemImageUrlProvider imageUrlProvid
         var resultList = results.ToList();
         var groups = new List<SearchSuggestionGroup>();
         var remaining = maximumOptions;
-        foreach (var (documentType, groupType) in GroupOrder)
+        foreach (var (documentType, groupType) in GroupTypes.OrderBy(group => FirstPosition(resultList, group.DocumentType)))
         {
             if (remaining <= 0)
             {
@@ -57,6 +58,12 @@ public sealed class SearchSuggestionsMapper(IItemImageUrlProvider imageUrlProvid
         }
 
         return new SearchSuggestionsResponse(groups);
+    }
+
+    private static int FirstPosition(List<SearchResultReadModel> results, SearchDocumentType documentType)
+    {
+        var position = results.FindIndex(result => result.DocumentType == documentType);
+        return position < 0 ? int.MaxValue : position;
     }
 
     private SearchSuggestionOption ToOption(SearchResultReadModel result)

@@ -77,7 +77,10 @@ public sealed class NavigationDrawerViewComponent : ViewComponent
     /// <summary>The same rule as the header: the longest matching path is current; a path of <c>/</c> matches only the home page.</summary>
     private async Task<IReadOnlyList<SiteHeaderLink>> BuildLinksAsync(CancellationToken cancellationToken)
     {
-        var entries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
+        var entries = GameNavigation.ForGame(
+            await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken),
+            await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken),
+            ViewData[LayoutViewDataKeys.CurrentGameSlug] as string);
         var requestPath = HttpContext.Request.Path.Value ?? HomePath;
         var current = entries
             .Where(entry => Matches(entry.Path, requestPath))

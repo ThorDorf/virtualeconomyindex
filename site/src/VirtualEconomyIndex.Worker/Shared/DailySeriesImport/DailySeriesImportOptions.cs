@@ -26,6 +26,13 @@ public sealed class DailySeriesImportOptions
     [Range(1, 3650)]
     public int MaximumDays { get; set; }
 
+    /// <summary>Days looked back at for an item that already has history. Without the limit, one that is rarely traded makes the source send months for its whole request.</summary>
+    [Range(1, 3650)]
+    public int MaximumLaterDays { get; set; } = 14;
+
+    /// <summary>Identifiers at the exchange of the best-known items, which a run reads first. The first import of a whole game takes hours.</summary>
+    public IReadOnlyList<string> FirstItemIdentifiers { get; set; } = [];
+
     [Range(1, 200)]
     public int ItemsPerRequest { get; set; }
 

@@ -5,15 +5,36 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Home;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 using VirtualEconomyIndex.Web.Pages.Home.Shell;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Organization;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Home.Shell;
+
+internal sealed class FakeGameShowpieceQuery(IReadOnlyList<GameShowpieceReadModel> showpieces) : IGameShowpieceQuery
+{
+    public Task<IReadOnlyList<GameShowpieceReadModel>> GetAsync(CancellationToken cancellationToken) => Task.FromResult(showpieces);
+}
+
+/// <summary>One tile per path, with the path as its name.</summary>
+internal sealed class FakeEditorialShowcaseBuilder : IEditorialShowcaseBuilder
+{
+    public Task<EditorialShowcase> BuildAsync(ContentDocument document, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<EditorialPicture> BuildPictureAsync(ContentDocument document, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<IReadOnlyList<ItemGridEntry>> BuildItemsAsync(ContentDocument document, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<IReadOnlyList<EditorialTile>> BuildTilesAsync(IEnumerable<string> urlPaths, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<EditorialTile>>([.. urlPaths.Select(path => new EditorialTile(new ItemGraphTileContent(path, path), "Description"))]);
+}
 
 internal sealed class FakeGameListQuery(params GameListEntryReadModel[] games) : IGameListQuery
 {
@@ -33,6 +54,8 @@ internal sealed class FakePictureColour : IItemPictureColour
     public int? GetHueStep(string? imageSourceUrl) => HasClearColour(imageSourceUrl) ? 1 : null;
 
     public bool HasClearColour(string? imageSourceUrl) => imageSourceUrl is "image-key-3" or "image-key-4";
+
+    public bool IsFramed(string? imageSourceUrl) => false;
 
     public int? GetHueStep(string? imageSourceUrl, string gameSlug) => GetHueStep(imageSourceUrl);
 }
@@ -69,7 +92,7 @@ internal static class HomePageSamples
     public static HomePageReadModel Overview(IReadOnlyList<HomePageTopItemReadModel> topItems) =>
         new(
             [new HomePageGameReadModel(7, "cs2", "Counter-Strike 2", 1200, 4_210_000_000m, -0.7m)],
-            [Index(1000, 1020, 1010)],
+            [Index(1000, 1020, 1010, 1015, 1012, 1018, 1021)],
             [Mover(1, "item-1", 3.5m)],
             [Mover(1, "unknown-item", -4.5m)],
             topItems,

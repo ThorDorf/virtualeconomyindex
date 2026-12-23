@@ -204,7 +204,7 @@
     "sellOrders": 10,
     "buyPrice": 11999999.8,
     "buyVolume": 15,
-    "buyMovingWeek": 0,
+    "buyMovingWeek": 19,
     "buyOrders": 15
    }
   }

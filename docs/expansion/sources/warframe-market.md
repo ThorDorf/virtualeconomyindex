@@ -40,3 +40,11 @@ Task: EXP-050. Date of the record: 2026-12-18. Decisions applied: DATA-1, DATA-3
 | `TermsReviewedOnDate` | not set: the terms were not read on 2026-12-18 |
 | `BaseAddress` | `https://api.warframe.market/v2` |
 | Rate limit | 1 request per second (condition 2) |
+
+## Update of 2026-12-22 (EXP-034)
+
+- **Terms.** Still unread, so `TermsReviewedOnDate` stays empty. Prices are displayed all the same, under decision DATA-4 as changed by the owner on 2026-12-20: a source without a licence agreement may be used. This replaces condition 1.
+- **No login.** Confirmed from live answers: the item list, sets, and the best orders per item (`/v2/orders/item/{slug}/top`, for a rank `?rank=5`) need no key.
+- **Request rate.** At most 2 per second, below the 3 of the known client libraries. This replaces the 1 per second of condition 2.
+- **Unit.** Whole platinum. Frost Prime Set was offered at 50, Arcane Energize at 8 unranked and 120 at rank 5.
+- **History.** warframe.market publishes 90 days per item. `https://relics.run/history/` keeps the same daily figures for every item in one file per day, since 2021-09-12. We read the last 365 days from there and name it on every page that uses it. Only closed trades are used, not the averages of open orders. It publishes no terms and no rate limit; we send at most one request per second.

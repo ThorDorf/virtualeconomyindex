@@ -1,0 +1,55 @@
+@page "/account/alerts/create/"
+@model VirtualEconomyIndex.Web.Pages.Account.AlertFormModel
+@using VirtualEconomyIndex.Web.Components.FormField
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Features.Accounts
+@using VirtualEconomyIndex.Web.Features.Accounts.Alerts
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.AlertFormModel> Text
+@{
+  var bases = new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+  {
+    new(Text["BasisTypical"].Value, AlertDraft.TypicalValue),
+    new(Text["BasisLowest"].Value, AlertDraft.LowestAskValue),
+  };
+}
+<div class="alert-form">
+  <div class="alert-form__item" data-item-tint="@ItemTintColour.AttributeValue(Model.Tint)">
+    @if (!string.IsNullOrEmpty(Model.Item.ImageSourceUrl))
+    {
+      <item-image image-key="@Model.Item.ImageSourceUrl" alt="" size="512" priority="true" />
+    }
+    <p class="alert-form__name"><a href="@Model.Item.Path">@Model.Item.DisplayName</a></p>
+    @if (Model.Item.ReferencePrice is not null)
+    {
+      <p class="alert-form__price"><strong class="numeric">@Model.CurrentPrice</strong> @Text["TypicalNow"]</p>
+    }
+  </div>
+  <div class="alert-form__main">
+    <h1>@Text[Model.AlertIdentifier is null ? "Heading" : "HeadingChange"]</h1>
+    <form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.AlertForm">
+      <vc:form-error-summary />
+      @if (Model.AlertIdentifier is not null)
+      {
+        <input type="hidden" name="@VirtualEconomyIndex.Web.Pages.Account.AlertFormModel.AlertParameter" value="@Model.AlertIdentifier">
+      }
+      <input type="hidden" name="@AlertDraft.ItemParameter" value="@Model.Item.Path">
+      @await Component.InvokeAsync("Select", new { @for = ToolFieldExpression.For(AlertDraft.ChoiceParameter, Model.Draft.ChoiceKey), label = Text["ChoiceLabel"].Value, options = Model.Choices, required = true })
+      @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For(AlertDraft.ThresholdParameter, Model.Draft.Threshold), label = Text["ThresholdLabel"].Value, help = Text["ThresholdHelp", Model.Item.CurrencyCode].Value, type = FormFieldType.Number, autocomplete = "off", required = true })
+      @if (Model.AsksForEmail)
+      {
+        @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For(VirtualEconomyIndex.Web.Pages.Account.SignInModel.EmailField, Model.Email), label = Text["EmailLabel"].Value, help = Text["EmailHelp"].Value, type = FormFieldType.Email, required = true })
+      }
+      <details class="account-form__more" open="@(Model.Draft.UsesLowestAsk || Model.Draft.IsRepeating)">
+        <summary>@Text["MoreOptions"]</summary>
+        @await Component.InvokeAsync("Select", new { @for = ToolFieldExpression.For(AlertDraft.BasisParameter, Model.Draft.UsesLowestAsk ? AlertDraft.LowestAskValue : AlertDraft.TypicalValue), label = Text["BasisLabel"].Value, options = bases, help = Text["BasisHelp"].Value, required = true })
+        <vc:checkbox name="@AlertDraft.RepeatingParameter" label="@Text["RepeatLabel"].Value" is-checked="@Model.Draft.IsRepeating" />
+      </details>
+      <button type="submit" button-variant="Primary" button-size="Large">@Text[Model.AlertIdentifier is not null ? "SubmitChange" : Model.AsksForEmail ? "SubmitWithEmail" : "Submit"]</button>
+      @if (Model.AsksForEmail)
+      {
+        <partial name="_AccountTerms" />
+      }
+    </form>
+  </div>
+</div>

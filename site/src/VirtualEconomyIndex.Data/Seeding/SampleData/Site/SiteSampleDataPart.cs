@@ -62,7 +62,7 @@ internal sealed class SiteSampleDataPart : ISampleDataPart
 
     private const int ReleasePriorityFactor = 1_000_000;
 
-    /// <summary>The items among the 26 pages of cohort 1, besides the containers, collections, lists, marketplaces, comparisons and indexes.</summary>
+    /// <summary>The items among the 27 pages of cohort 1, besides the containers, collections, lists, marketplaces, comparisons and indexes.</summary>
     private static readonly string[] CohortItemNames =
     [
         "AK-47 | Redline",
@@ -178,7 +178,7 @@ internal sealed class SiteSampleDataPart : ISampleDataPart
             pages.Add(Released(PageType.Collection, collection.Identifier, game.Identifier, $"/cs2/collections/{collection.Slug}/", collection.Name, SearchDocumentType.Collection, "collection", collection.Slug == "the-kilowatt-collection"));
         }
 
-        foreach (var category in categories.Where(category => category.Path is "rifles" or "rifles/ak-47"))
+        foreach (var category in categories.Where(category => category.Path is "rifles" or "rifles/ak-47" or "stickers"))
         {
             pages.Add(Released(PageType.ItemList, category.Identifier, game.Identifier, $"/cs2/{category.Path}/", category.Name, null, string.Empty, false));
         }
@@ -413,7 +413,7 @@ internal sealed class SiteSampleDataPart : ISampleDataPart
                 EntityIdentifier = page.EntityIdentifier,
                 GameIdentifier = page.GameIdentifier,
                 Title = page.Title,
-                SearchText = page.SearchText,
+                SearchText = page.SearchText.Replace("-", string.Empty, StringComparison.Ordinal),
                 UrlPath = page.UrlPath,
                 PopularityScore = page.State == IndexState.Indexable ? 100 : 10,
             })

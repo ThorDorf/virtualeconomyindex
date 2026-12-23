@@ -99,6 +99,55 @@ public sealed class SourceHistoryImportJobIntegrationTests(DatabaseFixture fixtu
         };
     }
 
+    [Fact]
+    public async Task The_most_sold_default_variants_of_a_game_are_read_in_order_and_up_to_the_limit()
+    {
+        await using var provider = CreateProvider(new StubClient());
+        await using var scope = provider.CreateAsyncScope();
+        var store = scope.ServiceProvider.GetRequiredService<ISourceHistoryImportStore>();
+        var game = await store.ReadGameAsync("cs2", CancellationToken.None);
+        var variants = (await store.ReadVariantsAsync(game!.Identifier, CancellationToken.None)).ToLookup(variant => variant.IsDefaultVariant);
+        var defaults = variants[true].Take(3).Select(variant => variant.VariantIdentifier).ToList();
+        await scope.ServiceProvider.GetRequiredService<ISourceHistoryWriter>().UpsertStatisticsAsync(
+            [Sales(defaults[0], 30, 5), Sales(defaults[1], 30, 9), Sales(defaults[1], 90, 900), Sales(defaults[2], 30, 2), Sales(variants[false].First().VariantIdentifier, 30, 50)],
+            CancellationToken.None);
+
+        var read = await store.ReadMostSoldVariantsAsync(game.Identifier, 2, CancellationToken.None);
+
+        Assert.Equal([(defaults[1], 9), (defaults[0], 5)], read.Select(variant => (variant.VariantIdentifier, variant.SaleCount)));
+
+        static SourceSalesStatistic Sales(int variantIdentifier, short days, int volume) => new()
+        {
+            VariantIdentifier = variantIdentifier,
+            SourceName = "Stub",
+            WindowDays = days,
+            Volume = volume,
+            CurrencyCode = "USD",
+            ObservedAtUtc = new DateTime(2026, 12, 22, 0, 0, 0, DateTimeKind.Utc),
+        };
+    }
+
+    [Fact]
+    public async Task The_hero_and_the_set_of_an_item_are_added_to_its_attributes()
+    {
+        var variant = await ScalarAsync("SELECT MIN(identifier) FROM item_variants WHERE market_hash_name IS NOT NULL");
+        const string Attributes = "(SELECT attributes FROM items WHERE identifier = (SELECT item_identifier FROM item_variants WHERE identifier = {0}))";
+        var attributes = string.Format(CultureInfo.InvariantCulture, Attributes, variant);
+        await ScalarAsync($"UPDATE items SET attributes = '{{\"kind\":\"Wearable\"}}' WHERE identifier = (SELECT item_identifier FROM item_variants WHERE identifier = {variant}); SELECT 1");
+        await using var provider = CreateProvider(new StubClient());
+        await using var scope = provider.CreateAsyncScope();
+        var store = scope.ServiceProvider.GetRequiredService<ISourceHistoryImportStore>();
+
+        await RunToEndAsync(new StubClient { Outfit = new SourceItemOutfit("Sand King", "Tunnel Raider", ["Arms", "Raider's Back"]) });
+
+        Assert.Equal(1, await ScalarAsync(
+            $"SELECT {attributes} = CAST('{{\"kind\":\"Wearable\",\"hero\":\"Sand King\",\"setName\":\"Tunnel Raider\",\"setParts\":[\"Arms\",\"Raider''s Back\"]}}' AS JSON)"));
+
+        await store.WriteOutfitAsync((int)variant, new SourceItemOutfit("Lifestealer", null, []), CancellationToken.None);
+
+        Assert.Equal(1, await ScalarAsync($"SELECT {attributes} = CAST('{{\"kind\":\"Wearable\",\"hero\":\"Lifestealer\"}}' AS JSON)"));
+    }
+
     private async Task RunToEndAsync(StubClient client)
     {
         await using var provider = CreateProvider(client);
@@ -170,6 +219,8 @@ public sealed class SourceHistoryImportJobIntegrationTests(DatabaseFixture fixtu
 
         public int StatisticsRequestCount { get; private set; }
 
+        public SourceItemOutfit? Outfit { get; init; }
+
         string ISourceHistoryClient.SourceName => SourceName;
 
         public bool SupportsPerItemSeries => true;
@@ -183,6 +234,10 @@ public sealed class SourceHistoryImportJobIntegrationTests(DatabaseFixture fixtu
                 new SourceDailyPoint(new DateOnly(2026, 11, 2), "MedianSale", 11m, "EUR", null),
             ]);
         }
+
+        public async Task<SourceItemHistory> GetItemHistoryAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken) => new(
+            new Dictionary<string, IReadOnlyList<SourceDailyPoint>> { [marketHashName] = await GetDailySeriesAsync(gameSlug, marketHashName, cancellationToken) },
+            Outfit);
 
         public Task<IReadOnlyList<SourceWindowStatistic>> GetWindowStatisticsAsync(string gameSlug, CancellationToken cancellationToken)
         {

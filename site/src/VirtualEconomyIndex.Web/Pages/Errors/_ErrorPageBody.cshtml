@@ -1,43 +1,22 @@
 @model VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel> Text
 @using VirtualEconomyIndex.Web.Pages.Errors
-@using VirtualEconomyIndex.Web.Components.Navigation
-@inject INavigationService NavigationService
-@inject VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolCatalogue ToolCatalogue
+@using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Components.TagHelpers
 @addTagHelper *, VirtualEconomyIndex.Web
-@{
-    // A link is printed only while its target answers (owner report 2026-12-20): the game hub once its game menu entry is
-    // registered, the tools hub once a tool of the game is registered (the tools hub answers 404 without one).
-    const string CounterStrikePath = "/cs2/";
-    const string CounterStrikeSlug = "cs2";
-    var showCounterStrike = false;
-    var showTools = false;
-    if (Model.Kind == ErrorPageKind.NotFound)
-    {
-        var gameEntries = await NavigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, Context.RequestAborted);
-        showCounterStrike = gameEntries.Any(entry => string.Equals(entry.Path, CounterStrikePath, StringComparison.Ordinal));
-        showTools = ToolCatalogue.GetTools(CounterStrikeSlug).Count > 0;
-    }
-}
 @if (Model.Kind == ErrorPageKind.NotFound)
 {
     <div class="error-page" data-error-kind="not-found">
+        <item-image image-key="object:planet-violet" alt="" size="256" class="error-page__image" />
         <h1>@Text["NotFoundTitle"]</h1>
         <p class="error-page__text">@Text["NotFoundText"]</p>
         <div class="error-page__search">
             <vc:search-box identifier="@Model.SearchInputIdentifier" />
         </div>
         <ul class="error-page__links">
-            <li><a href="/">@Text["LinkHome"]</a></li>
-            @if (showCounterStrike)
-            {
-                <li><a href="@CounterStrikePath">@Text["LinkCounterStrike"]</a></li>
-            }
-            @if (showTools)
-            {
-                <li><a href="@(CounterStrikePath + "tools/")">@Text["LinkTools"]</a></li>
-            }
+            <li><a button-variant="Primary" href="/">@Text["LinkHome"]</a></li>
+            <li><a button-variant="Secondary" href="@WhereNext.Path(WhereNextPlace.Movers)">@Text["LinkMovers"]</a></li>
+            <li><a button-variant="Secondary" href="@WhereNext.Path(WhereNextPlace.Game)">@Text["LinkGame"]</a></li>
         </ul>
     </div>
 }

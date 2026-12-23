@@ -17,7 +17,7 @@ takeaways:
   - "Everything is shown in gold pieces and never converted to dollars."
   - "Volume is the number of items traded in 24 hours. The fewer trades, the less a single price means."
 related-tools: []
-related-items: []
+related-items: [twisted-bow, abyssal-whip]
 related-terms:
   - instant-buy-price
   - instant-sell-price
@@ -30,68 +30,28 @@ sources:
 disclosure: none
 ---
 
-Every Old School RuneScape price on this site is a recent trade on the Grand Exchange, shown in gold pieces. The main figure is the latest instant-buy price: what somebody paid to get the item without waiting. We read new prices every five minutes. The time next to a price is when we last read it; the trade itself can be up to 72 hours older.
+Every Old School RuneScape price here is a real trade on the Grand Exchange, in gold pieces: the last amount somebody paid to get the item at once. We read new prices every five minutes.
 
-## Where do the prices come from?
+{{items:pick:twisted-bow:abyssal-whip:dragon-bones}}
 
-They come from the real-time prices of the Old School RuneScape Wiki. Since 30 September 2026 the wiki has received the trades of all players from Jagex, the maker of the game, and it publishes the latest ones for every item. Older figures came only from players who used the RuneLite client. We also read how many of each item were traded over the last 24 hours.
+| Question | Answer |
+|---|---|
+| Source | The real-time prices of the Old School RuneScape Wiki, which gets all trades from Jagex since 30 September 2026 |
+| Main price | The latest [instant-buy price](/glossary/instant-buy-price/) |
+| If you sell | Take the [instant-sell price](/glossary/instant-sell-price/) and subtract the [tax](/glossary/grand-exchange-tax/) of 2 percent |
+| Oldest price we show | 72 hours |
+| History | Our own closing prices. Before we began, the wiki's daily averages, up to a year back, for the 1,000 items with the most gold traded |
+| Currency | [Gold pieces](/glossary/gold-piece/), [never dollars](/methodology/prices-in-game-gold/) |
 
-That makes our figures trades that really took place. They are not the [guide price](/glossary/guide-price/) the game suggests, which is calculated by Jagex and follows the market with a delay.
+It is not the [guide price](/glossary/guide-price/) from the game, which follows with a delay.
 
-We still do not see everything. Trades made directly between players, outside the [Grand Exchange](/glossary/grand-exchange/), are missing. For items that are traded all day this hardly matters. For the rarest items the latest known trade can be some time ago.
+## When should you be careful?
 
-## Which price do you see first?
+- **One typing error** is the latest price until the next trade.
+- **Rare items** sell a few times a week, so compare with the graph.
+- **A sudden rise with few trades** is a warning, not a tip.
+- **Trades in person** are not included.
 
-For each item there are two latest trades. One is the [instant-buy price](/glossary/instant-buy-price/), where the buyer took an offer that was already there. The other is the [instant-sell price](/glossary/instant-sell-price/), where the seller did. The first is normally higher.
+If the source stops, we stop showing its prices as current after 6 hours.
 
-We use the instant-buy price as the main figure, because it answers the question most visitors have: what does this item cost me now? The instant-sell price is shown as the highest offer from a buyer. If you want to know what you would receive, use that one and subtract the [tax of 2 percent](/glossary/grand-exchange-tax/).
-
-A trade older than 72 hours is not used as a current price. The item page then shows no current price, and the last one is in its price history.
-
-## Why are there no dollars?
-
-Because the game has no permitted market where gold pieces are sold for money. Any exchange rate would have to come from websites that break the rules of the game, and we do not use them. Old School RuneScape items are therefore priced in [gold pieces](/glossary/gold-piece/), the currency choice at the top of the site does not change them, and they are never added to a figure in dollars. The full rule is on [Prices in game gold](/methodology/prices-in-game-gold/).
-
-## Where does the price history come from?
-
-It has two parts.
-
-For the days since we started following the game, the history is our own record: the closing price we observed on each day. For earlier days we use the daily averages that the same source publishes, going back up to one year. We did not observe those days ourselves.
-
-We import that history once for each of the 1,000 items with the most gold traded. The chart of any other item starts on the day we first saw its price. A day on which nobody traded the item has no price of its own, and the chart carries the last one forward.
-
-## How does this differ from our Counter-Strike 2 prices?
-
-Counter-Strike 2 items are for sale on many marketplaces at once, so our [reference price](/methodology/reference-price/) there is the median of what they ask. Old School RuneScape has one exchange, so there is nothing to take a median of. The reference price is simply the latest instant-buy price on that exchange.
-
-| | Counter-Strike 2 | Old School RuneScape |
-|---|---|---|
-| Where items are sold | Many marketplaces | One exchange in the game |
-| What the main price is | Median of the lowest asks | Latest instant-buy trade |
-| Currency | United States dollars | Gold pieces |
-| Volume | Offers for sale | Items traded in 24 hours |
-
-The last line is an advantage. For skins we mostly know how many are offered. For Old School RuneScape we know how many were really traded, which says much more about how reliable a price is.
-
-## How do we compare the whole market?
-
-One item tells you little about the economy. For that we calculate an [index](/glossary/index/), the VEI OSRS 100. It follows the 100 items with the most gold traded, starts at 1,000.00 and moves up when they become more expensive. The rules are on the page [VEI OSRS 100: methodology](/methodology/osrs-100/), and the current value is on its [index page](/indexes/osrs-100/).
-
-An index in gold pieces shows one more thing: inflation. If almost everything becomes more expensive at the same time, the items did not all become better. The gold became worth less.
-
-## What can go wrong?
-
-We would rather tell you than let you find out:
-
-- **One strange trade.** Somebody types one zero too many, and for a few minutes that is the latest price. A price more than twice the last daily close, or less than half of it, is not used.
-- **Rare items.** With a handful of trades a week, two trades in a row can differ by many percent without anything having changed. Compare the price with its history before you trust it.
-- **Manipulated items.** A small group can move the price of an item that is hardly traded. A sudden rise with little volume is a warning, not a tip.
-- **Updates.** In the first hours after a game update prices move faster than any five-minute measurement.
-- **The source.** If the source cannot be reached, prices stop changing, and after 6 hours we no longer show them as current.
-
-If you see a price that looks wrong, write to us through the [contact page](/contact/) and name the item and the time.
-
-## Sources
-
-- Old School RuneScape Wiki, real-time prices: where the trades come from and how they are published.
-- Old School RuneScape Wiki, Grand Exchange: how offers are matched and taxed.
+The [OSRS 100 index](/indexes/osrs-100/) follows the 100 items with the most gold traded, and [these are its rules](/methodology/osrs-100/). Seen a wrong price? [Tell us](/contact/) the item and the time.

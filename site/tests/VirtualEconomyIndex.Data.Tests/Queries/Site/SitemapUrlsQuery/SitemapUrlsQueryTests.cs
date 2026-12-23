@@ -34,7 +34,7 @@ public sealed class SitemapUrlsQueryTests
 
         Assert.NotNull(result);
         Assert.Equal(CohortFileName, result.FileName);
-        Assert.Equal(26, result.Urls.Count);
+        Assert.Equal(27, result.Urls.Count);
         var paths = result.Urls.Select(url => url.Path).ToList();
         Assert.Equal(paths.OrderBy(path => path, StringComparer.Ordinal), paths);
         Assert.All(paths, path =>
@@ -72,7 +72,7 @@ public sealed class SitemapUrlsQueryTests
             var result = await query.GetAsync(CohortFileName, CancellationToken.None);
 
             Assert.NotNull(result);
-            Assert.Equal(25, result.Urls.Count);
+            Assert.Equal(26, result.Urls.Count);
         }
         finally
         {
@@ -94,7 +94,7 @@ public sealed class SitemapUrlsQueryTests
             var result = await query.GetAsync(CohortFileName, CancellationToken.None);
 
             Assert.NotNull(result);
-            Assert.Equal(25, result.Urls.Count);
+            Assert.Equal(26, result.Urls.Count);
         }
         finally
         {

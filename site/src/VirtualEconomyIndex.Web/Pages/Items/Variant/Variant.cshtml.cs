@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -37,7 +38,7 @@ public sealed class VariantModel(
 {
     public ItemPageBodyModel Body { get; private set; } = null!;
 
-    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string variantSlug, string? range, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string variantSlug, string? range, CancellationToken cancellationToken, [FromQuery(Name = ItemPageContextFactory.CompareParameter)] string? compare = null)
     {
         if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
         {
@@ -57,6 +58,7 @@ public sealed class VariantModel(
             return NotFound();
         }
 
+        context = context with { Compare = compare };
         var item = context.Item;
         var variant = context.SelectedVariant;
         var path = ItemPageBodyBuilder.VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug);
@@ -75,7 +77,7 @@ public sealed class VariantModel(
         var heading = pagePatternBuilder.BuildHeading(PagePatternType.Variant, values);
         var imageAlternativeText = imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name, variantPage.Variant.Label);
         var sections = await sectionLoader.LoadAsync(context, cancellationToken);
-        Body = bodyBuilder.Build(context, sections, heading, imageAlternativeText);
+        Body = bodyBuilder.Build(context, sections, heading, ItemDrawing.IsDrawing(item.Item.ImageSourceUrl) ? string.Empty : imageAlternativeText);
 
         this.SetPageType(WebPageTypes.Variant);
         this.SetGame(item.Game.Slug, item.Game.Identifier);
@@ -84,7 +86,7 @@ public sealed class VariantModel(
 
         // The canonical is the variant's own path, never the parent's (playbook 3.6, decision URL-2).
         Metadata.CanonicalPath = path;
-        Metadata.IndexState = variantPage.IndexState;
+        Metadata.IndexState = compare is null || variantPage.IndexState == IndexState.Hidden ? variantPage.IndexState : IndexState.NoIndex;
         Metadata.Breadcrumb = BuildBreadcrumb(item.Breadcrumb, variantPage.Variant.Label);
         Metadata.CacheTags.Add(CacheTags.Item(item.Item.Identifier));
         Metadata.CacheTags.Add(CacheTags.Prices(item.Game.Identifier));
@@ -94,7 +96,7 @@ public sealed class VariantModel(
         // The price goes into the Product node only for an indexable page that has a current price (decision SEO-4).
         var hasCurrentPrice = lowest is not null;
         var includePrice = variantPage.IndexState == IndexState.Indexable && hasCurrentPrice;
-        var productImagePath = imageUrlProvider.GetUrl(item.Item.ImageSourceUrl, itemPageOptions.Value.ProductImageWidthPixels);
+        var productImagePath = imageUrlProvider.GetUrl(ItemDrawing.RealPicture(item.Item.ImageSourceUrl), itemPageOptions.Value.ProductImageWidthPixels);
         var imagePath = productImagePath is not null && productImagePath.StartsWith('/') ? productImagePath : seoOptions.Value.DefaultSocialImagePath;
         var facts = new ProductFacts(
             Name: $"{item.Item.Name} ({variantPage.Variant.Label})",

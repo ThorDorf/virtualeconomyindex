@@ -12,6 +12,7 @@ public static class MarketCsgoServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddMarketplaceConnector<MarketCsgoConnector>(configuration);
+        services.AddConnectorHttpClient(configuration, MarketCsgoConnector.SisterSitesClientName);
         return services;
     }
 }

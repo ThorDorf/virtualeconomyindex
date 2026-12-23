@@ -6,7 +6,6 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
-using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Features.Images;
@@ -21,7 +20,6 @@ public sealed class TradingCardSetWorthViewComponent(
     IItemListQuery query,
     TradingCardFactory tradingCards,
     IItemPictureColour pictureColour,
-    IDisplayFormatter formatter,
     PriceConfirmationRule confirmationRule,
     IOptions<TradingCardSetWorthOptions> options,
     IStringLocalizer<TradingCardSetWorthViewComponent> text) : ViewComponent
@@ -40,27 +38,19 @@ public sealed class TradingCardSetWorthViewComponent(
         }
 
         var total = TradingCardSetTotal.Of(cards, confirmationRule);
-        var first = cards[0];
-        var firstCard = tradingCards.Create(gameSlug, first.AttributesJson, [])!;
+        var firstCard = tradingCards.Create(gameSlug, cards[0].AttributesJson, [])!;
         var gameHue = pictureColour.GetHueStep(null, gameSlug);
-        var count = cards.Count.ToString(CultureInfo.InvariantCulture);
-        var sentences = new List<string>
-        {
-            text["Total", count, formatter.FormatPrice(total.Price)].Value,
-            text["Share", $"{firstCard.Name} {firstCard.Number}".TrimEnd(), Math.Round(first.ReferencePrice!.Amount / total.Price * 100m).ToString(CultureInfo.InvariantCulture)].Value,
-        };
         var tiles = new List<ItemGraphTileContent>
         {
-            new(text["TotalTile", count].Value, null, TintHue: firstCard.Look.Hue ?? gameHue, Price: total.Price, ChangePercent: total.ChangePercent, DailyCloses: total.DailyTotals),
+            new(text["TotalTile", cards.Count.ToString(CultureInfo.InvariantCulture)].Value, null, TintHue: firstCard.Look.Hue ?? gameHue, Price: total.Price, ChangePercent: total.ChangePercent, DailyCloses: total.DailyTotals),
         };
         if (await FindBoosterBoxAsync(gameSlug, categoryName) is { } box)
         {
-            sentences.Add(text["BoosterBox", formatter.FormatPrice(box.ReferencePrice!.Amount)].Value);
             tiles.Add(new ItemGraphTileContent(
                 box.Name,
                 $"/{gameSlug}/items/{box.Slug}/",
                 TintHue: gameHue,
-                Price: box.ReferencePrice.Amount,
+                Price: box.ReferencePrice!.Amount,
                 ChangePercent: box.ChangePercent30Days,
                 DailyCloses: [.. box.Sparkline.Select(point => point.Value)]));
         }
@@ -68,7 +58,7 @@ public sealed class TradingCardSetWorthViewComponent(
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View(
             "/Components/TradingCardSetWorth/Default.cshtml",
-            new TradingCardSetWorthViewModel(text["Heading", categoryName].Value, string.Join(' ', sentences), text["Period"].Value, tiles));
+            new TradingCardSetWorthViewModel(text["Heading", categoryName].Value, text["Period"].Value, tiles));
     }
 
     /// <summary>The booster box of the set. Of several, such as a half box beside the whole one, the one with the shortest name is the plain box.</summary>
@@ -90,4 +80,4 @@ public sealed class TradingCardSetWorthViewComponent(
 }
 
 /// <summary>The data the view prints: the total of the set and, when there is one, its booster box.</summary>
-public sealed record TradingCardSetWorthViewModel(string Heading, string Lead, string Period, IReadOnlyList<ItemGraphTileContent> Tiles);
+public sealed record TradingCardSetWorthViewModel(string Heading, string Period, IReadOnlyList<ItemGraphTileContent> Tiles);

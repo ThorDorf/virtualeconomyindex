@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MySqlConnector;
 using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Domain.Pricing;
 
@@ -41,7 +42,7 @@ internal sealed partial class ObservationChangeWriter(
         var settings = options.Value;
 
         // Rule a, then rule b.
-        var summaries = await summaryWriter.GetCurrentStatesAsync(batch.MarketplaceIdentifier, cancellationToken).ConfigureAwait(false);
+        var summaries = await summaryWriter.GetCurrentStatesAsync(batch.MarketplaceIdentifier, batch.GameIdentifier, cancellationToken).ConfigureAwait(false);
         var exchangeRates = NeedsConversion(batch)
             ? await LoadNewestExchangeRatesAsync(cancellationToken).ConfigureAwait(false)
             : new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
@@ -66,7 +67,7 @@ internal sealed partial class ObservationChangeWriter(
         }
 
         var result = detection.Result;
-        LogWritten(batch.ConnectorName, result.Seen, result.Changed, result.Rejected, result.Unconvertible, result.Delisted);
+        LogWritten(batch.ConnectorName, result.Seen, result.Changed, result.Rejected, result.Unconvertible, result.Delisted, result.Withheld);
         return result;
     }
 
@@ -76,18 +77,9 @@ internal sealed partial class ObservationChangeWriter(
 
     private async Task<Dictionary<string, decimal>> LoadNewestExchangeRatesAsync(CancellationToken cancellationToken)
     {
-        var rates = context.Set<ExchangeRate>().AsNoTracking();
-
-        // The newest day of each currency is found once per currency. Asked for every row, the 26 years of the central bank history take minutes.
-        var newestDays = rates
-            .GroupBy(rate => rate.CurrencyIdentifier)
-            .Select(group => new { CurrencyIdentifier = group.Key, RateDate = group.Max(rate => rate.RateDate) });
-        var newest = await rates
-            .Join(
-                newestDays,
-                rate => new { rate.CurrencyIdentifier, rate.RateDate },
-                day => new { day.CurrencyIdentifier, day.RateDate },
-                (rate, day) => rate)
+        var newest = await context.Set<ExchangeRate>()
+            .AsNoTracking()
+            .NewestOfEachCurrency()
             .Join(
                 context.Set<Currency>().AsNoTracking(),
                 rate => rate.CurrencyIdentifier,
@@ -144,6 +136,6 @@ internal sealed partial class ObservationChangeWriter(
     private partial void LogRejected(string connectorName, string marketHashName, decimal price, decimal referencePrice);
 
     [LoggerMessage(EventId = 2, Level = LogLevel.Information,
-        Message = "Wrote poll of connector {ConnectorName}: {SeenCount} seen, {ChangedCount} changed, {RejectedCount} rejected, {UnconvertibleCount} unconvertible, {DelistedCount} delisted")]
-    private partial void LogWritten(string connectorName, int seenCount, int changedCount, int rejectedCount, int unconvertibleCount, int delistedCount);
+        Message = "Wrote poll of connector {ConnectorName}: {SeenCount} seen, {ChangedCount} changed, {RejectedCount} rejected, {UnconvertibleCount} unconvertible, {DelistedCount} delisted, {WithheldCount} withheld without a reference price")]
+    private partial void LogWritten(string connectorName, int seenCount, int changedCount, int rejectedCount, int unconvertibleCount, int delistedCount, int withheldCount);
 }

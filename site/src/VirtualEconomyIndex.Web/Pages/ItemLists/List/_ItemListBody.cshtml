@@ -43,11 +43,16 @@
   }
 }
 <vc:stage content="@Model.Stage" />
+@if (Model.ColourWall is not null)
+{
+  <vc:colour-wall content="@Model.ColourWall" />
+}
 <div class="page-section item-list-controls">
   @if (Model.Rows.Count > 0)
   {
     <vc:choice-control label="@Text["SortLabel"].Value" items="@Model.SortChoices" />
     <vc:choice-control label="@Text["ViewLabel"].Value" items="@Model.ViewChoices" />
+    <vc:item-price-bracket-links game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" />
   }
   <details class="item-list-controls__filters" open="@request.IsFiltered">
     <summary>@Text["FiltersSummary"]</summary>

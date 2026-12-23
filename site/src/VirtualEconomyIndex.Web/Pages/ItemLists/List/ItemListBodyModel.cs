@@ -1,5 +1,6 @@
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
@@ -28,7 +29,8 @@ public sealed record ItemListBodyModel(
     IReadOnlyList<string> Summary,
     LinkModule? RelatedGroups,
     LinkModule? Tools,
-    string ParentListPath)
+    string ParentListPath,
+    ColourWallContent? ColourWall)
 {
     public string GameSlug { get; init; } = string.Empty;
 

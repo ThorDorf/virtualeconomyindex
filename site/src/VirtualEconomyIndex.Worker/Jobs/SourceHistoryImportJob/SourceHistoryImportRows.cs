@@ -16,7 +16,11 @@ public sealed record ImportVariant(
     decimal ListedValue,
     bool IsIndexConstituent = false,
     int PricedMarketplaceCount = 0,
-    decimal TradedValue = 0m);
+    decimal TradedValue = 0m)
+{
+    /// <summary>The sales of the last 30 days; read only for the games besides the main one, whose order it is.</summary>
+    public int SaleCount { get; init; }
+}
 
 /// <summary>One price page of the open cohort (<paramref name="IsInOpenCohort"/>) or of the next one.</summary>
 public sealed record CohortPage(string PageType, int EntityIdentifier, int ReleasePriority, bool IsInOpenCohort);

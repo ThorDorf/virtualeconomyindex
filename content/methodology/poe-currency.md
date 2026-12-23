@@ -64,10 +64,6 @@ Prices are averages of the trades published hourly by the maker of the game ([so
 
 Illustrative example with two orbs instead of ten, 50 percent each, and an index of 1,000.00 at the rebalance. The first rises from 200 to 240 Chaos Orbs, the second falls from 0.50 to 0.45. The ratios are 1.20 and 0.90, and the weighted sum is 0.50 × 1.20 + 0.50 × 0.90 = 1.05. The index is 1,050.00.
 
-## Change log
-
-Each change and dated correction is listed here with its date and reason.
-
 ## Related metrics
 
 - [Prices in game gold](/methodology/prices-in-game-gold/): why these prices are never converted.
