@@ -45,4 +45,4 @@ Source: [Rust Front, Twitch drops](https://rustfront.com/skins/twitch-drops).
 - [Steam Community Market](/glossary/steam-community-market/)
 - [Trade hold](/glossary/trade-hold/)
 
-More detail: [How Rust skin prices work](/learn/how-rust-skin-prices-work/).
+More detail: [How Rust skin prices work](/learn/most-expensive-rust-skins-and-why-they-cost-so-much/).

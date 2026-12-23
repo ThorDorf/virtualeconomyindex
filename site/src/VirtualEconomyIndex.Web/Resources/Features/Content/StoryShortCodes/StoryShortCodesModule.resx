@@ -17,4 +17,7 @@
   <data name="WallNote" xml:space="preserve"><value>A typical 100 openings, by Valve's odds and today's prices. Tap a skin for its page.</value></data>
   <data name="Cents" xml:space="preserve"><value>{0}¢</value></data>
   <data name="BoardNote" xml:space="preserve"><value>Average for one dollar spent on the case and its key, at today's prices.</value></data>
+  <data name="TrainingKind" xml:space="preserve"><value>{0}, to level {1}</value></data>
+  <data name="TrainingCosts" xml:space="preserve"><value>99 {0} costs you</value></data>
+  <data name="TrainingEarns" xml:space="preserve"><value>99 {0} earns you</value></data>
 </root>

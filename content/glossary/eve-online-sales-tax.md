@@ -44,5 +44,3 @@ Source: [EVE Online support, Broker Fee and Sales Tax](https://support.eveonline
 - [Broker fee](/glossary/broker-fee/)
 - [ISK](/glossary/isk/)
 - [Market order](/glossary/market-order/)
-
-More detail: [How the EVE Online market works](/learn/how-the-eve-online-market-works/).

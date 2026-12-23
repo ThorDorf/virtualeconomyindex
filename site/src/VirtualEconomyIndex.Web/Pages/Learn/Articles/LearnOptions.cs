@@ -22,4 +22,14 @@ public sealed class LearnOptions
 
     /// <summary>Whether the article at this path is offered to somebody who looks for something to read.</summary>
     public bool IsListed(string urlPath) => !UnlistedSlugBeginnings.Any(beginning => urlPath.StartsWith(LearnPaths.Hub + beginning, StringComparison.Ordinal));
+
+    /// <summary>The slugs of the articles that open <c>/learn/</c>, the best one first. All others follow, newest first.</summary>
+    public IReadOnlyList<string> FirstSlugs { get; set; } = [];
+
+    /// <summary>The place of the article among <see cref="FirstSlugs"/>, or behind them all.</summary>
+    public int PlaceOf(string urlPath)
+    {
+        var place = FirstSlugs.ToList().FindIndex(slug => urlPath == $"{LearnPaths.Hub}{slug}/");
+        return place < 0 ? FirstSlugs.Count : place;
+    }
 }

@@ -65,4 +65,4 @@ The spell pays a fixed amount, and the market price moves. When an item falls fa
 
 If another list shows a huge profit on something nobody trades, you will not be able to buy it. If you change your mind and sell the items again, the [exchange](/learn/how-the-grand-exchange-works/) keeps 2 percent.
 
-For more, see [High Level Alchemy](/glossary/high-level-alchemy/) and [what 99 costs in other skills](/learn/what-level-99-costs-in-old-school-runescape/).
+For more, see [High Level Alchemy](/glossary/high-level-alchemy/) and [what 99 Prayer costs](/learn/how-much-does-99-prayer-cost-in-osrs/).

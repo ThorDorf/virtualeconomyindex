@@ -44,5 +44,3 @@ Source: [Albion Online Data Project](https://www.albion-online-data.com/).
 - [Albion Online market fees](/glossary/albion-online-market-fees/)
 - [Royal Cities](/glossary/royal-cities/)
 - [Virtual economy](/glossary/virtual-economy/)
-
-More detail: [How the Albion Online market works](/learn/how-the-albion-online-market-works/).

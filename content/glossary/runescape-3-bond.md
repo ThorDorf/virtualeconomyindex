@@ -44,5 +44,3 @@ Source: [RuneScape Wiki, Bond](https://runescape.wiki/w/Bond).
 - [Old School bond](/glossary/old-school-bond/): the bond of the other RuneScape, with a price of its own.
 - [Gold piece](/glossary/gold-piece/)
 - [Grand Exchange](/glossary/grand-exchange/)
-
-More detail: [RuneScape 3 bonds explained](/learn/runescape-3-bonds-explained/).

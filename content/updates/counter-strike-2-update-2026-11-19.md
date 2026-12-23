@@ -46,7 +46,7 @@ France came first, in 2019, when the game was still Counter-Strike: Global Offen
 
 ## What does it mean for case prices?
 
-The scanner changes how a case is opened, not how it is traded. Cases can still be bought and sold on marketplaces. Valve's notes mention no change to what a case can contain or to the odds, which our article on [case odds](/learn/cs2-case-odds-the-official-drop-rates-explained/) explains.
+The scanner changes how a case is opened, not how it is traded. Cases can still be bought and sold on marketplaces. Valve's notes mention no change to what a case can contain or to the odds, which our article on [opening cases](/learn/is-opening-cs2-cases-worth-it-expected-value-of-every-case/) explains.
 
 Demand is where an effect would come from: a player who sees a cheap item in the scanner has little reason to pay for the key, and then cannot go on to the next case. Whether that changes how many cases are opened in one country is not something public data shows. Switzerland is also a small part of the player base, so an effect on the price of a common case would be hard to tell apart from ordinary movement.
 

@@ -5,9 +5,50 @@
       "how-we-measure-",
       "how-the-vei-cs2-100-index-is-built"
     ],
+    "FirstSlugs": [
+      "how-much-is-my-charizard-worth",
+      "is-opening-cs2-cases-worth-it-expected-value-of-every-case",
+      "why-party-hats-are-so-expensive",
+      "float-values-and-wear-explained",
+      "how-much-does-99-prayer-cost-in-osrs"
+    ],
     "MovedArticles": {
+      "albion-online-tiers-and-enchantment-explained": "/glossary/tier-and-enchantment/",
+      "cheapest-gloves-in-counter-strike-2-right-now": "/cs2/prices/cheapest-gloves/",
+      "cheapest-knives-in-counter-strike-2-right-now": "/cs2/prices/cheapest-knives/",
+      "cs2-case-odds-the-official-drop-rates-explained": "/learn/is-opening-cs2-cases-worth-it-expected-value-of-every-case/",
+      "eve-online-trade-hubs-compared": "/glossary/trade-hub/",
+      "final-fantasy-xiv-market-tax-explained": "/glossary/market-board-tax/",
+      "grand-exchange-buy-limits-explained": "/glossary/buy-limit/",
+      "guild-wars-2-buy-orders-and-listings-explained": "/glossary/trading-post/",
+      "guild-wars-2-gold-to-gems-explained": "/glossary/gem/",
+      "guild-wars-2-trading-post-fees-explained": "/glossary/trading-post/",
+      "high-quality-or-normal-quality-in-final-fantasy-xiv": "/glossary/high-quality-item/",
+      "how-big-is-the-counter-strike-2-skin-market": "/cs2/",
+      "how-counter-strike-2-skin-prices-work": "/learn/float-values-and-wear-explained/",
+      "how-rust-skin-prices-work": "/learn/most-expensive-rust-skins-and-why-they-cost-so-much/",
+      "how-the-albion-online-market-works": "/glossary/albion-online-market-fees/",
+      "how-the-eve-online-market-works": "/eve/",
+      "how-the-final-fantasy-xiv-market-board-works": "/glossary/market-board/",
+      "how-the-path-of-exile-currency-exchange-works": "/poe/currency/",
+      "how-to-read-a-pokemon-card-price": "/learn/how-much-is-my-charizard-worth/",
+      "most-expensive-items-in-final-fantasy-xiv": "/learn/why-final-fantasy-xiv-prices-differ-between-data-centers/",
+      "most-expensive-items-in-runescape-3": "/learn/why-party-hats-are-so-expensive/",
+      "most-expensive-pokemon-cards": "/pokemon/prices/most-valuable-cards/",
+      "most-expensive-yu-gi-oh-cards": "/yu-gi-oh/prices/most-valuable-cards/",
+      "most-traded-items-in-eve-online": "/eve/",
       "most-traded-items-in-old-school-runescape": "/osrs/prices/most-traded/",
-      "most-traded-items-in-runescape-3": "/rs3/prices/most-traded/"
+      "most-traded-items-in-runescape-3": "/rs3/prices/most-traded/",
+      "path-of-exile-2-currency-ranked-by-value": "/poe2/currency/",
+      "path-of-exile-currency-ranked-by-value": "/poe/currency/",
+      "runescape-3-bonds-explained": "/glossary/runescape-3-bond/",
+      "runescape-3-grand-exchange-explained": "/rs3/",
+      "steam-market-fees-explained-what-sellers-really-receive": "/learn/where-to-sell-cs2-skins-for-real-money-fees-compared/",
+      "steam-market-or-third-party-marketplaces-the-real-price-gap": "/learn/where-to-sell-cs2-skins-for-real-money-fees-compared/",
+      "what-a-glob-of-ectoplasm-is-worth": "/gw2/items/glob-of-ectoplasm/",
+      "what-level-99-costs-in-old-school-runescape": "/learn/how-much-does-99-prayer-cost-in-osrs/",
+      "why-some-dota-2-items-cannot-be-sold": "/learn/what-makes-a-dota-2-item-expensive/",
+      "why-team-fortress-2-prices-are-in-keys-and-metal": "/glossary/refined-metal/"
     }
   }
 }

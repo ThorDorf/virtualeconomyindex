@@ -44,5 +44,3 @@ Source: [EVE University Wiki, Trading](https://wiki.eveuniversity.org/Trading).
 - [PLEX](/glossary/plex/)
 - [EVE Online sales tax](/glossary/eve-online-sales-tax/)
 - [Virtual economy](/glossary/virtual-economy/)
-
-More detail: [How the EVE Online market works](/learn/how-the-eve-online-market-works/).

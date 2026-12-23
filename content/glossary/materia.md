@@ -44,5 +44,3 @@ Source: [Final Fantasy XIV Online Wiki, Materia](https://ffxiv.consolegameswiki.
 - [High quality item](/glossary/high-quality-item/)
 - [Market board](/glossary/market-board/)
 - [Gil](/glossary/gil/)
-
-More detail: [How the Final Fantasy XIV market board works](/learn/how-the-final-fantasy-xiv-market-board-works/).

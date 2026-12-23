@@ -81,7 +81,8 @@
               "gilded-altar": {
                 "SortOrder": 1,
                 "SourceUrl": "https://oldschool.runescape.wiki/w/Gilded_altar",
-                "ExperienceMultiplier": 3.5
+                "ExperienceMultiplier": 3.5,
+                "UnitsPerHour": 2550
               },
               "bone-shards": {
                 "SortOrder": 2,
