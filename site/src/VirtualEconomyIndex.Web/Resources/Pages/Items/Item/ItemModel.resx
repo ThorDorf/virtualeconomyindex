@@ -12,6 +12,7 @@
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="PriceHeading" xml:space="preserve"><value>Price</value></data>
   <data name="LastKnownPrice" xml:space="preserve"><value>Last known price, {0}</value></data>
+  <data name="WindowOneDay" xml:space="preserve"><value>1 day</value></data>
   <data name="WindowDays" xml:space="preserve"><value>{0} days</value></data>
   <data name="Window24Hours" xml:space="preserve"><value>24 hours</value></data>
   <data name="Window7Days" xml:space="preserve"><value>7 days</value></data>

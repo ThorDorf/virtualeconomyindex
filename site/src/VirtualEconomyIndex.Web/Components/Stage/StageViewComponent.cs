@@ -26,7 +26,7 @@ public sealed class StageViewComponent(IDisplayFormatter formatter, IStringLocal
 
         if (content is { Number: not null, ChangePercent: null } && PeriodChange.Over(content.Points) is { } change)
         {
-            content = content with { ChangePercent = change.Percent, ChangeWindow = text["ChangeInDays", change.Days.ToString(CultureInfo.InvariantCulture)].Value };
+            content = content with { ChangePercent = change.Percent, ChangeWindow = (change.Days == 1 ? text["ChangeInOneDay"] : text["ChangeInDays", change.Days.ToString(CultureInfo.InvariantCulture)]).Value };
         }
 
         var hasPicture = !string.IsNullOrWhiteSpace(content.ImageKey);

@@ -37,7 +37,7 @@ public sealed class VariantModel(
 {
     public ItemPageBodyModel Body { get; private set; } = null!;
 
-    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string variantSlug, string? range, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string variantSlug, string? range, CancellationToken cancellationToken, [FromQuery(Name = ItemPageContextFactory.CompareParameter)] string? compare = null)
     {
         if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
         {
@@ -57,6 +57,7 @@ public sealed class VariantModel(
             return NotFound();
         }
 
+        context = context with { Compare = compare };
         var item = context.Item;
         var variant = context.SelectedVariant;
         var path = ItemPageBodyBuilder.VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug);
@@ -83,7 +84,7 @@ public sealed class VariantModel(
 
         // The canonical is the variant's own path, never the parent's (playbook 3.6, decision URL-2).
         Metadata.CanonicalPath = path;
-        Metadata.IndexState = variantPage.IndexState;
+        Metadata.IndexState = compare is null || variantPage.IndexState == IndexState.Hidden ? variantPage.IndexState : IndexState.NoIndex;
         Metadata.Breadcrumb = BuildBreadcrumb(item.Breadcrumb, variantPage.Variant.Label);
         Metadata.CacheTags.Add(CacheTags.Item(item.Item.Identifier));
         Metadata.CacheTags.Add(CacheTags.Prices(item.Game.Identifier));

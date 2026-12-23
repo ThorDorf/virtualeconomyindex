@@ -1,0 +1,27 @@
+@model VirtualEconomyIndex.Web.Pages.Items.Comparison.ItemComparisonModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Comparison.ItemComparisonSection> Text
+<require-script name="item-comparison" />
+<section class="page-section item-comparison" id="@VirtualEconomyIndex.Web.Pages.Items.Comparison.ItemComparisonSection.Anchor" aria-labelledby="comparison-heading" data-enhance="item-comparison">
+  <h2 id="comparison-heading">@Text["Heading"]</h2>
+  <div class="item-comparison__choices">
+    @if (Model.Choices.Any(choice => choice.ImageKey is not null))
+    {
+      <vc:picture-navigation label="@Text["Heading"].Value" items="@Model.Choices" />
+    }
+    else
+    {
+      <vc:choice-control label="@Text["Heading"].Value" items="@Model.Choices.Select(choice => new VirtualEconomyIndex.Web.Components.ChoiceControl.ChoiceItem(choice.Text, choice.Url, choice.IsCurrent)).ToList()" />
+    }
+  </div>
+  <p class="item-comparison__answer" aria-live="polite">@Model.Answer</p>
+  <div class="item-comparison__chart">
+    @if (Model.Chart is not null)
+    {
+      <partial name="~/Components/ChartRendering/_ComparisonChart.cshtml" model="Model.Chart" />
+    }
+  </div>
+  @if (Model.WhatIfUrl is not null)
+  {
+    <p><a href="@Model.WhatIfUrl" rel="nofollow">@Text["WhatIfLink"]</a></p>
+  }
+</section>
