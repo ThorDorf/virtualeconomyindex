@@ -16,6 +16,7 @@ namespace VirtualEconomyIndex.Web.Features.ShareCards;
 /// <summary>Fills a share card from the same read models as the page it belongs to, so both show the same figures.</summary>
 public sealed class ShareCardFactory(
     IItemPageQuery itemPageQuery,
+    IVariantPageQuery variantPageQuery,
     IContainerPageQuery containerPageQuery,
     IIndexPageQuery indexPageQuery,
     IPriceHistoryQuery priceHistoryQuery,
@@ -44,6 +45,15 @@ public sealed class ShareCardFactory(
         return variant?.ReferencePrice is not { } price
             ? null
             : await ForVariantAsync(page.Item.Name, variant.Identifier, price.Amount, price.ObservedAtUtc, variant.ChangePercent30Days, variant.Label, ItemDrawing.RealPicture(page.Item.ImageSourceUrl), cancellationToken);
+    }
+
+    /// <summary>The card of one variant, or null when it has no served page or no price.</summary>
+    public async Task<ShareCardModel?> ForVariantPageAsync(string gameSlug, string itemSlug, string variantSlug, CancellationToken cancellationToken)
+    {
+        var page = await variantPageQuery.GetAsync(gameSlug, itemSlug, variantSlug, cancellationToken);
+        return page is null || page.IndexState == IndexState.Hidden || page.ReferencePrice is not { } price
+            ? null
+            : await ForVariantAsync(page.Item.Name, page.Variant.Identifier, price.Amount, price.ObservedAtUtc, page.ChangePercent30Days, page.Variant.Label, ItemDrawing.RealPicture(page.Item.ImageSourceUrl), cancellationToken);
     }
 
     /// <summary>The card of a case, or null when it has no served page or no price.</summary>

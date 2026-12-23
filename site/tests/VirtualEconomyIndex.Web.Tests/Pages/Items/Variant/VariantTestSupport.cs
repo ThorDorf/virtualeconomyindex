@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -17,6 +18,7 @@ using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Hosting;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Items.Variant;
@@ -115,6 +117,7 @@ internal static class VariantTestSupport
             Services.GetRequiredService<IPagePatternBuilder>(),
             Services.GetRequiredService<IImageAlternativeTextBuilder>(),
             productNodeBuilder ?? new FakeProductNodeBuilder(),
+            new ShareCardLinks(new ConfigurationBuilder().Build()),
             new FakeImageUrlProvider(imageUrl),
             formatter,
             Localizer<VariantModel>(),

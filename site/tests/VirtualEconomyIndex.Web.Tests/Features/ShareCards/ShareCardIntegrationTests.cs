@@ -18,6 +18,7 @@ public sealed class ShareCardIntegrationTests(DatabaseFixture fixture)
 {
     [Theory]
     [InlineData("/cs2/items/ak-47-redline/", "/images/share-cards/cs2/items/ak-47-redline.png")]
+    [InlineData("/cs2/items/ak-47-redline/stattrak-field-tested/", "/images/share-cards/cs2/items/ak-47-redline/stattrak-field-tested.png")]
     [InlineData("/cs2/cases/kilowatt-case/", "/images/share-cards/cs2/cases/kilowatt-case.png")]
     [InlineData("/indexes/cs2-100/", "/images/share-cards/indexes/cs2-100.png")]
     public async Task A_page_names_its_card_and_the_card_is_a_picture_of_1200_by_630(string page, string card)
@@ -39,6 +40,7 @@ public sealed class ShareCardIntegrationTests(DatabaseFixture fixture)
 
     [Theory]
     [InlineData("/images/share-cards/cs2/items/not-an-item.png")]
+    [InlineData("/images/share-cards/cs2/items/ak-47-redline/not-a-variant.png")]
     [InlineData("/images/share-cards/cs2/cases/ak-47-redline.png")]
     [InlineData("/images/share-cards/indexes/not-an-index.png")]
     public async Task There_is_no_card_without_a_page(string card)
