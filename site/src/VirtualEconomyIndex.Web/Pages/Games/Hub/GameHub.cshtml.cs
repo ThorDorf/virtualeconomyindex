@@ -174,13 +174,6 @@ public sealed class GameHubModel(
             return NotFound();
         }
 
-        // Only pictures of the items themselves are shown, never a drawing of ours.
-        hub = hub with
-        {
-            Gainers = [.. hub.Gainers.Select(WithRealPicture)],
-            Losers = [.. hub.Losers.Select(WithRealPicture)],
-            Categories = [.. hub.Categories.Select(category => category with { ImageSourceUrl = ItemDrawing.RealPicture(category.ImageSourceUrl) })],
-        };
         GameSlug = hub.Game.Slug;
         var games = await gameListQuery.GetAsync(cancellationToken);
         var listEntry = games.Games.FirstOrDefault(game => game.GameIdentifier == hub.Game.Identifier);
@@ -190,7 +183,6 @@ public sealed class GameHubModel(
         Tiles = BuildTiles(hub, listEntry);
         Chart = chartIndex is null ? null : await BuildChartAsync(chartIndex, chartRange, cancellationToken);
         var items = await marketMapQuery.GetAsync(hub.Game.Slug, options.Value.MarketItemReadCount, cancellationToken);
-        items = [.. items.Select(item => item with { ImageSourceUrl = ItemDrawing.RealPicture(item.ImageSourceUrl) })];
         FillMetadata(hub, listEntry, chartIndex);
 
         // The name of the game stays in one row; a number at its end does not start the next.
@@ -298,7 +290,6 @@ public sealed class GameHubModel(
             .Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m }
                 && (isFromMovers || item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent))
             .Take(options.Value.RisingItemCount + 1)
-            .Select(item => item with { ImageSourceUrl = ItemDrawing.RealPicture(item.ImageSourceUrl) })
             .ToList();
         // The famous item of the game opens its page: everybody who plays it knows the picture and has an idea of the price.
         var hasFamousItem = showpieceOptions.Value.ItemSlugs.ContainsKey(game.Slug);
@@ -356,7 +347,6 @@ public sealed class GameHubModel(
     private async Task<StageContent?> BuildShowpieceStageAsync(GameHubGameReadModel game, string shortName, int? itemCount, CancellationToken cancellationToken)
     {
         var showpiece = (await gameShowpieceQuery.GetAsync(cancellationToken)).FirstOrDefault(candidate => candidate.GameSlug == game.Slug);
-        showpiece = showpiece is null ? null : showpiece with { ImageSourceUrl = ItemDrawing.RealPicture(showpiece.ImageSourceUrl) };
         return showpiece is null
             ? null
             : new StageContent(
@@ -380,9 +370,6 @@ public sealed class GameHubModel(
         gameName.LastIndexOf(' ') is var space and >= 0 && char.IsAsciiDigit(gameName[^1])
             ? Heading.Replace(gameName, gameName[..space] + NoBreakSpace + gameName[(space + 1)..], StringComparison.Ordinal)
             : Heading;
-
-    private static GameHubMoverReadModel WithRealPicture(GameHubMoverReadModel mover) =>
-        mover with { ImageSourceUrl = ItemDrawing.RealPicture(mover.ImageSourceUrl) };
 
     private string? StageLead(string shortName, int? itemCount) =>
         itemCount is { } count ? text.ForGame("StageLead", shortName, formatter.FormatCount(count, CountContext.Table)) : null;
