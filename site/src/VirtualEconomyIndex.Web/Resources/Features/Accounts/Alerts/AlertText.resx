@@ -14,7 +14,6 @@
   <data name="Condition.rises-24-hours" xml:space="preserve"><value>Rises by {0} in 24 hours</value></data>
   <data name="Condition.falls-7-days" xml:space="preserve"><value>Falls by {0} in 7 days</value></data>
   <data name="Condition.rises-7-days" xml:space="preserve"><value>Rises by {0} in 7 days</value></data>
-  <data name="ConditionLowest.price-falls-to" xml:space="preserve"><value>Lowest listing falls to {0}</value></data>
-  <data name="ConditionLowest.price-rises-to" xml:space="preserve"><value>Lowest listing rises to {0}</value></data>
-  <data name="Summary" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="ConditionLowest.price-falls-to" xml:space="preserve"><value>Cheapest offer falls to {0}</value></data>
+  <data name="ConditionLowest.price-rises-to" xml:space="preserve"><value>Cheapest offer rises to {0}</value></data>
 </root>

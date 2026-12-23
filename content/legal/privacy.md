@@ -31,7 +31,7 @@ We collect only what is in this table. We do not collect your date of birth, you
 
 | What we store | Why | Legal basis | How long |
 |---|---|---|---|
-| Account record: internal identifier, sign-in method, creation time | Provide the account | Contract (article 6(1)(b)) | Until the account is deleted. Accounts unused for 24 months are deleted after a warning email 30 days before |
+| Account record: internal identifier, sign-in method, creation time, the last two days you opened your account | Provide the account, show what changed since your last visit | Contract (article 6(1)(b)) | Until the account is deleted. Accounts unused for 24 months are deleted after a warning email 30 days before |
 | Email address | Sign-in by magic link, alerts, service messages | Contract | Same as the account |
 | Email address for the newsletter | Marketing email | Consent (article 6(1)(a)), given on its own form, apart from signing in, and confirmed by a second email | Until you unsubscribe. Proof of consent is kept 2 years after |
 | Steam identifier, display name, avatar URL | Sign-in through Steam; reading your inventory | Contract | Same as the account. Display name and avatar are refreshed, not archived |
