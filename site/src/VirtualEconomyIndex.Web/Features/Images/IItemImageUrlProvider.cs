@@ -12,6 +12,9 @@ public interface IItemImageUrlProvider
     /// </summary>
     string? GetUrl(string? imageKey, int widthPixels, ItemImageFormat format = ItemImageFormat.Default);
 
+    /// <summary>Whether there is a picture to show; without one a part prints the name larger instead, never an empty box.</summary>
+    bool HasPicture(string? imageKey) => GetUrl(imageKey, 256) is not null;
+
     /// <summary>All sizes of the picture of a real trading card for the <c>srcset</c> attribute, each with its width; null for any other picture.</summary>
     string? GetCardSourceSet(string? imageKey) => null;
 }

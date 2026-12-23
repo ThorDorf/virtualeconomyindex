@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.SparklineRendering;
+using VirtualEconomyIndex.Web.Features.Images;
 
 namespace VirtualEconomyIndex.Web.Components.ItemGraphTile;
 
@@ -23,10 +24,12 @@ public sealed class ItemGraphTileViewComponent : ViewComponent
         $"{RendererPadding} 0 {GraphWidth - 2 * RendererPadding} {GraphHeight + GroundHeight}");
 
     private readonly IDisplayFormatter formatter;
+    private readonly IItemImageUrlProvider imageUrls;
 
-    public ItemGraphTileViewComponent(IDisplayFormatter formatter)
+    public ItemGraphTileViewComponent(IDisplayFormatter formatter, IItemImageUrlProvider imageUrls)
     {
         this.formatter = formatter ?? throw new ArgumentNullException(nameof(formatter));
+        this.imageUrls = imageUrls ?? throw new ArgumentNullException(nameof(imageUrls));
     }
 
     public IViewComponentResult Invoke(ItemGraphTileContent content)
@@ -44,7 +47,7 @@ public sealed class ItemGraphTileViewComponent : ViewComponent
         var model = new ItemGraphTileViewModel(
             content.Name,
             content.Url,
-            string.IsNullOrWhiteSpace(content.ImageKey) ? null : content.ImageKey,
+            imageUrls.HasPicture(content.ImageKey) ? content.ImageKey : null,
             ItemTintColour.AttributeValue(content.TintHue),
             valueText,
             valueText is null || content.ChangePercent is null ? null : ChangeText(content.ChangePercent.Value),
