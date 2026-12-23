@@ -8,7 +8,7 @@
   <data name="Heading" xml:space="preserve"><value>Your watchlist</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="Description" xml:space="preserve"><value>The items you follow, with their price, what moved in 24 hours and the change since you added them. No account needed.</value></data>
-  <data name="EmptyLead" xml:space="preserve"><value>Press the star on any item, in any game, and follow its price here. No account needed: the list stays in this browser.</value></data>
+  <data name="EmptyLead" xml:space="preserve"><value>Press a star. Its price and what changed show up here.</value></data>
   <data name="Failed" xml:space="preserve"><value>The prices did not load. Your list is safe in this browser. Load the page again in a moment.</value></data>
   <data name="WithoutScript" xml:space="preserve"><value>Your browser keeps the list, and that needs JavaScript. Every price on the site can be read without it.</value></data>
   <data name="SuggestionsHeading" xml:space="preserve"><value>Worth watching</value></data>
@@ -33,9 +33,8 @@
   <data name="Added" xml:space="preserve"><value>Added {0}</value></data>
   <data name="Since" xml:space="preserve"><value>Since {0}</value></data>
   <data name="MissingHeading" xml:space="preserve"><value>No page right now</value></data>
-  <data name="Saved" xml:space="preserve"><value>Saved in your account, on every device you sign in on.</value></data>
-  <data name="Account" xml:space="preserve"><value>Your account</value></data>
-  <data name="SignInLead" xml:space="preserve"><value>Want this list on your phone and your computer?</value></data>
+  <data name="Account" xml:space="preserve"><value>See everything in your account</value></data>
+  <data name="SignInLead" xml:space="preserve"><value>The same list on your phone and your computer</value></data>
   <data name="SignIn" xml:space="preserve"><value>Sign in with your email</value></data>
   <data name="Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="PutBack" xml:space="preserve"><value>Put back</value></data>

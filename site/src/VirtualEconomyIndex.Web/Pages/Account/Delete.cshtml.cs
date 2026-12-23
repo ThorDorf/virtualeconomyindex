@@ -20,7 +20,7 @@ public sealed class DeleteModel(
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
     IAccountDeletionService deletionService,
-    IMagicLinkService magicLinkService,
+    SignInLinkSender linkSender,
     IOptions<AccountsOptions> options,
     TimeProvider timeProvider,
     IStringLocalizer<DeleteModel> text) : AccountPageModel
@@ -49,7 +49,7 @@ public sealed class DeleteModel(
 
         if (!IsFresh)
         {
-            if (await magicLinkService.RequestAsync(address, AccountPaths.Delete, null, HttpContext))
+            if (await linkSender.SendAsync(new SignInRequest(address, AccountPaths.Delete, ShowsAddress: true), HttpContext))
             {
                 return SeeOther(AccountPaths.SignInSent);
             }

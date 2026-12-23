@@ -1,11 +1,12 @@
 /* size-budget-bytes: 1024 */
 // The price of an alert is the same thing in three places: the field, the level on the graph and the suggestions. Changing one
 // moves the others. Without this script the suggestions are links and the field works by itself.
-const input = document.querySelector(".alert-form__price input");
+const input = document.querySelector(".price-ask input");
 const graph = document.querySelector("[data-alert-graph]");
 const suggestions = document.querySelectorAll("[data-price]");
 
 const show = () => {
+  input.size = Math.min(14, Math.max(3, input.value.length));
   const price = Number(input.value.replace(",", "."));
   for (const link of suggestions) link.toggleAttribute("aria-current", price === Number(link.dataset.price));
   if (!graph || !price) return;

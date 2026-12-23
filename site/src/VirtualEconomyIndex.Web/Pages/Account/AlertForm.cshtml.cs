@@ -5,12 +5,13 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.AccountServices.AlertItems;
 using VirtualEconomyIndex.Domain.Accounts;
-using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
+using VirtualEconomyIndex.Web.Features.Accounts.Scene;
 using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
-using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Account.Watchlist;
 
 namespace VirtualEconomyIndex.Web.Pages.Account;
 
@@ -21,9 +22,8 @@ namespace VirtualEconomyIndex.Web.Pages.Account;
 [AccountPage(AllowsSignedOut = true, NeedsAlerts = true)]
 public sealed class AlertFormModel(
     IAlertService alertService,
-    IMagicLinkService magicLinkService,
-    IItemPictureColour pictureColour,
-    AlertGraphReader graphReader,
+    SignInLinkSender linkSender,
+    AccountSceneBuilder sceneBuilder,
     IDisplayFormatter formatter,
     AlertText alertText,
     IOptions<AlertsOptions> options,
@@ -53,16 +53,25 @@ public sealed class AlertFormModel(
     /// <summary>True for an alert on a move by a percentage, false for one at a price.</summary>
     public bool IsChange => Draft.Choice is { IsPercentage: true };
 
-    public AlertItemCard Card { get; private set; } = null!;
+    /// <summary>Whether the alert that is changed is watching, so that it can be paused.</summary>
+    public bool IsWatching { get; private set; }
 
-    /// <summary>The two kinds of alert, as links to this page. An alert that is changed keeps its kind.</summary>
-    public IReadOnlyList<ChoiceItem> Kinds => AlertIdentifier is not null
-        ? []
-        :
-        [
-            new ChoiceItem(text["KindPrice"].Value, new AlertDraft(Item.Path, null, null).ToPath(), !IsChange, "nofollow"),
-            new ChoiceItem(text["KindChange"].Value, new AlertDraft(Item.Path, FirstChange.Key, MovePercentages[0]).ToPath(), IsChange, "nofollow"),
-        ];
+    public AccountScene Scene { get; private set; } = null!;
+
+    /// <summary>How the currency of the item is written around the price.</summary>
+    public StageNumberFormat PriceFormat => WatchlistViewBuilder.FormatOf(formatter.FormatPrice(0m, Item.CurrencyCode));
+
+    /// <summary>The first thing to correct above the button; the address says so itself, below its field.</summary>
+    public string? FirstError => ModelState
+        .Where(entry => entry.Key != SignInModel.EmailField)
+        .SelectMany(entry => entry.Value!.Errors)
+        .Select(error => error.ErrorMessage)
+        .FirstOrDefault();
+
+    public bool HasPriceError => ModelState.TryGetValue(AlertDraft.ThresholdParameter, out var entry) && entry.Errors.Count > 0;
+
+    /// <summary>The same item with the other kind of alert: at a price, or on a big move.</summary>
+    public string OtherKindPath => (IsChange ? new AlertDraft(Item.Path, null, null) : new AlertDraft(Item.Path, FirstChange.Key, MovePercentages[0])).ToPath();
 
     public IReadOnlyList<SelectListItem> Choices =>
         [.. AlertChoice.All.Where(choice => choice.IsPercentage).Select(choice => new SelectListItem(alertText.Choice(choice), choice.Key, choice.Key == Draft.ChoiceKey))];
@@ -146,6 +155,9 @@ public sealed class AlertFormModel(
             : await SendLinkAsync(cancellationToken);
     }
 
+    /// <summary>A price in its field: "80", "80.50" or "0.0325".</summary>
+    private static string Written(decimal price) => price.ToString(price == decimal.Truncate(price) ? "0" : "0.00##", CultureInfo.InvariantCulture);
+
     private static string? SuggestThreshold(decimal? price, int changePercent)
     {
         if (price is not { } current)
@@ -155,18 +167,13 @@ public sealed class AlertFormModel(
 
         var target = current * (100 + changePercent) / 100m;
         var rounded = Math.Round(target, target >= WholeAmountFrom ? 0 : SmallPriceDecimals, changePercent < 0 ? MidpointRounding.ToZero : MidpointRounding.AwayFromZero);
-        return (rounded > 0m && rounded != current ? rounded : null as decimal?)?.ToString("0.##", CultureInfo.InvariantCulture);
+        return rounded > 0m && rounded != current ? Written(rounded) : null;
     }
 
     private async Task<IActionResult> ShowAsync(CancellationToken cancellationToken)
     {
         decimal? target = !IsChange && Draft.TryReadThreshold(out var price) ? price : null;
-        Card = new AlertItemCard(
-            Item,
-            pictureColour.GetHueStep(Item.ImageSourceUrl, Item.GameSlug),
-            CurrentPrice,
-            await graphReader.ReadAsync(Item, target ?? (IsChange ? null : Item.ReferencePrice), cancellationToken),
-            CanSetPrice: !IsChange);
+        Scene = await sceneBuilder.ForItemAsync(Item, target ?? (IsChange ? null : Item.ReferencePrice), canSetPrice: !IsChange, cancellationToken);
         return Page();
     }
 
@@ -187,7 +194,7 @@ public sealed class AlertFormModel(
             return await ShowAsync(cancellationToken);
         }
 
-        if (await magicLinkService.RequestAsync(address, (Draft with { ItemPath = Item.Path }).ToPath(), alertText.Summary(Draft, Item), HttpContext))
+        if (await linkSender.SendAsync(new SignInRequest(address, (Draft with { ItemPath = Item.Path }).ToPath(), ShowsAddress: true), HttpContext))
         {
             return SeeOther(AccountPaths.SignInSent);
         }
@@ -224,11 +231,12 @@ public sealed class AlertFormModel(
         }
 
         AlertIdentifier = identifier;
+        IsWatching = entry.Alert is { IsEnabled: true, State: AlertState.Active or AlertState.CoolingDown };
         Item = item;
         Draft = new AlertDraft(
             item.Path,
             AlertChoice.Find(entry.Alert.ConditionType, entry.Alert.WindowKey)?.Key,
-            entry.Alert.ThresholdValue?.ToString("0.####", CultureInfo.InvariantCulture),
+            entry.Alert.ThresholdValue is { } stored ? AlertRule.IsPercentage(entry.Alert.ConditionType) ? stored.ToString("0.####", CultureInfo.InvariantCulture) : Written(stored) : null,
             entry.Alert.PriceBasis == AlertPriceBasis.LowestAsk,
             entry.Alert.IsRepeating);
         return null;
@@ -239,7 +247,7 @@ public sealed class AlertFormModel(
         switch (status)
         {
             case AlertSaveStatus.Saved:
-                return SeeOther(AlertListModel.SavedPath);
+                return SeeOther(AlertIdentifier is { } changed ? OverviewModel.SavedPathOf(changed) : OverviewModel.SavedPath);
             case AlertSaveStatus.ItemNotFound or AlertSaveStatus.AlertNotFound:
                 return new StatusCodeResult(StatusCodes.Status404NotFound);
             case AlertSaveStatus.AccountNotFound:

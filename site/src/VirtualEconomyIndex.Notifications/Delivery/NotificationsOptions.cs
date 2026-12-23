@@ -21,4 +21,12 @@ public sealed class NotificationsOptions
 
     /// <summary>The absolute address of a path of the site.</summary>
     public string BuildUrl(string path) => SiteBaseUrl.TrimEnd('/') + path;
+
+    /// <summary>The absolute address of a picture on this site or elsewhere. Null for a stored key that is no address, so that no email shows a broken picture.</summary>
+    public string? BuildPictureUrl(string? address) => address switch
+    {
+        ['/', ..] => BuildUrl(address),
+        not null when address.StartsWith("https://", StringComparison.Ordinal) => address,
+        _ => null,
+    };
 }

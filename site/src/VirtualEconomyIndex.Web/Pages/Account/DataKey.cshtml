@@ -8,12 +8,11 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<DataKeyModel> Text
 <require-style name="account-page" />
 <div class="account-page">
+  <p class="account-page__back"><a href="@AccountPaths.Overview"><icon name="chevron-left" size="20" />@Text["Back"]</a></p>
   @if (Model.Key is not { } key)
   {
-    <header class="page-header">
-      <h1>@Text["HeadingEmpty"]</h1>
-      <p>@Text["LeadEmpty", DataKeyModel.Number(Model.Limits.RequestsPerDay)]</p>
-    </header>
+    <h1>@Text["HeadingEmpty"]</h1>
+    <p class="account-split__lead">@Text["LeadEmpty", DataKeyModel.Number(Model.Limits.RequestsPerDay)]</p>
     <form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.DataKey">
       @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For(DataKeyModel.NameField, Model.Name), label = Text["NameLabel"].Value, help = Text["NameHint"].Value, required = true })
       <button type="submit" name="action" value="@DataKeyModel.CreateAction" button-variant="Primary" button-size="Large">@Text["Create"]</button>
@@ -23,13 +22,11 @@
   else
   {
     <require-script name="copy-text" />
-    <header class="page-header">
-      <h1>@Text["Heading"]</h1>
-      @if (key.NewKey is not null)
-      {
-        <p>@Text["NewLead", Model.Limits.NewKeyVisibleMinutes]</p>
-      }
-    </header>
+    <h1>@Text["Heading"]</h1>
+    @if (key.NewKey is not null)
+    {
+      <p class="account-split__lead">@Text["NewLead", Model.Limits.NewKeyVisibleMinutes]</p>
+    }
     <div class="data-key">
       <code id="data-key" class="data-key__text">@(key.NewKey ?? key.VisibleText + "…")</code>
       @if (key.NewKey is not null)

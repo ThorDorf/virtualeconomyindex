@@ -15,10 +15,11 @@ namespace VirtualEconomyIndex.Notifications.Templates.AlertTriggered;
 public sealed class AlertTriggeredEmailTemplate(
     IStringLocalizer<AlertTriggeredEmailTemplate> text,
     IStringLocalizer<NotificationsText> sharedText,
-    IOptions<NotificationsOptions> options) : INotificationTemplate
+    IOptions<NotificationsOptions> options,
+    IEmailGround? ground = null) : INotificationTemplate
 {
     private const string CampaignQuery = "?utm_source=alert&utm_medium=email";
-    private const string ManageAlertsPath = "/account/alerts/";
+    private const string ManageAlertsPath = "/account/";
     private const string TimeFormat = "d MMM yyyy, HH:mm 'UTC'";
     private const string DateFormat = "d MMM yyyy";
 
@@ -42,11 +43,6 @@ public sealed class AlertTriggeredEmailTemplate(
         }
 
         var paragraphs = new List<string>();
-        if (isAboutPrice)
-        {
-            paragraphs.Add(text["AskedFor", values.ThresholdText].Value);
-        }
-
         if (values is { ReferencePriceText: { } referencePrice, ReferencePriceAtUtc: { } calculatedAtUtc })
         {
             paragraphs.Add(values.ChangeText is null
@@ -60,25 +56,24 @@ public sealed class AlertTriggeredEmailTemplate(
         }
 
         var settings = options.Value;
+        var itemUrl = settings.BuildUrl(values.ItemPath + CampaignQuery);
         var createdOn = values.AlertCreatedAtUtc.ToString(DateFormat, Culture);
         var (textBody, htmlBody) = EmailLayout.Build(
             sharedText["SiteName"].Value,
             heading,
             paragraphs,
-            new EmailLink(text["ViewItem"].Value, settings.BuildUrl(values.ItemPath + CampaignQuery)),
+            new EmailLink(text["ViewItem"].Value, itemUrl),
             [new EmailLink(text["ManageAlerts"].Value, settings.BuildUrl(ManageAlertsPath + CampaignQuery))],
             text[values.IsRepeating ? "FooterRepeating" : "FooterOnce", createdOn].Value,
-            PictureUrl(values.PictureAddress));
+            new EmailItem(
+                values.ItemName,
+                settings.BuildPictureUrl(values.PictureAddress),
+                ground?.Of(values.PictureAddress) ?? EmailLayout.NeutralGround,
+                isAboutPrice ? reached : values.ReferencePriceText ?? reached,
+                isAboutPrice ? text["AskedFor", values.ThresholdText].Value : null,
+                itemUrl));
         return new NotificationMessage(recipientAddress, heading, textBody, htmlBody);
     }
-
-    /// <summary>Null for a stored key that is no address, so that no email shows a broken picture.</summary>
-    private string? PictureUrl(string? address) => address switch
-    {
-        ['/', ..] => options.Value.BuildUrl(address),
-        not null when address.StartsWith("https://", StringComparison.Ordinal) => address,
-        _ => null,
-    };
 
     private static string Time(DateTime value) => value.ToString(TimeFormat, Culture);
 }

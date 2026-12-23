@@ -19,6 +19,7 @@ public sealed class WeeklyEmailComposer(
     IPriceTextFormatter formatter,
     IItemImageUrlProvider imageUrlProvider,
     IItemPictureColour pictureColour,
+    EmailGround ground,
     IOptions<NotificationsOptions> notificationsOptions)
 {
     public const int LeadPictureWidth = 512;
@@ -37,12 +38,6 @@ public sealed class WeeklyEmailComposer(
     private const string QuietInk = "#6e6e73";
     private const string UpColour = "#0a7a3b";
     private const string DownColour = "#c4261d";
-    private const string NeutralGround = "#ececef";
-    private const string PhotographGround = "#2c2c2e";
-
-    /// <summary>The colours of the stages of the site by hue step, as mail programs understand them.</summary>
-    private static readonly string[] Grounds =
-        ["#ffcedc", "#ffd0c7", "#fdd5b7", "#edddb1", "#d8e5b8", "#c3eac9", "#b3ecdf", "#b0eaf4", "#bbe4ff", "#ceddff", "#e4d6ff", "#f6d0f1"];
 
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("en-US");
 
@@ -190,7 +185,7 @@ public sealed class WeeklyEmailComposer(
         return $"<img src=\"{Encode(absolute)}\" alt=\"{Encode(card.Name)}\" style=\"display:block;margin:0 auto;border:0;{style}\">";
     }
 
-    private string Ground(Card card) => pictureColour.IsFramed(card.ImageSourceUrl) ? PhotographGround : pictureColour.GetHueStep(card.ImageSourceUrl, card.GameSlug) is { } step ? Grounds[step % Grounds.Length] : NeutralGround;
+    private string Ground(Card card) => ground.Of(card.ImageSourceUrl, card.GameSlug);
 
     private string FrameHtml(string subject, string body, string disclaimer) => $"""
         <!DOCTYPE html>

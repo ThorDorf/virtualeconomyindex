@@ -5,37 +5,36 @@
 @using VirtualEconomyIndex.Web.Pages.Tools.Shared
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.Newsletter.IndexModel> Text
 <require-style name="account-page" />
-@if (Model.IsSent)
-{
-  <div class="account-page">
-    <header class="page-header">
-      <h1>@Text["SentHeading"]</h1>
-      <p>@Text["SentLead"]</p>
-    </header>
-    <p>@Text["SentNotThere"] <a href="@AccountPaths.Newsletter">@Text["TryAgain"]</a></p>
-  </div>
-  return;
-}
-<div class="@(Model.Lead is null ? null : "weekly-offer")">
-  <div class="account-page">
-    <header class="page-header">
-      <h1>@Text["Heading"]</h1>
-      <p>@Text["Lead"]</p>
-    </header>
-    <form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.Newsletter">
-      @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For(VirtualEconomyIndex.Web.Pages.Account.SignInModel.EmailField, Model.Email), label = Text["EmailLabel"].Value, type = FormFieldType.Email, required = true })
-      <button type="submit" button-variant="Primary" button-size="Large">@Text["Submit"]</button>
-      <p class="account-page__small">@Text["Consent"] <a href="/legal/privacy/">@Text["Privacy"]</a></p>
-    </form>
-  </div>
-  @if (Model.Lead is { } lead)
+<div class="account-split">
+  @if (Model.Scene is not null)
   {
-    <div class="weekly-offer__lead"><vc:item-card name="@lead.ItemName" url="@lead.PagePath" image-key="@lead.ImageSourceUrl" price="@lead.Price" change-percent="@lead.ChangePercent" change-window="@Text["Window"].Value" note="@lead.VersionLabel" watch-path="@VirtualEconomyIndex.Web.Components.ItemGrid.ItemGridEntry.NotWatchable" currency-code="@lead.CurrencyCode" /></div>
+    <partial name="~/Pages/Account/_AccountScene.cshtml" model="Model.Scene" />
   }
+  <div class="account-split__panel">
+    @if (Model.IsSent)
+    {
+      <h1>@Text["SentHeading"]</h1>
+      <p class="account-split__lead">@Text["SentLead"]</p>
+      <div class="account-help">
+        <p><strong>@Text["SentNotThere"]</strong> @Text["SentNotThereLead"]</p>
+        <p class="account-help__actions"><a href="@AccountPaths.Newsletter">@Text["TryAgain"]</a></p>
+      </div>
+    }
+    else
+    {
+      <h1>@Text["Heading"]</h1>
+      <p class="account-split__lead">@Text["Lead"]</p>
+      <form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.Newsletter">
+        @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For(VirtualEconomyIndex.Web.Pages.Account.SignInModel.EmailField, Model.Email), label = Text["EmailLabel"].Value, type = FormFieldType.Email, required = true })
+        <button type="submit" button-variant="Primary" button-size="Large">@Text["Submit"]</button>
+        <p class="account-page__small">@Text["Consent"] <a href="/legal/privacy/">@Text["Privacy"]</a></p>
+      </form>
+    }
+  </div>
 </div>
-@if (Model.Moves.Count > 0)
+@if (!Model.IsSent && Model.Moves.Count > 0)
 {
-  <section class="page-section" aria-labelledby="this-week-heading">
+  <section class="page-section account-after" aria-labelledby="this-week-heading">
     <h2 id="this-week-heading">@Text["ThisWeek"]</h2>
     <ul class="item-grid item-grid--four-columns">
       @foreach (var move in Model.Moves)
