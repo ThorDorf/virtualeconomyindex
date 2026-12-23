@@ -67,6 +67,9 @@ public sealed class TableBlockFactory(
     /// <summary>A calculated amount in dollars, such as an expected value; the source note of the table carries its date.</summary>
     public IHtmlContent Money(decimal? amount) => amount is null ? formatter.MissingValueHtml() : Plain(formatter.FormatPrice(amount));
 
+    /// <summary>A large amount of game gold, such as "1.39B gp", which would not fit in a column in full.</summary>
+    public IHtmlContent CompactMoney(decimal amount) => Plain(formatter.FormatCompactPrice(amount));
+
     public IHtmlContent Change(decimal? percent) => percent is null ? formatter.MissingValueHtml() : values.ChangePercent(percent);
 
     public IHtmlContent Percent(decimal percent) => values.SharePercent(percent);
