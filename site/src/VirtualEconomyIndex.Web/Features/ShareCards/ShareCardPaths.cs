@@ -5,5 +5,6 @@ public static class ShareCardPaths
 {
     public const string ItemRoute = "/images/share-cards/{gameSlug:game}/items/{itemSlug}.png";
     public const string CaseRoute = "/images/share-cards/{gameSlug:game}/cases/{containerSlug}.png";
+    public const string HigherOrLowerRoute = "/images/share-cards/{gameSlug:game}/higher-or-lower/{result}.png";
     public const string IndexRoute = "/images/share-cards/indexes/{indexSlug}.png";
 }

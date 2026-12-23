@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
@@ -24,7 +25,7 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
 namespace VirtualEconomyIndex.Web.Pages.Movers.Overview;
 
 /// <summary>
-/// <c>/movers/</c>, "What moved today": the largest rises and falls of the last 24 hours in every released game (product
+/// <c>/movers/</c>, "What moved today": the largest rises and falls of the last 24 hours in every released game, or of the last 7 days in a game that was quiet (product
 /// specification section 3.9; address: owner decision of 2026-12-22). The rows are those of the stored lists of the games.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.ItemList)]
@@ -65,6 +66,7 @@ public sealed class MoversOverviewModel(
                 [.. game.Gainers.Select(item => CardOf(game, item))],
                 [.. game.Losers.Select(item => CardOf(game, item))],
                 WallOf(game),
+                game.WindowKey != MoversWindowKeys.Hours24,
                 await LinksOfAsync(game, cancellationToken)));
         }
 
@@ -82,10 +84,16 @@ public sealed class MoversOverviewModel(
         item.ImageSourceUrl,
         item.Price,
         item.ChangePercent,
-        text["Window"].Value,
+        text["Window." + game.WindowKey].Value,
         Note: VariantLabels.Shown(item.VariantLabel),
         Tint: pictureColour.GetHueStep(item.ImageSourceUrl, game.Slug),
         CurrencyCode: game.NativeCurrencyCode);
+
+    /// <summary>Whether every game shows its week, so that "today" would not be true.</summary>
+    private static bool IsWeek(MoversOverviewReadModel overview) =>
+        overview.Games.Count > 0 && overview.Games.All(game => game.WindowKey != MoversWindowKeys.Hours24);
+
+    private static string HeadingKey(MoversOverviewReadModel overview) => IsWeek(overview) ? "HeadingWeek" : "Heading";
 
     private bool HasWall(MoversOverviewGameReadModel game) => game.WallItems.Count >= options.Value.OverviewWallItemCount;
 
@@ -104,23 +112,23 @@ public sealed class MoversOverviewModel(
                     displayFormatter.FormatPrice(item.Price, game.NativeCurrencyCode))),
             ],
             [],
-            text[game.NativeCurrencyCode is null ? "WallCaption" : "WallCaptionTraded"].Value,
+            text[game.NativeCurrencyCode is null ? "WallCaption" : "WallCaptionTraded", text["Window." + game.WindowKey].Value].Value,
             Identifier: MoversOverviewGame.SectionPrefix + game.Slug,
             Heading: game.Name);
 
     private async Task<List<MoversOverviewLink>> LinksOfAsync(MoversOverviewGameReadModel game, CancellationToken cancellationToken)
     {
         var links = new List<MoversOverviewLink>();
-        await AddIfServedAsync(text["AllGainers"].Value, MoversPaths.Gainers(game.Slug));
-        await AddIfServedAsync(text["AllLosers"].Value, MoversPaths.Losers(game.Slug));
+        await AddIfServedAsync(text["AllGainers"].Value, MoversPaths.Gainers(game.Slug), game.WindowKey);
+        await AddIfServedAsync(text["AllLosers"].Value, MoversPaths.Losers(game.Slug), game.WindowKey);
         links.Add(new MoversOverviewLink(text["GameLink", game.Name].Value, $"/{game.Slug}/"));
         return links;
 
-        async Task AddIfServedAsync(string linkText, string path)
+        async Task AddIfServedAsync(string linkText, string path, string windowKey)
         {
             if (await indexStateResolver.ResolveAsync(path, cancellationToken) != IndexState.Hidden)
             {
-                links.Add(new MoversOverviewLink(linkText, path));
+                links.Add(new MoversOverviewLink(linkText, windowKey == MoversWindowKeys.Hours24 ? path : $"{path}?{MoversPageModelBase.WindowParameter}={windowKey}"));
             }
         }
     }
@@ -129,8 +137,7 @@ public sealed class MoversOverviewModel(
     private StageContent BuildStage(MoversOverviewReadModel overview)
     {
         var stage = new StageContent(
-            text["Heading"].Value,
-            Lead: text["Lead"].Value,
+            text[HeadingKey(overview)].Value,
             UpdatedAt: overview.CalculatedAtUtc is { } calculated ? new DateTimeOffset(calculated, TimeSpan.Zero) : null,
             Trail: [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))]);
         var largest = overview.Games
@@ -150,7 +157,7 @@ public sealed class MoversOverviewModel(
             ImageAlternativeText = name,
             Tint = pictureColour.GetHueStep(item.ImageSourceUrl, largest.Game.Slug),
             Number = displayFormatter.FormatChangePercent(item.ChangePercent),
-            Note = text["StageNote", name, largest.Game.Name, displayFormatter.FormatPrice(item.Price, largest.Game.NativeCurrencyCode)].Value,
+            Note = text["StageNote", name, largest.Game.Name, displayFormatter.FormatPrice(item.Price, largest.Game.NativeCurrencyCode), text["Window." + largest.Game.WindowKey].Value].Value,
             ActionText = text["StageAction"].Value,
             ActionUrl = PathOf(largest.Game, item),
         };
@@ -160,7 +167,7 @@ public sealed class MoversOverviewModel(
     {
         this.SetPageType(WebPageTypes.Movers);
         Metadata.CacheTags.Add(CacheTags.PricesAll);
-        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value);
+        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text[IsWeek(overview) ? "PageTitleWeek" : "PageTitle"].Value);
         Metadata.Description = text["PageDescription"].Value;
         Metadata.CanonicalPath = PagePath;
         Metadata.IndexState = overview.Games.Count > 0 ? IndexState.Indexable : IndexState.NoIndex;
@@ -168,12 +175,12 @@ public sealed class MoversOverviewModel(
         Metadata.Breadcrumb =
         [
             new BreadcrumbEntry(text["BreadcrumbHome"].Value, "/"),
-            new BreadcrumbEntry(text["Heading"].Value, null),
+            new BreadcrumbEntry(text[HeadingKey(overview)].Value, null),
         ];
         var entries = overview.Games
             .SelectMany(game => (HasWall(game) ? game.WallItems : game.Gainers.Concat(game.Losers)).Select(item => new ItemListEntry(NameOf(item), PathOf(game, item))))
             .ToList();
-        foreach (var node in itemListNodeBuilder.Build(Metadata, text["Heading"].Value, entries.Count, entries))
+        foreach (var node in itemListNodeBuilder.Build(Metadata, text[HeadingKey(overview)].Value, entries.Count, entries))
         {
             Metadata.StructuredData.Add(node);
         }

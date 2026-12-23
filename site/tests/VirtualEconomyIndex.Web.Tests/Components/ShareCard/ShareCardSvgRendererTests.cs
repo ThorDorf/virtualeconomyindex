@@ -28,6 +28,18 @@ public sealed partial class ShareCardSvgRendererTests
     }
 
     [Fact]
+    public void The_answers_of_a_round_stand_in_a_row_inside_the_card()
+    {
+        var card = Render(Redline with { Closes = [], ChangeText = null, Marks = [true, false, true, true, true, true, true, true, true, true] });
+
+        var marks = card.Descendants(Svg + "circle").Select(circle => circle.Attribute("fill")!.Value).ToList();
+        Assert.Equal(10, marks.Count);
+        Assert.Equal([ShareCardPalette.Gain, ShareCardPalette.Loss], marks.Take(2));
+        // Ten marks of 89 and nine gaps of 20 fill the 1,072 between the margins.
+        Assert.Contains("translate(1045 400)", card.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_card_refers_to_nothing_outside_itself()
     {
         var card = Render(Redline);

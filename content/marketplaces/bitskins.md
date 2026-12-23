@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-22
+updated: 2026-12-23
 machine-assisted: true
 marketplace: bitskins
 related-tools: []
@@ -22,49 +22,4 @@ related-terms:
 disclosure: none
 ---
 
-BitSkins is a peer-to-peer marketplace for Counter-Strike 2 items, where individual sellers list items at prices they set and buyers pay the listed price. This page shows what it charges, which of its prices are the lowest and where each figure comes from.
-
-## What it is
-
-BitSkins is a peer-to-peer marketplace. Our catalogue classifies it that way, alongside the other marketplaces in the [marketplace list](/marketplaces/).
-
-Sellers list items themselves, so the price a buyer sees is the seller's ask and not a price set by the marketplace. Each listing is a separate offer, which is why the same item can be listed at different prices on the same day.
-
-## What it costs
-
-The site shows each fee from its own configuration, together with the date the fees were last checked.
-
-- Seller fee: {{fee:bitskins:seller}}
-- Buyer fee: {{fee:bitskins:buyer}}
-- Deposit fee: {{fee:bitskins:deposit}}
-- Withdrawal fee: {{fee:bitskins:withdrawal}}
-
-Fees last checked: {{fee-checked:bitskins}}.
-
-A fee we have not confirmed on the marketplace's own fee page is shown as 'fee not confirmed'.
-
-## How its prices compare
-
-The table below shows, for each marketplace, how many items have a price there and how many of them have their lowest price there.
-
-{{table:marketplace-price-levels}}
-
-A larger share means that more items are cheapest on that marketplace. It says nothing about one item: open the page of the item to see its price on every marketplace.
-
-## Things to know
-
-- Every price on this page is one the site collected itself. The page shows when its prices were last collected.
-
-## Questions and answers
-
-### What does it cost to sell on BitSkins?
-
-The seller fee is {{fee:bitskins:seller}} and the buyer fee is {{fee:bitskins:buyer}}, as the site's configuration records them and the fee table above dates them. Deposit and withdrawal fees are listed in the same table.
-
-### How do its prices compare with other marketplaces?
-
-The table above shows how often BitSkins has the lowest price. Prices differ by item and by day, so compare the item you want.
-
-### Where do the numbers on this page come from?
-
-Fees come from the site's configuration, which holds the source page and the date each fee was checked. Prices come from the site's own observations. The page shows when its prices were last collected. The page does not use the marketplace's own descriptions, reviews or screenshots. The method is described in [how the reference price is built](/methodology/reference-price/) and on the [data sources page](/methodology/data-sources/).
+Players sell to each other here. The seller sets the price, so the same item can have several prices on the same day.

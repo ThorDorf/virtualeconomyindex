@@ -12,10 +12,12 @@ using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -34,11 +36,13 @@ public sealed class HigherOrLowerModel(
     HigherOrLowerRoundReader roundReader,
     HigherOrLowerGames games,
     IGameListQuery gameListQuery,
+    IGameShowpieceQuery gameShowpieceQuery,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IAbsoluteUrlBuilder absoluteUrlBuilder,
     IDisplayFormatter displayFormatter,
     IItemPictureColour pictureColour,
+    ShareCardLinks shareCardLinks,
     IOptions<HigherOrLowerOptions> options,
     IStringLocalizer<HigherOrLowerModel> text) : PublicPageModel
 {
@@ -50,6 +54,18 @@ public sealed class HigherOrLowerModel(
 
     /// <summary>The query parameter with the answers so far, one letter each.</summary>
     public const string AnswersParameter = "answers";
+
+    /// <summary>The query parameter with the result of the friend who shared the round, as <see cref="HigherOrLowerResult"/> writes it.</summary>
+    public const string FriendParameter = "friend";
+
+    /// <summary>
+    /// Opens the address of a shared result. The robots file lets previews of links read an address that starts with it, and
+    /// the visitor numbers show how many people a shared result brings.
+    /// </summary>
+    public const string SourceParameter = "utm_source";
+
+    /// <summary>The value of <see cref="SourceParameter"/>.</summary>
+    public const string SharedResultSource = "shared-result";
 
     /// <summary>The value of the layout's page type; the table of <see cref="WebPageTypes"/> has no row for games yet.</summary>
     public const string PageType = "Play";
@@ -71,6 +87,9 @@ public sealed class HigherOrLowerModel(
     /// <summary>The other games that can be played.</summary>
     public IReadOnlyList<HigherOrLowerPlayableGame> OtherGames { get; private set; } = [];
 
+    /// <summary><see cref="OtherGames"/> as tiles, each with an item of its game; only filled where they are shown, before and after a round.</summary>
+    public IReadOnlyList<ItemGraphTileContent> OtherGameTiles { get; private set; } = [];
+
     /// <summary>Every game with a round, the current one marked; empty while there is no other one.</summary>
     public IReadOnlyList<ChoiceItem> GameChoices { get; private set; } = [];
 
@@ -80,8 +99,6 @@ public sealed class HigherOrLowerModel(
         : [WhereNextPlace.Movers];
 
     public string Heading { get; private set; } = string.Empty;
-
-    public string Introduction { get; private set; } = string.Empty;
 
     /// <summary>Where the visitor stands, or null when there are not enough items for a round.</summary>
     public HigherOrLowerProgress? Progress { get; private set; }
@@ -139,6 +156,15 @@ public sealed class HigherOrLowerModel(
 
     /// <summary>The result of a finished daily round as plain text, without the items or their prices.</summary>
     public string ResultText { get; private set; } = string.Empty;
+
+    /// <summary>The words sent with the link of a finished daily round.</summary>
+    public string ShareText { get; private set; } = string.Empty;
+
+    /// <summary>The finished daily round as its link carries it; empty before the end.</summary>
+    public string SharedResult { get; private set; } = string.Empty;
+
+    /// <summary>The result of the friend whose link the visitor opened, or null.</summary>
+    public IReadOnlyList<bool>? FriendResult { get; private set; }
 
     public IStringLocalizer<HigherOrLowerModel> Text => text;
 
@@ -202,6 +228,8 @@ public sealed class HigherOrLowerModel(
             SetPriceDate(round);
         }
 
+        FriendResult = IsDaily && !isStart ? HigherOrLowerResult.TryRead(Request.Query[FriendParameter], options.Value.DailyQuestionCount) : null;
+
         if (Progress is null && !isStart)
         {
             return NotFound();
@@ -209,14 +237,18 @@ public sealed class HigherOrLowerModel(
 
         if (Progress is { IsFinished: true } && IsDaily)
         {
-            ResultText = CreateResultText(Progress);
+            SharedResult = HigherOrLowerResult.Write(Progress.Outcomes);
+            ShareText = CreateShareText(Progress);
+            ResultText = string.Join('\n', ShareText, absoluteUrlBuilder.Build($"{PagePath}?{SourceParameter}={SharedResultSource}&{RoundParameter}={Round}&{FriendParameter}={SharedResult}"));
             await SetPreviousRoundAsync(round!.PriceDate.AddDays(-1), cancellationToken);
         }
 
-        if (Progress is { AnswerCount: > 0 })
+        // The script fetches the pages behind both answers ahead; such a request says that the question before it was reached.
+        var answeredCount = (Progress?.AnswerCount ?? 0) - (Request.Headers.ContainsKey(VisitEstimator.ShownByScriptHeader) ? 1 : 0);
+        if (answeredCount > 0)
         {
             HttpContext.AddVisitEvent(VisitCounterKeys.QuestionsAnswered);
-            if (Progress.AnswerCount == 1)
+            if (answeredCount == 1)
             {
                 HttpContext.AddVisitEvent(VisitCounterKeys.GamesStarted);
             }
@@ -224,6 +256,16 @@ public sealed class HigherOrLowerModel(
 
         var playableGames = await games.GetPlayableAsync(cancellationToken);
         OtherGames = [.. playableGames.Where(playable => playable.GameSlug != GameSlug)];
+        if (OtherGames.Count > 0 && Progress is { AnswerCount: 0 } or { IsFinished: true })
+        {
+            var pictures = (await gameShowpieceQuery.GetAsync(cancellationToken)).ToDictionary(showpiece => showpiece.GameSlug, showpiece => showpiece.ImageSourceUrl);
+            OtherGameTiles = [.. OtherGames.Select(other =>
+            {
+                var picture = pictures.GetValueOrDefault(other.GameSlug);
+                return new ItemGraphTileContent(other.Name, other.Path, picture, pictureColour.GetHueStep(picture, other.GameSlug), Caption: text["PlayDaily"].Value);
+            })];
+        }
+
         GameChoices = OtherGames.Count == 0 ? [] : [.. playableGames.Select(playable => new ChoiceItem(playable.Name, playable.Path, playable.GameSlug == GameSlug))];
         FillMetadata(isStart, shortName);
         return Page();
@@ -236,18 +278,18 @@ public sealed class HigherOrLowerModel(
         return VariantLabels.Shown(item.VariantLabel) is { } label ? text["ItemWithVariant", item.ItemName, label].Value : item.ItemName;
     }
 
-    /// <summary>The half of an item whose price is known.</summary>
+    /// <summary>The half of an item whose price is known: the price needs no words.</summary>
     public StageContent CreateKnownStage(HigherOrLowerItemReadModel item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return CreateStage(item) with { Number = displayFormatter.FormatPrice(item.ClosePrice), Note = PriceSourceText };
+        return CreateStage(item) with { Number = displayFormatter.FormatPrice(item.ClosePrice) };
     }
 
     /// <summary>The half of the item whose price is asked for: neither its price nor its page link may be in the HTML.</summary>
     public StageContent CreateHiddenStage(HigherOrLowerItemReadModel item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return CreateStage(item) with { Number = text["HiddenNumber"].Value, Note = text["HiddenPrice"].Value };
+        return CreateStage(item) with { Number = text["HiddenNumber"].Value };
     }
 
     /// <summary>The end of a round, in the colour of its last item.</summary>
@@ -258,21 +300,29 @@ public sealed class HigherOrLowerModel(
             ? IsOlderRound ? "ResultNameOlder" : "ResultNameDaily"
             : progress.CorrectCount == progress.QuestionCount ? "ResultNameComplete" : "ResultNameFree";
         return new StageContent(
-            text[name, PriceDateText].Value,
-            Lead: text["LastItem", NameOf(progress.KnownItem), displayFormatter.FormatPrice(progress.KnownItem.ClosePrice)].Value,
+            IsDaily ? text["ResultDaily", progress.CorrectCount, progress.QuestionCount].Value : text["ResultFree", progress.CorrectCount].Value,
+            Kind: text[name, PriceDateText].Value,
+            Lead: FriendResult is { } friend ? CompareWithFriend(progress.CorrectCount, friend) : null,
             ImageKey: ImageKeyOf(progress.KnownItem),
             Tint: TintOf(progress.KnownItem),
-            Number: progress.CorrectCount.ToString(CultureInfo.InvariantCulture),
-            Unit: IsDaily ? text["ResultUnitDaily", progress.QuestionCount].Value : text["ResultUnitFree"].Value);
+            Note: IsDaily && !IsOlderRound ? text["NextDaily", NewRoundTimeText].Value : null);
+    }
+
+    private string CompareWithFriend(int correctCount, IReadOnlyList<bool> friend)
+    {
+        var friendCount = friend.Count(outcome => outcome);
+        var name = correctCount == friendCount ? "FriendTied" : correctCount > friendCount ? "FriendBeaten" : "FriendAhead";
+        return text[name, friendCount].Value;
     }
 
     private StageContent CreateStage(HigherOrLowerItemReadModel item)
     {
-        var name = NameOf(item);
+        var name = item.ItemName;
         var bar = name.IndexOf(NameBar, StringComparison.Ordinal);
         return new StageContent(
             bar > 0 ? name[(bar + NameBar.Length)..] : name,
             Kind: bar > 0 ? name[..bar] : null,
+            Note: VariantLabels.Shown(item.VariantLabel),
             ImageKey: ImageKeyOf(item),
             Tint: TintOf(item));
     }
@@ -331,7 +381,7 @@ public sealed class HigherOrLowerModel(
         FreeGamePath = $"{PagePath}?{RoundParameter}={Round}&{GameParameter}={nextGameNumber}";
     }
 
-    private string CreateResultText(HigherOrLowerProgress progress)
+    private string CreateShareText(HigherOrLowerProgress progress)
     {
         var symbols = new StringBuilder();
         foreach (var outcome in progress.Outcomes)
@@ -342,19 +392,23 @@ public sealed class HigherOrLowerModel(
         return string.Join(
             '\n',
             text.ForGame("ResultFirstLine", GameSlug, GameName, PriceDateText, progress.CorrectCount, progress.QuestionCount),
-            symbols.ToString(),
-            absoluteUrlBuilder.Build(PagePath));
+            symbols.ToString());
     }
 
     private void FillMetadata(bool isStart, string shortName)
     {
         Heading = text.ForGame("Heading", GameSlug, GameName);
-        Introduction = text.ForGame("Introduction", GameSlug, options.Value.DailyQuestionCount, GameName);
         this.SetPageType(PageType);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text.ForGame("PageTitle", GameSlug, shortName));
         Metadata.Description = text.ForGame("PageDescription", GameSlug, GameName);
         Metadata.CanonicalPath = PagePath;
         Metadata.IndexState = isStart && Progress is not null ? IndexState.Indexable : IndexState.NoIndex;
+        if (FriendResult is { } friend && shareCardLinks.ForHigherOrLower(GameSlug, HigherOrLowerResult.Write(friend)) is { } cardPath)
+        {
+            Metadata.OpenGraph.ImagePath = cardPath;
+            Metadata.OpenGraph.ImageAlternativeText = text["FriendCardText", friend.Count(outcome => outcome), friend.Count].Value;
+        }
+
         var isDefault = PagePath == HigherOrLowerPaths.Default;
         Metadata.Breadcrumb =
         [

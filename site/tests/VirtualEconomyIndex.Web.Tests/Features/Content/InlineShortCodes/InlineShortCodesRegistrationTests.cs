@@ -51,7 +51,7 @@ public sealed class InlineShortCodesRegistrationTests
         services.AddSingleton<IContainerPageQuery>(new FakeContainerPageQuery(null));
         services.AddSingleton<IIndexPageQuery>(new FakeIndexPageQuery(null));
         services.AddSingleton<IMarketplacePageQuery>(new FakeMarketplacePageQuery(null));
-        services.AddSingleton<IMarketplaceListQuery>(new FakeMarketplaceListQuery(0));
+        services.AddSingleton<IGameMarketplacesQuery>(new FakeGameMarketplacesQuery(0));
         services.AddSingleton<IGameListQuery>(new FixedGameListQuery());
         services.AddSingleton<IGameHubQuery>(new FakeGameHubQuery(null));
         services.AddSingleton<IMarketCapitalisationQuery>(new FakeMarketCapitalisationQuery(null));

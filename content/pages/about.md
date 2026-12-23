@@ -17,6 +17,7 @@ machine-assisted: true
 What is a rare skin, a trading card or a pile of game gold worth today? We show the price, where it comes from and how it has moved.
 
 - **{{count:items}}** items
+- **{{count:games}}** games
 - **{{count:marketplaces}}** marketplaces
 
 ## Neutral

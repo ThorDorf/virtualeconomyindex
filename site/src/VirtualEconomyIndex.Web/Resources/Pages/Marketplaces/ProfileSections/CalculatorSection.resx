@@ -6,4 +6,10 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>What do you keep on {0}?</value></data>
   <data name="Text" xml:space="preserve"><value>Buy on one marketplace, sell here, and see what is left after the fees.</value></data>
+  <data name="SaleHeading" xml:space="preserve"><value>Sell for {0}, keep {1}</value></data>
+  <data name="SaleKept" xml:space="preserve"><value>You keep</value></data>
+  <data name="SaleFee" xml:space="preserve"><value>{0} takes</value></data>
+  <data name="SaleWallet" xml:space="preserve"><value>The money goes to your Steam Wallet. You can spend it on Steam, but you cannot withdraw it.</value></data>
+  <data name="SaleWithdrawal" xml:space="preserve"><value>Getting the money out costs extra: {0}.</value></data>
+  <data name="SaleWithdrawalUnknown" xml:space="preserve"><value>What it costs to get the money out is not included, because we have not confirmed it yet.</value></data>
 </root>

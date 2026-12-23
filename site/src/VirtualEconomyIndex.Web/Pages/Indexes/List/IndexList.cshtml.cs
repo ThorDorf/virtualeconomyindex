@@ -61,13 +61,14 @@ public sealed class IndexListModel(
         }
 
         // An index that has no value yet would be a row of dashes, so it appears with its first close.
-        Rows = rows.Any(row => row.ValueText is not null) ? [.. rows.Where(row => row.ValueText is not null)] : rows;
+        Rows = [.. rows.Where(row => row.ValueText is not null)];
+        var hasValue = Rows.Count > 0;
 
         this.SetPageType(WebPageTypes.IndexList);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value);
         Metadata.Description = text["Description"].Value;
         Metadata.CanonicalPath = ListPath;
-        Metadata.IndexState = IndexState.Indexable;
+        Metadata.IndexState = hasValue ? IndexState.Indexable : IndexState.NoIndex;
         Metadata.ContentModifiedAtUtc = read.Indexes.Max(index => index.CurrentValueAtUtc);
         Metadata.Breadcrumb =
         [

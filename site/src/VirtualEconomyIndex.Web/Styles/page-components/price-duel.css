@@ -90,6 +90,24 @@
   background: var(--color-gain);
 }
 
+/* Sparks that leave a right answer in the colours of the item grounds. */
+.price-duel__reaction--right::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 5px);
+  z-index: -1;
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 -88px var(--color-gain),
+    62px -62px 0 2px var(--color-accent),
+    88px 0 var(--color-gain),
+    62px 62px 0 1px var(--color-ink),
+    0 88px 0 2px var(--color-accent),
+    -62px 62px var(--color-gain),
+    -88px 0 0 1px var(--color-ink),
+    -62px -62px 0 2px var(--color-accent);
+}
+
 .price-duel-top {
   display: flex;
   align-items: center;
@@ -163,6 +181,18 @@
   .price-duel__reaction {
     animation: price-duel-reacts 900ms var(--ease-standard);
   }
+
+  .price-duel__reaction--right::before {
+    animation: price-duel-sparks 800ms var(--ease-standard) both;
+  }
+
+  .price-duel__seam:has(.price-duel__reaction--right) .price-duel__streak strong {
+    animation: price-duel-counts 480ms var(--ease-standard) 700ms backwards;
+  }
+
+  .price-duel__seam:has(.price-duel__reaction--wrong) .price-duel__answers {
+    animation: price-duel-shakes 420ms linear;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) and (width >= 48rem) {
@@ -181,6 +211,39 @@
   from {
     opacity: 0;
     scale: 0.94;
+  }
+}
+
+@keyframes price-duel-sparks {
+  from {
+    scale: 0.2;
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+
+@keyframes price-duel-counts {
+  from {
+    scale: 1.7;
+  }
+}
+
+@keyframes price-duel-shakes {
+  20%,
+  60% {
+    translate: -8px;
+  }
+
+  40%,
+  80% {
+    translate: 8px;
   }
 }
 

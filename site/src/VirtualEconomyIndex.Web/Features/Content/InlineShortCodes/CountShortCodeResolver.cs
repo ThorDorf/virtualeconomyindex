@@ -6,13 +6,14 @@ using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 namespace VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 
 /// <summary>
-/// <c>{{count:marketplaces|items|variants|cases|collections}}</c>. Items are counted over the open games. No query
+/// <c>{{count:marketplaces|items|games|variants|cases|collections}}</c>. All are counted over the open games, as on the home page and <c>/marketplaces/</c>. No query
 /// carries a total of variants, cases or collections, so those three show the missing value (convention W10).
 /// </summary>
-public sealed class CountShortCodeResolver(IMarketplaceListQuery marketplaceListQuery, IGameListQuery gameListQuery, InlineValueHtml values) : InlineShortCodeResolver("count")
+public sealed class CountShortCodeResolver(IGameMarketplacesQuery gameMarketplacesQuery, IGameListQuery gameListQuery, InlineValueHtml values) : InlineShortCodeResolver("count")
 {
     internal const string Marketplaces = "marketplaces";
     internal const string Items = "items";
+    internal const string Games = "games";
 
     protected override async ValueTask<IHtmlContent?> ResolveValueAsync(ShortCodeInvocation invocation, ShortCodeContext context, CancellationToken cancellationToken)
     {
@@ -23,8 +24,9 @@ public sealed class CountShortCodeResolver(IMarketplaceListQuery marketplaceList
 
         var count = invocation.Arguments[0] switch
         {
-            Marketplaces => (await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces.Count,
+            Marketplaces => (await gameMarketplacesQuery.GetAsync(cancellationToken)).SelectMany(game => game.Marketplaces).DistinctBy(place => place.MarketplaceIdentifier).Count(),
             Items => (await gameListQuery.GetAsync(cancellationToken)).Games.Sum(game => game.ItemCount),
+            Games => (await gameListQuery.GetAsync(cancellationToken)).Games.Count,
             _ => 0,
         };
         return count == 0 ? null : values.Count(count);

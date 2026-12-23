@@ -515,7 +515,7 @@
 /* A tall phone has room below the name: the picture gets the width instead. */
 @media (width < 48rem) and (height >= 46rem) {
   .stage-pair--screen .item-stage:not(:has(.stage-graph)) .item-stage__image {
-    inset-block: 5rem 5.5rem;
+    inset-block: 6rem 4.5rem;
     width: 68%;
   }
 }

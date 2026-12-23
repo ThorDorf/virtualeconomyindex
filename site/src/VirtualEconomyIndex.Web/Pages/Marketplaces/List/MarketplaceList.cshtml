@@ -4,14 +4,16 @@
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.ItemTint
 @using VirtualEconomyIndex.Web.Pages.Marketplaces.List
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<MarketplaceListModel> Text
 @inject IDisplayFormatter Formatter
+<require-style name="marketplace-pairs" />
 @{
-  // A fee column appears with its first confirmed value: a column of dashes says nothing.
+  // A column that is mostly dashes says nothing: the seller fee appears with its first confirmed value, the buyer fee once most rows have one.
   var hasSellerFee = Model.Rows.Any(row => row.Marketplace.Fees is { IsConfirmed: true, Schedule.SellerFeePercent: not null });
-  var hasBuyerFee = Model.Rows.Any(row => row.Marketplace.Fees is { IsConfirmed: true, Schedule.BuyerFeePercent: not null });
+  var hasBuyerFee = Model.Rows.Count(row => row.Marketplace.Fees is { IsConfirmed: true, Schedule.BuyerFeePercent: not null }) * 2 > Model.Rows.Count;
   var columns = new List<ColumnDefinition>
   {
     new("name", Text["ColumnName"].Value, Sortable: true),
@@ -73,16 +75,34 @@
   }
 }
 <vc:stage content="@Model.Stage" />
-<vc:share-bars label="@Text["BarsLabel"].Value" tint="@Model.Stage.Tint" bars="@Model.Bars" />
+@if (Model.GameTiles.Count > 0)
+{
+  <section class="page-section" aria-labelledby="marketplace-games-heading">
+    <h2 id="marketplace-games-heading">@Text["GamesHeading"]</h2>
+    <ul class="item-grid item-grid--games">
+      @foreach (var tile in Model.GameTiles)
+      {
+        <li><vc:item-graph-tile content="@tile" /></li>
+      }
+    </ul>
+  </section>
+}
+@foreach (var game in Model.ComparedGames)
+{
+  <div class="page-section">
+    <vc:stage heading-level="2" content="@game.Stage" />
+    <vc:share-bars label="@Text["BarsLabel"].Value" tint="@game.Stage.Tint" bars="@game.Bars" />
+  </div>
+}
 <section class="page-section" aria-labelledby="marketplace-list-heading">
-  <h2 id="marketplace-list-heading">@Text["ListHeading"]</h2>
+  <h2 id="marketplace-list-heading">@Text["ListHeading", Model.MainGameName]</h2>
   @if (rows.Count == 0)
   {
     <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
   }
   else
   {
-    <vc:data-table caption="@Text["ListHeading"].Value" columns="@columns" rows="@rows" sort="@Model.TableSort" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
+    <vc:data-table caption="@Text["ListHeading", Model.MainGameName].Value" columns="@columns" rows="@rows" sort="@Model.TableSort" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
     @if (hasUnknownFee)
     {
       <p class="mt-3 text-data text-ink-secondary" data-unknown-fee>@Text["UnknownFee"]</p>
@@ -94,21 +114,20 @@
 {
   <section class="page-section" aria-labelledby="marketplace-comparisons-heading">
     <h2 id="marketplace-comparisons-heading">@Text["ComparisonsHeading"]</h2>
-    <ul class="headline-list">
+    <ul class="marketplace-pairs">
       @foreach (var comparison in Model.Comparisons)
       {
-        <li><a class="headline-list__link" href="@comparison.Path"><span class="headline-list__title">@comparison.Title</span><span class="headline-list__text">@comparison.Text</span></a></li>
+        <li>
+          <a class="marketplace-pair" href="@comparison.Path">
+            <span class="marketplace-pair__half" data-item-tint="@ItemTintColour.AttributeValue(comparison.First.Tint)"><span class="marketplace-pair__name">@comparison.First.Name</span><span class="marketplace-pair__value numeric">@comparison.First.ShareText</span></span>
+            <span class="marketplace-pair__seam">@Text["Versus"]</span>
+            <span class="marketplace-pair__half" data-item-tint="@ItemTintColour.AttributeValue(comparison.Second.Tint)"><span class="marketplace-pair__name">@comparison.Second.Name</span><span class="marketplace-pair__value numeric">@comparison.Second.ShareText</span></span>
+          </a>
+        </li>
       }
     </ul>
   </section>
 }
-<section class="page-section" aria-labelledby="marketplace-excluded-heading">
-  <h2 id="marketplace-excluded-heading">@Text["ExcludedHeading"]</h2>
-  <div class="prose">
-    <p>@Text["ExcludedGambling"]</p>
-    <p>@Text["ExcludedPermission"]</p>
-    <p><a href="@Model.FeeMethodologyPath">@Text["FeeMethodology"]</a></p>
-  </div>
-</section>
+<p class="page-section text-data text-ink-secondary">@Text["Excluded"] <a href="@Model.FeeMethodologyPath">@Text["FeeMethodology"]</a></p>
 <vc:related-articles />
 <partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Indexes, WhereNextPlace.Game })" />
