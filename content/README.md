@@ -114,7 +114,7 @@ Inline value codes (written inside a sentence):
 | `{{market-capitalisation:cs2}}` | Total market capitalisation of CS2 items. |
 | `{{fee:<marketplace-slug>:<seller\|buyer\|deposit\|withdrawal>}}` | The configured fee of that kind for the marketplace: a short text when the fee varies, "not confirmed" when it is unknown. |
 | `{{fee-checked:<marketplace-slug>}}` | Date the marketplace's fees were last checked. |
-| `{{count:<marketplaces\|items\|variants\|cases\|collections>}}` | Number of tracked objects of that kind. |
+| `{{count:<marketplaces\|items\|games\|variants\|cases\|collections>}}` | Number of tracked objects of that kind. |
 | `{{statistic:<figure-key>}}` | A named figure of a statistics page. |
 | `{{first-observation-date}}` | First day with a daily close of our own, never a calculated day. |
 | `{{stattrak:<typical-premium\|cheaper-share\|compared>}}` | What StatTrak typically adds in percent, the share of items that are cheaper with it, or the number of prices compared. |

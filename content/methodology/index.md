@@ -29,32 +29,32 @@ Every number names its source and the time it was seen. Every formula is on thes
 
 ## Prices
 
-- [Reference price](/methodology/reference-price/) The one price we show for an item.
-- [Lowest ask](/methodology/lowest-ask/) The cheapest offer right now.
-- [Highest bid](/methodology/highest-bid/) The most a buyer offers right now.
-- [Spread](/methodology/spread/) The gap between the two.
-- [Price change](/methodology/price-change/) Over 24 hours, 7 days and 30 days.
-- [All-time high and low](/methodology/all-time-high-and-low/) The highest and lowest daily close.
-- [Prices in game gold](/methodology/prices-in-game-gold/) How a game with its own exchange is priced.
+- [![](/images/objects/coin-gold-256.webp)Reference price](/methodology/reference-price/) The one price we show for an item.
+- [![](/images/objects/coin-blue-256.webp)Lowest ask](/methodology/lowest-ask/) The cheapest offer right now.
+- [![](/images/objects/coin-green-256.webp)Highest bid](/methodology/highest-bid/) The most a buyer offers right now.
+- [![](/images/objects/coins-green-256.webp)Spread](/methodology/spread/) The gap between the two.
+- [![](/images/objects/crystal-violet-256.webp)Price change](/methodology/price-change/) Over 24 hours, 7 days and 30 days.
+- [![](/images/objects/crown-yellow-256.webp)All-time high and low](/methodology/all-time-high-and-low/) The highest and lowest daily close.
+- [![](/images/objects/coins-gold-256.webp)Prices in game gold](/methodology/prices-in-game-gold/) How a game with its own exchange is priced.
 
 ## Market
 
-- [Volume and listings](/methodology/volume-and-listings/) How many are sold and how many are for sale.
-- [Liquidity score](/methodology/liquidity-score/) How easy an item is to trade, from 0 to 100.
-- [Market capitalisation](/methodology/market-capitalisation/) What everything on offer is worth.
-- [Movers](/methodology/movers/) Which rises and falls are listed.
-- [Case expected value](/methodology/case-expected-value/) What one Counter-Strike 2 case returns on average.
+- [![](/images/objects/crate-teal-256.webp)Volume and listings](/methodology/volume-and-listings/) How many are sold and how many are for sale.
+- [![](/images/objects/coins-teal-256.webp)Liquidity score](/methodology/liquidity-score/) How easy an item is to trade, from 0 to 100.
+- [![](/images/objects/coins-teal-256.webp)Market capitalisation](/methodology/market-capitalisation/) What everything on offer is worth.
+- [![](/images/objects/feather-orange-256.webp)Movers](/methodology/movers/) Which rises and falls are listed.
+- [![](/images/objects/crate-blue-256.webp)Case expected value](/methodology/case-expected-value/) What one Counter-Strike 2 case returns on average.
 
 ## Indexes
 
-- [Index rules](/methodology/index-rules/) The rules every index shares.
-- [Every index](/indexes/) Each one links to its own rules.
-- [VEI CS2 100](/methodology/cs2-100/) The 100 largest skins, knives and gloves.
-- [VEI CS2 Case Index](/methodology/cs2-case-index/) Every weapon case, weighted equally.
-- [CS2 listed market capitalisation](/methodology/cs2-market-capitalisation/) The whole Counter-Strike 2 market in dollars.
+- [![](/images/objects/book-blue-256.webp)Index rules](/methodology/index-rules/) The rules every index shares.
+- [![](/images/objects/gear-violet-256.webp)Every index](/indexes/) Each one links to its own rules.
+- [![](/images/objects/gear-teal-256.webp)VEI CS2 100](/methodology/cs2-100/) The 100 largest skins, knives and gloves.
+- [![](/images/objects/crate-orange-256.webp)VEI CS2 Case Index](/methodology/cs2-case-index/) Every weapon case, weighted equally.
+- [![](/images/objects/coins-teal-256.webp)CS2 listed market capitalisation](/methodology/cs2-market-capitalisation/) The whole Counter-Strike 2 market in dollars.
 
 ## Data
 
-- [Data sources](/methodology/data-sources/) Where the prices come from.
-- [Data freshness](/methodology/data-freshness/) When a price is too old.
-- [Marketplace fees](/methodology/marketplace-fees/) What each marketplace charges, and when we checked.
+- [![](/images/objects/planet-violet-256.webp)Data sources](/methodology/data-sources/) Where the prices come from.
+- [![](/images/objects/seed-green-256.webp)Data freshness](/methodology/data-freshness/) When a price is too old.
+- [![](/images/objects/coin-red-256.webp)Marketplace fees](/methodology/marketplace-fees/) What each marketplace charges, and when we checked.
