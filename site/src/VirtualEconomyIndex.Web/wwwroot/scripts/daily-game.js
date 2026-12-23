@@ -188,6 +188,9 @@ const welcome = async (place) => {
   const heading = place.querySelector("[data-return-heading]");
   const count = kept ? inARow(kept.days, day) : 0;
   if (count > 1) heading.textContent = heading.dataset.many.replace("{0}", count);
+  // Someone who plays with the items of Old School RuneScape goes back to those.
+  const own = kept?.guess?.path?.startsWith("/play/higher-or-lower-") && place.querySelector('[data-daily-game="higher-or-lower"]');
+  if (own) own.href = kept.guess.path;
   const hasNext = kept && offerNext(place, kept, day);
   place.hidden = !hasNext && count < 2;
   await Promise.allSettled([
