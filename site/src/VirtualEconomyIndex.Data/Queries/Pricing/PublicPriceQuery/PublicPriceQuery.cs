@@ -69,6 +69,37 @@ internal sealed class PublicPriceQuery(VirtualEconomyIndexDbContext context, IOp
         return rows.Select(row => new PublicCloseReadModel(new DateOnly(row.Year, row.Month, row.Day), row.Close)).ToList();
     }
 
+    public async Task<IReadOnlyList<NamedPriceReadModel>> GetNamedPricesAsync(
+        string gameSlug,
+        int afterVariantIdentifier,
+        int count,
+        int minimumMarketplaces,
+        CancellationToken cancellationToken)
+    {
+        var expiredBeforeUtc = ExpiredBeforeUtc();
+        var rows = await (
+                from variant in context.Set<ItemVariant>().AsNoTracking()
+                join game in context.Set<Game>().AsNoTracking() on variant.GameIdentifier equals game.Identifier
+                join price in context.Set<ReferencePrice>().AsNoTracking() on variant.Identifier equals price.VariantIdentifier
+                where game.Slug == gameSlug && game.IsReleased && game.NativeCurrencyIdentifier == null
+                    && variant.Identifier > afterVariantIdentifier && variant.MarketHashName != null
+                    && price.Price != null && price.LowestPrice != null && price.MarketplaceCount >= minimumMarketplaces
+                    && context.Set<MarketplaceListingSummary>().Any(summary =>
+                        summary.VariantIdentifier == variant.Identifier
+                        && summary.MarketplaceIdentifier == price.LowestMarketplaceIdentifier
+                        && summary.LastSeenAtUtc >= expiredBeforeUtc)
+                orderby variant.Identifier
+                select new { variant.Identifier, variant.MarketHashName, price.Price, price.CalculatedAtUtc, price.MarketplaceCount })
+            .Take(count)
+            .ToListAsync(cancellationToken);
+        return rows
+            .Select(row => new NamedPriceReadModel(row.Identifier, row.MarketHashName!, row.Price!.Value, DateTime.SpecifyKind(row.CalculatedAtUtc, DateTimeKind.Utc), row.MarketplaceCount))
+            .ToList();
+    }
+
+    /// <summary>The rule of the item page: a price is current while the cheapest marketplace has been read recently enough.</summary>
+    private DateTime ExpiredBeforeUtc() => timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-freshnessOptions.Value.ExpiredAfterMinutes);
+
     /// <summary>The items of a released dollar game with a served page: the case page for a case, otherwise the item page.</summary>
     private IQueryable<PublicItemRow> ServedItems(string gameSlug)
     {
@@ -103,8 +134,7 @@ internal sealed class PublicPriceQuery(VirtualEconomyIndexDbContext context, IOp
         int minimumMarketplaces,
         CancellationToken cancellationToken)
     {
-        // The rule of the item page: a price is current while the cheapest marketplace has been read recently enough.
-        var expiredBeforeUtc = timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-freshnessOptions.Value.ExpiredAfterMinutes);
+        var expiredBeforeUtc = ExpiredBeforeUtc();
         var rows = await (
                 from variant in context.Set<ItemVariant>().AsNoTracking().Where(filter)
                 join price in context.Set<ReferencePrice>().AsNoTracking().Where(price => price.Price != null && price.MarketplaceCount >= minimumMarketplaces)

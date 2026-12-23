@@ -28,7 +28,7 @@ public sealed class HighAlchemyRanking(IHighAlchemyQuery query, IOptions<ItemPri
                 alchemy,
                 rules,
                 [.. alchemy.Items
-                    .Where(item => item.BuyLimit > 0 && item.ProfitPerCast <= item.Price * rules.MaximumProfitPercent / 100m)
+                    .Where(item => item.BuyLimit > 0 && rules.IsBelievable(item))
                     .Select(item => new HighAlchemyRankingEntry(item, Math.Min(item.BuyLimit!.Value, maximumCasts)))
                     .Where(entry => entry.Item.DailyVolume >= entry.Casts)
                     .OrderByDescending(entry => entry.Item.ProfitPerCast * entry.Casts)]);

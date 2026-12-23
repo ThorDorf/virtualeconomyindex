@@ -12,7 +12,7 @@ public sealed class ApiAnswers(IOptions<ApiOptions> options, IConfiguration conf
     /// <summary>The address of the site, which the web project keeps under this key.</summary>
     private const string PublicOriginKey = "Seo:PublicOrigin";
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new PlainDecimalConverter() } };
+    internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { Converters = { new PlainDecimalConverter() } };
 
     private readonly string publicOrigin = configuration[PublicOriginKey] ?? string.Empty;
 
@@ -33,6 +33,9 @@ public sealed class ApiAnswers(IOptions<ApiOptions> options, IConfiguration conf
     public static IResult BadRequest(string detail) => Results.Problem(detail, statusCode: StatusCodes.Status400BadRequest);
 
     public static IResult Unavailable() => Results.Problem("The figures cannot be read right now. Try again in a few minutes.", statusCode: StatusCodes.Status503ServiceUnavailable);
+
+    /// <summary>What stands beside the prices of a file that is made in advance.</summary>
+    internal ApiResponseMeta FileMeta(int totalCount) => Meta() with { CurrencyCode = CurrencyCode.UnitedStatesDollar.Value, TotalCount = totalCount };
 
     private ApiResponseMeta Meta() => new(timeProvider.GetUtcNow().UtcDateTime, options.Value.AttributionText);
 }
