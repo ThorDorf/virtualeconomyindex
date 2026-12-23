@@ -735,7 +735,7 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `IndexationGate:RequiredIndexedPercent`, `MinimumCohortAgeDays` | int | 70, 14 | Condition to open the next cohort |
 | `IndexationGate:Rules:<PageType>:MinimumMarketplaces`, `MinimumHistoryDays` | int | Item 3, 30; Variant 3, 30; Container 3, 30 | Data-quality rule (SEO-1, PROD-5; product specification section 3). Only marketplaces with a current price count (`Freshness:StaleAfterMinutes`) |
 | `IndexationGate:OpenFirstCohort` | bool | true | Cohort 1 opens at the next evaluation (SEO-2) |
-| `IndexationGate:FirstInboundLinkCohort` | int | 2 | The first cohort whose pages need `LinkGraph:MinimumInboundLinks`; cohort 1 does not wait for the crawl |
+| `IndexationGate:FirstInboundLinkCohort` | int | 1000 | The first cohort whose pages need `LinkGraph:MinimumInboundLinks`; 1000 means none, because SEO-2 names only the data rule and an open cohort. The link graph still reports pages below the minimum |
 | `IndexationGate:MinimumAgreeingMarketplaces` | int | 3 | An item or container page enters a cohort only when its reference price rests on this many marketplaces after the outlier rule |
 | `IndexationGate:MaximumReleaseDayPages` | int | 60 | Release-day exception per game update (SEO-2) |
 | `IndexationGate:MaximumCrawledNotIndexedPercent`, `StallIndexedPercent`, `SpotCheckPageCount` | int | 20, 40, 200 | Weekly check (search playbook section 2.5); Verify |
