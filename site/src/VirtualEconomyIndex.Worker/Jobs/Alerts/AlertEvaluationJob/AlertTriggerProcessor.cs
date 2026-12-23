@@ -135,6 +135,7 @@ internal sealed class AlertTriggerProcessor(
             lowestAsk?.MarketplaceName,
             lowestAsk?.ObservedAtUtc,
             alert.CreatedAtUtc,
-            alert.IsRepeating);
+            alert.IsRepeating,
+            market.PictureAddress);
     }
 }

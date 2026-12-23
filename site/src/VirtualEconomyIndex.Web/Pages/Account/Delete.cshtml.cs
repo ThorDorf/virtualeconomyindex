@@ -61,6 +61,6 @@ public sealed class DeleteModel(
 
         await deletionService.DeleteAsync(user.Id, AccountDeletionReason.UserRequest, cancellationToken);
         await signInManager.SignOutAsync();
-        return SeeOther("/");
+        return SeeOther(AccountPaths.Deleted);
     }
 }

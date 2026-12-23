@@ -5,7 +5,7 @@ namespace VirtualEconomyIndex.Notifications.Delivery;
 
 /// <summary>
 /// The one frame of every email: a heading, short paragraphs, one button and quiet links, as HTML with inline styles (mail
-/// programs drop style sheets) and as plain text. It loads no picture. Every value is encoded here, so templates pass plain text.
+/// programs drop style sheets) and as plain text. The only picture it can hold is that of an item. Every value is encoded here, so templates pass plain text.
 /// </summary>
 public static class EmailLayout
 {
@@ -18,20 +18,22 @@ public static class EmailLayout
     /// <param name="action">The one button, or null.</param>
     /// <param name="links">Quiet links below the button.</param>
     /// <param name="footer">Why the reader gets this email.</param>
+    /// <param name="pictureUrl">A picture above the heading, or null.</param>
     public static (string Text, string Html) Build(
         string siteName,
         string heading,
         IReadOnlyList<string> paragraphs,
         EmailLink? action,
         IReadOnlyList<EmailLink> links,
-        string footer)
+        string footer,
+        string? pictureUrl = null)
     {
         ArgumentNullException.ThrowIfNull(paragraphs);
         ArgumentNullException.ThrowIfNull(links);
 
         return (
             BuildText(siteName, heading, paragraphs, action, links, footer),
-            BuildHtml(siteName, heading, paragraphs, action, links, footer));
+            BuildHtml(siteName, heading, paragraphs, action, links, footer, pictureUrl));
     }
 
     private static string BuildText(string siteName, string heading, IReadOnlyList<string> paragraphs, EmailLink? action, IReadOnlyList<EmailLink> links, string footer)
@@ -50,7 +52,7 @@ public static class EmailLayout
         return text.Append("-- \n").Append(siteName).Append('\n').Append(footer).Append('\n').ToString();
     }
 
-    private static string BuildHtml(string siteName, string heading, IReadOnlyList<string> paragraphs, EmailLink? action, IReadOnlyList<EmailLink> links, string footer)
+    private static string BuildHtml(string siteName, string heading, IReadOnlyList<string> paragraphs, EmailLink? action, IReadOnlyList<EmailLink> links, string footer, string? pictureUrl)
     {
         var encoder = HtmlEncoder.Default;
         var body = new StringBuilder();
@@ -74,6 +76,9 @@ public static class EmailLayout
                 .Append("</p>");
         }
 
+        var picture = pictureUrl is null
+            ? string.Empty
+            : $"<img src=\"{encoder.Encode(pictureUrl)}\" alt=\"\" style=\"display:block;width:100%;max-width:320px;height:auto;margin:0 auto 24px;border:0\">";
         return $"""
             <!DOCTYPE html>
             <html lang="en">
@@ -82,6 +87,7 @@ public static class EmailLayout
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f7"><tr><td align="center" style="padding:32px 16px">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px"><tr><td style="padding:36px 32px">
             <p style="margin:0 0 20px;font-size:15px;font-weight:600;color:#6e6e73">{encoder.Encode(siteName)}</p>
+            {picture}
             <h1 style="margin:0 0 20px;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-0.02em;color:#1d1d1f">{encoder.Encode(heading)}</h1>
             {body}
             </td></tr></table>
