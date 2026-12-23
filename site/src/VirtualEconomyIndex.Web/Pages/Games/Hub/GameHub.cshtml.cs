@@ -14,9 +14,12 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Components.TradingCard;
+using VirtualEconomyIndex.Web.Components.TradingCardBinder;
+using VirtualEconomyIndex.Web.Components.TradingCardFan;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.ColourWalls;
-using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
+using VirtualEconomyIndex.Web.Pages.ItemLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.RouteMaps;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -39,6 +42,7 @@ public sealed class GameHubModel(
     IIndexPageQuery indexPageQuery,
     IItemListQuery itemListQuery,
     IAllItemsPageQuery allItemsPageQuery,
+    IMostValuableItemQuery mostValuableItemQuery,
     IndexChartDataFactory chartDataFactory,
     IMarketMapQuery marketMapQuery,
     MarketMapBuilder marketMapBuilder,
@@ -51,10 +55,10 @@ public sealed class GameHubModel(
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
     IItemPictureColour pictureColour,
+    TradingCardFactory tradingCards,
+    ICategoryHighlightsQuery categoryHighlightsQuery,
     IStringLocalizer<GameHubModel> text,
-    IOptions<GameHubOptions> options,
-    IOptions<ItemPriceListOptions> priceListOptions,
-    IStringLocalizer<ItemPriceListModel> priceListText) : PublicPageModel
+    IOptions<GameHubOptions> options) : PublicPageModel
 {
     private const string ParagraphSeparator = "\n\n";
 
@@ -76,7 +80,8 @@ public sealed class GameHubModel(
     /// <summary>The best trip between the markets of the game, or null for a game without a map or a day without one.</summary>
     public RouteMapPageModel? RouteMap { get; private set; }
 
-    public IReadOnlyList<BudgetItem> BudgetItems { get; private set; } = [];
+    /// <summary>The budget row, or null while too few items have a price.</summary>
+    public BudgetRow? Budget { get; private set; }
 
     public IReadOnlyList<GameHubMoverReadModel> Gainers { get; private set; } = [];
 
@@ -90,6 +95,9 @@ public sealed class GameHubModel(
     /// <summary>The items that rose most this week, after the one on the stage.</summary>
     public IReadOnlyList<ItemGraphTileContent> RisingItems { get; private set; } = [];
 
+    /// <summary>The same as drawn cards, in place of <see cref="RisingItems"/>.</summary>
+    public IReadOnlyList<TradingCardPocket> RisingCards { get; private set; } = [];
+
     public string RisingItemsPeriod { get; private set; } = string.Empty;
 
     /// <summary>The short name that chooses the wording of the game.</summary>
@@ -98,13 +106,19 @@ public sealed class GameHubModel(
     /// <summary>The background colour of the category cards.</summary>
     public string Tint { get; private set; } = string.Empty;
 
+    /// <summary>This many categories are cards; the others are named in one list.</summary>
+    public int CategoryCardCount => options.Value.CategoryCardCount;
+
     /// <summary>The heading over <see cref="Categories"/>.</summary>
     public string CategoriesHeading { get; private set; } = string.Empty;
 
     public IReadOnlyList<GameHubCategoryCard> Categories { get; private set; } = [];
 
-    /// <summary>The categories below the cards, folded; empty for a game whose cards name no items.</summary>
-    public IReadOnlyList<GameHubCategoryCard> MoreCategories { get; private set; } = [];
+    /// <summary>The most valuable cards of the categories shown as tiles, by the path of the category page. Empty for a game without drawn cards.</summary>
+    public IReadOnlyDictionary<string, GameHubCategoryFan> CategoryFans { get; private set; } = new Dictionary<string, GameHubCategoryFan>();
+
+    /// <summary>The categories of a card game that hold no cards, such as booster boxes; they have a section of their own above the sets.</summary>
+    public IReadOnlyList<GameHubCategoryCard> SealedProductKinds { get; private set; } = [];
 
     public IReadOnlyList<RenderedPageSection> Sections { get; private set; } = [];
 
@@ -138,17 +152,25 @@ public sealed class GameHubModel(
         MarketMap = marketMapBuilder.BuildMap(hub.Game.Slug, items, chartRange, isRangeChosen: range is not null);
         ColourWall = await colourWalls.ReadForGameAsync(hub.Game.Slug, cancellationToken);
         RouteMap = await routeMaps.BuildForGameAsync(hub.Game.Slug, cancellationToken);
-        BudgetItems = marketMapBuilder.BuildBudget(items);
+        Budget = marketMapBuilder.BuildBudget(hub.Game.Slug, items);
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
-        Categories = BuildCategories(hub, shortName, await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken), items);
-        await AddShowpiecesAsync(hub, cancellationToken);
-        CategoriesHeading = text[priceListOptions.Value.Games.ContainsKey(hub.Game.Slug) ? "PriceListsHeading" : "CategoriesHeading"].Value;
+        var categories = await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken);
+        Categories = BuildCategories(hub, shortName, categories, items);
+        CategoryFans = await BuildCategoryFansAsync(hub.Game.Slug, categories, cancellationToken);
+        SealedProductKinds = [.. Categories.Where(category => CategoryFans.TryGetValue(category.Path, out var fan) && fan.Cards.Count == 0)];
+        Categories = [.. Categories.Except(SealedProductKinds)];
+        if (CategoryFans.Count == 0 && Categories.All(category => category.ImageKey is null))
+        {
+            Categories = await AddTopItemsAsync(hub.Game.Slug, Categories, cancellationToken);
+        }
+
+        CategoriesHeading = text.ForGame("CategoriesHeading", shortName);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         // The list of all items is empty until the first item page is released.
         AllItemsPath = (await allItemsPageQuery.GetAsync(hub.Game.Slug, 1, cancellationToken))?.TotalCount > 0 ? GameHubPaths.AllItems(hub.Game.Slug) : null;
-        IntroductionParagraphs = text.ForGame("Introduction", shortName, hub.Game.Name, (Categories.Count + MoreCategories.Count).ToString(CultureInfo.InvariantCulture))
+        IntroductionParagraphs = text.ForGame("Introduction", shortName, hub.Game.Name, Categories.Count.ToString(CultureInfo.InvariantCulture))
             .ReplaceLineEndings("\n")
             .Split(ParagraphSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -171,6 +193,7 @@ public sealed class GameHubModel(
         if (hub.Indexes.Count == 0)
         {
             await FillRisingItemsAsync(hub.Game, shortName, listEntry?.ItemCount, cancellationToken);
+            Stage = await BuildCardStageAsync(hub.Game, shortName, listEntry?.ItemCount, cancellationToken) ?? Stage;
         }
 
         return Page();
@@ -185,9 +208,12 @@ public sealed class GameHubModel(
             null,
             new ItemListFilter(null, minimumPrice, null, options.Value.RisingItemsFromMovers.Contains(game.Slug, StringComparer.Ordinal)),
             ItemListSort.Change7DaysDescending,
-            new PagedRequest(1, options.Value.RisingItemCount + 1),
+            new PagedRequest(1, options.Value.RisingItemCount + 1 + options.Value.RisingItemSpareCount),
             cancellationToken);
-        var rising = (list?.Items ?? []).Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m }).ToList();
+        var rising = (list?.Items ?? [])
+            .Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m } && item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent)
+            .Take(options.Value.RisingItemCount + 1)
+            .ToList();
         if (rising.Count == 0)
         {
             return;
@@ -211,9 +237,19 @@ public sealed class GameHubModel(
             ActionUrl: ItemPageBodyBuilder.ItemPath(game.Slug, first.Slug),
             Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
         RisingItemsPeriod = text["RisingItemsPeriod", formatter.FormatPrice(minimumPrice)].Value;
+        if (tradingCards.DrawsCardsOf(game.Slug))
+        {
+            RisingCards = rising
+                .Select(item => (Item: item, Card: tradingCards.Create(
+                    game.Slug, item.AttributesJson, item.Sparkline.Select(point => point.Value).ToList(), ItemPageBodyBuilder.ItemPath(game.Slug, item.Slug))))
+                .Where(entry => entry.Card is not null)
+                .Take(options.Value.RisingCardCount)
+                .Select(entry => new TradingCardPocket(entry.Card!, entry.Item.ReferencePrice!.Amount, entry.Item.ChangePercent7Days))
+                .ToList();
+        }
 
         // The first one is on the stage, unless the map of the game opens the page.
-        RisingItems = rising.Skip(RouteMap is null ? 1 : 0)
+        RisingItems = RisingCards.Count > 0 ? [] : rising.Skip(RouteMap is null ? 1 : 0)
             .Take(options.Value.RisingItemCount)
             .Select(item => new ItemGraphTileContent(
                 item.Name,
@@ -228,6 +264,66 @@ public sealed class GameHubModel(
 
     private string? StageLead(string shortName, int? itemCount) =>
         itemCount is { } count ? text.ForGame("StageLead", shortName, formatter.FormatCount(count, CountContext.Table)) : null;
+
+    /// <summary>The most valuable cards of the game, held as a fan, with the price and the line of the first; null for a game without drawn cards.</summary>
+    private async Task<StageContent?> BuildCardStageAsync(GameHubGameReadModel game, string shortName, int? itemCount, CancellationToken cancellationToken)
+    {
+        if (!tradingCards.DrawsCardsOf(game.Slug))
+        {
+            return null;
+        }
+
+        // One odd sale can multiply the price of a rare card, and such a card does not open the page.
+        // Sealed products are no cards and can cost more than any, so more items are read than cards are shown.
+        var list = await itemListQuery.GetAsync(
+            game.Slug, null, new ItemListFilter(null, null, null), ItemListSort.PriceDescending, new PagedRequest(1, options.Value.MarketItemReadCount), cancellationToken);
+        var cards = (list?.Items ?? [])
+            .Where(item => item.ReferencePrice is not null && Math.Abs(item.ChangePercent30Days ?? 0m) <= options.Value.RisingItemMaximumChangePercent)
+            .Select(item => (Item: item, Card: tradingCards.Create(
+                game.Slug, item.AttributesJson, item.Sparkline.Select(point => point.Value).ToList(), ItemPageBodyBuilder.ItemPath(game.Slug, item.Slug))))
+            .Where(entry => entry.Card is not null)
+            .Take(TradingCardFanViewComponent.MaximumCardCount)
+            .ToList();
+        if (cards.Count == 0)
+        {
+            return null;
+        }
+
+        var first = cards[0].Item;
+        return new StageContent(
+            Heading,
+            Lead: StageLead(shortName, itemCount),
+            Tint: cards[0].Card!.Look.Hue,
+            Number: formatter.FormatPrice(first.ReferencePrice!.Amount),
+            ChangePercent: first.ChangePercent30Days,
+            ChangeWindow: text["StageWindow30Days"].Value,
+            Note: text["StageNoteMostValuable", first.Name].Value,
+            UpdatedAt: new DateTimeOffset(DateTime.SpecifyKind(first.ReferencePrice.ObservedAtUtc, DateTimeKind.Utc)),
+            Points: first.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
+            PointFormat: StageNumberFormat.Dollars,
+            ActionText: text.ForGame("StageAction", shortName),
+            ActionUrl: ItemPageBodyBuilder.ItemPath(game.Slug, first.Slug),
+            Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
+            Cards: cards.Select(entry => entry.Card!).ToList());
+    }
+
+    private async Task<IReadOnlyDictionary<string, GameHubCategoryFan>> BuildCategoryFansAsync(
+        string gameSlug, IReadOnlyList<GameHubCategoryReadModel> categories, CancellationToken cancellationToken)
+    {
+        if (!tradingCards.DrawsCardsOf(gameSlug))
+        {
+            return new Dictionary<string, GameHubCategoryFan>();
+        }
+
+        var highlights = await categoryHighlightsQuery.GetAsync(
+            gameSlug, categories.Take(CategoryCardCount * 2).Select(category => category.Path).ToList(), options.Value.CategoryFanCardCount, cancellationToken);
+        return highlights.ToDictionary(
+            category => GameHubPaths.Category(gameSlug, category.Key),
+            category => new GameHubCategoryFan(
+                category.Value.Select(item => tradingCards.Create(gameSlug, item.AttributesJson, [])).OfType<TradingCardContent>().ToList(),
+                text["CategoryTopPrice", formatter.FormatPrice(category.Value[0].Price)].Value),
+            StringComparer.Ordinal);
+    }
 
     private void FillMetadata(GameHubReadModel hub, GameListEntryReadModel? listEntry, IndexPageReadModel? chartIndex)
     {
@@ -336,15 +432,13 @@ public sealed class GameHubModel(
         GameHubReadModel hub, string shortName, IReadOnlyList<GameHubCategoryReadModel> linkable, IReadOnlyList<MarketMapItemReadModel> items)
     {
         var slug = hub.Game.Slug;
-        var lists = priceListOptions.Value.Games.GetValueOrDefault(slug)?.Lists.OrderBy(list => list.Value.SortOrder).AsEnumerable() ?? [];
-        var cards = lists
-            .Select(list => new GameHubCategoryCard(priceListText.ForGame(list.Key + ".LinkText", slug), ItemPriceListReader.PathOf(slug, list.Key), null))
-            .Concat(linkable.Select(category => new GameHubCategoryCard(
+        var cards = linkable
+            .Select(category => new GameHubCategoryCard(
                 category.Name,
                 GameHubPaths.Category(slug, category.Path),
                 text.ForGame(category.ItemCount == 1 ? "ItemCountOne" : "ItemCount", shortName, formatter.FormatCount(category.ItemCount, CountContext.Table)),
                 items.FirstOrDefault(item => item.ImageSourceUrl is not null && IsWithin(item.CategoryPath, category.Path))?.ImageSourceUrl
-                    ?? hub.Categories.FirstOrDefault(candidate => candidate.ImageSourceUrl is not null && IsWithin(candidate.Path, category.Path))?.ImageSourceUrl)))
+                    ?? hub.Categories.FirstOrDefault(candidate => candidate.ImageSourceUrl is not null && IsWithin(candidate.Path, category.Path))?.ImageSourceUrl))
             .ToList();
         if (options.Value.GamesWithCases.Contains(slug, StringComparer.Ordinal))
         {
@@ -357,34 +451,18 @@ public sealed class GameHubModel(
         return cards;
     }
 
-    /// <summary>Names the dearest item on every category card of a game that is configured for it, and folds the cheaper categories.</summary>
-    private async Task AddShowpiecesAsync(GameHubReadModel hub, CancellationToken cancellationToken)
+    /// <summary>A category without a picture shows its most valuable item instead, without the name of the category at its end.</summary>
+    private async Task<IReadOnlyList<GameHubCategoryCard>> AddTopItemsAsync(string gameSlug, IReadOnlyList<GameHubCategoryCard> categories, CancellationToken cancellationToken)
     {
-        if (!options.Value.ShowpieceMinimumTradedDays.TryGetValue(hub.Game.Slug, out var minimumTradedDays))
-        {
-            return;
-        }
-
-        var showpieces = (await showpieceQuery.GetAsync(hub.Game.Slug, minimumTradedDays, cancellationToken))
-            .Take(options.Value.ShowpieceCategoryCount)
-            .ToList();
-        var cards = Categories.ToDictionary(card => card.Path, StringComparer.Ordinal);
-        var shown = showpieces
-            .Where(showpiece => cards.ContainsKey(GameHubPaths.Category(hub.Game.Slug, showpiece.CategoryPath)))
-            .Select(showpiece => cards[GameHubPaths.Category(hub.Game.Slug, showpiece.CategoryPath)] with
-            {
-                DearestItemName = showpiece.Name,
-                DearestItemPrice = formatter.FormatMarketValue(showpiece.Price),
-            })
-            .ToList();
-        if (shown.Count == 0)
-        {
-            return;
-        }
-
-        var shownPaths = shown.Select(card => card.Path).ToHashSet(StringComparer.Ordinal);
-        MoreCategories = Categories.Where(card => !shownPaths.Contains(card.Path)).ToList();
-        Categories = shown;
+        // Where an exchange counts trades, an item has to be traded: a joke offer is then not the showpiece of its category.
+        var topItems = options.Value.ShowpieceMinimumTradedDays.TryGetValue(gameSlug, out var minimumTradedDays)
+            ? (await showpieceQuery.GetAsync(gameSlug, minimumTradedDays, cancellationToken))
+                .ToDictionary(entry => GameHubPaths.Category(gameSlug, entry.CategoryPath), entry => (entry.Name, entry.Price), StringComparer.Ordinal)
+            : (await mostValuableItemQuery.GetAsync(gameSlug, cancellationToken))
+                .ToDictionary(entry => GameHubPaths.Category(gameSlug, entry.Key), entry => (entry.Value.Name, entry.Value.Price), StringComparer.Ordinal);
+        return [.. categories.Select(category => topItems.TryGetValue(category.Path, out var top)
+            ? category with { TopItemName = ItemListPageModelBase.TileNameOf(top.Name, category.Name), TopItemPriceText = formatter.FormatPrice(top.Price) }
+            : category)];
     }
 
     private static bool IsWithin(string? path, string categoryPath) =>

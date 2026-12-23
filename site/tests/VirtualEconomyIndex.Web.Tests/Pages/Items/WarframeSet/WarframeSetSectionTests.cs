@@ -30,6 +30,24 @@ public sealed class WarframeSetSectionTests
     }
 
     [Fact]
+    public async Task The_ring_divides_the_price_among_the_parts_from_the_most_expensive_on()
+    {
+        var ring = (await BuildAsync(WarframeItem(), 25, 15))!.Ring!;
+
+        Assert.Equal(["Barrel, 2 needed", "Blueprint"], ring.Pieces.Select(piece => piece.Name));
+        Assert.Equal(["30", "5"], ring.Pieces.Select(piece => piece.Amount));
+        Assert.Equal(("35", "25"), (ring.TotalText, ring.SetPrice));
+
+        // Two pieces of at least one percent and two gaps of one leave 96 percent: six sevenths and one seventh of it.
+        Assert.Equal(["83.29 16.71", "14.71 85.29"], ring.Pieces.Select(piece => piece.Dashes));
+        Assert.Equal(["0", "-84.29"], ring.Pieces.Select(piece => piece.DashOffset));
+        Assert.Contains("{0} platinum less than the whole set at 25 platinum", ring.PartsAreCheaper, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task There_is_no_ring_while_a_part_has_no_price() => Assert.Null((await BuildAsync(WarframeItem(), 25, null))!.Ring);
+
+    [Fact]
     public async Task Another_game_has_no_such_table() => Assert.Null(await BuildAsync(StandardItem(), 25, 15));
 
     [Fact]
@@ -58,7 +76,7 @@ public sealed class WarframeSetSectionTests
                 new WarframeSetItemReadModel(item.Item.Identifier, "Akjagara Prime Barrel", "akjagara-prime-barrel", 2, barrel),
                 new WarframeSetItemReadModel(null, "Akjagara Prime Blueprint", null, 1, 5m),
             ]));
-        var section = new WarframeSetSection(query, Formatter, Localizer<WarframeSetSection>());
+        var section = new WarframeSetSection(query, Formatter, new VirtualEconomyIndex.Web.Tests.Pages.Items.Variant.FakeItemPictureColour(), Localizer<WarframeSetSection>());
         return (WarframeSetSectionModel?)await section.BuildModelAsync(Context(item, 1, isVariantPage: false), CancellationToken.None);
     }
 

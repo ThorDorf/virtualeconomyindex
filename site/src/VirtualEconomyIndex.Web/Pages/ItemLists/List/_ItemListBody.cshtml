@@ -100,6 +100,12 @@
   else if (!request.ShowAllColumns)
   {
     <p class="item-grid-period">@Model.CardPeriod</p>
+    @if (Model.Pockets.Count > 0)
+    {
+      <vc:trading-card-binder pockets="@Model.Pockets" />
+    }
+    else
+    {
     <ul class="item-grid item-grid--four-columns">
       @foreach (var tile in Model.GraphTiles)
       {
@@ -110,6 +116,7 @@
         <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" grade="@card.Grade" /></li>
       }
     </ul>
+    }
     <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@Model.Pagination.BaseUrl" page-size="@Model.Pagination.PageSize" />
   }
   else
@@ -142,4 +149,5 @@
     }
   </section>
 }
+<vc:related-articles />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

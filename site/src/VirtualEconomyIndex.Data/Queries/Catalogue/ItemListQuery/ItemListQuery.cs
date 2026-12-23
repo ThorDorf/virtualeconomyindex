@@ -125,12 +125,13 @@ internal sealed class ItemListQuery(
     private async Task<IQueryable<ItemListFilterRow>> FilteredItemsAsync(ItemListScope scope, ItemListFilter filter, CancellationToken cancellationToken)
     {
         var gameIdentifier = scope.GameIdentifier;
+        // An item without a variant is the second record of a skin the source lists twice (DATA-8); its page is never served.
         var items =
             from item in context.Set<Item>().AsNoTracking()
             join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
                 on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
             from referencePrice in referencePrices.DefaultIfEmpty()
-            where item.GameIdentifier == gameIdentifier
+            where item.GameIdentifier == gameIdentifier && item.DefaultVariantIdentifier != null
             select new ItemListFilterRow { Item = item, ReferencePrice = referencePrice };
 
         if (scope.CategoryPath is { } categoryPath)
@@ -182,6 +183,7 @@ internal sealed class ItemListQuery(
             ImageSourceUrl = row.Item.ImageSourceUrl,
             RarityName = row.Item.Rarity!.Name,
             RarityColourHex = row.Item.Rarity.ColourHex,
+            AttributesJson = row.Item.Game!.EconomyType == EconomyType.TradingCards ? row.Item.AttributesJson : null,
             DefaultVariantIdentifier = row.Item.DefaultVariantIdentifier,
             ReferencePrice = row.ReferencePrice!.Price,
             CalculatedAtUtc = (DateTime?)row.ReferencePrice.CalculatedAtUtc,
@@ -290,7 +292,10 @@ internal sealed class ItemListQuery(
             hasReferencePrice ? row.MarketplaceCount ?? 0 : 0,
             hasReferencePrice ? row.TotalQuantity ?? 0 : 0,
             hasReferencePrice ? row.ListedValue ?? 0m : 0m,
-            sparkline);
+            sparkline)
+        {
+            AttributesJson = row.AttributesJson,
+        };
     }
 
     /// <summary>Game, then the parent category, then the category (search playbook section 6.3); "Home" is interface text (TECH-12).</summary>

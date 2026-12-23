@@ -13,7 +13,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.SingleSourceGameEligibility;
 /// <c>IndexationGate:SingleSourceGames</c> again, after the three-marketplace rule of step 200, by the rule of product specification
 /// section 2.7: a current price from one displayed source, the days of history, a known category and, when required, an image.
 /// Passing pages without a cohort then enter the game's own cohort up to its size. Cohort membership never changes once given and
-/// the cohort's status is never written. Pages of other types and other games are not touched.
+/// the cohort's status is never written. The item lists of the game are judged again as well, because they count passing items. Pages of other types and games are not touched.
 /// </summary>
 internal sealed partial class SingleSourceGameEligibilityStep(
     MySqlDataSource dataSource,
@@ -107,6 +107,7 @@ internal sealed partial class SingleSourceGameEligibilityStep(
             return new IndexStateStepBatch(written, Position(gameSlug, rows[^1].Stored.EntityIdentifier));
         }
 
+        written += await PassItemListsAsync(connection, gameSlug, cancellationToken).ConfigureAwait(false);
         if (rule.CohortNumber is { } cohortNumber)
         {
             written += await FillCohortAsync(connection, gameSlug, cohortNumber, nowUtc, cancellationToken).ConfigureAwait(false);
@@ -137,7 +138,35 @@ internal sealed partial class SingleSourceGameEligibilityStep(
         return DataQualityCriteria.ToResult(itemIdentifier, failures);
     }
 
-    /// <summary>Gives the passing item pages without a cohort the game's cohort, highest priority first, until the cohort is full.</summary>
+    /// <summary>
+    /// The item lists were judged before this step, when no item of the game passed yet, so those with enough passing items pass here.
+    /// </summary>
+    private async Task<int> PassItemListsAsync(MySqlConnection connection, string gameSlug, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = """
+            UPDATE page_index_states AS page
+            JOIN (
+                SELECT list.identifier, LOCATE('/', list.path) > 0 AS is_second_level, COUNT(*) AS passing_count
+                FROM item_categories AS list
+                JOIN games AS game ON game.identifier = list.game_identifier AND game.slug = @gameSlug
+                JOIN item_categories AS member ON member.identifier = list.identifier OR member.parent_category_identifier = list.identifier
+                JOIN items AS item ON item.category_identifier = member.identifier
+                JOIN page_index_states AS item_page ON item_page.page_type = 'Item' AND item_page.entity_identifier = item.identifier
+                    AND item_page.passes_data_quality = 1
+                GROUP BY list.identifier, list.path
+            ) AS counted ON counted.identifier = page.entity_identifier
+            SET page.passes_data_quality = 1, page.data_quality_reason = NULL, page.data_quality_failed_since_date = NULL
+            WHERE page.page_type = 'ItemList' AND page.passes_data_quality = 0
+                AND counted.passing_count >= IF(counted.is_second_level, @minimumSecondLevel, @minimumFirstLevel)
+            """;
+        command.Parameters.AddWithValue("@gameSlug", gameSlug);
+        command.Parameters.AddWithValue("@minimumSecondLevel", gateOptions.Value.Rules.ItemList.MinimumItemsWeapon);
+        command.Parameters.AddWithValue("@minimumFirstLevel", gateOptions.Value.Rules.ItemList.MinimumItemsCategory);
+        return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Gives the passing item lists and then the item pages without a cohort the game's cohort, highest priority first, until the cohort is full.</summary>
     private async Task<int> FillCohortAsync(MySqlConnection connection, string gameSlug, short cohortNumber, DateTime nowUtc, CancellationToken cancellationToken)
     {
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
@@ -154,9 +183,9 @@ internal sealed partial class SingleSourceGameEligibilityStep(
         command.CommandText = """
             UPDATE page_index_states
             SET cohort_identifier = (SELECT identifier FROM release_cohorts WHERE cohort_number = @cohortNumber), released_at_utc = @nowUtc
-            WHERE page_type = 'Item' AND game_identifier = (SELECT identifier FROM games WHERE slug = @gameSlug)
+            WHERE page_type IN ('Item', 'ItemList') AND game_identifier = (SELECT identifier FROM games WHERE slug = @gameSlug)
                 AND cohort_identifier IS NULL AND passes_data_quality = 1 AND pruned_at_utc IS NULL
-            ORDER BY release_priority DESC, identifier
+            ORDER BY page_type = 'ItemList' DESC, release_priority DESC, identifier
             LIMIT @free
             """;
         var released = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
@@ -172,6 +201,6 @@ internal sealed partial class SingleSourceGameEligibilityStep(
     [LoggerMessage(EventId = 1, Level = LogLevel.Information, Message = "Index states: {PageCount} item pages of the single-source game {GameSlug} evaluated, {PassingCount} pass.")]
     private static partial void LogEvaluated(ILogger logger, string gameSlug, int pageCount, int passingCount);
 
-    [LoggerMessage(EventId = 2, Level = LogLevel.Information, Message = "Index states: {PageCount} item pages of {GameSlug} entered cohort {CohortNumber}.")]
+    [LoggerMessage(EventId = 2, Level = LogLevel.Information, Message = "Index states: {PageCount} pages of {GameSlug} entered cohort {CohortNumber}.")]
     private static partial void LogFilled(ILogger logger, int pageCount, string gameSlug, short cohortNumber);
 }

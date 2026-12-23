@@ -11,6 +11,18 @@ public sealed class GameHubOptions
     [Required]
     public string HeaderGameSlug { get; set; } = "cs2";
 
+    /// <summary>The hub shows this many categories as cards and names the others in one list below them.</summary>
+    [Range(1, 200)]
+    public int CategoryCardCount { get; set; } = 24;
+
+    /// <summary>The number of drawn cards under "Up most this week".</summary>
+    [Range(1, 24)]
+    public int RisingCardCount { get; set; } = 5;
+
+    /// <summary>The number of cards in the small fan of a category, in games whose cards are drawn.</summary>
+    [Range(1, 5)]
+    public int CategoryFanCardCount { get; set; } = 3;
+
     /// <summary>The games that have cases and collections, whose hubs link to those two lists.</summary>
     [Required]
     public IReadOnlyList<string> GamesWithCases { get; set; } = ["cs2"];
@@ -27,7 +39,7 @@ public sealed class GameHubOptions
     public int RisingItemCount { get; set; } = 9;
 
     /// <summary>The lowest price of those items in the currency of the game, by game slug, so that a move of one coin is not the news of the week. 1 for a game not named.</summary>
-    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000, ["rs3"] = 1000 };
+    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000, ["rs3"] = 1000, ["pokemon"] = 10, ["yu-gi-oh"] = 10 };
 
     /// <summary>The games whose items come from the calculated list of gainers, because their offers for rarely traded items jump without any news in it.</summary>
     public IReadOnlyList<string> RisingItemsFromMovers { get; set; } = ["ffxiv", "eve"];
@@ -38,9 +50,13 @@ public sealed class GameHubOptions
     /// </summary>
     public Dictionary<string, int> ShowpieceMinimumTradedDays { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>The cards of a hub whose categories name their dearest item: the dearest categories; the others stand folded below.</summary>
-    [Range(1, 60)]
-    public int ShowpieceCategoryCount { get; set; } = 12;
+    /// <summary>A larger rise in a week comes from a single odd sale of a thinly traded item, not from the market, so it is not shown among them.</summary>
+    [Range(1, 10000)]
+    public decimal RisingItemMaximumChangePercent { get; set; } = 60;
+
+    /// <summary>The number of items read beyond the shown ones, to replace those with a larger rise.</summary>
+    [Range(0, 100)]
+    public int RisingItemSpareCount { get; set; } = 20;
 
     /// <summary>The methodology page of the market capitalisation tile.</summary>
     [Required]
@@ -81,6 +97,13 @@ public sealed class GameHubOptions
     /// <summary>The slider starts at the item nearest to this price in US dollars.</summary>
     [Range(1, 10000)]
     public decimal BudgetStartPrice { get; set; } = 50m;
+
+    /// <summary>
+    /// The quick choices of the budget row in the currency of the game, by game slug; the slider starts at the middle one. In a
+    /// game named here items without a picture stand in the row too, and the row climbs in even steps from the cheapest to the
+    /// most expensive. For Guild Wars 2 in copper: 1, 100 and 2,000 gold.
+    /// </summary>
+    public Dictionary<string, IReadOnlyList<decimal>> BudgetQuickPrices { get; } = new(StringComparer.Ordinal) { ["gw2"] = [10_000m, 1_000_000m, 20_000_000m] };
 
     /// <summary>The number of cards of the risers, the fallers and the newest cases.</summary>
     [Range(1, 10)]

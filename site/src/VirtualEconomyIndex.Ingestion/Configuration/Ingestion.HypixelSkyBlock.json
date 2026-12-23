@@ -1,0 +1,45 @@
+{
+  "Connectors": {
+    "HypixelSkyBlock": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "hypixel-skyblock",
+      "BaseAddress": "https://api.hypixel.net/",
+      "PollingIntervalSeconds": 900,
+      "RateLimit": {
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
+        "PeriodSeconds": 60
+      },
+      "MaximumItemsPerCycle": 10000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the public API of the Hypixel server.",
+      "TermsUrl": "https://developer.hypixel.net/policies",
+      "TermsReviewedOnDate": "2026-12-22",
+      "BazaarPath": "v2/skyblock/bazaar",
+      "CurrencyCode": "SKYCOINS",
+      "MinimumWeeklyPurchases": 20,
+      "MaximumMinutesBehind": 60
+    }
+  },
+  "Marketplaces": {
+    "HypixelSkyBlock": {
+      "Name": "SkyBlock Bazaar",
+      "Slug": "hypixel-skyblock-bazaar",
+      "WebsiteUrl": "https://hypixel.net/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "SKYCOINS",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "HypixelSkyBlock": {
+        "Enabled": true,
+        "IntervalSeconds": 840
+      }
+    }
+  }
+}

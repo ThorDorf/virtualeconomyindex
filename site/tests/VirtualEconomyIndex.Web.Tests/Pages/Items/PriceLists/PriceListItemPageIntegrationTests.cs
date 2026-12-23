@@ -89,12 +89,13 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
 
         var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/osrs/", UriKind.Relative)));
 
-        var cards = document.QuerySelector("#categories-heading")!.ParentElement!;
-        Assert.Equal("Price lists", document.QuerySelector("#categories-heading")!.TextContent);
+        // Without trades there is no exchange board, so the most traded items have a card as well.
+        var cards = document.QuerySelectorAll(".price-list-card").Select(link => link.GetAttribute("href")!).ToList();
         Assert.Equal(
-            ["/osrs/prices/most-traded/", "/osrs/prices/prayer-training/", "/osrs/prices/herblore-training/", "/osrs/prices/construction-training/", "/osrs/prices/crafting-training/"],
-            cards.QuerySelectorAll("li a").Select(link => link.GetAttribute("href")!).Take(5));
-        Assert.Empty(cards.QuerySelectorAll("a[href='/osrs/cases/'], a[href='/osrs/collections/']"));
+            ["/osrs/prices/prayer-training/", "/osrs/prices/herblore-training/", "/osrs/prices/construction-training/", "/osrs/prices/crafting-training/", "/osrs/prices/most-traded/"],
+            cards.Take(5));
+        Assert.Equal(8, cards.Count);
+        Assert.Null(document.QuerySelector("main a[href='/osrs/cases/'], main a[href='/osrs/collections/']"));
         Assert.Equal("Old School RuneScape item prices", document.QuerySelector("h1")!.TextContent);
         Assert.DoesNotContain("skin", document.Title + document.QuerySelector("meta[name=description]")!.GetAttribute("content") + document.QuerySelector("main")!.TextContent, StringComparison.OrdinalIgnoreCase);
     }

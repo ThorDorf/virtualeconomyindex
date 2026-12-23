@@ -66,6 +66,7 @@ public sealed class VariantModel(
             ["item"] = item.Item.Name,
             ["variant"] = variantPage.Variant.Label,
             ["gameTag"] = item.Game.ShortName,
+            ["wording"] = GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson),
             ["low"] = formatter.FormatPrice(lowest?.Amount ?? variant.ReferencePrice?.Amount),
             ["cheapestMarketplace"] = lowest?.MarketplaceName ?? text["CheapestMarketplaceFallback"].Value,
             ["marketplaceCount"] = variant.MarketplaceCount.ToString(CultureInfo.InvariantCulture),

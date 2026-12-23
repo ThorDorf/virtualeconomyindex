@@ -13,4 +13,8 @@ internal sealed class ItemPriceListItemRow
     public decimal? DailyVolume { get; set; }
 
     public decimal? DailyValue { get; set; }
+
+    public decimal? TotalDailyValue { get; set; }
+
+    public int TotalItemCount { get; set; }
 }

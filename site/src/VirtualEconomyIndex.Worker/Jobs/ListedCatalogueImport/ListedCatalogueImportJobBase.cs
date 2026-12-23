@@ -13,24 +13,25 @@ using VirtualEconomyIndex.Worker.CacheInvalidation;
 using VirtualEconomyIndex.Worker.Jobs.CatalogueImportJob;
 using VirtualEconomyIndex.Worker.Scheduling;
 
-namespace VirtualEconomyIndex.Worker.Jobs.PathOfExileCatalogueImportJob;
+namespace VirtualEconomyIndex.Worker.Jobs.ListedCatalogueImport;
 
 /// <summary>
-/// Creates and updates the catalogue of Path of Exile or Path of Exile 2 from the configured item list (EXP-033; the pattern of
+/// Creates and updates the catalogue of a game from a configured item list (EXP-033; the pattern of
 /// <see cref="RuneScapeCatalogueImportJob.RuneScapeCatalogueImportJob"/>): the price source has no names, so they are
 /// configuration. Writes the categories, then per item its one <c>standard</c> variant and the mapping to the identifier of the
 /// game, by which prices are matched. Never deletes a row, never changes a slug: a new league keeps every address (decision URL-5).
 /// While the game or the exchange is missing, or the connector is switched off, it does nothing.
 /// </summary>
-public abstract partial class PathOfExileCatalogueImportJobBase(
+public abstract partial class ListedCatalogueImportJobBase<TAttributes>(
     string connectorName,
     VirtualEconomyIndexDbContext database,
     ISlugAllocator slugAllocator,
     ICacheInvalidationEventWriter cacheInvalidationEventWriter,
     IOptionsMonitor<ConnectorOptions> connectorOptions,
-    IOptionsMonitor<PathOfExileCatalogueImportJobOptions> options,
+    IOptionsMonitor<ListedCatalogueImportJobOptions> options,
     TimeProvider timeProvider,
     ILogger logger) : IBackgroundJob
+    where TAttributes : class, IItemAttributes
 {
     private const string ItemEntityType = "Item";
     private const string CategoryEntityType = "ItemCategory";
@@ -41,6 +42,9 @@ public abstract partial class PathOfExileCatalogueImportJobBase(
     private const string PlaceholderSlugPrefix = "~";
 
     public abstract string Name { get; }
+
+    /// <summary>The <c>items.attributes</c> of the item with this identifier in the game.</summary>
+    protected abstract TAttributes CreateAttributes(string gameIdentifier);
 
     public async Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken)
     {
@@ -161,7 +165,7 @@ public abstract partial class PathOfExileCatalogueImportJobBase(
                 SourceKey: item.GameIdentifier,
                 item.Name,
                 item.Category,
-                Attributes: new PathOfExileItem(item.GameIdentifier)))
+                Attributes: CreateAttributes(item.GameIdentifier)))
             .ToList();
         var sourceKeys = entries.Select(entry => entry.SourceKey).ToList();
 
@@ -206,7 +210,7 @@ public abstract partial class PathOfExileCatalogueImportJobBase(
             }
             else if (!string.Equals(current.Name, name, StringComparison.Ordinal)
                 || current.CategoryIdentifier != category
-                || !Equals(GameAttributeSerializer.Deserialize<PathOfExileItem>(current.AttributesJson), attributes))
+                || !Equals(GameAttributeSerializer.Deserialize<TAttributes>(current.AttributesJson), attributes))
             {
                 var attributesJson = GameAttributeSerializer.Serialize(attributes);
                 await database.Set<Item>()

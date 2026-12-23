@@ -1,20 +1,38 @@
-@* What a budget buys: the items from the cheapest to the most expensive. The row swipes; the script adds the slider. *@
-@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Games.Hub.BudgetItem>
+@* What a budget buys: the items from the cheapest to the most expensive. The row swipes and the quick choices jump; the script adds the slider. *@
+@model VirtualEconomyIndex.Web.Pages.Games.Hub.BudgetRow
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.MarketMapBuilder> Text
 <require-script name="budget-row" />
-<section class="page-section budget-row" aria-labelledby="budget-heading" data-enhance="budget-row" data-heading="@Text["BudgetHeadingWithPrice"]">
-  <h2 id="budget-heading">@Text["BudgetHeading"]</h2>
+<section class="page-section budget-row" aria-labelledby="budget-heading" data-enhance="budget-row" data-heading="@Model.HeadingWithPrice">
+  <h2 id="budget-heading">@Model.Heading</h2>
+  @if (Model.QuickChoices.Count > 1)
+  {
+    <ul class="budget-row__choices" aria-label="@Text["BudgetChoicesLabel"]">
+      @foreach (var choice in Model.QuickChoices)
+      {
+        <li><a class="budget-row__choice" href="#budget-@choice.Position" data-position="@choice.Position"><span class="numeric">@choice.PriceText</span></a></li>
+      }
+    </ul>
+  }
   <ul class="budget-row__items" tabindex="0" aria-labelledby="budget-heading">
-    @foreach (var item in Model)
+    @for (var position = 0; position < Model.Items.Count; position++)
     {
-      <li data-start="@(item.IsStart ? "true" : "false")">
+      var item = Model.Items[position];
+      <li id="budget-@position" data-start="@(item.IsStart ? "true" : "false")">
         <a class="budget-row__item" href="@item.Path">
-          <item-image class="budget-row__image" image-key="@item.ImageKey" alt="" size="256" />
-          <span class="budget-row__name"><item-name text="@item.Name" /></span>
-          <span class="budget-row__price numeric">@item.PriceText</span>
+          @if (item.ImageKey is not null)
+          {
+            <item-image class="budget-row__image" image-key="@item.ImageKey" alt="" size="256" />
+            <span class="budget-row__name"><item-name text="@item.Name" /></span>
+            <span class="budget-row__price numeric">@item.PriceText</span>
+          }
+          else
+          {
+            <span class="budget-row__figure" data-item-tint="@item.Tint"><span class="budget-row__price numeric">@item.PriceText</span></span>
+            <span class="budget-row__name"><item-name text="@item.Name" /></span>
+          }
         </a>
       </li>
     }
   </ul>
-  <input class="budget-row__slider" type="range" min="0" max="@(Model.Count - 1)" step="1" aria-label="@Text["BudgetLabel"]" hidden>
+  <input class="budget-row__slider" type="range" min="0" max="@(Model.Items.Count - 1)" step="1" aria-label="@Text["BudgetLabel"]" hidden>
 </section>

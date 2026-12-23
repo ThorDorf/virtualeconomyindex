@@ -14,13 +14,19 @@
 }
 @{
   var item = Model.Context.Item;
+  var wording = GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson);
 
   // A game with several markets names their number; an item for sale in one of them has no middle price.
   var marketCount = Model.Context.SelectedVariant?.MarketplaceCount ?? 0;
   var oneMarketBasis = Text["PriceBasisOneMarket." + item.Game.Slug];
-  var priceBasis = Model.PriceSourceUrl is null ? Text.ForGame("PriceBasis", item.Game.ShortName)
+  var priceBasis = Model.PriceSourceUrl is null ? Text.ForGame("PriceBasis", wording)
     : marketCount == 1 && !oneMarketBasis.ResourceNotFound ? oneMarketBasis.Value
-    : Text["PriceBasis." + item.Game.Slug, marketCount].Value;
+    : Text.ForGame("PriceBasis", GameText.WordingOf(item.Game.Slug, item.Item.AttributesJson), marketCount);
+  if (Model.ShownVariantLabel is { } variantLabel)
+  {
+    var ofGame = Text["PriceBasisVariant." + item.Game.Slug, variantLabel];
+    priceBasis = ofGame.ResourceNotFound ? Text["PriceBasisVariant", priceBasis, variantLabel].Value : ofGame.Value;
+  }
 
   // Beside the line stands the change over the days it draws; an old price has none.
   var periodChange = Model.HasCurrentPrice ? VirtualEconomyIndex.Web.Components.Stage.PeriodChange.Over(Model.History) : null;
@@ -31,7 +37,7 @@
     trail.Add(new BreadcrumbItem(item.Item.Name, null));
   }
 }
-<div class="item-stage@(Model.HasPicture ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 ? " item-stage--with-variants" : null)" id="chart" data-stage data-item-tint="@Model.Tint" data-colour-ink="@Model.Colour?.Ink">
+<div class="item-stage@(Model.HasPicture || Model.Card is not null ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 || Model.Versions.Count > 0 ? " item-stage--with-variants" : null)" id="chart" data-stage data-item-tint="@Model.Tint" data-colour-ink="@Model.Colour?.Ink">
   <div class="item-stage__ground">@if (Model.Colour is not null)
     {<svg class="item-stage__colour" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="@Model.Colour.Hex" /></svg>}<vc:stage-graph points="@Model.History" format="@Model.HistoryFormat" /></div>
   <vc:breadcrumb trail="@trail" />
@@ -49,9 +55,13 @@
   {
     <item-image class="item-stage__image" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
   }
+  else if (Model.Card is not null)
+  {
+    <div class="item-stage__cards"><vc:trading-card content="@Model.Card" /></div>
+  }
   <div class="item-stage__foot">
     <section aria-label="@Text["PriceHeading"]">
-      @if (Model.Exteriors.Count > 0 || Model.Qualities.Count > 0)
+      @if (Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 || Model.Versions.Count > 0)
       {
         <div class="item-stage__variants">
           @if (Model.Exteriors.Count > 0)
@@ -61,6 +71,10 @@
           @if (Model.Qualities.Count > 0)
           {
             <vc:choice-control label="@Text["QualityLabel"].Value" items="@Model.Qualities" />
+          }
+          @if (Model.Versions.Count > 0)
+          {
+            <vc:choice-control label="@Text.ForGame("VersionLabel", wording)" items="@Model.Versions" />
           }
         </div>
       }
@@ -72,10 +86,14 @@
       else
       {
         <vc:price-display amount="@Model.HeadlineAmount" change-percent="@(periodChange?.Percent ?? Model.ChangePercent24Hours)" change-window="@(periodChange is null ? Text["Window24Hours"].Value : Text[periodChange.Days == 1 ? "WindowOneDay" : "WindowDays", periodChange.Days].Value)" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
-        <p class="item-stage__note"><span data-stage-note>@(Model.LastKnownPriceText ?? (Model.ShownVariantLabel is null ? priceBasis : Text["PriceBasisVariant", priceBasis, Model.ShownVariantLabel].Value))</span>
+        <p class="item-stage__note"><span data-stage-note>@(Model.LastKnownPriceText ?? priceBasis)</span>
           @if (Model.PriceSourceUrl is not null)
           {
             <span>@Text["PriceSourceLead." + item.Game.Slug] <a href="@Model.PriceSourceUrl">@Text["PriceSourceName." + item.Game.Slug]</a></span>
+          }
+          @if (Model.SeasonDay is not null)
+          {
+            <span>@Text["SeasonDay." + item.Game.Slug, Model.SeasonDay]</span>
           }
           @if (Model.DataUpdatedAtUtc is not null)
           {
@@ -99,7 +117,7 @@
         {
           <span class="affiliate-label">@Model.CheapestLink.LabelText</span>
         }
-        <a class="item-stage__button" href="@Model.CheapestLink.Url" rel="@Model.CheapestLink.Rel" target="_blank">@Text.ForGame("ViewOffer", item.Game.ShortName, Format.FormatPrice(Model.CheapestPrice), Model.CheapestMarketplaceName!)<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
+        <a class="item-stage__button" href="@Model.CheapestLink.Url" rel="@Model.CheapestLink.Rel" target="_blank">@Text.ForGame("ViewOffer", wording, Format.FormatPrice(Model.CheapestPrice), Model.CheapestMarketplaceName!)<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
       }
       else if (Model.PriceListLink is not null)
       {
@@ -133,4 +151,5 @@
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 700, 1200)" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 1200, int.MaxValue)" />
+<vc:related-articles />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

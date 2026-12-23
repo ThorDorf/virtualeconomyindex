@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>About this card</value></data>
+  <data name="Set" xml:space="preserve"><value>Set: {0}</value></data>
+  <data name="Number" xml:space="preserve"><value>Number: {0}</value></data>
+  <data name="Rarity" xml:space="preserve"><value>Rarity: {0}</value></data>
+  <data name="CardType" xml:space="preserve"><value>Type: {0}</value></data>
+  <data name="Price" xml:space="preserve"><value>The price is the TCGplayer market price, which follows what buyers paid lately, for an ungraded card. A graded card has another price, and a worn card is worth less.</value></data>
+  <data name="SourceNotice" xml:space="preserve"><value>This page uses TCGplayer data but is not endorsed or certified by TCGplayer. The prices are collected once a day by TCGCSV.</value></data>
+  <data name="Number.yu-gi-oh" xml:space="preserve"><value>Set code: {0}</value></data>
+  <data name="Price.yu-gi-oh" xml:space="preserve"><value>The price is the TCGplayer market price, which follows what buyers paid lately, for an ungraded card. 1st Edition and Unlimited cards have their own prices. A graded card has another price, and a worn card is worth less.</value></data>
+  <data name="SealedHeading" xml:space="preserve"><value>About this product</value></data>
+  <data name="SealedPrice" xml:space="preserve"><value>The price is the TCGplayer market price, which follows what buyers paid lately, for a product that was never opened. A damaged box or torn wrap is worth less.</value></data>
+  <data name="SetReleased" xml:space="preserve"><value>The set came out on {0}</value></data>
+  <data name="SealedNoSet" xml:space="preserve"><value>It belongs to no single set.</value></data>
+  <data name="SetLink" xml:space="preserve"><value>The most valuable cards of {0}</value></data>
+  <data name="About.cases-and-displays" xml:space="preserve"><value>A case is the closed carton that shops order, with several boxes or packs of one kind inside. It costs more than a single box, so compare the price per box before you buy.</value></data>
+  <data name="About.elite-trainer-boxes" xml:space="preserve"><value>An Elite Trainer Box holds booster packs together with card sleeves, dice and basic energy cards in a sturdy box. Boxes sold by the Pokémon Center hold more packs than the ordinary ones and cost more.</value></data>
+  <data name="About.booster-boxes" xml:space="preserve"><value>A booster box is the display of booster packs that shops open and sell one by one, usually 36 packs of a main set. Its price follows the cards inside: when the best cards of the set rise, sealed boxes tend to follow.</value></data>
+  <data name="About.booster-bundles" xml:space="preserve"><value>A bundle is a small number of booster packs sold together. The ordinary booster bundle of a recent set has six packs; an art bundle has one pack of every wrapper.</value></data>
+  <data name="About.build-and-battle-boxes" xml:space="preserve"><value>A Build &amp; Battle Box is made for prerelease events: a few booster packs and a ready deck with a promo card. The larger Stadium holds two of them and extra packs.</value></data>
+  <data name="About.blister-packs" xml:space="preserve"><value>A blister is one or a few booster packs on a hanging card, most with a promo card you can see before you buy. The name in brackets says which promo card is in it.</value></data>
+  <data name="About.tins" xml:space="preserve"><value>A tin holds booster packs and usually a foil promo card of the Pokémon on the lid. Tins are reprinted less often than boosters, so popular ones can rise after they leave the shops.</value></data>
+  <data name="About.decks-and-kits" xml:space="preserve"><value>A deck or kit is ready to play from the box. The cards in it are fixed, so its price follows the few cards that players and collectors want.</value></data>
+  <data name="About.collection-boxes" xml:space="preserve"><value>A collection box is built around a promo card or a figure, with a few booster packs beside it. The promo cards are what most collectors buy it for.</value></data>
+  <data name="About.booster-packs" xml:space="preserve"><value>A booster pack holds a few random cards. A single loose pack can have been weighed or searched by its seller, so a pack from a sealed box is safer.</value></data>
+</root>

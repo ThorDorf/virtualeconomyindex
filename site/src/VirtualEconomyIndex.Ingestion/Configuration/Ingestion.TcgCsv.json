@@ -1,0 +1,63 @@
+{
+  "Connectors": {
+    "TcgCsv": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "pokemon",
+      "BaseAddress": "https://tcgcsv.com/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 4,
+        "TokensPerPeriod": 4,
+        "PeriodSeconds": 1
+      },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "TCGplayer market prices, collected by TCGCSV",
+      "TermsUrl": "https://tcgcsv.com/faq",
+      "TermsReviewedOnDate": "2026-12-22",
+      "CategoryIdentifier": 3,
+      "LastUpdatedPath": "last-updated.txt",
+      "SetsPath": "tcgplayer/{0}/groups",
+      "ProductsPath": "tcgplayer/{0}/{1}/products",
+      "PricesPath": "tcgplayer/{0}/{1}/prices",
+      "ProductUrlTemplate": "https://www.tcgplayer.com/product/{0}",
+      "ExcludedSets": [ "Jumbo Cards", "World Championship Decks", "Miscellaneous Cards & Products", "Blister Exclusives", "Deck Exclusives" ],
+      "ExcludedRarities": [ "Code Card" ],
+      "IncludeSealedProducts": true,
+      "SealedProductSets": [ "Miscellaneous Cards & Products" ],
+      "ExcludedSealedProductWords": [ "Code Card", "Energy" ],
+      "StepSafetySeconds": 10,
+      "MaximumAttemptsPerSet": 3,
+      "MaximumPassedSets": 10,
+      "MaximumBuildAgeDays": 3
+    }
+  },
+  "TcgCsvArchive": {
+    "BaseAddress": "https://tcgcsv.com/",
+    "Path": "archive/tcgplayer/prices-{0}.ppmd.7z",
+    "MaximumMegabytes": 30,
+    "ModelOrder": 8,
+    "ModelMegabytes": 16
+  },
+  "Marketplaces": {
+    "TcgCsv": {
+      "Name": "TCGplayer",
+      "Slug": "tcgplayer",
+      "WebsiteUrl": "https://www.tcgplayer.com/",
+      "MarketplaceType": "PriceAggregator",
+      "QuoteCurrencyCode": "USD",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "TcgCsv": {
+        "Enabled": true,
+        "IntervalSeconds": 3600
+      }
+    }
+  }
+}

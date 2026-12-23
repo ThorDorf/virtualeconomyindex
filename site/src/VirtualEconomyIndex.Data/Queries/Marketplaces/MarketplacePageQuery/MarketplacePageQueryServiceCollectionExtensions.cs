@@ -16,6 +16,7 @@ public static class MarketplacePageQueryServiceCollectionExtensions
 
         services.AddQueryInfrastructure(configuration);
         services.AddMarketplaceFees();
+        services.AddMarketplaceGapOptions(configuration);
         services.TryAddScoped<IMarketplacePageQuery, MarketplacePageQuery>();
         return services;
     }

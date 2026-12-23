@@ -22,4 +22,18 @@
   <data name="BreadcrumbAllItems.mtg" xml:space="preserve"><value>All cards</value></data>
   <data name="EmptyTitle.mtg" xml:space="preserve"><value>No cards are listed yet</value></data>
   <data name="EmptyText.mtg" xml:space="preserve"><value>Cards appear here once their price pages are released. The game hub shows the prices that are available now.</value></data>
+  <data name="PageTitle.pokemon" xml:space="preserve"><value>All Pokémon Cards and Boxes: Price List</value></data>
+  <data name="PageDescription.pokemon" xml:space="preserve"><value>Every Pokémon card and sealed product with a price page on Virtual Economy Index, listed alphabetically. Each name links to its price page.</value></data>
+  <data name="Heading.pokemon" xml:space="preserve"><value>All Pokémon cards and sealed products</value></data>
+  <data name="TotalCountFormat.pokemon" xml:space="preserve"><value>{0} cards and sealed products are listed here, in alphabetical order by name.</value></data>
+  <data name="BreadcrumbAllItems.pokemon" xml:space="preserve"><value>All cards</value></data>
+  <data name="EmptyTitle.pokemon" xml:space="preserve"><value>No cards are listed yet</value></data>
+  <data name="EmptyText.pokemon" xml:space="preserve"><value>Cards appear here once their price pages are released. The game hub shows the prices that are available now.</value></data>
+  <data name="PageTitle.yu-gi-oh" xml:space="preserve"><value>All Yu-Gi-Oh! Cards: Complete Price List</value></data>
+  <data name="PageDescription.yu-gi-oh" xml:space="preserve"><value>Every Yu-Gi-Oh! card with a price page on Virtual Economy Index, listed alphabetically. Each name links to its price page.</value></data>
+  <data name="Heading.yu-gi-oh" xml:space="preserve"><value>All Yu-Gi-Oh! cards</value></data>
+  <data name="TotalCountFormat.yu-gi-oh" xml:space="preserve"><value>{0} cards are listed here, in alphabetical order by name.</value></data>
+  <data name="BreadcrumbAllItems.yu-gi-oh" xml:space="preserve"><value>All cards</value></data>
+  <data name="EmptyTitle.yu-gi-oh" xml:space="preserve"><value>No cards are listed yet</value></data>
+  <data name="EmptyText.yu-gi-oh" xml:space="preserve"><value>Cards appear here once their price pages are released. The game hub shows the prices that are available now.</value></data>
 </root>
