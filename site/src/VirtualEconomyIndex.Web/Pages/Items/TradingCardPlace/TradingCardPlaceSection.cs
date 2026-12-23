@@ -67,7 +67,7 @@ public sealed class TradingCardPlaceSection(
                 candidate.Name,
                 candidate.ImageSourceUrl)))
             .Where(entry => entry.Card is not null)
-            .Select(entry => new TradingCardPocket(entry.Card!, entry.Item.ReferencePrice!.Amount, entry.Item.ChangePercent30Days, entry.Card!.Url is null))
+            .Select(entry => new TradingCardPocket(entry.Card!, entry.Item.ReferencePrice!.Amount, entry.Item.ChangePercent30Days, entry.Card!.Url is null, entry.Card!.PictureName))
             .ToList();
         var heading = index == 0
             ? text.ForGame("HeadingFirst", item.Game.ShortName, setName)

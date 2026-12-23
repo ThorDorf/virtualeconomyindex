@@ -28,13 +28,9 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
             return null;
         }
 
-        if (imageKey.StartsWith(options.ScryfallBaseUrl, StringComparison.Ordinal))
+        if (IsCard(imageKey))
         {
-            // The address is {host}/{size}/front/7/1/{identifier}.jpg.
-            var path = imageKey[options.ScryfallBaseUrl.Length..];
-            return options.ScryfallSizeNames.TryGetValue(widthPixels, out var sizeName)
-                ? options.ScryfallBaseUrl + sizeName + path[path.IndexOf('/', StringComparison.Ordinal)..]
-                : null;
+            return options.ScryfallSizeNames.TryGetValue(widthPixels, out var sizeName) ? CardUrl(imageKey, sizeName) : null;
         }
 
         var key = sizes.Contains(widthPixels) ? GetKey(imageKey) : null;
@@ -54,6 +50,22 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
         var extension = format == ItemImageFormat.Avif ? "avif" : "webp";
         return $"{options.SelfHostedBasePath}{encodedKey}-{width}.{extension}";
+    }
+
+    public string? GetCardSourceSet(string? imageKey) =>
+        imageKey is null || options.Mode == ItemImageMode.Placeholder || !IsCard(imageKey) || options.ScryfallWidths.Count == 0
+            ? null
+            : string.Join(", ", options.ScryfallWidths
+                .OrderBy(size => size.Value)
+                .Select(size => string.Create(CultureInfo.InvariantCulture, $"{CardUrl(imageKey, size.Key)} {size.Value}w")));
+
+    private bool IsCard(string imageKey) => options.ScryfallBaseUrl.Length > 0 && imageKey.StartsWith(options.ScryfallBaseUrl, StringComparison.Ordinal);
+
+    /// <summary>The stored address is {host}/{size}/front/7/1/{identifier}.jpg.</summary>
+    private string CardUrl(string imageKey, string sizeName)
+    {
+        var path = imageKey[options.ScryfallBaseUrl.Length..];
+        return options.ScryfallBaseUrl + sizeName + Path.ChangeExtension(path[path.IndexOf('/', StringComparison.Ordinal)..], options.ScryfallExtension);
     }
 
     /// <summary>

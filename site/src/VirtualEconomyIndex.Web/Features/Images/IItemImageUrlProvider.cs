@@ -11,4 +11,7 @@ public interface IItemImageUrlProvider
     /// (<c>items.image_source_url</c>) or the part of a Steam address after <c>/economy/image/</c>; an address on another host gives <c>null</c>.
     /// </summary>
     string? GetUrl(string? imageKey, int widthPixels, ItemImageFormat format = ItemImageFormat.Default);
+
+    /// <summary>All sizes of the picture of a real trading card for the <c>srcset</c> attribute, each with its width; null for any other picture.</summary>
+    string? GetCardSourceSet(string? imageKey) => null;
 }

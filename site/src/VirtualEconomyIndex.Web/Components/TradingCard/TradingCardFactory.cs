@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Catalogue;
@@ -9,6 +8,9 @@ namespace VirtualEconomyIndex.Web.Components.TradingCard;
 /// <summary>Makes the drawn card of an item from its attributes and the looks in <see cref="TradingCardOptions"/>.</summary>
 public sealed class TradingCardFactory(IOptions<TradingCardOptions> options, IItemImageUrlProvider imageUrls)
 {
+    /// <summary>The picture size for a browser that does not choose one itself.</summary>
+    private const int PictureSize = 512;
+
     /// <summary>Whether the items of the game are drawn as cards.</summary>
     public bool DrawsCardsOf(string gameSlug) => options.Value.Games.ContainsKey(gameSlug);
 
@@ -27,9 +29,9 @@ public sealed class TradingCardFactory(IOptions<TradingCardOptions> options, IIt
             return null;
         }
 
-        if (game.PictureWidths.Count > 0)
+        if (game.ShowsPictures)
         {
-            return itemName is not null && PictureOf(imageSourceUrl, game) is { } picture
+            return itemName is not null && PictureOf(imageSourceUrl) is { } picture
                 ? new TradingCardContent(itemName, null, null, null, dailyCloses, LookOf(facts, game), url) { Picture = picture }
                 : null;
         }
@@ -52,19 +54,10 @@ public sealed class TradingCardFactory(IOptions<TradingCardOptions> options, IIt
             : (fullName, null);
     }
 
-    private TradingCardPicture? PictureOf(string? imageSourceUrl, TradingCardGameOptions game)
-    {
-        var sources = game.PictureWidths
-            .OrderBy(entry => entry.Value)
-            .Select(entry => (Url: imageUrls.GetUrl(imageSourceUrl, entry.Key), Width: entry.Value))
-            .Where(source => source.Url is not null)
-            .ToList();
-        return sources.Count == 0
-            ? null
-            : new TradingCardPicture(
-                sources[^1].Url!,
-                string.Join(", ", sources.Select(source => string.Create(CultureInfo.InvariantCulture, $"{source.Url} {source.Width}w"))));
-    }
+    private TradingCardPicture? PictureOf(string? imageSourceUrl) =>
+        imageUrls.GetUrl(imageSourceUrl, PictureSize) is { } url && imageUrls.GetCardSourceSet(imageSourceUrl) is { } sourceSet
+            ? new TradingCardPicture(url, sourceSet)
+            : null;
 
     private static TradingCardLook LookOf(CardFacts facts, TradingCardGameOptions game)
     {

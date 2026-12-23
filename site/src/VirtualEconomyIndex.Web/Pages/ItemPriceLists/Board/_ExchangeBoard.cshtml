@@ -11,7 +11,13 @@
     <vc:breadcrumb trail="@Model.Trail" />
     <h1 id="exchange-board-heading"><span class="exchange-board__page">@Model.PageName<span class="visually-hidden">: </span></span>@Model.Heading</h1>
   }
-  <p class="exchange-board__note">@Model.Note</p>
+  <div class="exchange-board__note">
+    <p>@Model.Note</p>
+    @if (Model.UpdatedAtUtc is { } updatedAt)
+    {
+      <partial name="~/Pages/Support/_DataUpdatedLine.cshtml" model="updatedAt" />
+    }
+  </div>
   <table class="exchange-board__table numeric">
     <caption class="visually-hidden">@Text["most-traded.LinkText"]</caption>
     <thead>

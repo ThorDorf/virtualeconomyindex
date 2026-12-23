@@ -25,5 +25,9 @@ public sealed record ExchangeBoardContent(
     /// <summary>The way to the page, when the board opens it.</summary>
     public IReadOnlyList<BreadcrumbItem> Trail { get; init; } = [];
 
-    public IPageOpening OpenPage(string pageName, IReadOnlyList<BreadcrumbItem> trail) => this with { PageName = pageName, Trail = trail };
+    /// <summary>The time of the newest price on the page, when the board opens it.</summary>
+    public DateTime? UpdatedAtUtc { get; init; }
+
+    public IPageOpening OpenPage(string pageName, IReadOnlyList<BreadcrumbItem> trail, DateTime? updatedAtUtc) =>
+        this with { PageName = pageName, Trail = trail, UpdatedAtUtc = updatedAtUtc };
 }

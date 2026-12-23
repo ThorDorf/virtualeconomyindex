@@ -139,7 +139,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var pockets = rows
             .Select(row => (Row: row, Card: CardOf(list.Game.Slug, row, ItemPath(list.Game.Slug, row.Slug))))
             .Where(entry => entry.Card is not null)
-            .Select(entry => new TradingCardPocket(entry.Card!, entry.Row.ReferencePrice?.Amount, entry.Row.ChangePercent30Days))
+            .Select(entry => new TradingCardPocket(entry.Card!, entry.Row.ReferencePrice?.Amount, entry.Row.ChangePercent30Days, Label: entry.Card!.PictureName))
             .ToList();
         var isWeekShown = request.Sort.Order == ItemListSort.Change7DaysDescending;
         Body = new ItemListBodyModel(

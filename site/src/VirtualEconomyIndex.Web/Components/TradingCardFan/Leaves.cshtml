@@ -1,13 +1,21 @@
 @model IReadOnlyList<VirtualEconomyIndex.Web.Components.TradingCard.TradingCardContent>
-<span class="trading-card-leaves">
-  @foreach (var card in Model)
-  {
-    <span class="trading-card-leaves__card">
-      <vc:trading-card content="@card" />
-      @if (card.PriceText is not null)
-      {
-        <span class="trading-card-leaves__price numeric">@card.PriceText</span>
-      }
-    </span>
-  }
-</span>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.TradingCardFan.TradingCardFanViewComponent> Text
+<require-script name="card-leaves" />
+<div class="trading-card-leaves" data-enhance="card-leaves">
+  <span class="trading-card-leaves__row">
+    @foreach (var card in Model)
+    {
+      <span class="trading-card-leaves__card">
+        <vc:trading-card content="@card" />
+        @if (card.PriceText is not null)
+        {
+          <span class="trading-card-leaves__price numeric">@card.PriceText</span>
+        }
+      </span>
+    }
+  </span>
+  <span class="trading-card-leaves__turns" hidden>
+    <button type="button" class="trading-card-leaves__turn" value="-1" aria-disabled="true"><icon name="chevron-left" size="20" /><span class="visually-hidden">@Text["Previous"]</span></button>
+    <button type="button" class="trading-card-leaves__turn" value="1"><icon name="chevron-right" size="20" /><span class="visually-hidden">@Text["Next"]</span></button>
+  </span>
+</div>

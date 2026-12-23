@@ -99,7 +99,7 @@ public sealed class ItemPageBodyBuilder(
             item.Item.AttributesJson,
             history?.Series.Select(point => point.Value).ToList() ?? [],
             itemName: imageAlternativeText,
-            imageSourceUrl: item.Item.ImageSourceUrl);
+            imageSourceUrl: item.Item.ImageSourceUrl)?.AsMain();
         var cells = BuildVariantCells(item, variant?.Identifier);
         return new ItemPageBodyModel(
             Context: context,

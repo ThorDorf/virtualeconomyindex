@@ -178,7 +178,7 @@ public sealed class GameHubModel(
         if (IsOpenedBySection)
         {
             var trail = Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
-            Sections = [Sections[0] with { Model = ((IPageOpening)Sections[0].Model).OpenPage(Heading, trail) }, .. Sections.Skip(1)];
+            Sections = [Sections[0] with { Model = ((IPageOpening)Sections[0].Model).OpenPage(Heading, trail, Metadata.ContentModifiedAtUtc) }, .. Sections.Skip(1)];
             Stage = null;
         }
 
@@ -230,7 +230,7 @@ public sealed class GameHubModel(
                     game.Slug, item.AttributesJson, item.Sparkline.Select(point => point.Value).ToList(), ItemPageBodyBuilder.ItemPath(game.Slug, item.Slug), item.Name, item.ImageSourceUrl)))
                 .Where(entry => entry.Card is not null)
                 .Take(options.Value.RisingCardCount)
-                .Select(entry => new TradingCardPocket(entry.Card!, entry.Item.ReferencePrice!.Amount, entry.Item.ChangePercent7Days))
+                .Select(entry => new TradingCardPocket(entry.Card!, entry.Item.ReferencePrice!.Amount, entry.Item.ChangePercent7Days, Label: entry.Card!.PictureName))
                 .ToList();
         }
 

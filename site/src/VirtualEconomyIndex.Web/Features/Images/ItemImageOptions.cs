@@ -22,6 +22,13 @@ public sealed class ItemImageOptions
     [Required(AllowEmptyStrings = false)]
     public string ScryfallBaseUrl { get; set; } = string.Empty;
 
-    /// <summary>The name of the picture size at Scryfall by width of the 4 to 3 box: "small" is 146 by 204 pixels, "normal" 488 by 680.</summary>
+    /// <summary>The name of the picture size at Scryfall by width of the 4 to 3 box.</summary>
     public Dictionary<int, string> ScryfallSizeNames { get; } = [];
+
+    /// <summary>The width in pixels of each picture size at Scryfall.</summary>
+    public Dictionary<string, int> ScryfallWidths { get; } = [];
+
+    /// <summary>The ending of the files of those sizes; the catalogue stores an address that ends in <c>.jpg</c>.</summary>
+    [Required]
+    public string ScryfallExtension { get; set; } = string.Empty;
 }

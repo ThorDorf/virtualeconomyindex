@@ -447,8 +447,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
         ];
     }
 
-    private string PictureAddress(PilotCard card) => string.Format(
-        CultureInfo.InvariantCulture, options.Value.PictureAddressPattern, card.ScryfallIdentifier[0], card.ScryfallIdentifier[1], card.ScryfallIdentifier);
+    private string PictureAddress(PilotCard card) => options.Value.PictureAddress(card.ScryfallIdentifier);
 
     /// <summary>Upserts the one <c>standard</c> variant of each item by <c>(item_identifier, slug)</c>; returns the variant identifier of each item.</summary>
     private async Task<(TableCounts Counts, Dictionary<int, int> VariantIdentifierByItem)> WriteVariantsAsync(

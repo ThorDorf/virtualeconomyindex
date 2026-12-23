@@ -2,7 +2,7 @@
   "TradingCards": {
     "Games": {
       "mtg": {
-        "PictureWidths": { "256": 146, "512": 488, "1024": 672 },
+        "ShowsPictures": true,
         "Colours": {
           "W": { "Hue": 3, "Tone": "Light" },
           "U": { "Hue": 8 },

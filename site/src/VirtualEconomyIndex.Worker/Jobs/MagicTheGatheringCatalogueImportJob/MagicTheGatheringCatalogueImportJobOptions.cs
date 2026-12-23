@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 
 namespace VirtualEconomyIndex.Worker.Jobs.MagicTheGatheringCatalogueImportJob;
 
@@ -51,6 +52,13 @@ public sealed class MagicTheGatheringCatalogueImportJobOptions : IValidatableObj
     /// <summary>The address of the unaltered picture of a printing: {0} and {1} are the first two characters of its Scryfall identifier, {2} is the identifier.</summary>
     [Required]
     public string PictureAddressPattern { get; set; } = string.Empty;
+
+    /// <summary>The address of the picture of one printing.</summary>
+    public string PictureAddress(string scryfallIdentifier)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(scryfallIdentifier);
+        return string.Format(CultureInfo.InvariantCulture, PictureAddressPattern, scryfallIdentifier[0], scryfallIdentifier[1], scryfallIdentifier);
+    }
 
     /// <summary>The rarities to create, by Scryfall rarity key: name, colour and sort order.</summary>
     public Dictionary<string, MagicTheGatheringRarityOptions> Rarities { get; set; } = new(StringComparer.Ordinal);

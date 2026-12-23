@@ -30,10 +30,9 @@ public sealed class TradingCardGameOptions
     public const string SeveralColours = "Several";
 
     /// <summary>
-    /// The real width of the picture of a card, by the item picture size (<c>Images:Sizes</c>) that gives it. A game that names any shows the
-    /// real, unaltered pictures of its cards; only a game whose publisher and source allow that may.
+    /// Whether the real, unaltered pictures of the cards are shown in place of drawings; only for a game whose publisher and source allow that.
     /// </summary>
-    public Dictionary<int, int> PictureWidths { get; } = [];
+    public bool ShowsPictures { get; set; }
 
     /// <summary>The colour by a word of the card type, such as <c>Fire</c>. Of a type with several words the first one named here counts.</summary>
     public Dictionary<string, TradingCardColourOptions> Colours { get; } = new(StringComparer.OrdinalIgnoreCase);

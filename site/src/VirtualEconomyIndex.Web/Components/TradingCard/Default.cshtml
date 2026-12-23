@@ -19,7 +19,7 @@
 }
 @if (card.Picture is not null)
 {
-  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> picture = @<img class="trading-card__picture" src="@card.Picture.Url" srcset="@card.Picture.SourceSet" sizes="auto, (width >= 48rem) 21rem, 48vw" width="488" height="680" loading="lazy" decoding="async" alt="@card.Name">;
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> picture = @<img class="trading-card__picture" src="@card.Picture.Url" srcset="@card.Picture.SourceSet" sizes="@(card.Picture.IsMain ? "(width >= 48rem) 21rem, 48vw" : "auto, (width >= 48rem) 16rem, 48vw")" width="488" height="680" loading="@(card.Picture.IsMain ? "eager" : "lazy")" fetchpriority="@(card.Picture.IsMain ? "high" : null)" decoding="async" alt="@card.Name">;
   if (card.Url is null)
   {
     <span class="trading-card trading-card--picture">@picture(null)</span>
