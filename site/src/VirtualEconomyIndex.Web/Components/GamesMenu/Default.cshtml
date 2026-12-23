@@ -1,42 +1,13 @@
 @addTagHelper *, VirtualEconomyIndex.Web
-@using VirtualEconomyIndex.Web.Components.SiteHeader
 @using VirtualEconomyIndex.Web.Components.TagHelpers
 @model VirtualEconomyIndex.Web.Components.GamesMenu.GamesMenuViewModel
-@functions {
-    private static string? CurrentOf(SiteHeaderLink link) => link.IsCurrent ? "page" : null;
-}
 <require-script name="menu" />
 <details class="games-menu" data-enhance="menu">
-  @if (Model.CurrentGame is { } current)
-  {
-      <summary class="games-menu__trigger games-menu__trigger--game" data-item-tint="@current.Tint">@if (current.PictureUrl is not null){<img src="@current.PictureUrl" alt="" width="32" height="32">}<span class="games-menu__name">@current.Name</span><span class="games-menu__short-name" aria-hidden="true">@current.ShortName</span><icon name="@IconNames.ChevronDown" size="16" /></summary>
-  }
-  else
-  {
-      <summary class="games-menu__trigger"><span>@Model.GamesLabel</span><icon name="@IconNames.ChevronDown" size="16" /></summary>
-  }
+  <summary class="games-menu__trigger"><span>@Model.GamesLabel</span><icon name="@IconNames.ChevronDown" size="16" /></summary>
   <div class="games-menu__panel">
-    @if (Model.CurrentGame is not null && Model.GameLinks.Count > 0)
+    @if (Model.SignInPath is not null)
     {
-        <nav class="games-menu__game-links" aria-label="@Model.CurrentGame.Name" data-item-tint="@Model.CurrentGame.Tint">
-          @foreach (var link in Model.GameLinks)
-          {
-              <a href="@link.Path" aria-current="@CurrentOf(link)">@link.Text</a>
-          }
-        </nav>
-    }
-    @if (Model.SiteLinks.Count > 0)
-    {
-        <nav class="@(Model.GameLinks.Count == 0 ? "games-menu__site-links games-menu__site-links--in-header" : "games-menu__site-links")" aria-label="@Model.SiteLabel">
-          @foreach (var link in Model.SiteLinks)
-          {
-              <a href="@link.Path" aria-current="@CurrentOf(link)">@link.Text</a>
-          }
-          @if (Model.SignInPath is not null)
-          {
-              <span class="games-menu__account" data-account-region><a href="@Model.SignInPath" data-sign-in-link>@Model.SignInLabel</a></span>
-          }
-        </nav>
+        <span class="games-menu__account" data-account-region><a href="@Model.SignInPath" data-sign-in-link>@Model.SignInLabel</a></span>
     }
     @if (Model.Games.Count > 0)
     {

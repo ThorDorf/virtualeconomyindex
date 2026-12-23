@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
@@ -21,7 +22,8 @@ public sealed class TelegramChannelAdapter(IHttpClientFactory clients, IOptions<
         using var form = new MultipartFormDataContent
         {
             { new StringContent(options.Value.ChannelIdentifier), "chat_id" },
-            { new StringContent($"{post.Text}\n\n{post.TargetUrl}"), "caption" },
+            { new StringContent($"{WebUtility.HtmlEncode(post.Text)}\n\n<a href=\"{WebUtility.HtmlEncode(post.TargetUrl)}\">{WebUtility.HtmlEncode(options.Value.LinkTitle)}</a>"), "caption" },
+            { new StringContent("HTML"), "parse_mode" },
             { new ByteArrayContent(post.ImagePng), "photo", "prices.png" },
         };
         using var client = clients.CreateClient(DistributionDispatchServiceCollectionExtensions.HttpClientNameOf(Name));

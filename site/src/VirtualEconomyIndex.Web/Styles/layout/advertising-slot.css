@@ -143,7 +143,7 @@
   --advertising-slot-height: 50px;
   position: fixed;
   right: 0;
-  bottom: env(safe-area-inset-bottom, 0px);
+  bottom: var(--foot-inset, env(safe-area-inset-bottom, 0px));
   left: 0;
   z-index: var(--layer-anchor);
   background-color: var(--color-canvas);

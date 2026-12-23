@@ -65,7 +65,7 @@ internal sealed class ItemListQuery(
 
         var cacheKey = string.Create(
             CultureInfo.InvariantCulture,
-            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter}:{sort}:{page.PageNumber}:{page.PageSize}");
+            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter}:{string.Join(',', filter.ItemSlugs)}:{sort}:{page.PageNumber}:{page.PageSize}");
 
         return await cachedQuery.GetOrCreateAsync(
             cacheKey,
@@ -168,6 +168,11 @@ internal sealed class ItemListQuery(
                 : items.Where(row => row.Item!.Rarity!.RarityKey == rarityKey);
         }
 
+        if (filter.ItemSlugs.Count > 0)
+        {
+            items = items.Where(row => filter.ItemSlugs.Contains(row.Item!.Slug));
+        }
+
         if (filter.NameSubject is { } subject)
         {
             var beforeFinish = NameSeparator + subject + " (";
@@ -230,7 +235,7 @@ internal sealed class ItemListQuery(
         return items;
     }
 
-    private static IQueryable<ItemListItemRow> Project(IQueryable<ItemListFilterRow> items) =>
+    private IQueryable<ItemListItemRow> Project(IQueryable<ItemListFilterRow> items) =>
         items.Select(row => new ItemListItemRow
         {
             Name = row.Item!.Name,
@@ -241,6 +246,7 @@ internal sealed class ItemListQuery(
             RarityColourHex = row.Item.Rarity.ColourHex,
             AttributesJson = row.Item.Game!.EconomyType == EconomyType.TradingCards ? row.Item.AttributesJson : null,
             DefaultVariantIdentifier = row.VariantIdentifier,
+            VariantLabel = context.Set<ItemVariant>().Where(variant => variant.Identifier == row.VariantIdentifier).Select(variant => variant.Label).FirstOrDefault(),
             ReferencePrice = row.ReferencePrice!.Price,
             CalculatedAtUtc = (DateTime?)row.ReferencePrice.CalculatedAtUtc,
             ChangePercent24Hours = row.ReferencePrice.ChangePercent24Hours,
@@ -320,6 +326,7 @@ internal sealed class ItemListQuery(
             sparkline)
         {
             AttributesJson = row.AttributesJson,
+            VariantLabel = row.VariantLabel,
         };
     }
 

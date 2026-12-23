@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Queries.Pricing;
-using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -51,7 +50,7 @@ public sealed class ShareCardFactory(
         var variant = page.Variants.FirstOrDefault(candidate => candidate.Identifier == page.DefaultVariantIdentifier) ?? (page.Variants.Count > 0 ? page.Variants[0] : null);
         return variant?.ReferencePrice is not { } price
             ? null
-            : await ForVariantAsync(page.Item.Name, variant.Identifier, price.Amount, price.ObservedAtUtc, variant.ChangePercent30Days, variant.Label, ItemDrawing.RealPicture(page.Item.ImageSourceUrl), cancellationToken);
+            : await ForVariantAsync(page.Item.Name, variant.Identifier, price.Amount, price.ObservedAtUtc, variant.ChangePercent30Days, variant.Label, page.Item.ImageSourceUrl, cancellationToken);
     }
 
     /// <summary>The card of one variant, or null when it has no served page or no price.</summary>
@@ -60,7 +59,7 @@ public sealed class ShareCardFactory(
         var page = await variantPageQuery.GetAsync(gameSlug, itemSlug, variantSlug, cancellationToken);
         return page is null || page.IndexState == IndexState.Hidden || page.ReferencePrice is not { } price
             ? null
-            : await ForVariantAsync(page.Item.Name, page.Variant.Identifier, price.Amount, price.ObservedAtUtc, page.ChangePercent30Days, page.Variant.Label, ItemDrawing.RealPicture(page.Item.ImageSourceUrl), cancellationToken);
+            : await ForVariantAsync(page.Item.Name, page.Variant.Identifier, price.Amount, price.ObservedAtUtc, page.ChangePercent30Days, page.Variant.Label, page.Item.ImageSourceUrl, cancellationToken);
     }
 
     /// <summary>The card of a case, or null when it has no served page or no price.</summary>
@@ -98,7 +97,7 @@ public sealed class ShareCardFactory(
     public async Task<ShareCardModel?> ForHigherOrLowerAsync(string gameSlug, string result, CancellationToken cancellationToken)
     {
         var settings = higherOrLowerOptions.Value;
-        if (!settings.Games.ContainsKey(gameSlug) || HigherOrLowerResult.TryRead(result, settings.DailyQuestionCount) is not { } marks)
+        if (!settings.Games.ContainsKey(gameSlug) || HigherOrLowerResult.TryRead(result, settings.QuestionCount) is not { } marks)
         {
             return null;
         }

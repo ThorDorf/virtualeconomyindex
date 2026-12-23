@@ -37,6 +37,9 @@ public sealed record ItemListFilter(
     /// <summary>Only items that had a closing price in these days, the first and the last included, and that have a price now.</summary>
     public (DateOnly From, DateOnly Until)? PricedBetween { get; init; }
 
+    /// <summary>Only the items with these slugs; empty for all.</summary>
+    public IReadOnlyList<string> ItemSlugs { get; init; } = [];
+
     /// <summary>Whether the filter is one of the site's own and not typed by a visitor, so that its lists may be cached.</summary>
     public bool IsFixed { get; init; }
 }

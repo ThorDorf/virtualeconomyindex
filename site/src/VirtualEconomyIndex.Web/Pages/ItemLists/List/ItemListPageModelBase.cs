@@ -2,7 +2,6 @@ using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
-using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
@@ -142,7 +141,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
 
         // Items without pictures stand on their own 30 day line instead, so the change is that of the same days.
         // A few drawings among them do not make a page of pictures.
-        var hasPictures = rows.Count(row => !string.IsNullOrWhiteSpace(ItemDrawing.RealPicture(row.ImageSourceUrl))) * 2 > rows.Count;
+        var hasPictures = rows.Count(row => !string.IsNullOrWhiteSpace(row.ImageSourceUrl)) * 2 > rows.Count;
         var pockets = rows
             .Select(row => (Row: row, Card: CardOf(list.Game.Slug, row, PathOf(row))))
             .Where(entry => entry.Card is not null)
@@ -265,7 +264,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         return stage with
         {
             ImageKey = mover.ImageSourceUrl,
-            ImageAlternativeText = ItemDrawing.IsDrawing(mover.ImageSourceUrl) ? string.Empty : mover.Name,
+            ImageAlternativeText = mover.Name,
             Tint = services.PictureColour.GetHueStep(mover.ImageSourceUrl, list.Game.Slug),
             Number = services.Formatter.FormatPrice(mover.ReferencePrice!.Amount),
             ChangePercent = mover.ChangePercent24Hours,

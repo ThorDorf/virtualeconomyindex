@@ -42,6 +42,10 @@ public static class IconNames
     public const string Trash = "trash";
     public const string Gamepad = "gamepad";
     public const string Coins = "coins";
+    public const string TrendingUp = "trending-up";
+    public const string Scale = "scale";
+    public const string Calculator = "calculator";
+    public const string BookOpen = "book-open";
 
     /// <summary>Every icon name the sprite holds.</summary>
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
@@ -85,5 +89,9 @@ public static class IconNames
         Trash,
         Gamepad,
         Coins,
+        TrendingUp,
+        Scale,
+        Calculator,
+        BookOpen,
     };
 }

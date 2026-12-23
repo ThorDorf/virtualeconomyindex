@@ -26,6 +26,15 @@
   touch-action: pan-y;
 }
 
+/* The exact colour of an item that is a colour, such as a dye. */
+.item-stage__colour {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .item-stage .breadcrumb {
   margin: 0;
 }
@@ -97,6 +106,15 @@
   pointer-events: none;
 }
 
+/* Without a line below it the picture takes that room, and the stage is only as tall as it needs. */
+.item-stage:not(.item-stage--without-picture, :has(.stage-graph)) {
+  min-height: 36rem;
+}
+
+.item-stage:not(:has(.stage-graph)) .item-stage__image {
+  margin-block-end: calc(var(--spacing) * 6);
+}
+
 .item-stage__foot {
   display: flex;
   flex-direction: column;
@@ -114,7 +132,9 @@
   font-weight: 650;
 }
 
-.item-stage .price-display__value {
+/* The age stands in the line below, so an older price keeps its full strength here. */
+.item-stage .price-display[class] .price-display__value {
+  color: var(--color-ink);
   letter-spacing: -0.045em;
 }
 
@@ -207,7 +227,7 @@
   display: flex;
   flex-wrap: wrap;
   column-gap: calc(var(--spacing) * 6);
-  margin: 0 0 calc(var(--spacing) * 3) calc(var(--spacing) * -2);
+  margin: 0 0 calc(var(--spacing) * 3);
 }
 
 .item-stage__variants .choice-control__link {
@@ -340,6 +360,11 @@
     margin: 0;
   }
 
+  /* Without a line the picture has the room to itself. */
+  .item-stage:not(:has(.stage-graph)) .item-stage__image {
+    inset-block: calc(var(--spacing) * 10) 22%;
+  }
+
   .item-stage picture.item-stage__image > img {
     width: 100%;
     height: 100%;
@@ -360,6 +385,30 @@
 
   .item-stage__button {
     flex: 0 0 auto;
+  }
+
+  /* One row for what can be chosen, one for the price and the way to it. */
+  .item-stage--with-variants .item-stage__foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+
+  .item-stage--with-variants .item-stage__foot > section {
+    display: contents;
+  }
+
+  .item-stage--with-variants .item-stage__foot > section > * {
+    grid-column: 1;
+  }
+
+  .item-stage--with-variants .item-stage__foot > section > .item-stage__variants {
+    grid-column: 1 / -1;
+  }
+
+  .item-stage--with-variants .item-stage__actions {
+    grid-area: 2 / 2 / span 3;
+    align-self: end;
   }
 
   /* The words beside a button alone make room for it. */
@@ -517,5 +566,46 @@
   .stage-pair--screen .item-stage:not(:has(.stage-graph)) .item-stage__image {
     inset-block: 6rem 4.5rem;
     width: 68%;
+  }
+}
+
+/* Above a list the stage is a title: the first items stand on the first screen. */
+@media (width >= 48rem) {
+  .item-stage:has(+ .item-list-region) {
+    --stage-graph-foot: 7.5rem;
+    --stage-graph-height: 6rem;
+
+    min-height: 25rem;
+    padding-block-end: calc(var(--spacing) * 6);
+  }
+
+  .item-stage:has(+ .item-list-region) :is(h1, h2) {
+    font-size: clamp(2.5rem, 4.6vw, 4rem);
+  }
+
+  .item-stage:has(+ .item-list-region) .price-display--large {
+    font-size: 2.5rem;
+  }
+
+  .item-stage:has(+ .item-list-region) .item-stage__image {
+    inset-block: calc(var(--spacing) * 6) 24%;
+    width: 44%;
+  }
+}
+
+@media (width < 48rem) {
+  .item-stage:has(+ .item-list-region) {
+    min-height: 0;
+  }
+
+  .item-stage:has(+ .item-list-region) .item-stage__image {
+    flex: none;
+    height: 10rem;
+    min-height: 0;
+    margin-block: calc(var(--spacing) * 2) 5rem;
+  }
+
+  .item-stage:has(+ .item-list-region):not(:has(.stage-graph)) .item-stage__image {
+    margin-block-end: calc(var(--spacing) * 4);
   }
 }

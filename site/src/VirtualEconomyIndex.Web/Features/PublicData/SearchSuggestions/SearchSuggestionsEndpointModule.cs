@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Composition;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Search;
 using Microsoft.Net.Http.Headers;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
@@ -32,15 +33,17 @@ public sealed class SearchSuggestionsEndpointModule : IFeatureModule, IEndpointM
                 string? q,
                 HttpContext context,
                 ISearchQuery searchQuery,
+                IGameListQuery gameListQuery,
                 SearchSuggestionsMapper mapper,
                 IOptions<SearchSuggestionsOptions> options,
                 CancellationToken cancellationToken) =>
             {
                 var maximumOptions = options.Value.MaximumOptions;
                 var text = (q ?? string.Empty).Trim();
+                var gameNames = (await gameListQuery.GetAsync(cancellationToken)).Games.ToDictionary(game => game.Slug, game => game.Name, StringComparer.Ordinal);
                 var response = text.Length is < MinimumTextLength or > MaximumTextLength
                     ? SearchSuggestionsMapper.Empty
-                    : mapper.Map((await searchQuery.GetAsync(text, null, null, maximumOptions, cancellationToken)).Results, maximumOptions);
+                    : mapper.Map((await searchQuery.GetAsync(text, null, null, maximumOptions, cancellationToken)).Results, gameNames, maximumOptions);
 
                 context.Response.Headers[HeaderNames.CacheControl] = CacheControlHeaderBuilder.PrivateNoStore;
                 return Results.Json(response);

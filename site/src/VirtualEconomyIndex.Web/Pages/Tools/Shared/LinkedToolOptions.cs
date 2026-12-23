@@ -8,7 +8,7 @@ public sealed class LinkedToolOptions
 
     public string Path { get; set; } = string.Empty;
 
-    /// <summary>The drawing on its card.</summary>
+    /// <summary>The address of the picture on its card.</summary>
     public string? ImageKey { get; set; }
 
     /// <summary>The colour of its card: hue step 0 to 11.</summary>
