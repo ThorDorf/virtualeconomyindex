@@ -13,4 +13,6 @@
   <data name="ColumnLiquidity" xml:space="preserve"><value>Liquidity score</value></data>
   <data name="Heading.warframe" xml:space="preserve"><value>Price by rank</value></data>
   <data name="ColumnVariant.warframe" xml:space="preserve"><value>Rank</value></data>
+  <data name="Heading.albion" xml:space="preserve"><value>Price by enchantment</value></data>
+  <data name="ColumnVariant.albion" xml:space="preserve"><value>Tier</value></data>
 </root>

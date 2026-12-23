@@ -16,10 +16,10 @@
   <data name="SeenHoursAgo" xml:space="preserve"><value>seen {0} h ago</value></data>
   <data name="Heading.albion" xml:space="preserve"><value>The best trip</value></data>
   <data name="HeadingNoTrip.albion" xml:space="preserve"><value>No trip pays</value></data>
-  <data name="Trip.albion" xml:space="preserve"><value>Buy in {0} for {1} and offer it in {2} for {3}, the lowest price there. Fees are the 8% tax without Premium and 2.5% for the offer.</value></data>
+  <data name="Trip.albion" xml:space="preserve"><value>Buy in {0} for {1} and offer it in {2} for {3}.</value></data>
   <data name="NoTrip.albion" xml:space="preserve"><value>{0} is cheapest, at {1}. The dearest city is {2}, at {3}. After 10.5% fees that leaves less than you paid.</value></data>
   <data name="NoOrder.albion" xml:space="preserve"><value>{0} is cheapest, at {1}. Offers elsewhere are too far from the usual price to count.</value></data>
   <data name="MoreTrips.albion" xml:space="preserve"><value>More trips that pay</value></data>
-  <data name="MoreTripsNote.albion" xml:space="preserve"><value>What is left per piece after fees, once it sells. Players report the prices, so look in the game before you leave. Brecilien lies in the Mists and has no place on the map; it stands beside it.</value></data>
+  <data name="MoreTripsNote.albion" xml:space="preserve"><value>Per piece, after fees. Look in the game before you leave.</value></data>
   <data name="Route.albion" xml:space="preserve"><value>{0} to {1}</value></data>
 </root>
