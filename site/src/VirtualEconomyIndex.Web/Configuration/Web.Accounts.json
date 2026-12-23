@@ -11,7 +11,10 @@
   },
   "Alerts": {
     "RepeatCooldownMinutes": 1440,
-    "SuggestedPriceDropPercent": 10
+    "SuggestedPriceDropPercent": 10,
+    "SuggestedPriceChangesPercent": [ -20, -10, -5, 5, 10, 20 ],
+    "SuggestedMovesPercent": [ 5, 10, 20, 30 ],
+    "GraphDays": 90
   },
   "Plans": {
     "Free": {

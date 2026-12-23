@@ -3,7 +3,6 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
-using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.SourceHistory;
 
 namespace VirtualEconomyIndex.Data.Queries.Pricing;
@@ -193,15 +192,10 @@ internal sealed class ItemPriceListQuery(
         DateOnly lastDate,
         CancellationToken cancellationToken)
     {
-        // The provider cannot read a DATE column into DateOnly in a projection, so the date arrives as three numbers.
-        var rows = await context.Set<ReferencePriceDaily>()
-            .AsNoTracking()
-            .Where(daily => variantIdentifiers.Contains(daily.VariantIdentifier)
-                && daily.PriceDate >= firstDate && daily.PriceDate <= lastDate && daily.ClosePrice > 0)
-            .OrderBy(daily => daily.VariantIdentifier)
-            .ThenBy(daily => daily.PriceDate)
-            .Select(daily => new { daily.VariantIdentifier, daily.PriceDate.Year, daily.PriceDate.Month, daily.PriceDate.Day, Price = daily.ClosePrice!.Value })
-            .ToListAsync(cancellationToken);
-        return rows.ToLookup(row => row.VariantIdentifier, row => new ItemPriceListCloseReadModel(new DateOnly(row.Year, row.Month, row.Day), row.Price));
+        var closes = await DailyCloses.ReadAsync(context, variantIdentifiers, firstDate, lastDate, cancellationToken);
+        return closes
+            .SelectMany(variant => variant, (variant, close) => (VariantIdentifier: variant.Key, Close: close))
+            .Where(entry => entry.Close.Value > 0)
+            .ToLookup(entry => entry.VariantIdentifier, entry => new ItemPriceListCloseReadModel(entry.Close.Date, entry.Close.Value));
     }
 }

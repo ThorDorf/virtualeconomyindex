@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>Sign in | Virtual Economy Index</value></data>
   <data name="Heading" xml:space="preserve"><value>Sign in</value></data>
-  <data name="Lead" xml:space="preserve"><value>Enter your email address and we send you a link. There is no password, and the first link creates your account.</value></data>
+  <data name="Lead" xml:space="preserve"><value>We email you a link. No password.</value></data>
   <data name="EmailLabel" xml:space="preserve"><value>Email address</value></data>
   <data name="EmailInvalid" xml:space="preserve"><value>Enter an email address, for example name@example.com.</value></data>
   <data name="Submit" xml:space="preserve"><value>Email me a link</value></data>

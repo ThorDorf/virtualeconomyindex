@@ -6,9 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>Your price alerts | Virtual Economy Index</value></data>
   <data name="Heading" xml:space="preserve"><value>Your price alerts</value></data>
-  <data name="Lead" xml:space="preserve"><value>We check the prices every few minutes and email you when one is reached.</value></data>
-  <data name="LeadEmpty" xml:space="preserve"><value>Open an item, press "Email me at my price", and we watch it for you.</value></data>
-  <data name="FindItem" xml:space="preserve"><value>Find an item</value></data>
+  <data name="LeadEmpty" xml:space="preserve"><value>Pick an item, set your price.</value></data>
   <data name="Saved" xml:space="preserve"><value>Your alert is on.</value></data>
   <data name="EmailStopped" xml:space="preserve"><value>Our emails to you came back, so your alerts are waiting.</value></data>
   <data name="RestartEmail" xml:space="preserve"><value>Try again</value></data>

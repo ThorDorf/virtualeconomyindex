@@ -3,9 +3,13 @@
 @using VirtualEconomyIndex.Web.Components.ItemTint
 @using VirtualEconomyIndex.Web.Features.Accounts
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.AlertListModel> Text
+<require-style name="account-page" />
 <header class="page-header">
   <h1>@Text["Heading"]</h1>
-  <p>@Text[Model.Entries.Count == 0 ? "LeadEmpty" : "Lead"]</p>
+  @if (Model.Entries.Count == 0)
+  {
+    <p>@Text["LeadEmpty"]</p>
+  }
 </header>
 @if (Model.IsJustSaved)
 {
@@ -21,7 +25,12 @@
 }
 @if (Model.Entries.Count == 0)
 {
-  <p class="alert-list__start"><a button-variant="Primary" button-size="Large" href="/cs2/">@Text["FindItem"]</a></p>
+  <ul class="item-grid item-grid--four-columns">
+    @foreach (var item in Model.Suggestions)
+    {
+      <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" /></li>
+    }
+  </ul>
 }
 else
 {
@@ -43,6 +52,10 @@ else
           <p class="alert-list__condition">@Model.Condition(entry) <vc:badge text="@Model.StateText(entry.Alert)" variant="@VirtualEconomyIndex.Web.Pages.Account.AlertListModel.StateVariant(entry.Alert)" /></p>
           <p class="alert-list__detail numeric">@Model.Detail(entry)</p>
         </div>
+        @if (Model.Graphs.TryGetValue(entry.Alert.Identifier, out var graph))
+        {
+          <div class="alert-list__graph" data-item-tint="@ItemTintColour.AttributeValue(Model.Tint(entry))"><partial name="_AlertGraph" model="(graph, false)" /></div>
+        }
         <form class="alert-list__actions" method="post" asp-antiforgery="true" action="@AccountPaths.Alerts">
           <input type="hidden" name="alert" value="@entry.Alert.Identifier">
           @if (entry.Item is not null)

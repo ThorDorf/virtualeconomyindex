@@ -3,15 +3,11 @@
   <PropertyGroup>
     <!-- Decision HOST-1: the site runs inside the IIS worker process; the arbitrage application is the suite's out-of-process one. -->
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
-    <!-- The web default keeps one memory heap per processor; the host has 1 GB for the whole suite (HOST-1). -->
+    <!-- The web default keeps one large heap per processor. The hosting plan has 1 GB for the whole suite, so one small heap it is. -->
     <ServerGarbageCollection>false</ServerGarbageCollection>
-    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <!-- Measuring running code to optimise it further costs 20 MB here and made no page faster. -->
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
-
-  <ItemGroup>
-    <!-- 0 to 9: from this share of holes in the heap (50 percent) it is packed together, so that memory goes back to the host. -->
-    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
-  </ItemGroup>
 
   <!--
     Publishing for the simply.com suite: self-contained win-x86 (decisions HOST-1 and HOST-5). Only when publishing
