@@ -31,8 +31,11 @@ public sealed partial class SteamListingHistoryClient(
     public async Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken) =>
         (await GetDailySeriesWithRelatedAsync(gameSlug, marketHashName, cancellationToken).ConfigureAwait(false)).GetValueOrDefault(marketHashName) ?? [];
 
+    public async Task<IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>>> GetDailySeriesWithRelatedAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken) =>
+        (await GetItemHistoryAsync(gameSlug, marketHashName, cancellationToken).ConfigureAwait(false)).SeriesByName;
+
     // The game argument is the source game key placed in the address (730 for Counter-Strike 2), as for Skinport.
-    public async Task<IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>>> GetDailySeriesWithRelatedAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken)
+    public async Task<SourceItemHistory> GetItemHistoryAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(gameSlug);
         ArgumentException.ThrowIfNullOrWhiteSpace(marketHashName);
@@ -51,7 +54,7 @@ public sealed partial class SteamListingHistoryClient(
         SteamListingHistoryParseResult result = SteamListingHistoryPageParser.Parse(page);
 
         LogParsed(result.SeriesByName.Count, result.SkippedPointCount);
-        return result.SeriesByName;
+        return new SourceItemHistory(result.SeriesByName, result.OutfitsByName.GetValueOrDefault(marketHashName));
     }
 
     /// <summary>The listing page has no statistics for a whole game: there is nothing to return.</summary>

@@ -5,13 +5,16 @@ using VirtualEconomyIndex.Ingestion.History.Contract;
 
 namespace VirtualEconomyIndex.Ingestion.History.SteamListingHistory;
 
-/// <summary>The daily series read from one listing page, by market hash name, and the number of points that were skipped.</summary>
-public sealed record SteamListingHistoryParseResult(IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>> SeriesByName, int SkippedPointCount);
+/// <summary>The daily series and the outfits read from one listing page, by market hash name, and the number of points that were skipped.</summary>
+public sealed record SteamListingHistoryParseResult(
+    IReadOnlyDictionary<string, IReadOnlyList<SourceDailyPoint>> SeriesByName,
+    IReadOnlyDictionary<string, SourceItemOutfit> OutfitsByName,
+    int SkippedPointCount);
 
 /// <summary>
 /// Reads the price histories out of a public listing page. The page carries its data as a JSON text inside a JSON string,
 /// <c>"queryData":"{\"queries\":[...]}"</c>. A query with the key <c>["market", "pricehistory", application, name]</c> holds the history
-/// of one market hash name, and the page of one weapon finish holds one for every exterior, StatTrak and Souvenir version. Hourly
+/// of one market hash name, the one with <c>description</c> in its place describes the item, and the page of one weapon finish holds one for every exterior, StatTrak and Souvenir version. Hourly
 /// points are aggregated to one point per Coordinated Universal Time day. Pure: no network, no conversion.
 /// </summary>
 public static class SteamListingHistoryPageParser
@@ -19,6 +22,7 @@ public static class SteamListingHistoryPageParser
     public const string PriceKind = "MedianSale";
 
     private const string PriceHistoryQueryName = "pricehistory";
+    private const string DescriptionQueryName = "description";
 
     /// <exception cref="InvalidDataException">The page has no query data: Steam has changed the page, or answered with another one.</exception>
     /// <exception cref="JsonException">The query data is not JSON.</exception>
@@ -54,6 +58,7 @@ public static class SteamListingHistoryPageParser
     private static SteamListingHistoryParseResult ReadQueries(JsonElement queryData)
     {
         Dictionary<string, IReadOnlyList<SourceDailyPoint>> seriesByName = new(StringComparer.Ordinal);
+        Dictionary<string, SourceItemOutfit> outfitsByName = new(StringComparer.Ordinal);
         int skippedPointCount = 0;
         if (queryData.ValueKind != JsonValueKind.Object
             || !queryData.TryGetProperty("queries", out JsonElement queries)
@@ -64,7 +69,17 @@ public static class SteamListingHistoryPageParser
 
         foreach (JsonElement query in queries.EnumerateArray())
         {
-            if (ReadPriceHistoryName(query) is not { } name
+            if (ReadName(query, DescriptionQueryName) is { } describedName)
+            {
+                if (SteamItemDescriptionReader.ReadOutfit(query, describedName) is { } outfit)
+                {
+                    outfitsByName[describedName] = outfit;
+                }
+
+                continue;
+            }
+
+            if (ReadName(query, PriceHistoryQueryName) is not { } name
                 || !query.TryGetProperty("state", out JsonElement state)
                 || state.ValueKind != JsonValueKind.Object
                 || !state.TryGetProperty("data", out JsonElement data)
@@ -94,18 +109,18 @@ public static class SteamListingHistoryPageParser
             seriesByName[name] = Aggregate(points, currencyCode);
         }
 
-        return new SteamListingHistoryParseResult(seriesByName, skippedPointCount);
+        return new SteamListingHistoryParseResult(seriesByName, outfitsByName, skippedPointCount);
     }
 
-    /// <summary>The market hash name of a price history query; null for every other query.</summary>
-    private static string? ReadPriceHistoryName(JsonElement query)
+    /// <summary>The market hash name of a query of this name; null for every other query.</summary>
+    private static string? ReadName(JsonElement query, string queryName)
     {
         if (query.ValueKind != JsonValueKind.Object
             || !query.TryGetProperty("queryKey", out JsonElement key)
             || key.ValueKind != JsonValueKind.Array
             || key.GetArrayLength() != 4
             || key[1].ValueKind != JsonValueKind.String
-            || !key[1].ValueEquals(PriceHistoryQueryName)
+            || !key[1].ValueEquals(queryName)
             || key[3].ValueKind != JsonValueKind.String)
         {
             return null;

@@ -36,7 +36,7 @@ public sealed class EditorialShowcaseBuilder(
     {
         ArgumentNullException.ThrowIfNull(document);
 
-        foreach (var itemSlug in document.FrontMatter.RelatedItems)
+        foreach (var itemSlug in ItemsToShow(document))
         {
             if (await itemPageQuery.GetAsync(GameSlug(document), itemSlug, cancellationToken) is { } item)
             {
@@ -54,8 +54,8 @@ public sealed class EditorialShowcaseBuilder(
     {
         ArgumentNullException.ThrowIfNull(document);
 
-        if (document.FrontMatter.RelatedItems.Count > 0
-            && await itemPageQuery.GetAsync(GameSlug(document), document.FrontMatter.RelatedItems[0], cancellationToken) is { Item.ImageSourceUrl: { Length: > 0 } imageKey })
+        if (ItemsToShow(document) is { Count: > 0 } itemSlugs
+            && await itemPageQuery.GetAsync(GameSlug(document), itemSlugs[0], cancellationToken) is { Item.ImageSourceUrl: { Length: > 0 } imageKey })
         {
             return new EditorialPicture(imageKey, pictureColour.GetHueStep(imageKey));
         }
@@ -63,11 +63,18 @@ public sealed class EditorialShowcaseBuilder(
         return FindPicture(document);
     }
 
+    /// <summary>The items a text opens with. A glossary term with a drawing of its own opens with that: one skin says little about a word such as "reference price".</summary>
+    private IReadOnlyList<string> ItemsToShow(ContentDocument document) =>
+        document.FrontMatter.Type == ContentFileType.Glossary && options.Value.Drawings.ContainsKey(AddressEnd(document)) ? [] : document.FrontMatter.RelatedItems;
+
+    /// <summary>The last part of the address of a text.</summary>
+    private static string AddressEnd(ContentDocument document) => document.UrlPath.Trim('/').Split('/')[^1];
+
     /// <summary>Our own drawing for a text without an item: the one chosen for its address, else the one of its game.</summary>
     private EditorialPicture FindPicture(ContentDocument document)
     {
         var gameSlug = document.FrontMatter.Game?.ToGameSlug() ?? string.Empty;
-        if (options.Value.Drawings.TryGetValue(document.UrlPath.Trim('/').Split('/')[^1], out var drawing) || options.Value.GameDrawings.TryGetValue(gameSlug, out drawing))
+        if (options.Value.Drawings.TryGetValue(AddressEnd(document), out var drawing) || options.Value.GameDrawings.TryGetValue(gameSlug, out drawing))
         {
             var key = ItemDrawing.Prefix + drawing;
             return new EditorialPicture(key, pictureColour.GetHueStep(key));

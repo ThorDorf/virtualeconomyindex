@@ -1,4 +1,5 @@
 using System.Net;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc;
@@ -41,6 +42,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
     private readonly ToolCatalogue toolCatalogue;
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IEditorialShowcaseBuilder showcaseBuilder;
+    private readonly IGameListQuery gameListQuery;
     private readonly IStringLocalizer<GlossaryTermModel> text;
 
     public GlossaryTermModel(
@@ -51,6 +53,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         ToolCatalogue toolCatalogue,
         IStringLocalizerFactory localizerFactory,
         IEditorialShowcaseBuilder showcaseBuilder,
+        IGameListQuery gameListQuery,
         IStringLocalizer<GlossaryTermModel> text)
         : base(contentDocumentService, pagePatternBuilder)
     {
@@ -59,6 +62,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         ArgumentNullException.ThrowIfNull(toolCatalogue);
         ArgumentNullException.ThrowIfNull(localizerFactory);
         ArgumentNullException.ThrowIfNull(showcaseBuilder);
+        ArgumentNullException.ThrowIfNull(gameListQuery);
         ArgumentNullException.ThrowIfNull(text);
 
         this.contentDocumentService = contentDocumentService;
@@ -68,6 +72,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         this.toolCatalogue = toolCatalogue;
         this.localizerFactory = localizerFactory;
         this.showcaseBuilder = showcaseBuilder;
+        this.gameListQuery = gameListQuery;
         this.text = text;
     }
 
@@ -141,7 +146,9 @@ public sealed class GlossaryTermModel : EditorialPageModel
             return [];
         }
 
+        var games = await gameListQuery.GetAsync(cancellationToken);
         var termByPath = (await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken))
+            .Where(summary => GameGroups.IsOpen(summary.GameSlug, games))
             .GroupBy(summary => summary.UrlPath, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var candidates = frontMatter.RelatedTerms
@@ -159,7 +166,8 @@ public sealed class GlossaryTermModel : EditorialPageModel
     {
         var naming = new List<LinkCandidate>();
         var others = new List<LinkCandidate>();
-        foreach (var summary in await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken))
+        var games = await gameListQuery.GetAsync(cancellationToken);
+        foreach (var summary in (await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken)).Where(article => GameGroups.IsOpen(article.GameSlug, games)))
         {
             var article = await contentDocumentService.GetByUrlPathAsync(summary.UrlPath, cancellationToken);
             var isNaming = article?.FrontMatter.RelatedTerms.Contains(termSlug, StringComparer.Ordinal) == true;

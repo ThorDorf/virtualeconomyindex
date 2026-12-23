@@ -73,8 +73,8 @@ public sealed class GlossaryTermModelTests
     [Fact]
     public async Task Related_terms_are_the_published_ones_with_their_titles_up_to_the_configured_maximum()
     {
-        var document = Term("float-value", "Float value", relatedTerms: ["wear", "unpublished", "factory-new", "minimal-wear", "field-tested"]);
-        var summaries = new[] { Summary("wear", "Wear (exterior)"), Summary("factory-new", "Factory New"), Summary("minimal-wear", "Minimal Wear"), Summary("field-tested", "Field-Tested") };
+        var document = Term("float-value", "Float value", relatedTerms: ["wear", "unpublished", "isk", "factory-new", "minimal-wear", "field-tested"]);
+        var summaries = new[] { Summary("wear", "Wear (exterior)"), Summary("isk", "ISK", gameSlug: "not-open"), Summary("factory-new", "Factory New"), Summary("minimal-wear", "Minimal Wear"), Summary("field-tested", "Field-Tested") };
         var model = CreateModel(new FakeDocumentService([document], summaries, pageSize: 2));
 
         await model.OnGetAsync("float-value", CancellationToken.None);
@@ -118,6 +118,7 @@ public sealed class GlossaryTermModelTests
             new ToolCatalogue([]),
             LocalizerFactory,
             new ArticleTestSupport.FakeShowcaseBuilder(),
+            ArticleTestSupport.ReleasedGames,
             Localizer<GlossaryTermModel>());
         model.PageContext = new PageContext
         {

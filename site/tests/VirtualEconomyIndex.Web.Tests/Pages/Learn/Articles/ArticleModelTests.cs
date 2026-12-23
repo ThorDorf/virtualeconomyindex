@@ -89,9 +89,9 @@ public sealed class ArticleModelTests
     }
 
     [Fact]
-    public async Task Related_articles_leave_out_the_article_itself_and_put_the_same_game_first()
+    public async Task Related_articles_leave_out_the_article_itself_and_games_that_are_not_open_and_put_the_same_game_first()
     {
-        ContentSummary[] summaries = [Summary("float", "Float"), Summary("general", "General", gameSlug: null), Summary("a", "Article A"), Summary("b", "Article B"), Summary("c", "Article C")];
+        ContentSummary[] summaries = [Summary("float", "Float"), Summary("charizard", "Charizard", gameSlug: "not-open"), Summary("general", "General", gameSlug: null), Summary("a", "Article A"), Summary("b", "Article B"), Summary("c", "Article C")];
         var model = CreateModel(new FakeDocumentService([Article("float", "Float")], summaries, pageSize: 2));
 
         await model.OnGetAsync("float", CancellationToken.None);
@@ -157,6 +157,7 @@ public sealed class ArticleModelTests
             LinkModuleBuilder(),
             new ToolCatalogue([]),
             new FakeShowcaseBuilder(),
+            ReleasedGames,
             LocalizerFactory,
             Options.Create(new LearnOptions { ContentsMinimumWords = contentsMinimumWords }),
             Localizer<ArticleModel>())

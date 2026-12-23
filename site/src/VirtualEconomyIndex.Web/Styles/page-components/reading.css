@@ -70,7 +70,7 @@
   margin-block: 1.25em;
 }
 
-.prose > h2 {
+:is(.prose, .prose > section) > h2 {
   margin-block: calc(var(--spacing) * 16) calc(var(--spacing) * 4);
   text-wrap: balance;
   scroll-margin-block-start: calc(var(--spacing) * 20);
@@ -95,10 +95,18 @@
 }
 
 /* What the numbers are and where they come from stands right below them. */
-.prose > :is(table, figure, div, section) + p:has(> small:only-child) {
+.prose > :is(table, figure, div, section, .data-table__all-columns) + p:has(> small:only-child) {
+  max-width: var(--reading-wide);
+  color: var(--color-ink-muted);
+}
+
+.prose > .data-table__all-columns {
   max-width: var(--reading-wide);
   margin-block-start: calc(var(--spacing) * -7);
-  color: var(--color-ink-muted);
+}
+
+.prose > :is(table, figure, div, section) + p:has(> small:only-child) {
+  margin-block-start: calc(var(--spacing) * -7);
 }
 
 .prose > p > small:only-child {
@@ -247,7 +255,7 @@
     line-height: 1.7;
   }
 
-  .prose > h2 {
+  :is(.prose, .prose > section) > h2 {
     margin-block: calc(var(--spacing) * 20) calc(var(--spacing) * 5);
     font-size: 2.25rem;
     line-height: 1.15;
@@ -311,6 +319,10 @@
 }
 
 @media (width >= 48rem) {
+  .item-stage:has(~ .text-group) {
+    min-height: 34rem;
+  }
+
   .item-stage:has(~ .text-group) .item-stage__foot {
     max-width: 44%;
     margin-block-start: calc(var(--spacing) * 6);
@@ -367,6 +379,12 @@
   margin: calc(var(--spacing) * 6) 0 0;
   padding: 0;
   list-style: none;
+}
+
+@media (width < 48rem) {
+  .article-links .term-list.term-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 .term-list > li {
@@ -438,31 +456,8 @@
 }
 
 /* A term: the definition is on the stage, the text stands in the reading column. */
-.glossary-term.glossary-term {
-  max-width: none;
-  padding-block-start: calc(var(--spacing) * 12);
-  font-size: 1.125rem;
-  line-height: 1.65;
-}
-
-.glossary-term.glossary-term > * {
+.glossary-term.glossary-term > section {
   max-width: var(--container-prose);
-  margin-inline: auto;
-}
-
-.glossary-term.glossary-term h2 {
-  margin-block: calc(var(--spacing) * 12) calc(var(--spacing) * 3);
-  font-size: var(--text-heading-2);
-  line-height: 1.2;
-}
-
-.glossary-term.glossary-term > h2:first-child {
-  margin-block-start: 0;
-}
-
-.glossary-term__definition {
-  font-size: var(--text-lead);
-  line-height: var(--text-lead--line-height);
 }
 
 /* The overview of the methods: every list is a grid of cards, the whole card is the link. */
