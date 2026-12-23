@@ -214,18 +214,30 @@ public sealed class HomeModel : PublicPageModel
             showpiece?.ItemName);
     }
 
-    /// <summary>A rise of one game, a fall of the next, until the tile is full. It asks for the lists of <c>/movers/</c>, which are cached.</summary>
+    /// <summary>
+    /// A rise of one game, a fall of the next; when few games moved, the next moves of the same games fill the tile.
+    /// It asks for the lists of <c>/movers/</c>, which are cached.
+    /// </summary>
     private async Task LoadMovesAsync(CancellationToken cancellationToken)
     {
         var overview = await moversQuery.GetAsync(moversOptions.Value.OverviewItemsPerDirection, moversOptions.Value.OverviewWallItemCount, cancellationToken);
         var moves = overview.Games
-            .SelectMany((game, index) => index % 2 == 0 ? game.Gainers.Concat(game.Losers).Take(1) : game.Losers.Concat(game.Gainers).Take(1), (game, item) => (Game: game, Item: item))
-            .Where(move => !string.IsNullOrWhiteSpace(move.Item.ImageSourceUrl))
+            .SelectMany((game, index) => Alternate(index % 2 == 0 ? game.Gainers : game.Losers, index % 2 == 0 ? game.Losers : game.Gainers)
+                .Where(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl))
+                .Select((item, rank) => (Game: game, Item: item, Rank: rank)))
+            .OrderBy(move => move.Rank)
             .Take(options.MoveCount)
             .ToList();
         AreMovesOfToday = moves.All(move => move.Game.WindowKey == MoversWindowKeys.Hours24);
         Moves = [.. moves.Select(move => new HomeMove(move.Item.ItemName, move.Game.Name, move.Item.ImageSourceUrl!, move.Item.ChangePercent, move.Game.WindowKey))];
     }
+
+    /// <summary>One of the first list, one of the second, and so on; what is left of the longer list follows.</summary>
+    private static IEnumerable<T> Alternate<T>(IReadOnlyList<T> first, IReadOnlyList<T> second) =>
+        first.Select((item, index) => (Item: item, Position: 2 * index))
+            .Concat(second.Select((item, index) => (Item: item, Position: (2 * index) + 1)))
+            .OrderBy(entry => entry.Position)
+            .Select(entry => entry.Item);
 
     private async Task LoadOverviewAsync(Dictionary<string, GameShowpieceReadModel> showpieces, CancellationToken cancellationToken)
     {
