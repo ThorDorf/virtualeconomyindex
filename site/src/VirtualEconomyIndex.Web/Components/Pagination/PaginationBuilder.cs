@@ -2,13 +2,18 @@ namespace VirtualEconomyIndex.Web.Components.Pagination;
 
 /// <summary>
 /// Computes the entries of a pagination bar (design document section 4.3): Previous, the first page, up to five pages
-/// centred on the current page, the last page and Next, with an ellipsis wherever page numbers are skipped.
+/// centred on the current page, the last page and Next, with an ellipsis beside the pages around the current one.
+/// A long list also links every tenth page, and such a page more neighbours, so that every page is two clicks from the
+/// first one: search engines rarely follow a chain of twenty "Next" links to the items at its end.
 /// The class has no dependencies and writes no text, so it can be tested without a web host.
 /// </summary>
 public static class PaginationBuilder
 {
     /// <summary>The number of page numbers on each side of the current page (two, so five in all).</summary>
     public const int NeighbourRadius = 2;
+
+    /// <summary>The distance between the further pages that are linked; a multiple of it when that would be more than ten links.</summary>
+    public const int JumpStep = 10;
 
     private const string PageQueryParameter = "page";
 
@@ -31,31 +36,28 @@ public static class PaginationBuilder
             entries.Add(CreatePageEntry(PaginationEntryKind.Previous, model, currentPage - 1, false));
         }
 
-        var windowStart = Math.Max(1, currentPage - NeighbourRadius);
-        var windowEnd = Math.Min(lastPage, currentPage + NeighbourRadius);
+        var step = JumpStep * (int)Math.Ceiling(lastPage / (double)(JumpStep * JumpStep));
+        var radius = currentPage % step == 0 ? JumpStep / 2 : NeighbourRadius;
+        var windowStart = Math.Max(1, currentPage - radius);
+        var windowEnd = Math.Min(lastPage, currentPage + radius);
+        var pageNumbers = Enumerable.Range(windowStart, windowEnd - windowStart + 1)
+            .Concat(Enumerable.Range(1, lastPage / step).Select(jump => jump * step))
+            .Append(1)
+            .Append(lastPage)
+            .Distinct()
+            .Order();
 
-        if (windowStart > 1)
+        var previousPage = 0;
+        foreach (var page in pageNumbers)
         {
-            entries.Add(CreatePageEntry(PaginationEntryKind.Page, model, 1, false));
-            if (windowStart > 2)
+            var bordersWindow = page == windowStart || previousPage == windowEnd;
+            if (bordersWindow && previousPage > 0 && page > previousPage + 1)
             {
                 entries.Add(CreateEllipsis());
             }
-        }
 
-        for (var page = windowStart; page <= windowEnd; page++)
-        {
             entries.Add(CreatePageEntry(PaginationEntryKind.Page, model, page, page == currentPage));
-        }
-
-        if (windowEnd < lastPage)
-        {
-            if (windowEnd < lastPage - 1)
-            {
-                entries.Add(CreateEllipsis());
-            }
-
-            entries.Add(CreatePageEntry(PaginationEntryKind.Page, model, lastPage, false));
+            previousPage = page;
         }
 
         if (currentPage < lastPage)

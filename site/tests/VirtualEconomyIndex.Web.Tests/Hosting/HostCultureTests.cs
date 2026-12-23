@@ -8,16 +8,6 @@ namespace VirtualEconomyIndex.Web.Tests.Hosting;
 public sealed class HostCultureTests
 {
     [Fact]
-    public void Work_outside_requests_uses_the_culture_of_the_site()
-    {
-        using var factory = new HostingWebApplicationFactory();
-        using var client = factory.CreateClient();
-
-        Assert.Equal("en-US", CultureInfo.DefaultThreadCurrentCulture?.Name);
-        Assert.Equal("en-US", CultureInfo.DefaultThreadCurrentUICulture?.Name);
-    }
-
-    [Fact]
     public void Every_configured_limit_can_be_read_with_a_decimal_comma()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("da-DK");

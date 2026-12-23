@@ -41,7 +41,7 @@ public sealed class IndexModel(
             return NotFound();
         }
 
-        var page = await indexPageQuery.GetAsync(indexSlug, cancellationToken);
+        var page = await indexPageQuery.GetIncludingDraftAsync(indexSlug, cancellationToken);
         if (page is null)
         {
             return NotFound();
@@ -91,6 +91,12 @@ public sealed class IndexModel(
         {
             Metadata.OpenGraph.ImagePath = shareCardLinks.ForIndex(index.Slug);
             Metadata.OpenGraph.ImageAlternativeText = index.Name;
+        }
+
+        // Before the first value there is no data to describe.
+        if (index.CurrentValue is null && page.LastFinalClose is null)
+        {
+            return;
         }
 
         var facts = new DatasetFacts(

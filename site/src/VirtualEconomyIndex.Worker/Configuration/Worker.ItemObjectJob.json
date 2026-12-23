@@ -47,7 +47,7 @@
       "sword": [ "sword", "longsword", "scimitar", "blade", "rapier", "katana", "fang", "greatsword", "shortsword", "godsword", "khopesh", "hilt", "blackjack", "salamander", "voidwaker", "tecpatl" ],
       "bow": [ "bow", "shortbow", "longbow", "crossbow", "arrow", "bolt", "blowpipe", "quiver", "limbs", "stock", "arrowtips", "arrowheads", "bolttips", "ballista", "brutal", "cannonball", "grapple" ],
       "shield": [ "shield", "sq", "kiteshield", "defender", "buckler", "ward", "vambraces", "gauntlets", "gloves", "bracers", "spikes" ],
-      "helmet": [ "helm", "helmet", "hat", "mask", "hood", "coif", "cap", "faceguard", "headband", "boater", "mitre", "snelm", "beret", "cavalier", "wig", "bandana", "beard", "antler", "lantern", "cowl" ],
+      "helmet": [ "helm", "helmet", "hat", "mask", "hood", "coif", "cap", "faceguard", "headband", "boater", "mitre", "snelm", "beret", "cavalier", "wig", "bandana", "beard", "antler", "cowl" ],
       "ring": [ "ring", "amulet", "necklace", "bracelet", "earring", "earrings", "brooch", "pendant" ],
       "book": [ "book", "tome", "codex", "page", "skillbook", "pages", "journal", "manual" ],
       "scroll": [ "scroll", "map", "blueprint", "contract", "deed", "recipe", "pattern", "letter", "schematic", "fragment", "teleport", "clue", "datacore" ],
@@ -70,7 +70,13 @@
       "whip": [ "whip", "tentacle" ],
       "armour": [ "armour", "armor", "platebody", "body", "chainbody", "chestplate", "breastplate", "chestguard", "cuirass", "brassard", "hauberk", "torso", "tunic", "plate", "harness" ],
       "boots": [ "boots", "shoes", "sandals", "slippers", "greaves", "sabatons", "feet" ],
-      "legs": [ "platelegs", "legs", "leggings", "tassets", "plateskirt", "chaps", "trousers", "cuisses", "skirt", "chainskirt", "cuisse" ]
+      "legs": [ "platelegs", "legs", "leggings", "tassets", "plateskirt", "chaps", "trousers", "cuisses", "skirt", "chainskirt", "cuisse" ],
+      "chair": [ "chair", "armchair", "sofa", "bench", "stool", "throne", "couch", "seat", "bed", "cushion" ],
+      "table": [ "table", "desk", "counter", "stall", "workbench", "cabinet", "shelf", "bookshelf", "cupboard", "dresser", "wardrobe" ],
+      "lantern": [ "lantern", "lamp", "torch", "candle", "candles", "candelabra", "chandelier", "brazier" ],
+      "lute": [ "lute", "harp", "fiddle", "flute", "drum", "harpsichord", "piano", "violin", "guitar", "lyre", "trumpet" ],
+      "trophy": [ "trophy", "statue", "sculpture", "bust", "figurine", "monument" ],
+      "horseshoe": [ "horse", "mount", "saddle", "bridle", "mule", "ox", "horseshoe" ]
     },
     "Games": {
       "osrs": { "UsualObject": "coins" },
@@ -137,7 +143,7 @@
           "gear": [ "barrel", "receiver", "stock", "link", "handle", "grip", "string", "limb", "limbs", "chassis", "neuroptics", "systems", "head", "guard", "boot", "pouch", "band", "buckle" ]
         }
       },
-      "ffxiv": { "UsualObject": "crate" },
+      "ffxiv": { "UsualObject": "crate", "CategoryUsualObjects": { "furnishings": "chair" } },
       "eve": {
         "UsualObject": "gear",
         "CategoryObjects": { "ships": "ship", "skills": "book", "blueprints-and-reactions": "scroll", "drones": "gear", "apparel": "cloth" }
