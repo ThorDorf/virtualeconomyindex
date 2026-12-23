@@ -13,7 +13,7 @@ public sealed class HistoryBackcastSeriesTests
         var firstDay = new DateOnly(2026, 12, 12);
         var options = new HistoryBackcastJobOptions { MaximumOutlierFactor = 2, OutlierNeighbourPrices = 5, MaximumGapDays = 7, MinimumPriceDays = 10 };
         options.SourcePriority.Add("PathOfExile2");
-        options.SourceRules["PathOfExile2"] = new HistoryBackcastSourceRule { MinimumPriceDays = 5, MaximumOutlierFactor = 4 };
+        options.SourceRules["PathOfExile2"] = new HistoryBackcastSourceRule { MinimumPriceDays = 5, MaximumOutlierFactor = 5 };
 
         var days = HistoryBackcastSeries.Create(
             1,

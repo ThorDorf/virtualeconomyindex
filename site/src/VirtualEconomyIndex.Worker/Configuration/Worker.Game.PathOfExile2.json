@@ -6,7 +6,7 @@
   },
   "HistoryBackcast": {
     "SourceRules": {
-      "PathOfExile2": { "MinimumPriceDays": 5, "MaximumOutlierFactor": 4 }
+      "PathOfExile2": { "MinimumPriceDays": 5, "MaximumOutlierFactor": 5 }
     }
   },
   "GameRelease": {
