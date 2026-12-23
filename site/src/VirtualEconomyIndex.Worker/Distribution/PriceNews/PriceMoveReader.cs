@@ -35,9 +35,7 @@ internal sealed class PriceMoveReader(VirtualEconomyIndexDbContext context, IOpt
                 select new
                 {
                     GameSlug = game.Slug,
-                    GameName = game.Name,
                     CurrencyCode = context.Set<Currency>().Where(currency => currency.Identifier == game.NativeCurrencyIdentifier).Select(currency => currency.Code).FirstOrDefault(),
-                    mover.Direction,
                     mover.VariantIdentifier,
                     ItemName = item.Name,
                     variant.Label,
@@ -45,6 +43,7 @@ internal sealed class PriceMoveReader(VirtualEconomyIndexDbContext context, IOpt
                     PagePath = containerPage.UrlPath ?? itemPage.UrlPath,
                     mover.Price,
                     mover.ChangePercent,
+                    item.ImageSourceUrl,
                 })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
@@ -53,13 +52,12 @@ internal sealed class PriceMoveReader(VirtualEconomyIndexDbContext context, IOpt
             .DistinctBy(row => row.PagePath)
             .Select(row => new PriceMove(
                 row.GameSlug,
-                row.GameName,
                 row.CurrencyCode ?? Dollar,
-                row.Direction,
                 row.VariantIdentifier,
                 row.HasOtherVersions ? $"{row.ItemName} ({row.Label})" : row.ItemName,
                 row.PagePath!,
                 row.Price,
-                row.ChangePercent))];
+                row.ChangePercent,
+                row.ImageSourceUrl))];
     }
 }

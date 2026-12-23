@@ -78,7 +78,7 @@ public sealed class BlueskyChannelAdapter(IHttpClientFactory clients, IOptions<B
                 ["$type"] = "app.bsky.embed.images",
                 ["images"] = new[]
                 {
-                    new { alt = post.AlternativeText, image = blob, aspectRatio = new { width = PriceCardSvg.Width, height = PriceCardSvg.Height } },
+                    new { alt = post.AlternativeText, image = blob, aspectRatio = new { width = PriceCardSvg.Size, height = PriceCardSvg.Size } },
                 },
             },
         };

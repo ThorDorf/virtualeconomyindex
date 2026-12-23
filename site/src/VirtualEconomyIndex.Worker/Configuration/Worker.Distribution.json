@@ -46,95 +46,271 @@
       "MinimumChangePercent": 3,
       "MaximumChangePercent": 60,
       "MaximumAgeHours": 6,
-      "MovesPerDirection": 3,
       "DaysBetweenPostsOfAnItem": 14,
       "HistoryDays": 90,
       "MinimumHistoryPoints": 45,
+      "PostsPerTypeAndGamePerDay": 3,
+      "CandidatesPerGame": 12,
+      "KnownItemWeight": 4,
+      "MinimumQuestionRatio": 1.2,
+      "MaximumQuestionRatio": 4,
+      "MinimumSwapRatio": 3,
+      "DrawingWords": {
+        "crate": [
+          "Case",
+          "crate",
+          "chest"
+        ],
+        "crown": [
+          "partyhat",
+          "crown",
+          "tiara"
+        ],
+        "whip": [
+          "whip"
+        ],
+        "scythe": [
+          "scythe"
+        ],
+        "bow": [
+          "bow",
+          "shortbow",
+          "longbow"
+        ],
+        "sword": [
+          "sword",
+          "longsword",
+          "godsword",
+          "greatsword"
+        ],
+        "dagger": [
+          "dagger"
+        ],
+        "axe": [
+          "axe",
+          "battleaxe",
+          "hatchet"
+        ],
+        "pickaxe": [
+          "pickaxe"
+        ],
+        "hammer": [
+          "maul",
+          "warhammer",
+          "hammer"
+        ],
+        "spear": [
+          "spear",
+          "lance"
+        ],
+        "staff": [
+          "staff",
+          "wand",
+          "battlestaff"
+        ],
+        "shield": [
+          "shield",
+          "kiteshield"
+        ],
+        "helmet": [
+          "helm",
+          "helmet"
+        ],
+        "legs": [
+          "platelegs"
+        ],
+        "boots": [
+          "boots"
+        ],
+        "ring": [
+          "ring"
+        ],
+        "book": [
+          "book",
+          "tome",
+          "codex"
+        ],
+        "scroll": [
+          "scroll"
+        ],
+        "potion": [
+          "potion",
+          "brew"
+        ],
+        "bone": [
+          "bone",
+          "bones"
+        ],
+        "log": [
+          "logs"
+        ],
+        "ore": [
+          "ore"
+        ],
+        "ingot": [
+          "bar",
+          "ingot"
+        ],
+        "rune": [
+          "rune"
+        ],
+        "orb": [
+          "orb"
+        ],
+        "key": [
+          "key"
+        ],
+        "seed": [
+          "seed"
+        ],
+        "fish": [
+          "shark",
+          "lobster",
+          "tuna"
+        ],
+        "gem": [
+          "ruby",
+          "sapphire",
+          "emerald",
+          "diamond",
+          "onyx",
+          "gem"
+        ],
+        "feather": [
+          "feather"
+        ]
+      },
       "Games": {
         "cs2": {
+          "Name": "Counter-Strike 2",
           "Hashtag": "CS2",
-          "StageColour": "#302304",
-          "GroundColour": "#4c3700"
+          "Colour": "orange",
+          "KnownItems": {
+            "Kilowatt Case": "crate-orange",
+            "Fracture Case": "crate-teal",
+            "Recoil Case": "crate-red",
+            "Revolution Case": "crate-violet",
+            "Dreams & Nightmares Case": "crate-violet",
+            "Snakebite Case": "crate-green",
+            "Glove Case": "crate-red",
+            "Gamma Case": "crate-green",
+            "Chroma Case": "crate-blue",
+            "Spectrum Case": "crate-violet",
+            "Clutch Case": "crate-orange",
+            "Prisma Case": "crate-blue",
+            "Operation Bravo Case": "crate-green",
+            "Operation Hydra Case": "crate-teal",
+            "Operation Breakout Weapon Case": "crate-blue",
+            "Horizon Case": "crate-orange",
+            "Danger Zone Case": "crate-red"
+          }
         },
         "rust": {
+          "Name": "Rust",
           "Hashtag": "playRust",
-          "StageColour": "#3a1b16",
-          "GroundColour": "#5b2a22"
+          "Colour": "red"
         },
         "dota2": {
+          "Name": "Dota 2",
           "Hashtag": "Dota2",
-          "StageColour": "#3a1a1f",
-          "GroundColour": "#5b2830"
+          "Colour": "red"
         },
         "tf2": {
+          "Name": "Team Fortress 2",
           "Hashtag": "TF2",
-          "StageColour": "#391d0f",
-          "GroundColour": "#5a2c16"
+          "Colour": "orange"
         },
         "osrs": {
+          "Name": "Old School RuneScape",
           "Hashtag": "OSRS",
-          "StageColour": "#352006",
-          "GroundColour": "#533201"
+          "Colour": "gold",
+          "KnownItems": {
+            "Abyssal whip": "whip-red",
+            "Twisted bow": "bow-red",
+            "Dragon boots": "boots-red",
+            "Primordial boots": "boots-red",
+            "Pegasian boots": "boots-green",
+            "Eternal boots": "boots-violet",
+            "Berserker ring": "ring-red",
+            "Archers ring": "ring-green",
+            "Dragon bones": "bone-neutral",
+            "Superior dragon bones": "bone-neutral",
+            "Armadyl godsword": "sword-neutral",
+            "Bandos godsword": "sword-orange",
+            "Shark": "fish-neutral",
+            "Uncut onyx": "gem-neutral",
+            "Kodai wand": "staff-blue",
+            "Red partyhat": "crown-red",
+            "Blue partyhat": "crown-blue",
+            "Saradomin godsword": "sword-blue",
+            "Zamorak godsword": "sword-red",
+            "Dragon pickaxe": "pickaxe-red",
+            "Dragon axe": "axe-red",
+            "Lobster": "fish-red",
+            "Uncut dragonstone": "gem-violet",
+            "Prayer potion(4)": "potion-teal",
+            "Super restore(4)": "potion-violet"
+          }
         },
         "rs3": {
+          "Name": "RuneScape 3",
           "Hashtag": "RuneScape",
-          "StageColour": "#032939",
-          "GroundColour": "#00415a"
+          "Colour": "teal"
         },
         "mtg": {
+          "Name": "Magic: The Gathering",
           "Hashtag": "MTG",
-          "StageColour": "#25213c",
-          "GroundColour": "#3a335f"
+          "Colour": "violet"
         },
         "pokemon": {
+          "Name": "Pokémon cards",
           "Hashtag": "PokemonTCG",
-          "StageColour": "#14263d",
-          "GroundColour": "#1d3b61"
+          "Colour": "gold"
         },
         "yu-gi-oh": {
+          "Name": "Yu-Gi-Oh! cards",
           "Hashtag": "YuGiOh",
-          "StageColour": "#301d34",
-          "GroundColour": "#4c2c53"
+          "Colour": "violet"
         },
         "poe": {
+          "Name": "Path of Exile",
           "Hashtag": "PathOfExile",
-          "StageColour": "#3a1a1b",
-          "GroundColour": "#5b282a"
+          "Colour": "red"
         },
         "poe2": {
+          "Name": "Path of Exile 2",
           "Hashtag": "PathOfExile2",
-          "StageColour": "#391a22",
-          "GroundColour": "#5a2835"
+          "Colour": "orange"
         },
         "gw2": {
+          "Name": "Guild Wars 2",
           "Hashtag": "GuildWars2",
-          "StageColour": "#381a26",
-          "GroundColour": "#58283c"
+          "Colour": "red"
         },
         "warframe": {
+          "Name": "Warframe",
           "Hashtag": "Warframe",
-          "StageColour": "#002d2b",
-          "GroundColour": "#004643"
+          "Colour": "teal"
         },
         "ffxiv": {
+          "Name": "Final Fantasy XIV",
           "Hashtag": "FFXIV",
-          "StageColour": "#002b34",
-          "GroundColour": "#004453"
+          "Colour": "blue"
         },
         "eve": {
+          "Name": "EVE Online",
           "Hashtag": "EVEOnline",
-          "StageColour": "#002c31",
-          "GroundColour": "#00454d"
+          "Colour": "teal"
         },
         "hypixel-skyblock": {
+          "Name": "Hypixel SkyBlock",
           "Hashtag": "HypixelSkyblock",
-          "StageColour": "#112c18",
-          "GroundColour": "#184525"
+          "Colour": "green"
         },
         "albion": {
+          "Name": "Albion Online",
           "Hashtag": "AlbionOnline",
-          "StageColour": "#2b2604",
-          "GroundColour": "#443b00"
+          "Colour": "gold"
         }
       }
     }
