@@ -1,0 +1,27 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "ffxiv-treasure-maps": {
+        "Name": "VEI FFXIV Treasure Map Index",
+        "GameSlug": "ffxiv",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 7,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "26745": 1,
+            "12243": 1,
+            "39591": 1,
+            "43557": 1,
+            "36612": 1,
+            "43556": 1,
+            "12242": 1
+          }
+        }
+      }
+    }
+  }
+}

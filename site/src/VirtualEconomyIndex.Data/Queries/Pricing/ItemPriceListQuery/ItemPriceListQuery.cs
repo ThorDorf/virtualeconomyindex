@@ -148,12 +148,14 @@ internal sealed class ItemPriceListQuery(
         };
         var sources = AddParameters(parameters, request.VolumeSourceNames);
 
-        // Named items are few, so only their trades are read.
+        // Named items are few, so they are found first and only their trades are read. The join says so in that order: left to itself,
+        // MySQL may read the trades of every item of the source and look each one up in the names.
         var names = request.ItemNames.Count == 0 ? null : AddParameters(parameters, request.ItemNames);
         var filter = names is null ? "traded.traded_days >= {5}" : $"item.name IN ({names})";
-        var tradesFilter = names is null
-            ? string.Empty
-            : $"AND daily.variant_identifier IN (SELECT named.default_variant_identifier FROM items AS named WHERE named.game_identifier = {{0}} AND named.name IN ({names}))";
+        var trades = names is null
+            ? "source_price_daily AS daily"
+            : "items AS named STRAIGHT_JOIN source_price_daily AS daily ON daily.variant_identifier = named.default_variant_identifier";
+        var tradesFilter = names is null ? string.Empty : $"AND named.game_identifier = {{0}} AND named.name IN ({names})";
 
         // The text holds only fixed SQL and generated parameter numbers.
         var statement = $$"""
@@ -166,7 +168,7 @@ internal sealed class ItemPriceListQuery(
                 SELECT day.variant_identifier, SUM(day.volume) AS traded_volume, SUM(day.traded_value) AS traded_value, COUNT(*) AS traded_days
                 FROM (
                     SELECT daily.variant_identifier, daily.price_date, MAX(daily.volume) AS volume, MAX(daily.price_amount * daily.volume) AS traded_value
-                    FROM source_price_daily AS daily
+                    FROM {{trades}}
                     WHERE daily.source_name IN ({{sources}}) AND daily.price_date BETWEEN {2} AND {3} AND daily.volume > 0 AND daily.price_amount > 0 {{tradesFilter}}
                     GROUP BY daily.variant_identifier, daily.price_date
                 ) AS day

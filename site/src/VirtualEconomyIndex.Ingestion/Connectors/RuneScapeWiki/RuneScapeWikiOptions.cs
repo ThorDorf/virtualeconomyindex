@@ -17,6 +17,9 @@ public sealed class RuneScapeWikiOptions
     [RegularExpression(@".*\{0\}.*")]
     public string DayTradesPath { get; set; } = string.Empty;
 
+    /// <summary>The average prices and the trades of every item in the newest five minutes the source has finished. Empty for a source without it.</summary>
+    public string RecentTradesPath { get; set; } = string.Empty;
+
     /// <summary>The item list.</summary>
     [Required]
     public string MappingPath { get; set; } = string.Empty;

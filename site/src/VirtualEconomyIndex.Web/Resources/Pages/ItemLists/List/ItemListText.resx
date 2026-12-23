@@ -29,6 +29,10 @@
   <data name="SortName" xml:space="preserve"><value>Name</value></data>
   <data name="ColumnName" xml:space="preserve"><value>Name</value></data>
   <data name="ColumnRarity" xml:space="preserve"><value>Rarity</value></data>
+  <data name="ColumnSecondPrice" xml:space="preserve"><value>In {0}</value></data>
+  <data name="WorthInCurrency" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="PiecesForOne" xml:space="preserve"><value>{0} for 1 {1}</value></data>
+  <data name="IntroductionSecondCurrency" xml:space="preserve"><value>1 {0} is {1}.</value></data>
   <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
   <data name="ColumnChange24Hours" xml:space="preserve"><value>24 hour</value></data>
   <data name="ColumnChange7Days" xml:space="preserve"><value>7 day</value></data>

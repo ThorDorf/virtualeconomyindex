@@ -1,0 +1,44 @@
+@page "/{gameSlug:game}/live/"
+@model VirtualEconomyIndex.Web.Pages.Games.LiveExchange.LiveExchangeModel
+@using VirtualEconomyIndex.Web.Pages.Games.Hub
+@using VirtualEconomyIndex.Web.Pages.Games.LiveExchange
+@{
+    var text = Model.Text;
+}
+@if (Model.Snapshot is not { } snapshot)
+{
+    <div class="page-header">
+        <h1>@text["Name"]</h1>
+    </div>
+    <section class="page-section">
+        <vc:empty-state title="@text["EmptyTitle"].Value" text="@text["EmptyText"].Value" action-text="@text["EmptyAction"].Value" action-url="@GameHubPaths.Hub(Model.Settings.GameSlug)" />
+    </section>
+}
+else
+{
+    <require-style name="live-exchange" />
+    <require-script name="live-exchange" />
+    <section class="live-exchange" id="live" aria-labelledby="live-heading" data-item-tint="@Model.Settings.Tint" data-enhance="live-exchange" data-large="@LiveExchangeModel.PlainNumberOf(Model.Settings.LargeSalePrice)" data-start="@(new DateTimeOffset(snapshot.StartUtc, TimeSpan.Zero).ToUnixTimeSeconds())">
+        <div class="live-exchange__bar">
+            <h1 class="live-exchange__heading" id="live-heading">@text["Name"]</h1>
+            <button class="live-exchange__sound" type="button" aria-pressed="false" hidden>@text["Sound"]</button>
+        </div>
+        <ul class="live-exchange__field" data-coins="@LiveExchangeModel.PlainNumberOf(snapshot.CoinCount)">
+            @foreach (var sale in snapshot.Sales)
+            {
+                <li data-price="@LiveExchangeModel.PlainNumberOf(sale.Price)"><a href="@sale.PagePath"><item-image image-key="@sale.ImageSourceUrl" alt="" size="256" /><span>@Model.NameOf(sale)</span> <strong>@LiveExchangeModel.NumberOf(sale.Price)</strong></a></li>
+            }
+        </ul>
+        <p class="live-exchange__total"><strong>@LiveExchangeModel.NumberOf(snapshot.CoinCount)</strong> <span data-since="@text["SinceYouCame"]">@text["InFiveMinutes"]</span></p>
+    </section>
+    <section class="page-section live-list" aria-labelledby="live-list-heading">
+        <h2 id="live-list-heading">@text["ListHeading"]</h2>
+        <ol>
+            @foreach (var sale in Model.Listed)
+            {
+                <li><a href="@sale.PagePath"><item-image image-key="@sale.ImageSourceUrl" alt="" size="128" /><span>@Model.NameOf(sale)</span><strong class="numeric">@LiveExchangeModel.NumberOf(sale.Price)</strong></a></li>
+            }
+        </ol>
+        <p>@text["Source"] <a href="@Model.Settings.SourceUrl" rel="nofollow noopener">@text["SourceLink"]</a></p>
+    </section>
+}

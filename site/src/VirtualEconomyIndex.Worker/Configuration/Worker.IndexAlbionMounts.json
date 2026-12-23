@@ -1,0 +1,28 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "albion-mounts": {
+        "Name": "VEI Albion Mount Index",
+        "GameSlug": "albion",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 8,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "T4_MOUNT_HORSE": 1,
+            "T6_MOUNT_HORSE": 1,
+            "T8_MOUNT_HORSE": 1,
+            "T8_MOUNT_OX": 1,
+            "T4_MOUNT_GIANTSTAG": 1,
+            "T6_MOUNT_GIANTSTAG_MOOSE": 1,
+            "T6_MOUNT_DIREWOLF": 1,
+            "T7_MOUNT_SWAMPDRAGON": 1
+          }
+        }
+      }
+    }
+  }
+}
