@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.ArticleLayout;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
@@ -47,6 +48,18 @@ public sealed class ArticleModelTests
         Assert.Equal(new DateTime(2026, 12, 18, 0, 0, 0, DateTimeKind.Utc), nodeBuilder.Facts!.PublishedAtUtc);
         Assert.Null(nodeBuilder.Facts.AuthorName);
         Assert.Null(nodeBuilder.Facts.AuthorPath);
+    }
+
+    [Fact]
+    public async Task A_short_article_has_no_list_of_its_contents()
+    {
+        var service = new FakeDocumentService([Article("float", "Float")], []);
+        var wordCount = (await service.GetByUrlPathAsync("/learn/float/", CancellationToken.None))!.Body.WordCount;
+        var model = CreateModel(service, contentsMinimumWords: wordCount + 1);
+
+        await model.OnGetAsync("float", CancellationToken.None);
+
+        Assert.Empty(model.LayoutData.Headings);
     }
 
     [Fact]
@@ -136,7 +149,7 @@ public sealed class ArticleModelTests
         Assert.Equal(expected, model.ShowsAffiliateDisclosure);
     }
 
-    private static ArticleModel CreateModel(FakeDocumentService service, FakeArticleNodeBuilder? nodeBuilder = null) =>
+    private static ArticleModel CreateModel(FakeDocumentService service, FakeArticleNodeBuilder? nodeBuilder = null, int contentsMinimumWords = 0) =>
         new(
             service,
             PatternBuilder,
@@ -145,6 +158,7 @@ public sealed class ArticleModelTests
             new ToolCatalogue([]),
             new FakeShowcaseBuilder(),
             LocalizerFactory,
+            Options.Create(new LearnOptions { ContentsMinimumWords = contentsMinimumWords }),
             Localizer<ArticleModel>())
         {
             PageContext = PageContext(),

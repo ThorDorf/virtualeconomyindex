@@ -7,6 +7,6 @@ public sealed class ArticlesModule : IFeatureModule
 {
     public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
-        services.AddLearnArticles();
+        services.AddLearnArticles(configuration);
     }
 }

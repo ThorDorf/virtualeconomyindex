@@ -42,15 +42,11 @@ The [Steam Community Market](/marketplaces/steam-community-market/) does not sub
 
 The fee has two parts. One goes to Steam. The other goes to the publisher of the game, which for Counter-Strike 2 is Valve. Both are calculated from the amount the seller receives, not from the buyer's price. The [Steam Market fee](/glossary/steam-market-fee/) is therefore a percentage of the seller's amount, not a percentage of the total.
 
-Our table lists every marketplace we track, with its fees.
+## How do other marketplaces compare?
 
-{{table:marketplace-fees}}
+{{figure:seller-fees}}
 
-The table above shows the fees of every marketplace as of {{as-of}}.
-
-{{fee-checked:steam-community-market}}
-
-That is the date the Steam fee was last checked, as of {{as-of}}. The [marketplace fee methodology](/methodology/marketplace-fees/) explains how each fee is read from the marketplace's own page and dated.
+Some marketplaces also charge the buyer, and most charge a fee when you take the money out. The [marketplaces overview](/marketplaces/) lists every fee.
 
 ## Why is the fee not exactly 15 percent?
 
@@ -82,17 +78,3 @@ The third example shows the rounding at work: the buyer offered 45 cents, but no
 No. Money from a sale on the Community Market is paid into your [Steam Wallet](/glossary/steam-wallet/). It can be spent on Steam, including on other items on the market, but Steam does not pay it out to a bank account or card. This is why moving value out of Steam is called a [cash-out](/glossary/cash-out/) and is done by selling on a different marketplace.
 
 This matters when you compare prices. A Steam sale that looks close to another marketplace's price is worth less if you want real money, because the proceeds stay inside Steam. The [profit calculator](/cs2/tools/profit-calculator/) adds a note when proceeds are wallet balance that cannot be cashed out.
-
-## How do other marketplaces compare?
-
-Other marketplaces charge their fees in different ways. Some take a percentage of the sale from the seller, some charge the buyer, and most charge a fee when you withdraw money. The [marketplaces overview](/marketplaces/) lists each one with its fees, and the table near the top of this article shows the same figures.
-
-When you compare, ask three questions:
-
-1. Who pays the fee, the seller or the buyer?
-2. Is there a deposit or withdrawal fee on top?
-3. Can you take the money out, or does it stay on the platform?
-
-A lower sale fee does not always mean you keep more. Compare what reaches your bank account or your wallet, and compare it on the same date, because fees change and every figure on this site carries the date it was checked.
-
-This article describes how fees work. It does not say where you should sell.

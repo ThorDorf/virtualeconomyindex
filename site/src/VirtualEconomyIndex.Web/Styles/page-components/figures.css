@@ -223,3 +223,30 @@
     padding: calc(var(--spacing) * 10);
   }
 }
+
+/* Seller fees: a bar for each marketplace, the highest fee fills the row. */
+.prose .figure__bar {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 1.25rem;
+  border-radius: 4px;
+  fill: var(--color-ink);
+}
+
+.prose .figure .figure__note {
+  margin-block-start: calc(var(--spacing) * 4);
+  font-size: var(--text-data);
+}
+
+@container (width >= 44rem) {
+  .prose .figure--seller-fees .figure__rows > li {
+    grid-template-columns: 14rem minmax(0, 1fr) 6rem;
+  }
+
+  .prose .figure__bar {
+    grid-row: 1;
+    grid-column: 2;
+    height: 2rem;
+  }
+}

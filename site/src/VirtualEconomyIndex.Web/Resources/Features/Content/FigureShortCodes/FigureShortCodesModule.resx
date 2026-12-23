@@ -37,4 +37,6 @@
   <data name="FeeSeller" xml:space="preserve"><value>you receive</value></data>
   <data name="FeeGame" xml:space="preserve"><value>the game</value></data>
   <data name="FeeSteam" xml:space="preserve"><value>Steam</value></data>
+  <data name="SellerFeesTitle" xml:space="preserve"><value>What the seller pays on a sale of 100 dollars</value></data>
+  <data name="SellerFeesNote" xml:space="preserve"><value>The fee for selling. Taking the money out can cost extra. Checked {0}.</value></data>
 </root>

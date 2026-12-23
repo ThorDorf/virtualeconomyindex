@@ -1,11 +1,13 @@
 using VirtualEconomyIndex.Web.Features.Content.FigureShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
+using VirtualEconomyIndex.Web.Pages.EditorialBlocks.Figures;
+using static VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes.InlineShortCodeTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.Content.FigureShortCodes;
 
 public sealed class FigureShortCodeResolverTests
 {
-    private readonly FigureShortCodeResolver resolver = new();
+    private readonly FigureShortCodeResolver resolver = new(new FakeMarketplaces([Marketplace("Alpha", new DateOnly(2026, 12, 1)), Marketplace("Beta")]));
 
     public static TheoryData<string> Names => [.. FigureShortCodeResolver.PartialPaths.Keys];
 
@@ -24,6 +26,17 @@ public sealed class FigureShortCodeResolverTests
     [InlineData("spread", "extra")]
     [InlineData]
     public async Task An_unknown_figure_has_no_value(params string[] arguments) => Assert.Null(await ResolveAsync(arguments));
+
+    [Fact]
+    public async Task The_seller_fees_are_those_of_the_marketplaces_whose_fee_is_confirmed()
+    {
+        var result = Assert.IsType<BlockShortCodeResult>(await ResolveAsync("seller-fees"));
+
+        var fees = Assert.IsType<SellerFees>(result.Model);
+        Assert.Equal(new SellerFee("Alpha", 15_00), Assert.Single(fees.Fees));
+        Assert.Equal(new DateOnly(2026, 12, 1), fees.CheckedOn);
+        Assert.Null(SellerFees.Create([Marketplace("Beta")]));
+    }
 
     [Fact]
     public void Only_the_figure_code_is_answered()
