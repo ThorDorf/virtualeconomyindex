@@ -30,6 +30,7 @@ public sealed class AffiliateMarketplaceStoreIntegrationTests : IAsyncLifetime
 
         Assert.Equal("https://shown.example.test/item/5001", withVariant?.ListingUrl);
         Assert.Equal("AK-47 | Redline (Field-Tested)", withVariant?.MarketHashName);
+        Assert.Equal("cs2", withVariant?.GameSlug);
         Assert.Null(otherVariant?.MarketHashName);
         Assert.Equal("Shown", withVariant?.ConnectorName);
         Assert.Equal((short)901, withVariant?.MarketplaceIdentifier);

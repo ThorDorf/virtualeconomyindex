@@ -95,6 +95,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
         DateTime nowUtc = timeProvider.GetUtcNow().UtcDateTime;
         DateTime currentAfterUtc = nowUtc.AddMinutes(-freshnessOptions.StaleAfterMinutes);
 
+        IQueryable<int> comparedVariants = MainGameVariants.Identifiers(context);
         var header = await context.Set<Marketplace>()
             .AsNoTracking()
             .Where(marketplace => marketplace.Identifier == marketplaceIdentifier && marketplace.IsDisplayed)
@@ -113,8 +114,8 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                     .Select(state => (IndexState?)state.State)
                     .FirstOrDefault(),
                 CheapestCount = context.Set<ReferencePrice>()
-                    .Count(referencePrice => referencePrice.LowestMarketplaceIdentifier == marketplace.Identifier),
-                PricedCount = context.Set<ReferencePrice>().Count(referencePrice => referencePrice.Price != null),
+                    .Count(referencePrice => referencePrice.LowestMarketplaceIdentifier == marketplace.Identifier && comparedVariants.Contains(referencePrice.VariantIdentifier)),
+                PricedCount = context.Set<ReferencePrice>().Count(referencePrice => referencePrice.Price != null && comparedVariants.Contains(referencePrice.VariantIdentifier)),
             })
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -176,6 +177,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                 where summary.MarketplaceIdentifier == marketplaceIdentifier
                     && summary.LastSeenAtUtc >= currentAfterUtc
                     && summary.LowestPrice != null
+                    && game.IsReleased
                 group summary by new { game.Identifier, game.Slug, game.Name } into gameGroup
                 select new
                 {
@@ -206,6 +208,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
         DateTime currentAfterUtc,
         CancellationToken cancellationToken)
     {
+        IQueryable<int> comparedVariants = MainGameVariants.Identifiers(context);
         decimal maximumFactor = gapOptions.MaximumFactorFromReferencePrice;
         var otherPrices =
             from other in context.Set<MarketplaceListingSummary>().AsNoTracking()
@@ -227,6 +230,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                 where summary.MarketplaceIdentifier == marketplaceIdentifier
                     && summary.LastSeenAtUtc >= currentAfterUtc
                     && summary.LowestPrice != null
+                    && comparedVariants.Contains(summary.VariantIdentifier)
                     && secondLowestPrice != null
                     && summary.LowestPrice <= secondLowestPrice
                     && referencePrice.LiquidityScore >= MinimumCheapestItemLiquidityScore

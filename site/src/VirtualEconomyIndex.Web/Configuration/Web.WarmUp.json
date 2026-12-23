@@ -1,0 +1,19 @@
+{
+  "WarmUp": {
+    "Enabled": true,
+    "IncludesGameHubs": true,
+    "TimeoutSeconds": 20,
+    "Paths": [
+      "/",
+      "/cs2/cases/",
+      "/cs2/cases/recoil-case/",
+      "/cs2/items/ak-47-redline/",
+      "/cs2/items/ak-47-redline/field-tested/",
+      "/cs2/rifles/",
+      "/cs2/knives/",
+      "/marketplaces/",
+      "/indexes/",
+      "/tools/"
+    ]
+  }
+}

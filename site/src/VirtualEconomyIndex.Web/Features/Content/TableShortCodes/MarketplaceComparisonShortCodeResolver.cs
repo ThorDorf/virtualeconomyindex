@@ -40,7 +40,7 @@ public sealed class MarketplaceComparisonShortCodeResolver(
         var comparison = await comparisonQuery.GetAsync(variant.Identifier, cancellationToken);
         var offers = (comparison?.Rows ?? [])
             .Take(table.Options.MaximumRowCount)
-            .Select(row => Offer(row, item.Item.Slug, variant.Slug))
+            .Select(row => Offer(row, $"{item.Game.Slug}/{item.Item.Slug}", variant.Slug))
             .ToList();
         return offers.Count == 0
             ? null

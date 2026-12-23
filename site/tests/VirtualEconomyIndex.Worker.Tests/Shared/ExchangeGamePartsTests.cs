@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Ingestion.Shared;
 using VirtualEconomyIndex.Testing;
 using VirtualEconomyIndex.Worker.DailySeriesImport;
 using VirtualEconomyIndex.Worker.ExchangeCatalogue;
+using VirtualEconomyIndex.Worker.Jobs.CatalogueImportJob;
 using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Health;
 using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Matching;
 using VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling;
@@ -51,8 +52,8 @@ public sealed class ExchangeGamePartsTests(DatabaseFixture fixture) : IAsyncLife
         ];
 
         await services.GetServices<IBackgroundJob>().Single(job => job.Name == "MarketplaceConfigurationSyncJob").RunStepAsync(Step(null), CancellationToken.None);
-        Assert.True(await writer.IsReadyAsync(target, CancellationToken.None));
-        Assert.False(await writer.IsReadyAsync(target with { MarketplaceSlugs = ["grand-exchange", "missing"] }, CancellationToken.None));
+        await writer.EnsureReadyAsync(target, CancellationToken.None);
+        await Assert.ThrowsAsync<CatalogueImportException>(() => writer.EnsureReadyAsync(target with { MarketplaceSlugs = ["grand-exchange", "missing"] }, CancellationToken.None));
         Assert.Equal("3 items listed, 3 added, 0 changed.", (await writer.WriteAsync(target, items, Step(null), CancellationToken.None)).Summary);
 
         // The same facts in another order are no change; a moved item is.
@@ -108,6 +109,22 @@ public sealed class ExchangeGamePartsTests(DatabaseFixture fixture) : IAsyncLife
         await importer.RunStepAsync(options, Read, Step(null), CancellationToken.None);
         Assert.Equal("1 from " + Yesterday.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), requests[0]);
         Assert.Equal("First,Later", await ReadAsync("SELECT GROUP_CONCAT(source_name ORDER BY price_date) FROM source_price_daily WHERE source_name IN ('First', 'Later')"));
+
+        // An item that was last traded long ago does not make the source send all the days since.
+        requests.Clear();
+        options.MaximumLaterDays = 1;
+        clock.Advance(TimeSpan.FromDays(5));
+        await importer.RunStepAsync(options, Read, Step(null), CancellationToken.None);
+        Assert.Equal("1 from " + Yesterday.AddDays(6).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), requests[0]);
+
+        // The best-known items come first in a run, and a run that goes on does not read them again.
+        requests.Clear();
+        options.FirstItemIdentifiers = ["2:5", "unknown"];
+        await importer.RunStepAsync(options, Read, Step(null), CancellationToken.None);
+        Assert.StartsWith("2:5 from ", requests[0], StringComparison.Ordinal);
+        requests.Clear();
+        await importer.RunStepAsync(options, Read, Step("1"), CancellationToken.None);
+        Assert.StartsWith("2:0 from ", requests[0], StringComparison.Ordinal);
     }
 
     private async Task CheckPollAsync(IServiceProvider services)

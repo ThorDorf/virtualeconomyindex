@@ -11,7 +11,7 @@ using VirtualEconomyIndex.Web.Features.Consent;
 namespace VirtualEconomyIndex.Web.Components.SiteFooter;
 
 /// <summary>
-/// The site footer (design document section 3.3). A column is one distinct <see cref="NavigationEntry.ParentPath"/> among
+/// The site footer (design document section 3.3). With several games the first column lists them. Every other column is one distinct <see cref="NavigationEntry.ParentPath"/> among
 /// the footer entries; its heading is the label of the footer or header entry whose path equals that value. A group
 /// without such an entry is skipped and logged as a warning, once per group in the life of the process: the navigation
 /// entries are fixed at start, so the same group is missing on every page until the feature that owns its heading ships
@@ -72,7 +72,12 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         var footerEntries = await navigationService.GetEntriesAsync(NavigationArea.Footer, cancellationToken);
         var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
 
-        var columns = BuildColumns(footerEntries, headerEntries);
+        var gameEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
+        var currentGameSlug = ViewData[LayoutViewDataKeys.CurrentGameSlug] as string;
+        var columns = BuildColumns(
+            GameNavigation.ForGame(footerEntries, gameEntries, currentGameSlug),
+            GameNavigation.ForGame(headerEntries, gameEntries, currentGameSlug),
+            gameEntries.Count > 1 ? gameEntries : []);
         var legalLinks = new List<SiteFooterLink>();
         foreach (var page in LegalPages)
         {
@@ -108,13 +113,20 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         return View("/Components/SiteFooter/Default.cshtml", model);
     }
 
-    private List<SiteFooterColumn> BuildColumns(IReadOnlyList<NavigationEntry> footerEntries, IReadOnlyList<NavigationEntry> headerEntries)
+    private List<SiteFooterColumn> BuildColumns(IReadOnlyList<NavigationEntry> footerEntries, IReadOnlyList<NavigationEntry> headerEntries, IReadOnlyList<NavigationEntry> games)
     {
-        var headings = footerEntries.Concat(headerEntries)
+        // With several games the column of a game carries its name.
+        var headings = games.Concat(footerEntries).Concat(headerEntries)
             .GroupBy(entry => entry.Path, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
 
         var columns = new List<(int Order, SiteFooterColumn Column)>();
+        if (games.Count > 0)
+        {
+            var links = games.Select(entry => new SiteFooterLink(NavigationLabel.Resolve(entry, localizerFactory), entry.Path)).ToList();
+            columns.Add((int.MinValue, new SiteFooterColumn(localizer["GamesHeading"].Value, links)));
+        }
+
         foreach (var group in footerEntries.Where(entry => entry.ParentPath is not null).GroupBy(entry => entry.ParentPath!, StringComparer.Ordinal))
         {
             if (!headings.TryGetValue(group.Key, out var headingEntry))

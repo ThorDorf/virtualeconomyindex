@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -67,6 +68,7 @@ public sealed class VariantModel(
             ["item"] = item.Item.Name,
             ["variant"] = variantPage.Variant.Label,
             ["gameTag"] = item.Game.ShortName,
+            ["wording"] = GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson),
             ["low"] = formatter.FormatPrice(lowest?.Amount ?? variant.ReferencePrice?.Amount),
             ["cheapestMarketplace"] = lowest?.MarketplaceName ?? text["CheapestMarketplaceFallback"].Value,
             ["marketplaceCount"] = variant.MarketplaceCount.ToString(CultureInfo.InvariantCulture),
@@ -75,7 +77,7 @@ public sealed class VariantModel(
         var heading = pagePatternBuilder.BuildHeading(PagePatternType.Variant, values);
         var imageAlternativeText = imageAlternativeTextBuilder.ForItem(item.Item.Name, item.Game.Name, variantPage.Variant.Label);
         var sections = await sectionLoader.LoadAsync(context, cancellationToken);
-        Body = bodyBuilder.Build(context, sections, heading, imageAlternativeText);
+        Body = bodyBuilder.Build(context, sections, heading, ItemDrawing.IsDrawing(item.Item.ImageSourceUrl) ? string.Empty : imageAlternativeText);
 
         this.SetPageType(WebPageTypes.Variant);
         this.SetGame(item.Game.Slug, item.Game.Identifier);
@@ -94,7 +96,7 @@ public sealed class VariantModel(
         // The price goes into the Product node only for an indexable page that has a current price (decision SEO-4).
         var hasCurrentPrice = lowest is not null;
         var includePrice = variantPage.IndexState == IndexState.Indexable && hasCurrentPrice;
-        var productImagePath = imageUrlProvider.GetUrl(item.Item.ImageSourceUrl, itemPageOptions.Value.ProductImageWidthPixels);
+        var productImagePath = imageUrlProvider.GetUrl(ItemDrawing.RealPicture(item.Item.ImageSourceUrl), itemPageOptions.Value.ProductImageWidthPixels);
         var imagePath = productImagePath is not null && productImagePath.StartsWith('/') ? productImagePath : seoOptions.Value.DefaultSocialImagePath;
         var facts = new ProductFacts(
             Name: $"{item.Item.Name} ({variantPage.Variant.Label})",

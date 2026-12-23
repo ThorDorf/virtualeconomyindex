@@ -67,7 +67,7 @@ public sealed class ErrorPagesTests : IDisposable
         Assert.NotNull(form);
         Assert.NotNull(form.QuerySelector("input#error-search-input"));
         var links = document.QuerySelectorAll(".error-page__links a").Select(link => link.GetAttribute("href") ?? string.Empty).ToArray();
-        Assert.Equal(["/"], links);
+        Assert.Equal(["/", "/play/higher-or-lower/"], links);
     }
 
     [Fact]
@@ -78,8 +78,8 @@ public sealed class ErrorPagesTests : IDisposable
         using var withGameAndTool = withGame.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
             services.AddSingleton<IToolDescriptor, CounterStrikeTool>()));
 
-        Assert.Equal(["/", "/cs2/"], await NotFoundLinksAsync(withGame));
-        Assert.Equal(["/", "/cs2/", "/cs2/tools/"], await NotFoundLinksAsync(withGameAndTool));
+        Assert.Equal(["/", "/cs2/", "/play/higher-or-lower/"], await NotFoundLinksAsync(withGame));
+        Assert.Equal(["/", "/cs2/", "/cs2/tools/", "/play/higher-or-lower/"], await NotFoundLinksAsync(withGameAndTool));
     }
 
     [Fact]

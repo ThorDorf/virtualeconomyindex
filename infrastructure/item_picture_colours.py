@@ -11,7 +11,10 @@ the address after /economy/image/, so another Steam host changes nothing. Step k
 hue 30 * k degrees, plus or minus 15; close to pink the limit moves away from pink, because a pink background suits red and
 orange items badly. A grey, black, white or many-coloured picture has no line.
 
-Usage: item_picture_colours.py WORK_FOLDER [--contact-sheet FILE.png]
+With --other-games it reads the pictures of the games of Ingestion.Waxpeer.json from Waxpeer's price lists instead, and adds
+their lines to the file.
+
+Usage: item_picture_colours.py WORK_FOLDER [--other-games] [--contact-sheet FILE.png]
 WORK_FOLDER keeps one result per picture, so a stopped run continues where it was.
 """
 
@@ -34,6 +37,7 @@ from PIL import Image, ImageDraw
 
 REPOSITORY = Path(__file__).resolve().parent.parent
 CATALOGUE_SETTINGS = REPOSITORY / "site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.ByMykelCatalogue.json"
+WAXPEER_SETTINGS = REPOSITORY / "site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Waxpeer.json"
 OUTPUT = REPOSITORY / "site/src/VirtualEconomyIndex.Web/Features/Images/item-picture-colours.txt"
 CATALOGUE_FILES = ["skins", "crates", "stickers", "agents", "keychains", "keys", "patches", "music_kits", "graffiti"]
 STEAM_PICTURE_PATH = "/economy/image/"
@@ -74,6 +78,19 @@ def read_catalogue():
         for item in json.loads(download(f"{settings['BaseAddress']}{settings['GitReference']}/{settings['ApiPath']}{name}.json")):
             if STEAM_PICTURE_PATH in (item.get("image") or ""):
                 names.setdefault(item["image"], item["name"])
+    return names
+
+
+def read_other_games():
+    """The same map for the games besides Counter-Strike 2, with the address form of WaxpeerCatalogueImportJob."""
+    settings = json.loads(WAXPEER_SETTINGS.read_text(encoding="utf-8"))["Connectors"]["Waxpeer"]
+    names = {}
+    for game in settings["Games"].values():
+        for item in json.loads(download(f"{settings['BaseAddress']}v1/prices?game={game['SourceGameKey']}"))["items"]:
+            before, path, picture = (item.get("img") or "").partition(STEAM_PICTURE_PATH)
+            if path:
+                address = "https://community.akamai.steamstatic.com" + path + picture.partition("/")[0].partition("?")[0]
+                names.setdefault(address, item["name"])
     return names
 
 
@@ -185,19 +202,23 @@ def example_colour(colour_step):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("work_folder", type=Path)
+    parser.add_argument("--other-games", action="store_true")
     parser.add_argument("--contact-sheet", type=Path)
     options = parser.parse_args()
     options.work_folder.mkdir(parents=True, exist_ok=True)
 
-    names = read_catalogue()
+    names = read_other_games() if options.other_games else read_catalogue()
     results = {address: value for address, value in measure_all(options.work_folder, list(names)).items() if address in names}
     if len(results) < len(names):
         sys.exit(f"{len(names) - len(results)} pictures could not be measured. Run it again; the others are kept.")
     steps = {key(address): step(value) for address, value in results.items()}
-    lines = sorted(f"{address_key} {value}" for address_key, value in steps.items() if value is not None)
+    lines = {f"{address_key} {value}" for address_key, value in steps.items() if value is not None}
+    if options.other_games:
+        lines |= {line for line in OUTPUT.read_text(encoding="ascii").splitlines() if line.partition(" ")[0] not in steps}
+    lines = sorted(lines)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text("\n".join(lines) + "\n", encoding="ascii")
-    print(f"{len(results)} pictures measured, {len(lines)} coloured, {len(results) - len(lines)} neutral.")
+    print(f"{len(results)} pictures measured, {len(lines)} coloured lines in the file.")
     if options.contact_sheet:
         draw_contact_sheet(options.contact_sheet, names, results)
 

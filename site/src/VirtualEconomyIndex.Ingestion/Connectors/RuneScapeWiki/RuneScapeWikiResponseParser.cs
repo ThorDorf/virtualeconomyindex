@@ -40,6 +40,23 @@ internal static class RuneScapeWikiResponseParser
         return volumes;
     }
 
+    /// <summary>The same response as <see cref="ParseVolumesAsync"/>, with the day it is about and the average prices of that day.</summary>
+    public static async Task<RuneScapeWikiDailyTrades> ParseDailyTradesAsync(Stream body, CancellationToken cancellationToken)
+    {
+        using JsonDocument document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
+        List<RuneScapeWikiDailyTrade> trades = [];
+        foreach ((int identifier, JsonElement row) in ReadItemRows(document.RootElement))
+        {
+            if (ReadAveragePrice(row) is { } price && ReadVolume(row) is var volume and > 0)
+            {
+                trades.Add(new RuneScapeWikiDailyTrade(identifier, price, volume));
+            }
+        }
+
+        DateTime day = ReadTime(document.RootElement, "timestamp") ?? throw new HttpRequestException("The RuneScape wiki trades do not say which day they are about.");
+        return new RuneScapeWikiDailyTrades(DateOnly.FromDateTime(day), trades);
+    }
+
     /// <summary>The item list; a row without an identifier or a name is left out.</summary>
     public static async Task<IReadOnlyList<RuneScapeWikiItem>> ParseItemsAsync(Stream body, CancellationToken cancellationToken)
     {
@@ -85,10 +102,16 @@ internal static class RuneScapeWikiResponseParser
             throw new HttpRequestException("The RuneScape wiki series has no data array.");
         }
 
+        // Version 2 chooses the step itself and says that it may change; anything but days would be stored as wrong daily averages.
+        if (ReadNumber(document.RootElement, "timestep") is { } step && step != 86400m)
+        {
+            throw new HttpRequestException("The RuneScape wiki series is not daily.");
+        }
+
         SortedDictionary<DateOnly, SourceDailyPoint> points = [];
         foreach (JsonElement row in data.EnumerateArray().Where(row => row.ValueKind == JsonValueKind.Object))
         {
-            if (ReadTime(row, "timestamp") is { } time && (ReadPrice(row, "avgHighPrice") ?? ReadPrice(row, "avgLowPrice")) is { } price)
+            if (ReadTime(row, "timestamp") is { } time && ReadAveragePrice(row) is { } price)
             {
                 DateOnly date = DateOnly.FromDateTime(time);
                 points[date] = new SourceDailyPoint(date, "AverageSale", price, currencyCode, ReadVolume(row));
@@ -122,6 +145,8 @@ internal static class RuneScapeWikiResponseParser
     }
 
     private static decimal? ReadPrice(JsonElement row, string name) => ReadNumber(row, name) is { } price and > 0m ? price : null;
+
+    private static decimal? ReadAveragePrice(JsonElement row) => ReadPrice(row, "avgHighPrice") ?? ReadPrice(row, "avgLowPrice");
 
     private static int? ReadInteger(JsonElement row, string name) =>
         row.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number) ? number : null;

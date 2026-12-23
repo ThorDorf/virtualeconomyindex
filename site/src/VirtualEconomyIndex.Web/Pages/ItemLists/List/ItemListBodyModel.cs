@@ -1,10 +1,12 @@
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Pagination;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Components.TradingCardBinder;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
@@ -20,10 +22,20 @@ public sealed record ItemListBodyModel(
     IReadOnlyList<ItemListItemReadModel> Rows,
     IReadOnlyList<ItemGridEntry> Cards,
     IReadOnlyList<ItemGraphTileContent> GraphTiles,
+    IReadOnlyList<TradingCardPocket> Pockets,
     string CardPeriod,
     IReadOnlyList<ColumnDefinition> Columns,
     PaginationModel Pagination,
     IReadOnlyList<string> Summary,
     LinkModule? RelatedGroups,
     LinkModule? Tools,
-    string ParentListPath);
+    string ParentListPath,
+    ColourWallContent? ColourWall)
+{
+    public string GameSlug { get; init; } = string.Empty;
+
+    public string CategoryPath { get; init; } = string.Empty;
+
+    /// <summary>The name of the list when it shows all its items from the first on, or null for a filtered list and a later page.</summary>
+    public string? SetName { get; init; }
+}

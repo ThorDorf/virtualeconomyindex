@@ -1,0 +1,34 @@
+/* Six steps of the colour of an item from strong to light, for shares of one whole (the ring of a Warframe set). */
+[data-item-tint] {
+  --tint-step-chroma: 0.11;
+  --color-tint-step-1: oklch(0.9 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-2: oklch(0.81 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-3: oklch(0.73 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-4: oklch(0.66 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-5: oklch(0.59 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-6: oklch(0.53 var(--tint-step-chroma) var(--tint-hue));
+}
+
+[data-theme="light"] [data-item-tint] {
+  --color-tint-step-1: oklch(0.36 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-2: oklch(0.44 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-3: oklch(0.52 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-4: oklch(0.59 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-5: oklch(0.65 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-6: oklch(0.7 var(--tint-step-chroma) var(--tint-hue));
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme="system"] [data-item-tint] {
+    --color-tint-step-1: oklch(0.36 var(--tint-step-chroma) var(--tint-hue));
+    --color-tint-step-2: oklch(0.44 var(--tint-step-chroma) var(--tint-hue));
+    --color-tint-step-3: oklch(0.52 var(--tint-step-chroma) var(--tint-hue));
+    --color-tint-step-4: oklch(0.59 var(--tint-step-chroma) var(--tint-hue));
+    --color-tint-step-5: oklch(0.65 var(--tint-step-chroma) var(--tint-hue));
+    --color-tint-step-6: oklch(0.7 var(--tint-step-chroma) var(--tint-hue));
+  }
+}
+
+[data-theme] [data-item-tint="none"] {
+  --tint-step-chroma: 0;
+}

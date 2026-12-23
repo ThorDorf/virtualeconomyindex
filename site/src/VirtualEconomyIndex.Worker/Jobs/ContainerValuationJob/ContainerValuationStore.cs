@@ -35,23 +35,21 @@ internal sealed class ContainerValuationStore(MySqlDataSource dataSource) : ICon
         """;
 
     /// <summary>
-    /// Variants of every item that is a container, a key or a content item, with the reference price and the newest daily close
-    /// on or after <c>@oldestCloseDate</c>.
+    /// Variants of every item that is a container, a key or a content item, with the reference price or, for a variant
+    /// without one, the newest daily close on or after <c>@oldestCloseDate</c>.
     /// </summary>
     private const string VariantsStatement = """
         SELECT variant.identifier, variant.item_identifier, variant.attributes, price.price, close.price_date, close.close_price
         FROM item_variants AS variant
         LEFT JOIN reference_prices AS price ON price.variant_identifier = variant.identifier
-        LEFT JOIN (
-            SELECT daily.variant_identifier, daily.price_date, daily.close_price
+        LEFT JOIN LATERAL (
+            SELECT daily.price_date, daily.close_price
             FROM reference_price_daily AS daily
-            INNER JOIN (
-                SELECT candidate.variant_identifier, MAX(candidate.price_date) AS price_date
-                FROM reference_price_daily AS candidate
-                WHERE candidate.price_date >= @oldestCloseDate AND candidate.close_price > 0
-                GROUP BY candidate.variant_identifier
-            ) AS newest ON newest.variant_identifier = daily.variant_identifier AND newest.price_date = daily.price_date
-        ) AS close ON close.variant_identifier = variant.identifier
+            WHERE price.price IS NULL AND daily.variant_identifier = variant.identifier
+                AND daily.price_date >= @oldestCloseDate AND daily.close_price > 0
+            ORDER BY daily.price_date DESC
+            LIMIT 1
+        ) AS close ON TRUE
         WHERE variant.item_identifier IN (
             SELECT item_identifier FROM containers
             UNION SELECT key_item_identifier FROM containers WHERE key_item_identifier IS NOT NULL

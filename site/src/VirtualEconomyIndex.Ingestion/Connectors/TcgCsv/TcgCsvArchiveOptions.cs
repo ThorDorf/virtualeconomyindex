@@ -27,4 +27,11 @@ public sealed class TcgCsvArchiveOptions
     /// <summary>The memory of that model, which reading a day needs as well.</summary>
     [Range(1, 256)]
     public int ModelMegabytes { get; set; } = 16;
+
+    /// <summary>
+    /// A market price is left out when the cheapest offer is more than this many times higher: the price is then left over from an
+    /// old or mistaken sale of a card that hardly ever sells, and nobody can buy near it.
+    /// </summary>
+    [Range(1.0, 1000.0)]
+    public decimal MaximumOfferToMarketPriceRatio { get; set; } = 3m;
 }

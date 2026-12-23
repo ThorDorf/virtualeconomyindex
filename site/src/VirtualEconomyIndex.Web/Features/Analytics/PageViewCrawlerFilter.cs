@@ -9,22 +9,17 @@ public sealed class PageViewCrawlerFilter(IConfiguration configuration)
     public const string SectionName = "CrawlerLogs:Crawlers";
     public const string TokenKey = "UserAgentToken";
 
+    // Read once: this is asked for every page view, and the configuration does not change while the site runs.
+    private readonly string[] tokens = configuration.GetSection(SectionName)
+        .GetChildren()
+        .Select(crawler => crawler[TokenKey])
+        .OfType<string>()
+        .Where(token => token.Length > 0)
+        .ToArray();
+
     public bool IsCrawler(string? userAgent)
     {
-        if (string.IsNullOrEmpty(userAgent))
-        {
-            return false;
-        }
-
-        foreach (var crawler in configuration.GetSection(SectionName).GetChildren())
-        {
-            var token = crawler[TokenKey];
-            if (!string.IsNullOrEmpty(token) && userAgent.Contains(token, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return !string.IsNullOrEmpty(userAgent)
+            && Array.Exists(tokens, token => userAgent.Contains(token, StringComparison.OrdinalIgnoreCase));
     }
 }

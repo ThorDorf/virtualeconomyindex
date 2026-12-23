@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="HeadingFirst" xml:space="preserve"><value>The most valuable card of {0}</value></data>
+  <data name="Heading" xml:space="preserve"><value>Number {0} in {1} by price</value></data>
+  <data name="Lead" xml:space="preserve"><value>Among the {0} cards of the set with a price here. The next cards up and down, with the change in 30 days.</value></data>
+  <data name="AllCards" xml:space="preserve"><value>See the most valuable cards of {0}</value></data>
+</root>

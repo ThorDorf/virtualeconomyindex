@@ -45,7 +45,8 @@ Task: EXP-038. Date of the record: 2026-12-22. Pages were read through a fetch t
 
 ## Verified on 2026-12-22 against the real source
 
-- 222 sets; a full reading is 2 requests per set, about 110 seconds at 4 requests a second, spread over job steps. The catalogue chooses 2,543 cards of 176 sets.
+- 222 sets; a full reading is 2 requests per set, about 110 seconds at 4 requests a second, spread over job steps. The catalogue chooses about 4,280 cards, and 1,881 sealed products from 5 dollars.
+- A sealed product has no number and no rarity, type or HP. Most stand in the group of their set; tins and gift boxes stand in `Miscellaneous Cards & Products`, whose date is the day of its last change. The group `Prize Pack Series Cards` holds nine series under one date, so its products are shown without a set.
 - The Base Set Charizard is named `Charizard` with the number `004/102` and had a market price of $1,019.67.
 - Card names repeat the number in several forms (`- 199/165`, `- 6/12` for 006/012, `(H29)`, `(134 Full Art)`), and series codes stand before set names (`SWSH07: `, `SM - `). Both are removed. Other text before a colon is part of the name: there are two sets called Shiny Vault.
 - 14 undated sets, such as the POP Series, carry the day of the build as their release date. They never pass `DaysAfterRelease`, so they are not followed.

@@ -25,10 +25,10 @@ public sealed class ItemComparisonSectionTests
 
     private readonly FakeHistory history = new()
     {
-        [OwnVariant] = [100m, 105m, 112m],
-        [11] = [200m, 190m, 170m],
-        [12] = [10m, 10m, 11m],
-        [13] = [5m, 5m, 5m],
+        [OwnVariant] = [100m, 100m, 100m, 100m, 100m, 105m, 112m],
+        [11] = [200m, 200m, 200m, 200m, 200m, 190m, 170m],
+        [12] = [10m, 10m, 10m, 10m, 10m, 10m, 11m],
+        [13] = [5m, 5m, 5m, 5m, 5m, 5m, 5m],
     };
 
     private readonly FakeItems items = new()
@@ -49,9 +49,9 @@ public sealed class ItemComparisonSectionTests
         Assert.Equal("AK-47 | Redline rose 12.0% while AK-47 | Orbit fell 15.0%", model.Answer);
         Assert.Equal(["AK-47 | Redline, Field-Tested", "AK-47 | Orbit, Field-Tested"], model.Chart.Legend.Select(entry => entry.Name));
         Assert.Equal(["+12.0%", "−15.0%"], model.Chart.Legend.Select(entry => entry.ChangeText));
-        Assert.Equal(["0 5 12", "0 -5 -15"], model.Chart.Legend.Select(entry => entry.Values));
+        Assert.Equal(["0 0 0 0 0 5 12", "0 0 0 0 0 -5 -15"], model.Chart.Legend.Select(entry => entry.Values));
         Assert.Equal([null, "/cs2/items/ak-47-orbit/"], model.Chart.Legend.Select(entry => entry.Url));
-        Assert.Equal((Today.AddDays(-2), "2 days"), (model.Chart.FirstDay!.Value, model.Chart.PeriodText));
+        Assert.Equal((Today.AddDays(-6), "7 days"), (model.Chart.FirstDay!.Value, model.Chart.PeriodText));
         Assert.Contains("0.0%", model.Chart.Rendering.ValueTicks.Select(tick => tick.Label));
         Assert.Equal("/cs2/tools/what-if-you-had-bought/?item=ak-47-redline.field-tested", model.WhatIfUrl);
     }
@@ -96,12 +96,12 @@ public sealed class ItemComparisonSectionTests
     [Fact]
     public async Task Both_lines_start_on_the_first_day_they_share()
     {
-        history[11] = [50m, 60m];
+        history[OwnVariant] = [90m, .. history[OwnVariant]];
 
         var model = await BuildAsync();
 
-        Assert.Equal(["0 6.7", "0 20"], model!.Chart!.Legend.Select(entry => entry.Values));
-        Assert.Equal(Today.AddDays(-1), model.Chart.FirstDay);
+        Assert.Equal(["0 0 0 0 0 5 12", "0 0 0 0 0 -5 -15"], model!.Chart!.Legend.Select(entry => entry.Values));
+        Assert.Equal(Today.AddDays(-6), model.Chart.FirstDay);
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public sealed class ItemComparisonSectionTests
             new ToolCatalogue([new WhatIfPurchaseToolDescriptor()]),
             DisplayFormatterFactory.Create(),
             Localizer<ItemComparisonSection>(),
-            Options.Create(new ItemComparisonOptions { MinimumDays = 1 }),
+            Options.Create(new ItemComparisonOptions()),
             Options.Create(new ChartSeriesOptions { MaximumDays = 90 }),
             new FakeTimeProvider(Now));
         return (ItemComparisonModel?)await section.BuildModelAsync(Context(item, OwnVariant, isVariantPage: false) with { Compare = compare, Range = range }, CancellationToken.None);
@@ -191,7 +191,7 @@ public sealed class ItemComparisonSectionTests
 
     private static IndexListEntryReadModel Index(string slug, string name, string gameSlug) => new(
         1, slug, name, gameSlug, 1030m, Now.UtcDateTime, null, null, null, null,
-        [new SparklinePointReadModel(Today.AddDays(-2), 1000m), new SparklinePointReadModel(Today, 1030m)]);
+        [new SparklinePointReadModel(Today.AddDays(-6), 1000m), new SparklinePointReadModel(Today, 1030m)]);
 
     /// <summary>The closes of each variant, the last one of today.</summary>
     private sealed class FakeHistory : Dictionary<int, decimal[]>, IPriceHistoryQuery

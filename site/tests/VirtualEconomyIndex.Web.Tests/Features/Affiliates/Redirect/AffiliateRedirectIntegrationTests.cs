@@ -61,7 +61,7 @@ public sealed class AffiliateRedirectIntegrationTests : IAsyncLifetime
             "/go/shown/?item=missing-item",
             "/go/shown/?item=sample-item&variant=missing-variant",
             "/go/shown/?variant=stattrak-field-tested",
-            "/go/shown/?item=twin-item",
+            "/go/shown/?item=dota2/sample-item",
         })
         {
             using var response = await client.GetAsync(new Uri(path, UriKind.Relative));
@@ -75,6 +75,16 @@ public sealed class AffiliateRedirectIntegrationTests : IAsyncLifetime
             crawlerRequest.Headers.UserAgent.ParseAdd("Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)");
             using var response = await client.SendAsync(crawlerRequest);
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        }
+
+        // Two games have an item with this slug: the game in the link decides, and without one the site's first game.
+        foreach (var (item, listing) in new[] { ("rust%2Ftwin-item", "5003"), ("cs2%2Ftwin-item", "5002"), ("twin-item", "5002") })
+        {
+            using var twinRequest = new HttpRequestMessage(HttpMethod.Get, $"/go/shown/?item={item}&variant=standard");
+            twinRequest.Headers.UserAgent.Clear();
+            twinRequest.Headers.UserAgent.ParseAdd("Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)");
+            using var response = await client.SendAsync(twinRequest);
+            Assert.Equal(new Uri($"https://shown.example.test/item/{listing}?reference=sample"), response.Headers.Location);
         }
 
         var rows = await ReadClicksAsync();
@@ -95,11 +105,15 @@ public sealed class AffiliateRedirectIntegrationTests : IAsyncLifetime
             INSERT INTO items (identifier, game_identifier, item_class_identifier, source_key, name, slug, status, updated_at_utc, created_at_utc)
             VALUES (6001, 1, 1, 'sample-item', 'Sample item', 'sample-item', 'Active', '2027-01-01 00:00:00', '2027-01-01 00:00:00'),
                    (6002, 1, 1, 'twin-item-one', 'Twin item', 'twin-item', 'Active', '2027-01-01 00:00:00', '2027-01-01 00:00:00'),
-                   (6003, 2, 1, 'twin-item-two', 'Twin item', 'twin-item', 'Active', '2027-01-01 00:00:00', '2027-01-01 00:00:00');
+                   (6003, 30, 1, 'twin-item-two', 'Twin item', 'twin-item', 'Active', '2027-01-01 00:00:00', '2027-01-01 00:00:00');
             INSERT INTO item_variants (identifier, item_identifier, game_identifier, slug, label, sort_order, status, created_at_utc)
-            VALUES (5001, 6001, 1, 'stattrak-field-tested', 'StatTrak Field-Tested', 1, 'Active', '2027-01-01 00:00:00');
+            VALUES (5001, 6001, 1, 'stattrak-field-tested', 'StatTrak Field-Tested', 1, 'Active', '2027-01-01 00:00:00'),
+                   (5002, 6002, 1, 'standard', 'Standard', 1, 'Active', '2027-01-01 00:00:00'),
+                   (5003, 6003, 30, 'standard', 'Standard', 1, 'Active', '2027-01-01 00:00:00');
             INSERT INTO marketplace_listing_summaries (variant_identifier, marketplace_identifier, lowest_price, listing_url, last_changed_at_utc, last_seen_at_utc)
-            VALUES (5001, 901, 1.0000, 'https://shown.example.test/item/5001', '2027-01-01 00:00:00', '2027-01-01 00:00:00');
+            VALUES (5001, 901, 1.0000, 'https://shown.example.test/item/5001', '2027-01-01 00:00:00', '2027-01-01 00:00:00'),
+                   (5002, 901, 1.0000, 'https://shown.example.test/item/5002', '2027-01-01 00:00:00', '2027-01-01 00:00:00'),
+                   (5003, 901, 1.0000, 'https://shown.example.test/item/5003', '2027-01-01 00:00:00', '2027-01-01 00:00:00');
             SET FOREIGN_KEY_CHECKS = 1;
         """;
 

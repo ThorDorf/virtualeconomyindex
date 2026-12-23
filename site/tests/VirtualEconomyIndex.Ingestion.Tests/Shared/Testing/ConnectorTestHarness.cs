@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Time.Testing;
 using VirtualEconomyIndex.Ingestion.Shared;
 
@@ -49,7 +50,8 @@ internal static class ConnectorTestHarness
         services.AddLogging();
         services.AddSingleton<TimeProvider>(timeProvider);
         register(services, configuration);
-        services.AddHttpClient(connectorName).ConfigurePrimaryHttpMessageHandler(() => handler);
+        // Every client, not only the connector's own: no test reaches a real marketplace.
+        services.ConfigureAll<HttpClientFactoryOptions>(options => options.HttpMessageHandlerBuilderActions.Add(client => client.PrimaryHandler = handler));
 
         ServiceProvider provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
         return new ConnectorTestHarness<TConnector>(provider, provider.GetRequiredService<TConnector>(), handler, timeProvider);

@@ -46,7 +46,7 @@ internal sealed class MoversQuery(
             token => context.Set<Game>()
                 .AsNoTracking()
                 .Where(candidate => candidate.Slug == gameSlug)
-                .Select(candidate => new MoversGameReadModel(candidate.Identifier, candidate.Slug, candidate.Name))
+                .Select(candidate => new MoversGameReadModel(candidate.Identifier, candidate.Slug, candidate.Name, candidate.ShortName))
                 .FirstOrDefaultAsync(token),
             cancellationToken);
 

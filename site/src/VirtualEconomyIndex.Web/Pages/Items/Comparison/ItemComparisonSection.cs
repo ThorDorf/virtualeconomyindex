@@ -61,7 +61,7 @@ public sealed class ItemComparisonSection(
 
         var window = ChartSeriesWindow.Create(timeProvider.GetUtcNow().UtcDateTime, Math.Min(days, chartSeriesOptions.Value.MaximumDays));
         var own = await ReadHistoryAsync(variant.Identifier, window, cancellationToken);
-        if (own.Count <= options.Value.MinimumDays)
+        if (!PeriodChange.IsLine(own))
         {
             return null;
         }
@@ -133,7 +133,7 @@ public sealed class ItemComparisonSection(
             .ThenBy(entry => Array.IndexOf(GroupOrder, entry.Candidate.Group))
             .Select(entry => entry.Candidate.Slug);
         var container = item.Containers.FirstOrDefault(candidate => candidate.IsPageServed)?.Slug;
-        var oldestDay = DateOnly.FromDateTime(window.ToUtc).AddDays(-options.Value.MinimumDays);
+        var oldestDay = DateOnly.FromDateTime(window.ToUtc).AddDays(-PeriodChange.MinimumDays);
         var slugs = related.Append(container).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
         var priced = (await comparisonItemQuery.GetWithHistoryAsync(item.Game.Identifier, slugs, oldestDay, cancellationToken))
             .Select(found => new Choice(found.Slug, found.Name, found.ImageSourceUrl, found))
@@ -142,14 +142,11 @@ public sealed class ItemComparisonSection(
         var others = priced.Where(choice => choice.Value != container).ToList();
         return others.Take(1)
             .Concat(priced.Where(choice => choice.Value == container))
-            .Concat(indexes.Where(HasEnoughDays).Take(1).Select(index => new Choice(index.Value, index.Name, null)))
+            .Concat(indexes.Where(index => PeriodChange.IsLine(index.Points)).Take(1).Select(index => new Choice(index.Value, index.Name, null)))
             .Concat(others.Skip(1))
             .Take(options.Value.MaximumChoices)
             .ToList();
     }
-
-    private bool HasEnoughDays(Partner partner) =>
-        partner.Points.Count > 0 && partner.Points[^1].Date.DayNumber - partner.Points[0].Date.DayNumber >= options.Value.MinimumDays;
 
     /// <summary>The indexes of the game with their values in the window, one that holds the item first.</summary>
     private async Task<IReadOnlyList<Partner>> ReadIndexesAsync(ItemPageContext context, ChartSeriesWindow window, CancellationToken cancellationToken)
@@ -202,7 +199,7 @@ public sealed class ItemComparisonSection(
     }
 
     /// <summary>Both lines over the days they have in common, as the change since the first of them; null when that is no line.</summary>
-    private PairedLines? Pair(IReadOnlyList<ChartPoint> own, IReadOnlyList<ChartPoint> other)
+    private static PairedLines? Pair(IReadOnlyList<ChartPoint> own, IReadOnlyList<ChartPoint> other)
     {
         if (own.Count == 0 || other.Count == 0)
         {
@@ -213,11 +210,6 @@ public sealed class ItemComparisonSection(
         var otherDays = GapFiller.Fill(other);
         var first = ownDays[0].Date > otherDays[0].Date ? ownDays[0].Date : otherDays[0].Date;
         var last = ownDays[^1].Date < otherDays[^1].Date ? ownDays[^1].Date : otherDays[^1].Date;
-        if (last.DayNumber - first.DayNumber < options.Value.MinimumDays)
-        {
-            return null;
-        }
-
         var ownShared = ownDays.Where(point => point.Date >= first && point.Date <= last).ToList();
         var otherShared = otherDays.Where(point => point.Date >= first && point.Date <= last).ToList();
         return PeriodChange.Over(ownShared) is { } ownChange && PeriodChange.Over(otherShared) is { } otherChange

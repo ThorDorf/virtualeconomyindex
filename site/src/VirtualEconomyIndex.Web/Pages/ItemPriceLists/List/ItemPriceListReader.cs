@@ -9,6 +9,9 @@ public sealed class ItemPriceListReader(IItemPriceListQuery query, IOptions<Item
     /// <summary>Keeps the prices of the methods apart from the list in the cache; a slug has no colon.</summary>
     private const string MethodsSuffix = ":methods";
 
+    /// <summary>Keeps the items of the showroom apart from the lists in the cache.</summary>
+    private const string ShowroomSuffix = ":showroom";
+
     public static string PathOf(string gameSlug, string listSlug) => $"/{gameSlug}/prices/{listSlug}/";
 
     /// <summary>The list, or null when it is not configured or the game does not exist.</summary>
@@ -35,6 +38,12 @@ public sealed class ItemPriceListReader(IItemPriceListQuery query, IOptions<Item
         return names.Count == 0 ? null : await QueryAsync(gameSlug, listSlug + MethodsSuffix, names, game, cancellationToken);
     }
 
+    /// <summary>The items of the showroom and the one they are counted in; null for a game without a showroom.</summary>
+    public async Task<ItemPriceListReadModel?> ReadShowroomAsync(string gameSlug, CancellationToken cancellationToken) =>
+        options.Value.Games.TryGetValue(gameSlug, out var game) && game.Showroom is { } showroom
+            ? await QueryAsync(gameSlug, ShowroomSuffix, [.. showroom.ItemNames, showroom.ComparisonItemName], game, cancellationToken)
+            : null;
+
     private Task<ItemPriceListReadModel?> QueryAsync(string gameSlug, string cacheSlug, List<string> names, ItemPriceListGameOptions game, CancellationToken cancellationToken)
     {
         var settings = options.Value;
@@ -48,6 +57,7 @@ public sealed class ItemPriceListReader(IItemPriceListQuery query, IOptions<Item
                 settings.VolumeWindowDays,
                 settings.MinimumTradedDays,
                 settings.ChangeToleranceDays,
+                game.ChangeWindowDays,
                 settings.ChartItemCount),
             cancellationToken);
     }

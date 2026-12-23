@@ -81,20 +81,21 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         await RunJobAsync(factory.Services, clock, "MarketplaceConfigurationSyncJob");
         Assert.Equal("The first price list is not read yet.", await RunJobAsync(factory.Services, clock, "PokemonCardsCatalogueImportJob"));
         await RunJobAsync(factory.Services, clock, PollingJob);
-        Assert.Contains("11 added", await RunJobAsync(factory.Services, clock, "PokemonCardsCatalogueImportJob"), StringComparison.Ordinal);
+        Assert.Contains("13 added", await RunJobAsync(factory.Services, clock, "PokemonCardsCatalogueImportJob"), StringComparison.Ordinal);
         Assert.Contains("0 added, 0 changed", await RunJobAsync(factory.Services, clock, "PokemonCardsCatalogueImportJob"), StringComparison.Ordinal);
-        Assert.Contains("matched=12", await RunJobAsync(factory.Services, clock, PollingJob), StringComparison.Ordinal);
+        Assert.Contains("matched=14", await RunJobAsync(factory.Services, clock, PollingJob), StringComparison.Ordinal);
 
         // A finish without a price on the first day gets its variant when the price comes.
         source.IsSecondBuild = true;
         await RunJobAsync(factory.Services, clock, PollingJob);
         Assert.Contains("0 added, 0 changed", await RunJobAsync(factory.Services, clock, "PokemonCardsCatalogueImportJob"), StringComparison.Ordinal);
-        Assert.Contains("matched=13", await RunJobAsync(factory.Services, clock, PollingJob), StringComparison.Ordinal);
+        Assert.Contains("matched=15", await RunJobAsync(factory.Services, clock, PollingJob), StringComparison.Ordinal);
 
-        // The other game: 6 cards of the first set, 6 of the second and 6 of the third are worth 3 dollars or more.
+        // The other game: 6 cards of the first set and 6 of the third are worth 3 dollars or more. Two prices of the second set are far
+        // below the cheapest offer, so too few of its cards are left for a page.
         await RunJobAsync(factory.Services, clock, YuGiOhPollingJob);
-        Assert.Contains("18 added", await RunJobAsync(factory.Services, clock, YuGiOhImportJob), StringComparison.Ordinal);
-        Assert.Contains("matched=22", await RunJobAsync(factory.Services, clock, YuGiOhPollingJob), StringComparison.Ordinal);
+        Assert.Contains("12 added", await RunJobAsync(factory.Services, clock, YuGiOhImportJob), StringComparison.Ordinal);
+        Assert.Contains("matched=16", await RunJobAsync(factory.Services, clock, YuGiOhPollingJob), StringComparison.Ordinal);
 
         // The history waits for a card import that ran to its end, as the job runner records it.
         Assert.StartsWith("pokemon: The history waits", await RunJobAsync(factory.Services, clock, HistoryJob), StringComparison.Ordinal);
@@ -105,11 +106,11 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         Assert.StartsWith("The source refuses its archive", await RunJobAsync(factory.Services, clock, HistoryJob), StringComparison.Ordinal);
         source.IsArchiveClosed = false;
         Assert.StartsWith("pokemon: The source refuses its archive", await RunJobAsync(factory.Services, clock, HistoryJob), StringComparison.Ordinal);
-        await ExecuteAsync("DELETE FROM job_state WHERE job_name IN ('PokemonCardsHistoryImportProgress', 'YuGiOhCardsHistoryImportProgress')");
+        await ExecuteAsync("DELETE FROM job_state WHERE job_name IN ('PokemonCardsAndSealedProductsHistoryImportProgress', 'YuGiOhCardsHistoryImportProgress')");
 
         // The day before yesterday has no file at the source, which is no error, and no day is asked for twice,
         // also not for the second game.
-        Assert.Equal("2 days read from 2026-12-30 on, 29 prices stored, 0 days left.", await RunJobAsync(factory.Services, clock, HistoryJob));
+        Assert.Equal("2 days read from 2026-12-30 on, 24 prices stored, 0 days left.", await RunJobAsync(factory.Services, clock, HistoryJob));
         Assert.Equal("pokemon: Every day is imported. yu-gi-oh: Every day is imported.", await RunJobAsync(factory.Services, clock, HistoryJob));
         Assert.Equal(1, source.ArchiveDownloadCount);
         foreach (var job in new[] { "ReferencePriceJob", "HourlyRollupJob", "DailyRollupJob", "HistoryBackcastJob", "IndexStateEvaluationJob", "GameReleaseJob" })
@@ -136,6 +137,14 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         Assert.DoesNotContain("item-marketplaces-heading", card, StringComparison.Ordinal);
         Assert.DoesNotContain("Low confidence", card, StringComparison.Ordinal);
 
+        // A sealed product is no card: no number, no rarity, and its own words.
+        var box = await ReadPageAsync(releasedClient, "/pokemon/items/base-set-booster-box/");
+        Assert.Contains("$15,000", box, StringComparison.Ordinal);
+        Assert.Contains("/pokemon/base-set/", box, StringComparison.Ordinal);
+        Assert.DoesNotContain("Number:", box, StringComparison.Ordinal);
+        Assert.DoesNotContain("Rarity:", box, StringComparison.Ordinal);
+        Assert.Contains("/pokemon/items/kanto-power-mini-tin/", await ReadPageAsync(releasedClient, "/pokemon/tins/"), StringComparison.Ordinal);
+
         // A card with two finishes offers both.
         var alakazam = await ReadPageAsync(releasedClient, "/pokemon/items/alakazam-001-102-base-set/");
         Assert.Contains("Unlimited Holofoil", alakazam, StringComparison.Ordinal);
@@ -146,6 +155,9 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
         Assert.Contains("$118.91", yuGiOhHub, StringComparison.Ordinal);
         Assert.Contains("Blue-Eyes White Dragon LOB-001", yuGiOhHub, StringComparison.Ordinal);
         Assert.Contains("Konami", yuGiOhHub, StringComparison.Ordinal);
+        var mostValuable = await ReadPageAsync(releasedClient, "/yu-gi-oh/prices/most-valuable-cards/");
+        Assert.Contains("Most valuable Yu-Gi-Oh! cards", mostValuable, StringComparison.Ordinal);
+        Assert.Contains("$118.91", mostValuable, StringComparison.Ordinal);
         var exodia = await ReadPageAsync(releasedClient, "/yu-gi-oh/items/exodia-the-forbidden-one-lob-124/");
         Assert.Contains("$63.36", exodia, StringComparison.Ordinal);
         Assert.Contains("1st Edition", exodia, StringComparison.Ordinal);
@@ -213,6 +225,8 @@ public sealed class TradingCardsSmokeTests(DatabaseFixture fixture) : IAsyncLife
             ["/tcgplayer/3/604/prices"] = "prices-base-set-constructed.json",
             ["/tcgplayer/3/2848/products"] = "products-evolving-skies-constructed.json",
             ["/tcgplayer/3/2848/prices"] = "prices-evolving-skies-constructed.json",
+            ["/tcgplayer/3/2374/products"] = "products-miscellaneous-constructed.json",
+            ["/tcgplayer/3/2374/prices"] = "prices-miscellaneous-constructed.json",
             ["/tcgplayer/2/groups"] = "groups-yu-gi-oh-recorded.json",
             ["/tcgplayer/2/330/products"] = "products-yu-gi-oh-330-recorded.json",
             ["/tcgplayer/2/330/prices"] = "prices-yu-gi-oh-330-recorded.json",

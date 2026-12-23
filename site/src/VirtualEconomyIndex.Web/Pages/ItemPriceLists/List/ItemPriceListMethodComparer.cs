@@ -16,6 +16,7 @@ public sealed class ItemPriceListMethodComparer(
             ? await CompareAsync(gameSlug, listSlug, list, cancellationToken)
             : null;
 
+    /// <summary>The comparison with the prices already read, or null for a list without methods or without prices for them.</summary>
     public async Task<ItemPriceListMethodComparison?> CompareAsync(string gameSlug, string listSlug, ItemPriceListReadModel list, CancellationToken cancellationToken)
     {
         var methodPrices = await reader.ReadMethodPricesAsync(gameSlug, listSlug, cancellationToken);

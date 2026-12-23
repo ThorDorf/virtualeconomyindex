@@ -48,7 +48,7 @@ public sealed class AffiliateDestinationOptionsTests
         {
             ["Marketplaces:Gamble:WebsiteUrl"] = websiteUrl,
             ["Marketplaces:Gamble:AffiliateEnabled"] = "true",
-            ["Advertising:BlockedAdvertiserDomains:0"] = blockedDomain,
+            ["Advertising:BlockedAdvertiserDomains:" + blockedDomain] = "true",
         });
 
         var exception = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<AffiliateDestinationOptions>>().Value);
@@ -64,7 +64,7 @@ public sealed class AffiliateDestinationOptionsTests
             ["Marketplaces:Sample:WebsiteUrl"] = "https://sample.example.test/",
             ["Marketplaces:Sample:AffiliateEnabled"] = "true",
             ["Marketplaces:Sample:AffiliateAllowedHosts:0"] = "gamble.example.test",
-            ["Advertising:BlockedAdvertiserDomains:0"] = "gamble.example.test",
+            ["Advertising:BlockedAdvertiserDomains:gamble.example.test"] = "true",
         });
 
         Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<AffiliateDestinationOptions>>().Value);
@@ -76,7 +76,7 @@ public sealed class AffiliateDestinationOptionsTests
         using var disabled = Build(new()
         {
             ["Marketplaces:Gamble:WebsiteUrl"] = "https://gamble.example.test/",
-            ["Advertising:BlockedAdvertiserDomains:0"] = "gamble.example.test",
+            ["Advertising:BlockedAdvertiserDomains:gamble.example.test"] = "true",
         });
         using var absent = Build(new()
         {

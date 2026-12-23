@@ -15,6 +15,8 @@ internal sealed class ItemListItemRow
 
     public string? RarityColourHex { get; init; }
 
+    public string? AttributesJson { get; init; }
+
     public int? DefaultVariantIdentifier { get; init; }
 
     public decimal? ReferencePrice { get; init; }
@@ -32,4 +34,6 @@ internal sealed class ItemListItemRow
     public int? TotalQuantity { get; init; }
 
     public decimal? ListedValue { get; init; }
+
+    public int? CategorySortOrder { get; init; }
 }

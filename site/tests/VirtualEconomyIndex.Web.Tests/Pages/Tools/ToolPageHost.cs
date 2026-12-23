@@ -18,12 +18,13 @@ internal sealed class ToolPageHost : IDisposable
     private const string Robots = "index, follow, max-image-preview:large";
     private const string ToolCacheControlPrefix = "public, max-age=60, s-maxage=300";
 
-    private readonly HostingWebApplicationFactory hostingFactory = new();
+    private readonly HostingWebApplicationFactory hostingFactory;
     private readonly WebApplicationFactory<Program> factory;
     private readonly HttpClient client;
 
-    public ToolPageHost(Action<IServiceCollection>? configureServices = null)
+    public ToolPageHost(Action<IServiceCollection>? configureServices = null, IReadOnlyDictionary<string, string?>? settings = null)
     {
+        hostingFactory = new HostingWebApplicationFactory(additionalSettings: settings);
         factory = hostingFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IGameListQuery>();

@@ -16,7 +16,8 @@
 - (c) Field names and types: **verified** from the live response. Top level: `success` (true), `time` (Unix seconds), `currency` ("USD"), `items`. Each item: `market_hash_name`, `volume` (a JSON integer), `price` (a decimal string). The parser also accepts `price` as a number and `volume` as a string.
 - (d) Meaning of `volume`: **not verified**. The documentation could not be read without JavaScript. It is mapped to `Quantity` (units listed) as data sources section 2.8 says; `SalesCountLast24Hours` stays null. If the documentation later shows that it counts sales, move it (task ING-010 unit pitfalls).
 - (e) Price unit: **partly verified**. Values such as `"9.639"` for a common item are consistent with dollars in major units; no document states it. The unit test `PriceIsInDollarsAsStatedInTheFixture` pins the reading.
-- (f) Rate limit: **not verified**. The documentation could not be read. The fragment allows one request per 300 seconds and the interval is 600 seconds.
+- (f) Rate limit: **not verified**. The documentation could not be read. The fragment allows 4 requests at once and then one per 60 seconds. The interval is 600 seconds for Counter-Strike 2 and 1800 seconds for the other games.
+- (g) Other games: the operator has one site per game with the same file at the same path, read live without a key on 2026-12-22: `rust.tm` (5,109 items), `market.dota2.net` (23,469) and `tf2.tm` (6,386). `Connectors:MarketCsgo:Games:<game slug>:BaseAddress` names the site; its prices carry the site as the listing address, so a visitor lands there and not on the Counter-Strike site. All stand under the marketplace Market.CSGO.
 - (g) No display prohibition: **not verified**. The terms page returned no text to the tool used. Display must not be switched on in production until the terms are read by a person; the owner's permission email (OWN-012) still goes out.
 
 ## Fields

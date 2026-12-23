@@ -33,16 +33,21 @@ public sealed class PriceDisplayViewComponent : ViewComponent
     /// <param name="size">The size.</param>
     /// <param name="observedAt">When the price was observed; at the stale level the price is muted and a freshness badge follows it.</param>
     /// <param name="source">Where the price comes from, for the <c>title</c>.</param>
+    /// <param name="currencyCode">The own currency of the game on a page with several games; null means the currency of the page.</param>
     public IViewComponentResult Invoke(
         decimal? amount,
         decimal? changePercent = null,
         string changeWindow = "24 hours",
         PriceDisplaySize size = PriceDisplaySize.Medium,
         DateTimeOffset? observedAt = null,
-        string? source = null)
+        string? source = null,
+        string? currencyCode = null)
     {
         var direction = formatter.GetChangeDirection(changePercent);
         var hasChange = changePercent is not null && direction != ChangeDirection.Missing;
+
+        // A tag helper passes a null text on as an empty one.
+        var gameCurrencyCode = string.IsNullOrEmpty(currencyCode) ? null : currencyCode;
 
         string? title = null;
         if (amount is not null && (source is not null || observedAt is not null))
@@ -57,12 +62,14 @@ public sealed class PriceDisplayViewComponent : ViewComponent
 
         var isStale = observedAt is not null && formatter.GetFreshnessLevel(observedAt.Value, clock.UtcNow) == FreshnessLevel.Stale;
 
+        // A price in the currency of a game can have twelve digits: small, a long one is shortened and the title has it in full.
+        var isShort = gameCurrencyCode is null && size == PriceDisplaySize.Small && !formatter.PricesAreConvertible && amount is { } price && formatter.FormatShortPrice(price) != formatter.FormatPrice(price);
         var model = new PriceDisplayViewModel(
             SizeClass: size.ToString().ToLowerInvariant(),
             InvariantAmount: amount is null ? null : formatter.FormatInvariantAmount(amount.Value),
-            PriceText: amount is null ? null : formatter.FormatPrice(amount),
+            PriceText: isShort ? formatter.FormatShortPrice(amount!.Value) : amount is null ? null : formatter.FormatPrice(amount, gameCurrencyCode),
             MissingValue: formatter.MissingValueHtml(),
-            Title: title,
+            Title: isShort ? title is null ? formatter.FormatPrice(amount) : formatter.FormatPrice(amount) + ", " + title : title,
             StaleObservedAt: isStale ? observedAt : null,
             ChangeText: hasChange ? formatter.FormatChangePercent(changePercent) : null,
             ChangeClass: hasChange ? direction.ToString().ToLowerInvariant() : null,
@@ -73,7 +80,7 @@ public sealed class PriceDisplayViewComponent : ViewComponent
                 _ => null,
             } : null,
             ChangeWindowText: hasChange ? localizer["InWindow", changeWindow].Value : null,
-            IsConvertible: formatter.PricesAreConvertible);
+            IsConvertible: gameCurrencyCode is null && formatter.PricesAreConvertible);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/PriceDisplay/Default.cshtml", model);

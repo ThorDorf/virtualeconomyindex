@@ -587,6 +587,8 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 
 ### ACC-017 Watchlist service and endpoints
 
+> 2026-12-22: `/account/watchlist/` and the star already work without an account, from a list in the browser (product specification section 6.2). Extend `Pages/Account/Watchlist/` and `Components/WatchButton/`; turn the addresses into identifiers with `IWatchedItemsQuery`.
+
 - Phase: 2
 - Size: M
 - Model: standard
@@ -614,6 +616,8 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 **Out of scope.** The watchlist page (ACC-018). Several named watchlists for Plus and Pro (workstream MON). The Watch button markup and script (`DES-068`); placing the button on public pages (page tasks of workstream WEB).
 
 ### ACC-018 Watchlist page
+
+> 2026-12-22: `/account/watchlist/` and the star already work without an account, from a list in the browser (product specification section 6.2). Extend `Pages/Account/Watchlist/` and `Components/WatchButton/`; turn the addresses into identifiers with `IWatchedItemsQuery`.
 
 - Phase: 2
 - Size: M

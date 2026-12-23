@@ -35,7 +35,8 @@
       $"/{Model.GameSlug}/items/{row.Outcome.ItemKey}/",
       row.ImageKey,
       row.Outcome.PriceCents / 100m,
-      Note: Text["CardNote", Formatter.FormatSharePercent(row.Outcome.ProbabilityPercent), row.Outcome.WearBand is { } wear ? ExteriorFloatBands.GetLabel((Exterior)wear) : Text["WearUnknown"].Value].Value))
+      Note: Text["CardNote", Formatter.FormatSharePercent(row.Outcome.ProbabilityPercent), row.Outcome.WearBand is { } wear ? ExteriorFloatBands.GetLabel((Exterior)wear) : Text["WearUnknown"].Value].Value,
+      WatchPath: ItemGridEntry.NotWatchable))
     .ToList();
   var rows = new List<DataTableRow>();
   foreach (var row in Model.Outcomes)

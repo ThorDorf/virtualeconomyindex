@@ -1,0 +1,17 @@
+@using Microsoft.Extensions.Options
+@using VirtualEconomyIndex.Web.Features.Advertising.AdSense
+@using VirtualEconomyIndex.Web.Features.Advertising.Options
+@using VirtualEconomyIndex.Web.Features.Advertising.SlotPolicy
+@using VirtualEconomyIndex.Web.Features.Consent
+@inject IOptions<AdvertisingOptions> Advertising
+@inject IOptions<ConsentOptions> Consent
+@{
+    var settings = Advertising.Value;
+    var path = Context.RequestedPath();
+}
+@if (settings.ShowsNetwork && Consent.Value.AppliesTo(path) && !ForbiddenAdvertisingPaths.Contains(path))
+{
+    var network = settings.Networks[settings.Network];
+    <require-script name="advertising" />
+    <div hidden data-advertising="@AdSenseAccount.Client(network.PublisherIdentifier)" data-unit="@network.AdUnitIdentifier" data-script-url="@network.ScriptUrl" data-serve-without-consent="@(settings.ServeWithoutConsent ? "true" : "false")"></div>
+}

@@ -1,0 +1,16 @@
+{
+  "Jobs": {
+    "WaxpeerCatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 86400,
+      "TimeoutSeconds": 45,
+      "RunAtStartup": true
+    }
+  },
+  "CatalogueImport": {
+    "Waxpeer": {
+      "MinimumItems": 100,
+      "BatchSize": 200
+    }
+  }
+}

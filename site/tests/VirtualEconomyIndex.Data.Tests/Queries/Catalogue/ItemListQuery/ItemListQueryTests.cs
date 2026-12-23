@@ -1,7 +1,9 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Data.Tests.Queries.Catalogue;
@@ -161,6 +163,18 @@ public sealed class ItemListQueryTests
     }
 
     [Fact]
+    public async Task OnlyWeeklyGainersKeepsTheItemsOfTheCalculatedList()
+    {
+        var all = await GetAsync(null, NoFilter with { OnlyWeeklyGainers = false }, ItemListSort.Change7DaysDescending, new PagedRequest(1, DefaultPageSize));
+        var gainers = await GetAsync(null, NoFilter with { OnlyWeeklyGainers = true }, ItemListSort.Change7DaysDescending, new PagedRequest(1, DefaultPageSize));
+
+        Assert.NotNull(all);
+        Assert.NotNull(gainers);
+        Assert.InRange(gainers.TotalCount, 1, all.TotalCount - 1);
+        Assert.All(gainers.Items, item => Assert.True(item.ChangePercent7Days > 0m));
+    }
+
+    [Fact]
     public async Task SecondPageOfFiveDoesNotRepeatTheFirstPage()
     {
         var first = await GetAsync("rifles", NoFilter, ItemListSort.PriceAscending, new PagedRequest(1, 5));
@@ -266,6 +280,49 @@ public sealed class ItemListQueryTests
 
     private ServiceProvider CreateProvider() =>
         fixture.CreateServiceProvider(services => services.AddItemListQuery(fixture.SampleConfiguration));
+
+    [Fact]
+    public async Task OnlyTheDearestItemOfEveryCategoryIsTakenWithinThePriceLimits()
+    {
+        var all = await GetAsync(null, new ItemListFilter(null, 1m, 100m), ItemListSort.PriceDescending, new PagedRequest(1, 200));
+        var list = await GetAsync(null, new ItemListFilter(null, 1m, 100m) { OnlyDearestOfCategory = true, IsFixed = true }, ItemListSort.CategoryOrder, new PagedRequest(1, 200));
+
+        Assert.NotEmpty(list!.Items);
+        Assert.InRange(list.Items.Count, 1, all!.Items.Count - 1);
+        Assert.Contains(all.Items[0].Slug, list.Items.Select(item => item.Slug));
+        Assert.All(list.Items, item => Assert.InRange(item.ReferencePrice!.Amount, 1m, 100m));
+    }
+
+    [Fact]
+    public async Task Change30DaysDescendingPutsTheBiggestRiseFirst()
+    {
+        var list = await GetAsync(null, NoFilter, ItemListSort.Change30DaysDescending, new PagedRequest(1, 200));
+
+        var changes = list!.Items.Where(item => item.ChangePercent30Days is not null).Select(item => item.ChangePercent30Days!.Value).ToList();
+        Assert.NotEmpty(changes);
+        Assert.Equal(changes.OrderDescending(), changes);
+        Assert.Equal(changes, list.Items.Take(changes.Count).Select(item => item.ChangePercent30Days!.Value));
+    }
+
+    [Fact]
+    public async Task SealedProductsCanBeLeftOut()
+    {
+        await using var context = fixture.CreateContext();
+        try
+        {
+            await context.Set<Item>().Where(item => item.Slug == RedlineSlug).ExecuteUpdateAsync(setters => setters
+                .SetProperty(item => item.AttributesJson, """{"sealedKind":"Booster Boxes","productIdentifier":1,"setIdentifier":1}"""));
+            var all = await GetAsync(null, NoFilter, ItemListSort.NameAscending, new PagedRequest(1, 200));
+            var list = await GetAsync(null, new ItemListFilter(null, null, null) { WithoutSealedProducts = true, IsFixed = true }, ItemListSort.NameAscending, new PagedRequest(1, 200));
+
+            Assert.Equal(all!.TotalCount - 1, list!.TotalCount);
+            Assert.DoesNotContain(list.Items, item => item.Slug == RedlineSlug);
+        }
+        finally
+        {
+            await fixture.ResetAsync();
+        }
+    }
 
     private async Task<ItemListReadModel?> GetAsync(
         string? categoryPath,

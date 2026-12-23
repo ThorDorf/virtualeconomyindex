@@ -1,6 +1,5 @@
 {
   "ItemComparison": {
-    "MaximumChoices": 8,
-    "MinimumDays": 5
+    "MaximumChoices": 8
   }
 }

@@ -1,0 +1,16 @@
+{
+  "Jobs": {
+    "AlertEvaluationJob": {
+      "Enabled": true,
+      "IntervalSeconds": 300
+    }
+  },
+  "Features": {
+    "Alerts": false
+  },
+  "Alerts": {
+    "RearmPercent": 2,
+    "MaximumAskAgeMinutes": 360,
+    "BatchSize": 500
+  }
+}

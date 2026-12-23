@@ -33,6 +33,7 @@ public sealed class RetentionRuleIntegrationTests : IClassFixture<RetentionRuleI
         "alert_events",
         "affiliate_clicks",
         "notification_outbox",
+        "magic_link_tokens",
         "billing_webhook_events",
         "account_deletions",
         "notification_throttle_counters",
@@ -206,6 +207,7 @@ public sealed class RetentionRuleIntegrationTests : IClassFixture<RetentionRuleI
                     NotificationOutbox("Pending", Old(options.NotificationOutboxDays)),
                     NotificationOutbox("Sent", Young(options.NotificationOutboxDays)),
                 ]),
+            "magic_link_tokens" => ([MagicLinkToken(Old(1))], [MagicLinkToken(Young(1))]),
             "billing_webhook_events" => (
                 [BillingWebhookEvent(Old(options.WebhookEventDays), processed: true)],
                 [
@@ -261,6 +263,9 @@ public sealed class RetentionRuleIntegrationTests : IClassFixture<RetentionRuleI
 
     private static string NotificationOutbox(string status, string createdAt) =>
         $"INSERT INTO notification_outbox (created_at_utc, channel_type, recipient_address, template_name, payload, deduplication_key, status, attempt_count, next_attempt_at_utc) VALUES ('{createdAt}', 'Email', 'recipient', 'Test', '{{}}', 'key-{Next()}', '{status}', 0, '{createdAt}')";
+
+    private static string MagicLinkToken(string expiresAt) =>
+        $"INSERT INTO magic_link_tokens (created_at_utc, email, token_hash, expires_at_utc) VALUES ('{expiresAt}', 'a@example.test', '{Next().ToString("D64", System.Globalization.CultureInfo.InvariantCulture)}', '{expiresAt}')";
 
     private static string BillingWebhookEvent(string createdAt, bool processed) =>
         $"INSERT INTO billing_webhook_events (created_at_utc, provider_name, provider_event_identifier, event_type, payload, processed_at_utc) VALUES ('{createdAt}', 'Test', 'event-{Next()}', 'Test', '{{}}', {(processed ? $"'{createdAt}'" : "NULL")})";

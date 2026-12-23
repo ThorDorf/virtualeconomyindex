@@ -26,14 +26,34 @@
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
-.feature-card--feature {
-  min-height: 10rem;
-}
-
 /* In the colour of its subject. The text stays ink: the quieter grey is not readable on every ground. */
 .feature-card--tint {
   min-height: 14rem;
   background: var(--color-tint-stage);
+}
+
+.feature-card--tint:has(.feature-card__image) {
+  position: relative;
+  min-height: 17rem;
+  padding-inline-end: calc(var(--spacing) * 6);
+}
+
+/* The drawing stands in the corner, off the text. */
+.feature-card .feature-card__image {
+  order: 1;
+  align-self: flex-end;
+  width: 7rem;
+  height: 5.25rem;
+  margin-block: auto calc(var(--spacing) * 2);
+  object-fit: contain;
+  background: transparent;
+  filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.2));
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.feature-card--tint:has(.feature-card__image) .feature-card__text {
+  order: 2;
+  margin-block-start: 0;
 }
 
 .feature-card--tint .feature-card__title {
@@ -60,19 +80,6 @@
   letter-spacing: 0;
 }
 
-.feature-card__action {
-  margin-block-start: auto;
-  padding-block-start: calc(var(--spacing) * 2);
-  color: var(--color-accent);
-  font-size: var(--text-data);
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
-.feature-card__action::after {
-  content: " \203A";
-}
-
 @media (hover: hover) {
   .feature-card:hover {
     background: var(--color-raised);
@@ -80,12 +87,12 @@
     text-decoration: none;
   }
 
-  .feature-card--tint:hover {
-    background: var(--color-tint-ground);
+  .feature-card:hover .feature-card__image {
+    transform: translateY(-4px) scale(1.06);
   }
 
-  .feature-card:hover .feature-card__action {
-    color: var(--color-accent-hover);
+  .feature-card--tint:hover {
+    background: var(--color-tint-ground);
   }
 }
 
