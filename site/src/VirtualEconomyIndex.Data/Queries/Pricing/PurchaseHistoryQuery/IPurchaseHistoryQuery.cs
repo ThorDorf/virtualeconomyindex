@@ -9,4 +9,10 @@ public interface IPurchaseHistoryQuery
     /// <see cref="IPriceHistoryQuery"/> it fills no gaps and says which days are reconstructed. Empty for an unknown variant.
     /// </summary>
     Task<IReadOnlyList<PurchaseHistoryDayReadModel>> GetAsync(short gameIdentifier, int variantIdentifier, DateOnly fromDate, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Returns those of <paramref name="itemSlugs"/> that can be "bought" on a past day: a variant with a current price has a closing
+    /// price between <paramref name="fromDate"/> and <paramref name="untilDate"/>, both included.
+    /// </summary>
+    Task<IReadOnlySet<string>> GetItemsWithHistoryAsync(short gameIdentifier, IReadOnlyCollection<string> itemSlugs, DateOnly fromDate, DateOnly untilDate, CancellationToken cancellationToken);
 }

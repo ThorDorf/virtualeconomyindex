@@ -50,7 +50,7 @@ public sealed class FloatRangesModel(ToolPageContext context, IItemPageQuery ite
 
         DescribePage();
         var asked = Request.Query[ToolItemPicker.ItemField].ToString();
-        Choose(await itemPageQuery.FindAsync(GameSlug, asked.Length > 0 ? asked : Context.Cards.GetExampleItem(ToolSlug), cancellationToken));
+        Choose(await itemPageQuery.FindAsync(GameSlug, asked.Length > 0 ? asked : Context.Cards.GetExampleItem(GameSlug, ToolSlug), cancellationToken));
         if (Item is null)
         {
             AddFieldError(ToolItemPicker.ItemField, "ItemUnknown");

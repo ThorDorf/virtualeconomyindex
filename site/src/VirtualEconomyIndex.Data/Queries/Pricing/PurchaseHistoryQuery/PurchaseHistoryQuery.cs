@@ -2,12 +2,13 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.SourceHistory;
 
 namespace VirtualEconomyIndex.Data.Queries.Pricing;
 
-/// <summary>One statement: a range of the primary key of <c>reference_price_daily</c>.</summary>
+/// <summary>One statement per question: a range of the primary key of <c>reference_price_daily</c>.</summary>
 internal sealed class PurchaseHistoryQuery(VirtualEconomyIndexDbContext context, ICachedQuery cachedQuery) : IPurchaseHistoryQuery
 {
     private const string CacheKeyPrefix = "PurchaseHistory";
@@ -20,6 +21,32 @@ internal sealed class PurchaseHistoryQuery(VirtualEconomyIndexDbContext context,
             [CacheTags.Prices(gameIdentifier)],
             token => ReadAsync(variantIdentifier, fromDate, token),
             cancellationToken) ?? [];
+
+    public async Task<IReadOnlySet<string>> GetItemsWithHistoryAsync(
+        short gameIdentifier,
+        IReadOnlyCollection<string> itemSlugs,
+        DateOnly fromDate,
+        DateOnly untilDate,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(itemSlugs);
+        if (itemSlugs.Count == 0)
+        {
+            return new HashSet<string>(StringComparer.Ordinal);
+        }
+
+        var slugs = await context.Set<Item>()
+            .AsNoTracking()
+            .Where(item => item.GameIdentifier == gameIdentifier && itemSlugs.Contains(item.Slug))
+            .Where(item => context.Set<ItemVariant>().Any(variant =>
+                variant.ItemIdentifier == item.Identifier
+                && context.Set<ReferencePrice>().Any(price => price.VariantIdentifier == variant.Identifier && price.Price != null)
+                && context.Set<ReferencePriceDaily>().Any(row =>
+                    row.VariantIdentifier == variant.Identifier && row.PriceDate >= fromDate && row.PriceDate <= untilDate && row.ClosePrice > 0m)))
+            .Select(item => item.Slug)
+            .ToListAsync(cancellationToken);
+        return slugs.ToHashSet(StringComparer.Ordinal);
+    }
 
     private async Task<List<PurchaseHistoryDayReadModel>?> ReadAsync(int variantIdentifier, DateOnly fromDate, CancellationToken cancellationToken)
     {

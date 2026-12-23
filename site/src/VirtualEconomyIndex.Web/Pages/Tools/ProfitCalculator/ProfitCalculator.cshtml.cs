@@ -74,7 +74,7 @@ public sealed class ProfitCalculatorModel(
 
         DescribePage();
         var asked = Request.Query[ToolItemPicker.ItemField].ToString();
-        Item = await itemPageQuery.FindAsync(GameSlug, asked.Length > 0 ? asked : Context.Cards.GetExampleItem(ToolSlug), cancellationToken);
+        Item = await itemPageQuery.FindAsync(GameSlug, asked.Length > 0 ? asked : Context.Cards.GetExampleItem(GameSlug, ToolSlug), cancellationToken);
         Variant = Item?.DefaultVariant();
         if (Variant is null)
         {

@@ -20,6 +20,7 @@
   <data name="PublisherLine" xml:space="preserve"><value>Counter-Strike 2</value></data>
   <data name="WalletNote" xml:space="preserve"><value>Paid into your Steam Wallet. It cannot be withdrawn.</value></data>
   <data name="Unreachable" xml:space="preserve"><value>Steam cannot charge exactly {0}. The nearest price below is {1}.</value></data>
+  <data name="Highest" xml:space="preserve"><value>Steam allows no price above {0}.</value></data>
   <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
   <data name="RowsHeading" xml:space="preserve"><value>Where the {0} goes</value></data>
 </root>

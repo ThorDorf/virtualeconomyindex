@@ -7,16 +7,48 @@
       "cs2": [ "popular", "knives", "gloves", "rifles", "pistols", "smgs", "heavy", "stickers", "agents" ]
     },
     "Pictures": {
-      "what-if-you-had-bought": "awp-dragon-lore",
-      "steam-fee-calculator": "awp-asiimov",
-      "float-ranges": "ak-47-case-hardened",
-      "profit-calculator": "butterfly-knife-fade",
-      "case-expected-value": "kilowatt-case",
-      "trade-up-calculator": "ak-47-wild-lotus"
+      "cs2": {
+        "what-if-you-had-bought": "awp-dragon-lore",
+        "steam-fee-calculator": "awp-asiimov",
+        "float-ranges": "ak-47-case-hardened",
+        "profit-calculator": "butterfly-knife-fade",
+        "case-expected-value": "kilowatt-case",
+        "trade-up-calculator": "ak-47-wild-lotus"
+      },
+      "osrs": {
+        "what-if-you-had-bought": "twisted-bow"
+      },
+      "rs3": {
+        "what-if-you-had-bought": "bond"
+      },
+      "tf2": {
+        "what-if-you-had-bought": "mann-co-supply-crate-key"
+      },
+      "rust": {
+        "what-if-you-had-bought": "big-grin"
+      }
     },
     "SteamMarketFee": {
       "SteamFeePercent": 5,
-      "PublisherFeePercent": 10
+      "PublisherFeePercent": 10,
+      "MaximumBuyerPriceDollars": 1800
+    },
+    "LinkedTools": {
+      "osrs": [
+        { "Key": "prayer-training", "Path": "/osrs/prices/prayer-training/", "ImageKey": "object:bone-neutral", "Tint": 2 }
+      ],
+      "poe": [
+        { "Key": "currency-ladder", "Path": "/poe/#currency-ladder-heading", "ImageKey": "object:orb-teal", "Tint": 6 }
+      ],
+      "poe2": [
+        { "Key": "currency-ladder", "Path": "/poe2/#currency-ladder-heading", "ImageKey": "object:orb-orange", "Tint": 1 }
+      ],
+      "rust": [
+        { "Key": "game-kit", "Path": "/rust/#game-kit-heading", "ImageKey": "object:helmet-green", "Tint": 4 }
+      ],
+      "dota2": [
+        { "Key": "hero-outfits", "Path": "/dota2/#hero-outfits-heading", "ImageKey": "object:shield-red", "Tint": 0 }
+      ]
     }
   }
 }

@@ -2,11 +2,12 @@ using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase;
 
-public sealed class WhatIfPurchaseToolDescriptor : IToolDescriptor
+/// <summary>The tool in one of the games of <see cref="WhatIfPurchaseOptions.Games"/>.</summary>
+public sealed class WhatIfPurchaseToolDescriptor(string gameSlug) : IToolDescriptor
 {
     public string ToolSlug => WhatIfPurchaseModel.Slug;
 
-    public string GameSlug => "cs2";
+    public string GameSlug => gameSlug;
 
     public string TitleResourceKey => "Heading";
 

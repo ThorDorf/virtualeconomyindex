@@ -7,7 +7,11 @@ public sealed class WhatIfPurchaseModule : IFeatureModule
 {
     public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
-        services.AddSingleton<IToolDescriptor, WhatIfPurchaseToolDescriptor>();
+        foreach (var game in configuration.GetSection(WhatIfPurchaseOptions.SectionName + ":" + nameof(WhatIfPurchaseOptions.Games)).GetChildren())
+        {
+            services.AddSingleton<IToolDescriptor>(new WhatIfPurchaseToolDescriptor(game.Key));
+        }
+
         services
             .AddOptions<WhatIfPurchaseOptions>()
             .Bind(configuration.GetSection(WhatIfPurchaseOptions.SectionName))

@@ -23,6 +23,13 @@ public sealed class ToolsOptionsTests
         Assert.Equal(10m, fee.PublisherFeePercent);
         Assert.Equal(ToolsOptions.EveryItem, tools.ItemGroups["cs2"][0]);
         Assert.InRange(tools.OfferedItems, 1, 50);
+        var texts = new ResourceManager("VirtualEconomyIndex.Web.Resources.Pages.Tools.Shared.ToolShared", typeof(ToolShared).Assembly);
+        Assert.All(tools.LinkedTools.SelectMany(game => game.Value.Select(tool => (Game: game.Key, Tool: tool))), linked =>
+        {
+            Assert.StartsWith($"/{linked.Game}/", linked.Tool.Path, StringComparison.Ordinal);
+            Assert.NotNull(texts.GetString($"Linked:{linked.Tool.Key}:Title", System.Globalization.CultureInfo.InvariantCulture));
+            Assert.NotNull(texts.GetString($"Linked:{linked.Tool.Key}:Summary", System.Globalization.CultureInfo.InvariantCulture));
+        });
         var rates = fee.ToRates();
         Assert.Equal(5m, rates.SteamFeePercent);
         Assert.Equal(10m, rates.PublisherFeePercent);

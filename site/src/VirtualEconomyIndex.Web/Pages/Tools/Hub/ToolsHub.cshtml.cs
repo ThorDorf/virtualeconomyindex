@@ -49,8 +49,8 @@ public sealed class ToolsHubModel(ToolPageContext context, IStringLocalizer<Tool
 
         Cards = await context.Cards.GetAsync(GameSlug, exceptToolSlug: null, cancellationToken);
 
-        Metadata.Title = text["Title"].Value;
-        Metadata.Description = text["Description"].Value;
+        Metadata.Title = text.ForGame("Title", GameSlug, game.Name);
+        Metadata.Description = text.ForGame("Description", GameSlug, game.Name);
         Metadata.CanonicalPath = $"/{GameSlug}/tools/";
         Metadata.IndexState = IndexState.Indexable;
         Metadata.Breadcrumb =
@@ -66,8 +66,9 @@ public sealed class ToolsHubModel(ToolPageContext context, IStringLocalizer<Tool
         ViewData[LayoutViewDataKeys.Title] = Metadata.Title;
 
         Stage = new StageContent(
-            text["Heading"].Value,
+            text.ForGame("Heading", GameSlug, game.Name),
             Lead: text["Purpose"].Value,
+            Tint: Cards.FirstOrDefault(card => card.Tint is not null)?.Tint,
             Trail: Trail);
         return Page();
     }
