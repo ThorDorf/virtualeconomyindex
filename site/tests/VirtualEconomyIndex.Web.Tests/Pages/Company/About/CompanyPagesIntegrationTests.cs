@@ -81,7 +81,7 @@ public sealed class CompanyPagesIntegrationTests : IAsyncLifetime, IDisposable
         var html = await response.Content.ReadAsStringAsync();
 
         AssertServedPage(response, html);
-        Assert.Contains("<h1>About Virtual Economy Index</h1>", html, StringComparison.Ordinal);
+        Assert.Contains(">About Virtual Economy Index</h1>", html, StringComparison.Ordinal);
         Assert.Contains("Home", html, StringComparison.Ordinal);
         Assert.Contains("Company", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/about/\"", html, StringComparison.Ordinal);
@@ -109,7 +109,7 @@ public sealed class CompanyPagesIntegrationTests : IAsyncLifetime, IDisposable
         var html = await response.Content.ReadAsStringAsync();
 
         AssertServedPage(response, html);
-        Assert.Contains("<h1>Contact</h1>", html, StringComparison.Ordinal);
+        Assert.Contains(">Contact</h1>", html, StringComparison.Ordinal);
     }
 
     [Fact]

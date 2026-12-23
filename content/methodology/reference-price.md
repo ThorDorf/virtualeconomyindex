@@ -25,6 +25,8 @@ disclosure: none  # affiliate when the text contains a marketplace-link short co
 
 The reference price is the one price we show for an item. It is the median of the lowest asks across the marketplaces that sell it.
 
+{{figure:reference-price}}
+
 ## Formula
 
 `Reference price = median of the lowest asks across eligible marketplaces`

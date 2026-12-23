@@ -10,12 +10,16 @@
   <data name="Heading" xml:space="preserve"><value>Search</value></data>
   <data name="Introduction" xml:space="preserve"><value>Type at least two characters of an item, case, collection, marketplace or article.</value></data>
   <data name="TabAll" xml:space="preserve"><value>All</value></data>
+  <data name="TabGames" xml:space="preserve"><value>Games</value></data>
+  <data name="TabLists" xml:space="preserve"><value>Lists</value></data>
   <data name="TabItems" xml:space="preserve"><value>Items</value></data>
   <data name="TabCases" xml:space="preserve"><value>Cases</value></data>
   <data name="TabCollections" xml:space="preserve"><value>Collections</value></data>
   <data name="TabMarketplaces" xml:space="preserve"><value>Marketplaces</value></data>
   <data name="TabArticles" xml:space="preserve"><value>Articles</value></data>
   <data name="TabGlossary" xml:space="preserve"><value>Glossary</value></data>
+  <data name="TypeGame" xml:space="preserve"><value>Game</value></data>
+  <data name="TypeList" xml:space="preserve"><value>Price list</value></data>
   <data name="TypeItem" xml:space="preserve"><value>Item</value></data>
   <data name="TypeCase" xml:space="preserve"><value>Case</value></data>
   <data name="TypeCollection" xml:space="preserve"><value>Collection</value></data>

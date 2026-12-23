@@ -676,7 +676,8 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `ConnectionStrings:VirtualEconomyIndex` | string | none (secret) | MySQL connection. In production the publish workflow builds it from the GitHub secrets `DATABASE_USER` and `DATABASE_PASSWORD` (server `mysql46.unoeuro.com`, database `virtualeconomyindex_com_db`) and writes it into the published `web.config` as the environment variable `ConnectionStrings__VirtualEconomyIndex` (section 9.5) |
-| `Database:CommandTimeoutSeconds` | int | 30 | Default command timeout |
+| `DailyRollup:VariantsPerStatement` | int | 5000 | Range of variant identifiers one statement writes the daily closes of |
+| `Database:CommandTimeoutSeconds` | int | 30 | Default command timeout; the server ends a reading query of Entity Framework Core itself after the same time |
 | `Database:MaximumIdleSeconds` | int | 10 | A connection a page or job step did not use for longer is opened again before its next query |
 | `Data:BulkInsertRowsPerStatement` | int | 1000 | Rows per multi-row `INSERT` statement (TECH-3, section 2.4) |
 | `Ingestion:UserAgent` | string | see 5.1 | Sent on every outbound request |
@@ -752,7 +753,7 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `GameUpdates:Sources:<GameSlug>:NewsFeedUrl`, `OfficialFeedNames` | string, list | Steam news feed for application 730; Verify the URL | `GameUpdateMonitorJob` |
 | `GameUpdates:EventMode:IndexMovePercent`, `WindowHours`, `DurationHours`, `IndexIntervalSeconds` | decimal, int | 4, 6, 24, 900 | Event mode (growth playbook section 3.5) |
 | `Sitemaps:MaximumUrlsPerFile` | int | 10000 | SEO-5 |
-| `IndexNow:Enabled`, `IndexNow:Key` | bool, string | false, secret | IndexNow |
+| `IndexNow:Enabled`, `IndexNow:Key`, `IndexNow:LiveDatabaseName` | bool, string, string | true, committed, `virtualeconomyindex_com_db` | IndexNow. The key is public by design (the site serves it at `/<key>.txt`), so the owner allowed it in the repository on 2026-12-23. Only the live database submits |
 | `Caching:Policies:<Name>:DurationSeconds`, `SharedMaximumAgeSeconds` | int | per 3.3 | Cache durations |
 | `Caching:MaximumItemTagsPerRun` | int | 500 | See 3.4 |
 | `Caching:OutputCacheSizeLimitMegabytes` | int | 64 | Size limit of the in-process output cache (section 3.3) |

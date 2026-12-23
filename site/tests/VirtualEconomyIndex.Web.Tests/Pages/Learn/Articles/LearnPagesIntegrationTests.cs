@@ -53,7 +53,7 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
     }
 
     [Fact]
-    public async Task The_article_is_a_public_page_with_byline_takeaways_contents_and_live_prices()
+    public async Task The_article_is_a_public_page_with_byline_contents_and_live_prices()
     {
         using var host = CreateHost(contentRoot);
         using var client = host.Factory.CreateClient();
@@ -65,7 +65,7 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Float values", Assert.Single(document.QuerySelectorAll("main h1")).TextContent.Trim());
         Assert.Contains("1 minute read", document.QuerySelector(".article-layout__byline")!.TextContent, StringComparison.Ordinal);
-        Assert.Equal(3, document.QuerySelectorAll(".callout--takeaways li").Length);
+        Assert.Empty(document.QuerySelectorAll(".callout--takeaways"));
         Assert.Equal(
             document.QuerySelectorAll("article.prose h2").Select(heading => "#" + heading.Id),
             document.QuerySelectorAll(".article-layout > .article-contents a").Select(link => link.GetAttribute("href")));
@@ -92,7 +92,8 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Learn", document.QuerySelector("main h1")!.TextContent.Trim());
         Assert.NotNull(document.QuerySelector($"main a[href='{ArticlePath}']"));
-        Assert.Equal(response.Content.Headers.LastModified!.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), document.QuerySelector("main .page-section time")!.GetAttribute("datetime"));
+        Assert.Equal("Counter-Strike 2", document.QuerySelector("main h2#game-cs2")!.TextContent.Trim());
+        Assert.NotNull(document.QuerySelector("main h2#game-cs2 ~ .editorial-tiles"));
     }
 
     [Theory]
@@ -187,7 +188,7 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
 
     private HostHolder CreateHost(string root) => new(new HostingWebApplicationFactory(
         fixture.ConnectionString,
-        new Dictionary<string, string?> { ["Content:RootDirectory"] = root }));
+        new Dictionary<string, string?> { ["Content:RootDirectory"] = root, ["Learn:ContentsMinimumWords"] = "0" }));
 
     private async Task InsertArticleRowAsync(string slug, string title)
     {
@@ -197,7 +198,7 @@ public sealed class LearnPagesIntegrationTests : IClassFixture<LearnPagesIntegra
         command.CommandText =
             "INSERT INTO content_pages (created_at_utc, content_type, source_path, url_path, title, description, author_slug, game_identifier, "
             + "related_entity_type, related_entity_identifier, published_on, updated_on, is_draft, content_hash) "
-            + "SELECT created_at_utc, content_type, @sourcePath, @urlPath, @title, description, author_slug, game_identifier, NULL, NULL, "
+            + "SELECT created_at_utc, content_type, @sourcePath, @urlPath, @title, description, author_slug, (SELECT identifier FROM games WHERE slug = 'cs2'), NULL, NULL, "
             + "published_on, updated_on, 0, SHA2(@sourcePath, 256) FROM content_pages WHERE url_path = '" + SampleArticlePath + "'";
         command.Parameters.AddWithValue("@sourcePath", "content/articles/" + slug + ".md");
         command.Parameters.AddWithValue("@urlPath", "/learn/" + slug + "/");

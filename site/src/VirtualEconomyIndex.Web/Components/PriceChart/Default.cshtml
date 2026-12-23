@@ -2,10 +2,15 @@
 @model VirtualEconomyIndex.Web.Components.PriceChart.PriceChartViewModel
 @functions {
   // Razor prints a data- attribute even when its value is null, so the start tag of the figure is written whole.
-  private static Microsoft.AspNetCore.Html.IHtmlContent FigureStart(string? seriesUrl) =>
+  private static Microsoft.AspNetCore.Html.IHtmlContent FigureStart(string? seriesUrl, bool hasWideLabels) =>
       seriesUrl is null
-          ? new Microsoft.AspNetCore.Html.HtmlString("<figure class=\"price-chart\" id=\"chart\">")
-          : new Microsoft.AspNetCore.Html.HtmlString("<figure class=\"price-chart\" id=\"chart\" data-series-url=\"" + System.Net.WebUtility.HtmlEncode(seriesUrl) + "\">");
+          ? new Microsoft.AspNetCore.Html.HtmlString("<figure class=\"" + FigureClass(hasWideLabels) + "\" id=\"chart\">")
+          : new Microsoft.AspNetCore.Html.HtmlString("<figure class=\"" + FigureClass(hasWideLabels) + "\" id=\"chart\" data-series-url=\"" + System.Net.WebUtility.HtmlEncode(seriesUrl) + "\">");
+
+  // "250.00 chaos" does not fit in the gutter that is made for "$250.00".
+  private const int LongestNarrowLabel = 8;
+
+  private static string FigureClass(bool hasWideLabels) => hasWideLabels ? "price-chart price-chart--wide-labels" : "price-chart";
 
   // A value label closer to the last-value marker than this is left out, because the marker would cover half of it.
   private const decimal MarkerClearancePercent = 8m;
@@ -21,7 +26,7 @@
   </details>
   return;
 }
-@FigureStart(Model.SeriesUrl)
+@FigureStart(Model.SeriesUrl, !Model.IsEmpty && Model.Rendering.ValueTicks.Any(tick => tick.Label.Length > LongestNarrowLabel))
   <figcaption class="price-chart__header">
     <h2 class="price-chart__title">@Model.Title</h2>
     <nav class="range-buttons" aria-label="@Model.RangeNavigationLabel">
@@ -67,8 +72,8 @@
           @:<text class="price-chart__label numeric" x="8" y="@Percent(tick.PositionPercent)" dy="0.35em">@tick.Label</text>
         }
         <svg class="price-chart__last" y="@Percent(Model.Rendering.LastValue!.TopPercent)">
-          <rect class="price-chart__last-background" x="0" y="-9" width="64" height="18" rx="6" />
-          <text class="price-chart__last-label numeric" x="32" dy="0.35em">@Model.Rendering.LastValue.Label</text>
+          <rect class="price-chart__last-background" x="0" y="-9" width="100%" height="18" rx="6" />
+          <text class="price-chart__last-label numeric" x="50%" dy="0.35em">@Model.Rendering.LastValue.Label</text>
         </svg>
       </svg>
       <svg class="price-chart__axis price-chart__axis--time" aria-hidden="true">

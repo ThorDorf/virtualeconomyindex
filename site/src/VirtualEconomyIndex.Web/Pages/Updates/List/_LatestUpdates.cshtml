@@ -1,0 +1,8 @@
+@using VirtualEconomyIndex.Web.Pages.Updates.List
+@model LatestUpdatesViewModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<UpdateListModel> Text
+<section class="page-section" aria-labelledby="latest-updates-heading">
+  <h2 id="latest-updates-heading">@Text["LatestHeading"]</h2>
+  <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.Tiles" />
+  <p><a href="@Model.ListPath">@Text["AllUpdatesLink"]</a></p>
+</section>

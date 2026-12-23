@@ -66,6 +66,16 @@ public sealed class CaseTableSourcesTests
     }
 
     [Fact]
+    public async Task A_period_without_any_change_has_no_column()
+    {
+        var query = new FakeContainerListQuery(Container("First", price: Price(1m)) with { ChangePercent7Days = 1m, ChangePercent30Days = null });
+
+        var table = await BuildTableAsync(new CasePricesTableSource(query, Table()), "all");
+
+        Assert.Equal(["Case", "ReferencePrice", "Change7Days"], table.Columns.Select(column => column.Key));
+    }
+
+    [Fact]
     public async Task The_rows_are_capped()
     {
         var query = new FakeContainerListQuery([.. Enumerable.Range(0, ManyRows).Select(number => Container("Case" + number, price: Price(1m), returnRatio: 1m))]);

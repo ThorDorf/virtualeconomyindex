@@ -1,0 +1,44 @@
+/* "Compare with" on the item page (task WEB-075): pictures to choose from, the answer in one sentence, both lines. */
+
+.item-comparison {
+  scroll-margin-block-start: calc(var(--spacing) * 18);
+}
+
+.item-comparison .picture-navigation__list {
+  margin-inline: 0;
+}
+
+/* The choice carries the colour of its line. */
+.item-comparison .picture-navigation__picture {
+  border-block-end: 3px solid transparent;
+}
+
+.item-comparison .picture-navigation__link[aria-current] .picture-navigation__picture {
+  border-color: var(--color-series-2);
+}
+
+/* A fifth picture shows in part, so a phone tells that there are more. */
+@media (width < 48rem) {
+  .item-comparison .picture-navigation__link {
+    width: calc(var(--spacing) * 20);
+  }
+}
+
+.item-comparison__answer {
+  max-width: 44rem;
+  min-height: 2lh;
+  margin-block: calc(var(--spacing) * 6);
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.item-comparison[aria-busy] .comparison-chart__line--2 {
+  opacity: 0.3;
+}
+
+.item-comparison .comparison-chart__frame {
+  cursor: crosshair;
+  touch-action: pan-y;
+}

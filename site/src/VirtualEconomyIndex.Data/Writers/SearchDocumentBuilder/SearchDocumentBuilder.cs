@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Data.Queries.Search;
 using VirtualEconomyIndex.Domain.Site;
 
 #pragma warning disable IDE0130 // Namespace is the project plus the area folder only (task convention 1).
@@ -29,6 +30,7 @@ internal sealed partial class SearchDocumentBuilder(
                item.game_identifier AS game_identifier,
                item.name AS title,
                LEFT(CONCAT_WS(' ',
+                   game.short_name,
                    item_class.name,
                    category.name,
                    parent_category.name,
@@ -50,7 +52,7 @@ internal sealed partial class SearchDocumentBuilder(
         """;
 
     internal const string ContainerSelect = """
-        SELECT item.identifier AS entity_identifier,
+        SELECT container.identifier AS entity_identifier,
                item.game_identifier AS game_identifier,
                item.name AS title,
                LEFT(CONCAT_WS(' ', container.container_type, item_class.name), 1000) AS search_text,
@@ -113,6 +115,40 @@ internal sealed partial class SearchDocumentBuilder(
         WHERE content_page.is_draft = 0
         """;
 
+    internal const string GameSelect = """
+        SELECT game.identifier AS entity_identifier,
+               game.identifier AS game_identifier,
+               game.name AS title,
+               CONCAT_WS(' ', game.short_name, game.slug) AS search_text,
+               CONCAT('/', game.slug, '/') AS url_path,
+               CAST(NULL AS CHAR(120)) AS image_file_name,
+               1000 AS popularity_score
+        FROM games AS game
+        """;
+
+    /// <summary>
+    /// The page of every category, and the page of all cases of a game. The latter has no category and no index state; it
+    /// has the negative identifier of its game.
+    /// </summary>
+    internal const string ItemListSelect = """
+        SELECT category.identifier AS entity_identifier,
+               category.game_identifier AS game_identifier,
+               CONCAT(game.short_name, ' ', category.name) AS title,
+               '' AS search_text,
+               CONCAT('/', game.slug, '/', category.path, '/') AS url_path,
+               CAST(NULL AS CHAR(120)) AS image_file_name,
+               category.item_count AS popularity_score
+        FROM item_categories AS category
+        INNER JOIN games AS game ON game.identifier = category.game_identifier
+        UNION ALL
+        SELECT -game.identifier, game.identifier, CONCAT(game.short_name, ' Cases'), '',
+               CONCAT('/', game.slug, '/cases/'), CAST(NULL AS CHAR(120)), 0
+        FROM games AS game
+        WHERE EXISTS (SELECT 1 FROM containers AS container
+                      INNER JOIN items AS item ON item.identifier = container.item_identifier
+                      WHERE item.game_identifier = game.identifier)
+        """;
+
     internal static string UpsertStatement(string select)
     {
         return $$"""
@@ -121,7 +157,7 @@ internal sealed partial class SearchDocumentBuilder(
             SELECT {0}, {1}, computed.entity_identifier, computed.game_identifier, computed.title, computed.search_text,
                    computed.url_path, computed.image_file_name, computed.popularity_score
             FROM (
-                {{select}}
+                {{WithNormalizedSearchText(select)}}
             ) AS computed
             LEFT JOIN search_documents AS existing
                 ON existing.document_type = {1} AND existing.entity_identifier = computed.entity_identifier
@@ -139,6 +175,23 @@ internal sealed partial class SearchDocumentBuilder(
                 url_path = computed.url_path,
                 image_file_name = computed.image_file_name,
                 popularity_score = computed.popularity_score
+            """;
+    }
+
+    /// <summary>
+    /// Puts the title in front of the search text and leaves out the punctuation of both, as the search does with what a
+    /// visitor types: "ak47" is then part of the text of "AK-47 | Redline".
+    /// </summary>
+    private static string WithNormalizedSearchText(string select)
+    {
+        var searchText = SearchText.NormalizedColumn("CONCAT_WS(' ', document.title, document.search_text)");
+        return $"""
+            SELECT document.entity_identifier, document.game_identifier, document.title,
+                   LEFT({searchText}, {SearchTextLength}) AS search_text,
+                   document.url_path, document.image_file_name, document.popularity_score
+            FROM (
+                {select}
+            ) AS document
             """;
     }
 
@@ -164,6 +217,8 @@ internal sealed partial class SearchDocumentBuilder(
             SearchDocumentType.Marketplace => MarketplaceSelect,
             SearchDocumentType.Index => IndexSelect,
             SearchDocumentType.Content => ContentSelect,
+            SearchDocumentType.Game => GameSelect,
+            SearchDocumentType.ItemList => ItemListSelect,
             _ => throw new ArgumentOutOfRangeException(nameof(documentType), documentType, "Unknown search document type."),
         };
     }

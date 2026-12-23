@@ -26,21 +26,11 @@ public static class ArticleLayoutFixtures
         AuthorBoxFixtures.Name,
         "alex-example",
         AuthorBoxFixtures.PortraitUrl,
-        AuthorBoxFixtures.Role,
-        AuthorBoxFixtures.Biography,
         new DateTimeOffset(2026, 12, 3, 0, 0, 0, TimeSpan.Zero),
         new DateTimeOffset(2026, 12, 14, 0, 0, 0, TimeSpan.Zero),
-        [
-            "The reference price is a median, not an average.",
-            "Each marketplace counts once.",
-            "Old prices are left out.",
-        ],
         [new("Which prices count?", "which-prices-count"), new("Why the median?", "why-the-median")],
         [new("Steam Community Market", "https://steamcommunity.com/market/"), new("Counter-Strike 2 on Steam", "https://store.steampowered.com/app/730/CounterStrike_2/")],
         [new("Float values and wear explained", "/learn/float-values-and-wear-explained/"), new("Steam fee calculator", "/cs2/tools/steam-fee/")]);
-
-    /// <summary>An article without key takeaways.</summary>
-    public static ArticleLayoutModel WithoutTakeaways { get; } = Full with { Takeaways = [] };
 
     /// <summary>An article that was never updated.</summary>
     public static ArticleLayoutModel WithoutUpdateDate { get; } = Full with { UpdatedOn = null };

@@ -32,19 +32,22 @@ public sealed class ExchangeBoardBuilder(
             return null;
         }
 
+        var game = options.Value.Games[gameSlug];
         return new ExchangeBoardContent(
             text["BoardHeading", formatter.FormatCompactPrice(total)].Value,
             text["BoardNote", formatter.FormatCount(list.TotalItemCount, CountContext.Table), options.Value.VolumeWindowDays].Value,
             text.ForGame("ColumnYear", gameSlug),
-            [.. list.Rows.Take(maximumRows ?? list.Rows.Count).Select(BuildRow)],
+            text.ForGame("ColumnDailyValue", gameSlug),
+            [.. list.Rows.Take(maximumRows ?? list.Rows.Count).Select(row => BuildRow(row, game.UnitsPerTradedValue))],
             maximumRows is null ? null : new ChoiceItem(text.ForGame("BoardLink", gameSlug, list.Rows.Count), ItemPriceListReader.PathOf(gameSlug, listSlug)),
-            options.Value.Games[gameSlug].Tint);
+            game.Tint);
     }
 
-    private ExchangeBoardRow BuildRow(ItemPriceListRowReadModel row)
+    private ExchangeBoardRow BuildRow(ItemPriceListRowReadModel row, int unitsPerTradedValue)
     {
-        var price = FormatPrice(row.Price);
-        var previous = row.MonthCloses.Count > 1 ? FormatPrice(row.MonthCloses[^2]) : price;
+        Func<decimal, string> format = unitsPerTradedValue > 1 ? amount => formatter.FormatPrice(amount) : FormatPrice;
+        var price = format(row.Price);
+        var previous = row.MonthCloses.Count > 1 ? format(row.MonthCloses[^2]) : price;
         return new ExchangeBoardRow(
             row.Name,
             row.UrlPath,
@@ -54,10 +57,10 @@ public sealed class ExchangeBoardBuilder(
             Change(row.ChangeMonthPercent),
             Change(row.ChangeWindowPercent),
             Amount(row.DailyVolume),
-            Amount(row.DailyValue));
+            Amount(row.DailyValue / unitsPerTradedValue));
     }
 
-    /// <summary>Every digit, so that a small move shows.</summary>
+    /// <summary>Every digit, so that a small move shows. A currency of several coins is written with them.</summary>
     private static string FormatPrice(decimal price) => price.ToString("N0", CultureInfo.InvariantCulture);
 
     private static string? SortValue(decimal? value) => value?.ToString("0.##", CultureInfo.InvariantCulture);

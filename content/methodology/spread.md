@@ -23,6 +23,8 @@ disclosure: none
 
 The spread is the gap between the cheapest offer and the best bid. A narrow spread means that buyers and sellers nearly agree.
 
+{{figure:spread}}
+
 ## Formula
 
 `Spread = lowest ask − highest bid`

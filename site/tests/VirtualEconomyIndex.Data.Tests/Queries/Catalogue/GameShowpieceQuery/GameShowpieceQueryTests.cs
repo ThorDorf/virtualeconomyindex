@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using MySqlConnector;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Testing;
 
@@ -22,11 +23,28 @@ public sealed class GameShowpieceQueryTests(DatabaseFixture fixture)
     [Fact]
     public async Task Without_a_configured_item_the_dearest_one_with_a_picture_does()
     {
-        var showpiece = Assert.Single(await GetAsync("no-such-item"), entry => entry.GameSlug == "cs2");
-        var other = Assert.Single(await GetAsync("ak-47-redline"), entry => entry.GameSlug == "cs2");
+        // The sample data has no pictures, so without this one the dearest item of all would stand for the game.
+        await SetPictureAsync("ak-47-redline");
+        try
+        {
+            var showpiece = Assert.Single(await GetAsync("no-such-item"), entry => entry.GameSlug == "cs2");
 
-        Assert.NotNull(showpiece.ImageSourceUrl);
-        Assert.True(showpiece.Price >= other.Price);
+            Assert.Equal("ak-47-redline", showpiece.ItemSlug);
+            Assert.Equal("a-picture", showpiece.ImageSourceUrl);
+        }
+        finally
+        {
+            await fixture.ResetAsync();
+        }
+    }
+
+    private async Task SetPictureAsync(string itemSlug)
+    {
+        await using var connection = fixture.CreateBulkConnection();
+        await connection.OpenAsync();
+        await using var command = new MySqlCommand("UPDATE items SET image_source_url = 'a-picture' WHERE slug = @slug", connection);
+        command.Parameters.AddWithValue("@slug", itemSlug);
+        await command.ExecuteNonQueryAsync();
     }
 
     private async Task<IReadOnlyList<GameShowpieceReadModel>> GetAsync(string itemSlug)

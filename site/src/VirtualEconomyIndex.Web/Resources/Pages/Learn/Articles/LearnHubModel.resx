@@ -8,11 +8,11 @@
   <data name="Heading" xml:space="preserve"><value>Learn</value></data>
   <data name="Title" xml:space="preserve"><value>Learn: How Prices of Game Items Work</value></data>
   <data name="Description" xml:space="preserve"><value>Guides to the prices of game items: how each market works, what a sale costs, what makes a price rise or fall and how to compare before you buy or sell.</value></data>
-  <data name="Introduction" xml:space="preserve"><value>How the markets of your games work, and what a sale really costs.</value></data>
+  <data name="Introduction" xml:space="preserve"><value>What things cost, and why.</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No articles yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>No article is published yet.</value></data>
   <data name="EmptyActionText" xml:space="preserve"><value>Go to the home page</value></data>
-  <data name="LastUpdated" xml:space="preserve"><value>Last updated</value></data>
   <data name="NewestAction" xml:space="preserve"><value>Read the newest</value></data>
-  <data name="ArticlesHeading" xml:space="preserve"><value>Guides and articles</value></data>
+  <data name="AllGames" xml:space="preserve"><value>Every game</value></data>
+  <data name="GamesLabel" xml:space="preserve"><value>Go to a game</value></data>
 </root>

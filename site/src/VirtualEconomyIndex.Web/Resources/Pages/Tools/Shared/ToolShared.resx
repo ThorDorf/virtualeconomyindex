@@ -7,11 +7,18 @@
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbTools" xml:space="preserve"><value>Tools</value></data>
   <data name="DisclaimerText" xml:space="preserve"><value>Informational only, not financial, investment or tax advice. Virtual items are not regulated financial instruments; they can lose all value and the publisher of the game can change or remove them at any time. Past prices do not indicate future prices.</value></data>
-  <data name="HowItWorksHeading" xml:space="preserve"><value>How it works</value></data>
-  <data name="WorkedExampleHeading" xml:space="preserve"><value>Worked example</value></data>
-  <data name="QuestionsHeading" xml:space="preserve"><value>Questions and answers</value></data>
-  <data name="RelatedToolsHeading" xml:space="preserve"><value>Related tools</value></data>
-  <data name="RelatedGlossaryHeading" xml:space="preserve"><value>Related glossary terms</value></data>
-  <data name="MethodologyHeading" xml:space="preserve"><value>Methodology</value></data>
-  <data name="MethodologyLinkText" xml:space="preserve"><value>How we calculate this</value></data>
+  <data name="OtherToolsHeading" xml:space="preserve"><value>More tools</value></data>
+  <data name="NothingFound" xml:space="preserve"><value>Nothing found. Try another name.</value></data>
+  <data name="StripLabel" xml:space="preserve"><value>Pick an item</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Find</value></data>
+  <data name="SearchLabel" xml:space="preserve"><value>Find an item</value></data>
+  <data name="Group:popular" xml:space="preserve"><value>Popular</value></data>
+  <data name="Group:knives" xml:space="preserve"><value>Knives</value></data>
+  <data name="Group:gloves" xml:space="preserve"><value>Gloves</value></data>
+  <data name="Group:rifles" xml:space="preserve"><value>Rifles</value></data>
+  <data name="Group:pistols" xml:space="preserve"><value>Pistols</value></data>
+  <data name="Group:smgs" xml:space="preserve"><value>SMGs</value></data>
+  <data name="Group:heavy" xml:space="preserve"><value>Heavy</value></data>
+  <data name="Group:stickers" xml:space="preserve"><value>Stickers</value></data>
+  <data name="Group:agents" xml:space="preserve"><value>Agents</value></data>
 </root>

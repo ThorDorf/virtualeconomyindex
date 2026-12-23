@@ -27,6 +27,8 @@ disclosure: none  # affiliate when the text contains a marketplace-link short co
 
 A price is only useful while it is fresh. This is how old it may be.
 
+{{figure:data-freshness}}
+
 ## Formula
 
 | Age | What you see |

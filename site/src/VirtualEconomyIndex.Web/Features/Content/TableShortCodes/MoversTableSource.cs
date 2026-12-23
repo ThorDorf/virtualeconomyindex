@@ -40,7 +40,7 @@ public sealed class MoversTableSource(IMoversQuery moversQuery, TableBlockFactor
             ],
             [.. movers.Rows.Take(count).Select(row => TableBlockFactory.Row(
                 table.IsStale(row.Price),
-                ("Item", table.Link(table.Text("ItemWithVariant", row.ItemName, row.VariantLabel), ItemPageBodyBuilder.ItemPath(gameSlug, row.ItemSlug))),
+                ("Item", table.Link(table.Text("ItemWithVariant", row.ItemName, row.VariantLabel), row.ContainerUrlPath ?? ItemPageBodyBuilder.ItemPath(gameSlug, row.ItemSlug))),
                 ("ReferencePrice", table.Money(row.Price)),
                 ("Change", table.Change(row.ChangePercent))))],
             table.SourceNote("ReferencePriceSource", [movers.CalculatedAtUtc]));

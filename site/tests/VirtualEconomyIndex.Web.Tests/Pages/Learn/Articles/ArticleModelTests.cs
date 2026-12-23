@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.ArticleLayout;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
@@ -38,10 +39,8 @@ public sealed class ArticleModelTests
 
         var layout = Assert.IsType<ArticleLayoutModel>(model.ViewData[ArticleLayoutModel.ViewDataKey]);
         Assert.Equal("Editorial team", layout.AuthorName);
-        Assert.Equal("Writes the texts.", layout.AuthorBiography);
         Assert.Equal("Float", layout.Stage!.Name);
         Assert.Equal("The description of the article.", layout.Stage.Lead);
-        Assert.Equal(3, layout.Takeaways.Count);
         Assert.Equal([new ArticleHeading("One", "one")], layout.Headings);
         Assert.Equal(new DateTimeOffset(2026, 12, 20, 0, 0, 0, TimeSpan.Zero), layout.UpdatedOn);
         Assert.Equal("3 minute read", model.ReadingTimeText);
@@ -49,6 +48,18 @@ public sealed class ArticleModelTests
         Assert.Equal(new DateTime(2026, 12, 18, 0, 0, 0, DateTimeKind.Utc), nodeBuilder.Facts!.PublishedAtUtc);
         Assert.Null(nodeBuilder.Facts.AuthorName);
         Assert.Null(nodeBuilder.Facts.AuthorPath);
+    }
+
+    [Fact]
+    public async Task A_short_article_has_no_list_of_its_contents()
+    {
+        var service = new FakeDocumentService([Article("float", "Float")], []);
+        var wordCount = (await service.GetByUrlPathAsync("/learn/float/", CancellationToken.None))!.Body.WordCount;
+        var model = CreateModel(service, contentsMinimumWords: wordCount + 1);
+
+        await model.OnGetAsync("float", CancellationToken.None);
+
+        Assert.Empty(model.LayoutData.Headings);
     }
 
     [Fact]
@@ -78,9 +89,20 @@ public sealed class ArticleModelTests
     }
 
     [Fact]
-    public async Task Related_articles_leave_out_the_article_itself_and_put_the_same_game_first()
+    public async Task Related_articles_are_never_about_another_game()
     {
-        ContentSummary[] summaries = [Summary("float", "Float"), Summary("general", "General", gameSlug: null), Summary("a", "Article A"), Summary("b", "Article B"), Summary("c", "Article C")];
+        ContentSummary[] summaries = [Summary("whip", "Abyssal whip", gameSlug: "osrs"), Summary("general", "General", gameSlug: null), Summary("a", "Article A")];
+        var model = CreateModel(new FakeDocumentService([Article("float", "Float")], summaries));
+
+        await model.OnGetAsync("float", CancellationToken.None);
+
+        Assert.Equal(["/learn/a/", "/learn/general/"], model.NextArticles.Select(article => article.Content.Url));
+    }
+
+    [Fact]
+    public async Task Related_articles_leave_out_the_article_itself_and_games_that_are_not_open_and_put_the_same_game_first()
+    {
+        ContentSummary[] summaries = [Summary("float", "Float"), Summary("charizard", "Charizard", gameSlug: "not-open"), Summary("general", "General", gameSlug: null), Summary("a", "Article A"), Summary("b", "Article B"), Summary("c", "Article C")];
         var model = CreateModel(new FakeDocumentService([Article("float", "Float")], summaries, pageSize: 2));
 
         await model.OnGetAsync("float", CancellationToken.None);
@@ -138,7 +160,7 @@ public sealed class ArticleModelTests
         Assert.Equal(expected, model.ShowsAffiliateDisclosure);
     }
 
-    private static ArticleModel CreateModel(FakeDocumentService service, FakeArticleNodeBuilder? nodeBuilder = null) =>
+    private static ArticleModel CreateModel(FakeDocumentService service, FakeArticleNodeBuilder? nodeBuilder = null, int contentsMinimumWords = 0) =>
         new(
             service,
             PatternBuilder,
@@ -146,7 +168,9 @@ public sealed class ArticleModelTests
             LinkModuleBuilder(),
             new ToolCatalogue([]),
             new FakeShowcaseBuilder(),
+            ReleasedGames,
             LocalizerFactory,
+            Options.Create(new LearnOptions { ContentsMinimumWords = contentsMinimumWords }),
             Localizer<ArticleModel>())
         {
             PageContext = PageContext(),

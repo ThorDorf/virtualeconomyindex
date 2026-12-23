@@ -1,13 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Pages.Learn.Articles;
 using VirtualEconomyIndex.Web.Pages.Support;
-using VirtualEconomyIndex.Web.Seo.QueryParameters;
 using VirtualEconomyIndex.Web.Seo.Sitemaps;
 using static VirtualEconomyIndex.Web.Tests.Pages.Learn.Articles.ArticleTestSupport;
 
@@ -22,7 +21,7 @@ public sealed class LearnHubModelTests
 
         Assert.IsType<PageResult>(await model.OnGetAsync(CancellationToken.None));
 
-        Assert.Equal(["/learn/a/", "/learn/b/"], model.Articles.Select(article => article.Content.Url));
+        Assert.Equal(["/learn/a/", "/learn/b/"], Assert.Single(model.Groups).Entries.Select(article => article.Content.Url));
         Assert.Equal("Learn: How Prices of Game Items Work - Virtual Economy Index", model.Metadata.Title);
         Assert.InRange(model.Metadata.Description.Length, 120, 155);
         Assert.Equal("/learn/", model.Metadata.CanonicalPath);
@@ -32,20 +31,27 @@ public sealed class LearnHubModelTests
     }
 
     [Fact]
-    public async Task The_second_page_holds_the_rest_and_a_page_beyond_the_last_is_not_found()
+    public async Task The_articles_stand_under_their_game_and_those_of_a_game_that_is_not_open_are_left_out()
     {
-        var service = new FakeDocumentService([], [Summary("a", "Article A"), Summary("b", "Article B"), Summary("c", "Article C")], pageSize: 1);
-        var second = CreateModel(service, "?page=2");
+        ContentSummary[] summaries = [Summary("a", "A", gameSlug: null), Summary("b", "B", "osrs"), Summary("c", "C"), Summary("d", "D", "not-open"), Summary("e", "E")];
+        var model = CreateModel(new FakeDocumentService([], summaries, pageSize: 2));
 
-        await second.OnGetAsync(CancellationToken.None);
+        await model.OnGetAsync(CancellationToken.None);
 
-        Assert.Equal(["/learn/c/"], second.Articles.Select(article => article.Content.Url));
-        Assert.Equal("/learn/?page=2", second.Metadata.CanonicalPath);
-        Assert.Contains("Page 2", second.Metadata.Title, StringComparison.Ordinal);
-        var beyond = CreateModel(service, "?page=3");
-        Assert.IsType<NotFoundResult>(await beyond.OnGetAsync(CancellationToken.None));
-        Assert.Equal(["content"], beyond.Metadata.CacheTags);
-        Assert.IsType<NotFoundResult>(await CreateModel(service, "?page=zero").OnGetAsync(CancellationToken.None));
+        Assert.Equal(["game-cs2", "game-osrs", "game-all"], model.Groups.Select(group => group.Identifier));
+        Assert.Equal(["/learn/c/", "/learn/e/"], model.Groups[0].Entries.Select(tile => tile.Content.Url));
+        Assert.Equal(["#game-cs2", "#game-osrs", "#game-all"], model.Stage.Choices!.Select(choice => choice.Url));
+    }
+
+    [Theory]
+    [InlineData("?page=2")]
+    [InlineData("?page=zero")]
+    public async Task The_hub_is_one_page(string queryString)
+    {
+        var model = CreateModel(new FakeDocumentService([], [Summary("a", "Article A")]), queryString);
+
+        Assert.IsType<NotFoundResult>(await model.OnGetAsync(CancellationToken.None));
+        Assert.Equal(["content"], model.Metadata.CacheTags);
     }
 
     [Fact]
@@ -54,14 +60,14 @@ public sealed class LearnHubModelTests
         var model = CreateModel(new FakeDocumentService([], []));
 
         Assert.IsType<PageResult>(await model.OnGetAsync(CancellationToken.None));
-        Assert.Empty(model.Articles);
+        Assert.Empty(model.Groups);
         Assert.Null(model.Stage.ActionUrl);
     }
 
     [Fact]
-    public async Task The_stage_leads_to_the_newest_article()
+    public async Task The_stage_leads_to_the_newest_article_about_an_open_game()
     {
-        var model = CreateModel(new FakeDocumentService([Article("a", "Article A"), Article("b", "Article B")], [Summary("a", "Article A"), Summary("b", "Article B")]));
+        var model = CreateModel(new FakeDocumentService([Article("x", "Article X"), Article("a", "Article A"), Article("b", "Article B")], [Summary("x", "Article X", "not-open"), Summary("a", "Article A"), Summary("b", "Article B")]));
 
         await model.OnGetAsync(CancellationToken.None);
 
@@ -104,10 +110,9 @@ public sealed class LearnHubModelTests
         new(
             service,
             PatternBuilder,
-            new CanonicalPathBuilder(),
             new FakeWebPageNodeBuilder(),
             new FakeShowcaseBuilder(),
-            Options.Create(new LearnOptions { HubPageSize = 2 }),
+            ReleasedGames,
             Localizer<LearnHubModel>())
         {
             PageContext = PageContext(queryString),

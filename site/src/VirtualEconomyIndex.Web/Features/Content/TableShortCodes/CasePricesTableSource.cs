@@ -1,12 +1,14 @@
+using Microsoft.AspNetCore.Html;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Pages.Containers.Case;
 
 namespace VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 
-/// <summary><c>{{table:case-prices:active|discontinued|all}}</c>: the reference price of every priced case, highest first.</summary>
+/// <summary><c>{{table:case-prices:active|discontinued|all}}</c>: the reference price of every priced case, highest first. A period no case has a change over yet gets no column.</summary>
 public sealed class CasePricesTableSource(IContainerListQuery containerListQuery, TableBlockFactory table) : ITableShortCodeSource
 {
     public string Key => "case-prices";
@@ -33,20 +35,33 @@ public sealed class CasePricesTableSource(IContainerListQuery containerListQuery
                 && (status is null || container.Status == status))
             .Take(table.Options.MaximumRowCount)
             .ToList();
+        List<ColumnDefinition> columns = [table.TextColumn("Case"), table.NumberColumn("ReferencePrice")];
+        if (cases.Exists(container => container.ChangePercent7Days is not null))
+        {
+            columns.Add(table.NumberColumn("Change7Days", priority: 2));
+        }
+
+        if (cases.Exists(container => container.ChangePercent30Days is not null))
+        {
+            columns.Add(table.NumberColumn("Change30Days"));
+        }
+
         return new TableBlockViewModel(
             table.Text("CasePricesCaption"),
+            columns,
+            [.. cases.Select(RowOf)],
+            table.SourceNote("ReferencePriceSource", cases.Select(container => container.ReferencePrice?.ObservedAtUtc)));
+
+        DataTableRow RowOf(ContainerListContainerReadModel container)
+        {
+            (string Key, IHtmlContent Html)[] cells =
             [
-                table.TextColumn("Case"),
-                table.NumberColumn("ReferencePrice"),
-                table.NumberColumn("Change7Days", priority: 2),
-                table.NumberColumn("Change30Days"),
-            ],
-            [.. cases.Select(container => TableBlockFactory.Row(
-                table.IsStale(container.ReferencePrice),
                 ("Case", table.Link(container.ItemName, CasePageBodyBuilder.CasePath(gameSlug, container.Slug))),
                 ("ReferencePrice", table.Money(container.ReferencePrice)),
                 ("Change7Days", table.Change(container.ChangePercent7Days)),
-                ("Change30Days", table.Change(container.ChangePercent30Days))))],
-            table.SourceNote("ReferencePriceSource", cases.Select(container => container.ReferencePrice?.ObservedAtUtc)));
+                ("Change30Days", table.Change(container.ChangePercent30Days)),
+            ];
+            return TableBlockFactory.Row(table.IsStale(container.ReferencePrice), [.. cells.Where(cell => columns.Exists(column => column.Key == cell.Key))]);
+        }
     }
 }

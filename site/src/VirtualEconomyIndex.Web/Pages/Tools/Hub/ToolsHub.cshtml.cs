@@ -22,7 +22,7 @@ public sealed class ToolsHubModel(ToolPageContext context, IStringLocalizer<Tool
     [BindProperty(SupportsGet = true)]
     public string GameSlug { get; set; } = string.Empty;
 
-    public IReadOnlyList<ToolsHubCard> Cards { get; private set; } = [];
+    public IReadOnlyList<ToolCard> Cards { get; private set; } = [];
 
     /// <summary>The breadcrumb as the visible trail component prints it; the same entries feed structured data.</summary>
     public IReadOnlyList<BreadcrumbItem> Trail { get; private set; } = [];
@@ -47,18 +47,7 @@ public sealed class ToolsHubModel(ToolPageContext context, IStringLocalizer<Tool
 
         this.SetGame(GameSlug, game.GameIdentifier);
 
-        Cards = descriptors
-            .Select(descriptor =>
-            {
-                var localizer = context.LocalizerFactory.Create(descriptor.ResourceType);
-                return new ToolsHubCard(
-                    $"/{GameSlug}/tools/{descriptor.ToolSlug}/",
-                    localizer[descriptor.TitleResourceKey].Value,
-                    localizer[descriptor.SummaryResourceKey].Value,
-                    descriptor.Tint,
-                    descriptor.ImageKey);
-            })
-            .ToList();
+        Cards = await context.Cards.GetAsync(GameSlug, exceptToolSlug: null, cancellationToken);
 
         Metadata.Title = text["Title"].Value;
         Metadata.Description = text["Description"].Value;
@@ -79,8 +68,6 @@ public sealed class ToolsHubModel(ToolPageContext context, IStringLocalizer<Tool
         Stage = new StageContent(
             text["Heading"].Value,
             Lead: text["Purpose"].Value,
-            Note: text["StageNote"].Value,
-            UpdatedAt: new DateTimeOffset(updated),
             Trail: Trail);
         return Page();
     }
