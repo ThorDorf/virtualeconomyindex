@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using MySqlConnector;
 
 namespace VirtualEconomyIndex.Worker.Jobs.MoversJob;
@@ -7,7 +8,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.MoversJob;
 /// <summary><see cref="IMoversStore"/> with parameterised statements through the singleton <see cref="MySqlDataSource"/> (rule 4).</summary>
 internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
 {
-    private const string GamesStatement = "SELECT identifier FROM games ORDER BY identifier";
+    private const string GamesStatement = "SELECT identifier, slug FROM games ORDER BY identifier";
 
     private const string CandidatesStatement = """
         SELECT item.game_identifier, reference_price.variant_identifier, reference_price.price,
@@ -15,21 +16,57 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
         FROM reference_prices AS reference_price
         JOIN item_variants AS variant ON variant.identifier = reference_price.variant_identifier
         JOIN items AS item ON item.identifier = variant.item_identifier
-        WHERE reference_price.price >= @minimumPrice
+        WHERE item.game_identifier = @gameIdentifier
+            AND reference_price.price >= @minimumPrice
             AND reference_price.marketplace_count >= @minimumMarketplaces
             AND reference_price.liquidity_score >= @minimumLiquidityScore
+            AND (@minimumDailyTradedValue IS NULL OR @minimumDailyTradedValue <= reference_price.price * (
+                SELECT COALESCE(SUM(summary.sales_count_last_24_hours), 0)
+                FROM marketplace_listing_summaries AS summary
+                WHERE summary.variant_identifier = reference_price.variant_identifier))
+            AND (@minimumTradedDays IS NULL OR @minimumTradedDays <= (
+                SELECT COUNT(DISTINCT daily.price_date)
+                FROM source_price_daily AS daily
+                WHERE daily.variant_identifier = reference_price.variant_identifier AND daily.price_date >= UTC_DATE() - INTERVAL 30 DAY))
         """;
 
-    private const string RarelyTradedStatement = """
-        SELECT variant.identifier
-        FROM games AS game
-        JOIN items AS item ON item.game_identifier = game.identifier
-        JOIN item_variants AS variant ON variant.item_identifier = item.identifier
-        LEFT JOIN source_price_daily AS daily ON daily.variant_identifier = variant.identifier AND daily.price_date >= UTC_DATE() - INTERVAL 30 DAY
-        WHERE game.slug = @gameSlug
-        GROUP BY variant.identifier
-        HAVING COUNT(DISTINCT daily.price_date) < @minimumTradedDays
+    // The hourly table has a row only when the price changed, so the price in force at the start of each range of hours belongs to it.
+    private const string PriceRangesStatement = """
+        SELECT variants.identifier,
+            MIN(IF(hourly.range_name = 'recent', hourly.price, NULL)),
+            MAX(IF(hourly.range_name = 'recent', hourly.price, NULL)),
+            MIN(IF(hourly.range_name = 'day', hourly.price, NULL)),
+            MAX(IF(hourly.range_name = 'day', hourly.price, NULL)),
+            MIN(week.lowest), MAX(week.highest), MIN(month.lowest), MAX(month.highest)
+        FROM JSON_TABLE(@variantIdentifiers, '$[*]' COLUMNS (identifier INT PATH '$')) AS variants
+        LEFT JOIN LATERAL (
+            SELECT 'recent' AS range_name, price FROM reference_price_hourly
+            WHERE variant_identifier = variants.identifier AND bucket_start_utc >= @recentUtc AND price IS NOT NULL
+            UNION ALL
+            (SELECT 'recent', price FROM reference_price_hourly
+            WHERE variant_identifier = variants.identifier AND bucket_start_utc < @recentUtc AND price IS NOT NULL
+            ORDER BY bucket_start_utc DESC LIMIT 1)
+            UNION ALL
+            SELECT 'day', price FROM reference_price_hourly
+            WHERE variant_identifier = variants.identifier AND bucket_start_utc >= @dayStartUtc AND bucket_start_utc < @dayStartEndUtc AND price IS NOT NULL
+            UNION ALL
+            (SELECT 'day', price FROM reference_price_hourly
+            WHERE variant_identifier = variants.identifier AND bucket_start_utc < @dayStartUtc AND price IS NOT NULL
+            ORDER BY bucket_start_utc DESC LIMIT 1)) AS hourly ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT MIN(daily.close_price) AS lowest, MAX(daily.close_price) AS highest FROM reference_price_daily AS daily
+            WHERE daily.variant_identifier = variants.identifier
+                AND daily.price_date BETWEEN @weekStart AND @weekEnd) AS week ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT MIN(daily.close_price) AS lowest, MAX(daily.close_price) AS highest FROM reference_price_daily AS daily
+            WHERE daily.variant_identifier = variants.identifier
+                AND daily.price_date BETWEEN @monthStart AND @monthEnd) AS month ON TRUE
+        GROUP BY variants.identifier
         """;
+
+    private const int HoursPerDay = 24;
+    private const int DaysPerWeek = 7;
+    private const int DaysPerMonth = 30;
 
     private const string StoredStatement = """
         SELECT position, variant_identifier, price, previous_price, change_percent
@@ -48,30 +85,33 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
             price, previous_price, change_percent, calculated_at_utc) VALUES
         """;
 
-    public async Task<IReadOnlyList<short>> ReadGameIdentifiersAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<MoversGame>> ReadGamesAsync(CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = GamesStatement;
-        var games = new List<short>();
+        var games = new List<MoversGame>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
         {
-            games.Add(reader.GetInt16(0));
+            games.Add(new MoversGame(reader.GetInt16(0), reader.GetString(1)));
         }
 
         return games;
     }
 
-    public async Task<IReadOnlyList<MoverCandidate>> ReadCandidatesAsync(MoversJobOptions options, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<MoverCandidate>> ReadCandidatesAsync(short gameIdentifier, MoversRules rules, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(rules);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = CandidatesStatement;
-        command.Parameters.AddWithValue("@minimumPrice", options.MinimumPrice);
-        command.Parameters.AddWithValue("@minimumMarketplaces", options.MinimumMarketplaces);
-        command.Parameters.AddWithValue("@minimumLiquidityScore", options.MinimumLiquidityScore);
+        command.Parameters.AddWithValue("@gameIdentifier", gameIdentifier);
+        command.Parameters.AddWithValue("@minimumPrice", rules.MinimumPrice);
+        command.Parameters.AddWithValue("@minimumMarketplaces", rules.MinimumMarketplaces);
+        command.Parameters.AddWithValue("@minimumLiquidityScore", rules.MinimumLiquidityScore);
+        command.Parameters.AddWithValue("@minimumDailyTradedValue", rules.MinimumDailyTradedValue);
+        command.Parameters.AddWithValue("@minimumTradedDays", rules.MinimumTradedDays);
         var candidates = new List<MoverCandidate>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -85,29 +125,39 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
                 reader.IsDBNull(5) ? null : reader.GetDecimal(5)));
         }
 
-        await reader.CloseAsync().ConfigureAwait(false);
-        var rarelyTraded = await ReadRarelyTradedAsync(connection, options.MinimumTradedDays, cancellationToken).ConfigureAwait(false);
-        candidates.RemoveAll(candidate => rarelyTraded.Contains(candidate.VariantIdentifier));
         return candidates;
     }
 
-    private static async Task<HashSet<int>> ReadRarelyTradedAsync(MySqlConnection connection, IReadOnlyDictionary<string, int> minimumTradedDays, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<MoverPriceRanges>> ReadPriceRangesAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        MoversSteadyPriceOptions steadyPrices,
+        DateTime nowUtc,
+        CancellationToken cancellationToken)
     {
-        var variants = new HashSet<int>();
-        foreach (var (gameSlug, days) in minimumTradedDays)
+        ArgumentNullException.ThrowIfNull(variantIdentifiers);
+        ArgumentNullException.ThrowIfNull(steadyPrices);
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = PriceRangesStatement;
+        command.Parameters.AddWithValue("@variantIdentifiers", JsonSerializer.Serialize(variantIdentifiers));
+        command.Parameters.AddWithValue("@recentUtc", nowUtc.AddHours(-steadyPrices.RecentHours));
+        command.Parameters.AddWithValue("@dayStartUtc", nowUtc.AddHours(-HoursPerDay - steadyPrices.HoursAroundDayStart));
+        command.Parameters.AddWithValue("@dayStartEndUtc", nowUtc.AddHours(-HoursPerDay + steadyPrices.HoursAroundDayStart));
+        command.Parameters.AddWithValue("@weekStart", nowUtc.Date.AddDays(-DaysPerWeek - steadyPrices.DaysAroundOlderStarts));
+        command.Parameters.AddWithValue("@weekEnd", nowUtc.Date.AddDays(-DaysPerWeek + steadyPrices.DaysAroundOlderStarts));
+        command.Parameters.AddWithValue("@monthStart", nowUtc.Date.AddDays(-DaysPerMonth - steadyPrices.DaysAroundOlderStarts));
+        command.Parameters.AddWithValue("@monthEnd", nowUtc.Date.AddDays(-DaysPerMonth + steadyPrices.DaysAroundOlderStarts));
+        var ranges = new List<MoverPriceRanges>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
         {
-            await using var command = connection.CreateCommand();
-            command.CommandText = RarelyTradedStatement;
-            command.Parameters.AddWithValue("@gameSlug", gameSlug);
-            command.Parameters.AddWithValue("@minimumTradedDays", days);
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
-            {
-                variants.Add(reader.GetInt32(0));
-            }
+            ranges.Add(new MoverPriceRanges(reader.GetInt32(0), RangeAt(1), RangeAt(3), RangeAt(5), RangeAt(7)));
         }
 
-        return variants;
+        return ranges;
+
+        MoverPriceRange? RangeAt(int column) =>
+            reader.IsDBNull(column) ? null : new MoverPriceRange(reader.GetDecimal(column), reader.GetDecimal(column + 1));
     }
 
     public async Task<bool> ReplaceAsync(MoversList list, DateTime calculatedAtUtc, CancellationToken cancellationToken)

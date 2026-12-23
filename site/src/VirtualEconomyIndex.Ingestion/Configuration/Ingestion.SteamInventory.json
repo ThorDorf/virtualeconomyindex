@@ -1,0 +1,25 @@
+{
+  "Connectors": {
+    "SteamInventory": {
+      "Enabled": false,
+      "DisplayEnabled": false,
+      "BaseAddress": "https://steamcommunity.com/",
+      "PollingIntervalSeconds": 86400,
+      "RateLimit": { "TokenLimit": 2, "TokensPerPeriod": 1, "PeriodSeconds": 6 },
+      "Backoff": { "InitialPauseSeconds": 300, "MaximumPauseSeconds": 3600, "PauseOnForbidden": false },
+      "IncludeInReferencePrice": false,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Public Steam inventories. Not affiliated with Valve Corporation.",
+      "TermsUrl": "https://store.steampowered.com/subscriber_agreement/",
+      "TermsReviewedOnDate": "2026-12-22"
+    }
+  },
+  "SteamInventory": {
+    "PageSize": 2000,
+    "MaximumPages": 5,
+    "MaximumReadSeconds": 20,
+    "Games": {
+      "cs2": { "ApplicationIdentifier": 730, "ContextIdentifier": 2 }
+    }
+  }
+}

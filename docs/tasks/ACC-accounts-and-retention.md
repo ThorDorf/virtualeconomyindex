@@ -587,6 +587,8 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 
 ### ACC-017 Watchlist service and endpoints
 
+> 2026-12-22: `/account/watchlist/` and the star already work without an account, from a list in the browser (product specification section 6.2). Extend `Pages/Account/Watchlist/` and `Components/WatchButton/`; turn the addresses into identifiers with `IWatchedItemsQuery`.
+
 - Phase: 2
 - Size: M
 - Model: standard
@@ -614,6 +616,8 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 **Out of scope.** The watchlist page (ACC-018). Several named watchlists for Plus and Pro (workstream MON). The Watch button markup and script (`DES-068`); placing the button on public pages (page tasks of workstream WEB).
 
 ### ACC-018 Watchlist page
+
+> 2026-12-22: `/account/watchlist/` and the star already work without an account, from a list in the browser (product specification section 6.2). Extend `Pages/Account/Watchlist/` and `Components/WatchButton/`; turn the addresses into identifiers with `IWatchedItemsQuery`.
 
 - Phase: 2
 - Size: M
@@ -1145,6 +1149,8 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 - Read first: `docs/06-architecture.md` section 4.2 (row `InventoryImportJob`) and section 8 (`Inventory:*`); `docs/07-data-model.md` section 2.5 (`inventory_imports`, `portfolio_holdings` and the paragraph between them); `docs/02-product-specification.md` section 5.5 (Process, States); `docs/tasks/ACC-accounts-and-retention.md` section "Conventions for every ACC task"
 
 **Goal.** Queued inventory reads are fetched, matched to variants and valued; with this job the inventory fetch works end to end.
+
+**Changed on 2026-12-23 (project manager).** The public tool "Inventory value" (TLS-016) no longer waits for this job: it reads Steam while its visitor waits, one inventory at a time, with the limit `SteamInventory:MaximumReadSeconds`. TECH-4 is about background work and stays as it is. This job is needed only for reads that belong to a portfolio (step 5); it must claim only rows with a `portfolio_identifier`.
 
 **Steps.**
 1. Schedule `IntervalSeconds` 5, which in practice means every `/jobs/run` call (TECH-4), so a queued fetch starts within about 5 minutes; skipped while `Features:InventoryValue` is false. Each step claims up to 5 `Queued` rows with `FOR UPDATE SKIP LOCKED` and set `Fetching`.

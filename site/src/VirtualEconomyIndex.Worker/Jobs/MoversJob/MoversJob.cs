@@ -24,9 +24,23 @@ public sealed partial class MoversJob(
         var settings = options.Value;
         var calculatedAtUtc = TruncateToSecond(timeProvider.GetUtcNow().UtcDateTime);
 
-        var games = await store.ReadGameIdentifiersAsync(cancellationToken).ConfigureAwait(false);
-        var candidates = await store.ReadCandidatesAsync(settings, cancellationToken).ConfigureAwait(false);
-        var lists = MoversRanking.Rank(games, candidates, settings.Windows, settings.ListSize);
+        var games = await store.ReadGamesAsync(cancellationToken).ConfigureAwait(false);
+        var candidates = new List<MoverCandidate>();
+        foreach (var game in games)
+        {
+            var rules = settings.RulesOf(game.Slug);
+            var ofGame = await store.ReadCandidatesAsync(game.Identifier, rules, cancellationToken).ConfigureAwait(false);
+            if (rules.SteadyPrices is { } steadyPrices && ofGame.Count > 0)
+            {
+                var ranges = (await store.ReadPriceRangesAsync([.. ofGame.Select(candidate => candidate.VariantIdentifier)], steadyPrices, calculatedAtUtc, cancellationToken).ConfigureAwait(false))
+                    .ToDictionary(range => range.VariantIdentifier);
+                ofGame = [.. ofGame.Where(candidate => ranges.ContainsKey(candidate.VariantIdentifier)).Select(candidate => candidate with { Ranges = ranges[candidate.VariantIdentifier] })];
+            }
+
+            candidates.AddRange(ofGame);
+        }
+
+        var lists = MoversRanking.Rank([.. games.Select(game => game.Identifier)], candidates, settings.Windows, settings.ListSize);
 
         var replaced = 0;
         var rows = 0;

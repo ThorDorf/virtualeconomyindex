@@ -22,6 +22,10 @@ Some cookies are needed for the site to work, or remember a choice you made: a s
 
 {{cookie-register}}
 
+## Your watchlist
+
+When you press the star on an item, your browser remembers it so that you can follow its price without an account. This is browser storage, not a cookie, and nothing is stored before you press a star. When you open your watchlist, your browser sends the list to us to get the prices, and we do not keep it. Clearing your browser data for this site deletes the list.
+
 ## Google Analytics
 
 We use Google Analytics to see how many people visit, which pages they read and which sites they come from. Nothing is loaded from Google Analytics until you press Accept. If you press Decline, or do not answer, it stays off and the site works the same.
