@@ -13,6 +13,12 @@
   <data name="HigherOrLowerScore" xml:space="preserve">
     <value>{0} of {1} right</value>
   </data>
+  <data name="ThisOrThatGames" xml:space="preserve">
+    <value>Counter-Strike 2, Rust and Team Fortress 2</value>
+  </data>
+  <data name="ThisOrThatTitle" xml:space="preserve">
+    <value>Which sold more?</value>
+  </data>
   <data name="HigherOrLowerTitle" xml:space="preserve">
     <value>Higher or lower</value>
   </data>

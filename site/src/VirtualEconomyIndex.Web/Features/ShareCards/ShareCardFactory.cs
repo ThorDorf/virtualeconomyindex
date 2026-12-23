@@ -11,6 +11,7 @@ using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
+using VirtualEconomyIndex.Web.Pages.Play.ThisOrThat;
 
 namespace VirtualEconomyIndex.Web.Features.ShareCards;
 
@@ -22,6 +23,7 @@ public sealed class ShareCardFactory(
     IIndexPageQuery indexPageQuery,
     IGameListQuery gameListQuery,
     IOptions<HigherOrLowerOptions> higherOrLowerOptions,
+    IOptions<ThisOrThatOptions> thisOrThatOptions,
     IPriceHistoryQuery priceHistoryQuery,
     IndexChartDataFactory indexChartDataFactory,
     IndexPageBodyBuilder indexPageBodyBuilder,
@@ -37,6 +39,9 @@ public sealed class ShareCardFactory(
 
     /// <summary>A violet no other card has by default.</summary>
     private const int HigherOrLowerHueStep = 10;
+
+    /// <summary>A warm red, so the cards of the two games are told apart.</summary>
+    private const int ThisOrThatHueStep = 1;
 
     /// <summary>The card of an item, or null when it has no served page or no price.</summary>
     public async Task<ShareCardModel?> ForItemAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken)
@@ -115,6 +120,22 @@ public sealed class ShareCardFactory(
             HigherOrLowerHueStep,
             marks);
     }
+
+    /// <summary>The card of a finished round of "This or that", or null when the result is not one of them.</summary>
+    public ShareCardModel? ForThisOrThat(string result) =>
+        HigherOrLowerResult.TryRead(result, thisOrThatOptions.Value.QuestionCount) is not { } marks
+            ? null
+            : new ShareCardModel(
+                text["ThisOrThatTitle"].Value,
+                text["HigherOrLowerScore", marks.Count(mark => mark), marks.Count].Value,
+                null,
+                null,
+                string.Empty,
+                [],
+                text["ThisOrThatGames"].Value,
+                text["HigherOrLowerNote"].Value,
+                ThisOrThatHueStep,
+                marks);
 
     private async Task<ShareCardModel> ForVariantAsync(
         string name,

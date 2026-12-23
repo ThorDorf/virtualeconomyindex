@@ -15,8 +15,8 @@
   position: relative;
   display: grid;
   grid-template-rows: var(--game-bar) minmax(0, 1fr);
-  height: calc(100vh - 56px);
-  height: calc(100svh - 56px);
+  height: calc(100vh - 56px - var(--foot-inset, 0px));
+  height: calc(100svh - 56px - var(--foot-inset, 0px));
   min-height: 19rem;
 }
 
