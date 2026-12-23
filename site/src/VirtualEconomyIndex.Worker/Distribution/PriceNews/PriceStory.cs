@@ -19,14 +19,16 @@ public sealed record PriceStory(PriceStoryKind Kind, decimal ChangePercent, deci
 {
     private const int StartDays = 7;
     private const decimal RecordMargin = 0.02m;
+    private const decimal OddDayMargin = 0.05m;
 
     /// <summary>The closes are oldest first and end before today.</summary>
     public static PriceStory Of(decimal price, decimal changeSinceYesterday, IReadOnlyList<decimal> closes)
     {
         ArgumentNullException.ThrowIfNull(closes);
 
-        // The middle of the first week, so that one odd day does not make the story.
-        var start = closes.Take(StartDays).Order().ElementAt(Math.Min(StartDays, closes.Count) / 2);
+        // The first close, as on the page of the item; the middle of the first week when that day was an odd one.
+        var middle = closes.Take(StartDays).Order().ElementAt(Math.Min(StartDays, closes.Count) / 2);
+        var start = Math.Abs(closes[0] - middle) <= middle * OddDayMargin ? closes[0] : middle;
         var ratio = start == 0 ? 1 : price / start;
         var sinceStart = (ratio - 1) * 100;
         List<PriceStory> stories =
