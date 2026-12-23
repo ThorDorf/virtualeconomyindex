@@ -1,9 +1,6 @@
-using VirtualEconomyIndex.Web.Features.Images;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
-using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
 
@@ -14,7 +11,7 @@ namespace VirtualEconomyIndex.Web.Components.SiteHeader;
 /// (decision HOST-2). The link says "Account" to everybody, which is right either way: the sign-in page sends who is signed in on
 /// to the account.
 /// </summary>
-public sealed class SiteHeaderViewComponent : ViewComponent
+public sealed partial class SiteHeaderViewComponent : ViewComponent
 {
     /// <summary>Configuration key of the flag that shows the currency selector (architecture document section 8).</summary>
     public const string CurrencySelectorEnabledKey = "Features:CurrencySelector";
@@ -32,26 +29,26 @@ public sealed class SiteHeaderViewComponent : ViewComponent
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IStringLocalizer<SiteHeaderViewComponent> localizer;
     private readonly IStringLocalizer<Shared> sharedLocalizer;
-    private readonly IOptions<GamesMenuOptions> gamePictures;
-    private readonly IItemImageUrlProvider imageUrlProvider;
+    private readonly GameFaces gameFaces;
     private readonly IConfiguration configuration;
+    private readonly ILogger<SiteHeaderViewComponent> logger;
 
     public SiteHeaderViewComponent(
         INavigationService navigationService,
         IStringLocalizerFactory localizerFactory,
         IStringLocalizer<SiteHeaderViewComponent> localizer,
         IStringLocalizer<Shared> sharedLocalizer,
-        IOptions<GamesMenuOptions> gamePictures,
-        IItemImageUrlProvider imageUrlProvider,
-        IConfiguration configuration)
+        GameFaces gameFaces,
+        IConfiguration configuration,
+        ILogger<SiteHeaderViewComponent> logger)
     {
         this.navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
         this.localizerFactory = localizerFactory ?? throw new ArgumentNullException(nameof(localizerFactory));
         this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
         this.sharedLocalizer = sharedLocalizer ?? throw new ArgumentNullException(nameof(sharedLocalizer));
-        this.gamePictures = gamePictures ?? throw new ArgumentNullException(nameof(gamePictures));
-        this.imageUrlProvider = imageUrlProvider ?? throw new ArgumentNullException(nameof(imageUrlProvider));
+        this.gameFaces = gameFaces ?? throw new ArgumentNullException(nameof(gameFaces));
         this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+        this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     public async Task<IViewComponentResult> InvokeAsync()
@@ -59,7 +56,8 @@ public sealed class SiteHeaderViewComponent : ViewComponent
         var cancellationToken = HttpContext.RequestAborted;
         var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
         var gameEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
-        var games = gameEntries.Select(CreateGame).ToList();
+        var faces = await ReadFacesAsync(gameEntries.Count, cancellationToken);
+        var games = gameEntries.Select(entry => CreateGame(entry, faces)).ToList();
         var hub = GameNavigation.HubOf(gameEntries, ViewData[LayoutViewDataKeys.CurrentGameSlug] as string);
         var gamePages = GameNavigation.PagesOf(await navigationService.GetEntriesAsync(NavigationArea.Game, cancellationToken), hub);
         var requestPath = HttpContext.Request.Path.Value ?? HomePath;
@@ -80,6 +78,28 @@ public sealed class SiteHeaderViewComponent : ViewComponent
         return View("/Components/SiteHeader/Default.cshtml", model);
     }
 
+    /// <summary>The header stands on the error pages too, so a failure costs the pictures and not the page.</summary>
+    private async Task<IReadOnlyDictionary<string, GameFace>> ReadFacesAsync(int gameCount, CancellationToken cancellationToken)
+    {
+        if (gameCount == 0)
+        {
+            return new Dictionary<string, GameFace>(StringComparer.Ordinal);
+        }
+
+        try
+        {
+            return await gameFaces.GetAsync(cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogPicturesMissing(exception);
+            return new Dictionary<string, GameFace>(StringComparer.Ordinal);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The pictures of the games in the menu could not be read.")]
+    private partial void LogPicturesMissing(Exception exception);
+
     /// <summary>
     /// The words of the bar never change; while a page of a game is open they lead to the page of that game where it has one.
     /// A word is current on every page of its section, such as "What moved" on the falls of one game.
@@ -97,13 +117,12 @@ public sealed class SiteHeaderViewComponent : ViewComponent
     private static string SectionOf(string path, int partCount) =>
         "/" + string.Join('/', path.Split('/', StringSplitOptions.RemoveEmptyEntries).Take(partCount)) + "/";
 
-    private const int GamePictureWidthPixels = 256;
-
-    private GamesMenuGame CreateGame(NavigationEntry entry)
+    private GamesMenuGame CreateGame(NavigationEntry entry, IReadOnlyDictionary<string, GameFace> faces)
     {
-        var picture = gamePictures.Value.Games.GetValueOrDefault(entry.Path.Trim('/'));
+        var gameSlug = entry.Path.Trim('/');
+        var face = faces.GetValueOrDefault(gameSlug);
         var name = NavigationLabel.Resolve(entry, localizerFactory);
-        return new GamesMenuGame(name, entry.Path, imageUrlProvider.GetUrl(picture?.Picture, GamePictureWidthPixels), ItemTintColour.AttributeValue(picture?.Tint));
+        return new GamesMenuGame(name, entry.Path, face?.ImageKey, face?.Tint ?? gameFaces.TintWithoutPicture(gameSlug));
     }
 
     /// <summary>

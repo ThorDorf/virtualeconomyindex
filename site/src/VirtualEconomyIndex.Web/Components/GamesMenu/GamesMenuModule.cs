@@ -10,6 +10,7 @@ public sealed class GamesMenuModule : IFeatureModule
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
+        services.AddScoped<GameFaces>();
         services
             .AddOptions<GamesMenuOptions>()
             .Bind(configuration.GetSection(GamesMenuOptions.SectionName))
