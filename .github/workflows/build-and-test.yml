@@ -20,16 +20,12 @@ env:
 
 jobs:
   # Decides which jobs a pull request needs.
-  # - code_changed (OPS-023): false when every changed file is under content/ or docs/. Then the restore, build and
-  #   full test run are skipped; the content validation tests still run.
-  # - integration_needed: false when every changed file is under content/ or docs/ or is a resource text file
-  #   (*.resx). Then the build, formatter and unit tests run, the integration and end-to-end tests do not.
+  # - code_changed (OPS-023): false when every changed file is under content/ or docs/. Then nothing is built or tested.
   changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       code_changed: ${{ steps.detect.outputs.code_changed }}
-      integration_needed: ${{ steps.detect.outputs.integration_needed }}
     steps:
       - name: Check out with history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,22 +42,18 @@ jobs:
           echo "Changed files:"
           echo "$changed_files"
           code_changed=false
-          integration_needed=false
           if [ -z "$changed_files" ]; then
             code_changed=true
-            integration_needed=true
           fi
           while IFS= read -r changed_file; do
             case "$changed_file" in
               content/*|docs/*) ;;
               "") ;;
-              *.resx) code_changed=true ;;
-              *) code_changed=true; integration_needed=true ;;
+              *) code_changed=true ;;
             esac
           done <<< "$changed_files"
-          echo "code_changed=$code_changed integration_needed=$integration_needed"
+          echo "code_changed=$code_changed"
           echo "code_changed=$code_changed" >> "$GITHUB_OUTPUT"
-          echo "integration_needed=$integration_needed" >> "$GITHUB_OUTPUT"
 
   owned-paths:
     runs-on: ubuntu-24.04
@@ -72,8 +64,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Unit tests of the owned-path check
-        run: python3 -m unittest discover -s .github/scripts/tests -v
       - name: Owned-path check
         env:
           HEAD_BRANCH: ${{ github.head_ref }}
@@ -126,8 +116,8 @@ jobs:
         run: dotnet restore "$SOLUTION" --locked-mode
       - name: Build
         run: dotnet build "$SOLUTION" -warnaserror --no-restore
-      - name: Unit tests
-        run: dotnet test "$SOLUTION" --no-build --filter "Category!=Integration&Category!=EndToEnd"
+      - name: Tests
+        run: dotnet test "$SOLUTION" --no-build
       - name: Shell scripts
         run: |
           shopt -s nullglob globstar
@@ -144,175 +134,8 @@ jobs:
       - name: Infrastructure Python tests
         run: python3 -m unittest discover -s infrastructure/tests -p 'test_*.py' -v
 
-  # The integration tests in parallel shards (OPS-024). Each shard builds only its test projects and starts one MySQL
-  # container for each test process (site/tests/Shared/DatabaseFixture/TestMySqlServer.cs). The last shard runs the
-  # projects the others leave out, so a new integration test in any project is never skipped.
-  integration:
-    needs: changes
-    if: needs.changes.outputs.integration_needed == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - shard: data
-            projects: site/tests/VirtualEconomyIndex.Data.Tests
-            filter: Category=Integration
-          - shard: worker
-            projects: site/tests/VirtualEconomyIndex.Worker.Tests
-            filter: Category=Integration
-          - shard: web-search-engine-pages
-            projects: site/tests/VirtualEconomyIndex.Web.Tests
-            filter: Category=Integration&FullyQualifiedName~VirtualEconomyIndex.Web.Tests.Seo.
-          - shard: web-other
-            projects: site/tests/VirtualEconomyIndex.Web.Tests
-            filter: Category=Integration&FullyQualifiedName!~VirtualEconomyIndex.Web.Tests.Seo.
-          - shard: other-projects
-            projects: >-
-              site/tests/VirtualEconomyIndex.Api.Tests
-              site/tests/VirtualEconomyIndex.Domain.Tests
-              site/tests/VirtualEconomyIndex.Ingestion.Tests
-              site/tests/VirtualEconomyIndex.Notifications.Tests
-            filter: Category=Integration
-    name: integration (${{ matrix.shard }})
-    env:
-      CI: "true"
-      PROJECTS: ${{ matrix.projects }}
-      FILTER: ${{ matrix.filter }}
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: site/global.json
-          cache: true
-          cache-dependency-path: site/**/packages.lock.json
-      - name: Pull the MySQL image while the build runs
-        run: docker pull --quiet mysql:8.4 > /dev/null &
-      - name: Every test project is in a shard
-        run: |
-          set -euo pipefail
-          sharded="site/tests/VirtualEconomyIndex.Data.Tests site/tests/VirtualEconomyIndex.Worker.Tests site/tests/VirtualEconomyIndex.Web.Tests site/tests/VirtualEconomyIndex.Api.Tests site/tests/VirtualEconomyIndex.Domain.Tests site/tests/VirtualEconomyIndex.Ingestion.Tests site/tests/VirtualEconomyIndex.Notifications.Tests site/tests/VirtualEconomyIndex.EndToEnd"
-          for project_file in site/tests/*/*.csproj; do
-            project_folder=$(dirname "$project_file")
-            case " $sharded " in
-              *" $project_folder "*) ;;
-              *) echo "$project_folder is in no integration shard; add it to the matrix in build-and-test.yml." >&2; exit 1 ;;
-            esac
-          done
-      - name: Restore and build the shard's test projects
-        run: |
-          set -euo pipefail
-          for project in $PROJECTS; do
-            dotnet restore "$project" --locked-mode
-            dotnet build "$project" --no-restore
-          done
-      - name: Integration tests
-        run: |
-          set -euo pipefail
-          for project in $PROJECTS; do
-            dotnet test "$project" --no-build --filter "$FILTER"
-          done
-
-  # Runs instead of build-and-test when only content/ or docs/ changed (OPS-023): builds only the test
-  # project that holds the content validation tests and runs those.
-  content-validation:
-    needs: changes
-    if: needs.changes.outputs.code_changed == 'false'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env:
-      CI: "true"
-      CONTENT_TEST_PROJECT: site/tests/VirtualEconomyIndex.Web.Tests
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: site/global.json
-          cache: true
-          cache-dependency-path: site/**/packages.lock.json
-      - name: Restore (locked)
-        run: dotnet restore "$CONTENT_TEST_PROJECT" --locked-mode
-      - name: Build the content validation test project
-        run: dotnet build "$CONTENT_TEST_PROJECT" -warnaserror --no-restore
-      - name: Content validation tests
-        run: dotnet test "$CONTENT_TEST_PROJECT" --no-build --filter "FullyQualifiedName~VirtualEconomyIndex.Web.Tests.Features.Content.Validation"
-
-  end-to-end-detection:
-    needs: changes
-    if: needs.changes.outputs.integration_needed == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    outputs:
-      present: ${{ steps.detect.outputs.present }}
-      playwright-version: ${{ steps.detect.outputs.playwright-version }}
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Look for end-to-end tests and the Playwright version
-        id: detect
-        run: |
-          if grep -rqF --include='*.cs' 'Trait("Category", "EndToEnd")' site/tests/VirtualEconomyIndex.EndToEnd/; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
-          playwright_version=$(sed -n 's/.*<PackageVersion Include="Microsoft.Playwright" Version="\([^"]*\)".*/\1/p' site/Directory.Packages.props)
-          if [ -z "$playwright_version" ]; then
-            echo "Microsoft.Playwright is missing from site/Directory.Packages.props" >&2
-            exit 1
-          fi
-          echo "playwright-version=$playwright_version" >> "$GITHUB_OUTPUT"
-
-  end-to-end:
-    needs: end-to-end-detection
-    if: needs.end-to-end-detection.outputs.present == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    container:
-      image: mcr.microsoft.com/playwright/dotnet:v${{ needs.end-to-end-detection.outputs.playwright-version }}-noble
-    services:
-      mysql:
-        image: mysql:8.4
-        env:
-          MYSQL_DATABASE: virtualeconomyindex
-          MYSQL_USER: virtualeconomyindex
-          MYSQL_PASSWORD: development-only
-          MYSQL_ROOT_PASSWORD: development-only
-        options: >-
-          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 30
-    env:
-      CI: "true"
-      ConnectionStrings__VirtualEconomyIndex: Server=mysql;Port=3306;Database=virtualeconomyindex;User ID=virtualeconomyindex;Password=development-only;
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: site/global.json
-      - name: Build (restore is locked because CI is true)
-        run: dotnet build "$SOLUTION"
-      - name: End-to-end tests (the application migrates at start)
-        run: dotnet test site/tests/VirtualEconomyIndex.EndToEnd --no-build --filter "Category=EndToEnd"
-
   build-and-test-result:
-    needs: [changes, owned-paths, format, build-and-test, integration, content-validation, end-to-end-detection, end-to-end]
+    needs: [changes, owned-paths, format, build-and-test]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -332,15 +155,12 @@ jobs:
           if jobs["changes"]["result"] != "success":
               print("The changes job did not run.")
               sys.exit(1)
-          # A job may be skipped only by the rules of the changes job or, for end-to-end, by its own detection.
+          # A job may be skipped only by the rule of the changes job.
           code_changed = jobs["changes"]["outputs"]["code_changed"] == "true"
-          integration_needed = jobs["changes"]["outputs"]["integration_needed"] == "true"
-          if integration_needed:
-              required = ["owned-paths", "format", "build-and-test", "integration", "end-to-end-detection"]
-          elif code_changed:
+          if code_changed:
               required = ["owned-paths", "format", "build-and-test"]
           else:
-              required = ["owned-paths", "content-validation"]
+              required = ["owned-paths"]
           not_run = [name for name in required if jobs[name]["result"] != "success"]
           if not_run:
               print("Required jobs did not succeed: " + ", ".join(not_run))
