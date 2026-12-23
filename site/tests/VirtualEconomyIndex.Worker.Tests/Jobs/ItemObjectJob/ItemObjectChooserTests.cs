@@ -34,6 +34,9 @@ public sealed class ItemObjectChooserTests
     [InlineData("gw2", "trophies-and-rare-materials", "Mystic Coin", "object:coin-gold")]
     [InlineData("gw2", "runes-sigils-and-upgrades", "Superior Rune of the Scholar", "object:rune-")]
     [InlineData("osrs", null, "Runite bolts", "object:bow-teal")]
+    [InlineData("ffxiv", "furnishings", "Riviera Desk", "object:table-")]
+    [InlineData("ffxiv", "furnishings", "Glade Floor Lamp", "object:lantern-")]
+    [InlineData("ffxiv", "furnishings", "Something nobody has a word for", "object:chair-")]
     [InlineData("warframe", "mods", "Primed Flow", "object:card-")]
     [InlineData("warframe", "prime-parts", "Akjagara Prime Barrel", "object:gear-")]
     public void The_name_and_the_category_choose_the_drawing(string game, string? category, string name, string expected) =>
