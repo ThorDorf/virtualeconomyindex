@@ -11,4 +11,9 @@ public sealed record IndexPageIndexReadModel(
     DateOnly BaseDate,
     decimal? CurrentValue,
     DateTime? CurrentValueAtUtc,
-    decimal? PreviousCloseValue);
+    decimal? PreviousCloseValue)
+{
+    public string? GameName { get; init; }
+
+    public decimal Divisor { get; init; }
+}

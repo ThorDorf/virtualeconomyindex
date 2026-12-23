@@ -9,9 +9,9 @@ using VirtualEconomyIndex.Domain.Site;
 namespace VirtualEconomyIndex.Data.Queries.Indexes;
 
 /// <summary>
-/// Reads the index page in at most 6 statements: the identifier of the live index (cached on its own so the page carries the
+/// Reads the index page in at most 7 statements: the identifier of the live index (cached on its own so the page carries the
 /// tag <c>index:{id}</c>), then the index with its page state, game slug and methodology path, the current constituents
-/// (<c>ix_index_constituents_index_identifier_effective_to_date</c>), one aggregate statement over the final daily values of
+/// (<c>ix_index_constituents_index_identifier_effective_to_date</c>) and their closes of 90 days ago, one aggregate statement over the final daily values of
 /// <c>index_values</c>, the last final close and the other live indexes.
 /// </summary>
 internal sealed class IndexPageQuery(
@@ -27,6 +27,7 @@ internal sealed class IndexPageQuery(
     private const string RelatedEntityTypeName = "Index";
     private const int SevenDays = 7;
     private const int ThirtyDays = 30;
+    private const int NinetyDays = 90;
     private const int OneYearDays = 365;
     private const decimal Hundred = 100m;
 
@@ -100,6 +101,11 @@ internal sealed class IndexPageQuery(
                     .Where(game => game.Identifier == index.GameIdentifier)
                     .Select(game => game.Slug)
                     .FirstOrDefault(),
+                GameName = context.Set<Game>()
+                    .Where(game => game.Identifier == index.GameIdentifier)
+                    .Select(game => game.Name)
+                    .FirstOrDefault(),
+                index.Divisor,
                 NativeCurrencyCode = (from game in context.Set<Game>()
                                       join currency in context.Set<Currency>() on game.NativeCurrencyIdentifier equals currency.Identifier
                                       where game.Identifier == index.GameIdentifier
@@ -150,6 +156,8 @@ internal sealed class IndexPageQuery(
                     ItemName = item.Name,
                     ItemSlug = item.Slug,
                     item.ImageSourceUrl,
+                    item.SourceKey,
+                    constituent.Units,
                     VariantLabel = variant.Label,
                     VariantSlug = variant.Slug,
                     constituent.Weight,
@@ -162,6 +170,14 @@ internal sealed class IndexPageQuery(
                     PagePath = containerPage.UrlPath ?? itemPage.UrlPath,
                 })
             .ToListAsync(cancellationToken);
+
+        DateOnly ninetyDaysAgo = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime).AddDays(-NinetyDays);
+        List<int> variantIdentifiers = constituentRows.Select(row => row.VariantIdentifier).ToList();
+        Dictionary<int, decimal?> earlierCloses = await context.Set<ReferencePriceDaily>()
+            .AsNoTracking()
+            .Where(daily => variantIdentifiers.Contains(daily.VariantIdentifier) && daily.PriceDate == ninetyDaysAgo)
+            .Select(daily => new { daily.VariantIdentifier, daily.ClosePrice })
+            .ToDictionaryAsync(daily => daily.VariantIdentifier, daily => daily.ClosePrice, cancellationToken);
 
         IndexPageStatisticsRow statistics = await ReadStatisticsAsync(indexIdentifier, cancellationToken);
 
@@ -196,6 +212,9 @@ internal sealed class IndexPageQuery(
             {
                 PagePath = row.PagePath,
                 ImageSourceUrl = row.ImageSourceUrl,
+                PriceNinetyDaysAgo = earlierCloses.GetValueOrDefault(row.VariantIdentifier),
+                SourceKey = row.SourceKey,
+                Units = row.Units,
             })
             .ToList();
 
@@ -213,7 +232,11 @@ internal sealed class IndexPageQuery(
                 new DateOnly(header.BaseYear, header.BaseMonth, header.BaseDay),
                 header.CurrentValue,
                 header.CurrentValueAtUtc is { } valueAtUtc ? AsUtc(valueAtUtc) : null,
-                header.PreviousCloseValue),
+                header.PreviousCloseValue)
+            {
+                GameName = header.GameName,
+                Divisor = header.Divisor,
+            },
             header.IndexState ?? IndexState.Hidden,
             constituents,
             new IndexPageStatisticsReadModel(

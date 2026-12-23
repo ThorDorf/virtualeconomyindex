@@ -23,6 +23,7 @@ public sealed class IndexModel(
     IndexChartDataFactory chartDataFactory,
     IPageSectionLoader<IndexPageContext> sectionLoader,
     IndexPageBodyBuilder bodyBuilder,
+    IndexTexts indexTexts,
     IPagePatternBuilder pagePatternBuilder,
     IDatasetNodeBuilder datasetNodeBuilder,
     ShareCardLinks shareCardLinks,
@@ -58,8 +59,8 @@ public sealed class IndexModel(
             page,
             chart,
             sections,
-            indexes.Indexes.Where(other => other.Identifier != index.Identifier),
-            Heading,
+            await indexTexts.PanelsOfAsync(indexes.Indexes, cancellationToken, exceptSlug: index.Slug),
+            indexTexts.BorrowedPicturesOf(index.Slug, indexes.Indexes),
             Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
         return Page();
     }

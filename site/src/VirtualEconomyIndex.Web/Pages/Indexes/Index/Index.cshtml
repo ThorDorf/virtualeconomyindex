@@ -10,17 +10,16 @@
 @section Rail {
   <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
 }
-<vc:stage content="@body.Stage" />
+<partial name="~/Pages/Indexes/Index/_IndexStage.cshtml" model="body.Stage" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(body.Sections, 200, 300)" />
-@if (body.Movers.Count > 0)
+@if (body.Cards.Count > 0)
 {
-  <section class="page-section" aria-labelledby="movers-heading">
-    <h2 id="movers-heading">@Text["MoversHeading"]</h2>
-    <p class="max-w-2xl text-lead text-ink-secondary">@Text["MoversText"]</p>
-    <ul class="item-grid mt-6">
-      @foreach (var item in body.Movers)
+  <section class="page-section" aria-labelledby="cards-heading">
+    <h2 id="cards-heading">@body.CardsHeading</h2>
+    <ul class="item-grid">
+      @foreach (var item in body.Cards)
       {
-        <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" /></li>
+        <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" note="@item.Note" /></li>
       }
     </ul>
   </section>
@@ -72,14 +71,8 @@
 {
   <section class="page-section" aria-labelledby="other-indexes-heading">
     <h2 id="other-indexes-heading">@Text["OtherIndexesHeading"]</h2>
-    <ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4 p-0">
-      @foreach (var other in body.OtherIndexes)
-      {
-        <li><vc:item-graph-tile content="@other" /></li>
-      }
-    </ul>
+    <partial name="~/Pages/Indexes/_IndexPanels.cshtml" model="body.OtherIndexes" />
   </section>
 }
-<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Marketplaces, WhereNextPlace.Game })" />
 <vc:validation-slot name="index-page-footer" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

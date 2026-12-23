@@ -18,4 +18,20 @@ public sealed record IndexListEntryReadModel(
     decimal? Change24HoursPercent,
     decimal? Change7DaysPercent,
     decimal? Change30DaysPercent,
-    IReadOnlyList<SparklinePointReadModel> Sparkline);
+    IReadOnlyList<SparklinePointReadModel> Sparkline)
+{
+    public string? GameName { get; init; }
+
+    /// <summary>The currency of the prices of its items; US dollars for a game without one of its own.</summary>
+    public string? CurrencyCode { get; init; }
+
+    public decimal Divisor { get; init; }
+
+    public int ConstituentCount { get; init; }
+
+    /// <summary>The first constituents by weight that have a picture.</summary>
+    public IReadOnlyList<IndexListConstituentReadModel> Constituents { get; init; } = [];
+}
+
+/// <summary>One item an index holds, as far as a list of indexes shows it.</summary>
+public sealed record IndexListConstituentReadModel(string SourceKey, decimal Units, string ImageSourceUrl);

@@ -9,4 +9,7 @@ internal sealed record IndexListQuerySourceRow(
     string? GameSlug,
     decimal? CurrentValue,
     DateTime? CurrentValueAtUtc,
-    decimal? PreviousCloseValue);
+    decimal? PreviousCloseValue,
+    string? GameName,
+    string? CurrencyCode,
+    decimal Divisor);
