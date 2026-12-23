@@ -14,6 +14,6 @@
     </div>
     <div class="last-day__graph"><vc:stage-graph hours="@Model.Hours" format="@Model.Format" extreme-text="@(price => Format.FormatCompactPrice(price))" /></div>
     <svg class="last-day__times numeric" aria-hidden="true" focusable="false">@foreach (var time in Model.Times)
-      {<g><text x="@time.Left" y="50%">@time.Text</text></g>}</svg>
+      {<g><text x="@time.Left" y="60%">@time.Text</text></g>}</svg>
   </div>
 </section>
