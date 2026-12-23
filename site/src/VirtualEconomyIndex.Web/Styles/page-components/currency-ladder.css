@@ -65,7 +65,7 @@
   align-items: center;
   justify-content: space-between;
   gap: calc(var(--spacing) * 4);
-  padding-block-start: calc(var(--ladder-gap, 0) * var(--spacing) * 2.5);
+  padding-block-start: calc(var(--ladder-gap, 0) * var(--spacing) * 1.5);
   padding-inline-start: calc(var(--spacing) * 9);
 }
 

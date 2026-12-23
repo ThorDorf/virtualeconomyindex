@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="LinkText" xml:space="preserve"><value>Price history</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="HeadingEnd" xml:space="preserve"><value>price history</value></data>
+  <data name="Coins" xml:space="preserve"><value>{0} gp</value></data>
+  <data name="Bonds" xml:space="preserve"><value>{0} bonds</value></data>
+  <data name="PerBond" xml:space="preserve"><value>{0} for one bond</value></data>
+  <data name="Since" xml:space="preserve"><value>since {0}</value></data>
+  <data name="UnitLabel" xml:space="preserve"><value>Counted in</value></data>
+  <data name="InCoins" xml:space="preserve"><value>In coins</value></data>
+  <data name="InBonds" xml:space="preserve"><value>In bonds</value></data>
+  <data name="PeriodLabel" xml:space="preserve"><value>Period</value></data>
+  <data name="Period.month" xml:space="preserve"><value>Month</value></data>
+  <data name="Period.year" xml:space="preserve"><value>Year</value></data>
+  <data name="Period.five-years" xml:space="preserve"><value>5 years</value></data>
+  <data name="Period.all" xml:space="preserve"><value>All</value></data>
+  <data name="Group.all-items" xml:space="preserve"><value>All items</value></data>
+  <data name="Group.weapons" xml:space="preserve"><value>Weapons</value></data>
+  <data name="Group.armour" xml:space="preserve"><value>Armour</value></data>
+  <data name="Group.jewellery-and-boots" xml:space="preserve"><value>Jewellery and boots</value></data>
+  <data name="Group.potions-and-food" xml:space="preserve"><value>Potions and food</value></data>
+  <data name="Group.runes" xml:space="preserve"><value>Runes</value></data>
+  <data name="Group.ammunition" xml:space="preserve"><value>Ammunition</value></data>
+  <data name="Group.skilling" xml:space="preserve"><value>Skilling</value></data>
+  <data name="SinceHeading" xml:space="preserve"><value>Since {0}</value></data>
+  <data name="UpdatesHeading" xml:space="preserve"><value>Around game updates</value></data>
+  <data name="UpdatesNote" xml:space="preserve"><value>From just before each one to {0} weeks later.</value></data>
+  <data name="CompanionsHeading" xml:space="preserve"><value>It moved with</value></data>
+  <data name="CompanionsNote" xml:space="preserve"><value>Weeks in which both went the same way, over two years. Two unrelated items get about 50%.</value></data>
+  <data name="CompanionNumber" xml:space="preserve"><value>{0}%</value></data>
+  <data name="SwingHeading" xml:space="preserve"><value>A normal week</value></data>
+  <data name="SwingNote" xml:space="preserve"><value>Beside the calmest and the wildest item, over the last year.</value></data>
+  <data name="FiguresHeading" xml:space="preserve"><value>The numbers</value></data>
+  <data name="Highest" xml:space="preserve"><value>Highest</value></data>
+  <data name="Lowest" xml:space="preserve"><value>Lowest</value></data>
+  <data name="Traded" xml:space="preserve"><value>Traded a day</value></data>
+  <data name="ItemPageLink" xml:space="preserve"><value>{0} today</value></data>
+  <data name="OthersHeading" xml:space="preserve"><value>More items</value></data>
+  <data name="WallLink" xml:space="preserve"><value>Every item against the bond</value></data>
+  <data name="Source" xml:space="preserve"><value>Weekly guide prices of the Grand Exchange, collected by the</value></data>
+  <data name="SourceLink" xml:space="preserve"><value>RuneScape Wiki</value></data>
+  <data name="Detail.PageTitle" xml:space="preserve"><value>{0} Price History, OSRS</value></data>
+  <data name="Detail.PageDescription" xml:space="preserve"><value>{0} since {1}: {2} in coins, {3} counted in bonds. Highs, lows, game updates and what it moved with on the Old School RuneScape Grand Exchange.</value></data>
+  <data name="Detail.BondDescription" xml:space="preserve"><value>The price of an Old School bond since {0}: {1}. Highs, lows and what happened around game updates.</value></data>
+  <data name="Wall.PageTitle" xml:space="preserve"><value>OSRS Price History: Every Item Against the Bond</value></data>
+  <data name="Wall.PageDescription" xml:space="preserve"><value>{0} Old School RuneScape items measured against the bond, over a month, a year, five years and since 2015. See which ones kept up.</value></data>
+  <data name="Wall.Heading" xml:space="preserve"><value>Items that beat the bond</value></data>
+  <data name="Wall.Count" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Wall.AheadHeading" xml:space="preserve"><value>Ahead of the bond</value></data>
+  <data name="Wall.NoneHeading" xml:space="preserve"><value>Every one fell behind</value></data>
+  <data name="Wall.Note" xml:space="preserve"><value>What became of each price, counted in bonds.</value></data>
+  <data name="Wall.BondLine" xml:space="preserve"><value>Old school bond</value></data>
+  <data name="Wall.BondChange" xml:space="preserve"><value>{0} in coins</value></data>
+  <data name="Wall.GroupsHeading" xml:space="preserve"><value>By kind</value></data>
+  <data name="Wall.GroupsNote" xml:space="preserve"><value>In coins, each item counted the same.</value></data>
+</root>

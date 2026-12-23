@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Identity;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
+using VirtualEconomyIndex.Web.Features.Accounts.Newsletter;
 using VirtualEconomyIndex.Web.Features.Accounts.SavedWatchlist;
 
 namespace VirtualEconomyIndex.Web.Pages.Account;
@@ -16,12 +17,15 @@ public sealed class SettingsModel(
     IAlertService alertService,
     AlertText alertText,
     ISavedWatchlistService savedWatchlistService,
+    INewsletterService newsletterService,
+    IConfiguration configuration,
     IStringLocalizer<SettingsModel> text) : AccountPageModel
 {
     public const string ActionField = "action";
     public const string SignOutAction = "sign-out";
     public const string SignOutEverywhereAction = "sign-out-everywhere";
     public const string DownloadAction = "download";
+    public const string StopWeeklyAction = "stop-weekly";
 
     private const string DownloadFileName = "virtual-economy-index-account.json";
 
@@ -29,11 +33,16 @@ public sealed class SettingsModel(
 
     public string? Address { get; private set; }
 
+    /// <summary>Whether the reader can sign up for the weekly email here.</summary>
+    public bool OffersWeekly { get; private set; }
+
+    public bool GetsWeekly { get; private set; }
+
     protected override string PageTitle => text["Title"].Value;
 
     protected override string PagePath => AccountPaths.Settings;
 
-    public async Task<IActionResult> OnGetAsync()
+    public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
         if (await userManager.GetUserAsync(User) is not { } user)
         {
@@ -41,6 +50,8 @@ public sealed class SettingsModel(
         }
 
         Address = user.Email;
+        GetsWeekly = Address is not null && await newsletterService.IsSubscribedAsync(Address, cancellationToken);
+        OffersWeekly = !GetsWeekly && NewsletterOptions.IsOn(configuration);
         return Page();
     }
 
@@ -56,6 +67,9 @@ public sealed class SettingsModel(
             case SignOutEverywhereAction:
                 await userManager.UpdateSecurityStampAsync(user);
                 return await LeaveAsync();
+            case StopWeeklyAction when user.Email is { } address:
+                await newsletterService.StopAsync(address, cancellationToken);
+                return SeeOther(AccountPaths.Settings);
             case DownloadAction:
                 return File(await BuildDownloadAsync(user, cancellationToken), "application/json", DownloadFileName);
             default:
@@ -89,6 +103,7 @@ public sealed class SettingsModel(
                     entry.Alert.LastTriggeredAtUtc,
                     entry.Alert.TriggerCount,
                 }),
+                GetsWeeklyEmail = user.Email is not null && await newsletterService.IsSubscribedAsync(user.Email, cancellationToken),
                 Watchlist = await savedWatchlistService.ListAsync(user.Id, cancellationToken),
             },
             DownloadOptions);

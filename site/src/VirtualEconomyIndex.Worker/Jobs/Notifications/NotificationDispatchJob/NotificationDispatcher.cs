@@ -13,7 +13,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.Notifications.NotificationDispatchJob;
 /// <summary>
 /// Claims rows of <c>notification_outbox</c> with <c>FOR UPDATE SKIP LOCKED</c>, so two callers never send one row twice, renders
 /// and sends them, and stores the outcome. While a row is being sent its <c>next_attempt_at_utc</c> holds the time of the claim.
-/// Sign-in links go first. The payload of a finished sign-in link is erased, because it holds the token.
+/// Sign-in links go first. The weekly email goes last. The payload of a finished message with a secret link is erased.
 /// </summary>
 internal sealed partial class NotificationDispatcher(
     VirtualEconomyIndexDbContext context,
@@ -38,7 +38,7 @@ internal sealed partial class NotificationDispatcher(
     private const string SelectDueStatement = """
         SELECT identifier FROM notification_outbox
         WHERE status = 'Pending' AND next_attempt_at_utc <= @now
-        ORDER BY (template_name = 'MagicLink') DESC, identifier
+        ORDER BY (template_name IN ('MagicLink', 'NewsletterConfirmation')) DESC, (template_name = 'WeeklyEmail'), identifier
         LIMIT @batchSize
         FOR UPDATE SKIP LOCKED
         """;
@@ -180,7 +180,7 @@ internal sealed partial class NotificationDispatcher(
             return await HoldAsync(row, Now.AddSeconds(settings.ProviderPauseSeconds), cancellationToken).ConfigureAwait(false);
         }
 
-        if (row.TemplateName == NotificationTemplateNames.AlertTriggered && await IsDailyLimitReachedAsync(row, cancellationToken).ConfigureAwait(false))
+        if (row.TemplateName is NotificationTemplateNames.AlertTriggered or NotificationTemplateNames.WeeklyEmail && await IsDailyLimitReachedAsync(row, cancellationToken).ConfigureAwait(false))
         {
             return await HoldAsync(row, Now.Date.AddDays(1), cancellationToken).ConfigureAwait(false);
         }
@@ -213,7 +213,7 @@ internal sealed partial class NotificationDispatcher(
                 return await FinishAsync(row, NotificationOutboxStatus.Sent, attempts, null, cancellationToken).ConfigureAwait(false);
             case NotificationSendStatus.ProviderUnavailable:
                 LogProviderUnavailable(logger, result.Error);
-                var pause = row.TemplateName == NotificationTemplateNames.MagicLink ? settings.SignInLinkPauseSeconds : settings.ProviderPauseSeconds;
+                var pause = row.TemplateName is NotificationTemplateNames.MagicLink or NotificationTemplateNames.NewsletterConfirmation ? settings.SignInLinkPauseSeconds : settings.ProviderPauseSeconds;
                 return await HoldAsync(row, Now.AddSeconds(pause), cancellationToken, result.Error).ConfigureAwait(false);
             case NotificationSendStatus.TransientFailure when attempts < settings.MaximumAttempts:
                 var wait = settings.BackoffSeconds[Math.Min(attempts, settings.BackoffSeconds.Count) - 1];
@@ -239,12 +239,19 @@ internal sealed partial class NotificationDispatcher(
         var settings = dispatchOptions.Value;
         var today = Now.Date;
         var sentToday = context.Set<NotificationOutboxMessage>().AsNoTracking()
-            .Where(sent => sent.Status == NotificationOutboxStatus.Sent && sent.SentAtUtc >= today && sent.TemplateName == NotificationTemplateNames.AlertTriggered);
-        return await sentToday.CountAsync(cancellationToken).ConfigureAwait(false) >= settings.MaximumAlertsPerDay
-            || await sentToday.CountAsync(sent => sent.UserIdentifier == row.UserIdentifier, cancellationToken).ConfigureAwait(false) >= settings.MaximumAlertsPerUserPerDay;
+            .Where(sent => sent.Status == NotificationOutboxStatus.Sent
+                && sent.SentAtUtc >= today
+                && (sent.TemplateName == NotificationTemplateNames.AlertTriggered || sent.TemplateName == NotificationTemplateNames.WeeklyEmail));
+        var sentCount = await sentToday.CountAsync(cancellationToken).ConfigureAwait(false);
+        if (row.TemplateName == NotificationTemplateNames.WeeklyEmail)
+        {
+            return sentCount >= settings.MaximumWeeklyEmailsPerDay;
+        }
+
+        return sentCount >= settings.MaximumAlertsPerDay
+            || await sentToday.CountAsync(sent => sent.TemplateName == NotificationTemplateNames.AlertTriggered && sent.UserIdentifier == row.UserIdentifier, cancellationToken).ConfigureAwait(false) >= settings.MaximumAlertsPerUserPerDay;
     }
 
-    /// <summary>Counts refusals in a row of an address of an account, and switches the address and its alerts off at the limit.</summary>
     private async Task RecordDeliveryAsync(NotificationOutboxMessage row, bool isDelivered, CancellationToken cancellationToken)
     {
         if (row.UserIdentifier is not { } userIdentifier)
@@ -287,7 +294,7 @@ internal sealed partial class NotificationDispatcher(
     private async Task<NotificationOutboxStatus> FinishAsync(NotificationOutboxMessage row, NotificationOutboxStatus status, byte attempts, string? error, CancellationToken cancellationToken)
     {
         DateTime? sentAtUtc = status == NotificationOutboxStatus.Sent ? Now : null;
-        var payload = row.TemplateName == NotificationTemplateNames.MagicLink ? EmptyPayload : row.PayloadJson;
+        var payload = NotificationTemplateNames.HoldsSecretLink(row.TemplateName) ? EmptyPayload : row.PayloadJson;
         await context.Set<NotificationOutboxMessage>().Where(stored => stored.Identifier == row.Identifier)
             .ExecuteUpdateAsync(
                 update => update

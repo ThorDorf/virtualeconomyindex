@@ -10,7 +10,7 @@ namespace VirtualEconomyIndex.Ingestion.Connectors.GuildWars2;
 public sealed record GuildWars2Offers(string ItemIdentifier, decimal? LowestSellOffer, decimal? HighestBuyOrder);
 
 /// <summary>An item as the API of the game describes it.</summary>
-public sealed record GuildWars2ItemFacts(int Identifier, string Name, string Type);
+public sealed record GuildWars2ItemFacts(int Identifier, string Name, string Type, string? Picture = null);
 
 /// <summary>What players bought of an item from the offers of others, as DataWars2 derives it from the changes of the offers.</summary>
 public sealed record GuildWars2Sales(string ItemIdentifier, int SoldLastDay, decimal ValueLastSevenDays);
@@ -91,7 +91,7 @@ public sealed class GuildWars2Client(IHttpClientFactory httpClientFactory, IOpti
     {
         var name = Text(row, "name")?.Trim();
         return Count(row, "id") is { } identifier && !string.IsNullOrEmpty(name)
-            ? new GuildWars2ItemFacts(identifier, name, Text(row, "type") ?? string.Empty)
+            ? new GuildWars2ItemFacts(identifier, name, Text(row, "type") ?? string.Empty, Text(row, "icon"))
             : null;
     }
 

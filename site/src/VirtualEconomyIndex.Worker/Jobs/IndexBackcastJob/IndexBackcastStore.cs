@@ -86,7 +86,7 @@ public sealed class IndexBackcastStore(MySqlDataSource dataSource) : IIndexBackc
                 FROM reference_price_daily AS daily
                 WHERE daily.variant_identifier = variant.identifier AND daily.price_date < @fromDay AND daily.close_price > 0
                 ORDER BY daily.price_date DESC
-                LIMIT 1
+                LIMIT 3
             ) AS earlier ON TRUE
             WHERE variant.identifier IN ({names})
             """;

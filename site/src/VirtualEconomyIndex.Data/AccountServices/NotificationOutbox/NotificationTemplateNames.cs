@@ -8,4 +8,11 @@ public static class NotificationTemplateNames
     public const string AlertTriggered = "AlertTriggered";
 
     public const string AccountDeleted = "AccountDeleted";
+
+    public const string NewsletterConfirmation = "NewsletterConfirmation";
+
+    public const string WeeklyEmail = "WeeklyEmail";
+
+    /// <summary>The payload of these holds a link that works for whoever has it, so it is erased once the message has left.</summary>
+    public static bool HoldsSecretLink(string templateName) => templateName is MagicLink or NewsletterConfirmation or WeeklyEmail;
 }

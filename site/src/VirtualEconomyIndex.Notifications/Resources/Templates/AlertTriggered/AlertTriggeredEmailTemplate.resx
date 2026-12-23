@@ -12,6 +12,7 @@
   <data name="Heading.ChangePercentBelow" xml:space="preserve"><value>{0} fell by {1}</value></data>
   <data name="Window.24-hours" xml:space="preserve"><value> in 24 hours</value></data>
   <data name="Window.7-days" xml:space="preserve"><value> in 7 days</value></data>
+  <data name="AskedFor" xml:space="preserve"><value>You asked for an email at {0}.</value></data>
   <data name="ReferencePrice" xml:space="preserve"><value>The typical price is {0} (calculated {1}).</value></data>
   <data name="ReferencePriceWithChange" xml:space="preserve"><value>The typical price is {0}, {1}{2} (calculated {3}).</value></data>
   <data name="LowestAsk" xml:space="preserve"><value>The lowest listing is {0} on {1}, seen {2}.</value></data>

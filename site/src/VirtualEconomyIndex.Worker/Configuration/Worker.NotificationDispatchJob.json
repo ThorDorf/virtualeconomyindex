@@ -14,6 +14,7 @@
       "ProviderPauseSeconds": 900,
       "SignInLinkPauseSeconds": 30,
       "MaximumAlertsPerDay": 70,
+      "MaximumWeeklyEmailsPerDay": 50,
       "MaximumAlertsPerUserPerDay": 20,
       "ChannelFailureLimit": 3
     }

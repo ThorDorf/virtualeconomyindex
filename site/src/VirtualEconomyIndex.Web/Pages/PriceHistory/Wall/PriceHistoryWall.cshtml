@@ -1,0 +1,58 @@
+@page "/{gameSlug:game}/price-history/"
+@model VirtualEconomyIndex.Web.Pages.PriceHistory.Wall.PriceHistoryWallModel
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Pages.PriceHistory
+<require-style name="price-history" />
+@{
+    var text = Model.Text;
+    var total = Model.Ahead.Count + Model.Behind.Count;
+    var bond = Model.Snapshot.Bond;
+}
+<div class="price-history price-history--wall" data-colour-ink="dark" data-item-tint="@Model.Tint">
+    <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
+    <div class="price-history__pictures price-history__pictures--1">
+        <item-image class="price-history__picture" image-key="@bond.PictureKey" alt="@bond.Name" size="256" priority="true" />
+    </div>
+    <div class="price-history__words">
+        <h1>@text["Wall.Heading"]</h1>
+        <p class="price-history__change numeric">@text["Wall.Count", Model.Ahead.Count, total]</p>
+        <p class="price-history__since">@text["Since", PriceHistoryFormat.Start(Model.FirstWeek, Model.Snapshot.LastWeek)]</p>
+    </div>
+    <nav class="price-history__periods" aria-label="@text["PeriodLabel"]">
+        @foreach (var period in PriceHistoryPeriod.All)
+        {
+            <a href="@Model.AddressOf(period)" rel="nofollow" aria-current="@(period == Model.Period ? "true" : null)"><span>@text[period.NameKey]</span></a>
+        }
+    </nav>
+</div>
+<section class="page-section price-history-section">
+    <h2>@text[Model.Ahead.Count > 0 ? "Wall.AheadHeading" : "Wall.NoneHeading"]</h2>
+    <p>@text["Wall.Note"]</p>
+    @if (Model.Ahead.Count > 0)
+    {
+        <ul class="price-history-wall">
+            @foreach (var (item, factor) in Model.Ahead)
+            {
+                <partial name="~/Pages/PriceHistory/_PriceHistoryTile.cshtml" model="new PriceHistoryTile(Model.GameSlug, item, PriceHistoryFormat.Change(factor))" />
+            }
+        </ul>
+    }
+    <a class="price-history-line" data-item-tint="@Model.Tint" href="@PriceHistoryPaths.Detail(Model.GameSlug, bond.Slug)"><item-image image-key="@bond.PictureKey" alt="" size="64" /><span>@text["Wall.BondLine"]</span><strong class="numeric">@text["Wall.BondChange", PriceHistoryFormat.Change(Model.BondFactor)]</strong></a>
+    <ul class="price-history-wall">
+        @foreach (var (item, factor) in Model.Behind)
+        {
+            <partial name="~/Pages/PriceHistory/_PriceHistoryTile.cshtml" model="new PriceHistoryTile(Model.GameSlug, item, PriceHistoryFormat.Change(factor))" />
+        }
+    </ul>
+</section>
+<section class="page-section price-history-section">
+    <h2>@text["Wall.GroupsHeading"]</h2>
+    <p>@text["Wall.GroupsNote"]</p>
+    <ul class="price-history-groups">
+        @foreach (var (slug, name, picture, factor) in Model.Groups)
+        {
+            <li><item-image image-key="@picture" alt="" size="64" /><a href="@PriceHistoryPaths.Detail(Model.GameSlug, slug)">@name</a><strong class="numeric">@PriceHistoryFormat.Change(factor)</strong></li>
+        }
+    </ul>
+    <p class="price-history-source">@text["Source"] <a href="@Model.SourceUrl">@text["SourceLink"]</a></p>
+</section>

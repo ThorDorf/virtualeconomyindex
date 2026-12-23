@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Subject" xml:space="preserve"><value>Confirm your weekly email</value></data>
+  <data name="Heading" xml:space="preserve"><value>One tap and you are in</value></data>
+  <data name="Lead" xml:space="preserve"><value>The week's biggest price moves, every Sunday. Leave whenever you like.</value></data>
+  <data name="Action" xml:space="preserve"><value>Yes, send it</value></data>
+  <data name="Footer" xml:space="preserve"><value>If you did not ask for this email, ignore it. We send nothing until you say yes.</value></data>
+</root>

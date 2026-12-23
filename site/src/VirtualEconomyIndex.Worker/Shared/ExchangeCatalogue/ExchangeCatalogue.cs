@@ -6,12 +6,14 @@ namespace VirtualEconomyIndex.Worker.ExchangeCatalogue;
 /// <param name="MarketplaceSlugs"><c>marketplaces.slug</c> of every exchange of the game; each gets the same mappings.</param>
 /// <param name="CategoryNames">Every top-level category, in the order of the lists.</param>
 /// <param name="BatchSize">Items written per transaction (at most 1,000, TECH-3).</param>
+/// <param name="PictureAddressPattern">The address of the picture of an item, with <c>{0}</c> for its <see cref="ExchangeCatalogueItem.Picture"/>; null for a game without pictures.</param>
 public sealed record ExchangeCatalogueTarget(
     string GameSlug,
     string ItemClassKey,
     IReadOnlyList<string> MarketplaceSlugs,
     IReadOnlyList<string> CategoryNames,
-    int BatchSize);
+    int BatchSize,
+    string? PictureAddressPattern = null);
 
 /// <summary>One item as the source lists it.</summary>
 /// <param name="SourceKey">The stable key of the item (<c>items.source_key</c>).</param>
@@ -31,6 +33,9 @@ public sealed record ExchangeCatalogueItem(
         : this(sourceKey, name, categoryName, attributesJson, [new ExchangeCatalogueVariant("Standard", sourceKey)])
     {
     }
+
+    /// <summary>What names the picture of the item at the source; null when the source has none.</summary>
+    public string? Picture { get; init; }
 }
 
 /// <summary>One priced version of an item.</summary>

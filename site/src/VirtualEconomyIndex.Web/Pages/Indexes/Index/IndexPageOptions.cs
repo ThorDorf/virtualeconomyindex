@@ -38,9 +38,16 @@ public sealed class IndexPageOptions
     [Range(0, 11)]
     public int DefaultStageHue { get; set; } = 8;
 
-    /// <summary>How many items "What moves it" shows.</summary>
+    /// <summary>How many items "What is in it" shows as cards, and how many pictures stand on the ground of the page.</summary>
     [Range(1, 24)]
-    public int MoverCount { get; set; } = 6;
+    public int CardCount { get; set; } = 12;
+
+    /// <summary>How many pictures a panel of the list shows.</summary>
+    [Range(1, 6)]
+    public int PanelPictureCount { get; set; } = 3;
+
+    /// <summary>The index whose items an index without items of its own shows, by slug.</summary>
+    public Dictionary<string, string> BorrowedPictures { get; set; } = [];
 
     /// <summary>How many constituents stand open; the rest is folded.</summary>
     [Range(1, 100)]

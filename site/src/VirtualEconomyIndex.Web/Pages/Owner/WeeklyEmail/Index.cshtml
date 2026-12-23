@@ -1,0 +1,49 @@
+@page "/owner/weekly-email/"
+@model VirtualEconomyIndex.Web.Pages.Owner.WeeklyEmail.IndexModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Owner.WeeklyEmail.IndexModel> Text
+@using VirtualEconomyIndex.Domain.Distribution
+@using VirtualEconomyIndex.Web.Features.Accounts.Newsletter
+<require-style name="account-page" />
+<div class="account-page">
+  <header class="page-header">
+    <h1>@Text["Title"]</h1>
+    @if (Model.IsSignedIn)
+    {
+      <p>@Text["Subscribers", Model.ReaderCount]</p>
+    }
+  </header>
+  @if (!Model.IsSignedIn)
+  {
+    <p><a button-variant="Primary" button-size="Large" href="/owner/status/">@Text["SignIn"]</a></p>
+    return;
+  }
+  @if (Model.NoticeName is not null)
+  {
+    <p role="status">@Text[Model.NoticeName]</p>
+  }
+  @if (Model.Issue is null)
+  {
+    <p>@Text["NoIssue"]</p>
+  }
+  else
+  {
+    <h2>@Model.Issue.Subject</h2>
+    <p>@Model.StateText</p>
+  }
+  <form class="account-form account-form--actions" method="post" asp-antiforgery="true" action="/owner/weekly-email/">
+    @if (Model.Issue is not null)
+    {
+      <button type="submit" name="action" value="example" button-variant="Secondary" button-size="Large">@Text["Example", Model.OwnerAddress]</button>
+    }
+    @if (Model.Issue?.State == NewsletterIssueState.Draft)
+    {
+      <button type="submit" name="action" value="approve" button-variant="Primary" button-size="Large">@Text["Approve"]</button>
+      <button type="submit" name="action" value="cancel" button-variant="Secondary" button-size="Large">@Text["Cancel"]</button>
+    }
+    <button type="submit" name="action" value="write" button-variant="Secondary" button-size="Large">@Text["Write"]</button>
+  </form>
+  @if (Model.Issue is not null)
+  {
+    <pre class="account-page__small whitespace-pre-wrap">@WeeklyEmailComposer.PreviewText(Model.Issue.BodyText)</pre>
+  }
+</div>

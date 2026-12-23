@@ -28,12 +28,13 @@ public sealed class ResendEmailTransport(HttpClient httpClient, IOptions<EmailOp
         using var request = new HttpRequestMessage(HttpMethod.Post, EmailsPath)
         {
             Content = JsonContent.Create(new ResendEmail(
-                $"{settings.FromName} <{settings.FromAddress}>",
+                $"{settings.FromName} <{(message.UnsubscribeUrl is null ? settings.FromAddress : settings.MarketingFromAddress)}>",
                 [message.RecipientAddress],
                 message.Subject,
                 message.HtmlBody,
                 message.TextBody,
-                settings.ReplyToAddress)),
+                settings.ReplyToAddress,
+                message.UnsubscribeUrl is null ? null : UnsubscribeHeaders(message.UnsubscribeUrl))),
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.Resend.ApiKey);
         if (message.DeduplicationKey.Length > 0)
@@ -63,6 +64,13 @@ public sealed class ResendEmailTransport(HttpClient httpClient, IOptions<EmailOp
     }
 
     /// <summary>A refused key, an unverified domain and a used-up quota are our own problem, never the reader's.</summary>
+    /// <summary>The unsubscribe button of the mail program (RFC 8058): it sends a POST to the address, nobody has to open a page.</summary>
+    private static Dictionary<string, string> UnsubscribeHeaders(string address) => new()
+    {
+        ["List-Unsubscribe"] = $"<{address}>",
+        ["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click",
+    };
+
     private static NotificationSendStatus Classify(HttpStatusCode statusCode) => statusCode switch
     {
         HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests => NotificationSendStatus.ProviderUnavailable,
@@ -90,7 +98,8 @@ public sealed class ResendEmailTransport(HttpClient httpClient, IOptions<EmailOp
         [property: JsonPropertyName("subject")] string Subject,
         [property: JsonPropertyName("html")] string Html,
         [property: JsonPropertyName("text")] string Text,
-        [property: JsonPropertyName("reply_to")] string ReplyTo);
+        [property: JsonPropertyName("reply_to")] string ReplyTo,
+        [property: JsonPropertyName("headers"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? Headers);
 
     private sealed record ResendError([property: JsonPropertyName("name")] string? Name);
 }

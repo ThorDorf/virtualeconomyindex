@@ -20,7 +20,8 @@
       "*HistoryImportJob",
       "*BackcastJob",
       "LinkGraphJob",
-      "StoredPictureJob"
+      "StoredPictureJob",
+      "PriceHistoryJob"
     ],
     "LastJobMaximumWaitSeconds": 900,
     "FailedJobStepsBackSeconds": 900,

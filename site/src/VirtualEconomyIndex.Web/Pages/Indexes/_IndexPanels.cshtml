@@ -1,0 +1,29 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Indexes.IndexPanel>
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Pages.Indexes
+<require-style name="index-panel" />
+<ul class="index-panels">
+  @foreach (var panel in Model)
+  {
+    <li>
+      <a class="index-panel" href="@panel.Url" data-item-tint="@ItemTintColour.AttributeValue(panel.Tint)">
+        <span class="index-panel__pictures" aria-hidden="true">
+          @foreach (var picture in panel.Pictures)
+          {
+            <item-image image-key="@picture" alt="" size="256" />
+          }
+        </span>
+        @if (panel.Line is { } line)
+        {
+          <svg class="index-panel__graph" viewBox="@IndexPanelLine.ViewBox" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points="@line.GroundPoints" /><polyline points="@line.LinePoints" /></svg>
+        }
+        <span class="index-panel__words">
+          <span class="index-panel__title">@panel.Title</span>
+          <span class="index-panel__game">@panel.Game</span>
+          <span class="index-panel__number numeric">@if (panel.Icon is not null) {<icon name="@panel.Icon" size="24" />}@panel.Number</span>
+          <span class="index-panel__level numeric">@panel.Window@if (panel.Level is not null) {<text> · @panel.Level</text>}</span>
+        </span>
+      </a>
+    </li>
+  }
+</ul>

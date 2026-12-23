@@ -13,6 +13,13 @@ public static class AccountPaths
     public const string AlertForm = "/account/alerts/create/";
     public const string Settings = "/account/settings/";
     public const string Delete = "/account/delete/";
+    public const string Deleted = "/account/deleted/";
+
+    public const string Newsletter = "/account/newsletter/";
+
+    public const string NewsletterConfirm = "/account/newsletter/confirm/";
+
+    public const string NewsletterUnsubscribe = "/account/newsletter/unsubscribe/";
 
     /// <summary>The query parameter that holds where a visitor goes after signing in.</summary>
     public const string ReturnParameter = "return";
