@@ -26,6 +26,9 @@
     "MinimumPrice": 1.00,
     "MinimumMarketplaces": 3
   },
+  "MarketplaceGaps": {
+    "MaximumFactorFromReferencePrice": 2.0
+  },
   "RelatedItems": {
     "CommonWordPercent": 1.0,
     "CommonWordMinimumItems": 12,

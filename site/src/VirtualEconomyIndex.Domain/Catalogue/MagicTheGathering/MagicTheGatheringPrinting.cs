@@ -7,12 +7,14 @@ namespace VirtualEconomyIndex.Domain.Catalogue;
 /// <param name="SetName">The set name.</param>
 /// <param name="CollectorNumber">The collector number (text).</param>
 /// <param name="Finish">The finish; the pilot has only <see cref="MagicTheGatheringFinish.NonFoil"/>.</param>
+/// <param name="TcgplayerProductIdentifier">The product at TCGplayer, by which past prices are found, or null.</param>
 public sealed record MagicTheGatheringPrinting(
     string ScryfallIdentifier,
     string SetCode,
     string SetName,
     string CollectorNumber,
-    MagicTheGatheringFinish Finish) : IVariantAttributes
+    MagicTheGatheringFinish Finish,
+    int? TcgplayerProductIdentifier) : IVariantAttributes
 {
     public const string FinishDimensionKey = "finish";
 

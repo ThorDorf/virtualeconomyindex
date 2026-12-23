@@ -28,11 +28,11 @@ The indexes follow a fixed group of items over time. Each index starts at the sa
 Virtual Economy Index sells no items and owns no marketplace. A comparison table starts with the lowest price and says so when a buyer fee is not included. An affiliate link never changes that order. Nothing here is advice to buy or sell. Each figure links to a page that explains how it is calculated, so you can check it yourself.</value><comment>{0} the game. An empty line starts a new paragraph. 150 to 250 words.</comment></data>
   <data name="Introduction.Magic" xml:space="preserve"><value>This page is the starting point for {0} card prices on Virtual Economy Index. We follow several hundred of the most played cards, and the groups above lead to their price lists.
 
-Every price comes from Scryfall, a card database. It is the TCGplayer market price in United States dollars of one printing of the card: the cheapest English, non-foil one from a regular set when we chose the cards. The card page names the set and the collector number. Other printings, foil cards and played copies have other prices.
+Every price comes from Scryfall, a card database. It is the TCGplayer market price in United States dollars of one printing of the card: the cheapest English, non-foil one from a regular set when we chose the cards, at least a year old where there is one. The card page names the set and the collector number. Other printings, foil cards and played copies have other prices.
 
-Scryfall publishes new prices once a day, so a price here can be up to a day old, and each page shows when we read it. There is one source for these cards, so a price is that source's figure and not a comparison of shops. We keep every daily price, and the chart on a card page grows from the day we started.
+Scryfall publishes new prices once a day, so a price here can be up to a day old, and each page shows when we read it. There is one source for these cards, so a price is that source's figure and not a comparison of shops. We keep every daily price, and the chart on a card page shows how it moved.
 
-Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.
+This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.
 
 Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value><comment>{0} the game. An empty line starts a new paragraph. The last paragraph is the notice the Fan Content Policy asks for (docs/expansion/sources/scryfall.md, point 9).</comment></data>
   <data name="Introduction.PoE" xml:space="preserve"><value>All {0} prices on this site start here. The {1} links above lead to the price lists, and every item has its own page with a price chart.
@@ -49,6 +49,13 @@ Prices are in Exalted Orbs. They come from the trades on the game's own Currency
 Everyone starts from nothing in a new league. Early prices swing widely, and they settle as more players trade.
 
 Virtual Economy Index sells no items and no currency, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
+  <data name="Introduction.SkyBlock" xml:space="preserve"><value>All {0} prices on this site start here. The {1} links above lead to the price lists, and every item has a page of its own.
+
+Prices are in coins and come from the Bazaar, the market where SkyBlock players trade materials, enchanted books and shards in bulk. Each price is the cheapest offer at that moment, so it is what you pay if you buy at once. If you place a buy order instead, you usually pay less and wait. We read the public data of the server several times an hour. An item that nobody bought instantly in the last seven days has no price, because a single offer says little about it.
+
+Weapons, armour and pets are sold in the Auction House, where every piece can be different. They are not listed here.
+
+Virtual Economy Index sells no items and no coins, and it links to nobody who does.</value></data>
   <data name="Introduction.OSRS" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
 
 Prices are in game gold, as items trade on the Grand Exchange. They come from the real-time prices of the RuneScape Wiki, and we keep the time of each one. Every day closes with one price per item, and those closes draw the graphs and the changes over a week, a month and a year.

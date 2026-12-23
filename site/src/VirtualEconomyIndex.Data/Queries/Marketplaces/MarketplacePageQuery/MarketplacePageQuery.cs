@@ -36,6 +36,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
     private readonly ICachedQuery cachedQuery;
     private readonly TimeProvider timeProvider;
     private readonly FreshnessOptions freshnessOptions;
+    private readonly MarketplaceGapOptions gapOptions;
     private readonly IMarketplaceFeeScheduleProvider feeScheduleProvider;
 
     public MarketplacePageQuery(
@@ -43,14 +44,17 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
         ICachedQuery cachedQuery,
         TimeProvider timeProvider,
         IOptions<FreshnessOptions> freshnessOptions,
+        IOptions<MarketplaceGapOptions> gapOptions,
         IMarketplaceFeeScheduleProvider feeScheduleProvider)
     {
         ArgumentNullException.ThrowIfNull(freshnessOptions);
+        ArgumentNullException.ThrowIfNull(gapOptions);
 
         this.context = context ?? throw new ArgumentNullException(nameof(context));
         this.cachedQuery = cachedQuery ?? throw new ArgumentNullException(nameof(cachedQuery));
         this.timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
         this.freshnessOptions = freshnessOptions.Value;
+        this.gapOptions = gapOptions.Value;
         this.feeScheduleProvider = feeScheduleProvider ?? throw new ArgumentNullException(nameof(feeScheduleProvider));
     }
 
@@ -202,6 +206,7 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
         DateTime currentAfterUtc,
         CancellationToken cancellationToken)
     {
+        decimal maximumFactor = gapOptions.MaximumFactorFromReferencePrice;
         var otherPrices =
             from other in context.Set<MarketplaceListingSummary>().AsNoTracking()
             join otherMarketplace in context.Set<Marketplace>().AsNoTracking() on other.MarketplaceIdentifier equals otherMarketplace.Identifier
@@ -226,6 +231,8 @@ internal sealed class MarketplacePageQuery : IMarketplacePageQuery
                     && summary.LowestPrice <= secondLowestPrice
                     && referencePrice.LiquidityScore >= MinimumCheapestItemLiquidityScore
                     && referencePrice.Price >= MinimumCheapestItemPrice
+                    && summary.LowestPrice * maximumFactor >= referencePrice.Price
+                    && secondLowestPrice <= referencePrice.Price * maximumFactor
                 orderby (secondLowestPrice - summary.LowestPrice) / secondLowestPrice descending, variant.Identifier
                 select new
                 {

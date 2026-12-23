@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Calculators.Shared;
 using VirtualEconomyIndex.Domain.Calculators.WhatIfPurchase;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
@@ -352,7 +353,7 @@ public sealed class WhatIfPurchaseModel(
         });
 
     private static string NameOf(string itemName, string variantLabel) =>
-        string.IsNullOrEmpty(variantLabel) || string.Equals(itemName, variantLabel, StringComparison.Ordinal) ? itemName : itemName + VariantSeparator + variantLabel;
+        VariantLabels.Shown(variantLabel) is null || string.Equals(itemName, variantLabel, StringComparison.Ordinal) ? itemName : itemName + VariantSeparator + variantLabel;
 
     private string FormatDate(DateOnly date) => formatter.FormatDate(AsMoment(date));
 

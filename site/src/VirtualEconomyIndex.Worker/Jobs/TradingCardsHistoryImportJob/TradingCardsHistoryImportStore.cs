@@ -25,6 +25,15 @@ public sealed class TradingCardsHistoryImportStore(MySqlDataSource dataSource)
         ORDER BY item.identifier
         """;
 
+    private const string MainVariantsByProductStatement = """
+        SELECT CONCAT(JSON_UNQUOTE(JSON_EXTRACT(variant.attributes, @productPath)), ':', @finish), variant.identifier
+        FROM items AS item
+        JOIN games AS game ON game.identifier = item.game_identifier AND game.slug = @gameSlug
+        JOIN item_variants AS variant ON variant.identifier = item.default_variant_identifier
+        WHERE JSON_TYPE(JSON_EXTRACT(variant.attributes, @productPath)) = 'INTEGER'
+        ORDER BY item.identifier
+        """;
+
     private const string CatalogueIsReadyStatement = "SELECT COUNT(*) FROM job_state WHERE job_name = @jobName AND has_pending_work = 0 AND last_completed_at_utc IS NOT NULL";
 
     private const string ReadProgressStatement = "SELECT saved_state FROM job_state WHERE job_name = @jobName AND saved_state IS NOT NULL";
@@ -43,6 +52,23 @@ public sealed class TradingCardsHistoryImportStore(MySqlDataSource dataSource)
         command.CommandText = MainVariantsStatement;
         command.Parameters.AddWithValue("@gameSlug", gameSlug);
         command.Parameters.AddWithValue("@marketplaceSlug", marketplaceSlug);
+        return await ReadVariantsAsync(command, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>The main variants of a game that keeps the TCGplayer product in the attributes of the variant.</summary>
+    public async Task<IReadOnlyDictionary<string, (int Variant, int Place)>> ReadMainVariantsByProductAsync(string gameSlug, string productAttribute, string finish, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = MainVariantsByProductStatement;
+        command.Parameters.AddWithValue("@gameSlug", gameSlug);
+        command.Parameters.AddWithValue("@productPath", "$." + productAttribute);
+        command.Parameters.AddWithValue("@finish", finish);
+        return await ReadVariantsAsync(command, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task<IReadOnlyDictionary<string, (int Variant, int Place)>> ReadVariantsAsync(MySqlCommand command, CancellationToken cancellationToken)
+    {
         var variants = new Dictionary<string, (int Variant, int Place)>(StringComparer.Ordinal);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
