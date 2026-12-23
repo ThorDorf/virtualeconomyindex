@@ -41,7 +41,7 @@ Every marketplace we follow reports its cheapest offer. It counts when it was co
 
 ## Worked example
 
-Illustrative example: three marketplaces ask $31.20, $32.50 and $33.90, so the lowest ask is $31.20. A fourth asks $3.00. That is less than half of the median, so it is left out, and the lowest ask stays at $31.20.
+Illustrative example: three marketplaces ask $31.20, $32.50 and $33.90, so the lowest ask is $31.20. A fourth asks $14.00. Everyone can buy it, so the lowest ask is now $14.00, and the other three, more than twice as high, are left out.
 
 ## Related metrics
 

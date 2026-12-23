@@ -6,9 +6,11 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 /// <param name="ChangedSinceUtc">For a run that is not full: summaries changed or seen at or after this time select a variant.</param>
 /// <param name="LastVariantIdentifier">The last variant written; the next batch starts after it.</param>
 /// <param name="RecomputedCount">Variants recomputed so far in this run.</param>
+/// <param name="IsFirstRunOfRule">True: the stored prices still follow an earlier version of the price rule.</param>
 public sealed record ReferencePriceJobState(
     DateTime CalculatedAtUtc,
     bool IsFullRun,
     DateTime? ChangedSinceUtc,
     int LastVariantIdentifier,
-    int RecomputedCount);
+    int RecomputedCount,
+    bool IsFirstRunOfRule = false);

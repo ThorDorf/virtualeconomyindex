@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Options;
 using MySqlConnector;
 
@@ -30,7 +32,8 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
     /// <summary>Step 3 of ING-030 (PROD-2: the Steam Community Market counts whenever it is displayed).</summary>
     private const string EligibleAsksStatement = """
         SELECT summary.variant_identifier, summary.marketplace_identifier, summary.lowest_price, summary.quantity,
-            summary.highest_buy_order_price, summary.last_seen_at_utc, marketplace.marketplace_type = 'InGameExchange'
+            summary.highest_buy_order_price, summary.last_seen_at_utc, marketplace.marketplace_type = 'InGameExchange',
+            FIND_IN_SET(marketplace.slug, @sharedOfferSlugs) > 0
         FROM marketplace_listing_summaries AS summary
         INNER JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier
         WHERE summary.variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
@@ -83,6 +86,34 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
             AND trades.price_amount > 0
             AND FIND_IN_SET(game.slug, @comparedGameSlugs) > 0
         GROUP BY trades.variant_identifier
+        """;
+
+    /// <summary>The <c>job_state</c> row with the version of the price rule. It is not a job, so the runner never runs or changes it.</summary>
+    private const string RuleVersionName = "ReferencePriceRule";
+
+    private const string StoredPricesStatement = """
+        SELECT variant_identifier, price
+        FROM reference_prices
+        WHERE variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier AND price > 0
+        """;
+
+    /// <summary>
+    /// Our own days, and with a new price also the days that were scaled to them: HistoryBackcastJob writes those again from the imported prices as
+    /// soon as there is an own close. Without a price there is none, so the scaled days stay.
+    /// </summary>
+    private const string RemoveOwnPricesStatement = """
+        DELETE hourly FROM JSON_TABLE(@variantIdentifiers, '$[*]' COLUMNS (identifier INT PATH '$')) AS requested
+        INNER JOIN reference_price_hourly AS hourly ON hourly.variant_identifier = requested.identifier;
+        DELETE daily FROM JSON_TABLE(@variantIdentifiers, '$[*]' COLUMNS (identifier INT PATH '$')) AS requested
+        INNER JOIN reference_price_daily AS daily ON daily.variant_identifier = requested.identifier
+        LEFT JOIN reference_prices AS current_price ON current_price.variant_identifier = requested.identifier
+        WHERE daily.history_basis = 'Archive' OR current_price.price IS NOT NULL
+        """;
+
+    private const string WriteRuleVersionStatement = """
+        INSERT INTO job_state (job_name, saved_state, has_pending_work, consecutive_failure_count, created_at_utc, updated_at_utc)
+        VALUES (@jobName, @version, 0, 0, @nowUtc, @nowUtc)
+        ON DUPLICATE KEY UPDATE saved_state = @version, updated_at_utc = @nowUtc
         """;
 
     private const string UpsertPrefix = """
@@ -173,6 +204,7 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         command.Parameters.AddWithValue("@firstVariantIdentifier", firstVariantIdentifier);
         command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
         command.Parameters.AddWithValue("@oldestSeenAtUtc", oldestSeenAtUtc);
+        command.Parameters.AddWithValue("@sharedOfferSlugs", string.Join(',', options.Value.MarketplacesWithSharedOffers));
         command.Parameters.AddWithValue("@oldestReportedAtUtc", oldestSeenAtUtc.AddMinutes(options.Value.MaximumAgeMinutes - options.Value.MaximumReportAgeMinutes));
 
         var rows = new List<ReferencePriceAskRow>();
@@ -186,7 +218,8 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
                 reader.IsDBNull(3) ? null : reader.GetInt32(3),
                 reader.IsDBNull(4) ? null : reader.GetDecimal(4),
                 DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc),
-                reader.GetInt32(6) == 1));
+                reader.GetInt32(6) == 1,
+                reader.GetInt32(7) == 1));
         }
 
         return rows;
@@ -226,6 +259,60 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
             var variant = reader.GetInt32(0);
             prices[variant] = Math.Max(reader.GetDecimal(1), prices.GetValueOrDefault(variant));
         }
+    }
+
+    public async Task<IReadOnlyDictionary<int, decimal>> ReadStoredPricesAsync(int firstVariantIdentifier, int lastVariantIdentifier, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = StoredPricesStatement;
+        command.Parameters.AddWithValue("@firstVariantIdentifier", firstVariantIdentifier);
+        command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
+        var prices = new Dictionary<int, decimal>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            prices[reader.GetInt32(0)] = reader.GetDecimal(1);
+        }
+
+        return prices;
+    }
+
+    public async Task RemoveOwnPricesAsync(IReadOnlyCollection<int> variantIdentifiers, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(variantIdentifiers);
+        if (variantIdentifiers.Count == 0)
+        {
+            return;
+        }
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = RemoveOwnPricesStatement;
+        command.Parameters.AddWithValue("@variantIdentifiers", JsonSerializer.Serialize(variantIdentifiers));
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<int> ReadRuleVersionAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT saved_state FROM job_state WHERE job_name = @jobName AND saved_state IS NOT NULL";
+        command.Parameters.AddWithValue("@jobName", RuleVersionName);
+        return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is string version
+            ? int.Parse(version, CultureInfo.InvariantCulture)
+            : 0;
+    }
+
+    public async Task WriteRuleVersionAsync(int version, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = WriteRuleVersionStatement;
+        command.Parameters.AddWithValue("@jobName", RuleVersionName);
+        command.Parameters.AddWithValue("@version", version.ToString(CultureInfo.InvariantCulture));
+        command.Parameters.AddWithValue("@nowUtc", nowUtc);
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task UpsertAsync(IReadOnlyList<ReferencePriceRow> rows, CancellationToken cancellationToken)

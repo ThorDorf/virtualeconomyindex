@@ -9,6 +9,8 @@ internal sealed class FakePriceEvidenceStore : IPriceEvidenceStore
 
     public Dictionary<int, decimal> AverageSales { get; } = [];
 
+    public Dictionary<int, decimal> MedianSales { get; } = [];
+
     /// <summary>The ask before the last reading, whatever the moment.</summary>
     public decimal? EarlierAsk { get; set; }
 
@@ -23,6 +25,12 @@ internal sealed class FakePriceEvidenceStore : IPriceEvidenceStore
         IReadOnlyCollection<int> variantIdentifiers,
         DateOnly sinceDate,
         CancellationToken cancellationToken) => Task.FromResult<IReadOnlyDictionary<int, decimal>>(AverageSales);
+
+    public Task<IReadOnlyDictionary<int, decimal>> ReadMedianSalesAsync(
+        int firstVariantIdentifier,
+        int lastVariantIdentifier,
+        int minimumSales,
+        CancellationToken cancellationToken) => Task.FromResult<IReadOnlyDictionary<int, decimal>>(MedianSales);
 
     public Task<decimal?> ReadAskAtAsync(int variantIdentifier, short marketplaceIdentifier, DateTime atUtc, CancellationToken cancellationToken)
     {

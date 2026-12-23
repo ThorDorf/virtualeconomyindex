@@ -28,6 +28,17 @@ public interface IReferencePriceStore
         DateOnly beforeDate,
         CancellationToken cancellationToken);
 
+    /// <summary>The prices of the range as they are stored now, before the new ones are written.</summary>
+    Task<IReadOnlyDictionary<int, decimal>> ReadStoredPricesAsync(int firstVariantIdentifier, int lastVariantIdentifier, CancellationToken cancellationToken);
+
+    /// <summary>Deletes the hourly prices and daily closes of the variants, which an earlier price rule made wrong. Call it after the new prices are written.</summary>
+    Task RemoveOwnPricesAsync(IReadOnlyCollection<int> variantIdentifiers, CancellationToken cancellationToken);
+
+    /// <summary>The version of the price rule that the stored prices follow; 0 when none was written.</summary>
+    Task<int> ReadRuleVersionAsync(CancellationToken cancellationToken);
+
+    Task WriteRuleVersionAsync(int version, DateTime nowUtc, CancellationToken cancellationToken);
+
     /// <summary>Upserts the rows by variant in one statement.</summary>
     Task UpsertAsync(IReadOnlyList<ReferencePriceRow> rows, CancellationToken cancellationToken);
 

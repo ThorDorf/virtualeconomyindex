@@ -11,7 +11,7 @@ public sealed class PriceEvidenceOptions
     [Range(1, 100000)]
     public decimal JumpPercent { get; set; } = 50m;
 
-    /// <summary>Below this price a jump does not wait: for the cheapest items half the price is one cent.</summary>
+    /// <summary>Below this price a jump does not wait, and sales or a missing second seller do not count against a price: for the cheapest items half the price is one cent.</summary>
     [Range(typeof(decimal), "0", "1000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
     public decimal JumpMinimumPrice { get; set; } = 1m;
 
@@ -33,6 +33,14 @@ public sealed class PriceEvidenceOptions
     /// </summary>
     [Range(2, 100)]
     public int OffersOutweighSales { get; set; } = 3;
+
+    /// <summary>From this many sales in 90 days on, their median is evidence for or against a price: a single sale can be an accident.</summary>
+    [Range(1, 1000)]
+    public int MinimumSales { get; set; } = 2;
+
+    /// <summary>What an only seller asks counts up to this many times the last daily close (<see cref="PriceEvidenceGameOptions.OnlySellerNeedsEvidence"/>).</summary>
+    [Range(typeof(decimal), "1", "1000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
+    public decimal OnlySellerMaximumRise { get; set; } = 2m;
 
     /// <summary>By game slug. A game that is not named needs no evidence.</summary>
     public Dictionary<string, PriceEvidenceGameOptions> Games { get; init; } = new(StringComparer.Ordinal);

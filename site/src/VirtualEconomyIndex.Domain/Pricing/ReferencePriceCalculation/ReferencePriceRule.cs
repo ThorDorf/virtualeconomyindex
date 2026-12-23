@@ -9,4 +9,8 @@ namespace VirtualEconomyIndex.Domain.Pricing;
 /// <param name="TwoAskFactor">Of exactly 2 asks, the higher is excluded when it is above this factor × the lower; at least 1.</param>
 /// <param name="MinimumMarketplaces">Asks that must remain for a price to exist; at least 1.</param>
 /// <param name="PriceDecimals">Decimals of the price: cents, or more for a game's own currency, in which some items cost less than a hundredth.</param>
-public sealed record ReferencePriceRule(TimeSpan MaximumAge, decimal OutlierFactor, decimal TwoAskFactor, int MinimumMarketplaces, int PriceDecimals = 2);
+/// <param name="CheapestOfferLeads">
+/// True where everyone can buy every offer: then nothing costs more than its cheapest offer, however many sellers ask more, and only asks up to
+/// <paramref name="OutlierFactor"/> times that offer count. False for the exchanges of a game, whose markets are closed to each other.
+/// </param>
+public sealed record ReferencePriceRule(TimeSpan MaximumAge, decimal OutlierFactor, decimal TwoAskFactor, int MinimumMarketplaces, int PriceDecimals = 2, bool CheapestOfferLeads = false);
