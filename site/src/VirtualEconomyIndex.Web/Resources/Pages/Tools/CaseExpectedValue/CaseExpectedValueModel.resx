@@ -31,4 +31,5 @@
   <data name="CasePriceLabel" xml:space="preserve"><value>Case</value></data>
   <data name="KeyPriceLabel" xml:space="preserve"><value>Key</value></data>
   <data name="NoCasePrice" xml:space="preserve"><value>No current price for this case. Set one below.</value></data>
+  <data name="CardAnswer" xml:space="preserve"><value>{0} returns on average</value></data>
 </root>

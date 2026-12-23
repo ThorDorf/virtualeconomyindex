@@ -61,7 +61,10 @@ public sealed class FloatRangesModel(ToolPageContext context, IItemPageQuery ite
     }
 
     /// <summary>The reference price of the version with this exterior that is neither StatTrak nor Souvenir; null when it has none.</summary>
-    public PriceReadModel? PriceOf(WearBand band) => Item?.Variants
+    public PriceReadModel? PriceOf(WearBand band) => Item is null ? null : PriceOf(Item, band);
+
+    /// <summary>The same for any skin.</summary>
+    internal static PriceReadModel? PriceOf(ItemPageReadModel item, WearBand band) => item.Variants
         .FirstOrDefault(variant => GameAttributeSerializer.Deserialize<CounterStrike2VariantAttributes>(variant.AttributesJson)
             is { IsStatTrak: false, IsSouvenir: false, Exterior: { } exterior } && (int)exterior == (int)band)
         ?.ReferencePrice;

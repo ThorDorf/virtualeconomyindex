@@ -8,5 +8,6 @@ public sealed class SteamFeeCalculatorModule : IFeatureModule
     public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         services.AddSingleton<IToolDescriptor, SteamFeeCalculatorToolDescriptor>();
+        services.AddScoped<IToolHighlight, SteamFeeHighlight>();
     }
 }

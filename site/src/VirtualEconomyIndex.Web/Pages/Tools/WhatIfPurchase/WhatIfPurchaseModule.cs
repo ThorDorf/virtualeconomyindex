@@ -12,6 +12,8 @@ public sealed class WhatIfPurchaseModule : IFeatureModule
             services.AddSingleton<IToolDescriptor>(new WhatIfPurchaseToolDescriptor(game.Key));
         }
 
+        services.AddScoped<WhatIfPurchaseDays>();
+        services.AddScoped<IToolHighlight, WhatIfPurchaseHighlight>();
         services
             .AddOptions<WhatIfPurchaseOptions>()
             .Bind(configuration.GetSection(WhatIfPurchaseOptions.SectionName))

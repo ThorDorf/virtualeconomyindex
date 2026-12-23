@@ -31,7 +31,7 @@ public sealed class CaseExpectedValueModel(
     public const string QuantityField = "quantity";
     public const string CasePriceName = "case-price";
     public const string KeyPriceName = "key-price";
-    private const int MaximumContainers = 500;
+    internal const int MaximumContainers = 500;
     private const int MaximumQuantity = 10_000;
 
     /// <summary>How many of the contents are shown, the ones that add most to the value first; the case page has them all.</summary>

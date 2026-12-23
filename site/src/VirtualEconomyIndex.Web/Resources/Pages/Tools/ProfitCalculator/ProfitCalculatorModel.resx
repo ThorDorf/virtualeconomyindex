@@ -29,4 +29,5 @@
   <data name="ProfitLabelShort" xml:space="preserve"><value>What is left</value></data>
   <data name="ProfitLabelUnconfirmed" xml:space="preserve"><value>What is left, before the fee of {0}</value></data>
   <data name="UnconfirmedNote" xml:space="preserve"><value>We could not confirm that fee, so it is not taken off.</value></data>
+  <data name="CardAnswer" xml:space="preserve"><value>Buy on {0}, sell on {1}</value></data>
 </root>

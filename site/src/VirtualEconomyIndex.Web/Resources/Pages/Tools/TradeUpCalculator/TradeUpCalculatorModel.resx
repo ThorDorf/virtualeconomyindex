@@ -47,4 +47,5 @@
   <data name="CardsHeadingOne" xml:space="preserve"><value>You get this</value></data>
   <data name="CardsHeading" xml:space="preserve"><value>You get one of these {0}</value></data>
   <data name="Surprise" xml:space="preserve"><value>Find me a good one</value></data>
+  <data name="CardAnswer" xml:space="preserve"><value>A contract that pays off, on average</value></data>
 </root>
