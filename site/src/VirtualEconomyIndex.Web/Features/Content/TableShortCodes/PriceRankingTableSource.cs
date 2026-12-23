@@ -20,10 +20,13 @@ public abstract class PriceRankingTableSource(
 {
     private const string EveryCategory = "all";
 
-    /// <summary>The slug of the only variant of an item, whose label says nothing to a reader.</summary>
-    private const string OnlyVariantSlug = "standard";
+    /// <summary>The slugs of the ordinary variant of an item, whose label says nothing to a reader.</summary>
+    private static readonly string[] OrdinaryVariantSlugs = ["standard", "normal-quality"];
 
     public abstract string Key { get; }
+
+    /// <summary>True when the first argument is a part of the name of the items instead of a category.</summary>
+    protected virtual bool RanksByName => false;
 
     public async ValueTask<TableBlockViewModel?> BuildAsync(IReadOnlyList<string> arguments, ShortCodeContext context, CancellationToken cancellationToken)
     {
@@ -36,10 +39,11 @@ public abstract class PriceRankingTableSource(
         var ranking = await query.GetAsync(
             new PriceRankingRequest(
                 gameSlug,
-                arguments[0] == EveryCategory ? null : arguments[0],
+                RanksByName || arguments[0] == EveryCategory ? null : arguments[0],
                 direction,
                 table.Options.MinimumMarketplaceCount(gameSlug),
-                count),
+                count,
+                RanksByName ? arguments[0] : null),
             cancellationToken);
         if (ranking is null || ranking.Rows.Count == 0)
         {
@@ -49,7 +53,7 @@ public abstract class PriceRankingTableSource(
         // A game with one exchange has one price, so where the lowest one is asked is not a question.
         var showsMarketplace = ranking.Rows.Any(row => row.MarketplaceCount > 1);
         return new TableBlockViewModel(
-            ranking.CategoryName is null ? table.Text(direction + "Caption") : table.Text(direction + "CategoryCaption", ranking.CategoryName),
+            ranking.CategoryName is null ? table.Text(direction + (RanksByName ? "NamedCaption" : "Caption")) : table.Text(direction + "CategoryCaption", ranking.CategoryName),
             [.. Columns(showsMarketplace)],
             [.. ranking.Rows.Select(row => Row(row, showsMarketplace))],
             table.SourceNote(
@@ -77,7 +81,7 @@ public abstract class PriceRankingTableSource(
 
     private DataTableRow Row(PriceRankingRowReadModel row, bool showsMarketplace)
     {
-        var name = row.VariantSlug == OnlyVariantSlug ? row.ItemName : table.Text("ItemWithVariant", row.ItemName, row.VariantLabel);
+        var name = OrdinaryVariantSlugs.Contains(row.VariantSlug) ? row.ItemName : table.Text("ItemWithVariant", row.ItemName, row.VariantLabel);
         var item = ("Item", table.Link(name, row.ItemPagePath));
         var referencePrice = ("ReferencePrice", showsMarketplace ? table.Money(row.ReferencePrice) : table.CompactMoney(row.ReferencePrice.Amount));
         var change30Days = ("Change30Days", table.Change(row.ChangePercent30Days));
