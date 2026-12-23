@@ -2,6 +2,11 @@
   "ConnectorPolling": {
     "DefaultGameSlug": "cs2",
     "UnmatchedNamesLogged": 20,
+    "MaximumPrices": {
+      "rust": 5000,
+      "dota2": 6000,
+      "tf2": 5000
+    },
     "MinimumSnapshotApplySeconds": 20
   }
 }

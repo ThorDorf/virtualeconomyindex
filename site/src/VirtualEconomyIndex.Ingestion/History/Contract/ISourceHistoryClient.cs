@@ -26,6 +26,10 @@ public interface ISourceHistoryClient
             [marketHashName] = await GetDailySeriesAsync(gameSlug, marketHashName, cancellationToken).ConfigureAwait(false),
         };
 
+    /// <summary>Everything the answer for one item holds that the import stores; one request, like <see cref="GetDailySeriesWithRelatedAsync"/>.</summary>
+    async Task<SourceItemHistory> GetItemHistoryAsync(string gameSlug, string marketHashName, CancellationToken cancellationToken) =>
+        new(await GetDailySeriesWithRelatedAsync(gameSlug, marketHashName, cancellationToken).ConfigureAwait(false));
+
     /// <summary>The window statistics of every item of a game, from one call.</summary>
     Task<IReadOnlyList<SourceWindowStatistic>> GetWindowStatisticsAsync(string gameSlug, CancellationToken cancellationToken);
 }
