@@ -5,6 +5,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder;
 using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -31,9 +33,17 @@ public sealed class ItemModel(
     Components.Formatting.IDisplayFormatter formatter,
     ShareCardLinks shareCardLinks,
     IStringLocalizer<ItemModel> text,
+    LeagueNames leagueNames,
+    IOptions<CurrencyLadderOptions> currencyLadders,
     IOptions<ItemPageOptions> options) : PublicPageModel
 {
+    private const string CurrencyWording = ".Currency";
+
     public ItemPageBodyModel Body { get; private set; } = null!;
+
+    /// <summary>Whether players pay with the item, so they search for its price in the unit of the game, such as Divine Orbs in Exalted Orbs.</summary>
+    private bool IsCurrency(ItemPageReadModel item) =>
+        currencyLadders.Value.Games.TryGetValue(item.Game.Slug, out var ladder) && ladder.Unit != item.Item.Name && ladder.Plurals.ContainsKey(item.Item.Name);
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string? range, CancellationToken cancellationToken, [FromQuery(Name = ItemPageContextFactory.VariantParameter)] string? variantSlug = null, [FromQuery(Name = ItemPageContextFactory.CompareParameter)] string? compare = null)
     {
@@ -56,7 +66,8 @@ public sealed class ItemModel(
         {
             ["item"] = item.Item.Name,
             ["gameTag"] = item.Game.ShortName,
-            ["wording"] = GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson),
+            ["wording"] = IsCurrency(item) ? item.Game.ShortName + CurrencyWording : GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson),
+            ["league"] = leagueNames.Of(item.Game.Slug),
             ["gameName"] = item.Game.Name,
             ["low"] = formatter.FormatPrice(variant?.LowestPrice?.Amount ?? variant?.ReferencePrice?.Amount),
             ["marketplaceCount"] = (variant?.MarketplaceCount ?? 0).ToString(CultureInfo.InvariantCulture),

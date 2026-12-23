@@ -9,14 +9,14 @@
   <data name="most-traded.Action" xml:space="preserve"><value>See the most traded items</value></data>
   <data name="most-traded.Heading" xml:space="preserve"><value>Most traded items in Old School RuneScape</value></data>
   <data name="most-traded.Introduction" xml:space="preserve"><value>Ranked by gold: the price of an item times the number traded on the Grand Exchange each day.</value></data>
-  <data name="most-traded.PageTitle" xml:space="preserve"><value>Most Traded OSRS Items by Gold</value></data>
+  <data name="most-traded.PageTitle" xml:space="preserve"><value>Most Traded OSRS Items Today, by Gold on the GE</value></data>
   <data name="most-traded.PageDescription" xml:space="preserve"><value>The Old School RuneScape items that move the most gold on the Grand Exchange each day, with their prices and the change over a month and a year.</value></data>
   <data name="most-traded.Note" xml:space="preserve"><value>Counted in units, runes and ammunition would lead this list. Counted in gold, one rare weapon can outweigh millions of runes.</value></data>
   <data name="prayer-training.LinkText" xml:space="preserve"><value>Prayer training costs</value></data>
   <data name="prayer-training.Choice" xml:space="preserve"><value>Prayer</value></data>
   <data name="prayer-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
   <data name="prayer-training.Heading" xml:space="preserve"><value>What Prayer training costs in Old School RuneScape</value></data>
-  <data name="prayer-training.PageTitle" xml:space="preserve"><value>Cheapest Way to 99 Prayer in OSRS</value></data>
+  <data name="prayer-training.PageTitle" xml:space="preserve"><value>OSRS 99 Prayer Cost: Cheapest Ways at Today's Prices</value></data>
   <data name="prayer-training.PageDescription" xml:space="preserve"><value>What 99 Prayer costs in Old School RuneScape: gilded altar, bone shards, chaos altar and ensouled heads compared, with the price of every bone.</value></data>
   <data name="prayer-training.Note" xml:space="preserve"><value>A gilded altar gives {0} times the experience of burying a bone. The cost of level 99 starts from zero: {1} experience. If you already have some, you pay less.</value></data>
   <data name="prayer-training.StageNote" xml:space="preserve"><value>{0} on a gilded altar</value></data>
@@ -45,7 +45,7 @@
   <data name="herblore-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
   <data name="herblore-training.Heading" xml:space="preserve"><value>What Herblore training costs in Old School RuneScape</value></data>
   <data name="herblore-training.Introduction" xml:space="preserve"><value>What level 99 costs once the potions are sold.</value></data>
-  <data name="herblore-training.PageTitle" xml:space="preserve"><value>Cheapest Way to 99 Herblore in OSRS</value></data>
+  <data name="herblore-training.PageTitle" xml:space="preserve"><value>OSRS 99 Herblore Cost: Cheapest Potions at Today's Prices</value></data>
   <data name="herblore-training.PageDescription" xml:space="preserve"><value>What 99 Herblore costs in Old School RuneScape with each potion, after you sell what you make: materials, sale price, tax and cost per experience.</value></data>
   <data name="herblore-training.TableHeading" xml:space="preserve"><value>What the materials cost</value></data>
   <data name="herblore-training.MethodsTableHeading" xml:space="preserve"><value>Every potion, cheapest first</value></data>
@@ -57,7 +57,7 @@
   <data name="construction-training.Choice" xml:space="preserve"><value>Construction</value></data>
   <data name="construction-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
   <data name="construction-training.Heading" xml:space="preserve"><value>What Construction training costs in Old School RuneScape</value></data>
-  <data name="construction-training.PageTitle" xml:space="preserve"><value>Cheapest Way to 99 Construction in OSRS</value></data>
+  <data name="construction-training.PageTitle" xml:space="preserve"><value>OSRS 99 Construction Cost: Cheapest Ways Today</value></data>
   <data name="construction-training.PageDescription" xml:space="preserve"><value>What 99 Construction costs in Old School RuneScape: Mahogany Homes against oak larders, mythical capes and mahogany tables, at current plank prices.</value></data>
   <data name="construction-training.TableHeading" xml:space="preserve"><value>What the materials cost</value></data>
   <data name="construction-training.MethodsTableHeading" xml:space="preserve"><value>Slow and cheap, or fast and dear?</value></data>
@@ -72,7 +72,7 @@
   <data name="crafting-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
   <data name="crafting-training.Heading" xml:space="preserve"><value>What Crafting training costs in Old School RuneScape</value></data>
   <data name="crafting-training.Introduction" xml:space="preserve"><value>What level 99 costs once you sell what you make.</value></data>
-  <data name="crafting-training.PageTitle" xml:space="preserve"><value>Cheapest Way to 99 Crafting in OSRS</value></data>
+  <data name="crafting-training.PageTitle" xml:space="preserve"><value>OSRS 99 Crafting Cost: Cheapest Ways at Today's Prices</value></data>
   <data name="crafting-training.PageDescription" xml:space="preserve"><value>What 99 Crafting costs in Old School RuneScape after you sell what you make: gems, glass, battlestaves, dragonhide bodies and amethyst compared.</value></data>
   <data name="crafting-training.TableHeading" xml:space="preserve"><value>What the materials cost</value></data>
   <data name="crafting-training.MethodsTableHeading" xml:space="preserve"><value>Everything you can craft, cheapest first</value></data>
@@ -92,20 +92,20 @@
   <data name="runes.Choice" xml:space="preserve"><value>Runes</value></data>
   <data name="runes.Action" xml:space="preserve"><value>See every rune</value></data>
   <data name="runes.Heading" xml:space="preserve"><value>Rune prices in Old School RuneScape</value></data>
-  <data name="runes.PageTitle" xml:space="preserve"><value>OSRS Rune Prices and Changes</value></data>
+  <data name="runes.PageTitle" xml:space="preserve"><value>OSRS Rune Prices on the GE: Air Rune to Wrath Rune</value></data>
   <data name="runes.PageDescription" xml:space="preserve"><value>Current Old School RuneScape rune prices in gold, from air runes to wrath runes, with the change over a month and a year and the gold traded a day.</value></data>
   <data name="raid-gear.LinkText" xml:space="preserve"><value>Raid gear prices</value></data>
   <data name="raid-gear.Choice" xml:space="preserve"><value>Raids</value></data>
   <data name="raid-gear.Action" xml:space="preserve"><value>See all raid gear</value></data>
   <data name="raid-gear.Heading" xml:space="preserve"><value>Raid gear prices in Old School RuneScape</value></data>
   <data name="raid-gear.Introduction" xml:space="preserve"><value>What the big drops from Xeric, the Theatre of Blood and Amascut sell for now.</value></data>
-  <data name="raid-gear.PageTitle" xml:space="preserve"><value>OSRS Raid Gear Prices</value></data>
+  <data name="raid-gear.PageTitle" xml:space="preserve"><value>OSRS Raid Gear Prices: Twisted Bow, Scythe and More</value></data>
   <data name="raid-gear.PageDescription" xml:space="preserve"><value>What Old School RuneScape raid gear sells for: twisted bow, scythe of vitur, Tumeken's shadow and more, with the change over a month and a year.</value></data>
   <data name="herblore-supplies.LinkText" xml:space="preserve"><value>Herblore supply prices</value></data>
   <data name="herblore-supplies.Choice" xml:space="preserve"><value>Herbs</value></data>
   <data name="herblore-supplies.Action" xml:space="preserve"><value>See all supplies</value></data>
   <data name="herblore-supplies.Heading" xml:space="preserve"><value>Herblore supply prices in Old School RuneScape</value></data>
-  <data name="herblore-supplies.PageTitle" xml:space="preserve"><value>OSRS Herb and Potion Supply Prices</value></data>
+  <data name="herblore-supplies.PageTitle" xml:space="preserve"><value>OSRS Herb Prices: Grimy Herbs and Potion Secondaries</value></data>
   <data name="herblore-supplies.PageDescription" xml:space="preserve"><value>Current Old School RuneScape prices for grimy herbs and the second ingredients of potions, with the change over a month and a year in game gold.</value></data>
   <data name="rares.LinkText" xml:space="preserve"><value>Rare item prices</value></data>
   <data name="rares.Choice" xml:space="preserve"><value>Rares</value></data>
@@ -114,7 +114,7 @@
   <data name="boss-gear.Choice" xml:space="preserve"><value>Bosses</value></data>
   <data name="boss-gear.Action" xml:space="preserve"><value>See all boss gear</value></data>
   <data name="most-traded.Heading.rs3" xml:space="preserve"><value>Most traded items in RuneScape 3</value></data>
-  <data name="most-traded.PageTitle.rs3" xml:space="preserve"><value>Most Traded RS3 Items by Gold</value></data>
+  <data name="most-traded.PageTitle.rs3" xml:space="preserve"><value>Most Traded RS3 Items Today, by Gold on the GE</value></data>
   <data name="most-traded.PageDescription.rs3" xml:space="preserve"><value>The RuneScape 3 items that move the most gold on the Grand Exchange each day, with their prices and the change over a month and a year.</value></data>
   <data name="most-traded.Note.rs3" xml:space="preserve"><value>Counted in gold, one party hat outweighs millions of runes.</value></data>
   <data name="rares.Heading.rs3" xml:space="preserve"><value>Party hat and rare item prices in RuneScape 3</value></data>
@@ -126,11 +126,11 @@
   <data name="boss-gear.PageTitle.rs3" xml:space="preserve"><value>RS3 Boss Gear Prices</value></data>
   <data name="boss-gear.PageDescription.rs3" xml:space="preserve"><value>What RuneScape 3 boss gear sells for: Ek-ZekKil, Bow of the Last Guardian, Fractured Staff of Armadyl and more, with the change over a year.</value></data>
   <data name="prayer-training.Heading.rs3" xml:space="preserve"><value>What Prayer training costs in RuneScape 3</value></data>
-  <data name="prayer-training.PageTitle.rs3" xml:space="preserve"><value>RS3 Prayer Training Cost per XP</value></data>
+  <data name="prayer-training.PageTitle.rs3" xml:space="preserve"><value>RS3 Prayer Training Cost: Every Bone, Gold per XP</value></data>
   <data name="prayer-training.PageDescription.rs3" xml:space="preserve"><value>What Prayer training costs in RuneScape 3: gold per experience point for each type of bone, the price of level 99, and the change over a year.</value></data>
   <data name="prayer-training.Note.rs3" xml:space="preserve"><value>A gilded altar with both burners lit gives {0} times the experience of burying a bone. Level 99 takes {1} experience, counted from zero, without boosts.</value></data>
   <data name="herblore-training.Heading.rs3" xml:space="preserve"><value>What Herblore training costs in RuneScape 3</value></data>
-  <data name="herblore-training.PageTitle.rs3" xml:space="preserve"><value>Cheapest Way to 99 Herblore in RS3</value></data>
+  <data name="herblore-training.PageTitle.rs3" xml:space="preserve"><value>RS3 99 Herblore Cost: Cheapest Potions at Today's Prices</value></data>
   <data name="herblore-training.PageDescription.rs3" xml:space="preserve"><value>What 99 Herblore costs in RuneScape 3 with each potion, after you sell what you make: materials, sale price, the 2 percent charge and cost per XP.</value></data>
   <data name="herblore-training.MethodsTableText.rs3" xml:space="preserve"><value>The cost is what the ingredients take, less what the potions sell for. You need the full price of the ingredients up front.</value></data>
   <data name="herblore-training.Method.potions.Text.rs3" xml:space="preserve"><value>You mix an unfinished potion with a second ingredient. We count three doses for each mix.</value></data>

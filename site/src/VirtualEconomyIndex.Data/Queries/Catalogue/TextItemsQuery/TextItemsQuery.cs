@@ -1,5 +1,7 @@
 #pragma warning disable IDE0130 // The namespace is the project name plus the area folder (conventions of workstream DAT).
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
@@ -20,9 +22,10 @@ internal sealed class TextItemsQuery(VirtualEconomyIndexDbContext context, ICach
             return [];
         }
 
+        // The names of all articles together are longer than a cache key may be.
         var names = items.Select(item => $"{item.GameSlug}/{item.ItemSlug}").Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
         return await cachedQuery.GetOrCreateAsync(
-            string.Create(CultureInfo.InvariantCulture, $"{CacheKeyPrefix}:{historyDays}:{string.Join(',', names)}"),
+            string.Create(CultureInfo.InvariantCulture, $"{CacheKeyPrefix}:{historyDays}:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(',', names))))}"),
             QueryCachePolicyNames.Editorial,
             [CacheTags.Content],
             token => ReadAsync(items, historyDays, token),
