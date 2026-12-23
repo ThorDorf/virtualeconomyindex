@@ -413,7 +413,7 @@ internal sealed class SiteSampleDataPart : ISampleDataPart
                 EntityIdentifier = page.EntityIdentifier,
                 GameIdentifier = page.GameIdentifier,
                 Title = page.Title,
-                SearchText = page.SearchText,
+                SearchText = page.SearchText.Replace("-", string.Empty, StringComparison.Ordinal),
                 UrlPath = page.UrlPath,
                 PopularityScore = page.State == IndexState.Indexable ? 100 : 10,
             })

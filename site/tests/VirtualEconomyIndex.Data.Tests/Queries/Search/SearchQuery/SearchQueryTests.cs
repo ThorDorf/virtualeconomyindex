@@ -40,16 +40,55 @@ public sealed class SearchQueryTests
         Assert.Equal(5.1495m, first.Change7DaysPercent);
     }
 
+    /// <summary>
+    /// The catalogue of the live site: many items whose long search text repeats the letter pairs of "kilowatt case". Before
+    /// the order looked at words, 50 of them stood above the case and it was cut off (live, 2026-12-23).
+    /// </summary>
     [Theory]
-    [InlineData("redline", 1)]
-    [InlineData("AK redline", 1)]
-    [InlineData("redlime", 2)]
-    public void ResultsHoldEveryWordWhereOneDoes(string text, int expectedCount)
+    [InlineData("kilowatt case", "Kilowatt Case")]
+    [InlineData("Kilowatt", "Kilowatt Case")]
+    [InlineData("case kilowatt", "Kilowatt Case")]
+    [InlineData("kilowatt case price", "Kilowatt Case")]
+    [InlineData("killowatt case", "Kilowatt Case")]
+    [InlineData("kilowatt collection", "The Kilowatt Collection")]
+    [InlineData("ak47 redline", RedlineTitle)]
+    [InlineData("ak 47 redline", RedlineTitle)]
+    [InlineData("redlime", RedlineTitle)]
+    [InlineData("titan holo", "Sticker | Titan (Holo) | Katowice 2014")]
+    [InlineData("dreams and nightmares", "Dreams & Nightmares Case")]
+    [InlineData("shadow case", "Shadow Case")]
+    public async Task TheMeantPageComesFirstInALargeCatalogue(string text, string expectedTitle)
     {
-        List<SearchResultRow> rows = [new() { Title = RedlineTitle }, new() { Title = "Needle", SearchText = "Old School RuneScape" }];
+        await using var provider = CreateProvider();
+        await using var scope = provider.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<VirtualEconomyIndexDbContext>();
+        await using var transaction = await context.Database.BeginTransactionAsync();
+        await AddLargeCatalogueAsync(context);
 
-        Assert.Equal(expectedCount, SearchQuery.KeepCompleteMatches(rows, text).Count);
+        var result = await new SearchQuery(context).GetAsync(text, null, null, 50, CancellationToken.None);
+
+        Assert.NotEmpty(result.Results);
+        Assert.Equal(expectedTitle, result.Results[0].Title);
     }
+
+    [Fact]
+    public void ATitleThatSharesClearlyFewerLettersThanTheBestIsLeftOut()
+    {
+        List<SearchResultRow> rows = [new() { Title = "Kilowatt Case", SharedLetterPairs = 7 }, new() { Title = "Waterfall", SharedLetterPairs = 5 }];
+
+        Assert.Equal("Kilowatt Case", Assert.Single(SearchQuery.KeepClosest(rows)).Title);
+        Assert.Empty(SearchQuery.KeepClosest([]));
+    }
+
+    [Theory]
+    [InlineData("AK-47 | Redline", "AK47 Redline")]
+    [InlineData("  lil' ava ", "lil ava")]
+    [InlineData("Dreams & Nightmares", "Dreams Nightmares")]
+    [InlineData("dreams and nightmares", "dreams nightmares")]
+    [InlineData("Kilowatt Case prices", "Kilowatt Case")]
+    [InlineData("and", "and")]
+    [InlineData("\u2605", "")]
+    public void PunctuationIsLeftOut(string text, string expected) => Assert.Equal(expected, SearchText.Parse(text).Value);
 
     [Fact]
     public async Task TwoCharacterTextReturnsAkItems()
@@ -178,7 +217,7 @@ public sealed class SearchQueryTests
     [InlineData("ak", "cs2", null)]
     [InlineData("kilowatt", null, SearchDocumentType.Container)]
     [InlineData("nothing-matches-this", null, null)]
-    public async Task EachSearchUsesAtMostThreeStatements(string text, string? gameSlug, SearchDocumentType? documentType)
+    public async Task EachSearchUsesAtMostFourStatements(string text, string? gameSlug, SearchDocumentType? documentType)
     {
         await using var provider = CreateProvider();
         var query = provider.GetRequiredService<ISearchQuery>();
@@ -186,7 +225,7 @@ public sealed class SearchQueryTests
         fixture.StatementCounter.Reset();
         await query.GetAsync(text, gameSlug, documentType, 20, CancellationToken.None);
 
-        Assert.True(fixture.StatementCounter.Count <= 3, $"{text} used {fixture.StatementCounter.Count} statements.");
+        Assert.True(fixture.StatementCounter.Count <= 4, $"{text} used {fixture.StatementCounter.Count} statements.");
     }
 
     [Fact]
@@ -211,6 +250,35 @@ public sealed class SearchQueryTests
 
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => query.GetAsync("redline", null, null, 0, CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => query.GetAsync("redline", null, null, 51, CancellationToken.None));
+    }
+
+    private static async Task AddLargeCatalogueAsync(VirtualEconomyIndexDbContext context)
+    {
+        const string longText = "Rifle Weapon Classified Factory New Minimal Wear Field-Tested Well-Worn Battle-Scarred StatTrak Factory New StatTrak Field-Tested StatTrak Well-Worn StatTrak Battle-Scarred";
+        string[] knives = ["Shadow Daggers", "Bowie Knife", "Falchion Knife", "Survival Knife", "Gut Knife", "Huntsman Knife"];
+        string[] finishes = ["Case Hardened", "Lore", "Autotronic", "Bright Water", "Freehand", "Damascus Steel", "Ultraviolet", "Night", "Slaughter", "Crimson Web", "Forest DDPAT", "Blue Steel"];
+
+        // Released by the content rule, so no page state is needed.
+        var identifier = 900_000;
+        foreach (var title in knives.SelectMany(knife => finishes.Select(finish => $"\u2605 {knife} | {finish}"))
+            .Append("Sticker | Titan (Holo) | Katowice 2014")
+            .Append("Dreams & Nightmares Case")
+            .Append("Shadow Case")
+            .Append("Shadow Case Key"))
+        {
+            context.Add(new SearchDocument
+            {
+                CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, DateTimeKind.Utc),
+                DocumentType = SearchDocumentType.Content,
+                EntityIdentifier = identifier,
+                Title = title,
+                SearchText = longText,
+                UrlPath = $"/learn/test-{identifier++}/",
+                PopularityScore = 100,
+            });
+        }
+
+        await context.SaveChangesAsync();
     }
 
     private ServiceProvider CreateProvider() =>

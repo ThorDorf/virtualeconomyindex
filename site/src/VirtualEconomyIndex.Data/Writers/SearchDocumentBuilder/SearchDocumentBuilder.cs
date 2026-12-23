@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Data.Queries.Search;
 using VirtualEconomyIndex.Domain.Site;
 
 #pragma warning disable IDE0130 // Namespace is the project plus the area folder only (task convention 1).
@@ -113,6 +114,17 @@ internal sealed partial class SearchDocumentBuilder(
         WHERE content_page.is_draft = 0
         """;
 
+    internal const string GameSelect = """
+        SELECT game.identifier AS entity_identifier,
+               game.identifier AS game_identifier,
+               game.name AS title,
+               game.short_name AS search_text,
+               CONCAT('/', game.slug, '/') AS url_path,
+               CAST(NULL AS CHAR(120)) AS image_file_name,
+               1000 AS popularity_score
+        FROM games AS game
+        """;
+
     internal static string UpsertStatement(string select)
     {
         return $$"""
@@ -121,7 +133,7 @@ internal sealed partial class SearchDocumentBuilder(
             SELECT {0}, {1}, computed.entity_identifier, computed.game_identifier, computed.title, computed.search_text,
                    computed.url_path, computed.image_file_name, computed.popularity_score
             FROM (
-                {{select}}
+                {{WithNormalizedSearchText(select)}}
             ) AS computed
             LEFT JOIN search_documents AS existing
                 ON existing.document_type = {1} AND existing.entity_identifier = computed.entity_identifier
@@ -139,6 +151,23 @@ internal sealed partial class SearchDocumentBuilder(
                 url_path = computed.url_path,
                 image_file_name = computed.image_file_name,
                 popularity_score = computed.popularity_score
+            """;
+    }
+
+    /// <summary>
+    /// Puts the title in front of the search text and leaves out the punctuation of both, as the search does with what a
+    /// visitor types: "ak47" is then part of the text of "AK-47 | Redline".
+    /// </summary>
+    private static string WithNormalizedSearchText(string select)
+    {
+        var searchText = SearchText.NormalizedColumn("CONCAT_WS(' ', document.title, document.search_text)");
+        return $"""
+            SELECT document.entity_identifier, document.game_identifier, document.title,
+                   LEFT({searchText}, {SearchTextLength}) AS search_text,
+                   document.url_path, document.image_file_name, document.popularity_score
+            FROM (
+                {select}
+            ) AS document
             """;
     }
 
@@ -164,6 +193,7 @@ internal sealed partial class SearchDocumentBuilder(
             SearchDocumentType.Marketplace => MarketplaceSelect,
             SearchDocumentType.Index => IndexSelect,
             SearchDocumentType.Content => ContentSelect,
+            SearchDocumentType.Game => GameSelect,
             _ => throw new ArgumentOutOfRangeException(nameof(documentType), documentType, "Unknown search document type."),
         };
     }
