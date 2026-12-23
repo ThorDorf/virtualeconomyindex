@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Features.ImportedHistory;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Caching.Headers;
 
@@ -58,6 +59,7 @@ public sealed class ChartSeriesEndpointModule : IFeatureModule, IEndpointModule
         HttpContext context,
         IVariantPageQuery variantPageQuery,
         IPriceHistoryQuery priceHistoryQuery,
+        ImportedHistoryRules importedHistory,
         IOptions<ChartSeriesOptions> options,
         ICacheControlHeaderBuilder cacheControl,
         IStringLocalizer<ChartSeriesEndpointModule> localizer,
@@ -87,7 +89,7 @@ public sealed class ChartSeriesEndpointModule : IFeatureModule, IEndpointModule
             return Results.NotFound();
         }
 
-        var points = history.Points
+        var points = importedHistory.Shareable(page.Game.Slug, history.Points)
             .Select(point => new ChartSeriesPoint(DateOnly.FromDateTime(point.PeriodStartUtc), point.Close))
             .ToList();
         var series = new[] { new ChartSeriesLine(localizer["ReferencePrice"].Value, ReferencePriceSlot, window.Clip(points)) };

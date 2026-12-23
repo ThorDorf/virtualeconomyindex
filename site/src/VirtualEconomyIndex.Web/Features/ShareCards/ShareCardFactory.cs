@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ShareCard;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ImportedHistory;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
@@ -28,6 +29,7 @@ public sealed class ShareCardFactory(
     IndexChartDataFactory indexChartDataFactory,
     IndexPageBodyBuilder indexPageBodyBuilder,
     IItemPictureColour pictureColour,
+    ImportedHistoryRules importedHistory,
     IDisplayFormatter formatter,
     IStringLocalizer<ShareCardFactory> text,
     TimeProvider timeProvider)
@@ -55,7 +57,7 @@ public sealed class ShareCardFactory(
         var variant = page.Variants.FirstOrDefault(candidate => candidate.Identifier == page.DefaultVariantIdentifier) ?? (page.Variants.Count > 0 ? page.Variants[0] : null);
         return variant?.ReferencePrice is not { } price
             ? null
-            : await ForVariantAsync(page.Item.Name, variant.Identifier, price.Amount, price.ObservedAtUtc, variant.ChangePercent30Days, variant.Label, page.Item.ImageSourceUrl, cancellationToken);
+            : await ForVariantAsync(page.Game.Slug, page.Item.Name, variant.Identifier, price.Amount, price.ObservedAtUtc, variant.ChangePercent30Days, variant.Label, page.Item.ImageSourceUrl, cancellationToken);
     }
 
     /// <summary>The card of one variant, or null when it has no served page or no price.</summary>
@@ -64,7 +66,7 @@ public sealed class ShareCardFactory(
         var page = await variantPageQuery.GetAsync(gameSlug, itemSlug, variantSlug, cancellationToken);
         return page is null || page.IndexState == IndexState.Hidden || page.ReferencePrice is not { } price
             ? null
-            : await ForVariantAsync(page.Item.Name, page.Variant.Identifier, price.Amount, price.ObservedAtUtc, page.ChangePercent30Days, page.Variant.Label, page.Item.ImageSourceUrl, cancellationToken);
+            : await ForVariantAsync(page.Game.Slug, page.Item.Name, page.Variant.Identifier, price.Amount, price.ObservedAtUtc, page.ChangePercent30Days, page.Variant.Label, page.Item.ImageSourceUrl, cancellationToken);
     }
 
     /// <summary>The card of a case, or null when it has no served page or no price.</summary>
@@ -73,7 +75,7 @@ public sealed class ShareCardFactory(
         var page = await containerPageQuery.GetAsync(gameSlug, containerSlug, cancellationToken);
         return page is null || page.IndexState == IndexState.Hidden || page.ReferencePrice is not { } price || page.DefaultVariant is not { } variant
             ? null
-            : await ForVariantAsync(page.Container.Name, variant.Identifier, price.Amount, price.ObservedAtUtc, variant.ChangePercent30Days, null, page.Container.ImageSourceUrl, cancellationToken);
+            : await ForVariantAsync(page.Game.Slug, page.Container.Name, variant.Identifier, price.Amount, price.ObservedAtUtc, variant.ChangePercent30Days, null, page.Container.ImageSourceUrl, cancellationToken);
     }
 
     /// <summary>The card of an index, or null when it has no served page or no value.</summary>
@@ -138,6 +140,7 @@ public sealed class ShareCardFactory(
                 marks);
 
     private async Task<ShareCardModel> ForVariantAsync(
+        string gameSlug,
         string name,
         int variantIdentifier,
         decimal price,
@@ -153,7 +156,7 @@ public sealed class ShareCardFactory(
             name,
             formatter.FormatPrice(price),
             changePercent,
-            history?.Points.Select(point => point.Close).ToList() ?? [],
+            importedHistory.Shareable(gameSlug, history?.Points).Select(point => point.Close).ToList(),
             observedAtUtc,
             string.IsNullOrWhiteSpace(label) ? text["PriceNote"].Value : text["PriceNoteWithLabel", label].Value,
             pictureColour.GetHueStep(imageSourceUrl));

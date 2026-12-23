@@ -8,7 +8,7 @@
     }
   },
   "HistoryBackcast": {
-    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory", "RuneScapeWiki", "RuneScape3Wiki", "PathOfExile", "PathOfExile2", "DataWars2", "RelicsRun", "TcgCsv" ],
+    "SourcePriority": [ "SteamListingHistory", "CsFloatHistory", "RuneScapeWiki", "RuneScape3Wiki", "PathOfExile", "PathOfExile2", "DataWars2", "RelicsRun", "TcgCsv", "SkyCofl" ],
     "OwnPricesFromUtc": "2026-12-22T16:00:00Z",
     "MaximumDays": 365,
     "MaximumRateAgeDays": 10,

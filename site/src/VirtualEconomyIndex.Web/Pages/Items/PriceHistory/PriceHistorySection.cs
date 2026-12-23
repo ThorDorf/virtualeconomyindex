@@ -6,6 +6,7 @@ using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.PriceChart;
+using VirtualEconomyIndex.Web.Features.ImportedHistory;
 using VirtualEconomyIndex.Web.Features.PublicData.ChartSeries;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -23,6 +24,7 @@ public sealed class PriceHistorySection(
     IDisplayFormatter formatter,
     IStringLocalizer<PriceHistorySection> text,
     IOptions<ChartSeriesOptions> chartSeriesOptions,
+    ImportedHistoryRules importedHistory,
     TimeProvider timeProvider) : IPageSection<ItemPageContext>
 {
     private static readonly IReadOnlyList<ChartRange> LockedRanges = [ChartRange.OneYear, ChartRange.All];
@@ -72,7 +74,7 @@ public sealed class PriceHistorySection(
             ? null
             : SeriesUrl(item.Game.Slug, item.Item.Slug, variant.Slug, context.Range);
 
-        return new PriceHistoryModel(text["Title"].Value, points, summary, context.Range, LockedRanges, seriesUrl, ImportedText(points, item.Game.Slug));
+        return new PriceHistoryModel(text["Title"].Value, points, summary, context.Range, LockedRanges, seriesUrl, ImportedText(points, item.Game.Slug), importedHistory.CreditOf(item.Game.Slug));
     }
 
     /// <summary>The item route of the chart series endpoint for one variant and range; the default range is the bare address.</summary>
@@ -95,7 +97,7 @@ public sealed class PriceHistorySection(
         }
 
         var source = text["ImportedSource." + gameSlug];
-        return text["ImportedDays", FormatDate(lastImported.Date.AddDays(1)), source.ResourceNotFound ? text["ImportedSource"].Value : source.Value].Value;
+        return text[importedHistory.CreditOf(gameSlug) is null ? "ImportedDays" : "ImportedDaysWithLink", FormatDate(lastImported.Date.AddDays(1)), source.ResourceNotFound ? text["ImportedSource"].Value : source.Value].Value;
     }
 
     private string FormatDate(DateOnly date) =>
