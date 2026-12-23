@@ -5,18 +5,17 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using MySqlConnector;
 using VirtualEconomyIndex.Data.Context;
-using VirtualEconomyIndex.Data.Seeding;
 
 namespace VirtualEconomyIndex.Testing;
 
 /// <summary>
-/// The fixture of every integration test (architecture section 12): one MySQL container per test assembly, migrated and
-/// loaded with the sample data set at <see cref="SampleNowUtc"/>. Tests that write call <see cref="ResetAsync"/> when their
+/// The fixture of every integration test (architecture section 12): one MySQL container per test assembly, migrated,
+/// with only the rows of the migrations and its clock at <see cref="SampleNowUtc"/>. Tests that write call <see cref="ResetAsync"/> when their
 /// class has finished.
 /// </summary>
 public sealed class DatabaseFixture : MySqlContainerFixture
 {
-    /// <summary>The moment the sample data is anchored at: 2027-01-01 12:00:00 Coordinated Universal Time.</summary>
+    /// <summary>The moment the clock of the tests starts at: 2027-01-01 12:00:00 Coordinated Universal Time.</summary>
     public static readonly DateTime SampleNowUtc = new(2027, 1, 1, 12, 0, 0, DateTimeKind.Utc);
 
     /// <summary>Tables that hold migration seed rows and are kept by <see cref="ResetAsync"/>.</summary>
@@ -77,9 +76,8 @@ public sealed class DatabaseFixture : MySqlContainerFixture
 
     /// <summary>
     /// Empties every table except <c>games</c>, <c>item_classes</c>, <c>currencies</c>, <c>release_cohorts</c> and
-    /// <c>operational_flags</c> (foreign key checks off), loads the sample data set again at <see cref="SampleNowUtc"/>.
-    /// The sample data is copied back inside the server from the snapshot taken after the first seeding, which gives the
-    /// same rows as seeding again in a fraction of the time.
+    /// <c>operational_flags</c> (foreign key checks off) and copies the rows of the
+    /// migrations back from the snapshot taken after they ran.
     /// </summary>
     public async Task ResetAsync()
     {
@@ -117,18 +115,7 @@ public sealed class DatabaseFixture : MySqlContainerFixture
         }
     }
 
-    protected override async Task AfterMigrationsAsync()
-    {
-        await SeedAsync();
-        await TakeSnapshotAsync();
-    }
-
-    private async Task SeedAsync()
-    {
-        await using var provider = CreateServiceProvider(services => services.AddSampleData());
-        await using var scope = provider.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<SampleDataSeeder>().SeedAsync(SampleNowUtc, CancellationToken.None);
-    }
+    protected override Task AfterMigrationsAsync() => TakeSnapshotAsync();
 
     /// <summary>Copies every table that <see cref="ResetAsync"/> empties into a second database on the same server.</summary>
     private async Task TakeSnapshotAsync()
