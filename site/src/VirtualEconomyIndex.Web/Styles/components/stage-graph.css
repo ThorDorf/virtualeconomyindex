@@ -76,3 +76,35 @@
   stroke-width: 1.5;
   opacity: 0.35;
 }
+
+/* The highest and the lowest price stand at their points. */
+.stage-graph__mark {
+  fill: var(--color-ink);
+  font-size: var(--text-data);
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.stage-graph__mark--start {
+  text-anchor: start;
+  translate: 12px 0;
+}
+
+.stage-graph__mark--end {
+  text-anchor: end;
+  translate: -12px 0;
+}
+
+.stage-graph__mark--highest {
+  dominant-baseline: text-after-edge;
+  baseline-shift: 6px;
+}
+
+.stage-graph__mark--lowest {
+  dominant-baseline: text-before-edge;
+  baseline-shift: -6px;
+}
+
+[data-reading] .stage-graph__marks {
+  opacity: 0;
+}

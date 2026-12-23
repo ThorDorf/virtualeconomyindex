@@ -5,12 +5,13 @@
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Items.Provenance
 @inject IDisplayFormatter Format
 @inject EndpointDataSource Endpoints
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Item.ItemModel> Text
 @functions {
   /// <summary>Above this many characters the name is set one size smaller.</summary>
-  private const int LongNameLength = 26;
+  private const int LongNameLength = 20;
 }
 @{
   var item = Model.Context.Item;
@@ -33,6 +34,15 @@
 
   // Beside the line stands the change over the days it draws; an old price has none.
   var periodChange = Model.HasCurrentPrice ? VirtualEconomyIndex.Web.Components.Stage.PeriodChange.Over(Model.History) : null;
+  // "AK-47 | Redline (StatTrak Battle-Scarred)": the name is large, what kind and which version it is stand small below it.
+  var kind = Model.HeadingKind;
+  var ending = " (" + Model.ShownVariantLabel + ")";
+  var version = Model.ShownVariantLabel is not null && Model.HeadingName.EndsWith(ending, StringComparison.Ordinal) ? Model.ShownVariantLabel : null;
+  var name = version is null ? Model.HeadingName : Model.HeadingName[..^ending.Length];
+
+  // The price arrives from where it was when the line begins, or, after another wear is chosen, from the price of the last one.
+  var countsUp = Model.HasCurrentPrice && !Model.HistoryFormat.IsCopper && Model.HeadlineAmount is not null;
+  var bestSale = Model.Sections.Select(section => section.Model).OfType<SellingModel>().FirstOrDefault()?.Lines[0];
   var trail = new List<BreadcrumbItem> { new(Text["BreadcrumbHome"].Value, "/") };
   trail.AddRange(item.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Name, Endpoints.BreadcrumbPath(entry.Path))));
   if (trail[^1].Text != item.Item.Name)
@@ -40,37 +50,74 @@
     trail.Add(new BreadcrumbItem(item.Item.Name, null));
   }
 }
-<div class="item-stage@(Model.HasPicture || Model.Card is not null ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 || Model.Versions.Count > 0 ? " item-stage--with-variants" : null)@(Model.LongNumberClass is null ? null : " " + Model.LongNumberClass)" id="chart" data-stage data-item-tint="@Model.Tint" data-colour-ink="@Model.Colour?.Ink">
-  <div class="item-stage__ground">@if (Model.Colour is not null)
-    {<svg class="item-stage__colour" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="@Model.Colour.Hex" /></svg>}<vc:stage-graph points="@Model.History" format="@Model.HistoryFormat" /></div>
+<require-style name="item-front" />
+<div class="item-front@(Model.HasPicture || Model.Card is not null ? null : " item-front--without-picture")@(Model.LongNumberClass is null ? null : " item-front--long-number")" id="chart" data-stage data-item-tint="@Model.Tint" data-colour-ink="@Model.Colour?.Ink">
+  <div class="item-front__ground">@if (Model.Colour is not null)
+    {<svg class="item-front__colour" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="@Model.Colour.Hex" /></svg>}</div>
   <vc:breadcrumb trail="@trail" />
-  <div class="item-stage__heading">
-    <h1 class="@(Model.Heading.Length > LongNameLength ? "item-stage__long-name" : null)">@if (Model.HeadingKind is null)
-    {@Model.HeadingName}else if (Model.IsNameFirst)
-    {@Model.HeadingKind<span class="visually-hidden"> | </span><span class="item-stage__kind">@Model.HeadingName</span>}else
-    {<span class="item-stage__kind">@Model.HeadingKind<span class="visually-hidden"> | </span></span>@Model.HeadingName}</h1>
-    @if (lead is not null)
+  <vc:watch-button path="@Model.WatchPath" alias="@Model.WatchAlias" />
+  <div class="item-front__main">
+    @if (Model.Card is not null)
     {
-      <p class="item-stage__lead">@lead</p>
+      <div class="item-front__card"><vc:trading-card content="@Model.Card" /></div>
     }
-    @if (Model.Rarity is not null)
+    else if (Model.HasPicture)
     {
-      <vc:rarity-badge grade="@Model.Rarity.Value" />
+      <item-image class="item-front__picture" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
     }
-  </div>
-  @if (Model.Card is not null)
-  {
-    <div class="item-stage__cards"><vc:trading-card content="@Model.Card" /></div>
-  }
-  else if (Model.HasPicture)
-  {
-    <item-image class="item-stage__image" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
-  }
-  <div class="item-stage__foot">
-    <section aria-label="@Text["PriceHeading"]">
+    <div class="item-front__words">
+      <h1 class="@(name.Length > LongNameLength ? "item-front__long-name" : null)">@if (kind is null)
+      {<span class="item-front__name">@name</span>}else if (Model.IsNameFirst)
+      {<span class="item-front__name">@kind</span><span class="visually-hidden"> | </span><span class="item-front__kind">@name</span>}else
+      {<span class="item-front__kind">@if (Model.Rarity is not null)
+        {<vc:rarity-badge grade="@Model.Rarity.Value" />}@kind<span class="visually-hidden"> | </span></span><span class="item-front__name">@name</span>}@if (version is not null)
+      {<span class="item-front__kind"><span class="visually-hidden"> (</span>@version<span class="visually-hidden">)</span></span>}</h1>
+      @if (lead is not null)
+      {
+        <p class="item-front__lead">@lead</p>
+      }
+      <section class="item-front__price" aria-label="@Text["PriceHeading"]" data-enhance="@(countsUp ? "count-up" : null)" data-count-from="@(countsUp ? Format.FormatInvariantAmount(periodChange is null ? Model.HeadlineAmount!.Value : Model.History[0].Value) : null)" data-count-to="@(countsUp ? Format.FormatInvariantAmount(Model.HeadlineAmount!.Value) : null)" data-count-item="@item.Item.Slug">
+        @if (Model.HeadlineAmount is null)
+        {
+          <p class="item-front__empty">@(Model.OfferText ?? Text["NoPrice"].Value)</p>
+          <p class="item-front__note">@Text[Model.OfferText is null ? "NoPriceDetail" : "OfferDetail"]</p>
+        }
+        else
+        {
+          <vc:price-display amount="@Model.HeadlineAmount" change-percent="@(periodChange?.Percent ?? Model.ChangePercent24Hours)" change-window="@(periodChange is null ? Text["Window24Hours"].Value : Text[periodChange.Days == 1 ? "WindowOneDay" : "WindowDays", periodChange.Days].Value)" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
+          <span class="item-front__day" data-stage-note></span>
+          @if (Model.LastKnownPriceText is not null)
+          {
+            <p class="item-front__note">@Model.LastKnownPriceText</p>
+          }
+        }
+        @if (Model.IsLowConfidence)
+        {
+          <vc:badge text="@Text["LowConfidence"].Value" variant="Warning" />
+        }
+      </section>
+      <div class="item-front__actions">
+        @if (Model.CheapestLink is not null)
+        {
+          @* The price of a game with one source is no offer, so its button names none. *@
+          <a class="item-front__button" href="@Model.CheapestLink.Url" rel="@Model.CheapestLink.Rel" target="_blank">@if (Model.HasMarketplaceComparison)
+            {<strong>@Text["Buy", Format.FormatPrice(Model.CheapestPrice)]</strong><span>@Model.CheapestMarketplaceName</span>}else
+            {<strong>@Text.ForGame("ViewOffer", wording, Format.FormatPrice(Model.CheapestPrice), Model.CheapestMarketplaceName!)</strong>}@if (Model.CheapestLink.LabelText is not null)
+            {<span class="affiliate-label">@Model.CheapestLink.LabelText</span>}<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
+          @if (bestSale is not null)
+          {
+            <a class="item-front__button" href="@(ItemPageBodyBuilder.SamePagePath(Model.Context, Model.Context.Range, Model.Context.Compare))#selling-heading"><strong>@Text["Sell", bestSale.ProceedsText]</strong><span>@bestSale.MarketplaceName</span></a>
+          }
+        }
+        else if (Model.PriceListLink is not null)
+        {
+          <a class="item-front__button" href="@Model.PriceListLink.Url"><strong>@Model.PriceListLink.Text</strong></a>
+        }
+        <vc:alert-link path="@(Model.ShownVariantUrl ?? ViewContext.HttpContext.Request.Path.Value!)" />
+      </div>
       @if (Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 || Model.Versions.Count > 0)
       {
-        <div class="item-stage__variants">
+        <div class="item-front__variants">
           @if (Model.Exteriors.Count > 0)
           {
             <vc:choice-control label="@Text["ExteriorLabel"].Value" items="@Model.Exteriors" />
@@ -85,56 +132,39 @@
           }
         </div>
       }
-      @if (Model.HeadlineAmount is null)
-      {
-        <p class="item-stage__empty">@(Model.OfferText ?? Text["NoPrice"].Value)</p>
-        <p class="item-stage__note">@Text[Model.OfferText is null ? "NoPriceDetail" : "OfferDetail"]</p>
-      }
-      else
-      {
-        <vc:price-display amount="@Model.HeadlineAmount" change-percent="@(periodChange?.Percent ?? Model.ChangePercent24Hours)" change-window="@(periodChange is null ? Text["Window24Hours"].Value : Text[periodChange.Days == 1 ? "WindowOneDay" : "WindowDays", periodChange.Days].Value)" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
-        <p class="item-stage__note"><span data-stage-note>@(Model.LastKnownPriceText ?? priceBasis)</span>
-          @if (Model.PriceSourceUrl is not null)
-          {
-            <span>@Text["PriceSourceLead." + item.Game.Slug] <a href="@Model.PriceSourceUrl">@Text["PriceSourceName." + item.Game.Slug]</a></span>
-          }
-          @if (Model.SeasonDay is not null)
-          {
-            <span>@Text["SeasonDay." + item.Game.Slug, Model.SeasonDay]</span>
-          }
-          @if (Model.DataUpdatedAtUtc is not null)
-          {
-            <time relative-prefix="@Text["UpdatedPrefix"].Value" relative-to="@(new DateTimeOffset(DateTime.SpecifyKind(Model.DataUpdatedAtUtc.Value, DateTimeKind.Utc)))"></time>
-          }
-        </p>
-      }
-      @if (Model.IsLowConfidence)
-      {
-        <vc:badge text="@Text["LowConfidence"].Value" variant="Warning" />
-      }
-    </section>
-    <div class="item-stage__actions">
-      @if (Model.Ranges.Count > 0)
-      {
-        <vc:choice-control label="@Text["RangeLabel"].Value" items="@Model.Ranges" />
-      }
-      <vc:watch-button path="@Model.WatchPath" alias="@Model.WatchAlias" />
-      @if (Model.CheapestLink is not null)
-      {
-        @if (Model.CheapestLink.LabelText is not null)
-        {
-          <span class="affiliate-label">@Model.CheapestLink.LabelText</span>
-        }
-        <a class="item-stage__button" href="@Model.CheapestLink.Url" rel="@Model.CheapestLink.Rel" target="_blank">@Text.ForGame("ViewOffer", wording, Format.FormatPrice(Model.CheapestPrice), Model.CheapestMarketplaceName!)<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
-      }
-      else if (Model.PriceListLink is not null)
-      {
-        <a class="item-stage__button" href="@Model.PriceListLink.Url">@Model.PriceListLink.Text</a>
-      }
-      <vc:alert-link path="@(Model.ShownVariantUrl ?? ViewContext.HttpContext.Request.Path.Value!)" />
     </div>
   </div>
+  <div class="item-front__graph"><vc:stage-graph points="@Model.History" format="@Model.HistoryFormat" extreme-text="@(price => Format.FormatCompactPrice(price))" /></div>
+  <div class="item-front__foot">
+    @if (Model.HeadlineAmount is not null)
+    {
+      <p class="item-front__note">@if (Model.LastKnownPriceText is null)
+        {<span>@priceBasis</span>}
+        @if (Model.PriceSourceUrl is not null)
+        {
+          <span>@Text["PriceSourceLead." + item.Game.Slug] <a href="@Model.PriceSourceUrl">@Text["PriceSourceName." + item.Game.Slug]</a></span>
+        }
+        @if (Model.SeasonDay is not null)
+        {
+          <span>@Text["SeasonDay." + item.Game.Slug, Model.SeasonDay]</span>
+        }
+        @if (Model.DataUpdatedAtUtc is not null)
+        {
+          <time relative-prefix="@Text["UpdatedPrefix"].Value" relative-to="@(new DateTimeOffset(DateTime.SpecifyKind(Model.DataUpdatedAtUtc.Value, DateTimeKind.Utc)))"></time>
+        }
+      </p>
+    }
+    @if (Model.Ranges.Count > 0)
+    {
+      <vc:choice-control label="@Text["RangeLabel"].Value" items="@Model.Ranges" />
+    }
+  </div>
 </div>
+@if (countsUp)
+{
+  <require-script name="item-front" />
+  <require-script name="count-up" />
+}
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
 @if (Model.HasMarketplaceComparison && Model.Offers.Count > 0)
 {

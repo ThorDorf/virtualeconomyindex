@@ -1,4 +1,4 @@
-/* size-budget-bytes: 1536 */
+/* size-budget-bytes: 1664 */
 // Moving over the graph shows the price of that day in place of the current price; leaving it brings the current price back.
 const enhance = (graph) => {
   const stage = graph.closest("[data-stage]");
@@ -13,7 +13,8 @@ const enhance = (graph) => {
   const points = graph.querySelector("polyline").getAttribute("points").split(" ").map((pair) => Number(pair.split(",")[1]));
   const height = graph.querySelector("svg").viewBox.baseVal.height;
   const right = parseFloat(dot.getAttribute("cx"));
-  const current = [price.innerHTML, note.textContent];
+  // The price may still be counting when the first day is read: the number it ends at is the current one.
+  let current;
 
   // Copper is counted in gold, silver and copper: 20999 is "2g 9s 99c", and from a hundred gold on only the gold is shown.
   const coin = (count, metal) => `${count}<span class="coin coin--${metal}">${metal[0]}</span>`;
@@ -44,6 +45,7 @@ const enhance = (graph) => {
     const digits = value < 10000 ? Number(graph.dataset.decimals) : 0;
     // A price below one cent keeps four significant digits, as everywhere on the site.
     const format = digits && value > 0 && value < 0.01 ? { maximumSignificantDigits: 4 } : { minimumFractionDigits: digits, maximumFractionDigits: digits };
+    current ??= [price.dataset.countText ?? price.innerHTML, note.textContent];
     stage.toggleAttribute("data-reading", true);
     show(
       index,
@@ -56,7 +58,7 @@ const enhance = (graph) => {
 
   ground.addEventListener("pointerleave", () => {
     stage.toggleAttribute("data-reading", false);
-    show(values.length - 1, ...current);
+    if (current) show(values.length - 1, ...current);
   });
 };
 
