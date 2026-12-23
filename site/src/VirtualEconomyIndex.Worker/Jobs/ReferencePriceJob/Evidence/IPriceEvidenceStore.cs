@@ -1,0 +1,14 @@
+namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob.Evidence;
+
+/// <summary>The reads of <see cref="PriceEvidenceFilter"/>.</summary>
+public interface IPriceEvidenceStore
+{
+    /// <summary>The variants from <paramref name="firstVariantIdentifier"/> to <paramref name="lastVariantIdentifier"/>.</summary>
+    Task<IReadOnlyDictionary<int, PriceEvidenceVariant>> ReadVariantsAsync(int firstVariantIdentifier, int lastVariantIdentifier, CancellationToken cancellationToken);
+
+    /// <summary>The average price of the sales since <paramref name="sinceDate"/>; a variant without sales is left out.</summary>
+    Task<IReadOnlyDictionary<int, decimal>> ReadAverageSalesAsync(IReadOnlyCollection<int> variantIdentifiers, DateOnly sinceDate, CancellationToken cancellationToken);
+
+    /// <summary>The lowest ask of the marketplace at that moment: the newest one observed until then. Null when there was none.</summary>
+    Task<decimal?> ReadAskAtAsync(int variantIdentifier, short marketplaceIdentifier, DateTime atUtc, CancellationToken cancellationToken);
+}

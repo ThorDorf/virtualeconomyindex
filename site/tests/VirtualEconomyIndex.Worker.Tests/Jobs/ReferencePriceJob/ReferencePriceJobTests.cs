@@ -8,7 +8,9 @@ using Microsoft.Extensions.Time.Testing;
 using VirtualEconomyIndex.Data.Composition;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
+using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob.Evidence;
 using VirtualEconomyIndex.Worker.Scheduling;
+using VirtualEconomyIndex.Worker.Tests.Jobs.ReferencePriceJob.Evidence;
 using Job = VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob.ReferencePriceJob;
 
 namespace VirtualEconomyIndex.Worker.Tests.Jobs.ReferencePriceJob;
@@ -302,6 +304,7 @@ public sealed class ReferencePriceJobTests
             var steps = (stepOrders ?? []).Select(order => new RecordingReferencePriceStep(order, CallLog)).ToList();
             Job = new Job(
                 Store,
+                new PriceEvidenceFilter(new FakePriceEvidenceStore(), Options.Create(new PriceEvidenceOptions())),
                 CacheWriter,
                 steps,
                 Options.Create(new ReferencePriceJobOptions { BatchSize = batchSize }),

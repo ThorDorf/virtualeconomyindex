@@ -87,8 +87,8 @@
       }
       @if (Model.HeadlineAmount is null)
       {
-        <p class="item-stage__empty">@Text["NoPrice"]</p>
-        <p class="item-stage__note">@Text["NoPriceDetail"]</p>
+        <p class="item-stage__empty">@(Model.OfferText ?? Text["NoPrice"].Value)</p>
+        <p class="item-stage__note">@Text[Model.OfferText is null ? "NoPriceDetail" : "OfferDetail"]</p>
       }
       else
       {

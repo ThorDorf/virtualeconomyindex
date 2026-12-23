@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Worker.CacheInvalidation;
+using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob.Evidence;
 using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
@@ -31,6 +32,7 @@ public static class ReferencePriceJobServiceCollectionExtensions
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddCacheInvalidationEventWriter();
+        services.AddPriceEvidence(configuration);
         services.TryAddScoped<IReferencePriceStore, ReferencePriceStore>();
         services.AddBackgroundJob<ReferencePriceJob>();
         return services;

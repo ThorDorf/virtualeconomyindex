@@ -1,0 +1,78 @@
+{
+  "PriceEvidence": {
+    "JumpPercent": 50,
+    "JumpMinimumPrice": 1,
+    "ConfirmAfterMinutes": 30,
+    "EvidenceFactor": 3,
+    "SalesDays": 90,
+    "Games": {
+      "cs2": {
+        "EvidenceNeededAbove": 5000,
+        "KnownSales": {
+          "Sticker | Titan (Holo) | Katowice 2014": {
+            "Price": 60000,
+            "Date": "2024-10-11",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | iBUYPOWER (Holo) | Katowice 2014": {
+            "Price": 60000,
+            "Date": "2023-08-24",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | Natus Vincere (Holo) | Katowice 2014": {
+            "Price": 6470.33,
+            "Date": "2026-12-13",
+            "Source": "CSFloat sales history"
+          },
+          "★ StatTrak™ Skeleton Knife | Crimson Web (Factory New)": {
+            "Price": 17499.99,
+            "Date": "2021-04-10",
+            "Source": "CSFloat sales history"
+          },
+          "★ StatTrak™ Butterfly Knife | Crimson Web (Factory New)": {
+            "Price": 8750,
+            "Date": "2025-04-08",
+            "Source": "CSFloat sales history"
+          },
+          "★ StatTrak™ M9 Bayonet | Crimson Web (Factory New)": {
+            "Price": 8080,
+            "Date": "2024-04-21",
+            "Source": "CSFloat sales history"
+          },
+          "★ StatTrak™ Huntsman Knife | Crimson Web (Factory New)": {
+            "Price": 2500,
+            "Date": "2026-05-19",
+            "Source": "CSFloat sales history"
+          },
+          "Souvenir AWP | Medusa (Minimal Wear)": {
+            "Price": 4936.16,
+            "Date": "2026-09-06",
+            "Source": "CSFloat sales history"
+          },
+          "Souvenir M4A4 | Howl (Factory New)": {
+            "Price": 4929.75,
+            "Date": "2026-12-10",
+            "Source": "CSFloat sales history"
+          }
+        }
+      },
+      "rust": {
+        "EvidenceNeededAbove": 300
+      },
+      "dota2": {
+        "EvidenceNeededAbove": 500
+      },
+      "tf2": {
+        "EvidenceNeededAbove": 300
+      },
+      "ffxiv": {
+        "EvidenceNeededAbove": 10000,
+        "MarketplacesAreEvidence": false
+      },
+      "eve": {
+        "EvidenceNeededAbove": 1000000000,
+        "MarketplacesAreEvidence": false
+      }
+    }
+  }
+}

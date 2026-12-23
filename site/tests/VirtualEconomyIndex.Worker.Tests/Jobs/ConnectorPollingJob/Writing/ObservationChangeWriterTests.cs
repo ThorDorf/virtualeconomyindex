@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -201,6 +202,24 @@ public sealed class ObservationChangeWriterTests : IClassFixture<ObservationChan
         Assert.Equal(new PollWriteResult(2, 1, 0, 1, 0), result);
         Assert.Equal(10m, (await ReadObservationAsync(variantIdentifiers[4], FirstPollUtc)).Price);
         Assert.Equal(10m, (await ReadSummaryAsync(variantIdentifiers[4])).LowestPrice);
+    }
+
+    /// <summary>With a subquery per row this read took over four minutes, and no job ran in the meantime.</summary>
+    [Fact]
+    public async Task The_newest_rates_are_read_quickly_from_the_full_history_of_the_central_bank()
+    {
+        await ExecuteAsync(
+            "SET SESSION cte_max_recursion_depth = 10000; "
+                + "INSERT IGNORE INTO exchange_rates (currency_identifier, rate_date, units_per_united_states_dollar, source_name, imported_at_utc) "
+                + "WITH RECURSIVE days AS (SELECT 1 AS day_number UNION ALL SELECT day_number + 1 FROM days WHERE day_number < 7000) "
+                + "SELECT currencies.identifier, DATE_SUB(@newestDay, INTERVAL days.day_number DAY), 5, 'Test', @newestDay FROM currencies CROSS JOIN days",
+            command => command.Parameters.AddWithValue("@newestDay", DatabaseFixture.SampleNowUtc.Date.AddYears(-1)));
+
+        var stopwatch = Stopwatch.StartNew();
+        await WriteAsync(Batch(FirstPollUtc, [Observation(2, 9m, 3, FirstPollUtc, "EUR")]));
+
+        Assert.InRange(stopwatch.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(10));
+        Assert.NotEqual(1.8m, (await ReadObservationAsync(variantIdentifiers[2], FirstPollUtc)).Price);
     }
 
     [Fact]

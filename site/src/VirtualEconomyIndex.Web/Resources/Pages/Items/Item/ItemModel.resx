@@ -26,6 +26,9 @@
   <data name="FactUpdated" xml:space="preserve"><value>Updated</value></data>
   <data name="NoPrice" xml:space="preserve"><value>No price yet</value></data>
   <data name="NoPriceDetail" xml:space="preserve"><value>It appears here as soon as a marketplace lists this item.</value></data>
+  <data name="OneOffer" xml:space="preserve"><value>One offer at {0} on {1}</value><comment>{0} price, {1} marketplace</comment></data>
+  <data name="CheapestOffer" xml:space="preserve"><value>Cheapest offer {0} on {1}</value><comment>{0} price, {1} marketplace</comment></data>
+  <data name="OfferDetail" xml:space="preserve"><value>Too little to call it a price.</value></data>
   <data name="ViewOffer.Magic" xml:space="preserve"><value>See this card on {1}</value></data>
   <data name="PriceBasis.Magic" xml:space="preserve"><value>Market price, non-foil</value></data>
   <data name="PriceBasis" xml:space="preserve"><value>Typical price</value></data>
