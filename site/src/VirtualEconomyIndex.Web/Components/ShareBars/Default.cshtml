@@ -1,4 +1,5 @@
 @model VirtualEconomyIndex.Web.Components.ShareBars.ShareBarsViewModel
+<require-style name="share-bars" />
 @functions {
   // Widths are SVG attributes: the content security policy (style-src 'self') blocks style attributes.
   private static string Width(decimal percent) => Math.Clamp(percent, 0m, 100m).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";

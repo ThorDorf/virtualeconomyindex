@@ -97,7 +97,7 @@ public sealed class ShareCardFactory(
     public async Task<ShareCardModel?> ForHigherOrLowerAsync(string gameSlug, string result, CancellationToken cancellationToken)
     {
         var settings = higherOrLowerOptions.Value;
-        if (!settings.Games.ContainsKey(gameSlug) || HigherOrLowerResult.TryRead(result, settings.DailyQuestionCount) is not { } marks)
+        if (!settings.Games.ContainsKey(gameSlug) || HigherOrLowerResult.TryRead(result, settings.QuestionCount) is not { } marks)
         {
             return null;
         }

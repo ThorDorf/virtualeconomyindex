@@ -2,166 +2,193 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Search;
 using VirtualEconomyIndex.Domain.Site;
-using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.Pagination;
-using VirtualEconomyIndex.Web.Components.SearchResults;
+using VirtualEconomyIndex.Web.Components.ItemTint;
+using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
-using VirtualEconomyIndex.Web.Seo.QueryParameters;
 
 namespace VirtualEconomyIndex.Web.Pages.Search.Results;
 
 /// <summary>
-/// <c>/search/?q=</c> (task WEB-043; product specification section 3.20). One search query per request; the tabs and
-/// pages are cut from its results. Never cached and never indexed.
+/// <c>/search/?q=</c> (task WEB-043; product specification section 3.20). The best result is shown large, the others as
+/// pictures beside it. Before a search, and where nothing is found, a famous item of each game stands there.
+/// Never cached and never indexed.
 /// </summary>
 [EnableRateLimiting(RateLimitingPolicyNames.Search)]
 public sealed class SearchModel(
     ISearchQuery searchQuery,
+    ISearchNeighbourQuery neighbourQuery,
+    IGameListQuery gameListQuery,
+    IGameShowpieceQuery showpieceQuery,
+    IItemPictureColour pictureColour,
+    TimeProvider timeProvider,
     IStringLocalizer<SearchModel> text,
-    IOptions<SearchPageOptions> options,
-    IDisplayFormatter formatter) : PublicPageModel
+    IOptions<SearchPageOptions> options) : PublicPageModel
 {
     public const string SearchPath = "/search/";
+    public const int MinimumQueryLength = 2;
+    public const int MaximumQueryLength = 80;
 
-    private const int MinimumQueryLength = 2;
-    private const int MaximumQueryLength = 80;
-    private const string AllType = "all";
+    private const string TitleBar = " | ";
+    private const string KnifeMark = "\u2605 ";
     private const string DollarCode = "USD";
 
-    /// <summary>The <c>type</c> values in tab order, with the key of their tab label and of their row label.</summary>
-    private static readonly (string Type, string LabelKey, string RowKey)[] Types =
-    [
-        ("games", "TabGames", "TypeGame"),
-        ("lists", "TabLists", "TypeList"),
-        ("items", "TabItems", "TypeItem"),
-        ("cases", "TabCases", "TypeCase"),
-        ("collections", "TabCollections", "TypeCollection"),
-        ("marketplaces", "TabMarketplaces", "TypeMarketplace"),
-        ("articles", "TabArticles", "TypeArticle"),
-        ("glossary", "TabGlossary", "TypeGlossary"),
-    ];
+    private Dictionary<string, GameListEntryReadModel> games = [];
 
-    /// <summary>The trimmed query, empty when the visitor has not searched for anything usable yet.</summary>
-    public string Query { get; private set; } = string.Empty;
-
-    /// <summary>What the search box is filled with.</summary>
+    /// <summary>What the search field is filled with.</summary>
     public string SearchText { get; private set; } = string.Empty;
 
-    public IReadOnlyList<SearchResultGroup> Groups { get; private set; } = [];
+    /// <summary>What nothing was found for, or null.</summary>
+    public string? MissingText { get; private set; }
 
-    public IReadOnlyList<SearchResultRow> Rows { get; private set; } = [];
+    public SearchTile? Best { get; private set; }
 
-    public string? CurrentType { get; private set; }
+    public IReadOnlyList<SearchTile> Tiles { get; private set; } = [];
 
-    public PaginationModel? Pagination { get; private set; }
+    /// <summary>The heading over <see cref="Neighbours"/>.</summary>
+    public string? NeighbourHeading { get; private set; }
 
-    public async Task<IActionResult> OnGetAsync(string? q, string? type, CancellationToken cancellationToken)
+    public IReadOnlyList<SearchTile> Neighbours { get; private set; } = [];
+
+    public IReadOnlyList<SearchTextLink> TextLinks { get; private set; } = [];
+
+    public async Task<IActionResult> OnGetAsync(string? q, CancellationToken cancellationToken)
     {
-        if (!PageNumberParser.TryParse(Request.Query, out var pageNumber)
-            || (type is not null && !Types.Any(candidate => candidate.Type == type)))
-        {
-            return NotFound();
-        }
-
         SearchText = q?.Trim() ?? string.Empty;
-        Query = SearchText.Length is >= MinimumQueryLength and <= MaximumQueryLength ? SearchText : string.Empty;
-        CurrentType = type;
+        var query = SearchText.Length is >= MinimumQueryLength and <= MaximumQueryLength ? SearchText : string.Empty;
 
         this.SetPageType(WebPageTypes.SearchResults);
-        Metadata.Title = Query.Length == 0 ? text["Title"].Value : text["TitleWithQuery", Query].Value;
+        Metadata.Title = query.Length == 0 ? text["Title"].Value : text["TitleWithQuery", query].Value;
         Metadata.Description = text["Description"].Value;
         Metadata.CanonicalPath = SearchPath;
         Metadata.RobotsDirectiveOverride = "noindex, nofollow";
 
-        if (Query.Length == 0)
+        games = (await gameListQuery.GetAsync(cancellationToken)).Games.ToDictionary(game => game.Slug, StringComparer.Ordinal);
+        var results = query.Length == 0
+            ? []
+            : (await searchQuery.GetAsync(query, null, null, options.Value.MaximumResults, cancellationToken)).Results;
+        if (results.Count == 0)
         {
-            return pageNumber == 1 ? Page() : NotFound();
+            await ShowFamousItemsAsync(query, cancellationToken);
         }
-
-        var found = await searchQuery.GetAsync(Query, null, null, options.Value.MaximumResults, cancellationToken);
-        var results = found.Results.Select(result => (Result: result, Type: TypeOf(result))).ToList();
-        var shown = type is null ? results : results.Where(entry => entry.Type == type).ToList();
-
-        // Decision URL-4: a filter or a page with nothing on it is not found. A search without results is a normal page.
-        var window = PaginationWindow.Create(pageNumber, shown.Count, options.Value.PageSize);
-        if (window is null || (type is not null && shown.Count == 0))
+        else
         {
-            return NotFound();
+            await ShowResultsAsync(results, cancellationToken);
         }
-
-        Groups = BuildGroups(results);
-        Rows = shown
-            .Skip((pageNumber - 1) * options.Value.PageSize)
-            .Take(options.Value.PageSize)
-            .Select(entry => ToRow(entry.Result, entry.Type))
-            .ToList();
-        Pagination = window.TotalPages > 1
-            ? new PaginationModel(pageNumber, window.TotalPages, SearchUrl(Query, type), options.Value.PageSize)
-            : null;
 
         return Page();
     }
 
-    private static string SearchUrl(string query, string? type) =>
-        SearchPath + "?" + QueryStringWriter.Write([new("q", query), new("type", type)]);
+    private static bool HasPicture(SearchResultReadModel result) =>
+        result.DocumentType is SearchDocumentType.Item or SearchDocumentType.Container;
 
-    /// <summary>The <c>type</c> value of a result; null for an index, which only the "All" tab lists.</summary>
-    private static string? TypeOf(SearchResultReadModel result) => result.DocumentType switch
+    private async Task ShowFamousItemsAsync(string query, CancellationToken cancellationToken)
     {
-        SearchDocumentType.Game => "games",
-        SearchDocumentType.ItemList => "lists",
-        SearchDocumentType.Item => "items",
-        SearchDocumentType.Container => "cases",
-        SearchDocumentType.Collection => "collections",
-        SearchDocumentType.Marketplace => "marketplaces",
-        // Glossary terms and marketplace reviews are content files too; their path says which tab they belong to.
-        SearchDocumentType.Content when result.UrlPath.StartsWith("/glossary/", StringComparison.Ordinal) => "glossary",
-        SearchDocumentType.Content when result.UrlPath.StartsWith("/marketplaces/", StringComparison.Ordinal) => "marketplaces",
-        SearchDocumentType.Content => "articles",
-        _ => null,
-    };
-
-    private List<SearchResultGroup> BuildGroups(List<(SearchResultReadModel Result, string? Type)> results)
-    {
-        if (results.Count == 0)
+        var showpieces = (await showpieceQuery.GetAsync(cancellationToken))
+            .Where(showpiece => showpiece.IsItemPageServed && showpiece.ImageSourceUrl is not null)
+            .ToList();
+        if (query.Length > 0)
         {
-            return [];
+            MissingText = query;
+        }
+        else if (showpieces.Count > 0)
+        {
+            // Another game every day.
+            var today = showpieces[timeProvider.GetUtcNow().DayOfYear % showpieces.Count];
+            Best = ToTile(today, true);
+            showpieces.Remove(today);
         }
 
-        var groups = new List<SearchResultGroup> { new(AllType, text["TabAll"].Value, results.Count, SearchUrl(Query, null)) };
-        foreach (var (type, labelKey, _) in Types)
-        {
-            var count = results.Count(entry => entry.Type == type);
-            if (count > 0)
-            {
-                groups.Add(new SearchResultGroup(type, text[labelKey].Value, count, SearchUrl(Query, type)));
-            }
-        }
-
-        return groups;
+        Tiles = showpieces.Select(showpiece => ToTile(showpiece, false)).ToList();
     }
 
-    private SearchResultRow ToRow(SearchResultReadModel result, string? type)
+    private async Task ShowResultsAsync(IReadOnlyList<SearchResultReadModel> results, CancellationToken cancellationToken)
     {
-        var typeLabel = text[type is null ? "TypeIndex" : Types.First(candidate => candidate.Type == type).RowKey].Value;
-        var picture = result.ImageSourceUrl ?? result.ImageFileName;
-        if (result.ReferencePrice is { CurrencyCode: not DollarCode } price)
+        var first = results[0];
+        TextLinks = results
+            .Skip(1)
+            .Where(result => !HasPicture(result))
+            .Take(options.Value.MaximumTextLinks)
+            .Select(result => new SearchTextLink(result.Title, text["Type" + TypeOf(result)].Value, result.UrlPath))
+            .ToList();
+
+        if (first.DocumentType is SearchDocumentType.Game or SearchDocumentType.ItemList)
         {
-            // The cards print dollars. A price in the currency of a game stands beside the kind of result: "Item, 18s 30c".
-            return new SearchResultRow(result.Title, result.UrlPath, picture, typeLabel + ", " + formatter.FormatPrice(price.Amount, price.CurrencyCode), null, null);
+            // What the list holds says more than items that happen to have its name in theirs.
+            var held = await neighbourQuery.GetAsync(first, options.Value.MaximumNeighbours, cancellationToken);
+            Tiles = held.Items.Select(item => ToTile(item, first)).ToList();
+            var famous = first.DocumentType is SearchDocumentType.Game
+                ? (await showpieceQuery.GetAsync(cancellationToken)).FirstOrDefault(showpiece => showpiece.GameSlug == first.GameSlug)?.ImageSourceUrl
+                : null;
+            Best = ToPageTile(first, famous ?? (held.Items.Count > 0 ? held.Items[0].ImageSourceUrl : null));
+            return;
         }
 
-        return new SearchResultRow(
-            result.Title,
-            result.UrlPath,
+        Best = HasPicture(first) ? ToTile(first, true) : ToPageTile(first, null);
+        Tiles = results.Skip(1).Where(HasPicture).Take(options.Value.MaximumTiles).Select(result => ToTile(result, false)).ToList();
+        if (Tiles.Count < options.Value.NeighboursBelow)
+        {
+            var neighbours = await neighbourQuery.GetAsync(first, options.Value.MaximumNeighbours, cancellationToken);
+            var shown = Tiles.Select(tile => tile.Url).ToHashSet(StringComparer.Ordinal);
+            Neighbours = neighbours.Items.Where(item => !shown.Contains(item.UrlPath)).Select(item => ToTile(item, first)).ToList();
+            NeighbourHeading = neighbours.CategoryName ?? GameOf(first.GameSlug)?.Name;
+        }
+    }
+
+    /// <summary>A result that is not an item, with the picture of the best known item it holds.</summary>
+    private SearchTile ToPageTile(SearchResultReadModel result, string? picture) => new(
+        result.Title,
+        text["Type" + TypeOf(result)].Value,
+        result.UrlPath,
+        picture,
+        null,
+        null,
+        ItemTintColour.AttributeValue(pictureColour.GetHueStep(picture, result.GameSlug ?? string.Empty)));
+
+    private SearchTile ToTile(SearchNeighbourReadModel item, SearchResultReadModel first) =>
+        ToTile(item.Title, item.UrlPath, item.ImageSourceUrl, item.Price, item.NativeCurrencyCode, first.GameSlug, false);
+
+    private SearchTile ToTile(SearchResultReadModel result, bool isBest) => ToTile(
+        result.Title, result.UrlPath, result.ImageSourceUrl ?? result.ImageFileName, result.ReferencePrice?.Amount, result.ReferencePrice?.CurrencyCode, result.GameSlug, isBest);
+
+    private SearchTile ToTile(GameShowpieceReadModel item, bool isBest) => ToTile(
+        item.ItemName, $"/{item.GameSlug}/items/{item.ItemSlug}/", item.ImageSourceUrl, item.Price, item.CurrencyCode, item.GameSlug, isBest);
+
+    /// <summary>"AK-47 | Redline" is "Redline" with "AK-47" below it; another item has its game there. The best result names both.</summary>
+    private SearchTile ToTile(string name, string url, string? picture, decimal? price, string? currencyCode, string? gameSlug, bool isBest)
+    {
+        var plainName = name.Replace(KnifeMark, string.Empty, StringComparison.Ordinal);
+        var bar = plainName.IndexOf(TitleBar, StringComparison.Ordinal);
+        var kind = bar > 0 ? plainName[..bar] : null;
+        var title = (bar > 0 ? plainName[(bar + TitleBar.Length)..] : plainName).Replace(TitleBar, ", ", StringComparison.Ordinal);
+        var game = GameOf(gameSlug);
+        return new SearchTile(
+            title,
+            isBest ? string.Join(", ", new[] { kind, game?.Name }.Where(part => part is not null)) : kind ?? game?.ShortName,
+            url,
             picture,
-            typeLabel,
-            result.ReferencePrice?.Amount,
-            result.Change7DaysPercent,
-            result.ReferencePrice is null ? null : new DateTimeOffset(result.ReferencePrice.ObservedAtUtc));
+            price,
+            currencyCode == DollarCode ? null : currencyCode,
+            ItemTintColour.AttributeValue(pictureColour.GetHueStep(picture, gameSlug ?? string.Empty)));
     }
+
+    private GameListEntryReadModel? GameOf(string? slug) => slug is null ? null : games.GetValueOrDefault(slug);
+
+    /// <summary>The end of the key of the type's name.</summary>
+    private static string TypeOf(SearchResultReadModel result) => result.DocumentType switch
+    {
+        SearchDocumentType.Game => "Game",
+        SearchDocumentType.ItemList => "List",
+        SearchDocumentType.Collection => "Collection",
+        SearchDocumentType.Marketplace => "Marketplace",
+        SearchDocumentType.Index => "Index",
+        // Glossary terms and marketplace reviews are content files too; their path says what they are.
+        SearchDocumentType.Content when result.UrlPath.StartsWith("/glossary/", StringComparison.Ordinal) => "Glossary",
+        SearchDocumentType.Content when result.UrlPath.StartsWith("/marketplaces/", StringComparison.Ordinal) => "Marketplace",
+        _ => "Article",
+    };
 }

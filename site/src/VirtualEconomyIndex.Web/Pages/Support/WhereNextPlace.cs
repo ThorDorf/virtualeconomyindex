@@ -7,4 +7,5 @@ public enum WhereNextPlace
     Movers,
     Indexes,
     Marketplaces,
+    Tools,
 }

@@ -7,4 +7,7 @@ public sealed class DiscordChannelOptions
 
     /// <summary>The webhook of a channel on our own server.</summary>
     public string WebhookUrl { get; set; } = string.Empty;
+
+    /// <summary>The words that open the page.</summary>
+    public string LinkTitle { get; set; } = "See the live price";
 }

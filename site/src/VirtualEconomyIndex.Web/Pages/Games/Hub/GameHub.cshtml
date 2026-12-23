@@ -1,24 +1,14 @@
 @page "/{gameSlug:game}/"
 @model VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.ItemTint
 @using VirtualEconomyIndex.Web.Components.PictureNavigation
 @using VirtualEconomyIndex.Web.Components.Stage
 @using VirtualEconomyIndex.Web.Pages.Games.Hub
 @using VirtualEconomyIndex.Web.Pages.Items.Item
-@using VirtualEconomyIndex.Web.Pages.Items.Surprise
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel> Text
-@inject VirtualEconomyIndex.Web.Features.Images.IItemPictureColour PictureColour
 @inject VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexPageBodyBuilder IndexPages
-@functions {
-  /// <summary>The colour of the "Surprise me" stage, as on the home page.</summary>
-  private const int SurpriseTint = 3;
-}
-@{
-  var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
-}
 @if (Model.Showroom is not null)
 {
   <vc:item-showroom content="@Model.Showroom" />
@@ -27,13 +17,16 @@ else if (Model.RouteMap is not null)
 {
   <partial name="~/Pages/RouteMaps/_RouteMapPage.cshtml" model="Model.RouteMap" />
 }
+else if (Model.Deck is not null)
+{
+  <vc:item-deck content="@Model.Deck" />
+}
 else if (Model.Stage is not null)
 {
   <vc:stage content="@Model.Stage" />
 }
 else
 {
-  <vc:breadcrumb trail="@trail" />
   <div class="page-header hub-header">
     <h1>@Model.Heading</h1>
     <vc:validation-slot name="hero-headline" />
@@ -53,7 +46,7 @@ else
 {
   <vc:colour-wall content="@Model.ColourWall" />
 }
-@if (Model.RisingItems.Count > 0 || Model.RisingCards.Count > 0)
+@if ((Model.RisingItems.Count > 0 && Model.Gainers.Count == 0) || Model.RisingCards.Count > 0)
 {
   <section class="page-section" aria-labelledby="rising-items-heading">
     <h2 id="rising-items-heading">@Text["RisingItemsHeading"]</h2>
@@ -206,13 +199,6 @@ else
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 400, 600)" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 600, 1000)" />
-<div class="page-section@(Model.PricePlay is null ? string.Empty : " stage-pair")">
-  @if (Model.PricePlay is not null)
-  {
-    <vc:stage heading-level="2" content="@Model.PricePlay" />
-  }
-  <vc:stage heading-level="2" content="@(new StageContent(Text["SurpriseHeading"].Value, Lead: Text.ForGame("SurpriseLead", Model.GameShortName), ImageKey: Model.SurpriseImageKey, Tint: PictureColour.GetHueStep(Model.SurpriseImageKey) ?? SurpriseTint, ActionText: Text["SurpriseAction"].Value, ActionUrl: SurpriseMeEndpointModule.PathFor(Model.GameSlug)))" />
-</div>
 @if (Model.Tiles.Count >= Model.MarketTileMinimumCount && Model.Stage is null && Model.RouteMap is null)
 {
   <section class="page-section" aria-labelledby="market-heading">
@@ -225,6 +211,8 @@ else
     </dl>
   </section>
 }
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Movers, WhereNextPlace.Tools, WhereNextPlace.Game })" />
+<partial name="~/Pages/Items/Surprise/_SurpriseMeLink.cshtml" model="Model.GameSlug" />
 <section class="hub-source" aria-label="@Text["SourceMethod"]">
   <p>@Text.ForGame("Source", Model.GameShortName) <a href="@Model.SourceMethodologyPath">@Text["SourceMethod"]</a></p>
   @if (Text.ForGame("SourceNotice", Model.GameShortName) is { Length: > 0 } notice)

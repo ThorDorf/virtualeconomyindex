@@ -4,7 +4,7 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Heading" xml:space="preserve"><value>Where the money is</value></data>
+  <data name="Heading" xml:space="preserve"><value>Biggest on the market</value></data>
   <data name="RangeLabel" xml:space="preserve"><value>Time range</value></data>
   <data name="RangeSevenDays" xml:space="preserve"><value>1W</value></data>
   <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
@@ -26,4 +26,6 @@
   <data name="BudgetHeading.gw2" xml:space="preserve"><value>What your gold buys</value></data>
   <data name="BudgetHeadingWithPrice.gw2" xml:space="preserve"><value>What {0} buys</value></data>
   <data name="BudgetChoicesLabel" xml:space="preserve"><value>Quick choices</value></data>
+  <data name="HeadingByPrice" xml:space="preserve"><value>Most expensive</value></data>
+  <data name="CaptionByPrice" xml:space="preserve"><value>Green rose, red fell over the last {0}.</value></data>
 </root>

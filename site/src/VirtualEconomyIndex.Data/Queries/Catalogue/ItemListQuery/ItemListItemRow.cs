@@ -17,6 +17,8 @@ internal sealed class ItemListItemRow
 
     public string? AttributesJson { get; init; }
 
+    public string? VariantLabel { get; init; }
+
     public int? DefaultVariantIdentifier { get; init; }
 
     public decimal? ReferencePrice { get; init; }

@@ -1,4 +1,4 @@
-using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Components.GamesMenu;
 
 namespace VirtualEconomyIndex.Web.Components.SiteHeader;
 
@@ -7,24 +7,24 @@ namespace VirtualEconomyIndex.Web.Components.SiteHeader;
 /// <param name="HomePath">The start page.</param>
 /// <param name="MarkLogoPath">The mark beside the name.</param>
 /// <param name="Games">The released games.</param>
-/// <param name="CurrentGamePath">The start page of the game of the page, or null.</param>
+/// <param name="CurrentGame">The game of the page, one of <paramref name="Games"/>, or null.</param>
 /// <param name="NavigationLabel">The accessible name of the links in the bar.</param>
-/// <param name="GameLinks">The pages of the current game; empty on a page of no game, and while the start page is its only one.</param>
-/// <param name="SiteLinks">The pages that belong to no game.</param>
+/// <param name="SiteLinks">What the site offers: the same words in the same order on every page.</param>
+/// <param name="GameLinks">The pages of the current game, for the row below the bar.</param>
 /// <param name="SignInLabel">The text of the sign-in link.</param>
 /// <param name="SignInPath">The target of the sign-in link; null while accounts are switched off, and the link is then left out.</param>
 public sealed record SiteHeaderViewModel(
     string SiteName,
     string HomePath,
     string MarkLogoPath,
-    IReadOnlyList<NavigationEntry> Games,
-    string? CurrentGamePath,
+    IReadOnlyList<GamesMenuGame> Games,
+    GamesMenuGame? CurrentGame,
     string NavigationLabel,
-    IReadOnlyList<SiteHeaderLink> GameLinks,
     IReadOnlyList<SiteHeaderLink> SiteLinks,
+    IReadOnlyList<SiteHeaderLink> GameLinks,
     string SignInLabel,
     string? SignInPath)
 {
-    /// <summary>The links in the bar: those of the game, or those of the site on a page of no game or of a game that has no pages to name yet.</summary>
-    public IReadOnlyList<SiteHeaderLink> BarLinks => GameLinks.Count == 0 ? SiteLinks : GameLinks;
+    /// <summary>The links with an icon, for the bar at the foot of a phone.</summary>
+    public IReadOnlyList<SiteHeaderLink> FootLinks => [.. SiteLinks.Where(link => link.Icon is not null)];
 }

@@ -10,6 +10,7 @@ public static class ToolsServiceCollectionExtensions
         services.AddLocalization();
         services.AddSingleton<ToolCatalogue>();
         services.AddScoped<ToolCards>();
+        services.AddScoped<AnsweredToolCards>();
         services.AddScoped<ToolItemPicker>();
         services.AddScoped<ToolPageContext>();
         services

@@ -55,7 +55,21 @@ public sealed class MarketMapBuilder(
                 candidate == used)).ToList();
 
         var hasChanges = known.Contains(used);
-        return new MarketMapModel(shown.Select(item => Tile(item, hasChanges ? Change(item, used) : null)).ToList(), choices, hasChanges ? text.ForGame("Caption", gameShortName, text["Period" + used].Value) : text.ForGame("CaptionWithoutChanges", gameShortName));
+
+        // The sources of some games name one price and no quantity: then the listed value is the price and says nothing about money listed.
+        var isByPrice = shown.All(item => item.ListedValue == item.Price.Amount);
+        var caption = (isByPrice, hasChanges) switch
+        {
+            (true, true) => text["CaptionByPrice", text["Period" + used].Value].Value,
+            (true, false) => string.Empty,
+            (false, true) => text.ForGame("Caption", gameShortName, text["Period" + used].Value),
+            _ => text.ForGame("CaptionWithoutChanges", gameShortName),
+        };
+        return new MarketMapModel(
+            shown.Select(item => Tile(item, hasChanges ? Change(item, used) : null)).ToList(),
+            choices,
+            caption,
+            Heading: isByPrice ? text["HeadingByPrice"].Value : null);
     }
 
     /// <summary>Items from the cheapest to the most expensive with the quick choices of the game; null when there are too few to choose from.</summary>
@@ -76,6 +90,12 @@ public sealed class MarketMapBuilder(
 
         var row = quickPrices.Count > 0 ? ClimbEvenly(priced, quickPrices) : SpreadEvenly(priced);
         var start = Nearest(row, quickPrices.Count > 0 ? quickPrices[quickPrices.Count / 2] : options.Value.BudgetStartPrice);
+        if (ReferenceEquals(start, row[0]))
+        {
+            // In a game whose items cost millions the start price is below all of them; from the middle a visitor can go both ways.
+            start = row[row.Count / 2];
+        }
+
         return new BudgetRow(
             text.ForGame("BudgetHeading", gameSlug),
             text.ForGame("BudgetHeadingWithPrice", gameSlug, "{0}"),
@@ -142,7 +162,7 @@ public sealed class MarketMapBuilder(
         _ => item.ChangePercent90Days,
     };
 
-    private MarketMapTile Tile(MarketMapItemReadModel item, decimal? change) => CreateTile(item.Name, item.PagePath, item.ImageSourceUrl, change);
+    private MarketMapTile Tile(MarketMapItemReadModel item, decimal? change) => CreateTile(item.Name, item.PagePath, item.ImageSourceUrl, change, formatter.FormatShortPrice(item.Price.Amount, item.Price.CurrencyCode));
 
     private int Step(decimal changePercent)
     {

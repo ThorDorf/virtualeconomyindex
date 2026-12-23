@@ -59,3 +59,19 @@ a {
     navigation: auto;
   }
 }
+
+/* The picture of the opening keeps its place from page to page; picture-morph.js gives the same name to a picture that is tapped. */
+.item-stage:has(h1):not(dialog *) .item-stage__image {
+  view-transition-name: item-picture;
+}
+
+::view-transition-group(item-picture) {
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-standard);
+}
+
+::view-transition-old(item-picture),
+::view-transition-new(item-picture) {
+  height: 100%;
+  object-fit: contain;
+}

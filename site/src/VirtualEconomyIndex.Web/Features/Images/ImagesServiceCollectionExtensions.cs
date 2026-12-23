@@ -29,6 +29,7 @@ public static class ImagesServiceCollectionExtensions
         services.TryAddSingleton<StoredPictureStore>();
         services.AddBackgroundJob<StoredPictureJob>();
         services.TryAddSingleton<IItemPictureColour, ItemPictureColour>();
+        services.TryAddSingleton<IItemPictureEdges, ItemPictureEdges>();
         return services;
     }
 }

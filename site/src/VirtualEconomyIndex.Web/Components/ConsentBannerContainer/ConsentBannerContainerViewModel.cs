@@ -6,6 +6,7 @@ public sealed record ConsentBannerContainerViewModel(
     int MaximumAgeDays,
     string Label,
     string Text,
+    string WithdrawText,
     string PolicyLinkText,
     string DeclineLabel,
     string AcceptLabel);

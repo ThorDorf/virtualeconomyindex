@@ -13,7 +13,10 @@ public static class SearchQueryServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddQueryInfrastructure(configuration);
+        services.AddOptions<SearchQueryOptions>().Bind(configuration.GetSection(SearchQueryOptions.SectionName));
+        services.AddSingleton<SearchNicknames>();
         services.AddScoped<ISearchQuery, SearchQuery>();
+        services.AddScoped<ISearchNeighbourQuery, SearchNeighbourQuery>();
         return services;
     }
 }

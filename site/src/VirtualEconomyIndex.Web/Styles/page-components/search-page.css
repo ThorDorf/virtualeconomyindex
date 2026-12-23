@@ -1,0 +1,367 @@
+/* SearchPage: one large field, the best result large on its own colour, the others as pictures beside it. */
+
+/* This page has the field itself. */
+body:has(.search-page) .site-header__search {
+  visibility: hidden;
+}
+
+/* Stronger grounds than elsewhere, with ink on them in both themes. */
+.search-page {
+  --search-ground-lightness: 0.85;
+}
+
+[data-theme="dark"] .search-page {
+  --search-ground-lightness: 0.76;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .search-page {
+    --search-ground-lightness: 0.76;
+  }
+}
+
+.search-page [data-item-tint] {
+  --search-ground: oklch(var(--search-ground-lightness) 0.1 var(--tint-hue));
+  --color-ink: #17171a;
+}
+
+.search-page [data-item-tint="none"] {
+  --search-ground: oklch(var(--search-ground-lightness) 0.012 250);
+}
+
+.search-page__form {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  height: 4.5rem;
+}
+
+.search-page__submit {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-inline-start: calc(var(--spacing) * -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.search-page__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: clamp(1.375rem, 2.6vw, 2.125rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  appearance: none;
+}
+
+.search-page__input::placeholder {
+  color: var(--color-ink-secondary);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.search-page__input::-webkit-search-cancel-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--color-ink);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / 1.5rem no-repeat;
+  appearance: none;
+  cursor: pointer;
+}
+
+.search-page__submit:focus-visible {
+  outline: 2px solid var(--color-focus);
+}
+
+.search-page__missing {
+  margin: 0;
+  padding-block: calc(var(--spacing) * 8);
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.search-best {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  box-sizing: border-box;
+  height: min(27.5rem, 58svh);
+  margin-inline: calc(50% - 50vw);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4) calc(var(--spacing) * 5);
+  background: var(--search-ground);
+  color: var(--color-ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.search-best__picture {
+  min-height: 0;
+}
+
+.search-best__picture .item-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: none;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 18px rgb(0 0 0 / 0.26));
+}
+
+.search-best .search-best__picture .item-image.item-image--framed {
+  aspect-ratio: auto;
+  object-fit: contain;
+  clip-path: inset(1.5% round 14px);
+}
+
+.search-best__words {
+  display: grid;
+  gap: 2px;
+}
+
+.search-best:not(:has(.search-best__picture)) {
+  grid-template-rows: 1fr;
+  align-items: center;
+}
+
+.search-best__title {
+  font-size: clamp(1.5rem, 3.1vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.search-best--long .search-best__title {
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+}
+
+.search-best__kind {
+  font-size: clamp(0.9375rem, 1.25vw, 1.125rem);
+}
+
+.search-best__price .price-display {
+  justify-content: center;
+}
+
+.search-best__price .price-display__value {
+  color: var(--color-ink);
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.search-page__others {
+  min-width: 0;
+  padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 10);
+}
+
+.search-page__heading {
+  margin: calc(var(--spacing) * 7) 0 calc(var(--spacing) * 3);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.search-page__heading:first-child {
+  margin-block-start: 0;
+}
+
+.search-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 2.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-tile {
+  display: block;
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.search-tile > * {
+  display: block;
+}
+
+.search-tile__ground {
+  aspect-ratio: 1.12;
+  margin-block-end: calc(var(--spacing) * 2);
+  padding: 6%;
+  border-radius: 14px;
+  background: var(--search-ground);
+  overflow: hidden;
+}
+
+.search-tile__ground .item-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: none;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.25));
+  transition: scale 220ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* A photograph with its own background fills the tile. */
+.search-tile__ground:has(.item-image--framed) {
+  padding: 0;
+}
+
+.search-tile .search-tile__ground .item-image.item-image--framed {
+  aspect-ratio: auto;
+  border-radius: 0;
+  scale: 1.04;
+  object-fit: cover;
+  filter: none;
+}
+
+.search-tile__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.search-tile__kind {
+  overflow: hidden;
+  color: var(--color-ink-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-tile__price .price-display__value {
+  color: var(--color-ink);
+  /* "81,750,000,000 gp" fits a third of a phone. */
+  font-size: clamp(0.6875rem, 3vw, 0.9375rem);
+  letter-spacing: -0.02em;
+  font-weight: 650;
+}
+
+.search-best:focus-visible,
+.search-tile:focus-visible .search-tile__ground {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.search-tile:focus-visible {
+  outline: none;
+}
+
+.search-page__links {
+  margin: calc(var(--spacing) * 8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-page__links a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 3);
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.search-page__type {
+  flex: none;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  font-weight: 400;
+}
+
+@media (hover: hover) {
+  .search-tile:hover .item-image {
+    scale: 1.09;
+  }
+
+  .search-page__links a:hover {
+    text-decoration: underline;
+  }
+}
+
+[data-arriving] .item-image {
+  animation: search-best-arrive 320ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes search-best-arrive {
+  from {
+    scale: 0.86;
+    opacity: 0.2;
+  }
+}
+
+@media (width >= 48rem) {
+  .search-page__answer--missing .search-tiles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .search-tile {
+    font-size: 0.9375rem;
+  }
+
+  .search-tiles {
+    gap: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  }
+}
+
+@media (width >= 64rem) {
+  .search-page__form {
+    height: 6rem;
+  }
+
+  .search-page__answer:not(.search-page__answer--missing) {
+    display: grid;
+    grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+    gap: calc(var(--spacing) * 8);
+    align-items: start;
+  }
+
+  /* Stays while the others scroll. */
+  .search-best {
+    position: sticky;
+    inset-block-start: calc(56px + var(--spacing) * 4);
+    height: calc(100svh - 56px - 6rem - var(--spacing) * 8);
+    min-height: 28rem;
+    margin-inline: 0;
+    padding: calc(var(--spacing) * 6) calc(var(--spacing) * 8) calc(var(--spacing) * 10);
+    border-radius: 24px;
+  }
+
+  .search-page__others {
+    padding-block-start: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-arriving] .item-image {
+    animation: none;
+  }
+
+  .search-tile__ground .item-image {
+    transition: none;
+  }
+}
