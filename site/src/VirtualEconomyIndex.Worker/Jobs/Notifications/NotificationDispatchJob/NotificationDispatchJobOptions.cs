@@ -31,11 +31,15 @@ public sealed class NotificationDispatchJobOptions
     public int SignInLinkPauseSeconds { get; set; }
 
     /// <summary>
-    /// Alert emails a day for all accounts together. Kept below the daily quota of the provider, so that sign-in links always get
+    /// Alert and weekly emails a day for all accounts together. Kept below the daily quota of the provider, so that sign-in links always get
     /// through; the rest of the alerts goes out the next day.
     /// </summary>
     [Range(1, 1000000)]
     public int MaximumAlertsPerDay { get; set; }
+
+    /// <summary>The weekly email stops at this many alert and weekly emails a day, so that alerts still fit after it, and goes on the next day.</summary>
+    [Range(1, 1000000)]
+    public int MaximumWeeklyEmailsPerDay { get; set; }
 
     /// <summary>Alert messages a day for one account.</summary>
     [Range(1, 10000)]

@@ -13,6 +13,8 @@ updated: 2026-12-23
 machine-assisted: true
 metric: index-rules
 changelog:
+  - date: 2026-12-23
+    change: "A price more than 25 percent away from the closes before it waits for a second day. Indexes of a fixed set of items added"
   - date: 2026-12-22
     change: "An index starts on the first day with its full constituent set instead of after 14 days of our own prices"
   - date: 2026-12-18
@@ -35,6 +37,8 @@ An index shows a whole market in one number. Each of ours starts at 1,000.00, mo
 
 The base date, when the index is exactly 1,000.00, is on the page of each index. A line that goes back further shows what the first items were worth on each earlier day, calculated from imported price history.
 
+An index of a fixed set, such as a set of gear, has no weights to choose. It moves exactly as the cost of the set does.
+
 ## Inputs and sources
 
 Only current reference prices. Which items an index holds, and how they are weighted, is on its own page. An index of a game with its own currency is calculated in that currency.
@@ -50,6 +54,7 @@ Otherwise the close is provisional until we have checked it.
 ## Edge cases
 
 - **Once a month.** The items and weights are set again on the first day of the month.
+- **A strange price.** One careless trade can set a price that is far off. A price more than 25 percent away from the two closes before it counts only when a second day confirms it. Until then the middle one of the three counts.
 - **An item without a price.** It keeps its last price for up to 7 days. Then it leaves, and the others share its weight.
 - **Corrections.** A close is never changed silently. A correction is listed on this page with its date.
 

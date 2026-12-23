@@ -20,6 +20,7 @@ public sealed class StoredPictureModule : IEndpointModule
         endpoints
             .MapGet(BasePath + "{folder}/{identifier:int:min(0)}.gif", AnswerAsync)
             .AllowAnonymous()
+            .DisableRateLimiting() // A wall of a hundred pictures is one page, not a hundred.
             .WithDisplayName("Item picture");
     }
 

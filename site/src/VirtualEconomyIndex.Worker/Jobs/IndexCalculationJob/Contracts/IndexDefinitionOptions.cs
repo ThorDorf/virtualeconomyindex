@@ -15,6 +15,12 @@ public sealed class IndexDefinitionOptions
     /// <summary>The <see cref="Weighting"/> of an index whose value comes from an <see cref="IIndexDirectValueProvider"/>.</summary>
     public const string DirectValueWeighting = "DirectValue";
 
+    /// <summary>
+    /// The <see cref="Weighting"/> of an index that moves exactly as the cost of its basket: the value a selection rule gives an item
+    /// is the number of it in the basket, and its weight is what that number costs.
+    /// </summary>
+    public const string BasketCostWeighting = "BasketCost";
+
     /// <summary>The section key: the index slug and <c>indexes.configuration_key</c>. Set by <see cref="Read"/>, not bound.</summary>
     public string Slug { get; set; } = string.Empty;
 
@@ -50,6 +56,9 @@ public sealed class IndexDefinitionOptions
 
     /// <summary>True when <see cref="Weighting"/> is <see cref="DirectValueWeighting"/> (any letter case, as the configuration sync job reads it).</summary>
     public bool IsDirectValue => string.Equals(Weighting?.Trim(), DirectValueWeighting, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>True when the index is the cost of a fixed basket: <see cref="Weighting"/> is <see cref="BasketCostWeighting"/>.</summary>
+    public bool IsBasketCost => string.Equals(Weighting?.Trim(), BasketCostWeighting, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The configuration path of the definition of <paramref name="slug"/>.</summary>
     public static string SectionPath(string slug) => $"{DefinitionsSectionName}:{slug}";

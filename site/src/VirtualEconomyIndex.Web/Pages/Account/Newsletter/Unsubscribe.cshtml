@@ -1,0 +1,32 @@
+@page "/account/newsletter/unsubscribe/"
+@model VirtualEconomyIndex.Web.Pages.Account.Newsletter.UnsubscribeModel
+@using VirtualEconomyIndex.Web.Features.Accounts
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.Newsletter.UnsubscribeModel> Text
+<require-style name="account-page" />
+<div class="account-page">
+  @if (Model.IsDone)
+  {
+    <header class="page-header">
+      <h1>@Text["DoneHeading"]</h1>
+      <p>@Text["DoneLead"]</p>
+    </header>
+    <p><a button-variant="Secondary" button-size="Large" href="@AccountPaths.Newsletter">@Text["DoneLink"]</a></p>
+  }
+  else if (!Model.IsValid)
+  {
+    <header class="page-header">
+      <h1>@Text["UnknownHeading"]</h1>
+      <p>@Text["UnknownLead"]</p>
+    </header>
+  }
+  else
+  {
+    <header class="page-header">
+      <h1>@Text["Heading"]</h1>
+      <p>@Text["Lead"]</p>
+    </header>
+    <form class="account-form" method="post" asp-antiforgery="false" action="@Model.FormAddress">
+      <button type="submit" button-variant="Primary" button-size="Large">@Text["Submit"]</button>
+    </form>
+  }
+</div>

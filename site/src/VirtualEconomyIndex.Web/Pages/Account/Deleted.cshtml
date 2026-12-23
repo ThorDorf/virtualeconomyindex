@@ -1,0 +1,11 @@
+@page "/account/deleted/"
+@model VirtualEconomyIndex.Web.Pages.Account.DeletedModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.DeletedModel> Text
+<require-style name="account-page" />
+<div class="account-page">
+  <header class="page-header">
+    <h1>@Text["Heading"]</h1>
+    <p>@Text["Lead"]</p>
+  </header>
+  <p><a href="/">@Text["Home"]</a></p>
+</div>

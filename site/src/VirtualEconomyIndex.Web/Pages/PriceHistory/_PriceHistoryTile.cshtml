@@ -1,0 +1,14 @@
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.PriceHistory
+@model PriceHistoryTile
+@inject IItemPictureColour PictureColour
+<li class="price-history-tile" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(Model.Item.PictureKey, Model.GameSlug))">
+    <item-image image-key="@Model.Item.PictureKey" alt="" size="128" />
+    <a href="@PriceHistoryPaths.Detail(Model.GameSlug, Model.Item.Slug)">@Model.Item.SplitName().Name</a>
+    <strong class="numeric">@Model.Number</strong>
+    @if (Model.Note is not null)
+    {
+        <small>@Model.Note</small>
+    }
+</li>

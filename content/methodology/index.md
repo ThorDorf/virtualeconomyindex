@@ -52,6 +52,8 @@ Every number names its source and the time it was seen. Every formula is on thes
 - [VEI CS2 100](/methodology/cs2-100/) The 100 largest skins, knives and gloves.
 - [VEI CS2 Case Index](/methodology/cs2-case-index/) Every weapon case, weighted equally.
 - [CS2 listed market capitalisation](/methodology/cs2-market-capitalisation/) The whole Counter-Strike 2 market in dollars.
+- [VEI OSRS Raid Gear Index](/methodology/osrs-raid-gear/) What the best raid gear of Old School RuneScape costs.
+- [VEI GW2 Legendary Materials Index](/methodology/gw2-legendary-materials/) What the materials of a Guild Wars 2 legendary weapon cost.
 
 ## Data
 

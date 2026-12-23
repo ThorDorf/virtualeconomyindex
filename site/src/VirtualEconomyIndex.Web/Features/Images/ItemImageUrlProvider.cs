@@ -9,6 +9,9 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
     /// <summary>The path before the key in every Steam item picture address, on every Steam host.</summary>
     private const string SteamPicturePath = "/economy/image/";
 
+    /// <summary>Ends an address whose host makes every size we ask for; the other whole pictures have one size.</summary>
+    private const string LargestPicture = "?size=512";
+
     private readonly ItemImageOptions options;
     private readonly HashSet<int> sizes;
 
@@ -40,7 +43,9 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
         if (options.WholePictureBaseUrls.Exists(beginning => imageKey.StartsWith(beginning, StringComparison.Ordinal)))
         {
-            return sizes.Contains(widthPixels) ? imageKey : null;
+            return !sizes.Contains(widthPixels) ? null
+                : imageKey.EndsWith(LargestPicture, StringComparison.Ordinal) ? string.Create(CultureInfo.InvariantCulture, $"{imageKey[..^LargestPicture.Length]}?size={widthPixels}")
+                : imageKey;
         }
 
         var key = sizes.Contains(widthPixels) ? GetKey(imageKey) : null;

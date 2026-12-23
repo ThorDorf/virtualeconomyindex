@@ -17,7 +17,8 @@
       "https://v2.xivapi.com",
       "https://sky.coflnet.com",
       "https://warframe.market",
-      "https://images.pokemontcg.io"
+      "https://images.pokemontcg.io",
+      "https://tcgplayer-cdn.tcgplayer.com"
     ],
     "ContentSecurityPolicy": {
       "ScriptHashes": [

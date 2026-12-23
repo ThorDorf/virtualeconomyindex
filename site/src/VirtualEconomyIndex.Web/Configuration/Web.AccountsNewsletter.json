@@ -1,0 +1,27 @@
+{
+  "Features": {
+    "Newsletter": false
+  },
+  "Newsletter": {
+    "ConsentTextVersion": "2026-12",
+    "UnsubscribeTokenSecret": "",
+    "DayOfWeek": "Sunday",
+    "WriteAtUtc": "15:00",
+    "SendAtUtc": "17:00",
+    "RequireApproval": true,
+    "ApprovalGraceMinutes": 1440,
+    "MovesPerDirection": 4,
+    "WatchlistItems": 4,
+    "Indexes": 4,
+    "MinimumChangePercent": 5,
+    "MaximumChangePercent": 100,
+    "MaximumPriceAgeHours": 6,
+    "ReadersPerStep": 100
+  },
+  "Jobs": {
+    "WeeklyEmailJob": {
+      "Enabled": true,
+      "IntervalSeconds": 600
+    }
+  }
+}

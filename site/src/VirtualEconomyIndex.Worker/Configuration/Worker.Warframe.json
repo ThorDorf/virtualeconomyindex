@@ -2,7 +2,7 @@
   "Jobs": {
     "WarframeCatalogueImportJob": {
       "Enabled": true,
-      "IntervalSeconds": 604800,
+      "IntervalSeconds": 14400,
       "RunAtStartup": true,
       "TimeoutSeconds": 45
     },
@@ -29,6 +29,7 @@
   },
   "Warframe": {
     "GameSlug": "warframe",
+    "PictureAddressPattern": "https://warframe.market/static/assets/{0}",
     "ItemClassKey": "Item",
     "MarketplaceSlug": "warframe-market",
     "MaximumItems": 1000,

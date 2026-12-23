@@ -43,7 +43,8 @@ internal static class XivApiResponseParser
                     Child(fields, "CanBeHq") is { ValueKind: JsonValueKind.True },
                     ReadInteger(fields, "LevelItem@as(raw)"),
                     ReadInteger(colour, "Color") is { } value and > 0 ? string.Create(CultureInfo.InvariantCulture, $"#{value:x6}") : null,
-                    Child(colour, "IsMetallic") is { ValueKind: JsonValueKind.True }));
+                    Child(colour, "IsMetallic") is { ValueKind: JsonValueKind.True },
+                    ReadText(Child(fields, "Icon"), "path_hr1")));
             }
         }
 

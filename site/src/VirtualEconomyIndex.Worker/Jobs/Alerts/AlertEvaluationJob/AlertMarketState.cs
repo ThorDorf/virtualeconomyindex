@@ -9,7 +9,8 @@ internal sealed record AlertMarketState(
     DateTime? ReferencePriceAtUtc,
     decimal? ChangePercent24Hours,
     decimal? ChangePercent7Days,
-    IReadOnlyList<AlertAsk> Asks)
+    IReadOnlyList<AlertAsk> Asks,
+    string? PictureAddress = null)
 {
     /// <summary>The lowest current listing, on one marketplace when given.</summary>
     public AlertAsk? LowestAsk(short? marketplaceIdentifier) => Asks

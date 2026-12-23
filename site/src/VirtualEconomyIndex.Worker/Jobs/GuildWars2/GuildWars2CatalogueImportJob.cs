@@ -1,5 +1,7 @@
 using System.Globalization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Ingestion.Connectors.GuildWars2;
 using VirtualEconomyIndex.Ingestion.Shared;
@@ -14,6 +16,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.GuildWars2;
 /// An item that falls out of that list stays. While the connector is switched off it does nothing.
 /// </summary>
 public sealed class GuildWars2CatalogueImportJob(
+    VirtualEconomyIndexDbContext database,
     GuildWars2Client client,
     ExchangeCatalogueWriter writer,
     IOptionsMonitor<ConnectorOptions> connectorOptions,
@@ -31,7 +34,7 @@ public sealed class GuildWars2CatalogueImportJob(
             return JobStepResult.Completed(0, 0, "The connector is switched off.");
         }
 
-        var target = new ExchangeCatalogueTarget(settings.GameSlug, settings.ItemClassKey, [settings.MarketplaceSlug], GuildWars2Categories.Names, settings.BatchSize);
+        var target = new ExchangeCatalogueTarget(settings.GameSlug, settings.ItemClassKey, [settings.MarketplaceSlug], GuildWars2Categories.Names, settings.BatchSize, settings.PictureAddressPattern);
         await writer.EnsureReadyAsync(target, cancellationToken);
 
         // A paused source fails the step, so that the next call tries again; a finished run would wait a week.
@@ -43,7 +46,12 @@ public sealed class GuildWars2CatalogueImportJob(
             .Take(settings.MaximumItems)
             .Select(item => item.ItemIdentifier)
             .ToList();
-        var facts = await client.GetItemsAsync(mostTraded, cancellationToken);
+        // An item that fell out of the list still gets its new name or picture.
+        var stored = await database.Set<Item>()
+            .Where(item => database.Set<Game>().Any(game => game.Identifier == item.GameIdentifier && game.Slug == settings.GameSlug))
+            .Select(item => item.SourceKey)
+            .ToListAsync(cancellationToken);
+        var facts = await client.GetItemsAsync([.. mostTraded.Union(stored, StringComparer.Ordinal)], cancellationToken);
 
         if (facts.Count < settings.MinimumItems)
         {
@@ -57,7 +65,7 @@ public sealed class GuildWars2CatalogueImportJob(
             item.Identifier.ToString(CultureInfo.InvariantCulture),
             item.Name,
             GuildWars2Categories.GetCategoryName(item.Type),
-            GameAttributeSerializer.Serialize(new GuildWars2Item(item.Identifier, item.Type))));
+            GameAttributeSerializer.Serialize(new GuildWars2Item(item.Identifier, item.Type))) { Picture = item.Picture });
         return await writer.WriteAsync(target, [.. items], context, cancellationToken);
     }
 }

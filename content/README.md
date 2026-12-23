@@ -160,6 +160,19 @@ Block codes (each alone on a line):
 | `{{items:most-expensive-named:<name-part>:<count>}}` | The most expensive items with this in their name. |
 | `{{items:pick:<item-slug>:<item-slug>…}}` | The named items, in this order. `<item-slug>/<variant-slug>` picks a variant. |
 
+Articles told in pictures. When one of these is the first thing in a text, it opens the page: only the title stands above it, and author and dates go below the text. Copy `is-opening-cs2-cases-worth-it-expected-value-of-every-case.md`.
+
+| Code | Renders |
+|---|---|
+| `{{pair:<item-slug>:<item-slug>}}` | Two items against each other on their own colours, with picture and price. `<item-slug>/<variant-slug>` picks a variant. |
+| `{{show:<item-slug>}}` | One item, as large as the screen. |
+| `{{case-story:knife:<case-slug>}}` | What a knife costs from the case, and what the middle knife of the case costs to buy. |
+| `{{case-story:key:<case-slug>}}` | The case against its key. |
+| `{{case-story:wall:<case-slug>:<count>}}` | Everything that many openings typically give, as pictures. |
+| `{{case-story:board:<count>}}` | The cases that give back most of each dollar. |
+| `{{case-story:instead:<case-slug>:<count>:<item>:<item>…}}` | The first of the items that the money of that many openings buys. |
+| `{{case-opening:<case-slug>:<figure>}}` | In a sentence: `cost`, `key-cents`, `knife-openings`, `knife-cost`, `knife-refund`, `knife-net`, `knife-price`; with `:<count>` behind it `cost`, `typical-value` and `without-red`. |
+
 `{{table:<key>}}` renders a table; the keys are these and no others:
 
 | Code | Renders |

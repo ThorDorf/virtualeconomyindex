@@ -13,8 +13,12 @@
 {
   <vc:stage content="@layout.Stage" />
 }
-<div class="article-layout">
-  @if (layout.Stage is null)
+<div class="article-layout@(layout.OpensWithText ? " article-layout--open" : null)">
+  @if (layout.OpensWithText)
+  {
+    <h1 class="article-layout__title">@layout.Title</h1>
+  }
+  else if (layout.Stage is null)
   {
     @await Component.InvokeAsync("Breadcrumb", new { trail = layout.Breadcrumb })
     <div class="page-header">

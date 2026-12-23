@@ -2,6 +2,7 @@
   "Email": {
     "Provider": "Log",
     "FromAddress": "alerts@virtualeconomyindex.com",
+    "MarketingFromAddress": "weekly@virtualeconomyindex.com",
     "FromName": "Virtual Economy Index",
     "ReplyToAddress": "contact@virtualeconomyindex.com",
     "TimeoutSeconds": 10,
