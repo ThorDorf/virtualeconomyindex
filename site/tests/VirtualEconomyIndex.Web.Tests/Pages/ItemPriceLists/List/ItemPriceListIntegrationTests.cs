@@ -91,7 +91,8 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
         Assert.Equal(HttpStatusCode.OK, status);
         var main = new HtmlParser().ParseDocument(html).QuerySelector("main")!;
         var board = main.QuerySelector(".exchange-board")!;
-        Assert.Contains("4.0M gp changes hands every day", board.QuerySelector("h2")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("4.0M gp changes hands every day", board.QuerySelector("h1")!.TextContent, StringComparison.Ordinal);
+        Assert.NotNull(board.QuerySelector(".exchange-board__note time"));
         Assert.Contains("3,954", Assert.Single(board.QuerySelectorAll("tbody tr")).TextContent, StringComparison.Ordinal);
 
         // Only the prayer list has prices here: one card is no row, so the list stands with the links alone.

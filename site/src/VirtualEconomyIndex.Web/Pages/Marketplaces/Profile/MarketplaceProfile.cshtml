@@ -1,15 +1,12 @@
 @page "/marketplaces/{marketplaceSlug}/"
 @model VirtualEconomyIndex.Web.Pages.Marketplaces.Profile.MarketplaceProfileModel
-@using Microsoft.AspNetCore.Html
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.ChartRendering
-@using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Pages.Marketplaces.Profile
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Marketplaces.Profile.MarketplaceProfileModel> Text
 @{
   var name = Model.Marketplace.Marketplace.Name;
-  IHtmlContent Cell(string value) => new HtmlContentBuilder().Append(value);
 }
 @section Rail {
   <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
@@ -27,7 +24,6 @@
 {
   <section class="page-section" aria-labelledby="marketplace-cheapest-heading">
     <h2 id="marketplace-cheapest-heading">@Text["CheapestHeading", name]</h2>
-    <p class="max-w-2xl text-lead text-ink-secondary">@Text["CheapestText"]</p>
     <ul class="item-grid mt-6">
       @foreach (var item in Model.CheapestItems)
       {
@@ -44,23 +40,15 @@
   }
   else
   {
-    var feeColumns = new List<ColumnDefinition>
-    {
-      new("fee", Text["ColumnFee"].Value),
-      new("amount", Text["ColumnAmount"].Value, Numeric: true),
-      new("checked", Text["ColumnLastChecked"].Value),
-    };
-    var feeRows = Model.FeeRows
-      .Select(row => new DataTableRow(new Dictionary<string, IHtmlContent>
+    <dl class="statistic-grid">
+      @foreach (var row in Model.FeeRows)
       {
-        ["fee"] = Cell(row.Name),
-        ["amount"] = Cell(row.Amount),
-        ["checked"] = Cell(row.LastChecked),
-      }))
-      .ToList();
-    <vc:data-table caption="@Text["FeeTableCaption", name].Value" columns="@feeColumns" rows="@feeRows" caption-hidden="true" />
+        <vc:statistic-tile label="@row.Name" value="@row.Amount" />
+      }
+    </dl>
   }
-  <p><a href="@Model.FeeMethodologyPath">@Text["HowWeCalculate"]</a></p>
+  <p class="mt-3 text-data text-ink-secondary">@if (Model.FeeRows.Count > 0)
+  {<text>@Text["ColumnLastChecked"]: @Model.FeeRows[0].LastChecked. </text>}<a href="@Model.FeeMethodologyPath">@Text["HowWeCalculate"]</a></p>
 </section>
 @if (Model.PriceLevel is { } priceLevel)
 {

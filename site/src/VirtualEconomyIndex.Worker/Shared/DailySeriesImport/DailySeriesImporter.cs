@@ -132,7 +132,7 @@ public sealed partial class DailySeriesImporter(
     {
         var oldestDay = lastDay.AddDays(1 - options.MaximumDays);
         var oldestLaterDay = lastDay.AddDays(1 - options.MaximumLaterDays);
-        DateOnly FirstDay(SeriesItem item) => item.NewestDay is not { } newest ? oldestDay : newest >= oldestLaterDay ? newest.AddDays(1) : oldestLaterDay;
+        DateOnly FirstDay(SeriesItem item) => item.NewestDay is not { } newest ? oldestDay : newest >= oldestLaterDay ? newest.AddDays(1 - options.RereadDays) : oldestLaterDay;
 
         var series = await readSeries([.. items.Select(item => item.ExternalItemIdentifier)], items.Min(FirstDay), cancellationToken).ConfigureAwait(false);
         var importedAtUtc = new DateTime(nowUtc.Ticks - (nowUtc.Ticks % TimeSpan.TicksPerSecond), DateTimeKind.Utc);

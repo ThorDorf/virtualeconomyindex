@@ -45,4 +45,39 @@ public sealed class PurchaseHistoryQueryTests(DatabaseFixture fixture)
             await fixture.ResetAsync();
         }
     }
+
+    [Fact]
+    public async Task ItemsWithHistoryNeedACurrentPriceAndACloseInTheAskedDays()
+    {
+        var today = DateOnly.FromDateTime(DatabaseFixture.SampleNowUtc);
+        await using var context = fixture.CreateContext();
+        var variants = await (
+            from item in context.Set<Item>().AsNoTracking()
+            join variant in context.Set<ItemVariant>().AsNoTracking() on item.Identifier equals variant.ItemIdentifier
+            join price in context.Set<ReferencePrice>().AsNoTracking() on variant.Identifier equals price.VariantIdentifier
+            where price.Price != null && context.Set<ReferencePriceDaily>().Any(row => row.VariantIdentifier == variant.Identifier && row.ClosePrice > 0m)
+            select new { item.GameIdentifier, item.Slug, item.Identifier, Variant = variant.Identifier }).ToListAsync();
+        var items = variants.Where(row => row.GameIdentifier == variants[0].GameIdentifier).GroupBy(row => row.Slug).Take(3).ToList();
+        Assert.Equal(3, items.Count);
+        var (known, withoutPrice, withoutDays) = (items[0], items[1], items[2]);
+        var priceless = withoutPrice.Select(row => row.Variant).ToList();
+        var dayless = withoutDays.Select(row => row.Variant).ToList();
+        await context.Set<ReferencePrice>().Where(row => priceless.Contains(row.VariantIdentifier)).ExecuteUpdateAsync(row => row.SetProperty(price => price.Price, (decimal?)null));
+        await context.Set<ReferencePriceDaily>().Where(row => dayless.Contains(row.VariantIdentifier) && row.PriceDate < today).ExecuteDeleteAsync();
+        try
+        {
+            await using var provider = fixture.CreateServiceProvider(services => services.AddPurchaseHistoryQuery(fixture.SampleConfiguration));
+            var query = provider.GetRequiredService<IPurchaseHistoryQuery>();
+
+            var found = await query.GetItemsWithHistoryAsync(
+                variants[0].GameIdentifier, [known.Key, withoutPrice.Key, withoutDays.Key, "unknown"], today.AddDays(-365), today.AddDays(-2), CancellationToken.None);
+
+            Assert.Equal([known.Key], found);
+            Assert.Empty(await query.GetItemsWithHistoryAsync(variants[0].GameIdentifier, [], today.AddDays(-365), today, CancellationToken.None));
+        }
+        finally
+        {
+            await fixture.ResetAsync();
+        }
+    }
 }

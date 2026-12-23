@@ -15,7 +15,8 @@ public static class HigherOrLowerRound
     /// <summary>
     /// Draws at most <paramref name="questionCount"/> + 1 items. Neighbours differ by at least
     /// <paramref name="minimumPriceDifferencePercent"/>, and by at most <paramref name="maximumPriceRatio"/> times while such an
-    /// item is left. The list is shorter when no further item differs enough.
+    /// item is left. The dearest items of a game are often all of one kind, such as knives: among the items that fit, one of the
+    /// top-level category drawn least so far comes first. The list is shorter when no further item differs enough.
     /// </summary>
     public static IReadOnlyList<HigherOrLowerItemReadModel> Draw(
         IReadOnlyList<HigherOrLowerItemReadModel> items,
@@ -36,7 +37,7 @@ public static class HigherOrLowerRound
 
         while (remaining.Count > 0 && drawn.Count <= questionCount)
         {
-            var position = drawn.Count == 0 ? 0 : FindNext(remaining, drawn[^1].ClosePrice, minimumRatio, maximumPriceRatio);
+            var position = drawn.Count == 0 ? 0 : FindNext(remaining, drawn, minimumRatio, maximumPriceRatio);
             if (position < 0)
             {
                 break;
@@ -49,11 +50,21 @@ public static class HigherOrLowerRound
         return drawn;
     }
 
-    private static int FindNext(List<HigherOrLowerItemReadModel> remaining, decimal price, decimal minimumRatio, decimal maximumRatio)
+    private static int FindNext(List<HigherOrLowerItemReadModel> remaining, List<HigherOrLowerItemReadModel> drawn, decimal minimumRatio, decimal maximumRatio)
     {
-        var position = remaining.FindIndex(item => RatioOf(item.ClosePrice, price) is var ratio && ratio >= minimumRatio && ratio <= maximumRatio);
-        return position >= 0 ? position : remaining.FindIndex(item => RatioOf(item.ClosePrice, price) >= minimumRatio);
+        var price = drawn[^1].ClosePrice;
+        var drawnOfCategory = drawn.CountBy(CategoryOf).ToDictionary();
+        var candidates = remaining
+            .Select((item, position) => (Position: position, Ratio: RatioOf(item.ClosePrice, price), Drawn: drawnOfCategory.GetValueOrDefault(CategoryOf(item))))
+            .Where(candidate => candidate.Ratio >= minimumRatio)
+            .ToList();
+        return candidates.Count == 0
+            ? -1
+            : candidates.OrderBy(candidate => candidate.Ratio > maximumRatio).ThenBy(candidate => candidate.Drawn).ThenBy(candidate => candidate.Position).First().Position;
     }
+
+    /// <summary>The top-level category, such as "rifles" of "rifles/ak-47".</summary>
+    private static string CategoryOf(HigherOrLowerItemReadModel item) => item.CategoryPath?.Split('/')[0] ?? string.Empty;
 
     private static decimal RatioOf(decimal first, decimal second) => Math.Max(first, second) / Math.Min(first, second);
 

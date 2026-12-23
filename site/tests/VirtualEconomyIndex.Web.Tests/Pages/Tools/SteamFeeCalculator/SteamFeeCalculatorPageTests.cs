@@ -61,6 +61,20 @@ public sealed class SteamFeeCalculatorPageTests : IDisposable
         Assert.Contains("cannot charge exactly $0.45. The nearest price below is $0.43", document.AnswerText(), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("?amount=3590", "1800.00", "$1,565.22")]
+    [InlineData("?mode=seller-receives&amount=3590", "1565.22", "$1,800.00")]
+    public async Task No_price_is_above_the_highest_one_of_steam(string query, string shown, string answer)
+    {
+        var document = await host.GetAsync(PagePath + query);
+
+        Assert.Equal(shown, document.FieldValue("amount"));
+        Assert.Equal(answer, document.Answer());
+        Assert.Contains("Steam allows no price above $1,800.00.", document.AnswerText(), StringComparison.Ordinal);
+        var slider = document.QuerySelector("#amount-at")!;
+        Assert.Equal(slider.GetAttribute("max"), slider.GetAttribute("value"));
+    }
+
     [Fact]
     public async Task A_form_request_leads_to_the_short_address() =>
         Assert.Equal(PagePath + "?amount=0.03", await host.GetRedirectAsync(PagePath + "?amount=1.00&amount-at=0&amount-was=67"));

@@ -20,7 +20,7 @@ public static class RelatedServiceCollectionExtensions
         services.AddLocalization();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<ItemPageContext>, RelatedItemsSection>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<ItemPageContext>, DataSummarySection>());
-        services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<ItemPageContext>, MethodologyLinksSection>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<ItemPageContext>, MethodologyLinkSection>());
         return services;
     }
 }

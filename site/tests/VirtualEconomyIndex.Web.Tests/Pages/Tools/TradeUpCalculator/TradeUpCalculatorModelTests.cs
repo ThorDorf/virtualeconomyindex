@@ -278,7 +278,7 @@ public sealed class TradeUpCalculatorModelTests
             new FakeGameListQuery(),
             services.GetRequiredService<IStringLocalizerFactory>(),
             services.GetRequiredService<IStringLocalizer<ToolShared>>(),
-            new TradeUpCalculatorToolDescriptor());
+            [new TradeUpCalculatorToolDescriptor()]);
         var contracts = query ?? new FakeTradeUpContractQuery();
         return new TradeUpCalculatorModel(
             context,

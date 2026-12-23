@@ -236,6 +236,31 @@ public sealed class JobRunnerTests
         Assert.Equal(2, broken.Contexts.Count);
     }
 
+    [Fact]
+    public async Task A_long_step_waits_for_a_call_with_enough_time_and_the_jobs_after_it_still_run()
+    {
+        var harnessHolder = new List<JobRunnerHarness>();
+        var first = new ScriptedJob("AlphaJob", (_, _) =>
+        {
+            harnessHolder[0].TimeProvider.Advance(TimeSpan.FromSeconds(70));
+            return Task.FromResult(JobStepResult.Completed(1, 0, "done"));
+        });
+        var catalogue = ScriptedJob.Completing("BravoJob");
+        var last = ScriptedJob.Completing("CharlieJob");
+        await using var harness = new JobRunnerHarness(
+            [first, catalogue, last],
+            new Dictionary<string, string?> { ["Jobs:StepBudgetSeconds"] = "100", ["Jobs:BravoJob:TimeoutSeconds"] = "120", ["Jobs:AlphaJob:IntervalSeconds"] = "3600" });
+        harnessHolder.Add(harness);
+
+        var report = await harness.Runner.RunCallAsync(null, CancellationToken.None);
+
+        Assert.Equal(["AlphaJob", "CharlieJob"], report.Steps.Select(step => step.JobName));
+        Assert.Equal(1, report.StillDueCount);
+
+        await harness.Runner.RunCallAsync(null, CancellationToken.None);
+        Assert.Single(catalogue.Contexts);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

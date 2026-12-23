@@ -31,8 +31,7 @@ public sealed class PriceHistoryIntegrationTests(DatabaseFixture fixture)
         Assert.Equal(
             [RedlinePath + "?range=7-days", RedlinePath + "?range=30-days", RedlinePath],
             stage.QuerySelectorAll(".item-stage__actions .choice-control a").Select(link => link.GetAttribute("href")!));
-        // The wear range is a fact of the catalogue, not a number that is calculated here.
-        var tiles = document.QuerySelectorAll("section:not([aria-labelledby=wear-range-heading]) > dl.statistic-grid .statistic-tile");
+        var tiles = document.QuerySelectorAll("section > dl.statistic-grid .statistic-tile");
         Assert.NotEmpty(tiles);
         Assert.All(tiles, tile => Assert.NotEmpty(tile.QuerySelector("dd")!.TextContent.Trim()));
         Assert.All(tiles, tile => Assert.StartsWith("/methodology/", tile.QuerySelector("dt a")!.GetAttribute("href"), StringComparison.Ordinal));

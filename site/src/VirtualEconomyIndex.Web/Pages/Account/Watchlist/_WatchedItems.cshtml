@@ -32,14 +32,14 @@
     </ul>
   </section>
 }
-@if (Model.MissingPaths.Count > 0)
+@if (Model.Missing.Count > 0)
 {
   <section class="page-section" aria-labelledby="watchlist-missing-heading">
     <h2 id="watchlist-missing-heading">@Text["MissingHeading"]</h2>
     <ul class="watchlist__missing">
-      @foreach (var path in Model.MissingPaths)
+      @foreach (var item in Model.Missing)
       {
-        <li><span>@path.Trim('/')</span><vc:watch-button path="@path" /></li>
+        <li><span>@item.Name</span><button button-variant="Secondary" type="button" data-watch="@item.Path" data-text-watch="@Text["PutBack"]" data-text-watching="@Text["Remove"]"><span data-watch-label>@Text["Remove"]</span></button></li>
       }
     </ul>
   </section>

@@ -106,6 +106,21 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
         Assert.Equal(31.20m, body.HeadlineAmount);
     }
 
+    [Fact]
+    public void Offers_that_make_no_price_are_named_instead_of_an_empty_page()
+    {
+        var item = Item(Variant(1, "field-tested", FieldTested, lowest: null, marketplaceCount: 0) with { ReferencePrice = null });
+        var builder = CreateBuilder(new FakeLinkBuilder([]));
+
+        var one = builder.Build(Context(item, Row("CSFloat", 50_000m) with { Quantity = 1 }), [], "h", "alt");
+        var more = builder.Build(Context(item, Row("CSFloat", 50_000m), Row("Waxpeer", 90_000m)), [], "h", "alt");
+
+        Assert.Null(one.HeadlineAmount);
+        Assert.Equal("One offer at $50,000 on CSFloat", one.OfferText);
+        Assert.Equal("Cheapest offer $50,000 on CSFloat", more.OfferText);
+        Assert.Null(builder.Build(Context(item), [], "h", "alt").OfferText);
+    }
+
     [Theory]
     [InlineData(1, true)]
     [InlineData(2, true)]

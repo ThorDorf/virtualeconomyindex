@@ -71,6 +71,12 @@ public sealed class EveOnlinePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         await using var provider = CreateProvider();
 
         await RunAsync(provider, "MarketplaceConfigurationSyncJob");
+        await using (var scopeOfShortStep = provider.CreateAsyncScope())
+        {
+            var job = scopeOfShortStep.ServiceProvider.GetServices<IBackgroundJob>().OfType<EveOnlineCatalogueImportJob>().Single();
+            Assert.False((await job.RunStepAsync(new JobStepContext(1, NowUtc, NowUtc, NowUtc, null, null), CancellationToken.None)).IsComplete);
+        }
+
         Assert.Contains("2 added", (await RunAsync(provider, "EveOnlineCatalogueImportJob")).Summary, StringComparison.Ordinal);
         Assert.Equal(10m, await ReadAsync("SELECT COUNT(*) FROM marketplace_variant_mappings AS facts" + OfGame));
         Assert.Equal(2m, await ReadAsync("SELECT COUNT(*) FROM item_categories AS category JOIN games AS game ON game.identifier = category.game_identifier AND game.slug = 'eve' WHERE category.name IN ('Ships', 'Minerals')"));
@@ -91,6 +97,26 @@ public sealed class EveOnlinePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         definition.ConstituentCount = 2;
         var rule = scope.ServiceProvider.GetServices<IIndexSelectionRule>().Single(candidate => candidate.SelectionRuleName == definition.SelectionRule);
         Assert.Equal(2, (await rule.SelectAsync(definition, 1, DateOnly.FromDateTime(NowUtc), CancellationToken.None)).Count);
+    }
+
+    [Fact]
+    public async Task AnItemListThatTakesLongerThanAStepIsReadInSeveral()
+    {
+        Answer("/latest/markets/groups/", "[4,1857]");
+        Answer("/latest/markets/groups/4/", """{"market_group_id":4,"name":"Ships","types":[587]}""");
+        Answer("/latest/markets/groups/1857/", """{"market_group_id":1857,"name":"Minerals","types":[34]}""");
+        handler.Map(HttpMethod.Post, "/latest/universe/names/", WriteFile("""[{"id":34,"name":"Tritanium"},{"id":587,"name":"Rifter"}]"""));
+        await using var provider = CreateProvider();
+        await RunAsync(provider, "MarketplaceConfigurationSyncJob");
+        await using var scope = provider.CreateAsyncScope();
+        var job = scope.ServiceProvider.GetServices<IBackgroundJob>().Single(candidate => candidate.Name == "EveOnlineCatalogueImportJob");
+
+        var first = await job.RunStepAsync(new JobStepContext(1, NowUtc, NowUtc.AddSeconds(10), NowUtc, null, null), CancellationToken.None);
+
+        Assert.False(first.IsComplete);
+        Assert.Equal(0m, await ReadAsync("SELECT COUNT(*) FROM items AS item JOIN games AS game ON game.identifier = item.game_identifier AND game.slug = 'eve'"));
+        var second = await job.RunStepAsync(new JobStepContext(2, NowUtc, NowUtc.AddSeconds(200), NowUtc, null, first.SavedState), CancellationToken.None);
+        Assert.Contains("2 added", second.Summary, StringComparison.Ordinal);
     }
 
     private void Answer(string path, string body) => handler.Map(HttpMethod.Get, path, WriteFile(body));

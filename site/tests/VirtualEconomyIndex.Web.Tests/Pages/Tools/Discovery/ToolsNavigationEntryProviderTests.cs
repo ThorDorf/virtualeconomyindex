@@ -1,6 +1,9 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Pages.Tools.Discovery;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
+using VirtualEconomyIndex.Web.Tests.Pages.Home.Shell;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Tools.Discovery;
 
@@ -15,10 +18,18 @@ public sealed class ToolsNavigationEntryProviderTests
         public DateOnly LastModifiedOn => new(2026, 12, 19);
     }
 
+    private static readonly GameListEntryReadModel[] ReleasedGames =
+    [
+        new(1, "cs2", "Counter-Strike 2", "CS2", 10),
+        new(2, "rust", "Rust", "Rust", 10),
+    ];
+
+    private static ToolsNavigationEntryProvider Create(IReadOnlyList<IToolDescriptor> descriptors) => new(descriptors, new FakeGameListQuery(ReleasedGames), NullLogger<ToolsNavigationEntryProvider>.Instance);
+
     [Fact]
     public async Task Without_tools_no_entry_exists()
     {
-        var provider = new ToolsNavigationEntryProvider([]);
+        var provider = Create([]);
 
         var entries = await provider.GetEntriesAsync(CancellationToken.None);
 
@@ -28,7 +39,7 @@ public sealed class ToolsNavigationEntryProviderTests
     [Fact]
     public async Task Every_game_with_tools_has_one_entry_to_its_hub_among_its_own_pages()
     {
-        var provider = new ToolsNavigationEntryProvider(
+        var provider = Create(
         [
             new NamedDescriptor("cs2", "float-ranges", "FloatRangesTitle", 20),
             new NamedDescriptor("cs2", "steam-fee-calculator", "SteamFeeTitle", 10),

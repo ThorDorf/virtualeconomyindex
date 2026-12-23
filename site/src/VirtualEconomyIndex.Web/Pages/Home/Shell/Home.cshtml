@@ -15,8 +15,9 @@
 @inject IItemPictureColour PictureColour
 @inject VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexPageBodyBuilder IndexPages
 @{
-    var lead = Model is { ItemCount: > 0, GameTiles.Count: > 0 }
-        ? Text["LeadForGames", Format.FormatCount(Model.ItemCount, CountContext.Table), Model.GameTiles.Count].Value
+    var trackedItemCount = Model.Games.Sum(game => game.ItemCount);
+    var lead = Model.GameTiles.Count > 0 && trackedItemCount > 0
+        ? Text["LeadForGames", Format.FormatCount(trackedItemCount, CountContext.Table), Model.Games.Count].Value
         : Model is { ItemCount: > 0, MarketplaceCount: > 0 }
             ? Text["Lead", Format.FormatCount(Model.ItemCount, CountContext.Table), Model.MarketplaceCount].Value
             : Model.Description;

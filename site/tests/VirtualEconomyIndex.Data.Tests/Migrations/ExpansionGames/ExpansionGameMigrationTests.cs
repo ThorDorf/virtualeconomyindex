@@ -6,7 +6,7 @@ using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Data.Tests.Migrations.ExpansionGames;
 
-/// <summary>The migrations that add one game each (<c>Exp031AddFinalFantasy14</c>, <c>Exp026AddEveOnline</c>), applied to an empty MySQL 8.4 container.</summary>
+/// <summary>The migrations that add one game each (<c>Exp031AddFinalFantasy14</c>, <c>Exp026AddEveOnline</c>, <c>Exp053AddAlbionOnline</c>), applied to an empty MySQL 8.4 container.</summary>
 [Collection(MySqlContainerCollection.Name)]
 [Trait("Category", "Integration")]
 public sealed class ExpansionGameMigrationTests(MySqlContainerFixture fixture)
@@ -14,6 +14,7 @@ public sealed class ExpansionGameMigrationTests(MySqlContainerFixture fixture)
     [Theory]
     [InlineData("ffxiv", "FFXIVGIL", 0)]
     [InlineData("eve", "EVEISK", 2)]
+    [InlineData("albion", "ALBSILVER", 0)]
     public async Task TheGameExistsUnreleasedWithItsOwnCurrencyAndItemClass(string slug, string currencyCode, byte decimalPlaces)
     {
         await using var context = fixture.CreateContext();

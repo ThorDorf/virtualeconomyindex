@@ -137,7 +137,7 @@ public sealed class ItemTileShortCodeResolverTests
             new InlineFakes.FakeContainerPageQuery(ContainerPage(null)),
             new FakePriceHistory(historyDays),
             new FakePictureColour(),
-            new TradingCardFactory(Microsoft.Extensions.Options.Options.Create(CardOptions)),
+            new TradingCardFactory(Microsoft.Extensions.Options.Options.Create(CardOptions), new ItemImageUrlProvider(Microsoft.Extensions.Options.Options.Create(new ItemImageOptions { SteamBaseUrl = "https://images.example.test/" }))),
             provider.GetRequiredService<IStringLocalizer<ItemTileShortCodesModule>>(),
             Microsoft.Extensions.Options.Options.Create(new ItemTileShortCodeOptions()),
             Microsoft.Extensions.Options.Options.Create(new TableShortCodeOptions()),

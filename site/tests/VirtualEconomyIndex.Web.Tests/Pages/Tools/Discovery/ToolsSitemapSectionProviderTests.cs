@@ -1,5 +1,7 @@
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Pages.Tools.Discovery;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
+using VirtualEconomyIndex.Web.Tests.Pages.Home.Shell;
 using VirtualEconomyIndex.Web.Seo.Sitemaps;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Tools.Discovery;
@@ -30,10 +32,18 @@ public sealed class ToolsSitemapSectionProviderTests
         return urls;
     }
 
+    private static readonly GameListEntryReadModel[] ReleasedGames =
+    [
+        new(1, "cs2", "Counter-Strike 2", "CS2", 10),
+        new(2, "rust", "Rust", "Rust", 10),
+    ];
+
+    private static ToolsSitemapSectionProvider Create(IReadOnlyList<IToolDescriptor> descriptors) => new(descriptors, new FakeGameListQuery(ReleasedGames));
+
     [Fact]
     public void Section_name_is_tools()
     {
-        var provider = new ToolsSitemapSectionProvider([]);
+        var provider = Create([]);
 
         Assert.Equal("tools", provider.SectionName);
     }
@@ -41,7 +51,7 @@ public sealed class ToolsSitemapSectionProviderTests
     [Fact]
     public async Task Two_tools_give_the_hub_and_both_tool_pages_with_midnight_last_modified_times()
     {
-        var provider = new ToolsSitemapSectionProvider([SteamFee, FloatRanges]);
+        var provider = Create([SteamFee, FloatRanges]);
 
         var urls = await ReadFileAsync(provider, "tools.xml");
 
@@ -57,7 +67,7 @@ public sealed class ToolsSitemapSectionProviderTests
     [Fact]
     public async Task The_single_file_is_dated_by_the_newest_tool_change()
     {
-        var provider = new ToolsSitemapSectionProvider([SteamFee, FloatRanges]);
+        var provider = Create([SteamFee, FloatRanges]);
 
         var files = await provider.GetFilesAsync(CancellationToken.None);
 
@@ -69,7 +79,7 @@ public sealed class ToolsSitemapSectionProviderTests
     [Fact]
     public async Task Without_tools_there_is_no_file()
     {
-        var provider = new ToolsSitemapSectionProvider([]);
+        var provider = Create([]);
 
         Assert.Empty(await provider.GetFilesAsync(CancellationToken.None));
     }
@@ -77,7 +87,7 @@ public sealed class ToolsSitemapSectionProviderTests
     [Fact]
     public async Task An_unknown_file_name_gives_no_urls()
     {
-        var provider = new ToolsSitemapSectionProvider([SteamFee]);
+        var provider = Create([SteamFee]);
 
         Assert.Empty(await ReadFileAsync(provider, "static-1.xml"));
     }
@@ -86,7 +96,7 @@ public sealed class ToolsSitemapSectionProviderTests
     public async Task Each_game_with_a_tool_gets_its_own_hub()
     {
         var rust = new DatedDescriptor("rust", "trade-calculator", 10, new DateOnly(2026, 12, 15));
-        var provider = new ToolsSitemapSectionProvider([SteamFee, rust]);
+        var provider = Create([SteamFee, rust]);
 
         var urls = await ReadFileAsync(provider, "tools.xml");
 

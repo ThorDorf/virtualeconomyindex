@@ -8,5 +8,7 @@ public sealed class ProfitCalculatorModule : IFeatureModule
     public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         services.AddSingleton<IToolDescriptor, ProfitCalculatorToolDescriptor>();
+        services.AddScoped<IToolHighlight, ProfitHighlight>();
+        services.AddScoped<ProfitTrades>();
     }
 }

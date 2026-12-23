@@ -38,7 +38,7 @@ public sealed class MethodologyPagesTests(SiteFixture site, MethodologyPagesTest
         {
             Assert.Equal("How VEI CS2 100 is calculated", (await metric.Locator("h1").InnerTextAsync()).Trim());
             Assert.True(await metric.Locator("h2", new PageLocatorOptions { HasTextString = "Formula" }).CountAsync() > 0);
-            Assert.True(await metric.Locator("section[aria-labelledby='methodology-change-log-heading'] table tbody tr").CountAsync() > 0);
+            Assert.True(await metric.Locator("main .reading-details dl time").CountAsync() > 0);
             Assert.True(await metric.Locator("nav[aria-label] a[href='/methodology/']").CountAsync() > 0);
         });
     }

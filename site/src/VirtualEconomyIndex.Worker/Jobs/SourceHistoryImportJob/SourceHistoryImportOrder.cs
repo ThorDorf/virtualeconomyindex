@@ -24,11 +24,13 @@ internal static class SourceHistoryImportOrder
         ];
     }
 
-    /// <summary>The order for a game besides the main one: most sold first.</summary>
-    public static IReadOnlyList<(VariantPosition Position, ImportVariant Variant)> CreateBySaleCount(IReadOnlyList<ImportVariant> variants) =>
+    /// <summary>The order for a game besides the main one: the items with the most money listed, then the most sold ones.</summary>
+    public static IReadOnlyList<(VariantPosition Position, ImportVariant Variant)> CreateForOtherGame(IReadOnlyList<ImportVariant> variants) =>
     [
         .. variants
-            .Select(variant => (Position: new VariantPosition(0, false, -variant.SaleCount, variant.VariantIdentifier), Variant: variant))
+            .Select(variant => (Position: variant.IsMostListed
+                ? new VariantPosition(0, false, -variant.ListedValue, variant.VariantIdentifier)
+                : new VariantPosition(1, false, -variant.SaleCount, variant.VariantIdentifier), Variant: variant))
             .OrderBy(entry => entry.Position),
     ];
 

@@ -21,4 +21,12 @@
   <data name="Group:heavy" xml:space="preserve"><value>Heavy</value></data>
   <data name="Group:stickers" xml:space="preserve"><value>Stickers</value></data>
   <data name="Group:agents" xml:space="preserve"><value>Agents</value></data>
+  <data name="Linked:prayer-training:Title" xml:space="preserve"><value>What does 99 Prayer cost?</value></data>
+  <data name="Linked:prayer-training:Summary" xml:space="preserve"><value>Every bone, by price per experience.</value></data>
+  <data name="Linked:currency-ladder:Title" xml:space="preserve"><value>Currency ladder</value></data>
+  <data name="Linked:currency-ladder:Summary" xml:space="preserve"><value>Compare any two orbs.</value></data>
+  <data name="Linked:game-kit:Title" xml:space="preserve"><value>Build a kit</value></data>
+  <data name="Linked:game-kit:Summary" xml:space="preserve"><value>Pick each part and see the total.</value></data>
+  <data name="Linked:hero-outfits:Title" xml:space="preserve"><value>Dress a hero</value></data>
+  <data name="Linked:hero-outfits:Summary" xml:space="preserve"><value>Whole sets and what they cost.</value></data>
 </root>

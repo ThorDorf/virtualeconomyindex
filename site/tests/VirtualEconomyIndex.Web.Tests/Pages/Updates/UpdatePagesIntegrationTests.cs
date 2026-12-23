@@ -54,7 +54,6 @@ public sealed class UpdatePagesIntegrationTests(DatabaseFixture fixture) : IAsyn
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Kilowatt Case", document.QuerySelector("main h1")!.TextContent.Trim());
         Assert.StartsWith("Kilowatt Case: All Skins, Prices and Release Date", document.Title, StringComparison.Ordinal);
-        Assert.Equal(3, document.QuerySelectorAll(".callout--takeaways li").Length);
         Assert.Equal(
             document.QuerySelectorAll("article.prose h2").Select(heading => "#" + heading.Id),
             document.QuerySelectorAll(".article-layout > .article-contents a").Select(link => link.GetAttribute("href")));

@@ -17,4 +17,6 @@
   <data name="RowsHeading" xml:space="preserve"><value>Every wear and its price</value></data>
   <data name="Range" xml:space="preserve"><value>{0} to {1}</value></data>
   <data name="Show" xml:space="preserve"><value>Show</value></data>
+  <data name="CardAnswer" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="CardPrices" xml:space="preserve"><value>{0} to {1}</value></data>
 </root>

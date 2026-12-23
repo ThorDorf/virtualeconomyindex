@@ -18,6 +18,7 @@ using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Pages.Items.PriceLists;
+using VirtualEconomyIndex.Web.Pages.Items.Provenance;
 using VirtualEconomyIndex.Web.Pages.Items.Related;
 using VirtualEconomyIndex.Web.Pages.Support;
 
@@ -36,6 +37,9 @@ public sealed class ItemPageBodyBuilder(
     IItemPictureColour pictureColour,
     TradingCardFactory tradingCards)
 {
+    /// <summary>The label of the only variant of an item without versions, which tells a visitor nothing.</summary>
+    private const string StandardVariantLabel = "Standard";
+
     /// <summary>The path of the item page.</summary>
     public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
 
@@ -58,7 +62,9 @@ public sealed class ItemPageBodyBuilder(
         var hasCurrentPrice = lowest is not null;
 
         var history = sections.Select(section => section.Model).OfType<PriceHistoryModel>().FirstOrDefault();
-        DateTime? dataUpdated = new[] { reference?.ObservedAtUtc, lowest?.ObservedAtUtc }.Max();
+
+        // A price that players report is as old as the newest report, however lately we read it.
+        DateTime? dataUpdated = context.Comparison?.Rows.Max(row => row.ReportedAtUtc) ?? new[] { reference?.ObservedAtUtc, lowest?.ObservedAtUtc }.Max();
 
         // Prices in a game's own currency come from the exchange inside the game: there is nothing to compare and no shop to send anyone to.
         var isOnlyOnOwnExchange = !formatter.PricesAreConvertible;
@@ -82,6 +88,13 @@ public sealed class ItemPageBodyBuilder(
             lastKnownText = text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
         }
 
+        // Offers that say too little to make a price: the page names the cheapest, so a collector does not find an empty page.
+        var askedRows = headlineAmount is null ? context.Comparison?.Rows ?? [] : [];
+        var cheapestOffer = askedRows.MinBy(row => row.ListedAsk.Amount);
+        var offerText = cheapestOffer is null
+            ? null
+            : text[askedRows is [{ Quantity: 1 }] ? "OneOffer" : "CheapestOffer", formatter.FormatPrice(cheapestOffer.ListedAsk.Amount), cheapestOffer.MarketplaceName].Value;
+
         var offers = new List<MarketplaceOffer>();
         foreach (var row in isOnlyOnOwnExchange ? [] : context.Comparison?.Rows ?? [])
         {
@@ -103,9 +116,12 @@ public sealed class ItemPageBodyBuilder(
 
         var hasOnePriceSource = options.Value.GamesWithOnePriceSource.Contains(item.Game.Slug, StringComparer.Ordinal);
         var marketplaceCount = variant?.MarketplaceCount ?? 0;
-        var card = string.IsNullOrWhiteSpace(item.Item.ImageSourceUrl)
-            ? tradingCards.Create(item.Game.Slug, item.Item.AttributesJson, history?.Series.Select(point => point.Value).ToList() ?? [])
-            : null;
+        var card = tradingCards.Create(
+            item.Game.Slug,
+            item.Item.AttributesJson,
+            history?.Series.Select(point => point.Value).ToList() ?? [],
+            itemName: imageAlternativeText,
+            imageSourceUrl: item.Item.ImageSourceUrl)?.AsMain();
         var cells = BuildVariantCells(item, variant?.Identifier);
         return new ItemPageBodyModel(
             Context: context,
@@ -119,6 +135,7 @@ public sealed class ItemPageBodyBuilder(
             HeadlineObservedAt: reference is null ? null : AsUtc(reference.ObservedAtUtc),
             HeadlineSource: reference?.MarketplaceName,
             LastKnownPriceText: lastKnownText,
+            OfferText: offerText,
             ChangePercent24Hours: hasCurrentPrice ? variant!.ChangePercent24Hours : null,
             ChangePercent7Days: hasCurrentPrice ? variant!.ChangePercent7Days : null,
             CheapestMarketplaceName: hasCurrentPrice ? lowest!.MarketplaceName : null,
@@ -130,7 +147,7 @@ public sealed class ItemPageBodyBuilder(
             VariantCells: cells,
             CurrentVariantUrl: context.IsVariantPage && variant is not null ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
             ShownVariantUrl: variant is null ? null : VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
-            ShownVariantLabel: item.Variants.Count > 1 ? variant?.Label : null,
+            ShownVariantLabel: item.Variants.Count > 1 || (isOnlyOnOwnExchange && variant?.Label != StandardVariantLabel) ? variant?.Label : null,
             PriceListLink: sections.Select(section => section.Model).OfType<PriceListsSectionModel>().FirstOrDefault()?.StageLink,
             PriceSourceUrl: options.Value.PriceSourceUrls.GetValueOrDefault(item.Game.Slug),
             SeasonDay: SeasonDay(item.Game.Slug, dataUpdated),
@@ -146,7 +163,8 @@ public sealed class ItemPageBodyBuilder(
             Versions: cells.Count == 0 ? BuildVersionChoices(context) : [],
             IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)),
             Card: card,
-            Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)));
+            Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)),
+            WearRange: WearRangeModel.From(item.Item.AttributesJson, cells.FirstOrDefault(cell => cell.Shown) is { } shownCell ? (Exterior)(int)shownCell.Exterior : null));
     }
 
     /// <summary>The day of the season the price is from, the first day being 1; null without a season or before it.</summary>

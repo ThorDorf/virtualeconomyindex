@@ -63,6 +63,13 @@ public sealed class ItemPriceListViewBuilderTests
     }
 
     [Fact]
+    public void A_list_without_a_picture_keeps_its_own_colour()
+    {
+        Assert.Equal(8, Build("runes", Row("Fire rune", 5m, 4m)).Stage.Tint);
+        Assert.Equal(2, Build("prayer-training", Row("Big bones", 308m, 299m)).Stage.Tint);
+    }
+
+    [Fact]
     public void Every_line_of_the_chart_starts_at_100_and_the_legend_follows_the_line()
     {
         var chart = Build("runes", Row("Fire rune", 5m, 5m), Row("Wrath rune", 600m, 300m)).Chart!;

@@ -118,7 +118,7 @@
   content: "\2212";
 }
 
-.more-categories > summary h3 {
+.more-categories > summary :is(h2, h3) {
   margin: 0;
 }
 
@@ -130,7 +130,7 @@
 .category-card__price {
   white-space: normal;
   margin: calc(var(--spacing) * 4) 0 0;
-  font-size: var(--text-heading-2);
+  font-size: min(4.8vw, var(--text-heading-2));
   line-height: 1.1;
   font-weight: 600;
   letter-spacing: var(--text-heading-2--letter-spacing);

@@ -47,9 +47,7 @@ public sealed class ExpectedValueSection(
 
         var attributes = GameAttributeSerializer.Deserialize<CounterStrike2ContainerAttributes>(container.Container.AttributesJson)
             ?? new CounterStrike2ContainerAttributes(0m, container.Key is not null);
-        var keyPrice = attributes.RequiresKey
-            ? container.Key?.ReferencePrice?.Amount ?? valuationOptions.Value.DefaultKeyPrice
-            : 0m;
+        var keyPrice = attributes.RequiresKey ? valuationOptions.Value.KeyPrice : 0m;
 
         // The case price that the stored cost was made of, so that the figures always add up.
         var casePrice = valuation.OpeningCost - keyPrice;
@@ -66,12 +64,13 @@ public sealed class ExpectedValueSection(
             KeyPriceText: attributes.RequiresKey ? formatter.FormatPrice(keyPrice) : text["NoKeyNeeded"].Value,
             CostText: formatter.FormatPrice(valuation.OpeningCost),
             ExpectedValueText: formatter.FormatPrice(valuation.ExpectedValue),
-            ReturnText: formatter.FormatChangePercent((valuation.ReturnRatio - 1m) * PercentFactor),
+            ReturnPercent: valuation.ReturnRatio * PercentFactor,
             ChanceOfProfitText: result?.ChanceOfProfit is { } chance ? chanceFormatter.Format(chance) : string.Empty,
             CoverageText: coverageText.Build(container, valuation.PricedContentShare, result?.ExpectedValue is null ? null : result.PricedTierShares),
             CalculatedAt: new DateTimeOffset(DateTime.SpecifyKind(valuation.CalculatedAtUtc, DateTimeKind.Utc)),
             MethodologyPath: options.Value.ExpectedValueMethodologyPath,
             CalculatorPath: CalculatorPath(container),
+            LargestContributionsShown: options.Value.LargestContributionsShown,
             Items: result?.ExpectedValue is null ? [] : BuildItems(container, result)));
     }
 
@@ -118,12 +117,13 @@ public sealed record ExpectedValueModel(
     string KeyPriceText,
     string CostText,
     string ExpectedValueText,
-    string ReturnText,
+    decimal ReturnPercent,
     string ChanceOfProfitText,
     string CoverageText,
     DateTimeOffset CalculatedAt,
     string MethodologyPath,
     string? CalculatorPath,
+    int LargestContributionsShown,
     IReadOnlyList<ExpectedValueItem> Items);
 
 /// <summary>What one item adds; the amounts are null when it has no price, <see cref="Path"/> when it has no page.</summary>

@@ -69,6 +69,17 @@ internal sealed class ReferencePriceChangeStore(MySqlDataSource dataSource) : IR
 
     private const string VolumesSuffix = " GROUP BY summary.variant_identifier";
 
+    private const string TradedEnoughPrefix = """
+        SELECT variant.identifier, reference_price.marketplace_count >= @minimumMarketplaces
+            AND (SELECT COUNT(DISTINCT daily.price_date)
+                FROM source_price_daily AS daily
+                WHERE daily.variant_identifier = variant.identifier AND daily.price_date >= @tradedSince) >= @minimumTradedDays
+        FROM item_variants AS variant
+        INNER JOIN games AS game ON game.identifier = variant.game_identifier AND game.slug = @gameSlug
+        INNER JOIN reference_prices AS reference_price ON reference_price.variant_identifier = variant.identifier
+        WHERE variant.identifier IN 
+        """;
+
     private const string UpdatePrefix = "UPDATE reference_prices AS target INNER JOIN (VALUES ";
 
     private const string UpdateSuffix = """
@@ -202,6 +213,37 @@ internal sealed class ReferencePriceChangeStore(MySqlDataSource dataSource) : IR
         }
 
         return rows;
+    }
+
+    public async Task<IReadOnlyDictionary<int, bool>> ReadTradedEnoughAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        string gameSlug,
+        ReferencePriceChangeRuleOptions rule,
+        DateOnly tradedSince,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(variantIdentifiers);
+        ArgumentNullException.ThrowIfNull(rule);
+        var variants = new Dictionary<int, bool>();
+        if (variantIdentifiers.Count == 0)
+        {
+            return variants;
+        }
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.Parameters.AddWithValue("@gameSlug", gameSlug);
+        command.Parameters.AddWithValue("@minimumMarketplaces", rule.MinimumMarketplaces);
+        command.Parameters.AddWithValue("@minimumTradedDays", rule.MinimumTradedDays);
+        command.Parameters.AddWithValue("@tradedSince", tradedSince.ToDateTime(TimeOnly.MinValue));
+        SetListStatement(command, TradedEnoughPrefix, string.Empty, variantIdentifiers);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            variants.Add(reader.GetInt32(0), reader.GetInt32(1) != 0);
+        }
+
+        return variants;
     }
 
     public async Task UpdateAsync(IReadOnlyList<ReferencePriceChangeRow> rows, CancellationToken cancellationToken)

@@ -169,6 +169,21 @@ public sealed class RuneScapeWikiConnectorTests
     }
 
     [Fact]
+    public async Task TheGuidePriceIsReadForRuneScape3Only()
+    {
+        await using var provider = CreateItemClientProvider(out var handler);
+        handler.Map(HttpMethod.Get, "/exchange/history/rs/all?id=561", FixturePath.For("RuneScapeWiki", "rs3-guide-series-recorded-2026-12-23.json"));
+        var client = provider.GetRequiredService<IRuneScapeWikiItemClient>();
+
+        var points = await client.GetGuideSeriesAsync("RuneScape3Wiki", 561, CancellationToken.None);
+
+        Assert.Equal(4, points.Count);
+        Assert.Equal(new DateOnly(2008, 5, 21), points[0].Date);
+        Assert.Equal(new SourceDailyPoint(new DateOnly(2026, 12, 22), "GuidePrice", 345m, "RSCOINS", 7821891), points[^1]);
+        Assert.Empty(await client.GetGuideSeriesAsync("RuneScapeWiki", 561, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task ASeriesThatIsNotDailyIsRefused()
     {
         await using var provider = CreateItemClientProvider(out var handler);

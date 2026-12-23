@@ -121,6 +121,30 @@ internal static class RuneScapeWikiResponseParser
         return [.. points.Values];
     }
 
+    /// <summary><c>{"561":[{"id":"561","price":345,"volume":7821891,"timestamp":1797975882000}]}</c>, the time in milliseconds.</summary>
+    public static async Task<IReadOnlyList<SourceDailyPoint>> ParseGuideSeriesAsync(Stream body, string itemIdentifier, string currencyCode, CancellationToken cancellationToken)
+    {
+        using JsonDocument document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
+        if (document.RootElement.ValueKind != JsonValueKind.Object
+            || !document.RootElement.TryGetProperty(itemIdentifier, out JsonElement data)
+            || data.ValueKind != JsonValueKind.Array)
+        {
+            throw new HttpRequestException("The guide price series does not hold the item.");
+        }
+
+        SortedDictionary<DateOnly, SourceDailyPoint> points = [];
+        foreach (JsonElement row in data.EnumerateArray().Where(row => row.ValueKind == JsonValueKind.Object))
+        {
+            if (ReadNumber(row, "timestamp") is { } milliseconds and > 0m and < 253402300800000m && ReadPrice(row, "price") is { } price)
+            {
+                DateOnly date = DateOnly.FromDateTime(DateTimeOffset.FromUnixTimeMilliseconds((long)milliseconds).UtcDateTime);
+                points[date] = new SourceDailyPoint(date, "GuidePrice", price, currencyCode, (int)Math.Clamp(ReadNumber(row, "volume") ?? 0m, 0m, int.MaxValue));
+            }
+        }
+
+        return [.. points.Values];
+    }
+
     private static IEnumerable<(int Identifier, JsonElement Row)> ReadItemRows(JsonElement root)
     {
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("data", out JsonElement data) || data.ValueKind != JsonValueKind.Object)

@@ -68,6 +68,36 @@ public sealed record ItemListRequest(
         return new ItemListRequest(pageNumber, choice, columns is not null, filter, values, filters);
     }
 
+    /// <summary>The same request with one filter chosen, or taken away with null, from the first page on. The value is one the filter accepts.</summary>
+    public ItemListRequest With(string parameterName, string? value)
+    {
+        var values = new Dictionary<string, string>(FilterValues, StringComparer.Ordinal);
+        values.Remove(parameterName);
+        if (value is not null)
+        {
+            values[parameterName] = value;
+        }
+
+        var filter = new ItemListFilter(null, null, null);
+        foreach (var definition in Filters)
+        {
+            if (values.TryGetValue(definition.ParameterName, out var chosen))
+            {
+                definition.TryApply(chosen, filter, out filter);
+            }
+        }
+
+        return this with { PageNumber = 1, Filter = filter, FilterValues = values };
+    }
+
+    /// <summary>The same request without any filter.</summary>
+    public ItemListRequest WithoutFilters() => this with
+    {
+        PageNumber = 1,
+        Filter = new ItemListFilter(null, null, null),
+        FilterValues = new Dictionary<string, string>(StringComparer.Ordinal),
+    };
+
     /// <summary>
     /// The path with the filters, the given order and <c>columns</c>, without a page number. The default order is left out,
     /// so with no filter this is the bare path.

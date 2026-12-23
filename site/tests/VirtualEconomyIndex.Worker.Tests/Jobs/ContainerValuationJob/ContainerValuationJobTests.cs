@@ -103,19 +103,19 @@ public sealed class ContainerValuationJobTests
     }
 
     [Fact]
-    public void A_key_without_a_price_costs_the_default_key_price()
+    public void A_key_costs_its_price_in_the_game_never_what_collectors_pay_for_an_old_one()
     {
-        var unpriced = Build(new Scenario { KeyPrice = null });
-        var withoutKeyItem = Build(new Scenario { HasKeyItem = false });
+        var gamePrice = new ContainerValuationJobOptions();
 
-        Assert.Equal(3.4900m, unpriced.Row!.OpeningCost);
-        Assert.Equal(3.4900m, withoutKeyItem.Row!.OpeningCost);
+        Assert.Equal(3.4900m, Build(new Scenario(), gamePrice).Row!.OpeningCost);
+        Assert.Equal(3.4900m, Build(new Scenario { KeyMarketPrice = null }, gamePrice).Row!.OpeningCost);
+        Assert.Equal(3.4900m, Build(new Scenario { HasKeyItem = false }, gamePrice).Row!.OpeningCost);
     }
 
     [Fact]
-    public void The_default_key_price_is_configuration()
+    public void The_key_price_is_configuration()
     {
-        var outcome = Build(new Scenario { KeyPrice = null }, new ContainerValuationJobOptions { DefaultKeyPrice = 5m });
+        var outcome = Build(new Scenario(), new ContainerValuationJobOptions { KeyPrice = 5m });
 
         Assert.Equal(6.0000m, outcome.Row!.OpeningCost);
         Assert.Equal(6.0000m, outcome.Row.ReturnRatio);
@@ -207,7 +207,7 @@ public sealed class ContainerValuationJobTests
     }
 
     private static ContainerValuationOutcome Build(Scenario scenario, ContainerValuationJobOptions? options = null) =>
-        Assert.Single(new ContainerValuationBuilder(options ?? new ContainerValuationJobOptions()).Build(scenario.ToInput(), Today, Now));
+        Assert.Single(new ContainerValuationBuilder(options ?? new ContainerValuationJobOptions { KeyPrice = 2.00m }).Build(scenario.ToInput(), Today, Now));
 
     /// <summary>The variables of the sample case; the defaults are the hand-computed case of the class summary.</summary>
     private sealed class Scenario
@@ -221,7 +221,8 @@ public sealed class ContainerValuationJobTests
 
         public bool HasKeyItem { get; init; } = true;
 
-        public decimal? KeyPrice { get; init; } = 2.00m;
+        /// <summary>What collectors pay for an old key that can still be traded; the case is opened with one from the game.</summary>
+        public decimal? KeyMarketPrice { get; init; } = 26.98m;
 
         public bool RequiresKey { get; init; } = true;
 
@@ -252,7 +253,7 @@ public sealed class ContainerValuationJobTests
                 : GameAttributeSerializer.Serialize(new CounterStrike2ContainerAttributes(0.10m, RequiresKey));
             var containers = new List<ContainerValuationContainer>
             {
-                new(1, ContainerItem, ContainerVariant, HasKeyItem ? KeyItem : null, HasKeyItem ? KeyVariant : null, containerAttributes),
+                new(1, ContainerItem, ContainerVariant, HasKeyItem ? KeyItem : null, containerAttributes),
             };
             var withinFieldTested = GameAttributeSerializer.Serialize(new CounterStrike2ItemAttributes(null, null, 0.15m, 0.38m));
             var itemCAttributes = GameAttributeSerializer.Serialize(new CounterStrike2ItemAttributes(null, null, ItemCMinimumFloat, ItemCMaximumFloat));
@@ -275,7 +276,7 @@ public sealed class ContainerValuationJobTests
             var variants = new List<ContainerValuationVariant>
             {
                 new(ContainerVariant, ContainerItem, null, ContainerReferencePrice, ContainerClose?.Date, ContainerClose?.Price),
-                new(KeyVariant, KeyItem, null, KeyPrice, null, null),
+                new(KeyVariant, KeyItem, null, KeyMarketPrice, null, null),
                 new(11, 1, NormalAttributes, 10m, null, null),
                 new(12, 1, StatTrakAttributes, 30m, null, null),
                 new(21, 2, NormalAttributes, 20m, null, null),

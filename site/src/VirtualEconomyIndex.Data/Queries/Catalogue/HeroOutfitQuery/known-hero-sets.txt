@@ -1,0 +1,51 @@
+# Hero sets collected from Steam's market pages (game, hero, set, parts), so that they show before the import has read a page of the set.
+dota2	Abaddon	Dreadmist Dragoon	Dreadmist Dragoon - Weapon|Dreadmist Dragoon - Shoulder|Dreadmist Dragoon - Mount|Dreadmist Dragoon - Head|Dreadmist Dragoon - Back
+dota2	Axe	The Forgemaster's Tools	Forgemaster's Apron|Forgemaster's Armlet|Forgemaster's Mask|Forgemaster's Hammer
+dota2	Batrider	Empiric Incendiary	Belt of Empiric Incendiary|Crow of Empiric Incendiary|Hat of Empiric Incendiary|Cape of Empiric Incendiary
+dota2	Beastmaster	Chimera's Rage	Vest of the Chimera's Rage|Crown of the Chimera's Rage|Gauntlet of the Chimera's Rage|Bite of the Chimera's Rage|Tassets of the Chimera's Rage
+dota2	Beastmaster	Edge of Extinction	Edge of Extinction Bracers|Edge of Extinction Boar|Edge of Extinction Belt|Edge of Extinction Hawk|Edge of Extinction Helm|Edge of Extinction Weapons|Edge of Extinction Shoulders
+dota2	Bounty Hunter	Giant Hunter	Mask of the Giant Hunter|Plate of the Giant Hunter|Tonfa of the Giant Hunter|Tools of the Giant Hunter|Shuriken of the Giant Hunter|Dagger of the Giant Hunter
+dota2	Broodmother	Arcane Infestation	Arcane Infestation Spiderling|Arcane Infestation Candles|Arcane Infestation Back|Arcane Infestation Legs|Arcane Infestation Head
+dota2	Chaos Knight	Charge of the Baleful Reign	Cudgel of the Baleful Reign|Shards of the Baleful Reign|Guard of the Baleful Reign|Perdition|War Helm of the Baleful Reign
+dota2	Crystal Maiden	Roost of the Winter Raven	Frost Avalanche|Roost of the Winter Raven - Arms|Roost of the Winter Raven - Back|Roost of the Winter Raven - Head|Roost of the Winter Raven - Shoulder|Roost of the Winter Raven - Weapon
+dota2	Dark Seer	Keeper of Oloxicam's Glass	Keeper of Oloxicam's Glass Hourglass|Keeper of Oloxicam's Glass Bracer|Keeper of Oloxicam's Glass Belt|Keeper of Oloxicam's Glass Head|Keeper of Oloxicam's Glass Pauldrons
+dota2	Dazzle	Divinations of the Nothl Haze	Divinations of the Nothl Haze Bracers|Divinations of the Nothl Haze Headdress|Divinations of the Nothl Haze Skirt|Divinations of the Nothl Haze Stash|Divinations of the Nothl Haze Staff
+dota2	Dazzle	Lineage Delights of Petaluna	Lineage Staff of Petaluna|Lineage Skirt of Petaluna|Lineage Shoulders of Petaluna|Lineage Mask of Petaluna|Lineage Bracer of Petaluna
+dota2	Dazzle	Shadow Flame	Dazolator|Shadow Flame Dress|Shadow Flame Arms|Shadow Flame Guards|Shadow Flame Headdress
+dota2	Dragon Knight	Dragon's Ascension	Sword of Ascension|Drapes of Ascension|Shield of Ascension|Gauntlets of Ascension|Pauldrons of Ascension|Helm of Ascension
+dota2	Invoker	Dark Artistry	Dark Artistry Cape|Dark Artistry Hair|Dark Artistry Bracers|Dark Artistry Belt|Dark Artistry Pauldrons
+dota2	Keeper of the Light	Wisdom of the Midnight Sun	Mount of the Midnight Sun|Visage of the Midnight Sun|Belt of the Midnight Sun|Staff of the Midnight Sun
+dota2	Kunkka	Bestowments of the Divine Anchor	Style of the Divine Anchor|Medallion of the Divine Anchor|Flintlock of the Divine Anchor|Epaulets of the Divine Anchor|Cyclone Wave Smasher of the Divine Anchor|Cuffs of the Divine Anchor|Collar of the Divine Anchor|Boots of the Divine Anchor
+dota2	Legion Commander	Blades of Voth Domosh	Blades of Voth Domosh|Blades of Voth Domosh - Swords
+dota2	Lich	Rites of Vile Convocation	Crown of Vile Convocation|Belt of Vile Convocation|Chains of Vile Convocation|Bracer of Vile Convocation|Point of Vile Convocation
+dota2	Lycan	Requiem for Red Wolf Clan	Requiem for Red Wolf Clan Wolf Form|Requiem for Red Wolf Clan Wolves|Requiem for Red Wolf Clan Weapon|Requiem for Red Wolf Clan Shoulders|Requiem for Red Wolf Clan Head|Requiem for Red Wolf Clan Belt|Requiem for Red Wolf Clan Armor
+dota2	Lycan	The Great Grey	Royal Cape of the Great Grey|Sigil Belt of the Great Grey|Battle Claws of the Great Grey|Housemark of the Great Grey|Comb of the Great Grey|Familiar of the Great Grey|Form of the Great Grey
+dota2	Lycan	Trail of the Grey Ghost	Armor of the Grey Ghost|Belt of the Grey Ghost|Visage of the Grey Ghost|Pauldron of the Grey Ghost|Claws of the Grey Ghost|Form of the Grey Ghost|Companion of the Grey Ghost
+dota2	Lycan	Winter Lineage Trail of the Grey Ghost	Winter Lineage Companion of the Grey Ghost|Winter Lineage Form of the Grey Ghost|Winter Lineage Claws of the Grey Ghost|Winter Lineage Pauldron of the Grey Ghost|Winter Lineage Visage of the Grey Ghost|Winter Lineage Belt of the Grey Ghost|Winter Lineage Armor of the Grey Ghost
+dota2	Mars	Arena Champion	Arena Champion Shield|Arena Champion Spear|Arena Champion Armor|Arena Champion Belt
+dota2	Mars	Vile Behemoth	Vile Behemoth - Shield|Vile Behemoth - Spear|Vile Behemoth - Legs|Vile Behemoth - Armor
+dota2	Monkey King	Great Sage's Reckoning	Great Sage's Reckoning|Taunt: Goin' Bananas|Great Sage's Reckoning - Head
+dota2	Monkey King	Victorious Fighting Scoundrel	Victorious Fighting Scoundrel - Head|Victorious Fighting Scoundrel - Shoulder|Victorious Fighting Scoundrel - Armor|Victorious Fighting Scoundrel - Staff
+dota2	Morphling	Luminary of the Dreadful Abyss	Thrashers of the Dreadful Abyss|Tendrils of the Dreadful Abyss|Spines of the Dreadful Abyss
+dota2	Necrophos	Robes of the Heretic	Beard of the Heretic|Hood of the Heretic|Scythe of the Heretic|Mantle of the Heretic
+dota2	Omniknight	Paragon's Pride Bundle	Paragon's Pride|Paragon's Poise
+dota2	Omniknight	The Undying Light	Flight of the Undying Light|Sigil of the Undying Light|Pauldron of the Undying Light|Mane of the Undying Light|Armor of the Undying Light
+dota2	Phantom Assassin	Song of the Shadow Dragon	Song of the Shadow Dragon - Belt|Song of the Shadow Dragon - Head|Song of the Shadow Dragon - Shoulders|Song of the Shadow Dragon - Back|Song of the Shadow Dragon - Blade
+dota2	Pudge	The Abscesserator Bundle	Pudge's Bare Arm|The Abscesserator
+dota2	Queen of Pain	Bloodfeather Finery	Bloodfeather Frock|Bloodfeather Boots|Taunt: Dancing Queen
+dota2	Razor	Empire of the Lightning Lord	Mask of the Lightning Lord|Plate of the Lightning Lord|Conduit of the Lightning Lord|Rings of the Lightning Lord|Spark of the Lightning Lord
+dota2	Riki	Frozen Blood	Tail of the Frozen Blood|Bracers of the Frozen Blood|Dagger of the Frozen Blood|Dagger of the Frozen Blood Off-Hand|Horns of the Frozen Blood|Armor of the Frozen Blood
+dota2	Riki	Hunger of the Howling Wilds	Hunger of the Howling Wilds Arms|Hunger of the Howling Wilds Head|Hunger of the Howling Wilds Off-Hand Weapon|Hunger of the Howling Wilds Shoulder|Hunger of the Howling Wilds Tail|Hunger of the Howling Wilds Weapon
+dota2	Riki	Implements of the Tahlin Watch	Royal Dagger of the Tahlin Watch - Off-Hand|Royal Dagger of the Tahlin Watch|Bracer of the Tahlin Watch|Sigil of the Tahlin Watch|Mask of the Tahlin Watch|Slim Blade of the Tahlin Watch
+dota2	Shadow Demon	Stygian Maw	Tail of the Stygian Maw|Belt of the Stygian Maw|Spines of the Stygian Maw|Wake of the Stygian Maw
+dota2	Slark	Shadow in the Deep	Shadow in the Deep Bracers|Shadow in the Deep Helm|Shadow in the Deep Dagger|Shadow in the Deep Back|Shadow in the Deep Armor
+dota2	Sniper	Witch Hunt	Witch Hunt Pauldrons|Witch Hunt Arms|Witch Hunt Cape|Witch Hunt Hat|Witch Hunt Weapon
+dota2	Spirit Breaker	Elemental Imperator	Flail of the Elemental Imperator|Bracers of the Elemental Imperator|Belt of the Elemental Imperator|Helm of the Elemental Imperator|Pauldrons of the Elemental Imperator|Tail of the Elemental Imperator
+dota2	Sven	Lord of Northwarden	Lord of Northwarden Shoulder|Lord of Northwarden Weapon|Lord of Northwarden Back|Lord of Northwarden Arms|Lord of Northwarden Belt|Lord of Northwarden Head
+dota2	Sven	Sect Armor of the Mono Militis	Dressed Pauldron of the Mono Militis|Cyclopean Helm of the Mono Militis|Sword of the Mono Militis
+dota2	Terrorblade	Fractal Horns of Inner Abysm	Fractal Horns of Inner Abysm|Fractal Horns of Inner Abysm - Horns
+dota2	Troll Warlord	Conspicuous Culprit	Conspicuous Culprit Armor|Conspicuous Culprit Mohawk|Conspicuous Culprit Weapons|Conspicuous Culprit Shoulder
+dota2	Vengeful Spirit	Crownfall: The Resurrection of Shen	The Resurrection of Shen - Legs|The Resurrection of Shen - Head|The Resurrection of Shen - Weapon|The Resurrection of Shen - Wings|The Resurrection of Shen - Cursor Pack
+dota2	Void Spirit	Hidden Vector	Hidden Vector - Blade|Hidden Vector - Hat|Hidden Vector - Armor|Hidden Vector - Belt
+dota2	Witch Doctor	Outlandish Gourmet	Apron of the Outlandish Gourmet|Implements of the Outlandish Gourmet|Visage of the Outlandish Gourmet|Garb of the Outlandish Gourmet|Cauldron of the Outlandish Gourmet
+dota2	Wraith King	Haunted Lord	Helm of the Haunted Lord|Pauldrons of the Haunted Lord|Armor of the Haunted Lord|Cloak of the Haunted Lord|Bracers of the Haunted Lord|Haunted Claimant

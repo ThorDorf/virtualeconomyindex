@@ -36,4 +36,6 @@ internal sealed class MarketplaceComparisonSourceRow
     public string? ListingUrl { get; init; }
 
     public DateTime? LastSeenAtUtc { get; init; }
+
+    public DateTime? ReportedAtUtc { get; init; }
 }

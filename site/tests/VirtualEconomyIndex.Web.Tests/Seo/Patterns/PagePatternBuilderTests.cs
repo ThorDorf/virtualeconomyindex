@@ -17,16 +17,16 @@ public sealed class PagePatternBuilderTests
             "Live Counter-Strike 2 skin prices from 12 marketplaces, the VEI CS2 100 index, today's movers and free trading calculators.",
             "Counter-Strike 2 skin prices" },
         { PagePatternType.GameHubInGameCurrency, ["gameTag=OSRS", "gameName=Old School RuneScape"],
-            "OSRS Item Prices and Price History",
-            "Old School RuneScape item prices in the game's own currency, with daily price history and a chart for every item we follow.",
-            "Old School RuneScape item prices" },
+            "OSRS GE Prices: Every Item With Price History",
+            "Old School RuneScape Grand Exchange prices in coins, updated through the day. See what rose and fell today, with a price chart for every item.",
+            "Old School RuneScape Grand Exchange prices" },
         { PagePatternType.ItemListInGameCurrency, ["weapon=Members items", "count=3400", "gameTag=OSRS", "low=1 gp", "high=1,500,000,000 gp"],
             "OSRS Members items: Prices for All 3400",
             "Members items in OSRS: 3400 prices from 1 gp to 1,500,000,000 gp, each with its change over a day, a week and a month.",
             "Members items price list" },
         { PagePatternType.ItemInGameCurrency, ["item=Dragon bones", "gameTag=OSRS", "gameName=Old School RuneScape", "low=3,954 gp"],
-            "Dragon bones Price and History (OSRS)",
-            "Dragon bones costs 3,954 gp in Old School RuneScape. See how the price moved over a week, a month and three months, and compare similar items.",
+            "Dragon bones GE Price and Chart (OSRS)",
+            "Dragon bones costs 3,954 gp on the Grand Exchange in Old School RuneScape. See how the price moved over a week, a month and three months.",
             "Dragon bones" },
         { PagePatternType.ItemList, ["listName=AK-47 Skins", "unitName=Skins", "listPhrase=AK-47 skins", "sentenceStart=AK-47 skins", "count=62", "gameTag=CS2", "low=$1.20", "high=$9,800"],
             "AK-47 Skins: Prices for All 62 Skins (CS2)",
@@ -116,6 +116,32 @@ public sealed class PagePatternBuilderTests
         Assert.Equal("AK-47 | Redline Price, Chart and Markets (CS2)", title);
     }
 
+    /// <summary>People search for the place where a game trades, and two games can hold an item of the same name.</summary>
+    [Theory]
+    [InlineData("OSRS")]
+    [InlineData("RS3")]
+    [InlineData("GW2")]
+    [InlineData("PoE")]
+    [InlineData("PoE 2")]
+    [InlineData("Warframe")]
+    [InlineData("FFXIV")]
+    [InlineData("EVE")]
+    [InlineData("SkyBlock")]
+    public void AGameWithItsOwnCurrencyHasItsOwnWordsAndNamesItselfInEveryItemTitle(string gameTag)
+    {
+        foreach (var item in new[] { "Coal", "Superior weapon crystal of the seventh king", "A very long name of an item that fills nearly the whole title" })
+        {
+            var title = builder.BuildTitle(PagePatternType.ItemInGameCurrency, Values(("item", item), ("gameTag", gameTag)));
+
+            Assert.InRange(title.Length, 1, 60);
+            Assert.Contains(gameTag, title, StringComparison.Ordinal);
+        }
+
+        var hub = Values(("gameTag", gameTag), ("gameName", gameTag));
+        Assert.InRange(builder.BuildDescription(PagePatternType.GameHubInGameCurrency, hub).Length, 120, 155);
+        Assert.DoesNotContain("Item Prices and Price History", builder.BuildTitle(PagePatternType.GameHubInGameCurrency, hub), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void EveryPagePatternTypeHasATypedRow()
     {
@@ -125,7 +151,7 @@ public sealed class PagePatternBuilderTests
     }
 
     [Fact]
-    public void ASixtyCharacterItemNameGivesATitleOfThirtyToSixtyCharacters()
+    public void ASixtyCharacterItemNameIsTheWholeTitle()
     {
         var itemName = "Sticker Capsule Souvenir Package Dust Two Champion Winners";
         itemName = itemName.PadRight(60, 'x').Insert(30, " ")[..60];
@@ -133,8 +159,7 @@ public sealed class PagePatternBuilderTests
 
         var title = builder.BuildTitle(PagePatternType.Item, Values(("item", itemName), ("gameTag", "CS2")));
 
-        Assert.InRange(title.Length, 30, 60);
-        Assert.EndsWith(" Price and Chart", title);
+        Assert.Equal(itemName, title);
     }
 
     [Theory]
@@ -191,6 +216,14 @@ public sealed class PagePatternBuilderTests
             "A hand written title that is already long enough to refuse the brand",
             builder.FinishHandWrittenTitle("A hand written title that is already long enough to refuse the brand"));
         Assert.Equal("CS2 Float Calculator - Page 3 - Virtual Economy Index", builder.FinishHandWrittenTitle("CS2 Float Calculator", 3));
+    }
+
+    [Theory]
+    [InlineData("Sticker | Ninjas in Pyjamas (Holo) | Katowice 2014", "Sticker | Ninjas in Pyjamas (Holo) | Katowice 2014 Price")]
+    [InlineData("Sticker | Virtus.Pro (Holo) | Katowice 2014 Challengers Two", "Sticker | Virtus.Pro (Holo) | Katowice 2014 Challengers Two")]
+    public void ALongNameKeepsItsLastWordsInTheTitle(string item, string expected)
+    {
+        Assert.Equal(expected, builder.BuildTitle(PagePatternType.Item, Values(("item", item), ("gameTag", "CS2"))));
     }
 
     [Theory]

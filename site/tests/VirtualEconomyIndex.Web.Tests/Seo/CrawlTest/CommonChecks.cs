@@ -360,6 +360,25 @@ public static class CommonChecks
         }
     });
 
+    /// <summary>
+    /// Links with a parameter other than <c>page</c> carry <c>rel="nofollow"</c> (playbook section 4.4), so that search engines do not
+    /// spend their visits on every range, order and comparison.
+    /// </summary>
+    public static IReadOnlyList<CrawlFailure> ParameterLinks(CrawledPage page) => Check(page, nameof(ParameterLinks), (document, fail) =>
+    {
+        foreach (var link in document.QuerySelectorAll("a[href^='/'][href*='?']").Where(IsFollowed))
+        {
+            var address = link.GetAttribute("href")!;
+            if (address.Split('?')[1].Split('#')[0].Split('&').Any(parameter => !parameter.StartsWith("page=", StringComparison.Ordinal)))
+            {
+                fail($"'{address}' has no rel=\"nofollow\"");
+            }
+        }
+    });
+
+    internal static bool IsFollowed(IElement link) =>
+        !(link.GetAttribute("rel") ?? string.Empty).Split(' ').Contains("nofollow", StringComparer.OrdinalIgnoreCase);
+
     /// <summary>Runs a check on an HTML page; an address that did not answer with a page is the business of <see cref="SiteGraphChecks"/>.</summary>
     internal static IReadOnlyList<CrawlFailure> Check(CrawledPage page, string rule, Action<IHtmlDocument, Action<string>> check)
     {

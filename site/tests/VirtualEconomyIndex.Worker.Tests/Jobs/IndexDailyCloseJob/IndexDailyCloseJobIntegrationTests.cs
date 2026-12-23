@@ -66,6 +66,35 @@ public sealed class IndexDailyCloseJobIntegrationTests(DatabaseFixture fixture) 
     }
 
     [Fact]
+    public async Task A_real_twelve_percent_move_becomes_final_after_two_more_closes_at_the_new_level()
+    {
+        await AddTestIndexAsync();
+        await InsertDailyAsync("2026-12-28", 955m, isFinal: true);
+        await InsertDailyAsync("2026-12-29", 1070m, isFinal: false);
+        await InsertDailyAsync("2026-12-30", 1080m, isFinal: false);
+
+        var result = await CloseTestIndexAsync();
+        var rerun = await CloseTestIndexAsync();
+
+        Assert.Equal("Final", result.Outcome);
+        Assert.Equal("AlreadyFinal", rerun.Outcome);
+        Assert.Equal(4, await ScalarAsync($"SELECT COUNT(*) FROM index_values WHERE index_identifier = {TestIndex} AND granularity = 'Daily' AND is_final = 1"));
+    }
+
+    [Fact]
+    public async Task One_wrong_day_stays_provisional_when_the_next_close_is_back_at_the_old_level()
+    {
+        await AddTestIndexAsync();
+        await InsertDailyAsync("2026-12-29", 1070m, isFinal: true);
+        await InsertDailyAsync("2026-12-30", 1300m, isFinal: false);
+
+        var result = await CloseTestIndexAsync();
+
+        Assert.Equal("Final", result.Outcome);
+        Assert.Equal(1, await ScalarAsync($"SELECT COUNT(*) FROM index_values WHERE index_identifier = {TestIndex} AND period_start_utc = '2026-12-30' AND is_final = 0"));
+    }
+
+    [Fact]
     public async Task A_final_close_survives_a_rerun_with_other_prices()
     {
         await AddTestIndexAsync();

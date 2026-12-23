@@ -15,4 +15,8 @@ public sealed record ItemPageContainerReadModel(
     bool IsPageServed,
     string? RarityName,
     bool IsSpecialItem,
-    decimal? DropProbability);
+    decimal? DropProbability)
+{
+    /// <summary>The picture of the container, or null.</summary>
+    public string? ImageSourceUrl { get; init; }
+}

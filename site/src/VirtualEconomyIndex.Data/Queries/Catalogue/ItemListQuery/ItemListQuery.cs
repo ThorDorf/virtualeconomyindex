@@ -56,9 +56,9 @@ internal sealed class ItemListQuery(
             return null;
         }
 
-        // Visitors can type any price and combine the name filters in thousands of ways, so those lists are not cached.
-        var nameFilterCount = new[] { filter.NameSubject, filter.NameFinish, filter.NameEnding }.Count(value => value is not null);
-        if (!filter.IsFixed && (filter.MinimumPrice is not null || filter.MaximumPrice is not null || filter.OnlyWeeklyGainers || nameFilterCount > 1))
+        // Visitors can choose any price and combine the other filters in thousands of ways, so those lists are not cached.
+        var chosenCount = new[] { filter.NameSubject, filter.NameFinish, filter.NameEnding, filter.VariantSlug, filter.RarityKey }.Count(value => value is not null);
+        if (!filter.IsFixed && (filter.MinimumPrice is not null || filter.MaximumPrice is not null || filter.OnlyWeeklyGainers || chosenCount > 1))
         {
             return await ReadAsync(scope, filter, sort, page, cancellationToken);
         }
@@ -132,13 +132,19 @@ internal sealed class ItemListQuery(
     {
         var gameIdentifier = scope.GameIdentifier;
         // An item without a variant is the second record of a skin the source lists twice (DATA-8); its page is never served.
+        var listed = context.Set<Item>().AsNoTracking().Where(item => item.GameIdentifier == gameIdentifier && item.DefaultVariantIdentifier != null);
+        var shown = filter.VariantSlug is { } variantSlug
+            ? from item in listed
+              join variant in context.Set<ItemVariant>().AsNoTracking() on item.Identifier equals variant.ItemIdentifier
+              where variant.Slug == variantSlug
+              select new ItemListShownVariant { Item = item, VariantIdentifier = (int?)variant.Identifier }
+            : listed.Select(item => new ItemListShownVariant { Item = item, VariantIdentifier = item.DefaultVariantIdentifier });
         var items =
-            from item in context.Set<Item>().AsNoTracking()
+            from row in shown
             join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
-                on item.DefaultVariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
+                on row.VariantIdentifier equals (int?)referencePrice.VariantIdentifier into referencePrices
             from referencePrice in referencePrices.DefaultIfEmpty()
-            where item.GameIdentifier == gameIdentifier && item.DefaultVariantIdentifier != null
-            select new ItemListFilterRow { Item = item, ReferencePrice = referencePrice };
+            select new ItemListFilterRow { Item = row.Item, VariantIdentifier = row.VariantIdentifier, ReferencePrice = referencePrice };
 
         if (scope.CategoryPath is { } categoryPath)
         {
@@ -155,7 +161,11 @@ internal sealed class ItemListQuery(
 
         if (filter.RarityKey is { } rarityKey)
         {
-            items = items.Where(row => row.Item!.Rarity!.RarityKey == rarityKey);
+            // Only a trading card can have its rarity in the attributes; no other game writes that field.
+            items = TradingCardRarity.PatternOf(rarityKey) is { } pattern
+                ? items.Where(row => row.Item!.Rarity!.RarityKey == rarityKey
+                    || (row.Item.Rarity == null && row.Item.Game!.EconomyType == EconomyType.TradingCards && EF.Functions.Like(row.Item.AttributesJson!, pattern)))
+                : items.Where(row => row.Item!.Rarity!.RarityKey == rarityKey);
         }
 
         if (filter.NameSubject is { } subject)
@@ -198,6 +208,12 @@ internal sealed class ItemListQuery(
                 && mover.VariantIdentifier == row.Item!.DefaultVariantIdentifier));
         }
 
+        if (filter.PricedBetween is var (from, until))
+        {
+            items = items.Where(row => row.ReferencePrice!.Price != null && context.Set<ReferencePriceDaily>().Any(day =>
+                day.VariantIdentifier == row.Item!.DefaultVariantIdentifier && day.PriceDate >= from && day.PriceDate <= until && day.ClosePrice > 0m));
+        }
+
         if (filter.WithoutSealedProducts)
         {
             items = items.Where(row => row.Item!.AttributesJson == null || !EF.Functions.Like(row.Item.AttributesJson, SealedProductPattern));
@@ -224,7 +240,7 @@ internal sealed class ItemListQuery(
             RarityName = row.Item.Rarity!.Name,
             RarityColourHex = row.Item.Rarity.ColourHex,
             AttributesJson = row.Item.Game!.EconomyType == EconomyType.TradingCards ? row.Item.AttributesJson : null,
-            DefaultVariantIdentifier = row.Item.DefaultVariantIdentifier,
+            DefaultVariantIdentifier = row.VariantIdentifier,
             ReferencePrice = row.ReferencePrice!.Price,
             CalculatedAtUtc = (DateTime?)row.ReferencePrice.CalculatedAtUtc,
             ChangePercent24Hours = row.ReferencePrice.ChangePercent24Hours,
@@ -263,7 +279,7 @@ internal sealed class ItemListQuery(
     };
 
     /// <summary>The last <see cref="SparklineDays"/> daily closes of each default variant of the page, by primary key.</summary>
-    private async Task<Dictionary<int, List<SparklinePointReadModel>>> ReadSparklinesAsync(
+    private async Task<ILookup<int, SparklinePointReadModel>> ReadSparklinesAsync(
         List<ItemListItemRow> rows,
         CancellationToken cancellationToken)
     {
@@ -273,47 +289,11 @@ internal sealed class ItemListQuery(
             .Distinct()
             .ToList();
 
-        var sparklines = new Dictionary<int, List<SparklinePointReadModel>>();
-        if (variantIdentifiers.Count == 0)
-        {
-            return sparklines;
-        }
-
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        var firstDate = today.AddDays(1 - SparklineDays);
-
-        var points = await context.Set<ReferencePriceDaily>()
-            .AsNoTracking()
-            .Where(daily => variantIdentifiers.Contains(daily.VariantIdentifier)
-                && daily.ClosePrice != null
-                && daily.PriceDate >= firstDate)
-            .OrderBy(daily => daily.VariantIdentifier)
-            .ThenBy(daily => daily.PriceDate)
-            .Select(daily => new ItemListSparklineRow
-            {
-                VariantIdentifier = daily.VariantIdentifier,
-                Year = daily.PriceDate.Year,
-                Month = daily.PriceDate.Month,
-                Day = daily.PriceDate.Day,
-                ClosePrice = daily.ClosePrice!.Value,
-            })
-            .ToListAsync(cancellationToken);
-
-        foreach (var point in points)
-        {
-            if (!sparklines.TryGetValue(point.VariantIdentifier, out var list))
-            {
-                list = [];
-                sparklines[point.VariantIdentifier] = list;
-            }
-
-            list.Add(new SparklinePointReadModel(new DateOnly(point.Year, point.Month, point.Day), point.ClosePrice));
-        }
-
-        return sparklines;
+        return await DailyCloses.ReadAsync(context, variantIdentifiers, today.AddDays(1 - SparklineDays), today, cancellationToken);
     }
 
-    private static ItemListItemReadModel ToItem(ItemListItemRow row, Dictionary<int, List<SparklinePointReadModel>> sparklines)
+    private static ItemListItemReadModel ToItem(ItemListItemRow row, ILookup<int, SparklinePointReadModel> sparklines)
     {
         var hasReferencePrice = row is { ReferencePrice: not null, CalculatedAtUtc: not null };
         PriceReadModel? referencePrice = row is { ReferencePrice: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
@@ -321,9 +301,7 @@ internal sealed class ItemListQuery(
             : null;
 
         IReadOnlyList<SparklinePointReadModel> sparkline =
-            row.DefaultVariantIdentifier is { } variantIdentifier && sparklines.TryGetValue(variantIdentifier, out var points)
-                ? points
-                : [];
+            row.DefaultVariantIdentifier is { } variantIdentifier ? [.. sparklines[variantIdentifier]] : [];
 
         return new ItemListItemReadModel(
             row.Name,
@@ -364,9 +342,18 @@ internal sealed class ItemListQuery(
         return breadcrumb;
     }
 
+    private sealed class ItemListShownVariant
+    {
+        public Item? Item { get; init; }
+
+        public int? VariantIdentifier { get; init; }
+    }
+
     private sealed class ItemListFilterRow
     {
         public Item? Item { get; init; }
+
+        public int? VariantIdentifier { get; init; }
 
         public ReferencePrice? ReferencePrice { get; init; }
     }

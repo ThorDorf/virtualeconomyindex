@@ -32,9 +32,9 @@ public sealed class ContainerValuationJobOptions
     public decimal MinimumPricedSharePercentPerRarity { get; set; } = 50m;
 
     /// <summary>
-    /// <c>ContainerValuation:DefaultKeyPrice</c>: the key price, in dollars, when the key has no price or no key item is set
-    /// (default 2.49).
+    /// <c>ContainerValuation:KeyPrice</c>: what the key of a case costs in the game, in dollars (default 2.49). A key's market
+    /// price is never used: only old keys can still be traded, and collectors pay ten times as much for them.
     /// </summary>
     [Range(typeof(decimal), "0", "1000000")]
-    public decimal DefaultKeyPrice { get; set; } = 2.49m;
+    public decimal KeyPrice { get; set; } = 2.49m;
 }

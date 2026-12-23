@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Imaging/Fonts/*.ttf" LogicalName="VirtualEconomyIndex.Data.Imaging.Fonts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Queries/Catalogue/HeroOutfitQuery/known-hero-sets.txt" LogicalName="VirtualEconomyIndex.Data.Queries.Catalogue.known-hero-sets.txt" />
   </ItemGroup>
 
   <ItemGroup>

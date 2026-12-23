@@ -22,7 +22,11 @@ public sealed class StatisticsSection(
 {
     private const int HighAndLowPeriodDays = 30;
 
-    public int Order => 760;
+    /// <summary>A lone number under a heading of its own looks as if something is missing.</summary>
+    private const int MinimumTiles = 2;
+
+    /// <summary>Right under the prices by marketplace: they say how many of those offers there are and how fast they sell.</summary>
+    public int Order => 551;
 
     public string PartialPath => "~/Pages/Items/PriceHistory/_Statistics.cshtml";
 
@@ -67,9 +71,10 @@ public sealed class StatisticsSection(
         };
 
         // Without a price there is nothing to tell.
-        return variant.LowestPrice is null
+        var known = tiles.Where(tile => tile.Value.Length > 0).ToList();
+        return variant.LowestPrice is null || known.Count < MinimumTiles
             ? null
-            : new StatisticsModel(text[formatter.PricesAreConvertible ? "Heading" : "HeadingInGameCurrency"].Value, tiles.Where(tile => tile.Value.Length > 0).ToList());
+            : new StatisticsModel(text[formatter.PricesAreConvertible ? "Heading" : "HeadingInGameCurrency"].Value, known);
     }
 
     private string Price(decimal? amount) => amount is null ? string.Empty : formatter.FormatPrice(amount);

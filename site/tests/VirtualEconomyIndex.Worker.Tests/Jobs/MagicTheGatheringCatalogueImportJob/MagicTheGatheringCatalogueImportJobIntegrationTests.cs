@@ -81,7 +81,7 @@ public sealed class MagicTheGatheringCatalogueImportJobIntegrationTests : IClass
         Assert.Equal("common", items["oracle-bolt"].RarityKey);
         Assert.Equal("uncommon", items["oracle-sol-ring"].RarityKey);
         Assert.Equal("Active", items["oracle-bolt"].Status);
-        Assert.All(items.Values, item => Assert.Null(item.ImageSourceUrl));
+        Assert.Equal("https://cards.scryfall.io/normal/front/c/a/card-bolt.jpg", items["oracle-bolt"].ImageSourceUrl);
 
         var variants = await database.Set<ItemVariant>().AsNoTracking().ToListAsync();
         Assert.Equal(4, variants.Count);

@@ -57,9 +57,13 @@ public sealed class SourceHistoryImportJobOptions
     [Range(1, 50)]
     public int MinimumMarketplacesOfFirstVariants { get; set; }
 
-    /// <summary>The most items of each other game whose daily series are imported: those sold most in the last 30 days.</summary>
+    /// <summary>The most items of each other game whose daily series are imported: <see cref="MostListedItemsOfOtherGames"/>, then those sold most in the last 30 days.</summary>
     [Range(1, 100000)]
     public int MaximumItemsOfOtherGames { get; set; }
+
+    /// <summary>The items of each other game with the most money listed come first: the market map shows them, and dear items sell too rarely to be among the most sold.</summary>
+    [Range(0, 100000)]
+    public int MostListedItemsOfOtherGames { get; set; }
 
     /// <summary>After this many requests for the main game a source spends one on another game. When the walk of the main game is complete, the others get every request.</summary>
     [Range(1, 1000)]

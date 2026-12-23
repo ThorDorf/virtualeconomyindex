@@ -3,6 +3,7 @@
 @using System.Globalization
 @using VirtualEconomyIndex.Web.Pages.Support
 <require-style name="method-bars" />
+<require-style name="level-bar" />
 @if (Model.Showroom is not null)
 {
     <vc:item-showroom content="@Model.Showroom" />
@@ -50,26 +51,25 @@ else
                     </li>
                 }
             </ol>
-            <p>@methods.Note</p>
         </section>
         @foreach (var table in methods.Tables)
         {
             <section class="page-section">
                 <h2>@table.Heading</h2>
-                <p class="method-introduction">@(table == methods.Tables[0] && methods.Example is not null ? methods.Example : table.Introduction)</p>
-                <vc:data-table caption="@table.Heading" columns="@table.Columns" rows="@table.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+                @{
+                    var openRows = table.Rows.Count > Model.OpenMethodRows + 1 ? Model.OpenMethodRows : table.Rows.Count;
+                }
+                <vc:data-table caption="@table.Heading" columns="@table.Columns" rows="@table.Rows.Take(openRows).ToList()" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+                @if (openRows < table.Rows.Count)
+                {
+                    var others = Model.Text["MoreRows", table.Rows.Count - openRows].Value;
+                    <details class="more-categories more-categories--rows">
+                        <summary><h3>@others</h3></summary>
+                        <vc:data-table caption="@others" columns="@table.Columns" rows="@table.Rows.Skip(openRows).ToList()" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+                    </details>
+                }
             </section>
         }
-        <section class="page-section">
-            <h2>@Model.Text["MethodsExplanationHeading"].Value</h2>
-            <div class="prose">
-                @foreach (var explanation in methods.Explanations)
-                {
-                    <h3>@explanation.Name</h3>
-                    <p>@explanation.Text <a href="@explanation.SourceUrl">@Model.Text["MethodSourceLink", explanation.Name].Value</a></p>
-                }
-            </div>
-        </section>
     }
     @if (Model.TileGroups.Count > 0)
     {
@@ -90,7 +90,7 @@ else
     @if (Model.View.Chart is not null)
     {
         <section class="page-section">
-            <h2>@Model.Text.ForGame("ChartHeading", Model.GameSlug)</h2>
+            <h2>@Model.Text.OfWindow("ChartHeading", Model.GameSlug, Model.ChangeWindowDays)</h2>
             <partial name="~/Components/ChartRendering/_ComparisonChart.cshtml" model="Model.View.Chart" />
             <p>@Model.Text.ForGame("ChartNote", Model.GameSlug)</p>
         </section>
@@ -102,7 +102,7 @@ else
             <vc:data-table caption="@Model.Heading" columns="@Model.View.Columns" rows="@Model.View.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
         </section>
     }
-    @if (Model.View.Tiles.Count > (Model.Methods is null ? 0 : 1))
+    @if (Model.View.Tiles.Count > 0 && Model.Methods is null && Model.TileGroups.Count == 0)
     {
         <section class="page-section">
             <h2>@Model.Text["FiguresHeading"].Value</h2>
@@ -115,14 +115,34 @@ else
         </section>
     }
     <section class="page-section">
-        <h2>@Model.Text["NotesHeading"].Value</h2>
-        <div class="prose">
-            @foreach (var note in Model.Notes)
-            {
-                <p>@note</p>
-            }
-            <p><a href="@Model.SourceUrl">@Model.Text.ForGame("SourceLink", Model.GameSlug)</a></p>
-        </div>
+        <details class="more-categories">
+            <summary><h2>@Model.Text["NotesHeading"].Value</h2></summary>
+            <div class="prose">
+                @if (Model.Methods is { } explained)
+                {
+                    <p>@explained.Note</p>
+                    @if (explained.Example is not null)
+                    {
+                        <p>@explained.Example</p>
+                    }
+                    @foreach (var table in explained.Tables.Skip(explained.Example is null ? 0 : 1))
+                    {
+                        <p>@table.Introduction</p>
+                    }
+                    @foreach (var explanation in explained.Explanations)
+                    {
+                        <h3>@explanation.Name</h3>
+                        <p>@explanation.Text <a href="@explanation.SourceUrl">@Model.Text["MethodSourceLink", explanation.Name].Value</a></p>
+                    }
+                    <h3>@Model.Text["NotesPricesHeading"].Value</h3>
+                }
+                @foreach (var note in Model.Notes)
+                {
+                    <p>@note</p>
+                }
+                <p><a href="@Model.SourceUrl">@Model.Text.ForGame("SourceLink", Model.GameSlug)</a></p>
+            </div>
+        </details>
     </section>
 }
 <vc:related-articles />

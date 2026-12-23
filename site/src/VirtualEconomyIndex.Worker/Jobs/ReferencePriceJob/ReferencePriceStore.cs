@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.Extensions.Options;
 using MySqlConnector;
 
 namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
@@ -7,7 +8,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 /// <see cref="IReferencePriceStore"/> with parameterised statements through the singleton <see cref="MySqlDataSource"/>
 /// (rule 4). The statement texts hold only column names and parameter names; every value is a parameter.
 /// </summary>
-internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferencePriceStore
+internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<ReferencePriceJobOptions> options) : IReferencePriceStore
 {
     private const string AllVariantsStatement = """
         SELECT DISTINCT summary.variant_identifier
@@ -38,12 +39,14 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
             AND summary.lowest_price IS NOT NULL
             AND (summary.quantity IS NULL OR summary.quantity >= 1)
             AND summary.last_seen_at_utc >= @oldestSeenAtUtc
+            AND (summary.reported_at_utc IS NULL OR summary.reported_at_utc >= @oldestReportedAtUtc)
         ORDER BY summary.variant_identifier, summary.marketplace_identifier
         """;
 
     /// <summary>
     /// Leaves out the variants that a game's own exchange prices: there is one official price and no single false listing, so a rise
-    /// to more than the outlier factor is real, and no second marketplace could ever confirm it.
+    /// to more than the outlier factor is real, and no second marketplace could ever confirm it. The games of
+    /// <see cref="ReferencePriceJobOptions.GamesComparedWithDailyClose"/> are kept: their prices are single offers of players.
     /// </summary>
     private const string PreviousDailyClosesStatement = """
         SELECT daily.variant_identifier, daily.close_price
@@ -54,12 +57,32 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
             WHERE candidate.variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
                 AND candidate.price_date < @beforeDate
                 AND candidate.close_price > 0
-                AND NOT EXISTS (
+                AND (NOT EXISTS (
                     SELECT 1 FROM marketplace_listing_summaries AS summary
                     INNER JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier
                     WHERE summary.variant_identifier = candidate.variant_identifier AND marketplace.marketplace_type = 'InGameExchange')
+                  OR EXISTS (
+                    SELECT 1 FROM item_variants AS variant
+                    INNER JOIN games AS game ON game.identifier = variant.game_identifier
+                    WHERE variant.identifier = candidate.variant_identifier AND FIND_IN_SET(game.slug, @comparedGameSlugs) > 0))
             GROUP BY candidate.variant_identifier
         ) AS newest ON newest.variant_identifier = daily.variant_identifier AND newest.price_date = daily.price_date
+        """;
+
+    /// <summary>
+    /// What the items of <see cref="ReferencePriceJobOptions.GamesComparedWithDailyClose"/> were lately sold for, from the imported trades.
+    /// An item is checked from its first price on, and one that really became dearer is not held back for good.
+    /// </summary>
+    private const string RecentTradePricesStatement = """
+        SELECT trades.variant_identifier, AVG(trades.price_amount)
+        FROM games AS game
+        STRAIGHT_JOIN item_variants AS variant ON variant.game_identifier = game.identifier
+        STRAIGHT_JOIN source_price_daily AS trades ON trades.variant_identifier = variant.identifier
+        WHERE variant.identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
+            AND trades.price_date BETWEEN @tradesSince AND @beforeDate
+            AND trades.price_amount > 0
+            AND FIND_IN_SET(game.slug, @comparedGameSlugs) > 0
+        GROUP BY trades.variant_identifier
         """;
 
     private const string UpsertPrefix = """
@@ -150,6 +173,7 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
         command.Parameters.AddWithValue("@firstVariantIdentifier", firstVariantIdentifier);
         command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
         command.Parameters.AddWithValue("@oldestSeenAtUtc", oldestSeenAtUtc);
+        command.Parameters.AddWithValue("@oldestReportedAtUtc", oldestSeenAtUtc.AddMinutes(options.Value.MaximumAgeMinutes - options.Value.MaximumReportAgeMinutes));
 
         var rows = new List<ReferencePriceAskRow>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
@@ -180,15 +204,28 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
         command.Parameters.AddWithValue("@firstVariantIdentifier", firstVariantIdentifier);
         command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
         command.Parameters.AddWithValue("@beforeDate", beforeDate.ToDateTime(TimeOnly.MinValue));
+        command.Parameters.AddWithValue("@tradesSince", beforeDate.AddDays(-options.Value.RecentTradeDays).ToDateTime(TimeOnly.MinValue));
+        command.Parameters.AddWithValue("@comparedGameSlugs", string.Join(',', options.Value.GamesComparedWithDailyClose));
 
         var closes = new Dictionary<int, decimal>();
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        await ReadHighestAsync(command, closes, cancellationToken).ConfigureAwait(false);
+        if (options.Value.GamesComparedWithDailyClose.Count > 0)
         {
-            closes[reader.GetInt32(0)] = reader.GetDecimal(1);
+            command.CommandText = RecentTradePricesStatement;
+            await ReadHighestAsync(command, closes, cancellationToken).ConfigureAwait(false);
         }
 
         return closes;
+    }
+
+    private static async Task ReadHighestAsync(MySqlCommand command, Dictionary<int, decimal> prices, CancellationToken cancellationToken)
+    {
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var variant = reader.GetInt32(0);
+            prices[variant] = Math.Max(reader.GetDecimal(1), prices.GetValueOrDefault(variant));
+        }
     }
 
     public async Task UpsertAsync(IReadOnlyList<ReferencePriceRow> rows, CancellationToken cancellationToken)

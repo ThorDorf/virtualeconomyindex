@@ -105,17 +105,90 @@ public sealed class ReferencePriceJobIntegrationTests(DatabaseFixture fixture) :
     }
 
     [Theory]
-    [InlineData("InGameExchange", 1)]
-    [InlineData("PeerToPeer", 0)]
-    public async Task Only_a_game_s_own_exchange_sets_a_price_alone_that_is_far_above_the_last_close(string marketplaceType, long expectedCount)
+    [InlineData("InGameExchange", null, 1)]
+    [InlineData("InGameExchange", "cs2", 0)]
+    [InlineData("PeerToPeer", null, 0)]
+    public async Task Only_an_exchange_with_an_official_price_sets_a_price_alone_that_is_far_above_the_last_close(string marketplaceType, string? comparedGame, long expectedCount)
     {
         await ExecuteAsync($"UPDATE marketplaces SET marketplace_type = '{marketplaceType}' WHERE identifier = {Skinport}");
         await ExecuteAsync($"DELETE FROM marketplace_listing_summaries WHERE variant_identifier = {pinnedVariant} AND marketplace_identifier <> {Skinport}");
         await ExecuteAsync($"UPDATE marketplace_listing_summaries SET lowest_price = 900 WHERE variant_identifier = {pinnedVariant}");
+        await StandingAskAsync(900m, "2027-01-01 11:00:00");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null, comparedGame: comparedGame);
+
+        Assert.Equal(expectedCount, await ScalarAsync($"SELECT COUNT(*) FROM reference_prices WHERE variant_identifier = {pinnedVariant} AND price = 900"));
+    }
+
+    [Theory]
+    [InlineData(400, 1)]
+    [InlineData(500, 1)]
+    [InlineData(100, 0)]
+    public async Task In_a_compared_game_a_lone_ask_may_be_twice_what_the_item_was_lately_sold_for(int tradePrice, long expectedCount)
+    {
+        await ExecuteAsync($"UPDATE marketplaces SET marketplace_type = 'InGameExchange' WHERE identifier = {Skinport}");
+        await ExecuteAsync($"DELETE FROM marketplace_listing_summaries WHERE variant_identifier = {pinnedVariant} AND marketplace_identifier <> {Skinport}");
+        await ExecuteAsync($"UPDATE marketplace_listing_summaries SET lowest_price = 800 WHERE variant_identifier = {pinnedVariant}");
+        await ExecuteAsync(
+            "INSERT INTO source_price_daily (variant_identifier, source_name, price_date, price_kind, price_amount, currency_code, volume, imported_at_utc) "
+            + $"VALUES ({pinnedVariant}, 'Trades', '2026-12-30', 'AverageSale', {tradePrice}, 'USD', 5, '2027-01-01')");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null, comparedGame: "cs2");
+
+        Assert.Equal(expectedCount, await ScalarAsync($"SELECT COUNT(*) FROM reference_prices WHERE variant_identifier = {pinnedVariant} AND price = 800"));
+    }
+
+    [Theory]
+    [InlineData("2026-12-31 11:00:00", 31.65)]
+    [InlineData("2026-12-31 09:00:00", 31.20)]
+    public async Task A_price_a_player_reported_too_long_ago_does_not_count(string reportedAtUtc, decimal expectedPrice)
+    {
+        await ExecuteAsync($"UPDATE marketplace_listing_summaries SET reported_at_utc = '{reportedAtUtc}' WHERE variant_identifier = {pinnedVariant} AND marketplace_identifier = {Steam}");
 
         await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null);
 
-        Assert.Equal(expectedCount, await ScalarAsync($"SELECT COUNT(*) FROM reference_prices WHERE variant_identifier = {pinnedVariant} AND price = 900"));
+        Assert.Equal(expectedPrice, (await ReadPinnedAsync()).Price);
+    }
+
+    [Fact]
+    public async Task A_jump_on_one_marketplace_waits_for_a_second_reading_and_the_last_good_price_stays()
+    {
+        await ExecuteAsync($"DELETE FROM marketplace_listing_summaries WHERE variant_identifier = {pinnedVariant} AND marketplace_identifier <> {Skinport}");
+        await ExecuteAsync($"UPDATE marketplace_listing_summaries SET lowest_price = 3 WHERE variant_identifier = {pinnedVariant}");
+        await ExecuteAsync($"UPDATE reference_prices SET price = 31.65 WHERE variant_identifier = {pinnedVariant}");
+        await StandingAskAsync(3m, "2027-01-01 11:50:00");
+        var clock = new FakeTimeProvider(SampleNow);
+
+        await RunJobAsync(clock, previousSuccess: null);
+
+        Assert.Equal(31.65m, (await ReadPinnedAsync()).Price);
+
+        clock.Advance(TimeSpan.FromMinutes(30));
+        await ExecuteAsync($"UPDATE marketplace_listing_summaries SET last_seen_at_utc = '2027-01-01 12:25:00' WHERE variant_identifier = {pinnedVariant}");
+        await RunJobAsync(clock, previousSuccess: null);
+
+        Assert.Equal(3m, (await ReadPinnedAsync()).Price);
+    }
+
+    [Fact]
+    public async Task A_very_high_price_of_one_offer_counts_only_with_sales_near_it()
+    {
+        await ExecuteAsync($"DELETE FROM marketplace_listing_summaries WHERE variant_identifier = {pinnedVariant} AND marketplace_identifier <> {Skinport}");
+        await ExecuteAsync($"DELETE FROM reference_price_daily WHERE variant_identifier = {pinnedVariant}");
+        await ExecuteAsync($"DELETE FROM reference_prices WHERE variant_identifier = {pinnedVariant}");
+        await ExecuteAsync($"UPDATE marketplace_listing_summaries SET lowest_price = 100000 WHERE variant_identifier = {pinnedVariant}");
+        await ExecuteAsync($"UPDATE item_variants SET market_hash_name = NULL WHERE identifier = {pinnedVariant}");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null);
+
+        Assert.Null((await ReadPinnedAsync()).Price);
+
+        await ExecuteAsync(
+            "INSERT INTO source_price_daily (variant_identifier, source_name, price_date, price_kind, price_amount, currency_code, volume, imported_at_utc) "
+            + $"VALUES ({pinnedVariant}, 'Evidence', '2026-12-01', 'AverageSale', 60000, 'USD', 1, '2026-12-02 00:00:00')");
+        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null);
+
+        Assert.Equal(100000m, (await ReadPinnedAsync()).Price);
     }
 
     [Fact]
@@ -212,12 +285,17 @@ public sealed class ReferencePriceJobIntegrationTests(DatabaseFixture fixture) :
         Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM cache_invalidation_events WHERE tag = 'prices:1' AND purges_edge = 0"));
     }
 
-    private async Task<JobStepResult> RunJobAsync(FakeTimeProvider clock, DateTime? previousSuccess, int? maximumItemTags = null)
+    private async Task<JobStepResult> RunJobAsync(FakeTimeProvider clock, DateTime? previousSuccess, int? maximumItemTags = null, string? comparedGame = null)
     {
-        var overrides = new Dictionary<string, string?>();
+        var overrides = new Dictionary<string, string?> { ["PriceEvidence:Games:cs2:EvidenceNeededAbove"] = "5000" };
         if (maximumItemTags is { } maximum)
         {
             overrides["Caching:MaximumItemTagsPerRun"] = maximum.ToString(CultureInfo.InvariantCulture);
+        }
+
+        if (comparedGame is not null)
+        {
+            overrides["ReferencePrice:GamesComparedWithDailyClose:0"] = comparedGame;
         }
 
         var configuration = new ConfigurationBuilder()
@@ -238,6 +316,15 @@ public sealed class ReferencePriceJobIntegrationTests(DatabaseFixture fixture) :
 
         Assert.True(result.IsComplete);
         return result;
+    }
+
+    /// <summary>Leaves one observation of the pinned variant: this ask on Skinport, first seen at that time.</summary>
+    private async Task StandingAskAsync(decimal price, string observedAtUtc)
+    {
+        await ExecuteAsync($"DELETE FROM price_observations WHERE variant_identifier = {pinnedVariant}");
+        await ExecuteAsync(
+            "INSERT INTO price_observations (variant_identifier, marketplace_identifier, observed_at_utc, price, quantity) "
+            + string.Create(CultureInfo.InvariantCulture, $"VALUES ({pinnedVariant}, {Skinport}, '{observedAtUtc}', {price}, 12)"));
     }
 
     private async Task<Row> ReadPinnedAsync()

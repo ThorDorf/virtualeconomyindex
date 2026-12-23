@@ -7,5 +7,5 @@ namespace VirtualEconomyIndex.Web.Pages.Account.Watchlist;
 /// <param name="StagePath">The watched address of <paramref name="Stage"/>.</param>
 /// <param name="StageAlias">The other address of the same thing, or null.</param>
 /// <param name="Tiles">The other items, the largest move first.</param>
-/// <param name="MissingPaths">The addresses without a page.</param>
-public sealed record WatchlistView(StageContent Stage, string? StagePath, string? StageAlias, IReadOnlyList<WatchlistTile> Tiles, IReadOnlyList<string> MissingPaths);
+/// <param name="Missing">The entries without a page.</param>
+public sealed record WatchlistView(StageContent Stage, string? StagePath, string? StageAlias, IReadOnlyList<WatchlistTile> Tiles, IReadOnlyList<MissingWatchedItem> Missing);

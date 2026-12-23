@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Queries.Pricing;
@@ -10,14 +11,18 @@ using VirtualEconomyIndex.Web.Components.ShareCard;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
+using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 
 namespace VirtualEconomyIndex.Web.Features.ShareCards;
 
 /// <summary>Fills a share card from the same read models as the page it belongs to, so both show the same figures.</summary>
 public sealed class ShareCardFactory(
     IItemPageQuery itemPageQuery,
+    IVariantPageQuery variantPageQuery,
     IContainerPageQuery containerPageQuery,
     IIndexPageQuery indexPageQuery,
+    IGameListQuery gameListQuery,
+    IOptions<HigherOrLowerOptions> higherOrLowerOptions,
     IPriceHistoryQuery priceHistoryQuery,
     IndexChartDataFactory indexChartDataFactory,
     IndexPageBodyBuilder indexPageBodyBuilder,
@@ -30,6 +35,9 @@ public sealed class ShareCardFactory(
 
     /// <summary>The blue of the index stages.</summary>
     private const int IndexHueStep = 8;
+
+    /// <summary>A violet no other card has by default.</summary>
+    private const int HigherOrLowerHueStep = 10;
 
     /// <summary>The card of an item, or null when it has no served page or no price.</summary>
     public async Task<ShareCardModel?> ForItemAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken)
@@ -44,6 +52,15 @@ public sealed class ShareCardFactory(
         return variant?.ReferencePrice is not { } price
             ? null
             : await ForVariantAsync(page.Item.Name, variant.Identifier, price.Amount, price.ObservedAtUtc, variant.ChangePercent30Days, variant.Label, ItemDrawing.RealPicture(page.Item.ImageSourceUrl), cancellationToken);
+    }
+
+    /// <summary>The card of one variant, or null when it has no served page or no price.</summary>
+    public async Task<ShareCardModel?> ForVariantPageAsync(string gameSlug, string itemSlug, string variantSlug, CancellationToken cancellationToken)
+    {
+        var page = await variantPageQuery.GetAsync(gameSlug, itemSlug, variantSlug, cancellationToken);
+        return page is null || page.IndexState == IndexState.Hidden || page.ReferencePrice is not { } price
+            ? null
+            : await ForVariantAsync(page.Item.Name, page.Variant.Identifier, price.Amount, price.ObservedAtUtc, page.ChangePercent30Days, page.Variant.Label, ItemDrawing.RealPicture(page.Item.ImageSourceUrl), cancellationToken);
     }
 
     /// <summary>The card of a case, or null when it has no served page or no price.</summary>
@@ -75,6 +92,29 @@ public sealed class ShareCardFactory(
             index.CurrentValueAtUtc ?? timeProvider.GetUtcNow().UtcDateTime,
             text["IndexNote"].Value,
             IndexHueStep);
+    }
+
+    /// <summary>The card of a finished daily round, or null when the game has no rounds or the result is not one of them. It has no day, so there are few different ones.</summary>
+    public async Task<ShareCardModel?> ForHigherOrLowerAsync(string gameSlug, string result, CancellationToken cancellationToken)
+    {
+        var settings = higherOrLowerOptions.Value;
+        if (!settings.Games.ContainsKey(gameSlug) || HigherOrLowerResult.TryRead(result, settings.DailyQuestionCount) is not { } marks)
+        {
+            return null;
+        }
+
+        var game = (await gameListQuery.GetAsync(cancellationToken)).Games.FirstOrDefault(entry => entry.Slug == gameSlug);
+        return new ShareCardModel(
+            text["HigherOrLowerTitle"].Value,
+            text["HigherOrLowerScore", marks.Count(mark => mark), marks.Count].Value,
+            null,
+            null,
+            string.Empty,
+            [],
+            game?.Name ?? gameSlug,
+            text["HigherOrLowerNote"].Value,
+            HigherOrLowerHueStep,
+            marks);
     }
 
     private async Task<ShareCardModel> ForVariantAsync(

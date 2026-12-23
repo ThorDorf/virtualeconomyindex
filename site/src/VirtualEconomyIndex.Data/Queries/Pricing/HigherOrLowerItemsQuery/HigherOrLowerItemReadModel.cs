@@ -7,10 +7,12 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 /// <param name="ImageSourceUrl">The image key of the item; null for an item without a picture.</param>
 /// <param name="ClosePrice">The closing reference price of the day, or the reference price of the hour, in United States dollars or in the currency of the game (decision URL-3).</param>
 /// <param name="ItemPagePath">The path of the item page, or null while that page is hidden.</param>
+/// <param name="CategoryPath">The path of the category, such as "rifles/ak-47"; null for an item without one.</param>
 public sealed record HigherOrLowerItemReadModel(
     int VariantIdentifier,
     string ItemName,
     string VariantLabel,
     string? ImageSourceUrl,
     decimal ClosePrice,
-    string? ItemPagePath);
+    string? ItemPagePath,
+    string? CategoryPath = null);

@@ -5,6 +5,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.AccountServices.AlertItems;
 using VirtualEconomyIndex.Domain.Accounts;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
 using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
@@ -13,7 +15,7 @@ using VirtualEconomyIndex.Web.Features.Images;
 namespace VirtualEconomyIndex.Web.Pages.Account;
 
 /// <summary>
-/// <c>/account/alerts/create/</c>: one item, one condition, one button. A visitor without an account fills in an address in the
+/// <c>/account/alerts/create/</c>: one item, one price on its graph or one move, one button. A visitor without an account fills in an address in the
 /// same form, and the link in the email saves the alert. With <c>?alert=</c> it changes an alert of the signed-in user.
 /// </summary>
 [AccountPage(AllowsSignedOut = true, NeedsAlerts = true)]
@@ -21,6 +23,8 @@ public sealed class AlertFormModel(
     IAlertService alertService,
     IMagicLinkService magicLinkService,
     IItemPictureColour pictureColour,
+    AlertGraphReader graphReader,
+    IDisplayFormatter formatter,
     AlertText alertText,
     IOptions<AlertsOptions> options,
     IOptions<FreePlanOptions> planOptions,
@@ -46,9 +50,42 @@ public sealed class AlertFormModel(
 
     public string CurrentPrice => alertText.Price(Item);
 
-    public int? Tint => pictureColour.GetHueStep(Item.ImageSourceUrl, Item.GameSlug);
+    /// <summary>True for an alert on a move by a percentage, false for one at a price.</summary>
+    public bool IsChange => Draft.Choice is { IsPercentage: true };
 
-    public IReadOnlyList<SelectListItem> Choices => [.. AlertChoice.All.Select(choice => new SelectListItem(alertText.Choice(choice), choice.Key))];
+    public AlertItemCard Card { get; private set; } = null!;
+
+    /// <summary>The two kinds of alert, as links to this page. An alert that is changed keeps its kind.</summary>
+    public IReadOnlyList<ChoiceItem> Kinds => AlertIdentifier is not null
+        ? []
+        :
+        [
+            new ChoiceItem(text["KindPrice"].Value, new AlertDraft(Item.Path, null, null).ToPath(), !IsChange, "nofollow"),
+            new ChoiceItem(text["KindChange"].Value, new AlertDraft(Item.Path, FirstChange.Key, MovePercentages[0]).ToPath(), IsChange, "nofollow"),
+        ];
+
+    public IReadOnlyList<SelectListItem> Choices =>
+        [.. AlertChoice.All.Where(choice => choice.IsPercentage).Select(choice => new SelectListItem(alertText.Choice(choice), choice.Key, choice.Key == Draft.ChoiceKey))];
+
+    /// <summary>The sizes of a move; one that was saved with another size is offered as well.</summary>
+    public IReadOnlyList<SelectListItem> Percentages => [.. MovePercentages
+        .Union(Draft.TryReadThreshold(out var own) ? [own.ToString("0.####", CultureInfo.InvariantCulture)] : [])
+        .Select(value => new SelectListItem(value + "%", value, value == Draft.Threshold))];
+
+    /// <summary>Prices around the price now.</summary>
+    public IReadOnlyList<AlertPriceSuggestion> SuggestedPrices => [.. options.Value.SuggestedPriceChangesPercent
+        .Select(percent => (Percent: percent, Threshold: SuggestThreshold(Item.ReferencePrice, percent)))
+        .Where(suggestion => suggestion.Threshold is not null)
+        .DistinctBy(suggestion => suggestion.Threshold)
+        .Select(suggestion => new AlertPriceSuggestion(
+            formatter.FormatChangePercent(suggestion.Percent).Replace(".0", string.Empty, StringComparison.Ordinal),
+            suggestion.Threshold!,
+            (Draft with { ItemPath = Item.Path, ChoiceKey = AlertDraft.PriceValue, Threshold = suggestion.Threshold }).ToPath(),
+            suggestion.Threshold == Draft.Threshold))];
+
+    private static AlertChoice FirstChange => AlertChoice.All.First(choice => choice.IsPercentage);
+
+    private IReadOnlyList<string> MovePercentages => [.. options.Value.SuggestedMovesPercent.Select(percent => percent.ToString(CultureInfo.InvariantCulture))];
 
     protected override string PageTitle => text["Title"].Value;
 
@@ -58,7 +95,7 @@ public sealed class AlertFormModel(
     {
         if (alertIdentifier is { } identifier)
         {
-            return await LoadAlertAsync(identifier, cancellationToken) ?? Page();
+            return await LoadAlertAsync(identifier, cancellationToken) ?? await ShowAsync(cancellationToken);
         }
 
         Draft = AlertDraft.Read(name => Request.Query[name]);
@@ -68,9 +105,10 @@ public sealed class AlertFormModel(
         }
 
         Item = item;
+        Draft = Draft.Towards(item);
         if (Draft.Threshold is null)
         {
-            Draft = Draft with { ItemPath = item.Path, ChoiceKey = AlertChoice.All[0].Key, Threshold = SuggestThreshold(item.ReferencePrice) };
+            Draft = Draft with { ItemPath = item.Path, ChoiceKey = AlertChoice.All[0].Key, Threshold = SuggestThreshold(item.ReferencePrice, -options.Value.SuggestedPriceDropPercent) };
         }
         else if (await alertService.CheckAsync(Draft, cancellationToken) is not AlertSaveStatus.Saved and var refusal)
         {
@@ -81,7 +119,7 @@ public sealed class AlertFormModel(
             AddError(AlertSaveStatus.LimitReached);
         }
 
-        return Page();
+        return await ShowAsync(cancellationToken);
     }
 
     public async Task<IActionResult> OnPostAsync(
@@ -102,24 +140,35 @@ public sealed class AlertFormModel(
         }
 
         Item = item;
+        Draft = Draft.Towards(item);
         return UserIdentifier is { } user
-            ? Answer(await alertService.CreateAsync(user, Draft, cancellationToken))
+            ? await AnswerAsync(await alertService.CreateAsync(user, Draft, cancellationToken), cancellationToken)
             : await SendLinkAsync(cancellationToken);
     }
 
-    private static string? SuggestThreshold(decimal? price, int dropPercent)
+    private static string? SuggestThreshold(decimal? price, int changePercent)
     {
         if (price is not { } current)
         {
             return null;
         }
 
-        var target = current * (100 - dropPercent) / 100m;
-        var rounded = Math.Round(target, target >= WholeAmountFrom ? 0 : SmallPriceDecimals, MidpointRounding.ToZero);
-        return (rounded > 0m && rounded < current ? rounded : null as decimal?)?.ToString("0.##", CultureInfo.InvariantCulture);
+        var target = current * (100 + changePercent) / 100m;
+        var rounded = Math.Round(target, target >= WholeAmountFrom ? 0 : SmallPriceDecimals, changePercent < 0 ? MidpointRounding.ToZero : MidpointRounding.AwayFromZero);
+        return (rounded > 0m && rounded != current ? rounded : null as decimal?)?.ToString("0.##", CultureInfo.InvariantCulture);
     }
 
-    private string? SuggestThreshold(decimal? price) => SuggestThreshold(price, options.Value.SuggestedPriceDropPercent);
+    private async Task<IActionResult> ShowAsync(CancellationToken cancellationToken)
+    {
+        decimal? target = !IsChange && Draft.TryReadThreshold(out var price) ? price : null;
+        Card = new AlertItemCard(
+            Item,
+            pictureColour.GetHueStep(Item.ImageSourceUrl, Item.GameSlug),
+            CurrentPrice,
+            await graphReader.ReadAsync(Item, target ?? (IsChange ? null : Item.ReferencePrice), cancellationToken),
+            CanSetPrice: !IsChange);
+        return Page();
+    }
 
     private async Task<IActionResult> SendLinkAsync(CancellationToken cancellationToken)
     {
@@ -135,7 +184,7 @@ public sealed class AlertFormModel(
 
         if (!ModelState.IsValid)
         {
-            return Page();
+            return await ShowAsync(cancellationToken);
         }
 
         if (await magicLinkService.RequestAsync(address, (Draft with { ItemPath = Item.Path }).ToPath(), alertText.Summary(Draft, Item), HttpContext))
@@ -145,7 +194,7 @@ public sealed class AlertFormModel(
 
         ModelState.AddModelError(SignInModel.EmailField, text["TooManyLinks"].Value);
         Response.StatusCode = StatusCodes.Status429TooManyRequests;
-        return Page();
+        return await ShowAsync(cancellationToken);
     }
 
     private async Task<IActionResult> SaveChangeAsync(long identifier, CancellationToken cancellationToken)
@@ -156,8 +205,8 @@ public sealed class AlertFormModel(
             return refused;
         }
 
-        Draft = draft;
-        return Answer(await alertService.UpdateAsync(UserIdentifier!.Value, identifier, draft, cancellationToken));
+        Draft = draft.Towards(Item);
+        return await AnswerAsync(await alertService.UpdateAsync(UserIdentifier!.Value, identifier, Draft, cancellationToken), cancellationToken);
     }
 
     /// <summary>Fills the page from a stored alert. The result is null when that worked.</summary>
@@ -185,7 +234,7 @@ public sealed class AlertFormModel(
         return null;
     }
 
-    private IActionResult Answer(AlertSaveStatus status)
+    private async Task<IActionResult> AnswerAsync(AlertSaveStatus status, CancellationToken cancellationToken)
     {
         switch (status)
         {
@@ -197,7 +246,7 @@ public sealed class AlertFormModel(
                 return SeeOther(AccountPaths.Settings);
             default:
                 AddError(status);
-                return Page();
+                return await ShowAsync(cancellationToken);
         }
     }
 
@@ -208,7 +257,7 @@ public sealed class AlertFormModel(
             AlertSaveStatus.ConditionInvalid => (AlertDraft.ChoiceParameter, text["ConditionInvalid"].Value),
             AlertSaveStatus.AlreadyReached => (AlertDraft.ThresholdParameter, Draft.PriceBasis == AlertPriceBasis.LowestAsk
                 ? text["AlreadyReachedLowest"].Value
-                : text[Draft.Choice?.ConditionType == AlertConditionType.PriceAbove ? "AlreadyAbove" : "AlreadyBelow", CurrentPrice].Value),
+                : text["AlreadyReached", CurrentPrice].Value),
             AlertSaveStatus.LimitReached => (string.Empty, text["LimitReached", planOptions.Value.MaximumAlerts].Value),
             _ => (AlertDraft.ThresholdParameter, text[Draft.Choice is { IsPercentage: true } ? "PercentageInvalid" : "PriceInvalid"].Value),
         };

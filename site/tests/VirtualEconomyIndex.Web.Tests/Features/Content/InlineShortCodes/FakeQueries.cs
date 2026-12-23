@@ -46,13 +46,15 @@ internal sealed class FakeMarketplacePageQuery(MarketplacePageReadModel? result)
         Task.FromResult(result is not null && result.Marketplace.Slug == marketplaceSlug ? result : null);
 }
 
-internal sealed class FakeMarketplaceListQuery(int count) : IMarketplaceListQuery
+/// <summary>Two games that are sold on the same marketplaces.</summary>
+internal sealed class FakeGameMarketplacesQuery(int count) : IGameMarketplacesQuery
 {
-    public Task<MarketplaceListReadModel> GetAsync(CancellationToken cancellationToken) =>
-        Task.FromResult(new MarketplaceListReadModel(
-            [.. Enumerable.Range(0, count).Select(position => new MarketplaceListEntryReadModel(
-                (short)position, "Name" + position, "Name " + position, "name-" + position, "https://example.test",
-                VirtualEconomyIndex.Domain.Pricing.MarketplaceType.PeerToPeer, InlineShortCodeTestSupport.MarketplacePage("name-" + position, "N").Fees, 0, 0, 0m, null))]));
+    public Task<IReadOnlyList<GameMarketplacesReadModel>> GetAsync(CancellationToken cancellationToken)
+    {
+        GameMarketplaceReadModel[] places = [.. Enumerable.Range(0, count).Select(position =>
+            new GameMarketplaceReadModel((short)position, "Name " + position, "name-" + position, 1, 0, 0m, DateTime.UnixEpoch))];
+        return Task.FromResult<IReadOnlyList<GameMarketplacesReadModel>>([new("cs2", "Counter-Strike 2", places), new("rust", "Rust", places)]);
+    }
 }
 
 internal sealed class FakeGameHubQuery(GameHubReadModel? result) : IGameHubQuery

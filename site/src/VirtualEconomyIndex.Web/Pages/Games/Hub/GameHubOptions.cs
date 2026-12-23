@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using VirtualEconomyIndex.Domain.Catalogue;
 
 namespace VirtualEconomyIndex.Web.Pages.Games.Hub;
 
@@ -39,10 +40,16 @@ public sealed class GameHubOptions
     public int RisingItemCount { get; set; } = 9;
 
     /// <summary>The lowest price of those items in the currency of the game, by game slug, so that a move of one coin is not the news of the week. 1 for a game not named.</summary>
-    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000, ["rs3"] = 1000, ["pokemon"] = 10, ["yu-gi-oh"] = 10 };
+    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000, ["albion"] = 1000, ["rs3"] = 1000, ["pokemon"] = 10, ["yu-gi-oh"] = 10 };
 
     /// <summary>The games whose items come from the calculated list of gainers, because their offers for rarely traded items jump without any news in it.</summary>
-    public IReadOnlyList<string> RisingItemsFromMovers { get; set; } = ["ffxiv", "eve"];
+    public IReadOnlyList<string> RisingItemsFromMovers { get; set; } = ["ffxiv", "eve", "albion"];
+
+    /// <summary>
+    /// The games whose source names a price but not how many are for sale. Their items cannot be ranked by the money listed for them,
+    /// so the hub has no market map and no budget row.
+    /// </summary>
+    public IReadOnlyList<string> GamesWithoutListedQuantity { get; set; } = ["albion"];
 
     /// <summary>
     /// The games whose category cards name the dearest item of the category, with the days with trades that item needs in the
@@ -105,6 +112,14 @@ public sealed class GameHubOptions
     /// <summary>The "Surprise me" stage shows the item with this rank by listed value, so not one the page opens with.</summary>
     [Range(1, 200)]
     public int SurprisePictureRank { get; set; } = 8;
+
+    /// <summary>The picture of the "Surprise me" stage by game slug, one of our own drawings, for a game whose items give none.</summary>
+    public Dictionary<string, string> SurpriseDrawings { get; } = new(StringComparer.Ordinal)
+    {
+        ["mtg"] = ItemDrawing.KeyOf("pack", "teal"),
+        ["osrs"] = ItemDrawing.KeyOf("potion", "red"),
+        ["rs3"] = ItemDrawing.KeyOf("crown", "blue"),
+    };
 
     /// <summary>With fewer items than this the hub has no budget row.</summary>
     [Range(2, 60)]

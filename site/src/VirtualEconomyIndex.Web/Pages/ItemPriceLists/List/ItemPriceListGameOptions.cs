@@ -25,6 +25,9 @@ public sealed class ItemPriceListGameOptions
     [Range(1, 1000000)]
     public int UnitsPerTradedValue { get; set; } = 1;
 
+    /// <summary>The days of the long price change of a list.</summary>
+    public int ChangeWindowDaysOf(string listSlug) => Lists[listSlug].ChangeWindowDays ?? ChangeWindowDays;
+
     /// <summary>The colour of the game on its stages: a hue step of the design system.</summary>
     [Range(0, ItemTintColour.HueCount - 1)]
     public int Tint { get; set; }

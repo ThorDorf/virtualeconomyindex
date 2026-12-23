@@ -1,0 +1,21 @@
+@* The outer drawing has no view box, so the level and its handle keep their shape while the line is stretched. *@
+@model (VirtualEconomyIndex.Web.Features.Accounts.Alerts.AlertGraph Graph, bool CanSetPrice)
+@{
+  string Text(decimal value) => value.ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+  var level = Model.Graph.TargetPosition is { } position ? Text(position) + "%" : null;
+}
+<svg class="alert-graph" aria-hidden="true" focusable="false" data-alert-graph data-low="@Text(Model.Graph.Low)" data-high="@Text(Model.Graph.High)">
+  <svg viewBox="0 0 @VirtualEconomyIndex.Web.Features.Accounts.Alerts.AlertGraph.Width @VirtualEconomyIndex.Web.Features.Accounts.Alerts.AlertGraph.Height" width="100%" height="100%" preserveAspectRatio="none">
+    <polygon class="alert-graph__ground" points="@Model.Graph.Ground" />
+    <polyline class="alert-graph__line" points="@Model.Graph.Line" />
+  </svg>
+  @if (level is not null)
+  {
+    <line class="alert-graph__level" x1="0" x2="100%" y1="@level" y2="@level" data-level />
+    @if (Model.CanSetPrice)
+    {
+      <svg class="alert-graph__handle" x="88%" y="@level" data-level><circle r="15" /><path d="M-4-3 0-7l4 4M-4 3l4 4 4-4" /></svg>
+      <rect class="alert-graph__grip" width="100%" height="44" y="@level" data-level />
+    }
+  }
+</svg>

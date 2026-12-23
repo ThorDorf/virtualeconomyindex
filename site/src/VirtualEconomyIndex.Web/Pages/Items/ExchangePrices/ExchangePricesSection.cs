@@ -10,7 +10,8 @@ namespace VirtualEconomyIndex.Web.Pages.Items.ExchangePrices;
 
 /// <summary>
 /// The price in each market of a game that has several of its own, cheapest first: the data centres of Final Fantasy XIV, the trade
-/// hubs of EVE Online. They are places in the game, so there is no link to a shop. A game with one market has no such section.
+/// hubs of EVE Online. They are places in the game, so there is no link to a shop. A game with one market has no such section, but
+/// a price that players reported in one market only has: the visitor must see where and when.
 /// </summary>
 public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLocalizer<ExchangePricesSection> text, RouteMapBuilder routeMaps) : IPageSection<ItemPageContext>
 {
@@ -23,7 +24,8 @@ public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLo
     public ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (formatter.PricesAreConvertible || context.Comparison is not { Rows.Count: >= MinimumMarkets } comparison)
+        if (formatter.PricesAreConvertible || context.Comparison is not { Rows.Count: > 0 } comparison
+            || (comparison.Rows.Count < MinimumMarkets && comparison.Rows[0].ReportedAtUtc is null))
         {
             return ValueTask.FromResult<object?>(null);
         }
@@ -35,7 +37,7 @@ public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLo
                 row.MarketplaceName,
                 formatter.FormatPrice(row.ListedAsk.Amount),
                 row.HighestBuyOrderPrice is { } bid ? formatter.FormatPrice(bid.Amount) : null,
-                new DateTimeOffset(DateTime.SpecifyKind(row.ListedAsk.ObservedAtUtc, DateTimeKind.Utc))))
+                new DateTimeOffset(DateTime.SpecifyKind(row.ReportedAtUtc ?? row.ListedAsk.ObservedAtUtc, DateTimeKind.Utc))))
             .ToList();
 
         List<ColumnDefinition> columns =
@@ -49,12 +51,12 @@ public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLo
         }
 
         columns.Add(new("updated", text["ColumnUpdated"].Value, Numeric: true, Priority: 2));
-        return ValueTask.FromResult<object?>(new ExchangePricesSectionModel(text["Heading." + gameSlug].Value, text["Note." + gameSlug].Value, columns, rows, routeMaps.Build(gameSlug, comparison.Rows)));
+        return ValueTask.FromResult<object?>(new ExchangePricesSectionModel(text["Heading." + gameSlug].Value, text["Note." + gameSlug].Value, columns, rows, routeMaps.Build(gameSlug, comparison.Rows, context.SelectedVariant?.ReferencePrice?.Amount)));
     }
 }
 
 /// <summary>The model of <c>_ExchangePrices.cshtml</c>.</summary>
 public sealed record ExchangePricesSectionModel(string Heading, string Note, IReadOnlyList<ColumnDefinition> Columns, IReadOnlyList<ExchangePriceRow> Rows, RouteMapContent? Map = null);
 
-/// <summary>One market: its name, its lowest price, its highest buy order when it has them, and when that was confirmed.</summary>
+/// <summary>One market: its name, its lowest price, its highest buy order when it has them, and when a player or the source last saw that.</summary>
 public sealed record ExchangePriceRow(string Market, string LowestPrice, string? HighestBuyOrder, DateTimeOffset ObservedAt);

@@ -14,6 +14,8 @@ machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: reference-price  # metric key of the derived metric
 changelog:  # list of date and change
   - date: 2026-12-22
+    change: "Prices of Albion Online count for a day after a player saw them"
+  - date: 2026-12-22
     change: "With two marketplaces far apart, the lower ask counts"
   - date: 2026-12-18  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
@@ -41,7 +43,7 @@ Some games have a single source, such as an exchange run by the game itself. Its
 
 A marketplace counts when:
 
-1. its price was confirmed within the last [6 hours](/methodology/data-freshness/);
+1. its price was confirmed within the last [6 hours](/methodology/data-freshness/), or for Albion Online seen by a player within about a day;
 2. it has at least one of the item for sale;
 3. its lowest ask passes the filter below.
 

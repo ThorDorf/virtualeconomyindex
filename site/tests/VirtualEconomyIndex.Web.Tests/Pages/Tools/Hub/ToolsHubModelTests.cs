@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Pages.Tools.Hub;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
+using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Tools;
 
@@ -59,28 +60,62 @@ public sealed class ToolsHubModelTests
     }
 
     [Fact]
+    public async Task A_tool_on_another_page_follows_the_tool_pages()
+    {
+        var options = new ToolsOptions { LinkedTools = { ["cs2"] = [new LinkedToolOptions { Key = "ladder", Path = "/cs2/#ladder" }] } };
+        var model = CreateModel("cs2", [new FakeToolDescriptor("cs2", "first-tool", 1)], options: options);
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal(["/cs2/tools/first-tool/", "/cs2/#ladder"], model.Cards.Select(card => card.Url));
+        Assert.Equal("Linked:ladder:Title", model.Cards[1].Title);
+    }
+
+    [Fact]
     public void The_title_and_description_stay_within_the_length_limits()
     {
         var assembly = typeof(ToolsHubModel).Assembly;
         var resources = new ResourceManager("VirtualEconomyIndex.Web.Resources.Pages.Tools.Hub.ToolsHubModel", assembly);
 
-        var title = resources.GetString("Title", CultureInfo.InvariantCulture);
-        var description = resources.GetString("Description", CultureInfo.InvariantCulture);
+        foreach (var suffix in new[] { string.Empty, ".cs2" })
+        {
+            var title = string.Format(CultureInfo.InvariantCulture, resources.GetString("Title" + suffix, CultureInfo.InvariantCulture)!, "Old School RuneScape");
+            var description = string.Format(CultureInfo.InvariantCulture, resources.GetString("Description" + suffix, CultureInfo.InvariantCulture)!, "Old School RuneScape");
+            Assert.True(title.Length <= 60, $"The title has {title.Length} characters.");
+            Assert.True(description.Length <= 155, $"The description has {description.Length} characters.");
+        }
+    }
 
-        Assert.NotNull(title);
-        Assert.NotNull(description);
-        Assert.True(title.Length <= 60, $"The title has {title.Length} characters.");
-        Assert.True(description.Length <= 155, $"The description has {description.Length} characters.");
+    [Fact]
+    public async Task A_card_shows_the_answer_of_its_tool_and_otherwise_its_sentence()
+    {
+        var model = CreateModel(
+            "cs2",
+            [new FakeToolDescriptor("cs2", "answered", 1), new FakeToolDescriptor("cs2", "silent", 2)],
+            highlights: [new FakeHighlight("answered", new ToolHighlight("Now", "$5.00")), new FakeHighlight("silent", null), new FakeHighlight("elsewhere", new ToolHighlight("Now", "$1.00"))]);
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal(["$5.00", null], model.Cards.Select(card => card.Highlight?.Value));
+    }
+
+    private sealed class FakeHighlight(string toolSlug, ToolHighlight? answer) : IToolHighlight
+    {
+        public string ToolSlug => toolSlug;
+
+        public Task<ToolHighlight?> GetAsync(string gameSlug, CancellationToken cancellationToken) => Task.FromResult(answer);
     }
 
     private static ToolsHubModel CreateModel(
         string gameSlug,
         IReadOnlyList<IToolDescriptor> descriptors,
-        IReadOnlyList<GameListEntryReadModel>? releasedGames = null)
+        IReadOnlyList<GameListEntryReadModel>? releasedGames = null,
+        ToolsOptions? options = null,
+        IReadOnlyList<IToolHighlight>? highlights = null)
     {
         var games = releasedGames ?? [new GameListEntryReadModel(7, "cs2", "Counter-Strike 2", "CS2", 10)];
-        var context = ToolTestSupport.Context(new FakeGameListQuery(games), new KeyLocalizerFactory(), new KeyLocalizer<ToolShared>(), descriptors);
-        var model = new ToolsHubModel(context, new KeyLocalizer<ToolsHubModel>())
+        var context = ToolTestSupport.Context(new FakeGameListQuery(games), new KeyLocalizerFactory(), new KeyLocalizer<ToolShared>(), descriptors, options);
+        var model = new ToolsHubModel(context, highlights ?? [], new FakeItemPictureColour(), new KeyLocalizer<ToolsHubModel>())
         {
             GameSlug = gameSlug,
             PageContext = new PageContext

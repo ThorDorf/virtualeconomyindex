@@ -44,6 +44,29 @@ public static class IndexDailyCloseRules
     }
 
     /// <summary>
+    /// Whether a move that is too large for the gate has proved real (task ING-073): the close has its coverage and live
+    /// marketplaces, and so many days in a row before it, <see cref="IndexDailyCloseJobOptions.ConfirmingCloses"/>, have a
+    /// provisional close with enough coverage no further from it than the largest daily change. A single wrong day has no such days after it.
+    /// </summary>
+    public static bool IsConfirmedMove(
+        decimal close,
+        DateOnly day,
+        decimal coveragePercent,
+        int liveMarketplaces,
+        IReadOnlyCollection<ProvisionalDailyClose> earlierProvisionalCloses,
+        IndexDailyCloseJobOptions options,
+        bool isInGameExchange = false)
+    {
+        ArgumentNullException.ThrowIfNull(earlierProvisionalCloses);
+        ArgumentNullException.ThrowIfNull(options);
+        return EvaluateGate(close, coveragePercent, liveMarketplaces, null, options, isInGameExchange).Passed
+            && Enumerable.Range(1, options.ConfirmingCloses).All(daysBefore => earlierProvisionalCloses.Any(earlier =>
+                earlier.Day == day.AddDays(-daysBefore)
+                && earlier.CoveragePercent >= options.MinimumPricedConstituentPercent
+                && EvaluateGate(close, coveragePercent, liveMarketplaces, earlier.Value, options, isInGameExchange).Passed));
+    }
+
+    /// <summary>
     /// The weights of a rebalance through <see cref="IndexWeightingCalculator"/>: <c>Equal</c> gives equal weights; any other
     /// weighting is proportional to the weighting values, capped at <paramref name="maximumWeightPercent"/> (the definition's
     /// <c>Rule:MaximumWeightPercent</c>; no cap when absent).

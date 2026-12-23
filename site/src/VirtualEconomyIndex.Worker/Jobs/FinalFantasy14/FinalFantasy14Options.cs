@@ -28,6 +28,10 @@ public sealed class FinalFantasy14Options
     [Range(1, 1000)]
     public int BatchSize { get; set; }
 
+    /// <summary>A step stops reading the item list, and starts no writing, with less time left than this: a batch of items still needs it.</summary>
+    [Range(0, 100)]
+    public int SecondsKeptForWriting { get; set; }
+
     /// <summary>The connector of the one data centre whose sales become the price history and the traded value.</summary>
     [Required]
     public string HistoryConnectorName { get; set; } = string.Empty;

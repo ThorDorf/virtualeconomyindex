@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.Discovery;
@@ -19,5 +20,17 @@ public static class ToolsDiscoveryPaths
         ArgumentNullException.ThrowIfNull(descriptor);
 
         return $"{HubPath(descriptor.GameSlug)}{descriptor.ToolSlug}/";
+    }
+
+    /// <summary>The tools of released games; the pages of the others answer 404.</summary>
+    internal static async Task<IReadOnlyList<IToolDescriptor>> ReleasedAsync(IReadOnlyList<IToolDescriptor> descriptors, IGameListQuery gameListQuery, CancellationToken cancellationToken)
+    {
+        if (descriptors.Count == 0)
+        {
+            return [];
+        }
+
+        var games = (await gameListQuery.GetAsync(cancellationToken)).Games.Select(game => game.Slug).ToHashSet(StringComparer.Ordinal);
+        return [.. descriptors.Where(descriptor => games.Contains(descriptor.GameSlug))];
     }
 }

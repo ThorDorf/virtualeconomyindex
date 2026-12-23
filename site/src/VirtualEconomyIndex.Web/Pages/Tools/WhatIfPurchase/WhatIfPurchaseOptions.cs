@@ -11,11 +11,11 @@ public sealed class WhatIfPurchaseOptions
     [Range(30, 3650)]
     public int MaximumDays { get; set; }
 
-    /// <summary>The amount the form starts with and every example uses.</summary>
+    /// <summary>The amount the page opens with and every example uses, for a game that names none.</summary>
     [Range(1, 100_000_000)]
     public long DefaultAmountCents { get; set; }
 
-    /// <summary>The amounts a visitor can choose, in cents.</summary>
+    /// <summary>The amounts a visitor can choose, in cents, for a game that names none.</summary>
     [MinLength(1)]
     public IList<long> AmountsCents { get; } = [];
 
@@ -27,9 +27,13 @@ public sealed class WhatIfPurchaseOptions
     [Range(typeof(decimal), "1", "10000")]
     public decimal MaximumDailyChangePercent { get; set; } = 50m;
 
-    /// <summary>The slugs of the well-known items the page can open with, the best known first.</summary>
+    /// <summary>The games that have the tool, by game slug: those whose price history goes back months.</summary>
     [MinLength(1)]
-    public IList<string> OpeningItems { get; } = [];
+    public IDictionary<string, WhatIfPurchaseGameOptions> Games { get; } = new Dictionary<string, WhatIfPurchaseGameOptions>(StringComparer.Ordinal);
+
+    /// <summary>How many of the most valuable items of a game are tried after its well-known ones.</summary>
+    [Range(0, 30)]
+    public int ValuableOpeningItems { get; set; } = 6;
 
     /// <summary>The page opens with the first of them that has a price this many days ago.</summary>
     [Range(1, 3650)]

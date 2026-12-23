@@ -560,6 +560,12 @@
   line-height: 1.15;
 }
 
+.tool-card__answer strong {
+  display: block;
+  font-size: var(--text-heading-2);
+  line-height: 1.2;
+}
+
 .tool-card:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -627,6 +633,23 @@
   .tool-strip__search input {
     width: 5.5rem;
     background: color-mix(in oklch, var(--color-ink) 7%, transparent);
+  }
+
+  /* While it is written in, the field takes the place of the words beside it; afterwards it stays wide enough for its text. */
+  .tool-strip__search input:not(:placeholder-shown) {
+    width: 9rem;
+  }
+
+  .tool-strip__head:has(input:focus) .tool-strip__groups {
+    display: none;
+  }
+
+  .tool-strip__head:has(input:focus) .tool-strip__search {
+    flex: 1;
+  }
+
+  .tool-strip__search input:focus {
+    width: 100%;
   }
 
   .tool-rows-pair {

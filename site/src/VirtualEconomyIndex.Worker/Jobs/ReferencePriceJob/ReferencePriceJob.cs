@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Worker.CacheInvalidation;
+using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob.Evidence;
 using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
@@ -16,7 +17,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 /// <c>ReferencePrice:FullRecalculationMinutes</c>, recomputes every variant with a summary, which is what notices a price going
 /// stale. Variants are walked in key order in batches of <c>ReferencePrice:BatchSize</c>; a step stops at its deadline and the
 /// next call resumes after the last variant written. The formulas are calls of <see cref="ReferencePriceCalculator"/> and
-/// <see cref="SpreadCalculator"/> (rule 10). After each batch's write the registered <see cref="IReferencePriceStep"/>s run.
+/// <see cref="SpreadCalculator"/> (rule 10); <see cref="PriceEvidenceFilter"/> then leaves out prices without evidence. After each batch's write the registered <see cref="IReferencePriceStep"/>s run.
 /// The last step writes the cache invalidation events of the run. Every write is an upsert, so a repeated step leaves the same
 /// rows; a failure is thrown, so the runner records <c>Failed</c> and the next call retries.
 /// </summary>
@@ -29,6 +30,7 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
     private static readonly TimeSpan ChangedSinceOverlap = TimeSpan.FromSeconds(60);
 
     private readonly IReferencePriceStore store;
+    private readonly PriceEvidenceFilter evidenceFilter;
     private readonly ICacheInvalidationEventWriter cacheInvalidationEventWriter;
     private readonly IReadOnlyList<IReferencePriceStep> steps;
     private readonly IOptions<ReferencePriceJobOptions> options;
@@ -38,6 +40,7 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
 
     public ReferencePriceJob(
         IReferencePriceStore store,
+        PriceEvidenceFilter evidenceFilter,
         ICacheInvalidationEventWriter cacheInvalidationEventWriter,
         IEnumerable<IReferencePriceStep> steps,
         IOptions<ReferencePriceJobOptions> options,
@@ -47,6 +50,7 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
     {
         ArgumentNullException.ThrowIfNull(steps);
         this.store = store;
+        this.evidenceFilter = evidenceFilter;
         this.cacheInvalidationEventWriter = cacheInvalidationEventWriter;
         this.steps = [.. steps.OrderBy(step => step.Order)];
         this.options = options;
@@ -201,7 +205,8 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
             rows.Add(Calculate(variant, [.. asksByVariant[variant]], rule, state.CalculatedAtUtc, close));
         }
 
-        await store.UpsertAsync(rows, cancellationToken).ConfigureAwait(false);
+        var believable = await evidenceFilter.FilterAsync(rows, asksByVariant, cancellationToken).ConfigureAwait(false);
+        await store.UpsertAsync(believable, cancellationToken).ConfigureAwait(false);
 
         foreach (var step in steps)
         {

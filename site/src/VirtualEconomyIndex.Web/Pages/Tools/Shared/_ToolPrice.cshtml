@@ -5,6 +5,6 @@
   <span class="tool-price__field" id="@(Model.Name)-part" data-part><span aria-hidden="true">$</span><input id="@Model.Name" name="@Model.Name" value="@Model.Text" inputmode="decimal" autocomplete="off" maxlength="12" size="8" aria-invalid="@(Model.Error is null ? null : "true")"></span>
   <span class="tool-price__slider" id="@(Model.Name)-slider" data-part>
     <input type="hidden" name="@ToolPriceScale.FormerPositionField(Model.Name)" value="@Model.Position">
-    <input class="tool-price__range" id="@ToolPriceScale.PositionField(Model.Name)" name="@ToolPriceScale.PositionField(Model.Name)" type="range" min="0" max="@ToolPriceScale.Steps" value="@Model.Position" aria-label="@Model.Label" aria-valuetext="$@Model.Text">
+    <input class="tool-price__range" id="@ToolPriceScale.PositionField(Model.Name)" name="@ToolPriceScale.PositionField(Model.Name)" type="range" min="0" max="@Model.Highest" value="@Model.Position" aria-label="@Model.Label" aria-valuetext="$@Model.Text">
   </span>
 </div>

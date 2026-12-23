@@ -105,6 +105,20 @@ public abstract class MoversPageModelBase(
             return NotFound();
         }
 
+        // A window without a row shows the shortest other one that has some, and is not offered as a choice.
+        var emptyWindows = new List<string>();
+        foreach (var other in MoversWindowKeys.All.Where(key => key != windowKey))
+        {
+            if (read.Rows.Count > 0)
+            {
+                break;
+            }
+
+            emptyWindows.Add(windowKey);
+            windowKey = other;
+            read = await moversQuery.GetAsync(gameSlug, other, Direction, cancellationToken) ?? read;
+        }
+
         var gainers = Direction == MoversDirection.Gainers;
         var barePath = gainers ? MoversPaths.Gainers(read.Game.Slug) : MoversPaths.Losers(read.Game.Slug);
         var windowText = text["Window." + windowKey].Value;
@@ -116,7 +130,8 @@ public abstract class MoversPageModelBase(
         OppositeLinkText = text[gainers ? "LosersLink" : "GainersLink"].Value;
         TableHeading = text[gainers ? "GainersTableHeading" : "LosersTableHeading"].Value;
         TableCaption = text[gainers ? "GainersCaption" : "LosersCaption", windowText].Value;
-        WindowChoices = MoversWindowKeys.All
+        WindowChoices = Rows.Count == 0 ? [] : MoversWindowKeys.All
+            .Where(key => !emptyWindows.Contains(key))
             .Select(key => new ChoiceItem(
                 text["WindowShort." + key].Value,
                 key == MoversWindowKeys.Hours24 ? barePath : barePath + "?" + WindowParameter + "=" + key,
@@ -137,15 +152,25 @@ public abstract class MoversPageModelBase(
             Columns = [.. Columns.Where(column => column.Key != ImageColumn)];
         }
 
+        var currencyCode = read.Game.NativeCurrencyCode;
         var rules = options.Value.RulesOf(read.Game.Slug);
-        var minimumPrice = displayFormatter.FormatPrice(rules.MinimumPrice);
+        var minimumPrice = displayFormatter.FormatPrice(rules.MinimumPrice, currencyCode);
         EligibilityText = rules is { MinimumTradedDays: { } tradedDays, MinimumDailyTradedValue: { } dailyValue }
-            ? text["EligibilityTradedFormat", tradedDays, displayFormatter.FormatMarketValue(dailyValue)].Value
+            ? text["EligibilityTradedFormat", tradedDays, displayFormatter.FormatMarketValue(dailyValue, currencyCode), minimumPrice].Value
+            : rules.MinimumTradedDays is { } daysWithTrades
+            ? text["EligibilityTradedDaysFormat", minimumPrice, daysWithTrades].Value
             : rules is { MinimumDailyTradedValue: { } tradedValue, SteadyPrices: not null }
-            ? text["EligibilityOfSteadyExchangeFormat", minimumPrice, displayFormatter.FormatPrice(tradedValue)].Value
+            ? text["EligibilityOfSteadyExchangeFormat", minimumPrice, displayFormatter.FormatPrice(tradedValue, currencyCode)].Value
+            : rules is { MinimumMarketplaces: 1, MinimumLiquidityScore: 0 }
+            ? text["EligibilityPriceFormat", minimumPrice].Value
             : rules.MinimumMarketplaces == 1
             ? text["EligibilityOfExchangeFormat", minimumPrice, rules.MinimumLiquidityScore].Value
             : text.ForGame("EligibilityFormat", read.Game.ShortName, minimumPrice, rules.MinimumMarketplaces, rules.MinimumLiquidityScore);
+
+        if (rules is { MinimumTradedDays: not null, MinimumLiquidityScore: > 0 })
+        {
+            EligibilityText += " " + text["EligibilityLiquidityFormat", rules.MinimumLiquidityScore].Value;
+        }
 
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -160,7 +185,7 @@ public abstract class MoversPageModelBase(
         Cards = Rows
             .Skip(1)
             .Take(MaximumCards)
-            .Select(row => new ItemGridEntry(row.ItemName, PathOf(row), row.ImageSourceUrl, row.Price.Amount, row.ChangePercent, windowText, Note: ItemGridEntry.NoteOf(VariantLabels.Shown(row.VariantLabel)), Tint: pictureColour.GetHueStep(row.ImageSourceUrl, read.Game.Slug), WatchPath: ItemPageBodyBuilder.VariantPath(read.Game.Slug, row.ItemSlug, row.VariantSlug)))
+            .Select(row => new ItemGridEntry(row.ItemName, PathOf(row), row.ImageSourceUrl, row.Price.Amount, row.ChangePercent, windowText, Note: ItemGridEntry.NoteOf(VariantLabels.Shown(row.VariantLabel)), Tint: pictureColour.GetHueStep(row.ImageSourceUrl, read.Game.Slug), WatchPath: ItemPageBodyBuilder.VariantPath(read.Game.Slug, row.ItemSlug, row.VariantSlug), CurrencyCode: currencyCode))
             .ToList();
 
         this.SetPageType(WebPageTypes.Movers);
@@ -207,7 +232,7 @@ public abstract class MoversPageModelBase(
             ImageAlternativeText = NameOf(largest),
             Tint = pictureColour.GetHueStep(largest.ImageSourceUrl, Read.Game.Slug),
             Number = displayFormatter.FormatChangePercent(largest.ChangePercent),
-            Note = text[Direction == MoversDirection.Gainers ? "GainersStageNote" : "LosersStageNote", NameOf(largest), displayFormatter.FormatPrice(largest.Price.Amount), windowText].Value,
+            Note = text[Direction == MoversDirection.Gainers ? "GainersStageNote" : "LosersStageNote", NameOf(largest), displayFormatter.FormatPrice(largest.Price.Amount, Read.Game.NativeCurrencyCode), windowText].Value,
             ActionText = text.ForGame("StageAction", Read.Game.ShortName),
             ActionUrl = PathOf(largest),
         };

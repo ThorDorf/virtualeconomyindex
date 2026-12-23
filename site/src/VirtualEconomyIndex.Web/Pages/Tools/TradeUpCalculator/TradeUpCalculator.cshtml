@@ -27,7 +27,7 @@
     _ => new ToolAnswer(Text["CostLabel"].Value, Dollars(result.CostCents), [], Text["Unpriced", result.UnpricedOutcomeCount].Value),
   };
   ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(Model.Tint, answer);
-  var results = new ToolResults(Text["CardsHeading", Model.Outcomes.Count].Value, Model.Outcomes
+  var results = new ToolResults((Model.Outcomes.Count == 1 ? Text["CardsHeadingOne"] : Text["CardsHeading", Model.Outcomes.Count]).Value, Model.Outcomes
     .OrderByDescending(row => row.Outcome.PriceCents)
     .Select(row => new ToolStripItem(
       row.Outcome.ItemKey,

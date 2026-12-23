@@ -29,6 +29,8 @@
     priceBasis = ofGame.ResourceNotFound ? Text["PriceBasisVariant", priceBasis, variantLabel].Value : ofGame.Value;
   }
 
+  var lead = Model.Sections.Select(section => section.Model).OfType<IItemStageLead>().Select(section => section.StageLead).FirstOrDefault(sentence => sentence is not null);
+
   // Beside the line stands the change over the days it draws; an old price has none.
   var periodChange = Model.HasCurrentPrice ? VirtualEconomyIndex.Web.Components.Stage.PeriodChange.Over(Model.History) : null;
   var trail = new List<BreadcrumbItem> { new(Text["BreadcrumbHome"].Value, "/") };
@@ -47,18 +49,22 @@
     {@Model.HeadingName}else if (Model.IsNameFirst)
     {@Model.HeadingKind<span class="visually-hidden"> | </span><span class="item-stage__kind">@Model.HeadingName</span>}else
     {<span class="item-stage__kind">@Model.HeadingKind<span class="visually-hidden"> | </span></span>@Model.HeadingName}</h1>
+    @if (lead is not null)
+    {
+      <p class="item-stage__lead">@lead</p>
+    }
     @if (Model.Rarity is not null)
     {
       <vc:rarity-badge grade="@Model.Rarity.Value" />
     }
   </div>
-  @if (Model.HasPicture)
-  {
-    <item-image class="item-stage__image" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
-  }
-  else if (Model.Card is not null)
+  @if (Model.Card is not null)
   {
     <div class="item-stage__cards"><vc:trading-card content="@Model.Card" /></div>
+  }
+  else if (Model.HasPicture)
+  {
+    <item-image class="item-stage__image" image-key="@item.Item.ImageSourceUrl" alt="@Model.ImageAlternativeText" size="512" priority="true" />
   }
   <div class="item-stage__foot">
     <section aria-label="@Text["PriceHeading"]">
@@ -81,8 +87,8 @@
       }
       @if (Model.HeadlineAmount is null)
       {
-        <p class="item-stage__empty">@Text["NoPrice"]</p>
-        <p class="item-stage__note">@Text["NoPriceDetail"]</p>
+        <p class="item-stage__empty">@(Model.OfferText ?? Text["NoPrice"].Value)</p>
+        <p class="item-stage__note">@Text[Model.OfferText is null ? "NoPriceDetail" : "OfferDetail"]</p>
       }
       else
       {
@@ -146,7 +152,11 @@
 @if (Model.VariantCells.Count > 1)
 {
   <section class="page-section" aria-labelledby="item-variants-heading">
-    <h2 id="item-variants-heading">@Text["VariantsHeading"]</h2>
+    <h2 id="item-variants-heading">@Text[Model.WearRange is null ? "VariantsHeading" : "WearHeading"]</h2>
+    @if (Model.WearRange is not null)
+    {
+      <partial name="~/Pages/Items/Provenance/_WearRange.cshtml" model="Model.WearRange" />
+    }
     <vc:variant-selector variants="@Model.VariantCells" current-variant="@Model.ShownVariantUrl" is-variant-page="@(Model.CurrentVariantUrl is not null)" />
   </section>
 }

@@ -22,7 +22,7 @@ public sealed class CasePriceHistorySection(
     IOptions<ChartSeriesOptions> chartSeriesOptions,
     TimeProvider timeProvider) : IPageSection<CasePageContext>
 {
-    public int Order => 500;
+    public int Order => 1340;
 
     public string PartialPath => "~/Pages/Items/PriceHistory/_PriceHistory.cshtml";
 

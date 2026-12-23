@@ -132,6 +132,20 @@ public sealed class SearchQueryTests
         Assert.Null(collection.Change7DaysPercent);
     }
 
+    [Theory]
+    [InlineData("cs2 redline")]
+    [InlineData("CS2 REDLINE")]
+    [InlineData("redline cs2")]
+    public async Task TheGameMayBeOneOfTheWords(string text)
+    {
+        await using var provider = CreateProvider();
+        var query = provider.GetRequiredService<ISearchQuery>();
+
+        var result = await query.GetAsync(text, null, null, 10, CancellationToken.None);
+
+        Assert.Equal(RedlineTitle, result.Results[0].Title);
+    }
+
     [Fact]
     public async Task DocumentTypeFilterReturnsOnlyTheCase()
     {

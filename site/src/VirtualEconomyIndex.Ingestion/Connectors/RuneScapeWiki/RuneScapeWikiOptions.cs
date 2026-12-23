@@ -13,6 +13,10 @@ public sealed class RuneScapeWikiOptions
     [Required]
     public string DailyVolumePath { get; set; } = string.Empty;
 
+    /// <summary>The same for one earlier day; <c>{0}</c> is its first second. Empty for a source without it.</summary>
+    [RegularExpression(@".*\{0\}.*")]
+    public string DayTradesPath { get; set; } = string.Empty;
+
     /// <summary>The item list.</summary>
     [Required]
     public string MappingPath { get; set; } = string.Empty;
@@ -21,6 +25,10 @@ public sealed class RuneScapeWikiOptions
     [Required]
     [RegularExpression(@".*\{0\}.*")]
     public string DailySeriesPath { get; set; } = string.Empty;
+
+    /// <summary>The guide price of each day of one item since the exchange opened; <c>{0}</c> is the item identifier. Empty for a game whose daily series reaches back far enough.</summary>
+    [RegularExpression(@"https://.*\{0\}.*")]
+    public string GuideSeriesUrl { get; set; } = string.Empty;
 
     /// <summary>The page of an item on the wiki, which every shown price links to; <c>{0}</c> is the item identifier.</summary>
     [Required]

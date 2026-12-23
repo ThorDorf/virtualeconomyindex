@@ -36,7 +36,7 @@ public sealed class ExchangeBoardBuilder(
         return new ExchangeBoardContent(
             text["BoardHeading", formatter.FormatCompactPrice(total)].Value,
             text["BoardNote", formatter.FormatCount(list.TotalItemCount, CountContext.Table), options.Value.VolumeWindowDays].Value,
-            text.ForGame("ColumnYear", gameSlug),
+            text.OfWindow("ColumnYear", gameSlug, game.ChangeWindowDaysOf(listSlug)),
             text.ForGame("ColumnDailyValue", gameSlug),
             [.. list.Rows.Take(maximumRows ?? list.Rows.Count).Select(row => BuildRow(row, game.UnitsPerTradedValue))],
             maximumRows is null ? null : new ChoiceItem(text.ForGame("BoardLink", gameSlug, list.Rows.Count), ItemPriceListReader.PathOf(gameSlug, listSlug)),

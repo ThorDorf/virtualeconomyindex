@@ -85,6 +85,12 @@ public sealed class ItemImageTagHelper : TagHelper
             return;
         }
 
+        var cardSourceSet = urlProvider.GetCardSourceSet(ImageKey);
+        if (cardSourceSet is not null)
+        {
+            classes += " item-image--card";
+        }
+
         var doubleUrl = urlProvider.GetUrl(ImageKey, Size * 2);
         var loading = Priority
             ? "loading=\"eager\" fetchpriority=\"high\" decoding=\"async\""
@@ -101,7 +107,13 @@ public sealed class ItemImageTagHelper : TagHelper
         output.TagMode = TagMode.StartTagOnly;
         output.Attributes.SetAttribute("class", classes);
         output.Attributes.SetAttribute("src", singleUrl);
-        if (doubleUrl is not null && doubleUrl != singleUrl)
+        if (cardSourceSet is not null)
+        {
+            // A card stands upright in the 4 to 3 box, so the browser chooses by the width of the box.
+            output.Attributes.SetAttribute("srcset", cardSourceSet);
+            output.Attributes.SetAttribute("sizes", (Priority ? string.Empty : "auto, ") + sizeText + "px");
+        }
+        else if (doubleUrl is not null && doubleUrl != singleUrl)
         {
             output.Attributes.SetAttribute("srcset", doubleUrl + " 2x");
         }

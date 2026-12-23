@@ -33,7 +33,10 @@ public sealed class WatchlistViewBuilder(
             .ThenByDescending(item => Math.Abs(item.ChangePercent24Hours ?? 0m))
             .ThenBy(item => item.ItemName, StringComparer.Ordinal)
             .ToList();
-        var missing = requestedPaths.Except(items.Select(item => item.Path), StringComparer.Ordinal).ToList();
+        var missing = requestedPaths
+            .Except(items.Select(item => item.Path), StringComparer.Ordinal)
+            .Select(path => new MissingWatchedItem(path, NameFromAddress(path)))
+            .ToList();
         return sorted.Count == 0
             ? new WatchlistView(BuildEmptyStage(text), null, null, [], missing)
             : new WatchlistView(
@@ -61,6 +64,16 @@ public sealed class WatchlistViewBuilder(
         var last = zero.LastIndexOf('0');
         var point = zero.IndexOf('.', StringComparison.Ordinal);
         return new StageNumberFormat(zero[..first], point < 0 ? 0 : last - point, zero[(last + 1)..]);
+    }
+
+    /// <summary>"/cs2/items/gone-forever/field-tested/" is "Gone forever, field tested": the catalogue no longer knows the name.</summary>
+    internal static string NameFromAddress(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+
+        // The game and the kind of page come first; the item and, for one version, the version follow.
+        var words = string.Join(", ", path.Trim('/').Split('/').Skip(2)).Replace('-', ' ');
+        return words.Length == 0 ? path : char.ToUpperInvariant(words[0]) + words[1..];
     }
 
     private StageContent BuildStage(WatchedItemReadModel item, DateOnly today, bool isOnlyItem)
@@ -135,8 +148,8 @@ public sealed class WatchlistViewBuilder(
                 ValueText = item.Price is null ? null : formatter.FormatPrice(item.Price, item.CurrencyCode),
             },
             item.VersionLabel,
-            item.ChangePercent24Hours is null ? null : ChangeText(item.ChangePercent24Hours.Value),
-            item.AddedOn >= today ? text["AddedToday"].Value : text["Since", ShortDate(item.AddedOn)].Value,
+            item.ChangePercent24Hours is { } change && formatter.GetChangeDirection(change) is ChangeDirection.Gain or ChangeDirection.Loss ? ChangeText(item.ChangePercent24Hours.Value) : null,
+            item.AddedOn >= today ? text["AddedToday"].Value : text[item.ChangePercentSinceAdded is null ? "Added" : "Since", ShortDate(item.AddedOn)].Value,
             item.ChangePercentSinceAdded is null ? null : ChangeText(item.ChangePercentSinceAdded.Value));
     }
 

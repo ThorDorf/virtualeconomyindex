@@ -6,7 +6,6 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
-using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Containers.Case;
 using VirtualEconomyIndex.Web.Pages.Containers.Contents;
 using VirtualEconomyIndex.Web.Tests.Hosting;
@@ -35,8 +34,21 @@ public sealed class ContentsSectionTests : IDisposable
         Assert.Null(model.Tiers[0].Items[0].Note);
         Assert.Equal(["Dear", "Cheap"], model.Tiers[1].Items.Select(item => item.Name));
         Assert.Equal(3m, model.Tiers[1].Items[0].Price);
-        Assert.Equal("Up to $9.00", model.Tiers[1].Items[0].Note);
+        Assert.Null(model.Tiers[1].Items[0].Note);
         Assert.Equal("/cs2/items/dear/", model.Tiers[1].Items[0].Url);
+    }
+
+    [Fact]
+    public async Task The_chance_of_an_item_is_said_once_for_the_rarity_unless_the_items_differ()
+    {
+        var model = await BuildAsync(
+            8,
+            Tier("Mil-Spec", 0.8m, Item("First", 1m, 1m) with { ItemProbability = 0.4m }, Item("Second", 1m, 1m) with { ItemProbability = 0.4m }),
+            Tier("Covert", 0.2m, Item("Third", 1m, 1m) with { ItemProbability = 0.15m }, Item("Fourth", 1m, 1m) with { ItemProbability = 0.05m }));
+
+        Assert.Equal([null, "40.0% each"], model!.Tiers.Select(tier => tier.EachChanceText));
+        Assert.All(model.Tiers[1].Items, item => Assert.Null(item.Note));
+        Assert.Equal(["5.0% chance", "15.0% chance"], model.Tiers[0].Items.Select(item => item.Note));
     }
 
     [Fact]
@@ -68,7 +80,6 @@ public sealed class ContentsSectionTests : IDisposable
     private async Task<ContentsModel?> BuildAsync(int shownPerRarity, params ContainerPageTierReadModel[] tiers)
     {
         var section = new ContentsSection(
-            factory.Services.GetRequiredService<IDisplayFormatter>(),
             ActivatorUtilities.CreateInstance<ItemChanceFormatter>(factory.Services),
             factory.Services.GetRequiredService<IStringLocalizer<ContentsSection>>(),
             Options.Create(new CasePageOptions { ContentsShownPerRarity = shownPerRarity }));

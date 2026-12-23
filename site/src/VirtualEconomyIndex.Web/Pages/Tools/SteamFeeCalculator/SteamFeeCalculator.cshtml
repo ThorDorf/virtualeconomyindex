@@ -18,7 +18,8 @@
       Text[Model.IsSellerAmount ? "BuyerPays" : "SellerReceives"].Value,
       Dollars(Model.IsSellerAmount ? result.Split.BuyerPaysCents : result.Split.SellerReceivesCents),
       [],
-      result.UnreachableBuyerPriceCents is { } entered ? Text["Unreachable", Dollars(entered), Dollars(result.Split.BuyerPaysCents)].Value : null)
+      result.UnreachableBuyerPriceCents is { } entered ? Text["Unreachable", Dollars(entered), Dollars(result.Split.BuyerPaysCents)].Value
+        : Model.HighestBuyerPriceCents is { } highest ? Text["Highest", Dollars(highest)].Value : null)
     : null;
   ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(PictureColour.GetHueStep(Model.Item?.Item.ImageSourceUrl), answer);
   var modes = new List<ChoiceItem>

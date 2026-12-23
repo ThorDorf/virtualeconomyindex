@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.TradingCard;
+using VirtualEconomyIndex.Web.Features.Images;
 
 namespace VirtualEconomyIndex.Web.Tests.Components.TradingCard;
 
@@ -53,6 +54,6 @@ public sealed class YuGiOhCardLooksTests
             .Build()
             .GetSection(TradingCardOptions.SectionName)
             .Bind(options);
-        return new TradingCardFactory(Options.Create(options));
+        return new TradingCardFactory(Options.Create(options), new ItemImageUrlProvider(Options.Create(new ItemImageOptions { SteamBaseUrl = "https://images.example.test/" })));
     }
 }

@@ -66,6 +66,11 @@
   opacity: 0.5;
 }
 
+/* The picture of a real trading card may be smaller but keeps its colours. */
+.budget-row[data-ready] li:not([data-current]) .budget-row__item:has([src*="cards.scryfall.io"]) {
+  opacity: 1;
+}
+
 .budget-row__slider {
   display: block;
   width: min(100%, 36rem);

@@ -7,8 +7,8 @@
       "BaseAddress": "https://prices.runescape.wiki/",
       "PollingIntervalSeconds": 300,
       "RateLimit": {
-        "TokenLimit": 20,
-        "TokensPerPeriod": 20,
+        "TokenLimit": 40,
+        "TokensPerPeriod": 40,
         "PeriodSeconds": 300
       },
       "MaximumItemsPerCycle": 10000,
@@ -19,8 +19,10 @@
       "TermsReviewedOnDate": "2026-12-22",
       "LatestPath": "api/v2/rs/latest",
       "DailyVolumePath": "api/v2/rs/24h",
+      "DayTradesPath": "api/v2/rs/24h?timestamp={0}",
       "MappingPath": "api/v2/rs/mapping",
       "DailySeriesPath": "api/v2/rs/timeseries?lookback=1y&id={0}",
+      "GuideSeriesUrl": "https://api.weirdgloop.org/exchange/history/rs/all?id={0}",
       "ItemUrlTemplate": "https://runescape.wiki/w/Special:Lookup?type=item&id={0}",
       "CurrencyCode": "RSCOINS",
       "MaximumPriceAgeHours": 336

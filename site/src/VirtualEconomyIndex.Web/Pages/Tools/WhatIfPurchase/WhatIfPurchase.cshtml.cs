@@ -27,6 +27,7 @@ public sealed class WhatIfPurchaseModel(
     ToolPageContext context,
     IItemPageQuery itemPageQuery,
     IPurchaseHistoryQuery purchaseHistoryQuery,
+    WhatIfPurchaseDays purchaseDays,
     IMoversQuery moversQuery,
     ToolItemPicker itemPicker,
     IDisplayFormatter formatter,
@@ -68,8 +69,12 @@ public sealed class WhatIfPurchaseModel(
 
     public ToolStrip? Strip { get; private set; }
 
-    /// <summary>The amount of the examples, in dollars.</summary>
-    public decimal DefaultAmount => options.Value.DefaultAmountCents / 100m;
+    /// <summary>The amount of the examples, in the currency of the page.</summary>
+    public decimal DefaultAmount => DefaultAmountCents / 100m;
+
+    private long DefaultAmountCents => GameSettings.DefaultAmountCents ?? options.Value.DefaultAmountCents;
+
+    private WhatIfPurchaseGameOptions GameSettings => options.Value.Games[GameSlug];
 
     /// <summary>The items whose price rose most, strongest first.</summary>
     public IReadOnlyList<WhatIfPurchaseOutcome> RisenExamples { get; private set; } = [];
@@ -96,7 +101,7 @@ public sealed class WhatIfPurchaseModel(
             Metadata.IndexState = IndexState.NoIndex;
         }
 
-        var amountCents = ToolInputReader.TryReadMoney(Request.Query[AmountField], MoneyAmountParser.MinimumCents, out var entered) ? entered : options.Value.DefaultAmountCents;
+        var amountCents = ToolInputReader.TryReadMoney(Request.Query[AmountField], MoneyAmountParser.MinimumCents, out var entered) ? entered : DefaultAmountCents;
         if (asked.Length > 0)
         {
             await AnswerAsync(asked, amountCents, firstDay, today, cancellationToken);
@@ -109,20 +114,40 @@ public sealed class WhatIfPurchaseModel(
         IReadOnlyList<KeyValuePair<string, string>> kept = Request.Query.ContainsKey(DateField) || Request.Query.ContainsKey(AmountField)
             ? [.. Day.Value is null ? Array.Empty<KeyValuePair<string, string>>() : [new(DateField, Day.Value)], new(AmountField, FormatAmount(amountCents))]
             : [];
-        Strip = await itemPicker.GetStripAsync(new ToolItemChoice(GameSlug, Item?.Item.Slug, kept), Request.Query, cancellationToken);
+        Strip = await itemPicker.GetStripAsync(WithHistory(firstDay, today) with { CurrentSlug = Item?.Item.Slug, Kept = kept }, Request.Query, cancellationToken);
         return Page();
     }
 
+    /// <summary>Offers only items that had a price before yesterday: every other tap would end without an answer.</summary>
+    private ToolItemChoice WithHistory(DateOnly firstDay, DateOnly today) => new(
+        GameSlug,
+        null,
+        [],
+        Filter: new ItemListFilter(null, null, null) { PricedBetween = (firstDay, today.AddDays(-2)) },
+        Selection: (slugs, token) => purchaseHistoryQuery.GetItemsWithHistoryAsync(GameIdentifier, slugs, firstDay, today.AddDays(-2), token));
+
     /// <summary>
-    /// Opens with the first well-known item that has a long history, or else with the one whose history is longest. The strongest
-    /// moves come last: they are often items nobody knows.
+    /// Opens with a well-known item, or else with a valuable one, or else with one of the strongest moves, which are often items nobody
+    /// knows. Of each kind the first with a long history is taken, or the one whose history is longest.
     /// </summary>
     private async Task OpenAsync(long amountCents, DateOnly firstDay, DateOnly today, CancellationToken cancellationToken)
     {
         var movers = RisenExamples.Concat(FallenExamples).Select(example => QueryHelpers.ParseQuery(example.Address)[ToolItemPicker.ItemField].ToString());
+        var valuable = await itemPicker.GetMostValuableAsync(WithHistory(firstDay, today), options.Value.ValuableOpeningItems, cancellationToken);
+        foreach (var candidates in new[] { GameSettings.OpeningItems, valuable, movers })
+        {
+            if (await OpenWithOneOfAsync(candidates, amountCents, firstDay, today, cancellationToken))
+            {
+                return;
+            }
+        }
+    }
+
+    private async Task<bool> OpenWithOneOfAsync(IEnumerable<string> candidates, long amountCents, DateOnly firstDay, DateOnly today, CancellationToken cancellationToken)
+    {
         var wanted = today.AddDays(-options.Value.OpeningHistoryDays);
         (string Item, DateOnly Start)? longest = null;
-        foreach (var example in options.Value.OpeningItems.Concat(movers))
+        foreach (var example in candidates.Distinct(StringComparer.Ordinal))
         {
             ForgetFieldErrors();
             await AnswerAsync(example, amountCents, firstDay, today, cancellationToken);
@@ -133,17 +158,20 @@ public sealed class WhatIfPurchaseModel(
 
             if (start <= wanted)
             {
-                return;
+                return true;
             }
 
             longest = longest is { } best && best.Start <= start ? best : (example, start);
         }
 
-        if (longest is { } found)
+        if (longest is not { } found)
         {
-            ForgetFieldErrors();
-            await AnswerAsync(found.Item, amountCents, firstDay, today, cancellationToken);
+            return false;
         }
+
+        ForgetFieldErrors();
+        await AnswerAsync(found.Item, amountCents, firstDay, today, cancellationToken);
+        return true;
     }
 
     public static DateTimeOffset AsMoment(DateOnly date) => new(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
@@ -175,8 +203,8 @@ public sealed class WhatIfPurchaseModel(
                 row.ItemName,
                 row.ImageSourceUrl,
                 itemUrl: null,
-                BuildAddress(row.ItemSlug, row.VariantSlug, date, options.Value.DefaultAmountCents),
-                options.Value.DefaultAmountCents,
+                BuildAddress(row.ItemSlug, row.VariantSlug, date, DefaultAmountCents),
+                DefaultAmountCents,
                 date,
                 days);
 
@@ -202,15 +230,18 @@ public sealed class WhatIfPurchaseModel(
             return;
         }
 
-        // The daily closes repeat the last known price for ever, so without a current price their end is not today's (PROD-5).
-        var days = variant.ReferencePrice is null
-            ? []
-            : await purchaseHistoryQuery.GetAsync(item.Game.Identifier, variant.Identifier, firstDay, cancellationToken);
-
-        // A jump on the last day may be one odd listing: nothing is worth that until a second day confirms it.
-        if (days.Count > 2 && IsJump(days[^2].Close, days[^1].Close))
+        var days = await purchaseDays.GetAsync(item, variant, firstDay, cancellationToken);
+        if (days.Count < 2 && !asked.Contains(VariantSeparator, StringComparison.Ordinal))
         {
-            days = [.. days.SkipLast(1)];
+            // Nobody asked for this version, so another one that has a history answers.
+            foreach (var other in item.Variants.Where(candidate => candidate.Identifier != variant.Identifier))
+            {
+                if (await purchaseDays.GetAsync(item, other, firstDay, cancellationToken) is { Count: > 1 } found)
+                {
+                    (Variant, variant, days) = (other, other, found);
+                    break;
+                }
+            }
         }
 
         // The last day is the latest price itself, so the day before it is the last one that can be bought on.
@@ -222,7 +253,7 @@ public sealed class WhatIfPurchaseModel(
 
         var purchase = DateOnly.TryParseExact(Request.Query[DateField], DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
             ? NearestDay(days, date)
-            : ClearStart(days);
+            : purchaseDays.ClearStart(days);
         var question = $"{item.Item.Slug}{VariantSeparator}{variant.Slug}";
         Outcome = Calculate(
             item.Item.Name,
@@ -238,7 +269,7 @@ public sealed class WhatIfPurchaseModel(
         }
 
         Day = (FormatField(purchase), FormatField(days[0].Date), FormatField(days[^2].Date));
-        Amounts = [.. options.Value.AmountsCents.Append(amountCents).Distinct().Order().Select(cents =>
+        Amounts = [.. (GameSettings.AmountsCents.Count > 0 ? GameSettings.AmountsCents : options.Value.AmountsCents).Append(amountCents).Distinct().Order().Select(cents =>
             new ChoiceItem(formatter.FormatPrice(cents / 100m).Replace(".00", string.Empty, StringComparison.Ordinal), Address(purchase, cents), cents == amountCents, "nofollow"))];
 
         var periods = options.Value.PeriodDays
@@ -263,31 +294,6 @@ public sealed class WhatIfPurchaseModel(
     /// <summary>The first day with a price on or after a date, but never the last day of all.</summary>
     private static DateOnly NearestDay(IReadOnlyList<PurchaseHistoryDayReadModel> days, DateOnly date) =>
         days.Take(days.Count - 1).FirstOrDefault(day => day.Date >= date)?.Date ?? days[^2].Date;
-
-    /// <summary>Whether a price moved further in one day than the configured limit.</summary>
-    private bool IsJump(decimal before, decimal after)
-    {
-        var limit = 1m + (options.Value.MaximumDailyChangePercent / 100m);
-        return after > before * limit || before > after * limit;
-    }
-
-    /// <summary>
-    /// The day the page opens with: the first one after the last jump that is too large for one day. Such a jump is a wrong price
-    /// far more often than a real one, and no example should rest on it.
-    /// </summary>
-    private DateOnly ClearStart(IReadOnlyList<PurchaseHistoryDayReadModel> days)
-    {
-        for (var index = days.Count - 1; index > 0; index--)
-        {
-            var (before, after) = (days[index - 1].Close, days[index].Close);
-            if (IsJump(before, after))
-            {
-                return days[index].Date;
-            }
-        }
-
-        return days[0].Date;
-    }
 
     /// <summary>Finds the variant of <c>item-slug.variant-slug</c>, or the default one of an item slug or name.</summary>
     private async Task<(ItemPageReadModel? Item, ItemPageVariantReadModel? Variant)> FindVariantAsync(string asked, CancellationToken cancellationToken)

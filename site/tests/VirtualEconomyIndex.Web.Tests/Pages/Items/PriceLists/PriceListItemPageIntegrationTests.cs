@@ -67,12 +67,12 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
             ["/osrs/items/maple-longbow/", "/osrs/items/rune-scimitar/"],
             main.QuerySelectorAll(".item-card a[href^='/osrs/items/']").Select(link => link.GetAttribute("href")!).Order(StringComparer.Ordinal));
 
-        // The stored quantity is 1 because the exchange tells none; no listings are claimed.
-        Assert.Contains(main.QuerySelectorAll("h2"), heading => heading.TextContent == "Price range");
+        // The stored quantity is 1 because the exchange tells none; no listings are claimed. One number alone is no price range.
+        Assert.DoesNotContain(main.QuerySelectorAll("h2"), heading => heading.TextContent == "Price range");
         Assert.DoesNotContain("Listings", main.TextContent, StringComparison.Ordinal);
         Assert.Contains("Grand Exchange price", stage.QuerySelector(".item-stage__note")!.TextContent, StringComparison.Ordinal);
         Assert.Equal("RuneScape Wiki", stage.QuerySelector(".item-stage__note a[href^='https://oldschool.runescape.wiki/']")!.TextContent);
-        Assert.Equal("Dragon bones Price and History (OSRS)", document.Title);
+        Assert.Equal("Dragon bones GE Price and Chart (OSRS)", document.Title);
         Assert.Contains("Dragon bones costs 3,954 gp", document.QuerySelector("meta[name=description]")!.GetAttribute("content")!, StringComparison.Ordinal);
         Assert.Contains("Jagex", document.QuerySelector(".footer__disclaimer")!.TextContent, StringComparison.Ordinal);
         Assert.Null(main.QuerySelector("img"));
@@ -96,7 +96,7 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
             cards.Take(5));
         Assert.Equal(8, cards.Count);
         Assert.Null(document.QuerySelector("main a[href='/osrs/cases/'], main a[href='/osrs/collections/']"));
-        Assert.Equal("Old School RuneScape item prices", document.QuerySelector("h1")!.TextContent);
+        Assert.Equal("Old School RuneScape Grand Exchange prices", document.QuerySelector("h1")!.TextContent);
         Assert.DoesNotContain("skin", document.Title + document.QuerySelector("meta[name=description]")!.GetAttribute("content") + document.QuerySelector("main")!.TextContent, StringComparison.OrdinalIgnoreCase);
     }
 

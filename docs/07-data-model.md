@@ -171,6 +171,7 @@ Finish phases that share one market hash name (Doppler phases) are not separate 
 | `listing_url` | `VARCHAR(500)` | yes | Deep link |
 | `last_changed_at_utc` | `DATETIME(0)` | no | Last price or quantity change |
 | `last_seen_at_utc` | `DATETIME(0)` | no | Last poll that contained the variant (DATA-3) |
+| `reported_at_utc` | `DATETIME(0)` | yes | When a player saw the price, for sources whose prices are uploaded by players; pages show this time instead of `last_seen_at_utc`, and a price reported longer ago than `Freshness:ReportExpiredAfterMinutes` is not shown |
 
 **`price_observations`** — plain InnoDB table, not partitioned (TECH-3; section 3). Primary key `(variant_identifier, marketplace_identifier, observed_at_utc)`; IX `(observed_at_utc)`, used by the retention delete. No `identifier`, no `created_at_utc`, no foreign keys.
 

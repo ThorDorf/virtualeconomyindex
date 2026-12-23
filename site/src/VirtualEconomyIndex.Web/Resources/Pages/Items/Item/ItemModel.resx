@@ -20,12 +20,16 @@
   <data name="ViewOffer" xml:space="preserve"><value>View {0} offer on {1}</value></data>
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="ViewPriceHistory" xml:space="preserve"><value>View price history</value></data>
+  <data name="WearHeading" xml:space="preserve"><value>Price by wear</value></data>
   <data name="VariantsHeading" xml:space="preserve"><value>Variants</value></data>
   <data name="MarketplacesHeading" xml:space="preserve"><value>Price by marketplace</value></data>
   <data name="RarityProperty" xml:space="preserve"><value>Rarity</value></data>
   <data name="FactUpdated" xml:space="preserve"><value>Updated</value></data>
   <data name="NoPrice" xml:space="preserve"><value>No price yet</value></data>
   <data name="NoPriceDetail" xml:space="preserve"><value>It appears here as soon as a marketplace lists this item.</value></data>
+  <data name="OneOffer" xml:space="preserve"><value>One offer at {0} on {1}</value><comment>{0} price, {1} marketplace</comment></data>
+  <data name="CheapestOffer" xml:space="preserve"><value>Cheapest offer {0} on {1}</value><comment>{0} price, {1} marketplace</comment></data>
+  <data name="OfferDetail" xml:space="preserve"><value>Too little to call it a price.</value></data>
   <data name="ViewOffer.Magic" xml:space="preserve"><value>See this card on {1}</value></data>
   <data name="PriceBasis.Magic" xml:space="preserve"><value>Market price, non-foil</value></data>
   <data name="PriceBasis" xml:space="preserve"><value>Typical price</value></data>
@@ -54,6 +58,9 @@
   <data name="PriceBasis.eve.plex" xml:space="preserve"><value>Lowest sell order in the PLEX market</value></data>
   <data name="PriceSourceLead.eve" xml:space="preserve"><value>From the</value></data>
   <data name="PriceSourceName.eve" xml:space="preserve"><value>EVE Online interface</value></data>
+  <data name="PriceBasis.albion" xml:space="preserve"><value>Middle of the lowest prices in the cities</value></data>
+  <data name="PriceSourceLead.albion" xml:space="preserve"><value>From the</value></data>
+  <data name="PriceSourceName.albion" xml:space="preserve"><value>Albion Online Data Project</value></data>
   <data name="PriceBasisVariant" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="PriceBasis.gw2" xml:space="preserve"><value>Lowest sell offer</value></data>
   <data name="PriceSourceLead.gw2" xml:space="preserve"><value>From the</value></data>

@@ -27,4 +27,11 @@ public sealed class WatchlistUnitTests
     [InlineData("0.00 chaos", "", 2, " chaos")]
     public void The_line_prints_values_as_the_formatter_does(string zero, string prefix, int decimals, string suffix) =>
         Assert.Equal(new StageNumberFormat(prefix, decimals, suffix), WatchlistViewBuilder.FormatOf(zero));
+
+    [Theory]
+    [InlineData("/cs2/items/gone-forever/", "Gone forever")]
+    [InlineData("/cs2/items/ak-47-redline/stattrak-field-tested/", "Ak 47 redline, stattrak field tested")]
+    [InlineData("/cs2/cases/kilowatt-case/", "Kilowatt case")]
+    public void An_item_without_a_page_is_named_by_its_address(string path, string expected) =>
+        Assert.Equal(expected, WatchlistViewBuilder.NameFromAddress(path));
 }

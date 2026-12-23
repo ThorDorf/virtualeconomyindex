@@ -12,29 +12,37 @@ public sealed class ItemListOptions : IValidatableObject
     public int PageSize { get; set; } = 50;
 
     /// <summary>
-    /// Rows read from the query at once. A list no longer than this is read whole, so its price range and group summary can
-    /// be told; a longer one has neither, because <c>ItemListReadModel</c> holds no aggregates. A multiple of <see cref="PageSize"/>.
+    /// Rows read from the query at once. A list no longer than this is read whole, so its price range can
+    /// be told; a longer one has none, because <c>ItemListReadModel</c> holds no aggregates. A multiple of <see cref="PageSize"/>.
     /// </summary>
     [Range(1, 500)]
     public int ReadBlockSize { get; set; } = 500;
 
-    /// <summary>The catalogue rarity keys the rarity filter offers, lowest grade first.</summary>
-    public IList<string> RarityKeys { get; init; } =
-    [
-        "rarity_common_weapon",
-        "rarity_uncommon_weapon",
-        "rarity_rare_weapon",
-        "rarity_mythical_weapon",
-        "rarity_legendary_weapon",
-        "rarity_ancient_weapon",
-        "rarity_contraband_weapon",
-    ];
+    /// <summary>The variants the wear filter offers, best first. Only items that come in different wears have them.</summary>
+    public IList<string> ExteriorSlugs { get; init; } = ["factory-new", "minimal-wear", "field-tested", "well-worn", "battle-scarred"];
 
-    /// <summary>The games whose items carry the rarities of <see cref="RarityKeys"/>; the lists of other games offer no rarity filter.</summary>
-    public IList<string> GamesWithRarityFilter { get; init; } = ["cs2"];
+    /// <summary>Other lists of the game at the end of a list.</summary>
+    [Range(1, 12)]
+    public int NeighbourCount { get; set; } = 4;
 
-    /// <summary>Top categories whose items have other rarities, so the rarity filter is not offered there.</summary>
-    public IList<string> CategoriesWithoutRarityFilter { get; init; } = ["stickers", "agents", "charms", "containers"];
+    /// <summary>At most this many categories are looked at to find them, because each one is a read of its own.</summary>
+    [Range(1, 50)]
+    public int NeighbourCandidateCount { get; set; } = 8;
+
+    /// <summary>The most valuable items read of each: enough for a fan of cards, or to find one with a picture.</summary>
+    [Range(1, 50)]
+    public int NeighbourItemCount { get; set; } = 5;
+
+    /// <summary>The games whose items come in the wears of <see cref="ExteriorSlugs"/>.</summary>
+    public IList<string> GamesWithExteriors { get; init; } = ["cs2"];
+
+    /// <summary>The most groups in the picture row of a list without groups of its own, such as the sets of a card game.</summary>
+    [Range(2, 100)]
+    public int MaximumGroups { get; set; } = 24;
+
+    /// <summary>The price choices shown where the slider does not work, without JavaScript.</summary>
+    [Range(2, 8)]
+    public int PriceBandCount { get; set; } = 4;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

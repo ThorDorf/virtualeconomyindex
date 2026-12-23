@@ -25,7 +25,7 @@ public sealed class MarketMapBuilder(
     /// The map for the chosen range, or null with fewer items than the large tiles need. Without a chosen range it shows the
     /// longest one that has changes, so a young price history still colours the map.
     /// </summary>
-    public MarketMapModel? BuildMap(string gameSlug, IReadOnlyList<MarketMapItemReadModel> items, ChartRange range, bool isRangeChosen)
+    public MarketMapModel? BuildMap(string gameSlug, IReadOnlyList<MarketMapItemReadModel> items, ChartRange range, bool isRangeChosen, string gameShortName = "")
     {
         ArgumentNullException.ThrowIfNull(items);
 
@@ -55,7 +55,7 @@ public sealed class MarketMapBuilder(
                 candidate == used)).ToList();
 
         var hasChanges = known.Contains(used);
-        return new MarketMapModel(shown.Select(item => Tile(item, hasChanges ? Change(item, used) : null)).ToList(), choices, hasChanges ? text["Caption", text["Period" + used].Value].Value : text["CaptionWithoutChanges"].Value);
+        return new MarketMapModel(shown.Select(item => Tile(item, hasChanges ? Change(item, used) : null)).ToList(), choices, hasChanges ? text.ForGame("Caption", gameShortName, text["Period" + used].Value) : text.ForGame("CaptionWithoutChanges", gameShortName));
     }
 
     /// <summary>Items from the cheapest to the most expensive with the quick choices of the game; null when there are too few to choose from.</summary>

@@ -13,35 +13,54 @@ public sealed class UniversalisItemClient(
 {
     private (IReadOnlyList<UniversalisItem> Items, DateTimeOffset ReadAt)? lastList;
 
-    public async Task<IReadOnlyList<UniversalisItem>> GetItemsAsync(CancellationToken cancellationToken)
+    /// <summary>The list as far as it is read: the items of the pages so far and the row after which the next one starts.</summary>
+    private PartialList? partialList;
+
+    public async Task<IReadOnlyList<UniversalisItem>?> GetItemsAsync(DateTime stopAtUtc, CancellationToken cancellationToken)
     {
         UniversalisOptions options = universalisOptions.CurrentValue;
-        if (lastList is { } last && timeProvider.GetUtcNow() - last.ReadAt < TimeSpan.FromHours(options.ItemListLifetimeHours))
+        TimeSpan lifetime = TimeSpan.FromHours(options.ItemListLifetimeHours);
+        if (lastList is { } last && timeProvider.GetUtcNow() - last.ReadAt < lifetime)
         {
             return last.Items;
         }
 
-        await using Stream marketableBody = await GetAsync(options.DataCentres.Keys.Order(StringComparer.Ordinal).First(), options.MarketableItemsPath, cancellationToken);
-        HashSet<int> marketable = [.. await UniversalisResponseParser.ParseMarketableItemsAsync(marketableBody, cancellationToken)];
-
-        List<UniversalisItem> items = [];
-        int? lastRow = 0;
-        while (lastRow is { } previous)
+        PartialList? partial = partialList;
+        if (partial is null || timeProvider.GetUtcNow() - partial.StartedAt >= lifetime)
         {
-            string path = string.Format(CultureInfo.InvariantCulture, xivApiOptions.CurrentValue.ItemsPath, previous);
-            await using Stream body = await GetAsync(XivApiOptions.ConnectorName, path, cancellationToken);
-            (IReadOnlyList<UniversalisItem> page, lastRow) = await XivApiResponseParser.ParseItemsAsync(body, cancellationToken);
-            items.AddRange(page
-                .Where(item => marketable.Contains(item.Identifier))
-                .Select(item => xivApiOptions.CurrentValue.ItemsOfManyColours.Contains(item.Identifier) ? item with { ColourHex = null, IsMetallicColour = false } : item));
-            if (lastRow <= previous)
-            {
-                throw new HttpRequestException("The XIVAPI item sheet repeats a page.");
-            }
+            await using Stream marketableBody = await GetAsync(options.DataCentres.Keys.Order(StringComparer.Ordinal).First(), options.MarketableItemsPath, cancellationToken);
+            partial = new PartialList([.. await UniversalisResponseParser.ParseMarketableItemsAsync(marketableBody, cancellationToken)], [], 0, timeProvider.GetUtcNow());
         }
 
-        lastList = (items, timeProvider.GetUtcNow());
-        return items;
+        while (partial.LastRow is { } previous)
+        {
+            partialList = partial;
+            if (timeProvider.GetUtcNow().UtcDateTime >= stopAtUtc)
+            {
+                return null;
+            }
+
+            string path = string.Format(CultureInfo.InvariantCulture, xivApiOptions.CurrentValue.ItemsPath, previous);
+            await using Stream body = await GetAsync(XivApiOptions.ConnectorName, path, cancellationToken);
+            (IReadOnlyList<UniversalisItem> page, int? lastRow) = await XivApiResponseParser.ParseItemsAsync(body, cancellationToken);
+            if (lastRow <= previous)
+            {
+                partialList = null;
+                throw new HttpRequestException("The XIVAPI item sheet repeats a page.");
+            }
+
+            partial = partial with
+            {
+                LastRow = lastRow,
+                Items = [.. partial.Items, .. page
+                    .Where(item => partial.Marketable.Contains(item.Identifier))
+                    .Select(item => xivApiOptions.CurrentValue.ItemsOfManyColours.Contains(item.Identifier) ? item with { ColourHex = null, IsMetallicColour = false } : item)],
+            };
+        }
+
+        partialList = null;
+        lastList = (partial.Items, timeProvider.GetUtcNow());
+        return partial.Items;
     }
 
     public async Task<IReadOnlyDictionary<UniversalisItemKey, IReadOnlyList<SourceDailyPoint>>> GetDailySalesAsync(
@@ -66,4 +85,6 @@ public sealed class UniversalisItemClient(
         response.EnsureSuccessStatusCode();
         return new MemoryStream(await response.Content.ReadAsByteArrayAsync(cancellationToken), writable: false);
     }
+
+    private sealed record PartialList(HashSet<int> Marketable, IReadOnlyList<UniversalisItem> Items, int? LastRow, DateTimeOffset StartedAt);
 }

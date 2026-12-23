@@ -19,7 +19,8 @@
 
 1. The prices of the old league are still in the database, and one line through both leagues would be wrong. Before the switch, write a migration that deletes this game's rows from `source_price_daily`, `reference_price_daily`, `reference_price_hourly` and `reference_prices`, and the values of `poe-currency`. **Not built yet** (`docs/tasks/done/EXP-033.md`). Path of Exile 2 has no index yet.
 2. Set `League` (spelled as in the data) and `LeagueStartsOn` (the first full day) in `Ingestion.PathOfExile.json`.
-3. Add new items to `Ingestion.Game.PathOfExile.json`; the poll logs those it does not know.
+3. Lower `Movers:Games:<game>:MinimumTradedDays` in `Worker.MoversJob.json`: it counts the days of the new league, so with 28 the lists of rises and falls stay empty for four weeks. 6 is enough after the first week; put it back to 28 after a month.
+4. Add new items to `Ingestion.Game.PathOfExile.json`; the poll logs those it does not know.
 
 Until the switch the page keeps the last prices for 6 hours and then shows none.
 

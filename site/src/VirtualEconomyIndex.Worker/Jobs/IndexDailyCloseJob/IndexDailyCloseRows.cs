@@ -25,6 +25,9 @@ public sealed record ConstituentCloseRow(
 /// <summary>The stored <c>Daily</c> row of a day.</summary>
 public sealed record StoredDailyClose(decimal Value, bool IsFinal);
 
+/// <summary>A stored provisional <c>Daily</c> row of an earlier day.</summary>
+public sealed record ProvisionalDailyClose(DateOnly Day, decimal Value, decimal CoveragePercent);
+
 /// <summary>The <c>Daily</c> row to upsert.</summary>
 public sealed record DailyCloseRow(
     short IndexIdentifier,

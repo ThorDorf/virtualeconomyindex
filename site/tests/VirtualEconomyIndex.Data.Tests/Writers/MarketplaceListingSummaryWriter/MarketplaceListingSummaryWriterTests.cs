@@ -143,6 +143,19 @@ public sealed class MarketplaceListingSummaryWriterTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TheReportAndTheBuyOrderAreRenewedAlsoWhenThePriceStays()
+    {
+        var writer = CreateWriter();
+        await writer.UpsertAsync(marketplaceIdentifier, [Row(0, 31.20m, 12, changed: true) with { ReportedAtUtc = FirstSeen.AddHours(-3) }], FirstSeen, CancellationToken.None);
+
+        await writer.UpsertAsync(marketplaceIdentifier, [Row(0, 31.20m, 12, changed: false) with { ReportedAtUtc = SecondSeen.AddHours(-1), HighestBuyOrderPrice = 25m }], SecondSeen, CancellationToken.None);
+
+        await using var context = fixture.CreateContext();
+        var stored = await context.Set<MarketplaceListingSummary>().AsNoTracking().SingleAsync(row => row.VariantIdentifier == variantIdentifiers[0] && row.MarketplaceIdentifier == marketplaceIdentifier);
+        Assert.Equal((SecondSeen.AddHours(-1), 25m, FirstSeen), (stored.ReportedAtUtc, stored.HighestBuyOrderPrice, stored.LastChangedAtUtc));
+    }
+
+    [Fact]
     public async Task ChangedAndUnchangedRowsShareOneStatement()
     {
         var writer = CreateWriter();

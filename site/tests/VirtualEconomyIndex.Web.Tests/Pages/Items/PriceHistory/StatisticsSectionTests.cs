@@ -56,6 +56,13 @@ public sealed class StatisticsSectionTests
     }
 
     [Fact]
+    public async Task A_lone_number_gets_no_section_of_its_own()
+    {
+        Assert.Null(await BuildModelAsync(VariantPage(StandardItem(), 2, IndexState.NoIndex), variantIdentifier: 2, new FixedPageCurrency()));
+        Assert.Null(await BuildModelAsync(VariantPage(StandardItem(), 2, IndexState.NoIndex, Bid("Skinport", 29.50m, PriceFreshness.Current)), variantIdentifier: 2, new FixedPageCurrency()));
+    }
+
+    [Fact]
     public async Task The_values_come_from_the_read_models()
     {
         var page = VariantPage(StandardItem(), 2, IndexState.NoIndex, Bid("Skinport", 29.50m, PriceFreshness.Current), Bid("DMarket", 30m, PriceFreshness.Stale));

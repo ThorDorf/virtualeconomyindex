@@ -36,7 +36,7 @@ Every file starts with a YAML block between two lines of three hyphens. Field na
 | `description` | all | 120 to 155 characters, one or two full sentences, no figure that changes daily. |
 | `type` | all | `article`, `guide`, `glossary`, `methodology`, `marketplace`, `update`, `statistics`, `tool`, and also `legal`, `page`, `author` (for `legal/`, `pages/` and `authors/`; they match the `content_pages.content_type` values `Legal` and `Author`). |
 | `status` | all | `draft` or `published`. |
-| `game` | all | The slug of a game (`cs2`, `osrs`, `rs3`, `poe`, `poe2`, `mtg`, `ffxiv`, `eve`, `rust`, `dota2`, `tf2`, `gw2`, `warframe`, `hypixel-skyblock`, `pokemon`, `yu-gi-oh`) or `all`. |
+| `game` | all | The slug of a game (`cs2`, `osrs`, `rs3`, `poe`, `poe2`, `mtg`, `ffxiv`, `eve`, `albion`, `rust`, `dota2`, `tf2`, `gw2`, `warframe`, `hypixel-skyblock`, `pokemon`, `yu-gi-oh`) or `all`. |
 | `author` | all except glossary (optional there) | Slug of a file in `authors/`. Machine-drafted text uses `author: editorial-team` and `machine-assisted: true`. |
 | `reviewer` | all | Slug of a file in `authors/`; differs from `author` when the text was drafted by a machine. |
 | `reviewed` | all | Date of the review pass. Required before `status: published` (playbook 03 section 7.6 item 1); empty while `draft`. |
@@ -114,7 +114,7 @@ Inline value codes (written inside a sentence):
 | `{{market-capitalisation:cs2}}` | Total market capitalisation of CS2 items. |
 | `{{fee:<marketplace-slug>:<seller\|buyer\|deposit\|withdrawal>}}` | The configured fee of that kind for the marketplace: a short text when the fee varies, "not confirmed" when it is unknown. |
 | `{{fee-checked:<marketplace-slug>}}` | Date the marketplace's fees were last checked. |
-| `{{count:<marketplaces\|items\|variants\|cases\|collections>}}` | Number of tracked objects of that kind. |
+| `{{count:<marketplaces\|items\|games\|variants\|cases\|collections>}}` | Number of tracked objects of that kind. |
 | `{{statistic:<figure-key>}}` | A named figure of a statistics page. |
 | `{{first-observation-date}}` | First day with a daily close of our own, never a calculated day. |
 | `{{stattrak:<typical-premium\|cheaper-share\|compared>}}` | What StatTrak typically adds in percent, the share of items that are cheaper with it, or the number of prices compared. |

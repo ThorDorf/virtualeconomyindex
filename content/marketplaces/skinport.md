@@ -10,7 +10,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-22  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-23  # YYYY-MM-DD, changes only on a material change
 machine-assisted: true  # true for machine-drafted text, otherwise false
 marketplace: skinport  # slug matching the database
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
@@ -19,51 +19,7 @@ related-terms: []  # optional list of glossary slugs, unknown slug fails the bui
 disclosure: none  # affiliate when the text contains a marketplace-link short code, otherwise none
 ---
 
-Skinport is a marketplace where people buy and sell Counter-Strike 2 items from each other. This page describes how it works, what it charges, and how the prices it shows compare with those on other marketplaces that the index tracks.
+Players sell to each other here. The seller sets the price.
 
-## What it is
-
-Skinport is a peer-to-peer marketplace. Sellers list items at their own asking prices, and buyers purchase from those listings. The operating company, its country and its founding year are not stated on the marketplace's public terms page we checked.
-
-The site reads Skinport's public prices and does not hold any items, money or accounts on Skinport's behalf. Every price on this page is the lowest current ask that Skinport shows for an item. The page shows when its prices were last collected.
-
-## What it costs
-
-Skinport charges sellers a commission on each sale. The current rate is shown here from the site's own fee data:
-
-- Seller fee: {{fee:skinport:seller}}
-- Buyer fee: {{fee:skinport:buyer}}
-- Deposit fee: {{fee:skinport:deposit}}
-- Withdrawal fee: {{fee:skinport:withdrawal}}
-
-The fees were last checked on {{fee-checked:skinport}}. A fee we have not confirmed on the marketplace's own fee page is shown as "fee not confirmed". The site does not add its own charge to any of these fees.
-
-A seller receives the sale price minus the seller fee. A buyer pays the listed price plus any buyer fee. Use the profit calculator to see the amount a seller would receive for a given price, with the fee shown beside each figure.
-
-## How its prices compare
-
-The table below shows, for each marketplace, how many items have a price there and how many of them have their lowest price there.
-
-{{table:marketplace-price-levels}}
-
-A larger share means that more items are cheapest on that marketplace. It says nothing about one item: open the page of the item to see its price on every marketplace.
-
-## Things to know
-
-- Prices on this page come from Skinport's public interface, read at intervals set by the site's configuration. The page shows when its prices were last collected.
-- A price shown for an item is the price for the listed variant. Other variants of the same skin are listed on their own item pages.
-- Skinport's prices are the amounts a buyer sees on the listing. The site reports them as read and does not adjust them for any fee.
-
-## Questions and answers
-
-### What does it cost to sell on Skinport?
-
-The seller fee is {{fee:skinport:seller}}, and the site last checked it on {{fee-checked:skinport}}. Withdrawal and deposit fees are listed in the fee section above. Any fee not confirmed on the marketplace's own fee page is shown as "fee not confirmed".
-
-### How do its prices compare with other marketplaces?
-
-The table above shows how often Skinport has the lowest price. Prices differ by item and by day, so compare the item you want.
-
-### Where do the numbers on this page come from?
-
-Every figure on this page is filled in from the site's own data when the page is built. The data comes from Skinport's public interface. Fee figures carry the date on which they were last checked. The method behind the reference price is described on the methodology pages.
+- We show the lowest price asked for each item, without any fee.
+- Prices come from Skinport's public price list.

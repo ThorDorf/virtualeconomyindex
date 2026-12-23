@@ -62,6 +62,7 @@ public sealed class ContentReferencesTests
     [InlineData("Text with {{price-typo:ak-47-redline}}.", "price-typo")]
     [InlineData("A [relative link](about.md) in the text.", "about.md")]
     [InlineData("A [link without slash](/cs2/cases).", "/cs2/cases")]
+    [InlineData("A ![](/images/objects/no-such-drawing-256.webp) picture.", "no-such-drawing")]
     public void A_broken_body_is_reported(string body, string expectedProblemFragment)
     {
         using var folder = new TemporaryContentFolder();
@@ -86,6 +87,7 @@ public sealed class ContentReferencesTests
     [InlineData("An [external page](https://example.com/page) and a [mail](mailto:someone@example.com) link.")]
     [InlineData("A [fragment](#table-of-contents) link.")]
     [InlineData("A [protocol relative](//example.com/page) link.")]
+    [InlineData("A [![](/images/objects/coin-gold-256.webp)link with a picture](/cs2/cases/).")]
     public void Valid_and_external_links_are_not_reported(string body)
     {
         using var folder = new TemporaryContentFolder();

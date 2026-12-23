@@ -9,6 +9,8 @@ internal sealed class ItemPageContainerRow
 
     public string Slug { get; init; } = string.Empty;
 
+    public string? ImageSourceUrl { get; init; }
+
     public ContainerType ContainerType { get; init; }
 
     public bool IsPageServed { get; init; }

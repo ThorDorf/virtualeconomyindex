@@ -45,6 +45,9 @@ public sealed class SteamFeeCalculatorModel(
     /// <summary>The result, or null when the price is wrong.</summary>
     public SteamFeeCalculatorResult? Result { get; private set; }
 
+    /// <summary>The highest price Steam allows when the shown one stands there, otherwise null.</summary>
+    public long? HighestBuyerPriceCents { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
         if (await PrepareToolPageAsync(cancellationToken) is { } notFound)
@@ -55,17 +58,25 @@ public sealed class SteamFeeCalculatorModel(
         DescribePage();
         IsSellerAmount = Request.Query[ModeField] == SellerReceivesMode;
         Item = await itemPageQuery.FindAsync(GameSlug, Request.Query[ToolItemPicker.ItemField], cancellationToken)
-            ?? await itemPageQuery.FindAsync(GameSlug, Context.Cards.GetExampleItem(ToolSlug), cancellationToken);
+            ?? await itemPageQuery.FindAsync(GameSlug, Context.Cards.GetExampleItem(GameSlug, ToolSlug), cancellationToken);
 
         var minimumCents = IsSellerAmount ? MoneyAmountParser.MinimumCents : SteamMarketFeeCalculator.MinimumBuyerPriceCents(Rates);
+        var highestSplit = SteamMarketFeeCalculator.FromBuyerPrice((long)(feeOptions.Value.MaximumBuyerPriceDollars * 100m), Rates);
+        var maximumCents = IsSellerAmount ? highestSplit.SellerReceivesCents : highestSplit.BuyerPaysCents;
         var itemCents = Item?.DefaultVariant()?.ReferencePrice is { } price ? CentRounding.RoundHalfUp(price.Amount * 100m) : 0;
-        var startCents = Math.Max(itemCents, minimumCents);
+        var startCents = Math.Clamp(itemCents, minimumCents, maximumCents);
 
         // Steam cannot charge every amount, so the price of an item becomes the nearest one below that it can.
         var text = ToolPriceScale.Read(Request.Query, AmountField)
             ?? ToolPriceScale.TextOf(IsSellerAmount ? startCents : SteamMarketFeeCalculator.FromBuyerPrice(startCents, Rates).BuyerPaysCents);
         if (ToolInputReader.TryReadMoney(text, minimumCents, out var cents))
         {
+            if (cents >= maximumCents)
+            {
+                (cents, text) = (maximumCents, ToolPriceScale.TextOf(maximumCents));
+                HighestBuyerPriceCents = highestSplit.BuyerPaysCents;
+            }
+
             var split = IsSellerAmount
                 ? SteamMarketFeeCalculator.FromSellerProceeds(cents, Rates)
                 : SteamMarketFeeCalculator.FromBuyerPrice(cents, Rates);
@@ -80,7 +91,7 @@ public sealed class SteamFeeCalculatorModel(
             AddFieldError(AmountField, "AmountInvalid", formatter.FormatPrice(minimumCents / 100m));
         }
 
-        Price = new ToolPrice(AmountField, Localise(IsSellerAmount ? "SellerWants" : "BuyerPays"), text, ToolPriceScale.PositionOf(cents), FieldErrors.GetValueOrDefault(AmountField));
+        Price = new ToolPrice(AmountField, Localise(IsSellerAmount ? "SellerWants" : "BuyerPays"), text, ToolPriceScale.PositionOf(cents), FieldErrors.GetValueOrDefault(AmountField), ToolPriceScale.PositionOf(maximumCents));
         Strip = await itemPicker.GetStripAsync(new ToolItemChoice(GameSlug, Item?.Item.Slug, ModeFields(IsSellerAmount)), Request.Query, cancellationToken);
         return Page();
     }

@@ -68,7 +68,7 @@ public sealed class ToolPageModelTests
             new FakeGameListQuery(games),
             new KeyLocalizerFactory(),
             new KeyLocalizer<ToolShared>(),
-            new FakeToolDescriptor("cs2", "sample-tool"));
+            [new FakeToolDescriptor("cs2", "sample-tool")]);
         return new TestToolPageModel(context) { GameSlug = gameSlug, RequestedToolSlug = toolSlug };
     }
 

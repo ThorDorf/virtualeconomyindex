@@ -30,6 +30,7 @@
   <data name="Source.RS3" xml:space="preserve"><value>Grand Exchange prices in gold, from the real-time prices of the RuneScape Wiki.</value></data>
   <data name="Source.FFXIV" xml:space="preserve"><value>Market board prices in gil from Aether, Light, Mana and Materia, uploaded by players to Universalis.</value></data>
   <data name="Source.EVE" xml:space="preserve"><value>Prices in ISK: the lowest sell order in Jita, read from the game itself.</value></data>
+  <data name="Source.Albion" xml:space="preserve"><value>Prices in silver, shared by players through the Albion Online Data Project. The middle of the seven cities, European server.</value></data>
   <data name="Source.GW2" xml:space="preserve"><value>The lowest sell offer on the trading post, read every hour. Older history: DataWars2.</value></data>
   <data name="Source.Rust" xml:space="preserve"><value>Lowest asking prices on Waxpeer, Skinport and rust.tm, read every half hour.</value></data>
   <data name="Source.Dota 2" xml:space="preserve"><value>Lowest asking prices on Waxpeer, Skinport and market.dota2.net, read every half hour.</value></data>
@@ -43,6 +44,7 @@
   <data name="SourceNotice.Yu-Gi-Oh!" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer.</value></data>
   <data name="SourceMethod" xml:space="preserve"><value>How we price</value></data>
   <data name="StageLead" xml:space="preserve"><value>{0} items, priced every day.</value></data>
+  <data name="StageLead.Albion" xml:space="preserve"><value>{0} items in seven cities.</value></data>
   <data name="StageLead.Magic" xml:space="preserve"><value>{0} of the most played cards, priced every day.</value></data>
   <data name="StageWindow" xml:space="preserve"><value>in 7 days</value></data>
   <data name="StageWindow30Days" xml:space="preserve"><value>in 30 days</value></data>

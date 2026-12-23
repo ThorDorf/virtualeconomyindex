@@ -26,6 +26,9 @@ public sealed record ItemPriceListRowReadModel(
     /// <summary>The daily closes of the last 30 days, oldest first; every row has them.</summary>
     public IReadOnlyList<decimal> MonthCloses { get; init; } = [];
 
+    /// <summary>The same closes with their dates: an item without a price before the change window has no <see cref="Closes"/>, but it has these.</summary>
+    public IReadOnlyList<ItemPriceListCloseReadModel> RecentCloses { get; init; } = [];
+
     public decimal? ChangeMonthPercent => ChangePercent(PriceMonthAgo);
 
     public decimal? ChangeWindowPercent => ChangePercent(PriceBeforeWindow);

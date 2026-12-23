@@ -12,7 +12,12 @@ public sealed class ShareCardLinks(IConfiguration configuration)
 
     public string? ForItem(string gameSlug, string itemSlug) => IsEnabled ? $"/images/share-cards/{gameSlug}/items/{itemSlug}.png" : null;
 
+    public string? ForVariant(string gameSlug, string itemSlug, string variantSlug) => IsEnabled ? $"/images/share-cards/{gameSlug}/items/{itemSlug}/{variantSlug}.png" : null;
+
     public string? ForCase(string gameSlug, string containerSlug) => IsEnabled ? $"/images/share-cards/{gameSlug}/cases/{containerSlug}.png" : null;
+
+    /// <summary>The card of a finished daily round; <paramref name="result"/> as <c>HigherOrLowerResult</c> writes it.</summary>
+    public string? ForHigherOrLower(string gameSlug, string result) => IsEnabled ? $"/images/share-cards/{gameSlug}/higher-or-lower/{result}.png" : null;
 
     public string? ForIndex(string indexSlug) => IsEnabled ? $"/images/share-cards/indexes/{indexSlug}.png" : null;
 }

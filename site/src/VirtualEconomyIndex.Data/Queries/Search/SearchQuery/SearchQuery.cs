@@ -50,6 +50,9 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
 
     private const string Limit = "LIMIT {2}";
 
+    private const string TypeOrder =
+        "CASE document.document_type WHEN 'Content' THEN 5 WHEN 'Item' THEN 4 WHEN 'Collection' THEN 3 WHEN 'Container' THEN 2 WHEN 'Game' THEN 0 ELSE 1 END";
+
     private const string FromDocuments = """
         FROM search_documents AS document
         LEFT JOIN games AS game ON game.identifier = document.game_identifier
@@ -135,9 +138,9 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
     /// <summary>
     /// The documents that hold every word of the text. A game or a list that is named comes first, then the title
     /// decides: the whole title, whole words, its start, parts of words, and last the documents that need their search text
-    /// to hold every word. Equal titles are ordered by price, money before the currencies of games. The search text starts with the normalized title
-    /// (<c>SearchDocumentBuilder</c>), so the filter compares plain columns and stays fast over every document. The full-text score
-    /// is not used here: it counts pairs of letters, so long texts such as "Battle-Scarred" outrank "Kilowatt Case", and
+    /// to hold every word. Equally good titles are ordered by price in each game, and the games take turns: prices in coins of
+    /// a game do not compare with money. The search text starts with the normalized title (<c>SearchDocumentBuilder</c>), so
+    /// the filter compares plain columns and stays fast over every document. The full-text score is not used here: it counts pairs of letters, so long texts such as "Battle-Scarred" outrank "Kilowatt Case", and
     /// the index leaves out every pair with an "a" or an "i", so it cannot find "Titan" at all.
     /// </summary>
     private static Statement CompleteMatches(SearchText searchText)
@@ -149,18 +152,24 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
         var joinedText = EscapeLikePattern(string.Concat(searchText.Words));
         var start = parameters.Add(joinedText + "%");
         // "glock" is a whole word of "Glock-18 | Fade", so a hyphen ends a word here.
-        var titleWords = $"CONCAT(' ', REPLACE(document.title, '-', ' '), ' ', {title}, ' ')";
+        // With more than one word the game may be one of them: "tf2 key". The slug has a binary collation,
+        // which would make the whole comparison case-sensitive.
+        var gameWords = searchText.Words.Count > 1 ? "COALESCE(CONCAT(game.short_name, ' ', game.slug COLLATE utf8mb4_0900_ai_ci), '')" : "''";
+        var titleWords = $"CONCAT(' ', REPLACE(document.title, '-', ' '), ' ', {title}, ' ', {gameWords}, ' ')";
         var wholeWords = new List<string>();
         var startsOfWords = new List<string>();
         var partsOfTitle = new List<string>();
         var partsOfDocument = new List<string>();
+        var ownWords = new List<string>();
         foreach (var word in searchText.Words)
         {
             var escaped = EscapeLikePattern(word);
             wholeWords.Add($"{titleWords} LIKE {parameters.Add("% " + escaped + " %")}");
             startsOfWords.Add($"CONCAT(' ', {title}) LIKE {parameters.Add("% " + escaped + "%")}");
             partsOfTitle.Add($"{title} LIKE {parameters.Add("%" + escaped + "%")}");
-            partsOfDocument.Add(HoldsWord(parameters, word));
+            var holdsWord = HoldsWord(parameters, word);
+            ownWords.Add(holdsWord);
+            partsOfDocument.Add(searchText.Words.Count > 1 ? $"({holdsWord} OR CONCAT(' ', {gameWords}, ' ') LIKE {parameters.Add("% " + escaped + " %")})" : holdsWord);
         }
 
         // "osrs" and "old" mean the game; "ring" does not mean Magic: The Gathering.
@@ -170,14 +179,8 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             ? $"({isNamed} OR {string.Join(" AND ", startsOfWords)})"
             : isNamed;
 
-        return new Statement(
-            $"""
-            {SelectDocuments}
-                ({joinedTitle} LIKE {start}) AS IsPrefixMatch
-            {FromDocuments}
-                AND {string.Join(" AND ", partsOfDocument)}
-            ORDER BY
-                CASE
+        var tier = $"""
+            CASE
                     WHEN document.document_type = 'Game' AND {isGame} THEN 0
                     WHEN document.document_type = 'ItemList' AND {string.Join(" AND ", wholeWords)} THEN 0
                     WHEN document.document_type <> 'Content' AND {joinedTitle} LIKE {parameters.Add(joinedText)} THEN 1
@@ -186,12 +189,24 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
                     WHEN {string.Join(" AND ", startsOfWords)} THEN 4
                     WHEN {string.Join(" AND ", partsOfTitle)} THEN 5
                     ELSE 6
-                END,
-                CASE document.document_type WHEN 'Content' THEN 5 WHEN 'Item' THEN 4 WHEN 'Collection' THEN 3 WHEN 'Container' THEN 2 WHEN 'Game' THEN 0 ELSE 1 END,
+                END
+            """;
+
+        return new Statement(
+            $"""
+            {SelectDocuments}
+                ({joinedTitle} LIKE {start}) AS IsPrefixMatch
+            {FromDocuments}
+                AND {string.Join(" AND ", partsOfDocument)}
+                AND ({string.Join(" OR ", ownWords)})
+            ORDER BY
+                {tier},
+                {TypeOrder},
+                ROW_NUMBER() OVER (
+                    PARTITION BY {tier}, {TypeOrder}, document.game_identifier
+                    ORDER BY reference_price.price DESC, document.popularity_score DESC, CHAR_LENGTH(document.title), document.title, document.identifier),
                 native_currency.code IS NOT NULL,
                 reference_price.price DESC,
-                document.popularity_score DESC,
-                CHAR_LENGTH(document.title),
                 document.title,
                 document.identifier
             {Limit}

@@ -189,7 +189,7 @@ public sealed class TradeUpCalculatorModel(
 
         string StripAddress(string raritySlug, bool statTrak) => QueryHelpers.AddQueryString(
             string.Empty,
-            [.. contract.Select(field => KeyValuePair.Create(field.Key, (string?)field.Value)), new(RarityField, raritySlug), new(KindField, statTrak ? StatTrakKind : "normal")]);
+            [.. contract.Where(field => field.Key != KindField).Select(field => KeyValuePair.Create(field.Key, (string?)field.Value)), new(RarityField, raritySlug), new(KindField, statTrak ? StatTrakKind : "normal")]);
 
         SurpriseAddress = await FindSurpriseAsync(cancellationToken);
         var askedSlug = rarities.First(rarity => rarity.Name == asked).Slug;
@@ -303,19 +303,8 @@ public sealed class TradeUpCalculatorModel(
             IsSteamFeeApplied);
     }
 
-    /// <summary>The good contracts of the highest rarity that has any.</summary>
-    private async Task<IReadOnlyList<TradeUpMix>> GetGoodMixesAsync(CancellationToken cancellationToken)
-    {
-        foreach (var rarity in options.Value.Rarities.Reverse())
-        {
-            if ((await skinOffers.GetAsync(GameSlug, rarity, isStatTrak: false, OptionsFor(int.MaxValue), cancellationToken)).GoodMixes is { Count: > 0 } mixes)
-            {
-                return mixes;
-            }
-        }
-
-        return [];
-    }
+    private Task<IReadOnlyList<TradeUpMix>> GetGoodMixesAsync(CancellationToken cancellationToken) =>
+        skinOffers.GetGoodMixesAsync(GameSlug, OptionsFor(int.MaxValue), cancellationToken);
 
     /// <summary>A name without an exterior means the one its float falls in.</summary>
     private static List<TradeUpRow> FindItems(IReadOnlyList<TradeUpRow> rows, TradeUpContractReadModel contract) => rows

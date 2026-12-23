@@ -67,6 +67,24 @@ public sealed class IndexDailyCloseJobTests
         Assert.Null(firstChange);
     }
 
+    [Theory]
+    [InlineData(1120, 1115.0, 100, 3, true)]
+    [InlineData(1120, 1115.0, 89.99, 3, false)]
+    [InlineData(1120, 1115.0, 100, 2, false)]
+    [InlineData(1300, 1115.0, 100, 3, false)]
+    [InlineData(1120, null, 100, 3, false)]
+    public void A_larger_move_is_confirmed_by_two_agreeing_closes_before_it(double twoDaysBefore, double? dayBefore, double coverage, int marketplaces, bool expected)
+    {
+        var day = new DateOnly(2026, 12, 31);
+        List<ProvisionalDailyClose> earlier = [new(day.AddDays(-2), (decimal)twoDaysBefore, 100m)];
+        if (dayBefore is { } value)
+        {
+            earlier.Add(new(day.AddDays(-1), (decimal)value, 100m));
+        }
+
+        Assert.Equal(expected, IndexDailyCloseRules.IsConfirmedMove(1118m, day, (decimal)coverage, marketplaces, earlier, Gate));
+    }
+
     [Fact]
     public void Equal_weighting_gives_equal_weights_and_another_weighting_is_capped_proportional()
     {
@@ -101,6 +119,7 @@ public sealed class IndexDailyCloseJobTests
         Assert.Equal(90m, options.MinimumPricedConstituentPercent);
         Assert.Equal(3, options.MinimumLiveMarketplaces);
         Assert.Equal(8m, options.MaximumAbsoluteDailyChangePercent);
+        Assert.Equal(2, options.ConfirmingCloses);
     }
 
     [Fact]

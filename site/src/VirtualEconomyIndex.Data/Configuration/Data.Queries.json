@@ -1,5 +1,6 @@
 {
   "Caching": {
+    "MaximumQueryResultBytes": 8388608,
     "Policies": {
       "Home": { "DurationSeconds": 60 },
       "GameHub": { "DurationSeconds": 120 },
@@ -16,7 +17,8 @@
   "Freshness": {
     "AgeingAfterMinutes": 15,
     "StaleAfterMinutes": 360,
-    "ExpiredAfterMinutes": 4320
+    "ExpiredAfterMinutes": 4320,
+    "ReportExpiredAfterMinutes": 1560
   },
   "HomePage": {
     "TopItemClassKeys": [ "WeaponSkin", "Knife", "Gloves" ],
@@ -29,6 +31,15 @@
   "MarketplaceGaps": {
     "MaximumFactorFromReferencePrice": 2.0
   },
+  "SurpriseItems": {
+    "PoolSize": 200,
+    "MinimumItemsWithLine": 20,
+    "MinimumHistoryDays": 7,
+    "MinimumMovePercent": 3,
+    "ClassKeys": {
+      "cs2": [ "WeaponSkin", "Knife", "Gloves" ]
+    }
+  },
   "RelatedItems": {
     "CommonWordPercent": 1.0,
     "CommonWordMinimumItems": 12,
@@ -38,7 +49,7 @@
       "mtg": { "SameCategory": true },
       "pokemon": { "SameCategory": true },
       "yu-gi-oh": { "SameCategory": false },
-      "rust": { "SameCategory": true },
+      "rust": { "SameCategory": true, "SimilarNames": false },
       "dota2": { "SameCategory": true },
       "tf2": { "SameCategory": true },
       "gw2": { "SameCategory": true },

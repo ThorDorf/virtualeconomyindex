@@ -1,17 +1,15 @@
 @model VirtualEconomyIndex.Web.Pages.ItemLists.List.ItemListBodyModel
 @using Microsoft.AspNetCore.Html
-@using Microsoft.AspNetCore.Mvc.ModelBinding
-@using Microsoft.AspNetCore.Mvc.Rendering
-@using Microsoft.AspNetCore.Mvc.ViewFeatures
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.ItemGraphTile
+@using VirtualEconomyIndex.Web.Components.ItemTint
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @using VirtualEconomyIndex.Web.Pages.ItemLists.List
 @using VirtualEconomyIndex.Web.Pages.Items.Item
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ItemListText> Text
 @inject IDisplayFormatter Formatter
-@inject IModelMetadataProvider MetadataProvider
 @{
   var request = Model.Request;
   var rows = new List<DataTableRow>();
@@ -20,7 +18,7 @@
     var rarity = ItemPageBodyBuilder.ParseRarity(item.RarityName);
     var cells = new Dictionary<string, IHtmlContent>
     {
-      ["name"] = await Html.PartialAsync("_ItemListNameCell", item),
+      ["name"] = await Html.PartialAsync("_ItemListNameCell", new ItemListNameCell(item.Name, Model.ItemPathOf(item), item.ImageSourceUrl)),
       ["rarity"] = rarity is { } grade
         ? await Component.InvokeAsync("RarityBadge", new { grade })
         : item.RarityName is null ? Formatter.MissingValueHtml() : new StringHtmlContent(item.RarityName),
@@ -47,52 +45,9 @@
 {
   <vc:colour-wall content="@Model.ColourWall" />
 }
-<div class="page-section item-list-controls">
-  @if (Model.Rows.Count > 0)
-  {
-    <vc:choice-control label="@Text["SortLabel"].Value" items="@Model.SortChoices" />
-    <vc:choice-control label="@Text["ViewLabel"].Value" items="@Model.ViewChoices" />
-    <vc:item-price-bracket-links game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" />
-  }
-  <details class="item-list-controls__filters" open="@request.IsFiltered">
-    <summary>@Text["FiltersSummary"]</summary>
-    <form class="flex flex-wrap items-end gap-4" method="get" action="@Model.BarePath">
-      @foreach (var filter in request.Filters)
-      {
-        var value = request.FilterValues.GetValueOrDefault(filter.ParameterName, string.Empty);
-        var expression = new ModelExpression(filter.ParameterName, MetadataProvider.GetModelExplorerForType(typeof(string), value));
-        if (filter.Control == ItemListFilterControl.Select)
-        {
-          var options = filter.AllowedValues
-            .Select(allowed => new SelectListItem(filter.ValueLabel(allowed), allowed))
-            .Prepend(new SelectListItem(Text["AnyValue"].Value, string.Empty))
-            .ToList();
-          @await Component.InvokeAsync("Select", new { @for = expression, label = filter.Label, options })
-        }
-        else if (filter.Control == ItemListFilterControl.Checkbox)
-        {
-          <vc:checkbox name="@filter.ParameterName" label="@filter.Label" is-checked="@(value.Length > 0)" />
-        }
-        else
-        {
-          @await Component.InvokeAsync("FormField", new { @for = expression, label = filter.Label })
-        }
-      }
-      @if (request.Sort != ItemListSortChoice.Default)
-      {
-        <input type="hidden" name="sort" value="@request.Sort.Sort">
-        <input type="hidden" name="direction" value="@request.Sort.Direction">
-      }
-      @if (request.ShowAllColumns)
-      {
-        <input type="hidden" name="columns" value="all">
-      }
-      <button type="submit" button-variant="Secondary">@Text["ApplyFilters"]</button>
-      <a href="@Model.BarePath" rel="nofollow">@Text["ClearFilters"]</a>
-    </form>
-  </details>
-</div>
-<section aria-labelledby="item-list-items-heading">
+<div class="item-list-region" id="@ItemListFilterBarBuilder.Anchor" data-enhance="item-list-filter">
+<partial name="_ItemListFilterBar" model="Model" />
+<section aria-labelledby="item-list-items-heading" data-list-part="items">
   <h2 class="visually-hidden" id="item-list-items-heading">@Text["ItemsHeading"]</h2>
   @if (Model.Rows.Count == 0)
   {
@@ -125,35 +80,46 @@
     <vc:data-table caption="@Model.Heading" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="true" caption-hidden="true" />
   }
 </section>
+</div>
+<vc:item-price-bracket-links game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" />
 @if (Model.Pockets.Count > 0 && Model.SetName is { } setName)
 {
   <vc:trading-card-set-worth game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" category-name="@setName" />
 }
-@if (Model.Summary.Count > 0)
+@if (Model.Neighbours.Any(neighbour => neighbour.Cards.Count > 0))
 {
-  <section class="price-history-table" aria-labelledby="item-list-summary-heading">
-    <details class="price-chart__data">
-      <summary id="item-list-summary-heading">@Text["SummaryHeading"] <icon name="@VirtualEconomyIndex.Web.Components.TagHelpers.IconNames.ChevronDown" size="16" /></summary>
-      <p>@string.Join(' ', Model.Summary)</p>
-    </details>
-  </section>
+  <require-style name="trading-card-fan" />
 }
-@if (Model.RelatedGroups is not null || Model.Tools is not null)
+@if (Model.Neighbours.Count > 0)
 {
-  <section class="page-section" aria-labelledby="item-list-related-heading">
-    <h2 id="item-list-related-heading">@Text["RelatedHeading"]</h2>
-    @foreach (var module in new[] { Model.RelatedGroups, Model.Tools })
-    {
-      if (module is not null)
+  <section class="page-section" aria-labelledby="item-list-neighbours-heading">
+    <h2 id="item-list-neighbours-heading">@Text["NeighboursHeading", Model.GameName]</h2>
+    <ul class="item-grid item-grid--row-of-four">
+      @foreach (var neighbour in Model.Neighbours)
       {
-        <ul class="flex flex-wrap gap-x-4 gap-y-2">
-          @foreach (var link in module.Entries)
+        <li>
+          @if (neighbour.Cards.Count == 0)
           {
-            <li><a href="@link.Path">@link.Text</a></li>
+            <vc:item-graph-tile content="@(new ItemGraphTileContent(neighbour.Name, neighbour.Path, neighbour.ImageKey, neighbour.Hue) { ValueText = neighbour.TopPriceText })" />
           }
-        </ul>
+          else
+          {
+            <a class="trading-card-set" href="@neighbour.Path" data-item-tint="@ItemTintColour.AttributeValue(neighbour.Hue)">
+              @if (neighbour.Cards[0].Picture is not null)
+              {
+                <span class="trading-card-set__picture"><vc:trading-card content="@neighbour.Cards[0]" /></span>
+              }
+              else
+              {
+                <vc:trading-card-fan cards="@neighbour.Cards" />
+              }
+              <span class="trading-card-set__name">@neighbour.Name</span>
+              <span class="trading-card-set__note numeric">@neighbour.TopPriceText</span>
+            </a>
+          }
+        </li>
       }
-    }
+    </ul>
   </section>
 }
 <vc:related-articles />

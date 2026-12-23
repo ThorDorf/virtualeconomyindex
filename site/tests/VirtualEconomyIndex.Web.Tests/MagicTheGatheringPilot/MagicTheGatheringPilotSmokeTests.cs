@@ -111,8 +111,8 @@ public sealed class MagicTheGatheringPilotSmokeTests(DatabaseFixture fixture) : 
         Assert.Contains("<time", card, StringComparison.Ordinal);
         Assert.Contains("id=\"chart\"", card, StringComparison.Ordinal);
         Assert.DoesNotContain("item-marketplaces-heading", card, StringComparison.Ordinal);
-        Assert.Contains("Dominaria United, collector number", card, StringComparison.Ordinal);
-        Assert.Contains("Mana cost: 1G<", card, StringComparison.Ordinal);
+        Assert.Contains("<dd>Dominaria United</dd>", card, StringComparison.Ordinal);
+        Assert.Contains("<dd>1G</dd>", card, StringComparison.Ordinal);
         Assert.Contains("data-item-tint=\"9\"", card, StringComparison.Ordinal);
         Assert.DoesNotContain("Low confidence", card, StringComparison.Ordinal);
         Assert.DoesNotContain("How easily it sells", card, StringComparison.Ordinal);

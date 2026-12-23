@@ -130,6 +130,11 @@ public sealed class MarkdownRenderer(IOptions<ContentOptions> options) : IMarkdo
             return;
         }
 
+        if (link.IsImage)
+        {
+            link.GetAttributes().AddPropertyIfNotExist("loading", "lazy");
+        }
+
         if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
         {
             if (!link.IsImage)

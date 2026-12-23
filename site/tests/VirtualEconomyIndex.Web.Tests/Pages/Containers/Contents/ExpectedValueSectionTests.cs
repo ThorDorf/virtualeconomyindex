@@ -22,20 +22,20 @@ public sealed class ExpectedValueSectionTests : IDisposable
     [Fact]
     public async Task The_cost_adds_up_and_the_return_compares_the_average_with_the_cost()
     {
-        var model = await BuildAsync(Valuation(expectedValue: 2.03m, cost: 2.90m), keyPrice: 2.50m, Tier("Mil-Spec", 1m, Item(1, "Only", 2.03m)));
+        var model = await BuildAsync(Valuation(expectedValue: 2.03m, cost: 2.89m), requiresKey: true, Tier("Mil-Spec", 1m, Item(1, "Only", 2.03m)));
 
         Assert.Equal("$0.40", model!.CasePriceText);
-        Assert.Equal("$2.50", model.KeyPriceText);
-        Assert.Equal("$2.90", model.CostText);
+        Assert.Equal("$2.49", model.KeyPriceText);
+        Assert.Equal("$2.89", model.CostText);
         Assert.Equal("$2.03", model.ExpectedValueText);
-        Assert.Equal("−30.0%", model.ReturnText);
+        Assert.Equal(70.24m, model.ReturnPercent);
         Assert.Equal("0%", model.ChanceOfProfitText);
     }
 
     [Fact]
     public async Task A_case_without_a_key_costs_only_the_case()
     {
-        var model = await BuildAsync(Valuation(1m, 2m), keyPrice: null, Tier("Mil-Spec", 1m, Item(1, "Only", 1m)));
+        var model = await BuildAsync(Valuation(1m, 2m), requiresKey: false, Tier("Mil-Spec", 1m, Item(1, "Only", 1m)));
 
         Assert.Equal("$2.00", model!.CasePriceText);
         Assert.Equal("No key needed", model.KeyPriceText);
@@ -46,7 +46,7 @@ public sealed class ExpectedValueSectionTests : IDisposable
     {
         var model = await BuildAsync(
             Valuation(1.9m, 2.90m),
-            keyPrice: 2.50m,
+            requiresKey: true,
             Tier("Mil-Spec", 0.9m, Item(1, "Cheap", 1m), Item(2, "Dear", 3m)),
             Tier("Covert", 0.1m, Item(3, "Rare", 10m)));
 
@@ -65,7 +65,7 @@ public sealed class ExpectedValueSectionTests : IDisposable
     public async Task An_item_without_a_price_comes_last_without_a_link()
     {
         var priced = Enumerable.Range(1, 19).Select(number => Item(number, "Priced " + number, 1m));
-        var model = await BuildAsync(Valuation(1m, 2.90m), 2.50m, Tier("Mil-Spec", 1m, [.. priced, Item(20, "Unpriced", null)]));
+        var model = await BuildAsync(Valuation(1m, 2.90m), true, Tier("Mil-Spec", 1m, [.. priced, Item(20, "Unpriced", null)]));
 
         var item = model!.Items[^1];
         Assert.Equal("Unpriced", item.Name);
@@ -76,7 +76,7 @@ public sealed class ExpectedValueSectionTests : IDisposable
     [Fact]
     public async Task With_too_few_prices_now_the_stored_figures_stay_without_a_chance_or_items()
     {
-        var model = await BuildAsync(Valuation(1m, 2.90m), 2.50m, Tier("Mil-Spec", 1m, Item(1, "Priced", 1m), Item(2, "Unpriced", null)));
+        var model = await BuildAsync(Valuation(1m, 2.90m), true, Tier("Mil-Spec", 1m, Item(1, "Priced", 1m), Item(2, "Unpriced", null)));
 
         Assert.Empty(model!.Items);
         Assert.Empty(model.ChanceOfProfitText);
@@ -89,10 +89,10 @@ public sealed class ExpectedValueSectionTests : IDisposable
         var common = Tier("Mil-Spec", 0.9974m, Item(1, "Common", 1m));
         var incomplete = await BuildAsync(
             Valuation(1m, 2.90m) with { PricedContentShare = 0.99961m },
-            2.50m,
+            true,
             common,
             Tier("Rare Special Item", 0.0026m, Item(2, "First knife", 100m), Item(3, "Second knife", 90m), Item(4, "Unpriced knife", null)));
-        var complete = await BuildAsync(Valuation(1m, 2.90m), 2.50m, common);
+        var complete = await BuildAsync(Valuation(1m, 2.90m), true, common);
 
         Assert.Equal("The prices we have cover 99.9% of openings. The rarity with the fewest prices is Rare Special Item, at 66.6%.", incomplete!.CoverageText);
         Assert.Equal("The prices we have cover 100.0% of openings.", complete!.CoverageText);
@@ -100,7 +100,7 @@ public sealed class ExpectedValueSectionTests : IDisposable
 
     [Fact]
     public async Task A_case_without_a_valuation_has_no_section() =>
-        Assert.Null(await BuildAsync(null, 2.50m, Tier("Mil-Spec", 1m, Item(1, "Only", 1m))));
+        Assert.Null(await BuildAsync(null, true, Tier("Mil-Spec", 1m, Item(1, "Only", 1m))));
 
     [Theory]
     [InlineData("0.0000433", "Under 0.01%")]
@@ -114,7 +114,7 @@ public sealed class ExpectedValueSectionTests : IDisposable
         Assert.Equal(expected, chanceFormatter.Format(decimal.Parse(probability, System.Globalization.CultureInfo.InvariantCulture)));
     }
 
-    private async Task<ExpectedValueModel?> BuildAsync(ContainerPageValuationReadModel? valuation, decimal? keyPrice, params ContainerPageTierReadModel[] tiers)
+    private async Task<ExpectedValueModel?> BuildAsync(ContainerPageValuationReadModel? valuation, bool requiresKey, params ContainerPageTierReadModel[] tiers)
     {
         var section = ActivatorUtilities.CreateInstance<ExpectedValueSection>(
             factory.Services,
@@ -125,7 +125,7 @@ public sealed class ExpectedValueSectionTests : IDisposable
             new ContainerPageContainerReadModel(
                 5,
                 ContainerType.Case,
-                GameAttributeSerializer.Serialize(new CounterStrike2ContainerAttributes(0.10m, keyPrice is not null)),
+                GameAttributeSerializer.Serialize(new CounterStrike2ContainerAttributes(0.10m, requiresKey)),
                 9,
                 "Kilowatt Case",
                 "kilowatt-case",
@@ -135,7 +135,7 @@ public sealed class ExpectedValueSectionTests : IDisposable
                 ItemStatus.Active),
             IndexState.Indexable,
             null,
-            keyPrice is null ? null : new ContainerPageKeyReadModel("Kilowatt Case Key", "kilowatt-case-key", Price(keyPrice)),
+            !requiresKey ? null : new ContainerPageKeyReadModel("Kilowatt Case Key", "kilowatt-case-key", Price(26.98m)),
             tiers,
             valuation,
             [],

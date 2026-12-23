@@ -10,6 +10,12 @@ namespace VirtualEconomyIndex.Web.Features.Analytics;
 public static class VisitEstimator
 {
     private const string HeadlessBrowserToken = "HeadlessChrome";
+    /// <summary>
+    /// The header of a request that a script of this site sends for a page it shows inside the open one. It counts the events of
+    /// that page and no page view.
+    /// </summary>
+    public const string ShownByScriptHeader = "X-Question-Shown";
+
     private const string EventItemsKey = "VirtualEconomyIndex.Analytics.VisitEvents";
 
     /// <summary>Notes that this request adds one to <paramref name="counterKey"/>, when a person made it and the page is answered.</summary>
@@ -32,6 +38,11 @@ public static class VisitEstimator
         ArgumentNullException.ThrowIfNull(context);
 
         var request = context.Request;
+        if (IsShownByScript(request))
+        {
+            return context.Items[EventItemsKey] is List<string> shown ? shown : [];
+        }
+
         if (!IsOpenedByPerson(request) || IsReloadOfUnchangedPage(context))
         {
             return [];
@@ -74,6 +85,12 @@ public static class VisitEstimator
         string.Equals(request.Headers["Sec-Fetch-Mode"].ToString(), "navigate", StringComparison.OrdinalIgnoreCase)
         && string.Equals(request.Headers["Sec-Fetch-Dest"].ToString(), "document", StringComparison.OrdinalIgnoreCase)
         && string.IsNullOrEmpty(request.Headers["Sec-Purpose"].ToString())
+        && !request.Headers.UserAgent.ToString().Contains(HeadlessBrowserToken, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Browsers do not let a page set the <c>Sec-Fetch</c> headers, so another site cannot send this.</summary>
+    private static bool IsShownByScript(HttpRequest request) =>
+        request.Headers.ContainsKey(ShownByScriptHeader)
+        && string.Equals(request.Headers["Sec-Fetch-Site"].ToString(), "same-origin", StringComparison.OrdinalIgnoreCase)
         && !request.Headers.UserAgent.ToString().Contains(HeadlessBrowserToken, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>

@@ -6,4 +6,7 @@ public enum SourcePriceKind
     MedianSale,
     AverageSale,
     LowestAsk,
+
+    /// <summary>The price a game itself publishes for its exchange, worked out from the trades.</summary>
+    GuidePrice,
 }

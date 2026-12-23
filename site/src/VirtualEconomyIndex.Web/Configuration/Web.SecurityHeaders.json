@@ -6,7 +6,8 @@
     "PermissionsPolicy": "geolocation=(), camera=(), microphone=()",
     "ImageSources": [
       "https://community.akamai.steamstatic.com",
-      "https://community.cloudflare.steamstatic.com"
+      "https://community.cloudflare.steamstatic.com",
+      "https://cards.scryfall.io"
     ],
     "ContentSecurityPolicy": {
       "ScriptHashes": [

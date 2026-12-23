@@ -9,7 +9,7 @@ using VirtualEconomyIndex.Domain.Site;
 
 namespace VirtualEconomyIndex.Data.Queries.Pricing;
 
-/// <summary>Reads the 24 hour rows of <c>movers_snapshots</c> of every released game in one statement and keeps the first of every item.</summary>
+/// <summary>Reads the rows of <c>movers_snapshots</c> of every released game in one statement and keeps the first of every item.</summary>
 internal sealed class MoversOverviewQuery(
     VirtualEconomyIndexDbContext context,
     ICachedQuery cachedQuery) : IMoversOverviewQuery
@@ -33,7 +33,6 @@ internal sealed class MoversOverviewQuery(
     {
         var rows = await (
                 from mover in context.Set<MoversSnapshot>().AsNoTracking()
-                where mover.WindowKey == MoversWindowKeys.Hours24
                 join game in context.Set<Game>().AsNoTracking() on mover.GameIdentifier equals game.Identifier
                 join variant in context.Set<ItemVariant>().AsNoTracking() on mover.VariantIdentifier equals variant.Identifier
                 join item in context.Set<Item>().AsNoTracking() on variant.ItemIdentifier equals item.Identifier
@@ -54,6 +53,7 @@ internal sealed class MoversOverviewQuery(
                     GameSlug = game.Slug,
                     GameName = game.Name,
                     CurrencyCode = context.Set<Currency>().Where(currency => currency.Identifier == game.NativeCurrencyIdentifier).Select(currency => currency.Code).FirstOrDefault(),
+                    WindowKey = mover.WindowKey,
                     Direction = mover.Direction,
                     CalculatedAtUtc = mover.CalculatedAtUtc,
                     ItemName = item.Name,
@@ -73,13 +73,19 @@ internal sealed class MoversOverviewQuery(
 
         var games = rows
             .GroupBy(row => (row.GameSlug, row.GameName, row.CurrencyCode))
-            .Select(game => new MoversOverviewGameReadModel(
-                game.Key.GameSlug,
-                game.Key.GameName,
-                game.Key.CurrencyCode,
-                ItemsOf(game, MoversDirection.Gainers),
-                ItemsOf(game, MoversDirection.Losers),
-                WallItemsOf(game)))
+            .Select(game =>
+            {
+                // A game whose prices are too young or too quiet for a day shows its week or month instead of nothing.
+                var window = game.ToLookup(row => row.WindowKey).OrderBy(candidate => MoversWindowKeys.All.ToList().IndexOf(candidate.Key)).First();
+                return new MoversOverviewGameReadModel(
+                    game.Key.GameSlug,
+                    game.Key.GameName,
+                    game.Key.CurrencyCode,
+                    window.Key,
+                    ItemsOf(window, MoversDirection.Gainers),
+                    ItemsOf(window, MoversDirection.Losers),
+                    WallItemsOf(window));
+            })
             .ToList();
 
         return new MoversOverviewReadModel(

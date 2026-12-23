@@ -33,6 +33,10 @@ public sealed class MoversGameOptions
     [Range(1, 31)]
     public int? MinimumTradedDays { get; set; }
 
+    /// <summary>The largest rise that is believed, in percent, and the fall that undoes it (500 and -83.3): a larger one comes from a single odd trade at one end. Null for no such filter.</summary>
+    [Range(1, 100_000)]
+    public int? MaximumChangePercent { get; set; }
+
     /// <summary>
     /// For a price that one trade can set: how long a move must hold at both ends of its window (<see cref="MoverPriceRanges"/>).
     /// Null for no such filter.

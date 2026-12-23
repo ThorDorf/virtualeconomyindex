@@ -192,10 +192,9 @@ public sealed class SiteCrawler(DatabaseFixture fixture) : IAsyncLifetime
     {
         var pageAddress = new Uri(client.BaseAddress!, path);
         return document.QuerySelectorAll("a[href]")
-            .Select(link => Uri.TryCreate(pageAddress, link.GetAttribute("href"), out var address) ? address : null)
-            .OfType<Uri>()
-            .Where(address => HasSameOrigin(address, pageAddress) || HasSameOrigin(address, publicOrigin))
-            .Select(address => address.PathAndQuery)
+            .Select(link => (Address: Uri.TryCreate(pageAddress, link.GetAttribute("href"), out var address) ? address : null, IsFollowed: CommonChecks.IsFollowed(link)))
+            .Where(link => link.Address is not null && (HasSameOrigin(link.Address, pageAddress) || HasSameOrigin(link.Address, publicOrigin)))
+            .Select(link => link.IsFollowed ? link.Address!.PathAndQuery : link.Address!.AbsolutePath)
             .Where(link => !SkippedPrefixes.Any(prefix => link.StartsWith(prefix, StringComparison.Ordinal)))
             .Distinct(StringComparer.Ordinal);
     }

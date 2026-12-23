@@ -14,5 +14,9 @@ public sealed class SteamMarketFeeOptions
     [Range(typeof(decimal), "0", "100")]
     public decimal PublisherFeePercent { get; set; } = 10m;
 
+    /// <summary>The highest price of one listing in dollars, from the Community Market questions of Steam Support.</summary>
+    [Range(typeof(decimal), "1", "1000000")]
+    public decimal MaximumBuyerPriceDollars { get; set; } = 1800m;
+
     public SteamMarketFeeRates ToRates() => new(SteamFeePercent, PublisherFeePercent);
 }

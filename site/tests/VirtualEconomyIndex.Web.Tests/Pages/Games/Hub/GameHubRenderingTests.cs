@@ -208,6 +208,19 @@ public sealed class GameHubRenderingTests
     }
 
     [Fact]
+    public async Task A_game_whose_source_does_not_tell_how_many_are_for_sale_has_no_market_map_and_no_budget_row()
+    {
+        using var host = new HubTestHost(
+            HubSamples.Hub(),
+            marketItems: Enumerable.Range(1, 40).Select(rank => HubSamples.MarketItem(rank)).ToArray(),
+            settings: new Dictionary<string, string?> { ["GameHub:GamesWithoutListedQuantity:0"] = HubSamples.GameSlug });
+
+        var document = await host.GetAsync(Path);
+
+        Assert.Empty(document.QuerySelectorAll(".market-map, .budget-row"));
+    }
+
+    [Fact]
     public async Task Quick_choices_lead_to_an_item_of_about_that_price_and_the_price_stands_in_for_a_missing_picture()
     {
         var items = Enumerable.Range(1, 40).Select(rank => HubSamples.MarketItem(rank * 24) with { ImageSourceUrl = null }).ToArray();
@@ -261,6 +274,7 @@ public sealed class GameHubRenderingTests
 
         var page = await host.GetAsync(Path);
 
+        // The twelfth tile would stand alone in a new row, so it is left out.
         Assert.Equal(11, page.QuerySelectorAll(".market-map__tile[data-change-step='']").Length);
         Assert.Empty(page.QuerySelectorAll(".market-map__change"));
     }

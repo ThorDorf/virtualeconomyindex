@@ -37,7 +37,7 @@ public sealed class ToolsEndToEndTests(SiteFixture site, MethodologyPagesTests.S
         RunAsync("/cs2/tools/trade-up-calculator/?i1=p90-trigon.field-tested:0.2::10", async page =>
         {
             await Assertions.Expect(page.Locator(".trade-up__slot")).ToHaveCountAsync(10);
-            await page.ClickAsync("#pick-famas-sergeant");
+            await page.Locator("[id^='pick-']:not([aria-current])").First.ClickAsync();
             await Assertions.Expect(page.Locator(".trade-up__count")).ToHaveTextAsync(["9", "1"]);
             await Assertions.Expect(page.Locator("#tool-results")).ToContainTextAsync("AK-47");
         });

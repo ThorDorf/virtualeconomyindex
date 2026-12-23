@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -30,6 +31,7 @@ public sealed class VariantModel(
     IPagePatternBuilder pagePatternBuilder,
     IImageAlternativeTextBuilder imageAlternativeTextBuilder,
     IProductNodeBuilder productNodeBuilder,
+    ShareCardLinks shareCardLinks,
     Features.Images.IItemImageUrlProvider imageUrlProvider,
     Components.Formatting.IDisplayFormatter formatter,
     IStringLocalizer<VariantModel> text,
@@ -92,6 +94,10 @@ public sealed class VariantModel(
         Metadata.CacheTags.Add(CacheTags.Prices(item.Game.Identifier));
         Metadata.ContentModifiedAtUtc = Body.DataUpdatedAtUtc;
         Metadata.OpenGraph.ImageAlternativeText = imageAlternativeText;
+        if (variantPage.IndexState != IndexState.Hidden && variantPage.ReferencePrice is not null)
+        {
+            Metadata.OpenGraph.ImagePath = shareCardLinks.ForVariant(item.Game.Slug, item.Item.Slug, variant.Slug);
+        }
 
         // The price goes into the Product node only for an indexable page that has a current price (decision SEO-4).
         var hasCurrentPrice = lowest is not null;

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -39,6 +40,7 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
     private string gameSlug = string.Empty;
     private string gameName = string.Empty;
     private string connectorName = string.Empty;
+    private int daysPerRun;
 
     private static readonly DateTime NowUtc = DatabaseFixture.SampleNowUtc;
 
@@ -89,6 +91,10 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         Answer(address + seriesPath + "554", string.Create(CultureInfo.InvariantCulture, $$"""
             {"data":[{"timestamp":{{today.AddDays(-1).ToUnixTimeSeconds()}},"avgHighPrice":6,"highPriceVolume":2000}]}
             """));
+        // One day in common with the trades is too little to trust the guide price, so it adds no days here.
+        Answer("/exchange/history/rs/all?id=554", string.Create(CultureInfo.InvariantCulture, $$"""{"554":[{"id":"554","price":6,"volume":9,"timestamp":{{today.AddDays(-9).ToUnixTimeMilliseconds()}}}]}"""));
+        // An item without a guide price keeps its trades.
+        Answer("/exchange/history/rs/all?id=20011", "{}", HttpStatusCode.NotFound);
         await using var provider = CreateProvider();
 
         await RunAsync(provider, "MarketplaceConfigurationSyncJob");
@@ -121,6 +127,11 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         Assert.Contains("Item 4151: 0 days", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
         Assert.StartsWith("Every item", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
 
+        // What an earlier version imported is imported once more.
+        await ReadAsync("UPDATE source_price_daily AS facts" + OfGame + "SET facts.imported_at_utc = facts.imported_at_utc - INTERVAL 1 DAY WHERE facts.price_amount = 6; SELECT ROW_COUNT()");
+        Assert.Contains("Item 554: 1 days", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.StartsWith("Every item", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
+
         // Our own closes of today, as the daily rollup writes them. The past keeps the averages of the exchange.
         await ReadAsync("INSERT INTO reference_price_daily (variant_identifier, price_date, open_price, high_price, low_price, close_price, marketplace_count, total_quantity, listed_value, history_basis) "
             + string.Create(CultureInfo.InvariantCulture, $"SELECT facts.variant_identifier, '{today:yyyy-MM-dd}', facts.price, facts.price, facts.price, facts.price, 1, 1, 0, 'Archive' FROM reference_prices AS facts")
@@ -144,6 +155,46 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         Assert.Equal([1083133333.3333m, 402.5m], selected.Select(candidate => Math.Round(candidate.WeightingValue, 4)));
     }
 
+    [Theory]
+    [InlineData("osrs", "OldSchoolRuneScape", "RuneScapeWiki", "/api/v1/osrs/", "timeseries?timestep=24h&id=")]
+    [InlineData("rs3", "RuneScape3", "RuneScape3Wiki", "/api/v2/rs/", "timeseries?lookback=1y&id=")]
+    public async Task Whole_days_of_every_item_come_first_and_only_the_items_without_one_are_requested_alone(string slug, string name, string connector, string address, string seriesPath)
+    {
+        (gameSlug, gameName, connectorName, daysPerRun) = (slug, name, connector, 100);
+        var now = new DateTimeOffset(NowUtc).ToUnixTimeSeconds();
+        var today = new DateTimeOffset(NowUtc.Date, TimeSpan.Zero);
+        Answer(address + "mapping", """
+            [{"id":554,"name":"Fire rune"},{"id":20011,"name":"3rd age axe","members":true},{"id":4151,"name":"Abyssal whip","members":true},{"id":4152,"name":"Abyssal whip","members":true}]
+            """);
+        Answer(address + "latest", string.Create(CultureInfo.InvariantCulture, $$$"""
+            {"data":{"554":{"high":5,"highTime":{{{now}}} },"20011":{"high":8194000000,"highTime":{{{now}}} },"4151":{"high":1500000,"highTime":{{{now}}} } } }
+            """));
+        Answer(address + "24h", string.Create(CultureInfo.InvariantCulture, $$$"""{"data":{},"timestamp":{{{today.AddDays(-2).ToUnixTimeSeconds()}}} }"""));
+        Answer(address + seriesPath + "20011", """{"data":[]}""");
+        AnswerDay(address, -2, today.AddDays(-2), """ "554":{"avgHighPrice":6,"highPriceVolume":10,"lowPriceVolume":5},"4151":{"avgLowPrice":1400000,"lowPriceVolume":4},"99999":{"avgHighPrice":7,"highPriceVolume":1}""");
+        AnswerDay(address, -3, today.AddDays(-4), string.Empty);
+        AnswerDay(address, -4, today.AddDays(-4), """ "554":{"avgHighPrice":7,"highPriceVolume":20}""");
+        await using var provider = CreateProvider();
+        await RunAsync(provider, "MarketplaceConfigurationSyncJob");
+        Assert.Equal("No item is listed yet.", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary);
+        await RunAsync(provider, gameName + "CatalogueImportJob");
+        await RunAsync(provider, JobScheduleReader.ConnectorPollingJobNamePrefix + connectorName);
+
+        var first = await RunAsync(provider, gameName + "HistoryImportJob");
+        Assert.Equal(string.Create(CultureInfo.InvariantCulture, $"Day {today.AddDays(-2):yyyy-MM-dd}: 2 items. Day {today.AddDays(-3):yyyy-MM-dd}: no usable answer, tried again later."), first.Summary);
+        Assert.Equal(string.Create(CultureInfo.InvariantCulture, $"Day {today.AddDays(-4):yyyy-MM-dd}: 1 items."), (await RunAsync(provider, gameName + "HistoryImportJob")).Summary);
+        Assert.Contains("Item 20011: 0 days", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.StartsWith("Every item", (await RunAsync(provider, gameName + "HistoryImportJob")).Summary, StringComparison.Ordinal);
+        Assert.Equal(3m, await ReadAsync("SELECT COUNT(*) FROM source_price_daily AS facts" + OfGame + "WHERE facts.source_name = '" + connectorName + "' AND facts.price_kind = 'AverageSale'"));
+        Assert.Equal(1400000m, await ReadAsync("SELECT MAX(facts.price_amount) FROM source_price_daily AS facts" + OfGame));
+        Assert.Equal(15m, await ReadAsync("SELECT facts.volume FROM source_price_daily AS facts" + OfGame + "WHERE facts.price_amount = 6"));
+    }
+
+    private void AnswerDay(string address, int daysFromToday, DateTimeOffset answeredDay, string rows) =>
+        Answer(
+            string.Create(CultureInfo.InvariantCulture, $"{address}24h?timestamp={new DateTimeOffset(NowUtc.Date, TimeSpan.Zero).AddDays(daysFromToday).ToUnixTimeSeconds()}"),
+            "{\"data\":{" + rows + "},\"timestamp\":" + answeredDay.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture) + "}");
+
     [Fact]
     public async Task A_paused_source_and_a_missing_game_fail_so_the_import_is_tried_again()
     {
@@ -161,11 +212,11 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         await Assert.ThrowsAsync<CatalogueImportException>(() => withoutGame.RunStepAsync(context, CancellationToken.None));
     }
 
-    private void Answer(string path, string body)
+    private void Answer(string path, string body, HttpStatusCode statusCode = HttpStatusCode.OK)
     {
         var file = Path.Combine(folder, Guid.NewGuid().ToString("N") + ".json");
         File.WriteAllText(file, body);
-        handler.Map(HttpMethod.Get, path, file);
+        handler.Map(HttpMethod.Get, path, file, statusCode);
     }
 
     private ServiceProvider CreateProvider()
@@ -193,6 +244,10 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
                 [$"Indexes:Definitions:{gameSlug}-100:Rule:MinimumHistoryDays"] = "2",
                 [$"Connectors:{connectorName}:RateLimit:TokenLimit"] = "1000",
                 [$"HistoryImport:{gameName}:ItemsPerRun"] = "1",
+                [$"HistoryImport:{gameName}:ImportVersion"] = "2",
+                [$"HistoryImport:{gameName}:MaximumDays"] = daysPerRun > 0 ? "4" : "365",
+                [$"HistoryImport:{gameName}:DaysPerRun"] = daysPerRun.ToString(CultureInfo.InvariantCulture),
+                [$"HistoryImport:{gameName}:SecondsBetweenItems"] = "0",
                 [$"ItemPriceLists:Games:{gameSlug}:Lists:runes:Items:0:Name"] = "Fire rune",
             })
             .Build();
@@ -256,10 +311,16 @@ public sealed class RuneScapePricesFlowingTests(DatabaseFixture fixture) : IAsyn
         public Task<IReadOnlyList<RuneScapeWikiItem>> GetItemsAsync(string connectorName, CancellationToken cancellationToken) =>
             throw new ConnectorPausedException("RuneScapeWiki", NowUtc.AddMinutes(10), 429);
 
+        public Task<RuneScapeWikiDailyTrades> GetDailyTradesOfDayAsync(string connectorName, DateOnly day, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public Task<RuneScapeWikiDailyTrades> GetDailyTradesAsync(string connectorName, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<SourceDailyPoint>> GetDailySeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<SourceDailyPoint>> GetGuideSeriesAsync(string connectorName, int itemIdentifier, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
     }
 

@@ -21,7 +21,8 @@ internal static class ToolTestSupport
         IGameListQuery games,
         IStringLocalizerFactory localizerFactory,
         IStringLocalizer<ToolShared> sharedLocalizer,
-        params IReadOnlyList<IToolDescriptor> descriptors)
+        IReadOnlyList<IToolDescriptor> descriptors,
+        ToolsOptions? options = null)
     {
         var catalogue = new ToolCatalogue(descriptors);
         var cards = new ToolCards(
@@ -29,7 +30,8 @@ internal static class ToolTestSupport
             localizerFactory,
             new VariantTestSupport.FakeItemPageQuery(null),
             new FakeItemPictureColour(),
-            Options.Create(new ToolsOptions()));
+            sharedLocalizer,
+            Options.Create(options ?? new ToolsOptions()));
         return new ToolPageContext(catalogue, games, localizerFactory, sharedLocalizer, new MethodologyTestSupport.FakeWebPageNodeBuilder(), cards);
     }
 

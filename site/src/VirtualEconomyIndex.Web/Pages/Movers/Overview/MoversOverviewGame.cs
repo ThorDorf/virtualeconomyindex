@@ -9,6 +9,7 @@ namespace VirtualEconomyIndex.Web.Pages.Movers.Overview;
 /// <param name="Gainers">The cards of the largest rises.</param>
 /// <param name="Losers">The cards of the largest falls.</param>
 /// <param name="Wall">The wall of tiles, or null for a game with too few moves to fill one: then the cards are shown.</param>
+/// <param name="WindowKey">The window of the moves, one of <c>MoversWindowKeys</c>.</param>
 /// <param name="Links">The ways into the game: its full lists while they are served, and its hub.</param>
 public sealed record MoversOverviewGame(
     string Slug,
@@ -16,6 +17,7 @@ public sealed record MoversOverviewGame(
     IReadOnlyList<ItemGridEntry> Gainers,
     IReadOnlyList<ItemGridEntry> Losers,
     MarketMapModel? Wall,
+    string WindowKey,
     IReadOnlyList<MoversOverviewLink> Links)
 {
     public const string SectionPrefix = "movers-";

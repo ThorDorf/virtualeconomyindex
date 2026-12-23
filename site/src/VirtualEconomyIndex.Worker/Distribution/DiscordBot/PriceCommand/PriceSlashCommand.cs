@@ -12,7 +12,7 @@ namespace VirtualEconomyIndex.Worker.Distribution.DiscordBot.PriceCommand;
 /// <summary><c>/price item</c>: the price of one item, its changes, the cheapest marketplaces and the picture of its page.</summary>
 public sealed class PriceSlashCommand(
     IPricedItemFinder finder,
-    IItemPageQuery items,
+    ItemPriceReader reader,
     IMarketplaceComparisonQuery marketplaces,
     IPriceTextFormatter prices,
     IStringLocalizer<DiscordBotText> words,
@@ -44,14 +44,13 @@ public sealed class PriceSlashCommand(
     {
         ArgumentNullException.ThrowIfNull(text);
         var found = await finder.FindAsync(text.Trim(), cancellationToken).ConfigureAwait(false);
-        var page = found is null ? null : await items.GetAsync(found.GameSlug, found.ItemSlug, cancellationToken).ConfigureAwait(false);
-        var variant = page?.Variants.FirstOrDefault(candidate => candidate.Identifier == page.DefaultVariantIdentifier) ?? page?.Variants.FirstOrDefault(candidate => candidate.ReferencePrice is not null);
-        if (page is null || variant is null)
+        var item = found is null ? null : await reader.ReadAsync(found, cancellationToken).ConfigureAwait(false);
+        if (item is null)
         {
             return DiscordMessages.Private(words["NotFound"].Value);
         }
 
-        var name = page.Variants.Count > 1 ? $"{page.Item.Name} ({variant.Label})" : page.Item.Name;
+        var (name, variant) = (item.Name, item.Variant);
         if (variant.ReferencePrice is not { } price)
         {
             return DiscordMessages.Private(words["NoPrice", name].Value);
@@ -60,12 +59,12 @@ public sealed class PriceSlashCommand(
         var comparison = await marketplaces.GetAsync(variant.Identifier, cancellationToken).ConfigureAwait(false);
         return DiscordMessages.Embed(new DiscordEmbed(
             name,
-            DistributionLinkBuilder.Build(distribution.Value.SiteBaseUrl, found!.PagePath, LinkSource, "Price"),
+            DistributionLinkBuilder.Build(distribution.Value.SiteBaseUrl, item.PagePath, LinkSource, "Price"),
             DescriptionOf(variant, price),
             ColourOf(variant.ChangePercent24Hours),
             CheapestOf(comparison),
-            PictureOf(found.PagePath),
-            new DiscordEmbedFooter(words["Footer", page.Game.Name].Value),
+            PictureOf(item.PagePath),
+            new DiscordEmbedFooter(words["Footer", item.GameName].Value),
             price.ObservedAtUtc));
     }
 

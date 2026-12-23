@@ -96,12 +96,14 @@ internal sealed class MarketplaceComparisonQuery : IMarketplaceComparisonQuery
     {
         DateTime nowUtc = timeProvider.GetUtcNow().UtcDateTime;
         DateTime expiredBeforeUtc = nowUtc.AddMinutes(-freshnessOptions.ExpiredAfterMinutes);
+        DateTime reportExpiredBeforeUtc = nowUtc.AddMinutes(-freshnessOptions.ReportExpiredAfterMinutes);
 
         var pricedSummaries =
             from summary in context.Set<MarketplaceListingSummary>().AsNoTracking()
             join marketplace in context.Set<Marketplace>().AsNoTracking() on summary.MarketplaceIdentifier equals marketplace.Identifier
             join currency in context.Set<Currency>().AsNoTracking() on marketplace.QuoteCurrencyIdentifier equals currency.Identifier
             where marketplace.IsDisplayed && summary.LowestPrice != null && summary.LastSeenAtUtc >= expiredBeforeUtc
+                && (summary.ReportedAtUtc == null || summary.ReportedAtUtc >= reportExpiredBeforeUtc)
             select new { Summary = summary, Marketplace = marketplace, CurrencyCode = currency.Code };
 
         List<MarketplaceComparisonSourceRow> sourceRows = await (
@@ -125,6 +127,7 @@ internal sealed class MarketplaceComparisonQuery : IMarketplaceComparisonQuery
                 HighestBuyOrderPrice = priced!.Summary.HighestBuyOrderPrice,
                 ListingUrl = priced!.Summary.ListingUrl,
                 LastSeenAtUtc = (DateTime?)priced!.Summary.LastSeenAtUtc,
+                ReportedAtUtc = priced!.Summary.ReportedAtUtc,
             })
             .ToListAsync(cancellationToken);
 
@@ -184,7 +187,8 @@ internal sealed class MarketplaceComparisonQuery : IMarketplaceComparisonQuery
             sellerProceedsCents is { } proceedsCents ? CreatePrice(FromCents(proceedsCents)) : null,
             feeSettings.IsConfirmed,
             sourceRow.ListingUrl,
-            freshness);
+            freshness,
+            sourceRow.ReportedAtUtc is { } reportedAtUtc ? DateTime.SpecifyKind(reportedAtUtc, DateTimeKind.Utc) : null);
 
         return (row, sourceRow.MarketplaceSortOrder!.Value);
     }

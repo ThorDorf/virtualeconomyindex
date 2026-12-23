@@ -3893,6 +3893,10 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnType("int")
                         .HasColumnName("quantity");
 
+                    b.Property<DateTime?>("ReportedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("reported_at_utc");
+
                     b.Property<int?>("SalesCountLast24Hours")
                         .HasColumnType("int")
                         .HasColumnName("sales_count_last_24_hours");

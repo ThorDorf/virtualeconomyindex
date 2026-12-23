@@ -66,6 +66,15 @@ public sealed class ItemPriceListRecipeComparisonBuilderTests
     }
 
     [Fact]
+    public void A_part_with_a_short_history_is_priced_by_its_week_and_not_by_its_last_day()
+    {
+        var closes = Enumerable.Range(0, 7).Select(day => new ItemPriceListCloseReadModel(LastDate.AddDays(day - 6), day == 6 ? 800m : 100m)).ToList();
+        var lead = Build("construction-training", Row("Oak plank", 800m) with { RecentCloses = closes }, Row("Steel bar", 0m)).Comparison!.Lead!;
+
+        Assert.Equal(65_173m * 200m, lead.Cost);
+    }
+
+    [Fact]
     public void A_recipe_leads_only_when_all_its_parts_are_traded_enough()
     {
         var comparison = Build(

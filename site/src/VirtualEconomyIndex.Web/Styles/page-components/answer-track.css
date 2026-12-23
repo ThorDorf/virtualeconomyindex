@@ -1,0 +1,118 @@
+/* The questions of a round in one row: answered right, answered wrong, or still to come. The sign says it, not the colour alone. */
+.answer-track {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.answer-track__step {
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 3.5);
+  height: calc(var(--spacing) * 3.5);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.answer-track__step > svg {
+  width: 80%;
+  height: 80%;
+}
+
+.answer-track__step--current {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+
+.answer-track__step--right {
+  background: var(--color-gain-tint);
+  color: var(--color-gain);
+}
+
+.answer-track__step--wrong {
+  background: var(--color-loss-tint);
+  color: var(--color-loss);
+}
+
+.answer-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+  font-weight: 650;
+}
+
+/* At the end of a round the marks are the picture of the result. */
+.answer-result .answer-track {
+  flex-basis: 100%;
+  gap: calc(var(--spacing) * 2);
+}
+
+.answer-result .answer-track__step {
+  width: clamp(1.5rem, 7vw, 3rem);
+  height: clamp(1.5rem, 7vw, 3rem);
+}
+
+.answer-result .answer-track__step--right {
+  background: var(--color-gain);
+  color: var(--color-canvas);
+}
+
+.answer-result .answer-track__step--wrong {
+  background: var(--color-loss);
+  color: var(--color-canvas);
+}
+
+/* Beside the note the marks and the three ways on would run past the edge of the page. */
+.answer-result .item-stage__foot {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.answer-result .item-stage__foot > :first-child {
+  flex: none;
+}
+
+.answer-result .item-stage__actions {
+  justify-content: flex-start;
+}
+
+@media (width < 48rem) {
+  /* The mark on the seam and the row of answers say it; a word more would push the halves down. */
+  .answer-outcome {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The way on stays in the first view. */
+  .answer-result .item-stage {
+    min-height: max(32rem, calc(100svh - 12rem));
+  }
+}
+
+@media (width >= 48rem) {
+  .answer-track__step {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .answer-outcome,
+  .answer-track__step--newest {
+    animation: answer-arrives 320ms var(--ease-standard);
+  }
+}
+
+@keyframes answer-arrives {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}

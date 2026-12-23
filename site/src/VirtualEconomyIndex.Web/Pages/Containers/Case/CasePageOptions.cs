@@ -28,7 +28,11 @@ public sealed class CasePageOptions
 
     /// <summary>The items of one rarity that the contents show at once; the others open on request.</summary>
     [Range(1, 1000)]
-    public int ContentsShownPerRarity { get; set; } = 9;
+    public int ContentsShownPerRarity { get; set; } = 14;
+
+    /// <summary>The items that add most to the expected value and are shown under it; the calculator has all of them.</summary>
+    [Range(1, 100)]
+    public int LargestContributionsShown { get; set; } = 5;
 
     /// <summary>The newest cases among which the related cases, those with the nearest release dates, are looked for.</summary>
     [Range(1, 500)]

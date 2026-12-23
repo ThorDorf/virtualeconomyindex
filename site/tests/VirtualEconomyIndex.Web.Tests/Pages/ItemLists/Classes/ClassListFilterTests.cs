@@ -68,9 +68,10 @@ public sealed class ClassListFilterTests : IDisposable
         Assert.All(filters, filter =>
         {
             Assert.False(filter.Label.StartsWith("Label.", StringComparison.Ordinal), filter.Label);
-            Assert.NotEmpty(filter.AllowedValues);
-            Assert.Distinct(filter.AllowedValues);
-            Assert.Distinct(filter.AllowedValues.Select(filter.ValueLabel));
+            var choices = filter.ChoicesFor([]);
+            Assert.NotEmpty(choices);
+            Assert.Distinct(choices.Select(choice => choice.Value));
+            Assert.Distinct(choices.Select(choice => choice.Label));
         });
     }
 
