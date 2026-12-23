@@ -142,6 +142,7 @@ public sealed class EveOnlinePricesFlowingTests(DatabaseFixture fixture) : IAsyn
                 ["EveOnline:BatchSize"] = "1",
                 ["EveOnline:SecondsPerHistoryBatch"] = "0",
                 ["Indexes:Definitions:eve-100:Rule:MinimumTradedDays"] = "1",
+                ["HistoryBackcast:MinimumPriceDays"] = "1",
                 ["Indexes:Definitions:eve-100:Rule:MinimumHistoryDays"] = "2",
             })
             .Build();

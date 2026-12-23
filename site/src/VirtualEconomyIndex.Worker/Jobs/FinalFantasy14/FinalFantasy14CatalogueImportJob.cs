@@ -15,8 +15,12 @@ namespace VirtualEconomyIndex.Worker.Jobs.FinalFantasy14;
 public sealed class FinalFantasy14CatalogueImportJob(
     IUniversalisItemClient itemClient,
     ExchangeCatalogueWriter writer,
-    IOptions<FinalFantasy14Options> options) : IBackgroundJob
+    IOptions<FinalFantasy14Options> options,
+    TimeProvider timeProvider) : IBackgroundJob
 {
+    /// <summary>The state from which <see cref="ExchangeCatalogueWriter"/> starts at the first item.</summary>
+    private const string FirstBatch = "0";
+
     public string Name => nameof(FinalFantasy14CatalogueImportJob);
 
     public async Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken)
@@ -32,7 +36,13 @@ public sealed class FinalFantasy14CatalogueImportJob(
             settings.BatchSize);
         await writer.EnsureReadyAsync(target, cancellationToken);
 
-        IReadOnlyList<UniversalisItem> items = await itemClient.GetItemsAsync(cancellationToken);
+        // The list takes a good part of a step to read, so the writing may start in the next one.
+        var stopAtUtc = context.DeadlineUtc.AddSeconds(-settings.SecondsKeptForWriting);
+        IReadOnlyList<UniversalisItem>? items = await itemClient.GetItemsAsync(stopAtUtc, cancellationToken);
+        if (items is null || timeProvider.GetUtcNow().UtcDateTime >= stopAtUtc)
+        {
+            return JobStepResult.Continue(context.SavedState ?? FirstBatch, 0, 0, null, "Reading the item list.");
+        }
 
         if (items.Count < settings.MinimumItems)
         {

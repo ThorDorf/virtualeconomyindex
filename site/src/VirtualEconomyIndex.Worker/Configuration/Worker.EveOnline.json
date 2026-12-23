@@ -25,7 +25,7 @@
     ],
     "MinimumItems": 10000,
     "BatchSize": 200,
-    "SecondsKeptForWriting": 40,
+    "SecondsKeptForWriting": 12,
     "HistoryConnectorName": "EveJita",
     "SecondsPerHistoryBatch": 5
   },

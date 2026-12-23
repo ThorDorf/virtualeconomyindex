@@ -147,7 +147,10 @@ public sealed class UniversalisConnectorTests
             handler.Map(HttpMethod.Get, ItemSheetPath(52254), Fixture("item-sheet-end-constructed.json"));
         });
 
-        var items = await provider.GetRequiredService<IUniversalisItemClient>().GetItemsAsync(CancellationToken.None);
+        // Without any time only the marketable items are read; the next call goes on from there.
+        var client = provider.GetRequiredService<IUniversalisItemClient>();
+        Assert.Null(await client.GetItemsAsync(DateTime.MinValue, CancellationToken.None));
+        var items = await client.GetItemsAsync(DateTime.MaxValue, CancellationToken.None);
 
         Assert.Equal(
             [new UniversalisItem(2, "Fire Shard", "Crystals", 3, false, 1), new UniversalisItem(5057, "Iron Ingot", "Metal", 3, true, 14),

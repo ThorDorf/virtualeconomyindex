@@ -19,6 +19,7 @@
     "MarketplaceSlugs": [ "ffxiv-aether", "ffxiv-light", "ffxiv-mana", "ffxiv-materia" ],
     "MinimumItems": 10000,
     "BatchSize": 200,
+    "SecondsKeptForWriting": 12,
     "HistoryConnectorName": "UniversalisLight"
   },
   "DailySeriesImport": {
