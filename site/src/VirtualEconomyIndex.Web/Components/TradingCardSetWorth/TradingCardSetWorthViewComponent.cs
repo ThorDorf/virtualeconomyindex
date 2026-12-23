@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.TradingCard;
@@ -21,6 +22,7 @@ public sealed class TradingCardSetWorthViewComponent(
     TradingCardFactory tradingCards,
     IItemPictureColour pictureColour,
     IDisplayFormatter formatter,
+    PriceConfirmationRule confirmationRule,
     IOptions<TradingCardSetWorthOptions> options,
     IStringLocalizer<TradingCardSetWorthViewComponent> text) : ViewComponent
 {
@@ -37,7 +39,7 @@ public sealed class TradingCardSetWorthViewComponent(
             return Content(string.Empty);
         }
 
-        var total = TradingCardSetTotal.Of(cards, options.Value.MaximumChangePercent);
+        var total = TradingCardSetTotal.Of(cards, confirmationRule);
         var first = cards[0];
         var firstCard = tradingCards.Create(gameSlug, first.AttributesJson, [])!;
         var gameHue = pictureColour.GetHueStep(null, gameSlug);

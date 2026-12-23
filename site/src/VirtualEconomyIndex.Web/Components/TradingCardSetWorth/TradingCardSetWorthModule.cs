@@ -1,4 +1,5 @@
 using VirtualEconomyIndex.Data.Composition;
+using VirtualEconomyIndex.Data.Pricing.PriceConfirmation;
 
 namespace VirtualEconomyIndex.Web.Components.TradingCardSetWorth;
 
@@ -10,6 +11,7 @@ public sealed class TradingCardSetWorthModule : IFeatureModule
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
+        services.AddPriceConfirmation(configuration);
         services
             .AddOptions<TradingCardSetWorthOptions>()
             .Bind(configuration.GetSection(TradingCardSetWorthOptions.SectionName))

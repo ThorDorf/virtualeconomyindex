@@ -1,5 +1,8 @@
+using Microsoft.AspNetCore.Mvc.ApplicationModels;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Composition;
+using VirtualEconomyIndex.Data.Pricing.PriceConfirmation;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
@@ -20,8 +23,16 @@ public sealed class TradingCardListModule : IFeatureModule
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.Configure<RouteOptions>(options => options.ConstraintMap[TradingCardListRouteConstraint.Name] = typeof(TradingCardListRouteConstraint));
+        services.Configure<RazorPagesOptions>(options => options.Conventions.AddPageRouteModelConvention("/TradingCardLists/List/TradingCardList", AddGainersAddress));
+        services.AddPriceConfirmation(configuration);
         services.TryAddScoped<TradingCardListReader>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<GameHubContext>, TradingCardListsSection>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, TradingCardListSitemapPathSource>());
     }
+
+    /// <summary>The gainers of a card game are one of its lists. The order puts this page before the gainers page of the other games.</summary>
+    private static void AddGainersAddress(PageRouteModel page) => page.Selectors.Add(new SelectorModel
+    {
+        AttributeRouteModel = new AttributeRouteModel { Template = $"{{gameSlug:game:{TradingCardListRouteConstraint.Name}}}/movers/gainers/", Order = -1 },
+    });
 }
