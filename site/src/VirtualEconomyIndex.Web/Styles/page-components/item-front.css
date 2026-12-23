@@ -312,7 +312,9 @@
   color: var(--color-canvas);
   font-size: var(--text-data);
   line-height: 1.3;
+  text-align: center;
   text-decoration: none;
+  text-wrap: balance;
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
