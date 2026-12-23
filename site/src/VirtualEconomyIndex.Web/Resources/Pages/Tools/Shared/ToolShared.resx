@@ -14,4 +14,17 @@
   <data name="RelatedGlossaryHeading" xml:space="preserve"><value>Related glossary terms</value></data>
   <data name="MethodologyHeading" xml:space="preserve"><value>Methodology</value></data>
   <data name="MethodologyLinkText" xml:space="preserve"><value>How we calculate this</value></data>
+  <data name="OtherToolsHeading" xml:space="preserve"><value>More tools</value></data>
+  <data name="NothingFound" xml:space="preserve"><value>Nothing found. Try another name.</value></data>
+  <data name="StripLabel" xml:space="preserve"><value>Pick an item</value></data>
+  <data name="SearchLabel" xml:space="preserve"><value>Find an item</value></data>
+  <data name="Group:popular" xml:space="preserve"><value>Popular</value></data>
+  <data name="Group:knives" xml:space="preserve"><value>Knives</value></data>
+  <data name="Group:gloves" xml:space="preserve"><value>Gloves</value></data>
+  <data name="Group:rifles" xml:space="preserve"><value>Rifles</value></data>
+  <data name="Group:pistols" xml:space="preserve"><value>Pistols</value></data>
+  <data name="Group:smgs" xml:space="preserve"><value>SMGs</value></data>
+  <data name="Group:heavy" xml:space="preserve"><value>Heavy</value></data>
+  <data name="Group:stickers" xml:space="preserve"><value>Stickers</value></data>
+  <data name="Group:agents" xml:space="preserve"><value>Agents</value></data>
 </root>

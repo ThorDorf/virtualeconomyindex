@@ -1,72 +1,86 @@
 /* size-budget-bytes: 3072 */
-const calculatorsIn = (page) => [...page.querySelectorAll('form[data-enhance="calculator"]')];
-// The results may stand anywhere on the page: an output outside the form names it in its form attribute.
-const resultsOf = (form) => [...form.elements].filter((element) => element.localName === "output");
+// A tool changes in place: a link to another state of the tool, or a field that changes, loads that state from the server and
+// swaps the parts of the page that carry an id and data-part. One change is loaded at a time, so that quick taps all count.
+const waiting = [];
+let isRunning = false;
 
-// Shows the messages of the response beside the fields. The inputs themselves stay, with what the visitor is typing.
-const showFieldMessages = (form, nextForm) => {
-  for (const field of form.querySelectorAll(".form-field [id][name]")) {
-    const nextField = nextForm.querySelector(`#${CSS.escape(field.id)}`);
-    if (!nextField) continue;
-    for (const name of ["aria-invalid", "aria-describedby"]) {
-      if (nextField.hasAttribute(name)) field.setAttribute(name, nextField.getAttribute(name));
-      else field.removeAttribute(name);
+const swap = (page, field) => {
+  const places = new Map([...document.querySelectorAll("[data-keep-scroll]")].map((row) => [row.id, [row.dataset.keepScroll, row.scrollLeft]]));
+  const focused = document.activeElement;
+  for (const part of document.querySelectorAll("[data-part]")) {
+    // The field in use stays as it is: a slider would drop out of the hand. The parts inside its part change by themselves.
+    if (!part.isConnected || (field && part.contains(field))) continue;
+    const next = page.getElementById(part.id);
+    if (!next) {
+      part.replaceChildren();
+      continue;
     }
-    const box = field.closest(".form-field");
-    const nextBox = nextField.closest(".form-field");
-    if (nextBox.dataset.state) box.dataset.state = nextBox.dataset.state;
-    else delete box.dataset.state;
-    box.querySelector(".form-field__error")?.remove();
-    const message = nextBox.querySelector(".form-field__error");
-    if (!message) continue;
-    message.setAttribute("role", "alert");
-    box.append(message);
+    part.replaceWith(next);
+    next.dispatchEvent(new Event("calculator-answer", { bubbles: true }));
+  }
+  for (const [id, [key, left]] of places) {
+    const row = document.getElementById(id);
+    if (row?.dataset.keepScroll === key) row.scrollLeft = left;
+  }
+  if (!focused.isConnected) {
+    const again = document.getElementById(focused.id) ?? [...document.querySelectorAll("[data-part] a")].find((link) => link.textContent === focused.textContent);
+    again?.focus({ preventScroll: true });
+  }
+  const status = document.querySelector("[data-status]");
+  if (status) status.textContent = page.querySelector("[data-status]")?.textContent ?? "";
+  document.title = page.title;
+};
+
+const load = async (address, field) => {
+  try {
+    const response = await fetch(address);
+    if (!response.ok) throw new Error(String(response.status));
+    swap(new DOMParser().parseFromString(await response.text(), "text/html"), field);
+    // The address differs from the requested one when the server redirects to a shorter form.
+    history.replaceState(history.state, "", response.url);
+  } catch {
+    location.href = address;
   }
 };
 
-for (const form of calculatorsIn(document)) {
-  const outputs = resultsOf(form);
-  if (!outputs.length) continue;
-  // The position of this form tells which form of the response belongs to it.
-  const position = calculatorsIn(document).indexOf(form);
-  let timer;
-  let controller;
+const addressOf = ({ form, link, href }) => {
+  if (form) return new URL("?" + new URLSearchParams(new FormData(form)), location.href);
+  // An earlier tap has changed the links, so the address is read when its turn comes.
+  return new URL(document.getElementById(link)?.getAttribute("href") ?? href, location.href);
+};
 
-  const recalculate = async () => {
-    controller?.abort();
-    controller = new AbortController();
-    const { signal } = controller;
-    const address = new URL(form.action);
-    address.search = new URLSearchParams(new FormData(form));
-    address.hash = "";
-    outputs.forEach((output) => output.setAttribute("aria-busy", "true"));
-    try {
-      const response = await fetch(address, { signal });
-      if (!response.ok) throw new Error(String(response.status));
-      const page = new DOMParser().parseFromString(await response.text(), "text/html");
-      const nextForm = calculatorsIn(page)[position];
-      const nextOutputs = nextForm ? resultsOf(nextForm) : [];
-      if (nextOutputs.length !== outputs.length) throw new Error("no result");
-      if (signal.aborted) return;
-      showFieldMessages(form, nextForm);
-      outputs.forEach((output) => output.removeAttribute("aria-busy"));
-      // A page can keep the last answer while a field is wrong, so that it does not jump under the visitor who is typing.
-      const hasAnswer = !outputs.some((output) => output.querySelector('[role="alert"]'));
-      if ("keepAnswer" in form.dataset && hasAnswer && nextForm.querySelector('[aria-invalid="true"]')) return;
-      outputs.forEach((output, index) => {
-        output.replaceChildren(...nextOutputs[index].childNodes);
-        output.dispatchEvent(new Event("calculator-answer", { bubbles: true }));
-      });
-      document.title = page.title;
-      // The response address differs from the requested one when the server redirects to a shorter form.
-      history.replaceState(history.state, "", response.url);
-    } catch {
-      if (!signal.aborted) form.submit();
-    }
-  };
+const run = async (change) => {
+  waiting.push(change);
+  if (isRunning) return;
+  isRunning = true;
+  while (waiting.length) {
+    const next = waiting.shift();
+    // Of several changes of one form only the last counts.
+    if (next.form && waiting.some((later) => later.form === next.form)) continue;
+    await load(addressOf(next), next.field);
+  }
+  isRunning = false;
+};
 
-  form.addEventListener("input", () => {
-    clearTimeout(timer);
-    timer = setTimeout(recalculate, 300);
-  });
-}
+document.addEventListener("click", (event) => {
+  const link = event.target.closest?.('[data-part] a[href^="?"]');
+  if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  run({ link: link.id, href: link.getAttribute("href") });
+});
+
+let timer;
+const formOf = (event) => event.target.closest?.("form[data-enhance='calculator'], .tool-strip__search");
+document.addEventListener("input", (event) => {
+  const form = formOf(event);
+  if (!form) return;
+  clearTimeout(timer);
+  timer = setTimeout(() => run({ form, field: event.target }), 120);
+});
+document.addEventListener("submit", (event) => {
+  const form = formOf(event);
+  if (!form) return;
+  event.preventDefault();
+  clearTimeout(timer);
+  run({ form, field: document.activeElement });
+});

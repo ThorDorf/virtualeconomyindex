@@ -1,0 +1,39 @@
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@model ToolStrip
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ToolShared> Text
+<div class="tool-strip__head">
+  <h2 class="tool-strip__label">@Model.Label</h2>
+  @if (Model.Groups.Count > 1)
+  {
+    <div class="tool-strip__groups" id="tool-strip-groups" data-part data-keep-scroll>
+      <vc:choice-control label="@Model.Label" items="@Model.Groups" />
+    </div>
+  }
+  @if (Model.Search is { } search)
+  {
+    <form class="tool-strip__search" method="get" role="search">
+      <span id="tool-strip-fields" data-part>
+        @foreach (var field in search.KeptFields)
+        {
+          <input type="hidden" name="@field.Key" value="@field.Value">
+        }
+      </span>
+      <input id="tool-strip-search" type="search" name="@ToolStripSearch.FieldName" value="@search.Text" placeholder="@search.Label" aria-label="@search.Label" autocomplete="off" maxlength="@ToolStripSearch.MaximumLength" enterkeyhint="search">
+    </form>
+  }
+</div>
+<div id="tool-strip-items" data-part>
+  @if (Model.Items.Count == 0)
+  {
+    <p class="tool-strip__empty">@Text["NothingFound"]</p>
+  }
+  else
+  {
+    <ul class="tool-strip__items" id="tool-strip-row" data-keep-scroll="@Model.ListKey">
+      @foreach (var item in Model.Items)
+      {
+        <li><partial name="~/Pages/Tools/Shared/_ToolStripItem.cshtml" model="item" /></li>
+      }
+    </ul>
+  }
+</div>

@@ -17,7 +17,7 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ProfitCalculatorModel> Text
 @{
     Layout = "_CalculatorLayout";
-    ViewData[CalculatorLayoutModel.ViewDataKey] = Model.BuildCalculatorLayout();
+    ViewData[CalculatorLayoutModel.ViewDataKey] = new CalculatorLayoutModel("x", "y");
     var marketplaces = Model.Marketplaces.Select(marketplace => new SelectListItem(marketplace.Name, marketplace.Slug)).ToList();
     var itemInput = new ToolItemInputModel(
         Model.GameSlug,

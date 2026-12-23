@@ -22,4 +22,6 @@ public sealed record TradeUpContractInputReadModel(
 {
     /// <summary>The name on the Steam market, such as "AK-47 | Redline (Field-Tested)".</summary>
     public string? MarketHashName { get; init; }
+
+    public string? ImageSourceUrl { get; init; }
 }

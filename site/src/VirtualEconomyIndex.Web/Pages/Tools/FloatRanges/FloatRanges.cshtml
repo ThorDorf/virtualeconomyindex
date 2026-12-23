@@ -17,7 +17,7 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<FloatRangesModel> Text
 @{
     Layout = "_CalculatorLayout";
-    ViewData[CalculatorLayoutModel.ViewDataKey] = Model.BuildCalculatorLayout();
+    ViewData[CalculatorLayoutModel.ViewDataKey] = new CalculatorLayoutModel("x", "y");
     IHtmlContent Encoded(string value) => new HtmlContentBuilder().Append(value);
     string Label(WearBand band) => ExteriorFloatBands.GetLabel(Enum.Parse<Exterior>(band.ToString()));
     var columns = new List<ColumnDefinition>

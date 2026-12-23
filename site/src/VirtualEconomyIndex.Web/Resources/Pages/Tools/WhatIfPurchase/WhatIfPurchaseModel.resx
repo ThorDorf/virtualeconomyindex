@@ -7,7 +7,6 @@
   <data name="Title" xml:space="preserve"><value>What If You Had Bought It? CS2 Item Calculator</value></data>
   <data name="Description" xml:space="preserve"><value>Pick a Counter-Strike 2 item, a day and an amount, and see what that money would be worth now, with the graph. Losses are shown as clearly as gains.</value></data>
   <data name="Heading" xml:space="preserve"><value>What if you had bought it?</value></data>
-  <data name="Purpose" xml:space="preserve"><value>Pick an item, a day and an amount, and see what the money would be worth now.</value></data>
   <data name="ResultTitle" xml:space="preserve"><value>What if you had spent {0} on {1}?</value></data>
   <data name="ResultDescription" xml:space="preserve"><value>{0} spent on {1} on {2} was worth {3} on {4}, before selling fees.</value></data>
   <data name="ItemLabel" xml:space="preserve"><value>Item</value></data>
@@ -65,4 +64,5 @@
   <data name="LeadAllEstimates" xml:space="preserve"><value>All these prices are estimates.</value></data>
   <data name="MoreMoney" xml:space="preserve"><value>or {0} more</value></data>
   <data name="LessMoney" xml:space="preserve"><value>or {0} less</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Pick an item, a day and an amount.</value></data>
 </root>

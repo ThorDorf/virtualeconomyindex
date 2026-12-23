@@ -24,6 +24,9 @@ public sealed record TradeUpRow(int Number, string Variant, string FloatText, st
 
     public string PriceField => FieldName(Number, "price");
 
+    /// <summary>The query string name of how many of the ten the row stands for.</summary>
+    public string CountField => FieldName(Number, "count");
+
     public static string CompactName(int number) => FormattableString.Invariant($"i{number}");
 
     public static string FieldName(int number, string part) => $"{CompactName(number)}-{part}";

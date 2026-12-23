@@ -7,7 +7,6 @@
   <data name="Title" xml:space="preserve"><value>CS2 Marketplace Profit Calculator With Fees</value></data>
   <data name="Description" xml:space="preserve"><value>Work out the cost, proceeds and profit of buying a Counter-Strike 2 item on one marketplace and selling it on another, fees included. No sign-in needed.</value></data>
   <data name="Heading" xml:space="preserve"><value>CS2 marketplace profit calculator</value></data>
-  <data name="Purpose" xml:space="preserve"><value>This calculator shows the profit or loss of buying a Counter-Strike 2 item on one marketplace and selling it on another, after fees. A fee we have not confirmed is named and left out.</value></data>
   <data name="Formula" xml:space="preserve"><value>The calculator uses four amounts. Each fee amount is rounded half up to the cent.
 - Cost = buy price × (1 + buyer fee + deposit fee).
 - Proceeds = sell price × (1 − seller fee), then × (1 − withdrawal fee) when withdrawal is included.
@@ -73,4 +72,5 @@ Turn on withdrawal to include the fee for moving money out of a marketplace. Tur
   <data name="BuyerFeeNote" xml:space="preserve"><value>The buy price excludes a {0}% buyer fee.</value></data>
   <data name="ItemPrices" xml:space="preserve"><value>Current lowest prices of {0}, {1}.</value></data>
   <data name="AnswerTotal" xml:space="preserve"><value>{0}, for {1} items</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Buy on one marketplace, sell on another. See what is left.</value></data>
 </root>

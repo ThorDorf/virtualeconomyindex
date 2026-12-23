@@ -1,0 +1,29 @@
+@using System.Globalization
+@model VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolRows
+@{
+  Func<VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolRow, Microsoft.AspNetCore.Html.IHtmlContent> line = @<text>
+    <span class="tool-rows__label">@item.Label@if (item.Detail is not null)
+    {<span class="tool-rows__detail"> @item.Detail</span>}</span>
+    <span class="tool-rows__value numeric">@item.Value</span>
+    @if (item.SharePercent is { } share)
+    {
+      <svg class="tool-rows__bar" aria-hidden="true"><rect width="@(share.ToString("0.##", CultureInfo.InvariantCulture))%" height="100%" rx="4" /></svg>
+    }
+  </text>;
+}
+<h2 class="tool-strip__label">@Model.Label</h2>
+<ul class="tool-rows">
+  @foreach (var row in Model.Rows)
+  {
+    <li>
+      @if (row.Url is not null)
+      {
+        <a class="tool-rows__line" href="@row.Url" rel="nofollow" aria-current="@(row.IsCurrent ? "true" : null)">@line(row)</a>
+      }
+      else
+      {
+        <div class="tool-rows__line">@line(row)</div>
+      }
+    </li>
+  }
+</ul>

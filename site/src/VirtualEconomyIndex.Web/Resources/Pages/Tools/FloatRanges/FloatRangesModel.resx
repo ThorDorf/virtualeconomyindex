@@ -7,7 +7,6 @@
   <data name="Title" xml:space="preserve"><value>CS2 Float Ranges and Wear Values Lookup</value></data>
   <data name="Description" xml:space="preserve"><value>See which wear exteriors a Counter-Strike 2 float range can have, with the float interval of each and the share of the range it covers. No sign-in needed.</value></data>
   <data name="Heading" xml:space="preserve"><value>CS2 float ranges and wear values</value></data>
-  <data name="Purpose" xml:space="preserve"><value>This lookup shows which wear exteriors a Counter-Strike 2 item can have, and the float interval of each one.</value></data>
   <data name="Formula" xml:space="preserve"><value>Share of range = (highest float of the exterior − lowest float of the exterior) ÷ (highest float of the range − lowest float of the range). Only the part of an exterior inside the range counts.</value></data>
   <data name="HowItWorks" xml:space="preserve"><value>An item's own minimum and maximum float limit which exteriors it can have. An item whose range starts at 0.10, for example, has no Factory New version, because none of its possible floats falls below 0.07. For a float range, the calculator reports each exterior that overlaps it, the interval of that exterior and the share of the range it covers.</value></data>
   <data name="WorkedExample" xml:space="preserve"><value>Take a float range from 0.10 to 0.70. Because the range starts at 0.10, there is no Factory New version. Minimal Wear covers 0.10 to 0.15, which is 8.3 percent of the range. Field-Tested covers 0.15 to 0.38, which is 38.3 percent. Well-Worn covers 0.38 to 0.45, which is 11.7 percent. Battle-Scarred covers 0.45 to 0.70, which is 41.7 percent. A float of 0.1500 is Field-Tested.</value></data>
@@ -42,4 +41,5 @@
   <data name="StandardCaption" xml:space="preserve"><value>The five exteriors</value></data>
   <data name="FloatAnswerLabel" xml:space="preserve"><value>A float of {0} is</value></data>
   <data name="WidestAnswerLabel" xml:space="preserve"><value>The largest part of this range is</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Slide from new to worn and watch the price.</value></data>
 </root>

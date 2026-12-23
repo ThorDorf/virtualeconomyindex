@@ -1,5 +1,4 @@
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
-using VirtualEconomyIndex.Web.Components.CalculatorLayout;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
@@ -78,6 +77,7 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
             new BreadcrumbEntry(Context.SharedLocalizer["BreadcrumbTools"].Value, $"/{GameSlug}/tools/"),
             new BreadcrumbEntry(toolLocalizer[descriptor.TitleResourceKey].Value, null),
         ];
+        OtherTools = await Context.Cards.GetAsync(GameSlug, ToolSlug, cancellationToken);
         return null;
     }
 
@@ -99,13 +99,22 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
         ViewData[LayoutViewDataKeys.PageType] = PageType;
     }
 
-    /// <summary>What the calculator layout prints around the tool: keys <c>Heading</c> and <c>Purpose</c>, its colour and the trail.</summary>
-    public CalculatorLayoutModel BuildCalculatorLayout() => new(
+    /// <summary>The cards of the other tools of the game; set by <see cref="PrepareToolPageAsync"/>.</summary>
+    public IReadOnlyList<ToolCard> OtherTools { get; private set; } = [];
+
+    /// <summary>What the tool layout prints around the tool: keys <c>Heading</c> and <c>Purpose</c>, the trail and the other tools.</summary>
+    /// <param name="tint">The colour of the ground, usually that of the item on it; null for the colour of the tool.</param>
+    /// <param name="status">The answer in one sentence for screen readers.</param>
+    public ToolFrame BuildFrame(int? tint, string? status) => new(
         toolLocalizer!["Heading"].Value,
         toolLocalizer["Purpose"].Value,
-        Tint: Descriptor!.Tint,
-        Breadcrumb: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
-        UpdatedAtUtc: Metadata.ContentModifiedAtUtc);
+        Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
+        tint ?? Descriptor!.Tint,
+        status,
+        OtherTools);
+
+    /// <summary>A text of the tool's own resource file.</summary>
+    protected string Localise(string resourceKey, params object[] arguments) => toolLocalizer![resourceKey, arguments].Value;
 
     /// <summary>
     /// Records a message beside the input <paramref name="fieldName"/>. The text is read from the resource file of the tool

@@ -7,42 +7,19 @@
   <data name="Title" xml:space="preserve"><value>Steam Market Fee Calculator (Exact to the Cent)</value></data>
   <data name="Description" xml:space="preserve"><value>Work out the exact Steam Market fee on a Counter-Strike 2 item, from a seller amount or a buyer price, to the cent. It is free, and no sign-in is needed.</value></data>
   <data name="Heading" xml:space="preserve"><value>Steam Market fee calculator</value></data>
-  <data name="Purpose" xml:space="preserve"><value>This calculator shows the exact Steam Market fee on a Counter-Strike 2 item, in either direction.</value></data>
-  <data name="Formula" xml:space="preserve"><value>Written as a formula: fee(r) = max(1, floor(0.05 × r)) + max(1, floor(0.10 × r)), and the buyer pays r + fee(r), with r in cents.</value></data>
-  <data name="HowItWorks" xml:space="preserve"><value>Steam takes 5 percent of the seller's amount, and the Counter-Strike 2 publisher fee takes a further 10 percent. Each part has a minimum of one cent. For a seller amount in cents, the Steam part is the larger of 1 cent and 5 percent of the amount, rounded down. The publisher part is the larger of 1 cent and 10 percent of the amount, rounded down. The buyer pays the seller amount plus both parts.
-Going the other way, the calculator finds the largest seller amount r for which r + fee(r) is at most the buyer price. A flat percentage is wrong here: the one-cent minimums change small amounts, and not every buyer price can be reached in whole cents. When the entered buyer price cannot be reached, the calculator shows the "actual buyer price": the nearest reachable price below the amount entered.</value></data>
-  <data name="WorkedExample" xml:space="preserve"><value>These examples are fixed illustrations of the formula. They are not market prices.
-- If the seller should receive $25.00, the fee is 125 + 250 = 375 cents, so the buyer pays $28.75.
-- If the buyer pays $1.00, the seller receives $0.88, because 88 + 4 + 8 = 100 cents.
-- If the buyer pays $0.45, a seller amount of 40 cents costs the buyer 46 cents, and 39 cents costs 43 cents. So the seller receives $0.39, and the actual buyer price is $0.43.</value></data>
-  <data name="Question1" xml:space="preserve"><value>Why does the buyer pay more than I receive?</value></data>
-  <data name="Answer1" xml:space="preserve"><value>Steam adds two fees on top of the seller's amount: 5 percent for Steam and 10 percent for the Counter-Strike 2 publisher fee. Together they add about 15 percent of what the seller receives.</value></data>
-  <data name="Question2" xml:space="preserve"><value>Why is my price not reachable?</value></data>
-  <data name="Answer2" xml:space="preserve"><value>Each fee is rounded down to a whole cent, so only some buyer prices match a seller amount exactly. The calculator shows the nearest lower reachable price as the actual buyer price.</value></data>
-  <data name="Question3" xml:space="preserve"><value>Is the fee the same for every game?</value></data>
-  <data name="Answer3" xml:space="preserve"><value>This calculator applies only the two rates set for Counter-Strike 2. It does not calculate fees for other games.</value></data>
-  <data name="Question4" xml:space="preserve"><value>Can I withdraw Steam Wallet money?</value></data>
-  <data name="Answer4" xml:space="preserve"><value>Proceeds from Steam Market sales stay in the Steam Wallet and cannot be withdrawn.</value></data>
-  <data name="ModeLabel" xml:space="preserve"><value>The amount is what</value></data>
-  <data name="ModeBuyerPays" xml:space="preserve"><value>the buyer pays</value></data>
-  <data name="ModeSellerReceives" xml:space="preserve"><value>the seller receives</value></data>
-  <data name="AmountLabel" xml:space="preserve"><value>Amount</value></data>
-  <data name="AmountHelp" xml:space="preserve"><value>In US dollars.</value></data>
-  <data name="QuantityLabel" xml:space="preserve"><value>Quantity</value></data>
-  <data name="QuantityHelp" xml:space="preserve"><value>How many of the same item, from 1 to 1,000.</value></data>
-  <data name="ModeInvalid" xml:space="preserve"><value>Choose who the amount applies to.</value></data>
   <data name="AmountInvalid" xml:space="preserve"><value>Enter an amount from {0} to $1,000,000.00, for example 1.00.</value></data>
-  <data name="QuantityInvalid" xml:space="preserve"><value>Enter a whole number from 1 to 1,000.</value></data>
-  <data name="SellerReceives" xml:space="preserve"><value>Seller receives</value></data>
-  <data name="BuyerPays" xml:space="preserve"><value>Buyer pays</value></data>
-  <data name="ActualBuyerPrice" xml:space="preserve"><value>Actual buyer price</value></data>
-  <data name="EffectiveFee" xml:space="preserve"><value>Effective fee</value></data>
-  <data name="SteamFee" xml:space="preserve"><value>Steam fee ({0}%)</value></data>
-  <data name="PublisherFee" xml:space="preserve"><value>Counter-Strike 2 fee ({0}%)</value></data>
-  <data name="TableCaption" xml:space="preserve"><value>Where the money goes</value></data>
-  <data name="LineColumn" xml:space="preserve"><value>Amount</value></data>
-  <data name="PerItemColumn" xml:space="preserve"><value>Per item</value></data>
-  <data name="TotalColumn" xml:space="preserve"><value>Total for {0}</value></data>
-  <data name="Unreachable" xml:space="preserve"><value>Not every buyer price is possible on Steam. The nearest price at or below {0} is {1}.</value></data>
-  <data name="AnswerTotal" xml:space="preserve"><value>{0}, for {1} items</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Slide the price and see what you keep.</value></data>
+  <data name="BuyerPays" xml:space="preserve"><value>The buyer pays</value></data>
+  <data name="SellerReceives" xml:space="preserve"><value>You receive</value></data>
+  <data name="SellerWants" xml:space="preserve"><value>You want to receive</value></data>
+  <data name="ModeLabel" xml:space="preserve"><value>What you set</value></data>
+  <data name="ModeBuyerPays" xml:space="preserve"><value>Set the price</value></data>
+  <data name="ModeSellerReceives" xml:space="preserve"><value>Set what you receive</value></data>
+  <data name="RowsHeading" xml:space="preserve"><value>Where the {0} go</value></data>
+  <data name="SellerLine" xml:space="preserve"><value>You</value></data>
+  <data name="SteamLine" xml:space="preserve"><value>Steam</value></data>
+  <data name="PublisherLine" xml:space="preserve"><value>Counter-Strike 2</value></data>
+  <data name="WalletNote" xml:space="preserve"><value>Paid into your Steam Wallet. It cannot be withdrawn.</value></data>
+  <data name="Unreachable" xml:space="preserve"><value>Steam cannot charge exactly {0}. The nearest price below is {1}.</value></data>
+  <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
 </root>

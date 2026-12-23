@@ -47,6 +47,51 @@ internal sealed class TradeUpContractQuery(
             cancellationToken);
     }
 
+    public async Task<TradeUpContractReadModel?> GetByRarityAsync(string gameSlug, string rarityName, bool isStatTrak, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(gameSlug);
+        ArgumentException.ThrowIfNullOrEmpty(rarityName);
+
+        var games = await gameListQuery.GetAsync(cancellationToken);
+        var game = games.Games.FirstOrDefault(entry => string.Equals(entry.Slug, gameSlug, StringComparison.Ordinal));
+        if (game is null)
+        {
+            return null;
+        }
+
+        return await ReadRarityAsync(game.GameIdentifier, rarityName, isStatTrak, cancellationToken);
+    }
+
+    private async Task<TradeUpContractReadModel?> ReadRarityAsync(short gameIdentifier, string rarityName, bool isStatTrak, CancellationToken cancellationToken)
+    {
+        var rows = Rows(context.Set<ItemVariant>().AsNoTracking().Where(variant => variant.GameIdentifier == gameIdentifier))
+            .Where(row => row.ReferencePrice != null);
+        var inputRows = await rows.Where(row => row.RarityName == rarityName).ToListAsync(cancellationToken);
+        var inputs = inputRows
+            .GroupBy(row => (row.ItemSlug, row.VariantSlug))
+            .Select(group => group.MinBy(row => row.CollectionIdentifier)!)
+            .Select(row => ToInput($"{row.ItemSlug}.{row.VariantSlug}", row))
+            .OfType<TradeUpContractInputReadModel>()
+            .Where(input => input.IsStatTrak == isStatTrak && !input.IsSouvenir)
+            .ToList();
+        if (inputs.Count == 0)
+        {
+            return new TradeUpContractReadModel([], []);
+        }
+
+        // Items without a price stay among the results: leaving them out would raise the chance of the others.
+        var outputRanks = inputs.Select(input => (short)(input.RarityRank + 1)).Distinct().ToList();
+        var candidateRows = await Rows(context.Set<ItemVariant>().AsNoTracking().Where(variant => variant.GameIdentifier == gameIdentifier))
+            .Where(row => outputRanks.Contains(row.RarityRank))
+            .ToListAsync(cancellationToken);
+        var itemClassIdentifiers = inputRows.Select(row => row.ItemClassIdentifier).ToHashSet();
+        var candidates = BuildCandidates(inputs, candidateRows.Where(row => itemClassIdentifiers.Contains(row.ItemClassIdentifier)))
+            .Select(candidate => candidate with { Variants = [.. candidate.Variants.Where(variant => variant.IsStatTrak == isStatTrak)] })
+            .ToList();
+        var collections = candidates.Select(candidate => candidate.CollectionIdentifier).ToHashSet();
+        return new TradeUpContractReadModel([.. inputs.Where(input => collections.Contains(input.CollectionIdentifier))], candidates);
+    }
+
     private async Task<TradeUpContractReadModel?> ReadAsync(short gameIdentifier, List<string> references, CancellationToken cancellationToken)
     {
         var slugPairs = references.Select(SplitSlugs).Where(pair => pair is not null).Select(pair => pair!.Value).ToList();
@@ -209,6 +254,7 @@ internal sealed class TradeUpContractQuery(
             ToPrice(row))
         {
             MarketHashName = row.MarketHashName,
+            ImageSourceUrl = row.ItemImageSourceUrl,
         };
     }
 

@@ -1,0 +1,19 @@
+@model VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolAnswer
+<p class="tool__label">@Model.Label</p>
+<p class="tool__value numeric">@Model.Value</p>
+@if (Model.Note is not null)
+{
+  <p class="tool__note">@Model.Note</p>
+}
+@if (Model.Facts.Any(fact => fact.Value is not null))
+{
+  <dl class="tool__facts">
+    @foreach (var fact in Model.Facts.Where(fact => fact.Value is not null))
+    {
+      <div>
+        <dt>@fact.Label</dt>
+        <dd class="numeric">@fact.Value</dd>
+      </div>
+    }
+  </dl>
+}
