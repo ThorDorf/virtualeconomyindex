@@ -63,6 +63,7 @@ public sealed class DisplayFormatter : IDisplayFormatter
         ["PLATINUM"] = new("platinum", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["POECHAOS"] = new("chaos", SymbolPlacement.AfterWithSpace),
         ["POEEXALTED"] = new("exalted", SymbolPlacement.AfterWithSpace),
+        ["ALBSILVER"] = new("silver", SymbolPlacement.AfterWithSpace, HasDecimals: false),
         ["SKYCOINS"] = new("coins", SymbolPlacement.AfterWithSpace),
     };
 

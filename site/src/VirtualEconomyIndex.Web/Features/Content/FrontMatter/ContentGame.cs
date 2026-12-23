@@ -10,6 +10,7 @@ public enum ContentGame
     Eve,
     Poe,
     Poe2,
+    Albion,
     HypixelSkyblock,
     Mtg,
     Gw2,

@@ -13,6 +13,9 @@ public sealed class FreshnessOptions
 
     public int ExpiredAfterMinutes { get; set; }
 
+    /// <summary><c>Freshness:ReportExpiredAfterMinutes</c>: a price a player reported longer ago is not shown, however lately it was read.</summary>
+    public int ReportExpiredAfterMinutes { get; set; } = 1560;
+
     /// <summary>True when the three limits are positive and strictly ascending.</summary>
     public bool IsValid() =>
         AgeingAfterMinutes > 0 && AgeingAfterMinutes < StaleAfterMinutes && StaleAfterMinutes < ExpiredAfterMinutes;

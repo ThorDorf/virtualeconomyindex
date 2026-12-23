@@ -1,7 +1,7 @@
 /* size-budget-bytes: 3072 */
 // The visitor picks two hubs; the better direction between them is lit and its result is written out.
 for (const map of document.querySelectorAll('[data-enhance="route-map"]')) {
-  const { tax, currency, jumps, textGain, textLoss, textNone, textTrip } = map.dataset;
+  const { tax, currency, digits: fractionDigits, jumps, textGain, textLoss, textNone, textTrip } = map.dataset;
   const hubs = [...map.querySelectorAll(".route-map__hub")];
   const route = map.querySelector(".route-map__route");
   const profit = map.querySelector(".route-map__profit");
@@ -11,7 +11,7 @@ for (const map of document.querySelectorAll('[data-enhance="route-map"]')) {
   const digits = (value, fraction) => value.toLocaleString("en-US", { minimumFractionDigits: fraction, maximumFractionDigits: fraction });
   const money = (value) => {
     const size = Math.abs(value);
-    const text = size >= 1e9 ? digits(size / 1e9, 2) + "B" : size >= 1e6 ? digits(size / 1e6, 1) + "M" : digits(size, size >= 1e4 ? 0 : 2);
+    const text = size >= 1e9 ? digits(size / 1e9, 2) + "B" : size >= 1e6 ? digits(size / 1e6, 1) + "M" : digits(size, size >= 1e4 ? 0 : Number(fractionDigits));
     return (value < 0 ? "−" : "") + text + currency;
   };
   const trip = (from, to) => ({

@@ -204,10 +204,11 @@ public sealed class GameHubModel(
             items = [];
         }
 
-        MarketMap = marketMapBuilder.BuildMap(hub.Game.Slug, items, chartRange, isRangeChosen: range is not null, shortName);
+        var ranked = options.Value.GamesWithoutListedQuantity.Contains(hub.Game.Slug, StringComparer.Ordinal) ? [] : items;
+        MarketMap = marketMapBuilder.BuildMap(hub.Game.Slug, ranked, chartRange, isRangeChosen: range is not null, shortName);
         ColourWall = await colourWalls.ReadForGameAsync(hub.Game.Slug, cancellationToken);
         RouteMap = await routeMaps.BuildForGameAsync(hub.Game.Slug, cancellationToken);
-        Budget = marketMapBuilder.BuildBudget(hub.Game.Slug, items);
+        Budget = marketMapBuilder.BuildBudget(hub.Game.Slug, ranked);
         SurpriseImageKey = items.Where(item => pictureColour.HasClearColour(item.ImageSourceUrl)).Select(item => item.ImageSourceUrl).Skip(options.Value.SurprisePictureRank - 1).FirstOrDefault();
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
@@ -587,7 +588,7 @@ public sealed class GameHubModel(
         var topItems = (await mostValuableItemQuery.GetAsync(gameSlug, cancellationToken))
             .ToDictionary(entry => GameHubPaths.Category(gameSlug, entry.Key), entry => entry.Value, StringComparer.Ordinal);
         return [.. categories.Select(category => topItems.TryGetValue(category.Path, out var top)
-            ? WithTopItem(category, top.Name, formatter.FormatPrice(top.Price))
+            ? WithTopItem(category, top.Name, formatter.PricesAreConvertible ? formatter.FormatPrice(top.Price) : formatter.FormatMarketValue(top.Price))
             : category)];
     }
 

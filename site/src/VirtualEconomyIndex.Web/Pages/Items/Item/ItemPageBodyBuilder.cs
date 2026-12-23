@@ -36,6 +36,9 @@ public sealed class ItemPageBodyBuilder(
     IItemPictureColour pictureColour,
     TradingCardFactory tradingCards)
 {
+    /// <summary>The label of the only variant of an item without versions, which tells a visitor nothing.</summary>
+    private const string StandardVariantLabel = "Standard";
+
     /// <summary>The path of the item page.</summary>
     public static string ItemPath(string gameSlug, string itemSlug) => "/" + gameSlug + "/items/" + itemSlug + "/";
 
@@ -58,7 +61,9 @@ public sealed class ItemPageBodyBuilder(
         var hasCurrentPrice = lowest is not null;
 
         var history = sections.Select(section => section.Model).OfType<PriceHistoryModel>().FirstOrDefault();
-        DateTime? dataUpdated = new[] { reference?.ObservedAtUtc, lowest?.ObservedAtUtc }.Max();
+
+        // A price that players report is as old as the newest report, however lately we read it.
+        DateTime? dataUpdated = context.Comparison?.Rows.Max(row => row.ReportedAtUtc) ?? new[] { reference?.ObservedAtUtc, lowest?.ObservedAtUtc }.Max();
 
         // Prices in a game's own currency come from the exchange inside the game: there is nothing to compare and no shop to send anyone to.
         var isOnlyOnOwnExchange = !formatter.PricesAreConvertible;
@@ -133,7 +138,7 @@ public sealed class ItemPageBodyBuilder(
             VariantCells: cells,
             CurrentVariantUrl: context.IsVariantPage && variant is not null ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
             ShownVariantUrl: variant is null ? null : VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
-            ShownVariantLabel: item.Variants.Count > 1 ? variant?.Label : null,
+            ShownVariantLabel: item.Variants.Count > 1 || (isOnlyOnOwnExchange && variant?.Label != StandardVariantLabel) ? variant?.Label : null,
             PriceListLink: sections.Select(section => section.Model).OfType<PriceListsSectionModel>().FirstOrDefault()?.StageLink,
             PriceSourceUrl: options.Value.PriceSourceUrls.GetValueOrDefault(item.Game.Slug),
             SeasonDay: SeasonDay(item.Game.Slug, dataUpdated),

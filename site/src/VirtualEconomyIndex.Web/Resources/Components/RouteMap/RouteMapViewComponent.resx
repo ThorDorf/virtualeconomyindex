@@ -11,4 +11,11 @@
   <data name="HeadingChosenLoss.eve" xml:space="preserve"><value>This trip costs you</value></data>
   <data name="HeadingChosenNone.eve" xml:space="preserve"><value>Nobody is buying in either hub</value></data>
   <data name="Trip.eve" xml:space="preserve"><value>Buy in {0} for {1}, sell in {2} for {3}. {4} jumps on the safe route.</value></data>
+  <data name="PerPiece.albion" xml:space="preserve"><value>left per piece once it sells, after {0}% fees</value></data>
+  <data name="Hint.albion" xml:space="preserve"><value>Tap two cities to compare them.</value></data>
+  <data name="MapLabel.albion" xml:space="preserve"><value>Map of the cities with the lowest price in each and how long ago a player saw it</value></data>
+  <data name="HeadingChosen.albion" xml:space="preserve"><value>This trip pays</value></data>
+  <data name="HeadingChosenLoss.albion" xml:space="preserve"><value>This trip costs you</value></data>
+  <data name="HeadingChosenNone.albion" xml:space="preserve"><value>No price in one of the cities</value></data>
+  <data name="Trip.albion" xml:space="preserve"><value>Buy in {0} for {1} and offer it in {2} for {3}.</value></data>
 </root>

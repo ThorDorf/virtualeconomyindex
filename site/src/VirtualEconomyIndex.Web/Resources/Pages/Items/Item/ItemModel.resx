@@ -54,6 +54,9 @@
   <data name="PriceBasis.eve.plex" xml:space="preserve"><value>Lowest sell order in the PLEX market</value></data>
   <data name="PriceSourceLead.eve" xml:space="preserve"><value>From the</value></data>
   <data name="PriceSourceName.eve" xml:space="preserve"><value>EVE Online interface</value></data>
+  <data name="PriceBasis.albion" xml:space="preserve"><value>Middle of the lowest prices in the cities</value></data>
+  <data name="PriceSourceLead.albion" xml:space="preserve"><value>From the</value></data>
+  <data name="PriceSourceName.albion" xml:space="preserve"><value>Albion Online Data Project</value></data>
   <data name="PriceBasisVariant" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="PriceBasis.gw2" xml:space="preserve"><value>Lowest sell offer</value></data>
   <data name="PriceSourceLead.gw2" xml:space="preserve"><value>From the</value></data>

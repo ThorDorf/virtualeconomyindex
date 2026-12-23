@@ -114,7 +114,8 @@ internal static class ObservationChangeDetector
                     prices.HighestBuyOrderPrice,
                     salesCountLast24Hours,
                     listingUrl,
-                    hasChangedInBatch),
+                    hasChangedInBatch,
+                    observation.ReportedAtUtc is { } reportedAtUtc ? ToWholeSeconds(reportedAtUtc) : null),
                 observedAtUtc);
         }
 

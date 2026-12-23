@@ -43,10 +43,16 @@ public sealed class GameHubOptions
     public int RisingItemCount { get; set; } = 9;
 
     /// <summary>The lowest price of those items in the currency of the game, by game slug, so that a move of one coin is not the news of the week. 1 for a game not named.</summary>
-    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000, ["rs3"] = 1000, ["pokemon"] = 10, ["yu-gi-oh"] = 10 };
+    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000, ["albion"] = 1000, ["rs3"] = 1000, ["pokemon"] = 10, ["yu-gi-oh"] = 10 };
 
     /// <summary>The games whose items come from the calculated list of gainers, because their offers for rarely traded items jump without any news in it.</summary>
-    public IReadOnlyList<string> RisingItemsFromMovers { get; set; } = ["ffxiv", "eve"];
+    public IReadOnlyList<string> RisingItemsFromMovers { get; set; } = ["ffxiv", "eve", "albion"];
+
+    /// <summary>
+    /// The games whose source names a price but not how many are for sale. Their items cannot be ranked by the money listed for them,
+    /// so the hub has no market map and no budget row.
+    /// </summary>
+    public IReadOnlyList<string> GamesWithoutListedQuantity { get; set; } = ["albion"];
 
     /// <summary>
     /// The games whose category cards name the dearest item of the category, with the days with trades that item needs in the

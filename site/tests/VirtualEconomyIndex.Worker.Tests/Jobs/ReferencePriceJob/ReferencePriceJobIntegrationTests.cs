@@ -105,17 +105,48 @@ public sealed class ReferencePriceJobIntegrationTests(DatabaseFixture fixture) :
     }
 
     [Theory]
-    [InlineData("InGameExchange", 1)]
-    [InlineData("PeerToPeer", 0)]
-    public async Task Only_a_game_s_own_exchange_sets_a_price_alone_that_is_far_above_the_last_close(string marketplaceType, long expectedCount)
+    [InlineData("InGameExchange", null, 1)]
+    [InlineData("InGameExchange", "cs2", 0)]
+    [InlineData("PeerToPeer", null, 0)]
+    public async Task Only_an_exchange_with_an_official_price_sets_a_price_alone_that_is_far_above_the_last_close(string marketplaceType, string? comparedGame, long expectedCount)
     {
         await ExecuteAsync($"UPDATE marketplaces SET marketplace_type = '{marketplaceType}' WHERE identifier = {Skinport}");
         await ExecuteAsync($"DELETE FROM marketplace_listing_summaries WHERE variant_identifier = {pinnedVariant} AND marketplace_identifier <> {Skinport}");
         await ExecuteAsync($"UPDATE marketplace_listing_summaries SET lowest_price = 900 WHERE variant_identifier = {pinnedVariant}");
 
-        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null);
+        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null, comparedGame: comparedGame);
 
         Assert.Equal(expectedCount, await ScalarAsync($"SELECT COUNT(*) FROM reference_prices WHERE variant_identifier = {pinnedVariant} AND price = 900"));
+    }
+
+    [Theory]
+    [InlineData(400, 1)]
+    [InlineData(500, 1)]
+    [InlineData(100, 0)]
+    public async Task In_a_compared_game_a_lone_ask_may_be_twice_what_the_item_was_lately_sold_for(int tradePrice, long expectedCount)
+    {
+        await ExecuteAsync($"UPDATE marketplaces SET marketplace_type = 'InGameExchange' WHERE identifier = {Skinport}");
+        await ExecuteAsync($"DELETE FROM marketplace_listing_summaries WHERE variant_identifier = {pinnedVariant} AND marketplace_identifier <> {Skinport}");
+        await ExecuteAsync($"UPDATE marketplace_listing_summaries SET lowest_price = 800 WHERE variant_identifier = {pinnedVariant}");
+        await ExecuteAsync(
+            "INSERT INTO source_price_daily (variant_identifier, source_name, price_date, price_kind, price_amount, currency_code, volume, imported_at_utc) "
+            + $"VALUES ({pinnedVariant}, 'Trades', '2026-12-30', 'AverageSale', {tradePrice}, 'USD', 5, '2027-01-01')");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null, comparedGame: "cs2");
+
+        Assert.Equal(expectedCount, await ScalarAsync($"SELECT COUNT(*) FROM reference_prices WHERE variant_identifier = {pinnedVariant} AND price = 800"));
+    }
+
+    [Theory]
+    [InlineData("2026-12-31 11:00:00", 31.65)]
+    [InlineData("2026-12-31 09:00:00", 31.20)]
+    public async Task A_price_a_player_reported_too_long_ago_does_not_count(string reportedAtUtc, decimal expectedPrice)
+    {
+        await ExecuteAsync($"UPDATE marketplace_listing_summaries SET reported_at_utc = '{reportedAtUtc}' WHERE variant_identifier = {pinnedVariant} AND marketplace_identifier = {Steam}");
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow), previousSuccess: null);
+
+        Assert.Equal(expectedPrice, (await ReadPinnedAsync()).Price);
     }
 
     [Fact]
@@ -212,12 +243,17 @@ public sealed class ReferencePriceJobIntegrationTests(DatabaseFixture fixture) :
         Assert.Equal(1, await ScalarAsync("SELECT COUNT(*) FROM cache_invalidation_events WHERE tag = 'prices:1' AND purges_edge = 0"));
     }
 
-    private async Task<JobStepResult> RunJobAsync(FakeTimeProvider clock, DateTime? previousSuccess, int? maximumItemTags = null)
+    private async Task<JobStepResult> RunJobAsync(FakeTimeProvider clock, DateTime? previousSuccess, int? maximumItemTags = null, string? comparedGame = null)
     {
         var overrides = new Dictionary<string, string?>();
         if (maximumItemTags is { } maximum)
         {
             overrides["Caching:MaximumItemTagsPerRun"] = maximum.ToString(CultureInfo.InvariantCulture);
+        }
+
+        if (comparedGame is not null)
+        {
+            overrides["ReferencePrice:GamesComparedWithDailyClose:0"] = comparedGame;
         }
 
         var configuration = new ConfigurationBuilder()

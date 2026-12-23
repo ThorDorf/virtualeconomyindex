@@ -16,7 +16,8 @@
   "Freshness": {
     "AgeingAfterMinutes": 15,
     "StaleAfterMinutes": 360,
-    "ExpiredAfterMinutes": 4320
+    "ExpiredAfterMinutes": 4320,
+    "ReportExpiredAfterMinutes": 1560
   },
   "HomePage": {
     "TopItemClassKeys": [ "WeaponSkin", "Knife", "Gloves" ],

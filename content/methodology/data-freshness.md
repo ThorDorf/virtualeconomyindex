@@ -14,6 +14,8 @@ updated: 2026-12-23
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: data-freshness  # metric key of the derived metric
 changelog:  # list of date and change
+  - date: 2026-12-22
+    change: "Prices of Albion Online count for a day after a player saw them"
   - date: 2026-12-18  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
@@ -36,6 +38,8 @@ A price is only useful while it is fresh. This is how old it may be.
 | Up to 6 hours | The price, which counts everywhere |
 | 6 to 72 hours | The price in grey with the label "stale", which counts nowhere |
 | Over 72 hours | Nothing |
+
+Albion Online prices are reported by players. They count for about a day after a player saw them, and the page shows that time.
 
 ## Inputs and sources
 

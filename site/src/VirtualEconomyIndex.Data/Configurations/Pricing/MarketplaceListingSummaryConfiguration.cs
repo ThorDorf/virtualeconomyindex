@@ -23,6 +23,7 @@ internal sealed class MarketplaceListingSummaryConfiguration : IEntityTypeConfig
         builder.Property(summary => summary.MedianPrice).HasPrecision(18, 4);
         builder.Property(summary => summary.HighestBuyOrderPrice).HasPrecision(18, 4);
         builder.Property(summary => summary.ListingUrl).HasMaxLength(500);
+        builder.Property(summary => summary.ReportedAtUtc).HasColumnType(CatalogueColumnTypes.DateTime);
         builder.Property(summary => summary.LastChangedAtUtc).HasColumnType(CatalogueColumnTypes.DateTime);
         builder.Property(summary => summary.LastSeenAtUtc).HasColumnType(CatalogueColumnTypes.DateTime);
 
