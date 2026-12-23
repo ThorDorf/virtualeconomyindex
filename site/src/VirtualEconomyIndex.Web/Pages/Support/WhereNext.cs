@@ -11,6 +11,7 @@ public sealed class WhereNext
         WhereNextPlace.Movers => "/movers/",
         WhereNextPlace.Indexes => "/indexes/",
         WhereNextPlace.Marketplaces => "/marketplaces/",
+        WhereNextPlace.Tools => "/tools/",
         _ => throw new ArgumentOutOfRangeException(nameof(place), place, "The place has no address."),
     };
 
@@ -21,6 +22,7 @@ public sealed class WhereNext
         WhereNextPlace.Movers => "feather-orange",
         WhereNextPlace.Indexes => "gear-blue",
         WhereNextPlace.Marketplaces => "coins-green",
+        WhereNextPlace.Tools => "gem-violet",
         _ => throw new ArgumentOutOfRangeException(nameof(place), place, "The place has no drawing."),
     };
 }

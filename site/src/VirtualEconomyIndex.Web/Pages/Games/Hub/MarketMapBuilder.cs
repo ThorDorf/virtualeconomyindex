@@ -142,7 +142,7 @@ public sealed class MarketMapBuilder(
         _ => item.ChangePercent90Days,
     };
 
-    private MarketMapTile Tile(MarketMapItemReadModel item, decimal? change) => CreateTile(item.Name, item.PagePath, item.ImageSourceUrl, change);
+    private MarketMapTile Tile(MarketMapItemReadModel item, decimal? change) => CreateTile(item.Name, item.PagePath, item.ImageSourceUrl, change, formatter.FormatShortPrice(item.Price.Amount, item.Price.CurrencyCode));
 
     private int Step(decimal changePercent)
     {
