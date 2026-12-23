@@ -11,8 +11,20 @@ namespace VirtualEconomyIndex.Worker.Jobs.MarketCapitalisationJob;
 /// </summary>
 internal sealed class MarketCapitalisationStore(MySqlDataSource dataSource) : IMarketCapitalisationStore
 {
-    /// <summary>A game with its own currency has no market value in dollars, and its exchange publishes no listings (decision URL-3).</summary>
-    private const string GamesStatement = "SELECT identifier FROM games WHERE native_currency_identifier IS NULL ORDER BY identifier";
+    /// <summary>
+    /// A game with its own currency has no market value in dollars, and its exchange publishes no listings (decision URL-3).
+    /// A game without one item priced by enough marketplaces, such as a game with a single price source, would only get zeros.
+    /// </summary>
+    private const string GamesStatement = """
+        SELECT game.identifier
+        FROM games AS game
+        WHERE game.native_currency_identifier IS NULL
+            AND EXISTS (SELECT 1
+                FROM reference_prices AS price
+                JOIN item_variants AS variant ON variant.identifier = price.variant_identifier
+                WHERE variant.game_identifier = game.identifier AND price.marketplace_count >= @minimumMarketplaces)
+        ORDER BY game.identifier
+        """;
 
     private const string ItemClassesStatement = """
         SELECT identifier FROM item_classes WHERE game_identifier = @gameIdentifier ORDER BY identifier
@@ -95,11 +107,12 @@ internal sealed class MarketCapitalisationStore(MySqlDataSource dataSource) : IM
             is_daily_close = 1
         """;
 
-    public async Task<IReadOnlyList<short>> ReadGameIdentifiersAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<short>> ReadGameIdentifiersAsync(int minimumMarketplaces, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = GamesStatement;
+        command.Parameters.AddWithValue("@minimumMarketplaces", minimumMarketplaces);
         var games = new List<short>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))

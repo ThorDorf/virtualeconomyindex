@@ -10,6 +10,14 @@
     "ListSize": 50,
     "MinimumPrice": 1.00,
     "MinimumMarketplaces": 3,
-    "MinimumLiquidityScore": 40
+    "MinimumLiquidityScore": 40,
+    "Games": {
+      "osrs": {
+        "MinimumPrice": 1000,
+        "MinimumMarketplaces": 1,
+        "MinimumDailyTradedValue": 20000000,
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+      }
+    }
   }
 }

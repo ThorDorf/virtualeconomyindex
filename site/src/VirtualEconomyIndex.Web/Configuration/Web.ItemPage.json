@@ -2,7 +2,12 @@
   "ItemPage": {
     "GameTints": {
       "osrs": 3,
+      "gw2": 1,
       "rs3": 7,
+      "rust": 1,
+      "dota2": 0,
+      "tf2": 2,
+      "warframe": 7,
       "mtg": 9,
       "pokemon": 1
     },
@@ -21,7 +26,9 @@
     },
     "PriceSourceUrls": {
       "osrs": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
+      "gw2": "https://wiki.guildwars2.com/wiki/API:2/commerce/prices",
       "rs3": "https://runescape.wiki/w/RuneScape:Real-time_Prices",
+      "warframe": "https://warframe.market/",
       "pokemon": "https://www.tcgplayer.com/"
     },
     "SimilarPriceMaximumRatio": 2

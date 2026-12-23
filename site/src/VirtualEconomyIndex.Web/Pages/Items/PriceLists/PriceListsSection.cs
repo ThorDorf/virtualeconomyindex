@@ -32,8 +32,11 @@ public sealed partial class PriceListsSection(
     public async ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var gameSlug = context.Item.Game.Slug;
-        var name = context.Item.Item.Name;
+        return await BuildAsync(context.Item.Game.Slug, context.Item.Item.Name, cancellationToken);
+    }
+
+    private async Task<PriceListsSectionModel?> BuildAsync(string gameSlug, string name, CancellationToken cancellationToken)
+    {
         if (!options.Value.Games.TryGetValue(gameSlug, out var game) || game.Lists.Count == 0)
         {
             return null;
@@ -59,12 +62,12 @@ public sealed partial class PriceListsSection(
                 DailyCloses: [.. row.Closes.Select(close => close.Price)]))
             .ToList();
 
-        var links = lists.Select(slug => new ChoiceItem(text.OfGame(gameSlug, slug + ".LinkText").Value, ItemPriceListReader.PathOf(gameSlug, slug))).ToList();
+        var links = lists.Select(slug => new ChoiceItem(text.ForGame(slug + ".LinkText", gameSlug), ItemPriceListReader.PathOf(gameSlug, slug))).ToList();
         return new PriceListsSectionModel(
             items.Count > 0 ? links[0].Text : sectionText["HeadingWithoutItems"].Value,
-            text.OfGame(gameSlug, "ItemPageNote").Value,
+            text.ForGame("ItemPageNote", gameSlug),
             items,
-            text["OtherListsHeading"].Value,
+            text.ForGame("OtherListsHeading", gameSlug),
             links,
             list is { Rows.Count: > 0 } ? links[0] : null);
     }

@@ -2,15 +2,17 @@
 @using VirtualEconomyIndex.Web.Components.PriceDisplay
 @model VirtualEconomyIndex.Web.Components.ItemCard.ItemCardViewModel
 @{
+  // Razor prints a data- attribute even without a value, so the whole attribute is written here.
+  var watch = Model.WatchPath is null ? null : new Microsoft.AspNetCore.Html.HtmlString("data-watch-card=\"" + System.Text.Encodings.Web.HtmlEncoder.Default.Encode(Model.WatchPath) + "\"");
   Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> name = @<text>@if (Model.Kind is not null) {<span class="item-card__kind">@Model.Kind<span class="visually-hidden"> | </span></span>}@Model.Finish</text>;
 }
-<article class="item-card @Model.EdgeClass" data-item-tint="@Model.Tint">
+<article class="item-card @Model.EdgeClass" data-item-tint="@Model.Tint" @watch>
   @if (!string.IsNullOrWhiteSpace(Model.ImageKey))
   {
     <item-image image-key="@Model.ImageKey" alt="" size="256" />
   }
   <p class="item-card__name">@if (Model.Url is null) {<span class="item-card__title">@name(null)</span>} else {<a class="item-card__link" href="@Model.Url">@name(null)</a>}</p>
-  <vc:price-display amount="@Model.Price" change-percent="@Model.ChangePercent" change-window="@Model.ChangeWindow" size="Small" is-short="true" />
+  <vc:price-display amount="@Model.Price" change-percent="@Model.ChangePercent" change-window="@Model.ChangeWindow" size="Small" currency-code="@Model.CurrencyCode" />
   @if (Model.Note is not null)
   {
     <p class="item-card__note numeric">@Model.Note</p>

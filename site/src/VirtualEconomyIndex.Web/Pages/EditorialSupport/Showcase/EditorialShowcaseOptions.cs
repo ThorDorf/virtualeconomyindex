@@ -10,4 +10,10 @@ public sealed class EditorialShowcaseOptions
     /// A game without an entry keeps <see cref="EditorialShowcase.ReadingTint"/>.
     /// </summary>
     public Dictionary<string, int> GameTints { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A line shorter than this many days shows no change beside the number.</summary>
+    public int MinimumChangeDays { get; set; } = 7;
+
+    /// <summary>Our own drawing, such as <c>coins-gold</c>, for a text that shows neither an item nor a chart, by the last part of its address.</summary>
+    public Dictionary<string, string> Drawings { get; } = new(StringComparer.Ordinal);
 }

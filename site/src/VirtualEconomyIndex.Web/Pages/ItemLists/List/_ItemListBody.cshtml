@@ -45,6 +45,10 @@
   }
 }
 <vc:stage content="@Model.Stage" />
+@if (Model.ColourWall is not null)
+{
+  <vc:colour-wall content="@Model.ColourWall" />
+}
 <div class="page-section item-list-controls">
   @if (Model.Rows.Count > 0)
   {
@@ -122,11 +126,19 @@
     <vc:data-table caption="@Model.Heading" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="true" caption-hidden="true" />
   }
 </section>
+@if (Model.Pockets.Count > 0 && Model.SetName is { } setName)
+{
+  <vc:trading-card-set-worth game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" category-name="@setName" />
+}
+@if (Model.Neighbours.Any(neighbour => neighbour.Cards.Count > 0))
+{
+  <require-style name="trading-card-fan" />
+}
 @if (Model.Neighbours.Count > 0)
 {
   <section class="page-section" aria-labelledby="item-list-neighbours-heading">
     <h2 id="item-list-neighbours-heading">@Text["NeighboursHeading", Model.GameName]</h2>
-    <ul class="item-grid item-grid--four-columns">
+    <ul class="item-grid item-grid--row-of-four">
       @foreach (var neighbour in Model.Neighbours)
       {
         <li>

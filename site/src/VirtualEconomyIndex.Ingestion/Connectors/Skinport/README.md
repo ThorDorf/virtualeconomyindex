@@ -18,7 +18,7 @@
 
 - Endpoint: `GET https://api.skinport.com/v1/items?app_id=730&currency=USD&tradable=false`. No authentication.
 - `Accept-Encoding: br` is required; without it the API answers HTTP 406. The request sends it, and the shared handler decompresses Brotli.
-- Limit: 8 requests per 5 minutes, shared with `/v1/sales/history`. Responses are cached for 5 minutes. The connector's fragment allows 1 request per 150 seconds, polled every 300 seconds.
+- Limit: 8 requests per 5 minutes, shared with `/v1/sales/history`. Responses are cached for 5 minutes. The connector's fragment allows 4 requests at once (one per game) and then 1 per 100 seconds, so with the sales history at most 8 in 5 minutes. Counter-Strike 2 is polled every 300 seconds, Rust, Dota 2 and Team Fortress 2 every 1800 (`Connectors:Skinport:Games`; read live 2026-12-22: 5,692, 27,738 and 81,412 names, no key).
 - Price unit: the documentation does not state whether prices are major units or cents. The example values (for example `min_price` 22 and `suggested_price` 26.01 for EUR) look like major units. The connector treats them as dollars and never divides. This is not confirmed by the documentation.
 - `/v1/sales/history` is not implemented (out of scope for ING-006).
 

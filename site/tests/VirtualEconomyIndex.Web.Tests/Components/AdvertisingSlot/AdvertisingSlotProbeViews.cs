@@ -29,6 +29,9 @@ public sealed class AdvertisingSlotProbePage : Page
     public const string ViewPath = "/Pages/Testing/AdvertisingSlotProbe.cshtml";
     public const string ExampleNetwork = "Example";
 
+    /// <summary>The page type the tests give every slot.</summary>
+    public const string PageType = "Probe";
+
     public ViewDataDictionary<AdvertisingSlotProbePage> ViewData => (ViewDataDictionary<AdvertisingSlotProbePage>)PageContext.ViewData;
 
     public AdvertisingSlotProbePage Model => ViewData.Model;
@@ -36,6 +39,7 @@ public sealed class AdvertisingSlotProbePage : Page
     public override async Task ExecuteAsync()
     {
         ViewData[LayoutViewDataKeys.Title] = "Advertising slot probe";
+        ViewData[LayoutViewDataKeys.PageType] = PageType;
         ViewData[LayoutViewDataKeys.RobotsDirective] = "noindex, nofollow";
 
         var query = HttpContext.Request.Query;

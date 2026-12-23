@@ -90,7 +90,7 @@ public sealed class CasePageBodyBuilder(
         var container = context.Container;
         var reference = container.ReferencePrice;
         var history = sections.Select(section => section.Model).OfType<PriceHistoryModel>().FirstOrDefault();
-        var hasLine = history is { Series.Count: >= SvgChartRenderer.MinimumPoints };
+        var hasLine = PeriodChange.IsLine(history?.Series);
         var note = reference is null
             ? text["NoPrice"].Value
             : hasCurrentPrice ? text["PriceBasis"].Value : text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;

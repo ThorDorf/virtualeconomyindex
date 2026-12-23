@@ -57,6 +57,17 @@ public sealed class ConsentBehaviourTests(SiteFixture site)
     }
 
     [Fact]
+    public async Task The_page_and_cookie_settings_are_set_before_the_tag_is_configured()
+    {
+        var (page, _) = await OpenAsync("/");
+        await page.Locator(Accept).ClickAsync();
+
+        // The live tag ignores these values as parameters of "config" and then sends the full address.
+        var commands = await page.EvaluateAsync<string[]>("() => window.dataLayer.map((entry) => `${entry[0]}:${Object.keys(entry[1]).includes('page_location')}:${entry.length}`)");
+        Assert.Equal(["consent:false:3", "set:true:2", "js:false:2", "config:false:2"], commands);
+    }
+
+    [Fact]
     public async Task Declining_after_accepting_stops_the_tag_and_deletes_its_cookies()
     {
         var (page, _) = await OpenAsync("/");

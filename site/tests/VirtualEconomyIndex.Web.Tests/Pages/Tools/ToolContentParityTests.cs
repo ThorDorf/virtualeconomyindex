@@ -11,6 +11,7 @@ public sealed partial class ToolContentParityTests
     [InlineData("profit-calculator", "ProfitCalculator")]
     [InlineData("case-expected-value", "CaseExpectedValue")]
     [InlineData("float-ranges", "FloatRanges")]
+    [InlineData("inventory-value", "InventoryValue")]
     public void The_resource_texts_match_the_content_file(string slug, string pageName)
     {
         var root = FindRepositoryFolder();

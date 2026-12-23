@@ -1,0 +1,110 @@
+{
+  "Jobs": {
+    "ItemObjectJob": {
+      "Enabled": true,
+      "RunAtStartup": true,
+      "IntervalSeconds": 3600
+    }
+  },
+  "ItemObjects": {
+    "WriteBatchSize": 1000,
+    "ColourSubstitutes": { "gold": "orange" },
+    "Colours": [ "red", "orange", "green", "teal", "blue", "violet" ],
+    "UsualColours": {
+      "coins": "gold",
+      "coin": "gold",
+      "key": "gold",
+      "ring": "neutral",
+      "bone": "neutral",
+      "log": "neutral"
+    },
+    "ColourWords": {
+      "red": [ "red", "ruby", "fire", "flame", "blood", "dragon", "crimson", "scarlet", "infernal", "vermillion", "burning", "rage", "hatred", "anger" ],
+      "orange": [ "orange", "bronze", "copper", "amber", "topaz", "magma", "lava", "chaos", "sun", "solar", "nitro" ],
+      "green": [ "green", "emerald", "jade", "adamant", "adamantite", "nature", "poison", "verdant", "forest", "moss", "life", "earth", "ranarr", "guam", "greed" ],
+      "teal": [ "teal", "rune", "runite", "aqua", "cyan", "cosmic", "wind", "air", "frost", "ice", "frozen", "storm", "diamond", "divine" ],
+      "blue": [ "blue", "sapphire", "mithril", "water", "cobalt", "azure", "ocean", "sea", "sky", "mind", "royal" ],
+      "violet": [ "violet", "purple", "amethyst", "magic", "void", "dark", "death", "soul", "astral", "shadow", "dragonstone", "abyssal", "envy", "fear", "misery" ],
+      "gold": [ "gold", "golden", "gilded" ],
+      "neutral": [ "white", "silver", "iron", "steel", "black", "grey", "gray", "opal", "mirror" ]
+    },
+    "ObjectWords": {
+      "coins": [ "coins", "bond", "plex", "platinum", "gil" ],
+      "coin": [ "coin", "token", "medal", "medallion", "seal", "signet", "emblem", "crest", "omen", "stamp", "sigil", "symbol", "icon", "insignia", "trinket", "blessing", "charm", "statuette", "mjolnir", "locks" ],
+      "orb": [ "orb", "sphere", "lens", "eye", "pearl", "core", "astrolabe", "embryo", "implant", "skillchip", "impling", "imp" ],
+      "gem": [ "gem", "jewel", "sapphire", "emerald", "ruby", "diamond", "dragonstone", "onyx", "opal", "jade", "topaz", "amethyst", "zenyte" ],
+      "crystal": [ "crystal", "essence", "shard", "lifeforce", "salt", "prism", "cluster", "splinter", "materia", "arcane", "isotope" ],
+      "crown": [ "partyhat", "crown", "tiara" ],
+      "ingot": [ "bar", "ingot", "nugget", "alloy", "plating", "nail", "nails", "stud", "studs" ],
+      "ore": [ "ore", "rock", "coal", "stone", "fossil", "granite", "sandstone", "clay", "tritanium", "pyerite", "mexallon", "isogen", "nocxium", "zydrine", "megacyte", "veldspar" ],
+      "rune": [ "rune", "talisman", "tablet", "tattoo", "runegraft", "resonator", "tile", "glyph", "idol" ],
+      "log": [ "log", "logs", "plank", "wood", "timber", "lumber", "bark", "root", "pyre" ],
+      "potion": [ "potion", "brew", "elixir", "oil", "vial", "serum", "antidote", "antipoison", "restore", "flask", "tonic", "mix", "dye", "catalyst", "liquid", "strength", "attack", "defence", "prayer", "stamina", "energy", "ether", "ink", "antifire", "venom", "balm", "supermix", "overload", "ale", "beer", "rum", "brandy", "mead", "stout", "tankard", "poison", "repellent", "paint", "water", "spirit", "wine", "cocktail", "special", "folly", "delight", "dust", "powder", "tallow", "tear", "yeast" ],
+      "leaf": [ "leaf", "herb", "weed", "ranarr", "guam", "tarromin", "harralander", "toadflax", "irit", "avantoe", "kwuarm", "snapdragon", "cadantine", "lantadyme", "torstol", "flower", "petal", "grass", "cotton", "leaves", "marigolds", "hops", "huasca", "grimy", "daffodils", "sunflower", "tree" ],
+      "seed": [ "seed", "seedling", "sapling", "spore", "acorn", "grain", "nut" ],
+      "fish": [ "fish", "shark", "lobster", "tuna", "salmon", "trout", "swordfish", "bass", "monkfish", "karambwan", "anglerfish", "ray", "crab", "shrimp", "eel", "cod", "herring", "sardine", "squid", "bluegill", "tench", "halibut", "krill", "turtle" ],
+      "food": [ "food", "apple", "berry", "berries", "fruit", "cake", "pie", "bread", "stew", "meat", "potato", "tomato", "cabbage", "banana", "pizza", "soup", "feast", "burger", "egg", "cheese", "chicken", "beef", "melon", "watermelon", "papaya", "pumpkin", "carrot", "kebab", "crunchies", "crunch", "batta", "anchovies", "seaweed", "onion", "onions", "sweetcorn", "garlic", "slices", "antelope", "kebbit", "dough", "pineapple", "strawberries", "lemon", "orange", "mushroom", "mushrooms", "jubbly", "spice", "premade", "chunks", "bead" ],
+      "sword": [ "sword", "longsword", "scimitar", "dagger", "blade", "rapier", "whip", "spear", "claw", "claws", "halberd", "scythe", "katana", "knife", "axe", "battleaxe", "hatchet", "lance", "hasta", "fang", "glaive", "greatsword", "shortsword", "godsword", "khopesh", "thrownaxe", "hilt", "sickle", "blackjack", "salamander", "voidwaker", "harpoon", "tecpatl" ],
+      "bow": [ "bow", "shortbow", "longbow", "crossbow", "arrow", "bolt", "dart", "javelin", "blowpipe", "quiver", "limbs", "stock", "arrowtips", "arrowheads", "bolttips", "ballista", "brutal", "cannonball", "grapple" ],
+      "shield": [ "shield", "sq", "kiteshield", "defender", "body", "platebody", "chainbody", "platelegs", "plateskirt", "chestplate", "tassets", "armor", "armour", "buckler", "ward", "legs", "skirt", "vambraces", "gauntlets", "gloves", "boots", "leggings", "breastplate", "hauberk", "chainskirt", "plate", "bracers", "chestguard", "cuirass", "cuisse", "harness", "spikes", "feet" ],
+      "helmet": [ "helm", "helmet", "hat", "mask", "hood", "coif", "cap", "faceguard", "headband", "boater", "mitre", "snelm", "beret", "cavalier", "wig", "bandana", "beard", "antler", "lantern" ],
+      "ring": [ "ring", "amulet", "necklace", "bracelet", "earring", "earrings", "brooch", "pendant" ],
+      "book": [ "book", "tome", "codex", "page", "skillbook", "pages", "journal", "manual" ],
+      "scroll": [ "scroll", "map", "blueprint", "contract", "deed", "recipe", "pattern", "letter", "schematic", "fragment", "teleport", "clue", "datacore" ],
+      "cloth": [ "cloth", "hide", "leather", "robe", "cape", "cloak", "wool", "silk", "linen", "fabric", "dhide", "top", "bottom", "bottoms", "shirt", "trousers", "coat", "scarf", "fur", "chaps", "blouse", "kilt", "jacket", "shoes", "slippers", "sandals", "robeskirt", "leathertop", "stole", "banner", "tabard", "shorts", "tail", "rug", "apron", "cuffs", "armband", "fibre", "flax", "cowhide" ],
+      "crate": [ "crate", "box", "pack", "set", "chest", "bag", "kit", "container", "satchel", "pouch", "barrel", "cargo", "flatpack", "sack", "bagged", "parts", "backpack", "basket", "tinderbox", "jug", "bowl", "jar", "pot", "bucket", "cup" ],
+      "gear": [ "gear", "cog", "module", "launcher", "drone", "mechanism", "cannon", "turret", "engine", "machine", "rig", "extender", "booster", "mould", "clockwork", "lockpick", "firelighter", "needle", "spit", "spatula", "net", "snare", "bomb", "trap", "keel", "hull" ],
+      "key": [ "key", "keystone" ],
+      "bone": [ "bone", "bones", "skull", "ashes", "tooth", "horn", "tusk", "remains", "fossilised", "head", "visage", "shell", "oyster", "coral", "snail", "synapse" ],
+      "hammer": [ "hammer", "maul", "mace", "warhammer", "pickaxe", "tool", "anvil", "flail" ],
+      "staff": [ "staff", "tumekens", "battlestaff", "wand", "cane", "crozier", "sceptre", "trident", "stave", "rod", "branch" ],
+      "feather": [ "feather", "quill", "wing", "plume" ],
+      "card": [ "card", "ticket" ],
+      "planet": [ "planet", "moon", "star", "world" ],
+      "ship": [ "ship", "frigate", "cruiser", "battleship", "freighter", "shuttle", "carrier", "destroyer" ]
+    },
+    "Games": {
+      "osrs": { "UsualObject": "coins" },
+      "rs3": { "UsualObject": "coins" },
+      "poe": {
+        "UsualObject": "orb",
+        "CategoryObjects": {
+          "allflame-embers": "ore",
+          "catalysts": "potion",
+          "delirium-orbs": "orb",
+          "divination-cards": "card",
+          "essences": "crystal",
+          "lifeforce": "leaf",
+          "map-fragments": "scroll",
+          "oils": "potion",
+          "omens": "coin",
+          "runegrafts": "rune",
+          "tattoos": "feather"
+        }
+      },
+      "poe2": {
+        "UsualObject": "orb",
+        "CategoryObjects": {
+          "catalysts": "potion",
+          "essences": "crystal",
+          "idols": "bone",
+          "lineage-support-gems": "gem",
+          "liquid-emotions": "potion",
+          "omens": "coin",
+          "runes": "rune",
+          "soul-cores": "planet",
+          "uncut-gems": "ore"
+        }
+      },
+      "hypixel-skyblock": { "UsualObject": "crate" },
+      "guild-wars-2": { "UsualObject": "crate" },
+      "warframe": { "UsualObject": "gear" },
+      "ffxiv": { "UsualObject": "crate" },
+      "eve": {
+        "UsualObject": "gear",
+        "CategoryObjects": { "ships": "ship", "skills": "book", "blueprints-and-reactions": "scroll", "drones": "gear", "apparel": "cloth" }
+      },
+      "albion": { "UsualObject": "crate" }
+    }
+  }
+}

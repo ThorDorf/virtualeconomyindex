@@ -163,7 +163,7 @@ public sealed class ArticleModel(
     /// <summary>The newest other articles, those about the same game first.</summary>
     private async Task<IReadOnlyList<string>> FindNextPathsAsync(ContentFrontMatter frontMatter, CancellationToken cancellationToken)
     {
-        var gameSlug = GameSlug(frontMatter);
+        var gameSlug = frontMatter.Game?.ToGameSlug();
         var candidates = (await ArticleList.ReadAllAsync(contentDocuments, cancellationToken))
             .OrderByDescending(article => string.Equals(article.GameSlug, gameSlug, StringComparison.Ordinal))
             .Select(article => new LinkCandidate(article.Title, article.UrlPath, IndexState.Indexable));
@@ -174,15 +174,11 @@ public sealed class ArticleModel(
     /// <summary>The first registered tool of <c>related-tools</c>.</summary>
     private IReadOnlyList<ArticleLink> BuildRelated(ContentFrontMatter frontMatter)
     {
-        var tool = GameSlug(frontMatter) is not { } gameSlug
+        var tool = frontMatter.Game?.ToGameSlug() is not { } gameSlug
             ? null
             : frontMatter.RelatedTools.Select(toolSlug => toolCatalogue.Find(gameSlug, toolSlug)).FirstOrDefault(descriptor => descriptor is not null);
         return tool is null
             ? []
             : [new ArticleLink(localizerFactory.Create(tool.ResourceType)[tool.TitleResourceKey].Value, ToolsDiscoveryPaths.ToolPagePath(tool))];
     }
-
-    /// <summary>The names of <see cref="ContentGame"/> are the slugs of the games.</summary>
-    private static string? GameSlug(ContentFrontMatter frontMatter) =>
-        frontMatter.Game is null or ContentGame.All ? null : frontMatter.Game.Value.ToString().ToLowerInvariant();
 }

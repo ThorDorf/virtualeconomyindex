@@ -26,6 +26,7 @@ internal sealed class AffiliateMarketplaceStore(VirtualEconomyIndexDbContext con
 
         string? listingUrl = null;
         string? marketHashName = null;
+        string? gameSlug = null;
         if (variantIdentifier is { } variant)
         {
             // Only a variant with a summary row gets a name: a marketplace may have no page for an item it never listed.
@@ -39,12 +40,17 @@ internal sealed class AffiliateMarketplaceStore(VirtualEconomyIndexDbContext con
                         .Where(candidate => candidate.Identifier == summary.VariantIdentifier)
                         .Select(candidate => candidate.MarketHashName)
                         .FirstOrDefault(),
+                    GameSlug = context.Set<ItemVariant>()
+                        .Where(candidate => candidate.Identifier == summary.VariantIdentifier)
+                        .Join(context.Set<Game>(), candidate => candidate.GameIdentifier, game => game.Identifier, (_, game) => game.Slug)
+                        .FirstOrDefault(),
                 })
                 .SingleOrDefaultAsync(cancellationToken);
             listingUrl = listing?.ListingUrl;
             marketHashName = listing?.MarketHashName;
+            gameSlug = listing?.GameSlug;
         }
 
-        return new AffiliateMarketplaceRecord(marketplace.Identifier, marketplace.ConnectorName, marketplace.WebsiteUrl, listingUrl, marketHashName);
+        return new AffiliateMarketplaceRecord(marketplace.Identifier, marketplace.ConnectorName, marketplace.WebsiteUrl, listingUrl, marketHashName, gameSlug);
     }
 }

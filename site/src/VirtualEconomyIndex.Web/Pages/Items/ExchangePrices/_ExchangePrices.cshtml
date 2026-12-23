@@ -1,0 +1,23 @@
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.DataTable
+@model VirtualEconomyIndex.Web.Pages.Items.ExchangePrices.ExchangePricesSectionModel
+@{
+  Func<string?, IHtmlContent> cell = @<text>@item</text>;
+  Func<DateTimeOffset, IHtmlContent> updated = @<time relative-to="@item"></time>;
+  DataTableRow[] rows = [.. Model.Rows.Select(row => new DataTableRow(new Dictionary<string, IHtmlContent>
+  {
+    ["market"] = cell(row.Market),
+    ["price"] = cell(row.LowestPrice),
+    ["bid"] = cell(row.HighestBuyOrder),
+    ["updated"] = updated(row.ObservedAt),
+  }))];
+}
+@if (Model.Map is not null)
+{
+  <vc:route-map content="@Model.Map" />
+}
+<section class="page-section" aria-labelledby="exchange-prices-heading">
+  <h2 id="exchange-prices-heading">@Model.Heading</h2>
+  <p>@Model.Note</p>
+  <vc:data-table caption="@Model.Heading" columns="@Model.Columns" rows="@rows" caption-hidden="true" />
+</section>

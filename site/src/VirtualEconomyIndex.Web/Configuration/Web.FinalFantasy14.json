@@ -1,0 +1,24 @@
+{
+  "GameHub": {
+    "ShowpieceMinimumTradedDays": {
+      "ffxiv": 20
+    }
+  },
+  "ColourWalls": {
+    "Games": {
+      "ffxiv": {
+        "CategoryPath": "dyes",
+        "NamePrefix": "General-purpose ",
+        "NameSuffix": " Dye"
+      }
+    }
+  },
+  "ItemPage": {
+    "GameTints": {
+      "ffxiv": 7
+    },
+    "PriceSourceUrls": {
+      "ffxiv": "https://universalis.app/"
+    }
+  }
+}

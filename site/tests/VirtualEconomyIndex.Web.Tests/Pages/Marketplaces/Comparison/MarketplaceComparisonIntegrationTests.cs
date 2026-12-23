@@ -16,7 +16,7 @@ public sealed class MarketplaceComparisonIntegrationTests(DatabaseFixture fixtur
     private const string Path = "/marketplaces/skinport-vs-waxpeer/";
 
     [Fact]
-    public async Task The_comparison_is_a_public_page_with_two_stages_a_verdict_the_gaps_and_the_fees()
+    public async Task The_comparison_is_a_public_page_with_two_stages_the_rounds_and_the_gaps()
     {
         using var factory = new HostingWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
@@ -28,9 +28,14 @@ public sealed class MarketplaceComparisonIntegrationTests(DatabaseFixture fixtur
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal(["Skinport", "Waxpeer"], document.QuerySelectorAll(".stage-pair h2").Select(heading => heading.TextContent.Trim()));
         Assert.All(document.QuerySelectorAll(".stage-pair .price-display__value"), number => Assert.Matches(@"^\d+\.\d%$", number.TextContent));
-        Assert.InRange(document.QuerySelectorAll("[data-verdict] li").Length, 1, 3);
+        var rounds = document.QuerySelectorAll(".duel-round");
+        Assert.InRange(rounds.Length, 2, 6);
+        Assert.All(rounds, round => Assert.InRange(round.QuerySelectorAll(".duel-round__number--better").Length, 0, 1));
+        Assert.Contains(rounds, round => round.QuerySelector("h3")!.TextContent == "Prices we track");
+
+        // Skinport's seller fee varies, so it stands in words.
+        Assert.Contains("Seller fee. Skinport: ", document.QuerySelector(".duel-rounds")!.TextContent, StringComparison.Ordinal);
         Assert.NotEmpty(document.QuerySelectorAll("#comparison-prices-heading ~ .price-history-table tbody tr"));
-        Assert.NotNull(document.QuerySelector("#comparison-fees-heading"));
         Assert.NotNull(document.QuerySelector("a[href='/marketplaces/skinport/']"));
         Assert.NotNull(document.QuerySelector("a[href='/marketplaces/waxpeer/']"));
     }

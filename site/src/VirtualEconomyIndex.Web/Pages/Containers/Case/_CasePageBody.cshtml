@@ -6,14 +6,15 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Containers.Case.CaseModel> Text
 @{
   var container = Model.Context.Container;
-  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> offer = @<text>@if (Model.CheapestLink is not null && Model.CheapestOffer is not null)
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> offer = @<text><vc:watch-button path="@Model.WatchPath" />@if (Model.CheapestLink is not null && Model.CheapestOffer is not null)
     {
       if (Model.CheapestLink.LabelText is not null)
       {
         <span class="affiliate-label">@Model.CheapestLink.LabelText</span>
       }
       <a class="item-stage__button" href="@Model.CheapestLink.Url" rel="@Model.CheapestLink.Rel" target="_blank">@Text["ViewOffer", Format.FormatPrice(Model.CheapestOffer.LowestAsk), Model.CheapestOffer.Name]<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
-    }</text>;
+    }
+    <vc:alert-link path="@ViewContext.HttpContext.Request.Path.Value!" /></text>;
 }
 <vc:stage content="@(Model.Stage with { Extra = offer(null) })" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />

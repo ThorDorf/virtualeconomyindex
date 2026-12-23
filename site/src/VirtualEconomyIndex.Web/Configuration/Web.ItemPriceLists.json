@@ -13,9 +13,30 @@
     "MaximumLeadLevel": 70,
     "ItemPageTimeLimitMilliseconds": 2000,
     "Games": {
+      "gw2": {
+        "SourceUrl": "https://datawars2.ie/",
+        "ChangeWindowDays": 365,
+        "VolumeSourceNames": [ "DataWars2", "DataWars2LaterDays" ],
+        "Tint": 1,
+        "Lists": {
+          "most-traded": {
+            "SortOrder": 1
+          }
+        }
+      },
+      "warframe": {
+        "SourceUrl": "https://relics.run/",
+        "VolumeSourceNames": [ "RelicsRun", "RelicsRunLaterDays" ],
+        "Tint": 7,
+        "Lists": {
+          "most-traded": {
+            "SortOrder": 1
+          }
+        }
+      },
       "osrs": {
-        "VolumeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
         "SourceUrl": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
+        "VolumeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
         "ChangeWindowDays": 365,
         "Tint": 3,
         "SaleTaxPercent": 2,
@@ -24,9 +45,11 @@
         "ExperienceForHighestLevel": 13034431,
         "Lists": {
           "most-traded": {
+            "Drawing": "coins-gold",
             "SortOrder": 1
           },
           "prayer-training": {
+            "Drawing": "bone-neutral",
             "SortOrder": 2,
             "Tint": 2,
             "ExperienceMultiplier": 3.5,
@@ -168,6 +191,7 @@
             }
           },
           "herblore-training": {
+            "Drawing": "potion-green",
             "SortOrder": 3,
             "Tint": 4,
             "Items": [
@@ -417,6 +441,7 @@
             }
           },
           "construction-training": {
+            "Drawing": "log-neutral",
             "SortOrder": 4,
             "Tint": 1,
             "Items": [
@@ -522,6 +547,7 @@
             }
           },
           "crafting-training": {
+            "Drawing": "gem-blue",
             "SortOrder": 5,
             "Tint": 10,
             "Items": [
@@ -774,6 +800,7 @@
             }
           },
           "runes": {
+            "Drawing": "rune-teal",
             "SortOrder": 6,
             "Tint": 8,
             "Items": [
@@ -805,6 +832,7 @@
             ]
           },
           "raid-gear": {
+            "Drawing": "sword-violet",
             "SortOrder": 7,
             "Tint": 0,
             "Items": [
@@ -841,6 +869,7 @@
             ]
           },
           "herblore-supplies": {
+            "Drawing": "leaf-green",
             "SortOrder": 8,
             "Tint": 5,
             "Items": [

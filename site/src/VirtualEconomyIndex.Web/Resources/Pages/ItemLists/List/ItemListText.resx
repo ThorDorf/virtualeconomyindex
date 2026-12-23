@@ -48,6 +48,14 @@
   <data name="EmptyActionText" xml:space="preserve"><value>Go up one level</value></data>
   <data name="Introduction.Magic" xml:space="preserve"><value>{1}: {0} cards with prices.</value></data>
   <data name="IntroductionWithRange.Magic" xml:space="preserve"><value>{1}: {0} cards, priced from {2} to {3}.</value></data>
+  <data name="PriceFromLabel.gwcopper" xml:space="preserve"><value>Price from (gold)</value></data>
+  <data name="PriceToLabel.gwcopper" xml:space="preserve"><value>Price to (gold)</value></data>
+  <data name="Introduction.Rust" xml:space="preserve"><value>{1}: {0} skins with prices.</value></data>
+  <data name="IntroductionWithRange.Rust" xml:space="preserve"><value>{1}: {0} skins, priced from {2} to {3}.</value></data>
+  <data name="Introduction.Dota 2" xml:space="preserve"><value>{1}: {0} items with prices.</value></data>
+  <data name="IntroductionWithRange.Dota 2" xml:space="preserve"><value>{1}: {0} items, priced from {2} to {3}.</value></data>
+  <data name="Introduction.TF2" xml:space="preserve"><value>{1}: {0} items with prices.</value></data>
+  <data name="IntroductionWithRange.TF2" xml:space="preserve"><value>{1}: {0} items, priced from {2} to {3}.</value></data>
   <data name="ViewLabel" xml:space="preserve"><value>View</value></data>
   <data name="ViewPictures" xml:space="preserve"><value>Pictures</value></data>
   <data name="ViewTable" xml:space="preserve"><value>Table</value></data>

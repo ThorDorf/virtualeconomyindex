@@ -31,6 +31,7 @@
       "StepSafetySeconds": 10,
       "MaximumAttemptsPerSet": 3,
       "MaximumPassedSets": 10,
+      "MaximumOfferToMarketPriceRatio": 3,
       "MaximumBuildAgeDays": 3
     }
   },
@@ -38,6 +39,7 @@
     "BaseAddress": "https://tcgcsv.com/",
     "Path": "archive/tcgplayer/prices-{0}.ppmd.7z",
     "MaximumMegabytes": 30,
+    "MaximumOfferToMarketPriceRatio": 3,
     "ModelOrder": 8,
     "ModelMegabytes": 16
   },

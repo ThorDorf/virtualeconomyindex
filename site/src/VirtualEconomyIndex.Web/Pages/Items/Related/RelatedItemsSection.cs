@@ -3,6 +3,8 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Components.TradingCard;
+using VirtualEconomyIndex.Web.Components.TradingCardBinder;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -19,6 +21,7 @@ public sealed class RelatedItemsSection(
     ILinkModuleBuilder linkModules,
     IStringLocalizer<RelatedItemsSection> text,
     IItemPictureColour pictureColour,
+    TradingCardFactory tradingCards,
     IOptions<ItemPageOptions> options) : IPageSection<ItemPageContext>
 {
     private const string LinkModulePageType = "Item";
@@ -63,8 +66,22 @@ public sealed class RelatedItemsSection(
             ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug),
             related.Select(candidate => new LinkCandidate(candidate.Value.Name, candidate.Key, IndexState.NoIndex)));
 
-        return links is null ? null : new RelatedItemsGroup(heading, [.. links.Entries.Select(entry => ToCard(item.Game.Slug, entry, related[entry.Path]))]);
+        if (links is null)
+        {
+            return null;
+        }
+
+        var cards = links.Entries.Select(entry => ToPocket(item.Game.Slug, entry.Path, related[entry.Path])).OfType<TradingCardPocket>().ToList();
+        return new RelatedItemsGroup(
+            heading,
+            [.. links.Entries.Select(entry => ToCard(item.Game.Slug, entry, related[entry.Path]))],
+            cards.Count == links.Entries.Count ? cards : []);
     }
+
+    private TradingCardPocket? ToPocket(string gameSlug, string path, ItemPageRelatedItemReadModel related) =>
+        tradingCards.Create(gameSlug, related.AttributesJson, [], path) is { } card
+            ? new TradingCardPocket(card, related.ReferencePrice?.Amount, related.ChangePercent7Days)
+            : null;
 
     /// <summary>The nearest price can be many times higher: a small game has few prices, and those of one exchange run from 1 to billions.</summary>
     private bool IsSimilarPrice(ItemPageRelatedItemReadModel candidate, decimal? price) =>

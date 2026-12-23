@@ -3,7 +3,7 @@ namespace VirtualEconomyIndex.Web.Components.ItemGraphTile;
 /// <summary>The data the tile view prints. <paramref name="LinePoints"/> and <paramref name="GroundPoints"/> are null without a graph.</summary>
 public sealed record ItemGraphTileViewModel(
     string Name,
-    string Url,
+    string? Url,
     string? ImageKey,
     string Tint,
     string? PriceText,
@@ -11,4 +11,5 @@ public sealed record ItemGraphTileViewModel(
     string? LinePoints,
     string? GroundPoints,
     string ViewBox,
-    string? Caption);
+    string? Caption,
+    string? Note);

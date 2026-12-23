@@ -38,6 +38,19 @@ public sealed class PriceRankingTableSourceTests
         });
     }
 
+    [Fact]
+    public async Task Items_of_one_name_are_looked_up_by_a_part_of_their_name_and_not_by_category()
+    {
+        var query = new FakePriceRankingQuery(null, Row("Charizard 4/102 Base Set", "Holofoil", 1_000m, 1));
+
+        var table = await BuildTableAsync(new MostExpensiveNamedTableSource(query, new FakeLinkBuilder(), Values, Table()), "charizard", "15");
+
+        Assert.Equal(new PriceRankingRequest("cs2", null, PriceRankingDirection.MostExpensive, 1, 15, "charizard"), query.Requested);
+        Assert.False(string.IsNullOrWhiteSpace(table.Caption));
+        Assert.DoesNotContain("Caption", table.Caption, StringComparison.Ordinal);
+        Assert.Contains("Charizard 4/102 Base Set (Holofoil)", table.Rows[0].Cell("Item"), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("knives")]
     [InlineData("knives", "many")]

@@ -84,10 +84,10 @@ public sealed class ItemPageBodyBuilderTests : IDisposable
 
         var body = CreateBuilder(linkBuilder).Build(Context(item, Row("Skinport", 31.20m), Row("DMarket", 31.52m)), [], "h", "alt");
 
-        Assert.Equal("/go/skinport/ak-47-redline/field-tested/ComparisonTable/", body.Offers[0].OutboundUrl);
+        Assert.Equal("/go/skinport/cs2/ak-47-redline/field-tested/ComparisonTable/", body.Offers[0].OutboundUrl);
         Assert.False(body.Offers[0].IsAffiliate);
         Assert.True(body.Offers[1].IsAffiliate);
-        Assert.Equal("/go/skinport/ak-47-redline/field-tested/ItemSummary/", body.CheapestLink?.Url);
+        Assert.Equal("/go/skinport/cs2/ak-47-redline/field-tested/ItemSummary/", body.CheapestLink?.Url);
         Assert.Equal("nofollow noopener", body.CheapestLink?.Rel);
     }
 

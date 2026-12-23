@@ -79,7 +79,8 @@ internal static class MarketplaceConfigurationReader
                 currencyCode,
                 ReadBoolean(connectorSection, connectorsKey, "Enabled", defaultValue: false),
                 ReadBoolean(connectorSection, connectorsKey, "DisplayEnabled", defaultValue: true),
-                ReadBoolean(connectorSection, connectorsKey, "IncludeInReferencePrice", defaultValue: true)));
+                ReadBoolean(connectorSection, connectorsKey, "IncludeInReferencePrice", defaultValue: true),
+                ReadBoolean(connectorSection, connectorsKey, "RequiresReferencePrice", defaultValue: false)));
         }
 
         return definitions;

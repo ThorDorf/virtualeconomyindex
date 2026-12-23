@@ -6,6 +6,7 @@ using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.SparklineRendering;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
+using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board;
 
@@ -34,9 +35,9 @@ public sealed class ExchangeBoardBuilder(
         return new ExchangeBoardContent(
             text["BoardHeading", formatter.FormatCompactPrice(total)].Value,
             text["BoardNote", formatter.FormatCount(list.TotalItemCount, CountContext.Table), options.Value.VolumeWindowDays].Value,
-            text.OfGame(gameSlug, "ColumnYear").Value,
+            text.ForGame("ColumnYear", gameSlug),
             [.. list.Rows.Take(maximumRows ?? list.Rows.Count).Select(BuildRow)],
-            maximumRows is null ? null : new ChoiceItem(text.OfGame(gameSlug, "BoardLink", list.Rows.Count).Value, ItemPriceListReader.PathOf(gameSlug, listSlug)),
+            maximumRows is null ? null : new ChoiceItem(text.ForGame("BoardLink", gameSlug, list.Rows.Count), ItemPriceListReader.PathOf(gameSlug, listSlug)),
             options.Value.Games[gameSlug].Tint);
     }
 

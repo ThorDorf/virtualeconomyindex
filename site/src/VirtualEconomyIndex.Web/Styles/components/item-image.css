@@ -58,5 +58,5 @@ picture.item-image > img {
 
 /* The picture of a real card has square corners where the card is round; the mask lies on the picture as "contain" lays it in the box. */
 .item-image--card {
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 488 680'%3E%3Crect width='488' height='680' rx='23'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 488 680'%3E%3Crect width='488' height='680' rx='32'/%3E%3C/svg%3E") center / contain no-repeat;
 }

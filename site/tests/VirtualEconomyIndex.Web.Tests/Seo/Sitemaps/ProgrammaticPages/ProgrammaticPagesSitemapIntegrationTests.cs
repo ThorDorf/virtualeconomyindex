@@ -93,7 +93,7 @@ public sealed class ProgrammaticPagesSitemapIntegrationTests : IAsyncLifetime, I
             .Select(state => state.UrlPath)
             .ToListAsync())
             .ToHashSet(StringComparer.Ordinal);
-        Assert.Equal(26, indexablePaths.Count);
+        Assert.Equal(27, indexablePaths.Count);
 
         var index = XDocument.Parse(await client.GetStringAsync("/sitemap.xml"));
         var listedPaths = new List<string>();

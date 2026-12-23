@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PerPiece.eve" xml:space="preserve"><value>left per piece after {0}% sales tax</value></data>
+  <data name="Hint.eve" xml:space="preserve"><value>Tap two hubs to compare them.</value></data>
+  <data name="MapLabel.eve" xml:space="preserve"><value>Map of the trade hubs with the lowest price in each</value></data>
+  <data name="HeadingChosen.eve" xml:space="preserve"><value>This trip pays</value></data>
+  <data name="HeadingChosenLoss.eve" xml:space="preserve"><value>This trip costs you</value></data>
+  <data name="HeadingChosenNone.eve" xml:space="preserve"><value>Nobody is buying in either hub</value></data>
+  <data name="Trip.eve" xml:space="preserve"><value>Buy in {0} for {1}, sell in {2} for {3}. {4} jumps on the safe route.</value></data>
+</root>

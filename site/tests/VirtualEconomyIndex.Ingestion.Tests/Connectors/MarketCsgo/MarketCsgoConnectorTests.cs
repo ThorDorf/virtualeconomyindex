@@ -54,6 +54,18 @@ public sealed class MarketCsgoConnectorTests
     }
 
     [Fact]
+    public async Task AnotherGameIsReadFromItsOwnSiteAndLinksThere()
+    {
+        using ConnectorTestHarness<MarketCsgoConnector> harness = CreateHarnessWithFixture();
+
+        List<MarketplaceObservation> observations = await harness.FetchAllAsync(
+            new ConnectorFetchContext("rust", "252490", ConnectorTestHarness.StartTime.UtcDateTime, [], ResumeCursor: null));
+
+        Assert.Equal("rust.tm", Assert.Single(harness.Handler.ReceivedRequests).RequestUri!.Host);
+        Assert.All(observations, observation => Assert.Equal("https://rust.tm/", observation.ListingUrl));
+    }
+
+    [Fact]
     public async Task EmptyResponseYieldsNothingAndSkipsNoRows()
     {
         MarketCsgoParseResult result = await ParseTextAsync("""{"success":true,"time":1,"currency":"USD","items":[]}""");

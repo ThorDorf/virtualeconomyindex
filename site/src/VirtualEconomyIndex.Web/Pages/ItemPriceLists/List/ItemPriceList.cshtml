@@ -1,6 +1,9 @@
 @page "/{gameSlug:game}/prices/{listSlug}/"
 @model VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ItemPriceListModel
 @using System.Globalization
+@using VirtualEconomyIndex.Web.Pages.Support
+<require-style name="method-bars" />
+<require-style name="level-bar" />
 @if (Model.Showroom is not null)
 {
     <vc:item-showroom content="@Model.Showroom" />
@@ -82,7 +85,7 @@ else
     @if (Model.TileGroups.Count > 0)
     {
         <section class="page-section">
-            <h2>@Model.Text.OfGame(Model.GameSlug, "TilesHeading").Value</h2>
+            <h2>@Model.Text.ForGame("TilesHeading", Model.GameSlug)</h2>
             <p class="item-grid-period">@Model.Text["TilesPeriod", Model.ChangeWindowDays].Value</p>
             @foreach (var tiles in Model.TileGroups)
             {
@@ -98,9 +101,9 @@ else
     @if (Model.View.Chart is not null)
     {
         <section class="page-section">
-            <h2>@Model.Text.OfGame(Model.GameSlug, "ChartHeading").Value</h2>
+            <h2>@Model.Text.ForGame("ChartHeading", Model.GameSlug)</h2>
             <partial name="~/Pages/ItemPriceLists/List/_ComparisonChart.cshtml" model="Model.View.Chart" />
-            <p>@Model.Text["ChartNote"].Value</p>
+            <p>@Model.Text.ForGame("ChartNote", Model.GameSlug)</p>
         </section>
     }
     @if (Model.Board is null)
@@ -129,7 +132,7 @@ else
             {
                 <p>@note</p>
             }
-            <p><a href="@Model.SourceUrl">@Model.Text["SourceLink"].Value</a></p>
+            <p><a href="@Model.SourceUrl">@Model.Text.ForGame("SourceLink", Model.GameSlug)</a></p>
         </div>
     </section>
 }
@@ -137,7 +140,7 @@ else
 @if (Model.NextStages.Count > 0)
 {
     <section class="page-section">
-        <h2>@Model.Text["OtherListsHeading"].Value</h2>
+        <h2>@Model.Text.ForGame("OtherListsHeading", Model.GameSlug)</h2>
         <div class="stage-pair">
             @foreach (var next in Model.NextStages)
             {
