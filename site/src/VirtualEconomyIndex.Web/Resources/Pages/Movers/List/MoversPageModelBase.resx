@@ -44,7 +44,7 @@
   <data name="FilteredHeading" xml:space="preserve"><value>How movers are filtered</value></data>
   <data name="EligibilityFormat.CS2" xml:space="preserve"><value>A skin is listed only when its reference price is at least {0}. At least {1} marketplaces must offer it. Its liquidity score must be at least {2}.</value></data>
   <data name="EligibilityFormat" xml:space="preserve"><value>An item is listed only when its reference price is at least {0}. At least {1} marketplaces must offer it. Its liquidity score must be at least {2}.</value></data>
-  <data name="EligibilityTradedFormat" xml:space="preserve"><value>Items traded on at least {0} of the last 30 days, for at least {1} a day.</value></data>
+  <data name="EligibilityTradedFormat" xml:space="preserve"><value>Items traded on {0} of the last 30 days or more, for at least {1} a day.</value></data>
   <data name="MethodologyMovers" xml:space="preserve"><value>How we calculate this: price movers</value></data>
   <data name="MethodologyReferencePrice" xml:space="preserve"><value>How we calculate this: reference price</value></data>
   <data name="MethodologyPriceChange" xml:space="preserve"><value>How we calculate this: price change</value></data>
