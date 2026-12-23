@@ -1,122 +1,111 @@
 @page "/{gameSlug:game}/tools/what-if-you-had-bought/"
 @model VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase.WhatIfPurchaseModel
-@using VirtualEconomyIndex.Web.Components.CalculatorLayout
+@using VirtualEconomyIndex.Web.Components.ChartRendering
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Components.ItemGrid
+@using VirtualEconomyIndex.Web.Components.ItemTint
 @using VirtualEconomyIndex.Web.Components.Stage
-@using VirtualEconomyIndex.Web.Pages.Tools.Shared.ItemSuggestions
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
 @using VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase
 @inject IDisplayFormatter Formatter
+@inject IItemPictureColour PictureColour
 @inject Microsoft.Extensions.Localization.IStringLocalizer<WhatIfPurchaseModel> Text
-@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
-<require-style name="what-if" />
 @functions {
-    private const string FormIdentifier = "what-if-form";
-    private const int CardColumns = 4;
+  private const int CardColumns = 4;
 }
 @{
-    var calculatorText = CalculatorLayoutText.Create(LoggerFactory);
-    var itemInput = new ToolItemInputModel(
-        Model.GameSlug,
-        WhatIfPurchaseModel.ItemField,
-        Text["ItemLabel"].Value,
-        Model.Item,
-        ToolItemSuggestionKind.Variants,
-        Model.Errors.GetValueOrDefault(WhatIfPurchaseModel.ItemField),
-        Text["ItemHelp"].Value,
-        FillsName: true);
-    var dateInput = new WhatIfPurchaseField(
-        WhatIfPurchaseModel.DateField,
-        "date",
-        Text["DateLabel"].Value,
-        Model.Date,
-        Text["DateHelp", Model.MaximumDays].Value,
-        Model.Errors.GetValueOrDefault(WhatIfPurchaseModel.DateField),
-        Model.EarliestDate,
-        Model.LatestDate);
-    var amountInput = new WhatIfPurchaseField(
-        WhatIfPurchaseModel.AmountField,
-        "text",
-        Text["AmountLabel"].Value,
-        Model.Amount,
-        Text["AmountHelp"].Value,
-        Model.Errors.GetValueOrDefault(WhatIfPurchaseModel.AmountField));
+  Layout = "~/Pages/Tools/Shared/_ToolLayout.cshtml";
+  string Date(DateOnly date) => Formatter.FormatDate(WhatIfPurchaseModel.AsMoment(date));
+  var outcome = Model.Outcome;
+  var tint = PictureColour.GetHueStep(Model.Item?.Item.ImageSourceUrl);
+  ToolAnswer? answer = null;
+  if (outcome is not null)
+  {
+    var firstOwn = outcome.Days.FirstOrDefault(day => !day.IsReconstructed);
+    answer = new ToolAnswer(
+      Text["AnswerLabel", Formatter.FormatPrice(outcome.AmountCents / 100m), Date(outcome.Purchase.Date)].Value,
+      Formatter.FormatPrice(outcome.Result.WorthCents / 100m),
+      [
+        new(Text["ChangeLabel"].Value, Formatter.FormatChangePercent(outcome.Result.ChangePercent), Math.Sign(outcome.Result.ChangeCents)),
+        new(Text["PriceThenLabel"].Value, Formatter.FormatPrice(outcome.Purchase.Close)),
+        new(Text["PriceNowLabel"].Value, Formatter.FormatPrice(outcome.Latest.Close)),
+      ],
+      !outcome.Purchase.IsReconstructed ? Text["FeesNotIncluded"].Value
+        : firstOwn is null ? Text["FeesNotIncludedEstimates"].Value
+        : Text["FeesNotIncludedEstimatesBefore", Date(firstOwn.Date)].Value,
+      ShortLabel: Text["AnswerLabelShort"].Value);
+  }
 
-    IReadOnlyList<ItemGridEntry> Cards(IReadOnlyList<WhatIfPurchaseOutcome> examples) => examples
-        .Select(example => new ItemGridEntry(
-            example.CardName ?? example.ItemName,
-            example.Address,
-            example.ImageKey,
-            example.Result.WorthCents / 100m,
-            example.Result.ChangePercent,
-            Text["SinceDate", Formatter.FormatDate(WhatIfPurchaseModel.AsMoment(example.Purchase.Date))].Value,
-            Note: ItemGridEntry.NoteOf(example.VariantLabel)))
-        .ToList();
+  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(tint, answer);
+  IReadOnlyList<ItemGridEntry> Cards(IReadOnlyList<WhatIfPurchaseOutcome> examples) => examples
+    .Select(example => new ItemGridEntry(
+      example.ItemName,
+      example.Address,
+      example.ImageKey,
+      example.Result.WorthCents / 100m,
+      example.Result.ChangePercent,
+      Text["SinceDate", Date(example.Purchase.Date)].Value,
+      Note: ItemGridEntry.NoteOf(example.VariantLabel)))
+    .ToList();
 }
-<require-script name="calculator" />
-<require-script name="copy-link" />
-<require-script name="stage-graph" />
-<output class="what-if__answer" form="@FormIdentifier" aria-live="off">
-    @if (Model.Outcome is { } answer)
+@section Answer {
+  @if (answer is not null)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolAnswer.cshtml" model="answer" />
+  }
+  else
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolErrors.cshtml" />
+  }
+}
+@section Object {
+  <div id="tool-item" data-part>
+    @if (Model.Item is { } item)
     {
-        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseAnswer.cshtml" model="(answer, Model)" />
+      <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="ToolPicture.Of(item, Model.Variant)" />
     }
-    else
+    @if (outcome is not null)
     {
-        <vc:stage content="@(new StageContent(Text["Heading"].Value, Lead: Text["Purpose"].Value, Trail: Model.Trail))" />
-        @if (Model.Errors.Count > 0)
-        {
-            <ul class="what-if__errors" role="alert">
-                @foreach (var error in Model.Errors)
-                {
-                    <li><a href="#@error.Key">@error.Value</a></li>
-                }
-            </ul>
-        }
+      <div data-stage data-item-tint="@ItemTintColour.AttributeValue(tint)">
+        <div class="tool-graph"><vc:stage-graph points="@outcome.Days.Select(day => new ChartPoint(day.Date, outcome.WorthOn(day), false)).ToList()" format="StageNumberFormat.Dollars" /></div>
+        <p class="tool-graph__reading numeric"><span data-stage-note>@Date(outcome.Latest.Date)</span> <strong class="price-display__value">@Formatter.FormatPrice(outcome.WorthOn(outcome.Latest))</strong></p>
+      </div>
     }
-</output>
-<section class="page-section" aria-labelledby="form-heading">
-    <h2 id="form-heading">@Text["FormHeading"]</h2>
-    <form class="what-if__form" id="@FormIdentifier" method="get" data-enhance="calculator" data-keep-answer>
-        <partial name="~/Pages/Tools/Shared/ItemSuggestions/_ToolItemInput.cshtml" model="itemInput" />
-        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseField.cshtml" model="dateInput" />
-        <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseField.cshtml" model="amountInput" />
-        <div class="what-if__buttons">
-            <button type="submit" button-variant="Primary" button-size="Large">@calculatorText["CalculateButton"]</button>
-            <button type="button" button-variant="Tertiary" data-enhance="copy-link" data-copied-text="@calculatorText["LinkCopied"]" hidden>@calculatorText["CopyLinkButton"]</button>
-        </div>
+  </div>
+}
+@section Results {
+  @if (outcome is not null)
+  {
+    <div id="what-if-choices" data-part>
+      <h2 class="tool-strip__label">@Text["AmountHeading"]</h2>
+      <vc:choice-control label="@Text["AmountHeading"].Value" items="@Model.Amounts" />
+      <h2 class="tool-strip__label">@Text["PeriodHeading"]</h2>
+      <vc:choice-control label="@Text["PeriodHeading"].Value" items="@Model.Periods" />
+    </div>
+    <form class="tool-form" id="tool-form" method="get" data-enhance="calculator">
+      <input type="hidden" name="@ToolItemPicker.ItemField" value="@Model.Item!.Item.Slug.@Model.Variant!.Slug">
+      <input type="hidden" name="@WhatIfPurchaseModel.AmountField" value="@ToolPriceScale.TextOf(outcome.AmountCents)">
+      <label class="tool-form__date">@Text["DateLabel"] <input type="date" id="@WhatIfPurchaseModel.DateField" name="@WhatIfPurchaseModel.DateField" value="@Model.Day.Value" min="@Model.Day.First" max="@Model.Day.Last"></label>
+      <noscript><button class="item-stage__button" type="submit">@Text["Show"]</button></noscript>
     </form>
-    <output class="visually-hidden" form="@FormIdentifier" aria-live="polite">@(Model.Outcome is null || Model.IsExample ? null : Model.Metadata.Description)</output>
-    <output class="what-if__versions" form="@FormIdentifier" aria-live="off">
-        @if (Model.Variants.Count > 1)
-        {
-            <h3>@Text["VariantsHeading"]</h3>
-            <vc:choice-control label="@Text["VariantsHeading"].Value" items="@Model.Variants" />
-        }
-    </output>
-</section>
+    @if (Model.Variants.Count > 1)
+    {
+      <div id="what-if-variants" data-part>
+        <h2 class="tool-strip__label">@Text["VariantsHeading"]</h2>
+        <vc:choice-control label="@Text["VariantsHeading"].Value" items="@Model.Variants" />
+      </div>
+    }
+  }
+}
+@section Strip {
+  <partial name="~/Pages/Tools/Shared/_ToolStrip.cshtml" model="Model.Strip" />
+}
 @if (Model.RisenExamples.Count + Model.FallenExamples.Count > 0)
 {
-    <section class="page-section" aria-labelledby="examples-heading">
-        <h2 id="examples-heading">@Text["ExamplesHeading", Formatter.FormatPrice(Model.DefaultAmount)]</h2>
-        <p>@Text["ExamplesText"]</p>
-        <vc:item-grid items="Cards(Model.RisenExamples)" heading="@Text["RisenHeading"].Value" heading-level="3" maximum-columns="CardColumns" />
-        <vc:item-grid items="Cards(Model.FallenExamples)" heading="@Text["FallenHeading"].Value" heading-level="3" maximum-columns="CardColumns" />
-    </section>
+  <section class="page-section" aria-labelledby="examples-heading">
+    <h2 id="examples-heading">@Text["ExamplesHeading", Formatter.FormatPrice(Model.DefaultAmount)]</h2>
+    <vc:item-grid items="Cards(Model.RisenExamples)" heading="@Text["RisenHeading"].Value" heading-level="3" maximum-columns="CardColumns" />
+    <vc:item-grid items="Cards(Model.FallenExamples)" heading="@Text["FallenHeading"].Value" heading-level="3" maximum-columns="CardColumns" />
+  </section>
 }
-<section class="page-section" aria-labelledby="numbers-heading">
-    <h2 id="numbers-heading">@Text["NumbersHeading"]</h2>
-    <output class="what-if__numbers" form="@FormIdentifier" aria-live="off">
-        @if (Model.Outcome is { } outcome)
-        {
-            <partial name="~/Pages/Tools/WhatIfPurchase/_WhatIfPurchaseNumbers.cshtml" model="outcome" />
-        }
-    </output>
-    <div class="what-if__explanation">
-        <p>@Text["FeesNotIncluded"]</p>
-        <p>@Text["FormulaText"]</p>
-        <p>@Text["FormulaPrices"]</p>
-        <partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
-    </div>
-</section>
-<partial name="~/Pages/Tools/Shared/_ToolRelatedLinks.cshtml" model="Model.Descriptor" />

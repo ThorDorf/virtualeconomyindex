@@ -1,9 +1,16 @@
+using System.Globalization;
+using Microsoft.Extensions.Options;
 using MySqlConnector;
 
 namespace VirtualEconomyIndex.Worker.Jobs.DailyRollupJob;
 
-/// <summary><see cref="IReferencePriceDailyWriter"/> with parameterised statements through the singleton <see cref="MySqlDataSource"/> (rule 4).</summary>
-internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IReferencePriceDailyWriter
+/// <summary>
+/// <see cref="IReferencePriceDailyWriter"/> with parameterised statements through the singleton <see cref="MySqlDataSource"/> (rule 4).
+/// A day is written in ranges of variants. The table is ordered by variant and then by day, so with a year of history the rows of one
+/// day lie on as many pages as there are variants. A range fits into the memory of the server, which then reads each page
+/// once; for all variants at once it read them again for each part of the statement, which took over 30 seconds.
+/// </summary>
+internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource, IOptions<DailyRollupOptions> options) : IReferencePriceDailyWriter
 {
     /// <summary>
     /// <c>reference_price_daily</c> of one day (data model section 2.2), by upsert on <c>(variant_identifier, price_date)</c>.
@@ -35,6 +42,7 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
                 ROW_NUMBER() OVER (PARTITION BY variant_identifier ORDER BY bucket_start_utc DESC) AS position_from_last
             FROM reference_price_hourly
             WHERE bucket_start_utc >= @dayStartUtc AND bucket_start_utc < @dayEndUtc AND price IS NOT NULL
+                AND variant_identifier BETWEEN @firstVariant AND @lastVariant
             WINDOW day_variant AS (PARTITION BY variant_identifier)
         ),
         day_hourly AS (
@@ -44,11 +52,13 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
             SELECT variant_identifier, close_price, marketplace_count, total_quantity, listed_value
             FROM reference_price_daily
             WHERE price_date = @previousDate AND close_price IS NOT NULL AND history_basis = 'Archive'
+                AND variant_identifier BETWEEN @firstVariant AND @lastVariant
         ),
         current_price AS (
             SELECT variant_identifier, price, marketplace_count, total_quantity, listed_value
             FROM reference_prices
             WHERE price IS NOT NULL AND price_changed_at_utc < @dayEndUtc
+                AND variant_identifier BETWEEN @firstVariant AND @lastVariant
         ),
         candidate AS (
             SELECT variant_identifier FROM day_hourly
@@ -109,25 +119,48 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IR
             ON same_day.variant_identifier = previous_day.variant_identifier AND same_day.price_date = @priceDate
         WHERE previous_day.price_date = @previousDate AND previous_day.history_basis = 'Backcast'
             AND previous_day.close_price IS NOT NULL AND same_day.variant_identifier IS NULL
+            AND previous_day.variant_identifier BETWEEN @firstVariant AND @lastVariant
         """;
 
     public async Task<int> UpsertAsync(DateOnly priceDate, bool isToday, CancellationToken cancellationToken)
     {
-        var dayStartUtc = priceDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var lastCommand = connection.CreateCommand();
+        lastCommand.CommandText = "SELECT COALESCE(MAX(identifier), 0) FROM item_variants";
+        var lastVariant = Convert.ToInt32(await lastCommand.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture);
+
+        var writtenCount = 0;
+        for (var firstVariant = 1; firstVariant <= lastVariant; firstVariant += options.Value.VariantsPerStatement)
+        {
+            foreach (var statement in (string[])[ReferencePriceDailyStatement, CarryBackcastForwardStatement])
+            {
+                writtenCount += await WriteRangeAsync(connection, statement, priceDate, isToday, firstVariant, cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        return writtenCount;
+    }
+
+    private async Task<int> WriteRangeAsync(
+        MySqlConnection connection,
+        string statement,
+        DateOnly priceDate,
+        bool isToday,
+        int firstVariant,
+        CancellationToken cancellationToken)
+    {
+        var dayStartUtc = priceDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
         await using var command = connection.CreateCommand();
-        command.CommandText = ReferencePriceDailyStatement;
+#pragma warning disable CA2100 // Constant statements of this class; every value is a parameter.
+        command.CommandText = statement;
+#pragma warning restore CA2100
         command.Parameters.AddWithValue("@priceDate", dayStartUtc.Date);
         command.Parameters.AddWithValue("@previousDate", dayStartUtc.Date.AddDays(-1));
         command.Parameters.AddWithValue("@dayStartUtc", dayStartUtc);
         command.Parameters.AddWithValue("@dayEndUtc", dayStartUtc.AddDays(1));
         command.Parameters.AddWithValue("@isToday", isToday);
-        var writtenCount = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
-
-        await using var carryCommand = connection.CreateCommand();
-        carryCommand.CommandText = CarryBackcastForwardStatement;
-        carryCommand.Parameters.AddWithValue("@priceDate", dayStartUtc.Date);
-        carryCommand.Parameters.AddWithValue("@previousDate", dayStartUtc.Date.AddDays(-1));
-        return writtenCount + await carryCommand.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        command.Parameters.AddWithValue("@firstVariant", firstVariant);
+        command.Parameters.AddWithValue("@lastVariant", firstVariant + options.Value.VariantsPerStatement - 1);
+        return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 }

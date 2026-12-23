@@ -16,13 +16,7 @@ public sealed class InventoryValueToolDescriptor : IToolDescriptor
 
     public int Order => 1;
 
-    public IReadOnlyList<string> RelatedToolSlugs { get; } = ["profit-calculator", "trade-up-calculator"];
-
-    public IReadOnlyList<string> RelatedGlossarySlugs { get; } = ["reference-price", "steam-community-market", "liquidity"];
-
-    public string? MethodologySlug => "reference-price";
-
-    public DateOnly LastModifiedOn { get; } = new(2026, 12, 22);
+    public DateOnly LastModifiedOn { get; } = new(2026, 12, 23);
 
     public int? Tint => 7;
 }

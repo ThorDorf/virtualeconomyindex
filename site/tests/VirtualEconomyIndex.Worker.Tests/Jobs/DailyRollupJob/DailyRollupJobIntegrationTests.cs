@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
 using VirtualEconomyIndex.Testing;
@@ -209,7 +210,12 @@ public sealed class DailyRollupJobIntegrationTests(DatabaseFixture fixture) : IA
 
     private async Task RunJobAsync()
     {
-        await using var provider = fixture.CreateServiceProvider(services => services.AddDailyRollupJob(fixture.SampleConfiguration));
+        // A range smaller than the catalogue, so that every test also crosses the ranges.
+        var configuration = new ConfigurationBuilder()
+            .AddConfiguration(fixture.SampleConfiguration)
+            .AddInMemoryCollection([new("DailyRollup:VariantsPerStatement", "4")])
+            .Build();
+        await using var provider = fixture.CreateServiceProvider(services => services.AddDailyRollupJob(configuration));
         await using var scope = provider.CreateAsyncScope();
         var job = scope.ServiceProvider.GetServices<IBackgroundJob>().OfType<Job>().Single();
         var now = fixture.TimeProvider.GetUtcNow().UtcDateTime;

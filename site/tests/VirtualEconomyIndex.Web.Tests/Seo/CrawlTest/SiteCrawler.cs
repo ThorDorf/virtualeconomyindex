@@ -34,7 +34,7 @@ public sealed class SiteCrawler(DatabaseFixture fixture) : IAsyncLifetime
 
     private const string PagePermitLimitKey = "RateLimiting:Pages:PermitLimit";
 
-    private static readonly string[] SkippedPrefixes = ["/account/", "/search/", "/go/", "/share/", "/style-guide/", "/cs2/surprise-me/"];
+    private static readonly string[] SkippedPrefixes = ["/account/", "/search/", "/go/", "/share/", "/embed/", "/style-guide/", "/cs2/surprise-me/"];
 
     private static readonly XNamespace Sitemap = SitemapXmlWriter.SitemapNamespace;
 

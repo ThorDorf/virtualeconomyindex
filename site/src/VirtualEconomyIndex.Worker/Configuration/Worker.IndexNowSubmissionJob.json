@@ -6,7 +6,9 @@
     }
   },
   "IndexNow": {
-    "Enabled": false,
+    "Enabled": true,
+    "Key": "e02419b137d20abee5df0d77dbbdbfc7",
+    "LiveDatabaseName": "virtualeconomyindex_com_db",
     "Endpoint": "https://api.indexnow.org/indexnow",
     "Host": "virtualeconomyindex.com",
     "MaximumUrlsPerRequest": 10000,

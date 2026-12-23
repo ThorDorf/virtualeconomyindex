@@ -1,0 +1,51 @@
+@page "/press/"
+@model VirtualEconomyIndex.Web.Pages.Company.Press.PressModel
+@using VirtualEconomyIndex.Web.Features.Embeds
+@using VirtualEconomyIndex.Web.Pages.Company.Press
+@using VirtualEconomyIndex.Web.Pages.Statistics.Topic
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Company.Press.PressModel> Text
+@functions {
+  private const string LogoFolder = "/images/brand/virtual-economy-index-";
+}
+<require-style name="press-logos" />
+<vc:stage content="@Model.Stage" />
+@if (Model.Statistics.Count > 0)
+{
+  <section class="page-section" aria-labelledby="statistics-heading">
+    <h2 id="statistics-heading">@Text["StatisticsHeading"]</h2>
+    <partial name="@StatisticsCardsBuilder.PartialPath" model="Model.Statistics" />
+  </section>
+}
+@if (Model.Indexes.Count > 0)
+{
+  <section class="page-section" aria-labelledby="indexes-heading">
+    <h2 id="indexes-heading">@Text["IndexesHeading"]</h2>
+    <ul class="m-0 mb-8 grid list-none grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-4 p-0">
+      @foreach (var tile in Model.Indexes)
+      {
+        <li><vc:item-graph-tile content="@tile" /></li>
+      }
+    </ul>
+  </section>
+}
+<section class="page-section press-logos" id="@PressModel.LogosAnchor" aria-labelledby="logos-heading">
+  <h2 id="logos-heading">@Text["LogosHeading"]</h2>
+  <ul class="press-logos__list">
+    @foreach (var (ground, file) in new[] { ("light", "logo-for-light"), ("dark", "logo-for-dark"), ("light", "mark") })
+    {
+      <li>
+        <div class="press-logos__ground press-logos__ground--@ground"><img src="@(LogoFolder + file).svg" alt="@Text["Logo." + file]" height="32" loading="lazy" /></div>
+        <p>@Text["Logo." + file]: <a href="@(LogoFolder + file).svg" download>SVG</a>, <a href="@(LogoFolder + file).png" download>PNG</a></p>
+      </li>
+    }
+  </ul>
+</section>
+@if (Model.ChartOffer is not null)
+{
+  <partial name="@EmbedCitation.PartialPath" model="Model.ChartOffer" />
+}
+<div class="page-section">
+  <div class="prose">
+    <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyModel" />
+  </div>
+</div>

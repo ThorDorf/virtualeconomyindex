@@ -64,6 +64,7 @@ public sealed class IndexNowSubmissionJobIntegrationTests(DatabaseFixture fixtur
         {
             ["IndexNow:Enabled"] = "true",
             ["IndexNow:Key"] = Key,
+            ["IndexNow:LiveDatabaseName"] = new MySqlConnector.MySqlConnectionStringBuilder(fixture.ConnectionString).Database,
         };
         var configuration = new ConfigurationBuilder()
             .AddConfiguration(fixture.SampleConfiguration)
