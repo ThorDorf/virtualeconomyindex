@@ -144,6 +144,25 @@ public sealed class EditorialShowcaseBuilderTests
         Assert.Equal("/indexes/cs2-100/", showcase.ActionUrl);
     }
 
+    /// <summary>The address of an article does not name its game, so the money has to come from the text.</summary>
+    [Fact]
+    public async Task The_number_of_a_text_about_a_game_with_its_own_money_is_in_that_money()
+    {
+        var document = Document([]);
+        document = document with
+        {
+            FrontMatter = document.FrontMatter with { Game = ContentGame.Poe },
+            Body = document.Body with { Segments = [new PartialContentSegment("_Chart", Chart(ChartUnit.Currency))] },
+        };
+        var pageCurrency = new PageCurrency(new HttpContextAccessor(), new ChaosOrbCache(), new ConfigurationBuilder().Build());
+        var builder = Builder(null, null, new EditorialShowcaseOptions(), DisplayFormatterFactory.Create(pageCurrency: pageCurrency));
+
+        var showcase = await builder.BuildAsync(document, CancellationToken.None);
+
+        Assert.Equal("110.00 chaos", showcase.Number);
+        Assert.Equal(" chaos", showcase.PointFormat.Suffix);
+    }
+
     [Fact]
     public async Task Without_an_item_and_a_chart_the_showcase_is_empty() =>
         Assert.Equal(EditorialShowcase.Empty, await BuildAsync(Document([]), null));
@@ -180,6 +199,18 @@ public sealed class EditorialShowcaseBuilderTests
 
         Assert.Equal(ItemDrawing.Prefix + "crate-blue", ofTheGame.ImageKey);
         Assert.Equal(ItemDrawing.Prefix + "gem-blue", ofTheText.ImageKey);
+    }
+
+    [Fact]
+    public async Task A_glossary_term_with_a_drawing_of_its_own_shows_that_and_no_item()
+    {
+        var term = Document(["redline"]);
+        term = term with { FrontMatter = term.FrontMatter with { Type = ContentFileType.Glossary } };
+        var builder = Builder(Item(110m, IndexState.Indexable), null, new EditorialShowcaseOptions { Drawings = { ["float"] = "gem-blue" } });
+
+        Assert.Equal(ItemDrawing.Prefix + "gem-blue", (await builder.BuildPictureAsync(term, CancellationToken.None)).ImageKey);
+        Assert.Null((await builder.BuildAsync(term, CancellationToken.None)).Number);
+        Assert.Equal("https://images.example/redline", (await builder.BuildPictureAsync(Document(["redline"]), CancellationToken.None)).ImageKey);
     }
 
     [Fact]
@@ -245,6 +276,13 @@ public sealed class EditorialShowcaseBuilderTests
         public bool Contains(string slug) => true;
 
         public string? GetCurrencyCode(string slug) => "OSRSCOINS";
+    }
+
+    private sealed class ChaosOrbCache : IGameSlugCache
+    {
+        public bool Contains(string slug) => true;
+
+        public string? GetCurrencyCode(string slug) => slug == "poe" ? "POECHAOS" : null;
     }
 
     private sealed class OneItemQuery(ItemPageReadModel? item) : IItemPageQuery

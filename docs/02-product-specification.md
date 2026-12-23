@@ -209,8 +209,8 @@ These reuse the item list and item page templates. Differences: no variant selec
 
 ### 3.16 Tool page `/cs2/tools/{tool}/` (Phase per tool, section 5)
 
-- **Sections:** (1) H1 and one-sentence purpose; (2) calculator: inputs and server-rendered result for the default inputs; (3) "Copy link" (query string state); (4) worked example; (5) how it works, with the formula; (6) questions and answers as headings; (7) related tools and glossary terms. A tools hub at `/cs2/tools/` lists all tools.
-- **Title, meta, H1:** per tool in section 5. **Links out:** 2 other tools, 3 glossary terms, methodology page. **Call to action:** `Calculate`. **Gate:** always indexable; URLs with a query string canonicalise to the bare URL (URL-4). **Advertising:** A2, A3 below the result; nothing above the calculator on mobile.
+- **Sections:** (1) H1 and one short sentence; (2) the tool, opened with a real item: answer, item, results and a strip of pictures to choose from (design document section 4.8); (3) related articles; (4) the other tools as pictures. Show, do not tell (owner, 2026-12-23): no typing where a tap or a slider does it, nothing folded away, and no worked example, formula or questions on the page; these stand in the article about the tool. An example or a recommendation of the page itself uses only prices that several marketplaces confirm. A tools hub at `/cs2/tools/` shows all tools as pictures.
+- **Title, meta, H1:** per tool in section 5. **Links out:** the other tools, related articles, the item. **Call to action:** none. **Gate:** always indexable; URLs with a query string canonicalise to the bare URL (URL-4). **Advertising:** A2, A3 below the result; nothing above the calculator on mobile.
 
 ### 3.17 Article `/learn/{slug}/`, hub `/learn/` (Phase 1)
 

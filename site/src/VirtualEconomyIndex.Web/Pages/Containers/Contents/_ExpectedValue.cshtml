@@ -17,6 +17,7 @@
   IHtmlContent Encoded(string? value) => value is null ? Formatter.MissingValueHtml() : new HtmlContentBuilder().Append(value);
   async Task<IHtmlContent> Price(decimal? amount) => await Component.InvokeAsync("PriceDisplay", new { amount, size = PriceDisplaySize.Small });
 }
+<require-style name="case-contents" />
 <section class="page-section" aria-labelledby="case-expected-value-heading">
   <h2 id="case-expected-value-heading">@Text["Heading"]</h2>
   <p>@Text[Model.RequiresKey ? "Introduction" : "IntroductionWithoutKey", Model.ExpectedValueText, Model.CostText]</p>

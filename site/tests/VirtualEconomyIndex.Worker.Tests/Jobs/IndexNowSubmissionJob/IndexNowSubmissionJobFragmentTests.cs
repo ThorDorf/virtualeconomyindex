@@ -26,12 +26,13 @@ public sealed class IndexNowSubmissionJobFragmentTests
     }
 
     [Fact]
-    public void TheFragmentIsSwitchedOffHasNoKeyAndHoldsTheTaskValues()
+    public void TheFragmentIsSwitchedOnForTheLiveDatabaseAndHoldsTheTaskValues()
     {
         var section = Load().GetSection("IndexNow");
 
-        Assert.Equal("false", section["Enabled"], ignoreCase: true);
-        Assert.Null(section["Key"]);
+        Assert.Equal("true", section["Enabled"], ignoreCase: true);
+        Assert.Matches("^[0-9a-f]{32}$", section["Key"]);
+        Assert.Equal("virtualeconomyindex_com_db", section["LiveDatabaseName"]);
         Assert.Equal("https://api.indexnow.org/indexnow", section["Endpoint"]);
         Assert.Equal("virtualeconomyindex.com", section["Host"]);
         Assert.Equal("10000", section["MaximumUrlsPerRequest"]);

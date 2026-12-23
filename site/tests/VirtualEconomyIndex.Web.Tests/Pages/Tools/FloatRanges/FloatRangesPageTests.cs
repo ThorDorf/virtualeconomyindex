@@ -7,91 +7,54 @@ using VirtualEconomyIndex.Web.Tests.Pages.Items.Variant;
 namespace VirtualEconomyIndex.Web.Tests.Pages.Tools.FloatRanges;
 
 [Trait("Category", "Integration")]
-public sealed class FloatRangesPageTests : IDisposable
+public sealed class FloatRangesPageTests
 {
     private const string PagePath = "/cs2/tools/float-ranges/";
 
-    private readonly ToolPageHost host = new();
-
-    public void Dispose() => host.Dispose();
-
     [Fact]
-    public async Task The_bare_page_shows_all_five_exteriors()
+    public async Task The_page_opens_with_the_first_wear_that_has_a_price()
     {
+        using var host = HostWith(Redline());
+
         var document = await host.GetAsync(PagePath);
 
-        Assert.Equal(["0.00", "0.07", "7.0%"], document.ResultRow("Factory New"));
-        Assert.Equal(["0.07", "0.15", "8.0%"], document.ResultRow("Minimal Wear"));
-        Assert.Equal(["0.15", "0.38", "23.0%"], document.ResultRow("Field-Tested"));
-        Assert.Equal(["0.38", "0.45", "7.0%"], document.ResultRow("Well-Worn"));
-        Assert.Equal(["0.45", "1.00", "55.0%"], document.ResultRow("Battle-Scarred"));
-    }
-
-    [Fact]
-    public async Task The_worked_example_gives_its_published_numbers()
-    {
-        var document = await host.GetAsync(PagePath + "?minimum=0.10&maximum=0.70&float=0.1500");
-
-        Assert.Equal(["0.10", "0.15", "8.3%"], document.ResultRow("Minimal Wear"));
-        Assert.Equal(["0.15", "0.38", "38.3%"], document.ResultRow("Field-Tested"));
-        Assert.Equal(["0.38", "0.45", "11.7%"], document.ResultRow("Well-Worn"));
-        Assert.Equal(["0.45", "0.70", "41.7%"], document.ResultRow("Battle-Scarred"));
-        Assert.Equal(4, document.QuerySelectorAll("output tbody tr").Length);
-        Assert.Contains("A float of 0.1500 is Field-Tested", document.Results(), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task A_float_on_the_upper_end_of_the_range_is_named_although_its_exterior_has_no_part_of_the_range()
-    {
-        var document = await host.GetAsync(PagePath + "?minimum=0.00&maximum=0.07&float=0.07");
-
-        Assert.Equal("Minimal Wear", document.QuerySelector(".calculator__answer-value")!.TextContent);
-        Assert.Empty(document.QuerySelectorAll(".calculator__facts dd"));
+        Assert.Equal("$60.00", document.Answer());
+        Assert.Equal(
+            [("Minimal Wear 0.1 to 0.15", "$60.00"), ("Field-Tested 0.15 to 0.38", "$31.20"), ("Well-Worn 0.38 to 0.45", "$25.00"), ("Battle-Scarred 0.45 to 0.7", "$20.00")],
+            document.Lines());
+        Assert.Equal(4, document.QuerySelectorAll(".wear-slider__band").Length);
+        Assert.Equal(("0.1", "0.7"), (document.QuerySelector("#float")!.GetAttribute("min"), document.QuerySelector("#float")!.GetAttribute("max")));
+        Assert.NotNull(document.QuerySelector("#tool-item a[href='/cs2/items/ak-47-redline/']"));
     }
 
     [Theory]
-    [InlineData("minimum=abc", "minimum")]
-    [InlineData("minimum=1", "minimum")]
-    [InlineData("maximum=1.5", "maximum")]
-    [InlineData("minimum=0.5&maximum=0.5", "maximum")]
-    [InlineData("minimum=0.10&maximum=0.70&float=0.05", "float")]
-    [InlineData("float=x", "float")]
-    public async Task A_wrong_input_marks_its_field_and_shows_no_result(string query, string fieldName)
+    [InlineData("0.15", "Field-Tested", "$31.20", "0.15")]
+    [InlineData("0.05", "Minimal Wear", "$60.00", "0.1")]
+    [InlineData("0.99", "Battle-Scarred", "$20.00", "0.7")]
+    [InlineData("x", "Minimal Wear", "$60.00", "0.125")]
+    public async Task A_float_gives_its_wear_and_price_and_stays_inside_the_range(string value, string wear, string price, string shown)
     {
-        var document = await host.GetAsync(PagePath + "?" + query);
+        using var host = HostWith(Redline());
 
-        Assert.Equal([fieldName], document.InvalidFields());
-        Assert.Empty(document.QuerySelectorAll("output table"));
+        var document = await host.GetAsync(PagePath + "?item=ak-47-redline&float=" + value);
+
+        Assert.Equal(price, document.Answer());
+        Assert.StartsWith(wear, document.AnswerText(), StringComparison.Ordinal);
+        Assert.StartsWith(wear, ToolPageReader.Collapse(document.QuerySelector(".tool-rows__line[aria-current]")!.TextContent), StringComparison.Ordinal);
+        Assert.Equal(shown, document.FieldValue("float"));
     }
 
     [Fact]
-    public async Task A_chosen_item_gives_its_own_range_and_the_price_of_each_exterior()
-    {
-        using var itemHost = HostWith(Redline());
-
-        var document = await itemHost.GetAsync(PagePath + "?item=AK-47+%7C+Redline&minimum=0&maximum=1&float=0.15");
-
-        Assert.Equal(["0.10", "0.15", "8.3%", "$60.00"], document.ResultRow("Minimal Wear"));
-        Assert.Equal(["0.15", "0.38", "38.3%", "$31.20"], document.ResultRow("Field-Tested"));
-        Assert.Equal(["0.38", "0.45", "11.7%", "$25.00"], document.ResultRow("Well-Worn"));
-        Assert.Equal(["0.45", "0.70", "41.7%", "$20.00"], document.ResultRow("Battle-Scarred"));
-        Assert.Contains("A float of 0.1500 is Field-Tested", document.Results(), StringComparison.Ordinal);
-        Assert.NotNull(document.QuerySelector("output a[href='/cs2/items/ak-47-redline/']"));
-        Assert.Equal("0.10", document.QuerySelector("#minimum[readonly]")!.GetAttribute("value"));
-        Assert.Equal("0.70", document.QuerySelector("#maximum[readonly]")!.GetAttribute("value"));
-    }
-
-    [Fact]
-    public async Task An_item_that_is_unknown_or_has_no_range_marks_the_item_field()
+    public async Task An_item_that_is_unknown_or_has_no_range_is_explained()
     {
         using var unknown = HostWith(null);
         using var withoutRange = HostWith(VariantTestSupport.StandardItem());
 
-        foreach (var itemHost in new[] { unknown, withoutRange })
+        foreach (var host in new[] { unknown, withoutRange })
         {
-            var document = await itemHost.GetAsync(PagePath + "?item=ak-47-redline");
-            Assert.Equal(["item"], document.InvalidFields());
-            Assert.Empty(document.QuerySelectorAll("output table"));
+            var document = await host.GetAsync(PagePath + "?item=ak-47-redline");
+            Assert.Null(document.Answer());
+            Assert.Contains("This item has no wear", document.AnswerText(), StringComparison.Ordinal);
         }
     }
 

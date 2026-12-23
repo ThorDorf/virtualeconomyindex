@@ -6,118 +6,121 @@ using VirtualEconomyIndex.Worker.Distribution.Core;
 
 namespace VirtualEconomyIndex.Worker.Distribution.PriceNews;
 
-/// <summary>Writes the words and draws the picture of a price post.</summary>
-public sealed class PriceNewsWriter(IStringLocalizer<PriceNewsText> text, IPriceTextFormatter prices, ISvgRasteriser rasteriser, TimeProvider timeProvider)
+/// <summary>Writes the words and draws the picture of a price post: one sentence and one picture.</summary>
+public sealed class PriceNewsWriter(
+    IStringLocalizer<PriceNewsText> text,
+    IPriceTextFormatter prices,
+    ISvgRasteriser rasteriser,
+    IDrawingStore drawings,
+    DrawingChooser chooser,
+    TimeProvider timeProvider)
 {
-    public const string TopMoversType = "TopMovers";
     public const string SingleItemType = "SingleItem";
+    public const string QuestionType = "WhichCostsMore";
+    public const string SwapType = "Swap";
 
-    /// <summary>The largest rises and falls of one game.</summary>
-    public async Task<DistributionPostContent> WriteTopMoversAsync(IReadOnlyList<PriceMove> rises, IReadOnlyList<PriceMove> falls, PriceNewsGameOptions game, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(rises);
-        ArgumentNullException.ThrowIfNull(falls);
-        ArgumentNullException.ThrowIfNull(game);
-        var first = rises[0];
-        var today = Today();
-        var svg = PriceCardSvg.RenderMoves(
-            new PriceCardFrame(first.GameName, today, text["SourceNote"].Value, game.StageColour, game.GroundColour),
-            text["MoversTitle"].Value,
-            [.. rises.Select(RowOf)],
-            [.. falls.Select(RowOf)]);
-        return new DistributionPostContent(
-            TopMoversType,
-            KeyOf(TopMoversType, first.GameSlug),
-            maximumLength => MoversText(rises, falls, game, maximumLength),
-            $"/{first.GameSlug}/movers/gainers/",
-            await DrawAsync(svg, cancellationToken).ConfigureAwait(false),
-            text["MoversAlternativeText", first.GameName, today, Sentence(rises), Sentence(falls)].Value);
-    }
+    private const string GamePath = "/play/higher-or-lower/";
 
-    /// <summary>One item with its graph.</summary>
-    public async Task<DistributionPostContent> WriteSingleItemAsync(PriceMove move, IReadOnlyList<decimal> closes, int historyDays, PriceNewsGameOptions game, CancellationToken cancellationToken)
+    /// <summary>What happened to the price of one item.</summary>
+    public async Task<DistributionPostContent> WriteStoryAsync(PriceMove move, PriceStory story, IReadOnlyList<decimal> closes, DateTime since, PriceNewsGameOptions game, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(move);
+        ArgumentNullException.ThrowIfNull(story);
         ArgumentNullException.ThrowIfNull(closes);
         ArgumentNullException.ThrowIfNull(game);
         var price = prices.FormatPrice(move.Price, move.CurrencyCode);
-        var change = prices.FormatChangePercent(move.ChangePercent);
-        var context = ContextOf(move, closes, historyDays);
-        var svg = PriceCardSvg.RenderItem(
-            new PriceCardFrame(move.GameName, Today(), text["SourceNote"].Value, game.StageColour, game.GroundColour),
-            move.ItemName,
+        var percent = Math.Abs(story.ChangePercent).ToString("0", CultureInfo.InvariantCulture) + "%";
+        var change = (story.ChangePercent < 0 ? "−" : "+") + percent;
+        var days = (int)(timeProvider.GetUtcNow().UtcDateTime.Date - since.Date).TotalDays;
+        var month = since.ToString("MMMM", CultureInfo.InvariantCulture);
+        var name = PriceCardSvg.Shorten(move.ItemName);
+        var (drawingName, colour) = chooser.Choose(move.ItemName, move.ImageSourceUrl, game);
+        var svg = PriceCardSvg.RenderStory(
+            text[story.Kind + "Statement", change, days].Value,
+            text[story.Kind + "Explanation", name, month].Value,
             price,
-            new PriceCardChange(change + " " + text["InADay"].Value, move.Rises),
-            text["GraphNote", historyDays].Value,
+            game.Name,
+            drawingName is null ? null : await drawings.ReadAsync(drawingName, cancellationToken).ConfigureAwait(false),
+            PriceCardColours.Of(colour),
             [.. closes, move.Price]);
+        var direction = text[story.ChangePercent < 0 ? "Down" : "Up"].Value;
+        var sentence = text[story.Kind + "Sentence", move.ItemName, price, month, days, direction, percent].Value;
         return new DistributionPostContent(
             SingleItemType,
             KeyOf(SingleItemType, move.GameSlug),
-            maximumLength => Fit(
-                maximumLength,
-                [text[move.Rises ? "ItemRises" : "ItemFalls", move.ItemName, prices.FormatChangePercent(Math.Abs(move.ChangePercent)).TrimStart('+'), price].Value, context],
-                text["Hashtags", game.Hashtag].Value),
+            maximumLength => Post(sentence, game, maximumLength),
             move.PagePath,
             await DrawAsync(svg, cancellationToken).ConfigureAwait(false),
-            text["ItemAlternativeText", move.ItemName, price, change, historyDays].Value);
+            text["GraphDescription", sentence, days].Value);
     }
 
-    /// <summary>The key of a post: one of each type for a game and day.</summary>
+    /// <summary>A question to the reader; the picture holds the answer upside down.</summary>
+    public async Task<DistributionPostContent?> WriteQuestionAsync(KnownItem left, KnownItem right, PriceNewsGameOptions game, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+        ArgumentNullException.ThrowIfNull(game);
+        if (await SideOfAsync(left, game, cancellationToken).ConfigureAwait(false) is not { } leftSide
+            || await SideOfAsync(right, game, cancellationToken).ConfigureAwait(false) is not { } rightSide)
+        {
+            return null;
+        }
+
+        var answer = text["Answer", left.Name, prices.FormatPrice(left.Price, left.CurrencyCode), right.Name, prices.FormatPrice(right.Price, right.CurrencyCode)].Value;
+        var svg = PriceCardSvg.RenderQuestion(text["Question"].Value, game.Name, leftSide, rightSide, answer);
+        var sentence = text["QuestionSentence", left.Name, right.Name].Value;
+        return new DistributionPostContent(
+            QuestionType,
+            KeyOf(QuestionType, left.GameSlug),
+            maximumLength => Post(sentence, game, maximumLength),
+            GamePath,
+            await DrawAsync(svg, cancellationToken).ConfigureAwait(false),
+            text["QuestionDescription", sentence, answer].Value);
+    }
+
+    /// <summary>What a dear thing buys of a cheaper one.</summary>
+    public async Task<DistributionPostContent?> WriteSwapAsync(KnownItem dear, KnownItem cheap, int copies, PriceNewsGameOptions game, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(dear);
+        ArgumentNullException.ThrowIfNull(cheap);
+        ArgumentNullException.ThrowIfNull(game);
+        if (await SideOfAsync(cheap, game, cancellationToken).ConfigureAwait(false) is not { } side
+            || await SideOfAsync(dear, game, cancellationToken).ConfigureAwait(false) is not { } dearSide)
+        {
+            return null;
+        }
+
+        var svg = PriceCardSvg.RenderSwap(text["Swap", dear.Name].Value, text["SwapResult", copies, cheap.Name].Value, game.Name, dearSide.Picture, side.Picture, side.Colours, copies);
+        var sentence = text["SwapSentence", dear.Name, copies, cheap.Name].Value;
+        return new DistributionPostContent(
+            SwapType,
+            KeyOf(SwapType, dear.GameSlug),
+            maximumLength => Post(sentence, game, maximumLength),
+            dear.PagePath,
+            await DrawAsync(svg, cancellationToken).ConfigureAwait(false),
+            text["SwapDescription", dear.Name, copies, cheap.Name].Value);
+    }
+
+    /// <summary>The key of the first post of a type for a game and day.</summary>
     public string KeyOf(string postType, string gameSlug) =>
         string.Create(CultureInfo.InvariantCulture, $"{postType}:{gameSlug}:{timeProvider.GetUtcNow():yyyy-MM-dd}");
 
-    private string MoversText(IReadOnlyList<PriceMove> rises, IReadOnlyList<PriceMove> falls, PriceNewsGameOptions game, int maximumLength)
+    private async Task<PriceCardSide?> SideOfAsync(KnownItem item, PriceNewsGameOptions game, CancellationToken cancellationToken)
     {
-        var closing = text["Hashtags", game.Hashtag].Value;
-        var opening = text["MoversOpening", rises[0].GameName].Value;
-        for (var count = Math.Max(rises.Count, falls.Count); count > 1; count--)
-        {
-            var whole = Join([opening, .. rises.Take(count).Select(LineOf), .. falls.Take(count).Select(LineOf)], closing);
-            if (whole.Length <= maximumLength)
-            {
-                return whole;
-            }
-        }
-
-        return Fit(maximumLength, [opening, LineOf(rises[0]), LineOf(falls[0])], closing);
+        var (drawingName, colour) = chooser.Choose(item.Name, null, game);
+        return drawingName is not null && await drawings.ReadAsync(drawingName, cancellationToken).ConfigureAwait(false) is { } picture
+            ? new PriceCardSide(item.Name, picture, PriceCardColours.Of(colour))
+            : null;
     }
-
-    private string LineOf(PriceMove move) =>
-        text[move.Rises ? "RiseLine" : "FallLine", move.ItemName, prices.FormatChangePercent(move.ChangePercent), prices.FormatPrice(move.Price, move.CurrencyCode)].Value;
-
-    /// <summary>What the last months say about the price. Past prices are partly calculated from sales, so it says "about".</summary>
-    private string ContextOf(PriceMove move, IReadOnlyList<decimal> closes, int historyDays) =>
-        move.Price > closes.Max() ? text["HighestInDays", historyDays].Value
-        : move.Price < closes.Min() ? text["LowestInDays", historyDays].Value
-        : text["BeforeDays", historyDays, prices.FormatPrice(closes[0], move.CurrencyCode)].Value;
-
-    private PriceCardRow RowOf(PriceMove move) => new(
-        move.ItemName,
-        prices.FormatPrice(move.Price, move.CurrencyCode),
-        new PriceCardChange(prices.FormatChangePercent(move.ChangePercent), move.Rises));
-
-    private string Sentence(IReadOnlyList<PriceMove> moves) =>
-        string.Join(", ", moves.Select(move => $"{move.ItemName} {prices.FormatChangePercent(move.ChangePercent)}"));
-
-    private string Today() => timeProvider.GetUtcNow().ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
 
     private Task<byte[]> DrawAsync(string svg, CancellationToken cancellationToken) =>
-        rasteriser.RenderPngAsync(svg, PriceCardSvg.Width, PriceCardSvg.Height, cancellationToken);
+        rasteriser.RenderPngAsync(svg, PriceCardSvg.Size, PriceCardSvg.Size, cancellationToken);
 
-    /// <summary>Leaves out lines from the end until the text fits; the first line is cut only when it is too long by itself.</summary>
-    private static string Fit(int maximumLength, IReadOnlyList<string> lines, string closing)
+    private string Post(string sentence, PriceNewsGameOptions game, int maximumLength)
     {
-        for (var count = lines.Count; count > 0; count--)
-        {
-            var whole = Join(lines.Take(count), closing);
-            if (whole.Length <= maximumLength)
-            {
-                return whole;
-            }
-        }
-
-        return lines[0].Length <= maximumLength ? lines[0] : lines[0][..(maximumLength - 1)].TrimEnd() + "…";
+        var whole = sentence + " " + text["Hashtags", game.Hashtag].Value;
+        return whole.Length <= maximumLength ? whole
+            : sentence.Length <= maximumLength ? sentence
+            : sentence[..(maximumLength - 1)].TrimEnd() + "…";
     }
-
-    private static string Join(IEnumerable<string> lines, string closing) => string.Join('\n', lines) + "\n\n" + closing;
 }

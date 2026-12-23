@@ -69,6 +69,40 @@ public sealed class MoversQueryTests
     }
 
     [Fact]
+    public async Task ACaseLinksToItsCasePageAndASkinHasNoCasePath()
+    {
+        const string condition = "WHERE direction = 'Gainers' AND window_key = @windowKey AND position = 1";
+        await using var connection = new MySqlConnector.MySqlConnection(fixture.ConnectionString);
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        command.Parameters.AddWithValue("@windowKey", MoversWindowKeys.Days30);
+        command.CommandText = "SELECT variant_identifier FROM movers_snapshots " + condition;
+        var original = await command.ExecuteScalarAsync();
+        command.Parameters.AddWithValue("@original", original);
+        command.CommandText = """
+            UPDATE movers_snapshots SET variant_identifier = (
+                SELECT item.default_variant_identifier FROM containers AS container
+                JOIN items AS item ON item.identifier = container.item_identifier
+                WHERE item.slug = 'kilowatt-case')
+            """ + " " + condition;
+        try
+        {
+            Assert.Equal(1, await command.ExecuteNonQueryAsync());
+
+            var movers = await GetAsync(GameSlug, MoversWindowKeys.Days30, MoversDirection.Gainers);
+
+            Assert.NotNull(movers);
+            Assert.Equal("/cs2/cases/kilowatt-case/", movers.Rows[0].ContainerUrlPath);
+            Assert.All(movers.Rows.Skip(1), row => Assert.Null(row.ContainerUrlPath));
+        }
+        finally
+        {
+            command.CommandText = "UPDATE movers_snapshots SET variant_identifier = @original " + condition;
+            await command.ExecuteNonQueryAsync();
+        }
+    }
+
+    [Fact]
     public async Task WindowOfOneDayThrows()
     {
         await using var provider = CreateProvider();

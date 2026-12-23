@@ -44,13 +44,12 @@ public sealed class InventoryValuePageTests : IDisposable
     }
 
     [Fact]
-    public async Task The_bare_page_offers_the_form_and_its_explanation()
+    public async Task The_bare_page_offers_the_form()
     {
         var (response, document) = await GetAsync(PagePath);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(document.QuerySelector("main form[method=get] input[name=profile]"));
-        Assert.Contains("$33.00", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -172,6 +171,7 @@ public sealed class InventoryValuePageTests : IDisposable
         {
             services.RemoveAll<IGameListQuery>();
             services.AddSingleton<IGameListQuery>(new FakeGameListQuery(new GameListEntryReadModel(7, "cs2", "Counter-Strike 2", "CS2", 10)));
+            services.AddEmptyToolQueries();
             services.RemoveAll<IInventoryFetchRequestService>();
             services.AddSingleton<IInventoryFetchRequestService>(store);
             services.RemoveAll<ISteamInventoryClient>();

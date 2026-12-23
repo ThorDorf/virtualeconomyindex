@@ -7,70 +7,26 @@
   <data name="Title" xml:space="preserve"><value>CS2 Marketplace Profit Calculator With Fees</value></data>
   <data name="Description" xml:space="preserve"><value>Work out the cost, proceeds and profit of buying a Counter-Strike 2 item on one marketplace and selling it on another, fees included. No sign-in needed.</value></data>
   <data name="Heading" xml:space="preserve"><value>CS2 marketplace profit calculator</value></data>
-  <data name="Purpose" xml:space="preserve"><value>This calculator shows the profit or loss of buying a Counter-Strike 2 item on one marketplace and selling it on another, after fees. A fee we have not confirmed is named and left out.</value></data>
-  <data name="Formula" xml:space="preserve"><value>The calculator uses four amounts. Each fee amount is rounded half up to the cent.
-- Cost = buy price × (1 + buyer fee + deposit fee).
-- Proceeds = sell price × (1 − seller fee), then × (1 − withdrawal fee) when withdrawal is included.
-- Profit = proceeds − cost, and return on investment = profit ÷ cost.
-- Break-even sell price = the lowest sell price, in whole cents, at which proceeds are at least the cost.</value></data>
-  <data name="HowItWorks" xml:space="preserve"><value>Each marketplace's fees come from its own fee page. The date that page was checked is shown with the result. If a marketplace's fees have not been checked, the calculator says that the fee is not confirmed and does not guess.
-On Steam, the buy price is what the buyer pays, and the proceeds follow the rules of the Steam Market fee calculator. Steam proceeds are wallet balance: they can be spent on Steam but cannot be cashed out.
-Turn on withdrawal to include the fee for moving money out of a marketplace. Turn it off to see the result of trading without withdrawing.</value></data>
-  <data name="WorkedExample" xml:space="preserve"><value>Illustrative example: an item is bought for $50.00 with no buyer fee and sold for $56.00 with a seller fee of 2 percent. The 2 percent is an illustrative rate, not the fee of any marketplace.
-- Proceeds: $56.00 × 0.98 = $54.88.
-- Profit: $54.88 − $50.00 = $4.88.
-- Return on investment: $4.88 ÷ $50.00 = 9.8 percent.
-- Break-even sell price: $51.03. At $51.02 the proceeds are $49.9996, which is below the cost, and at $51.03 they are $50.0094.</value></data>
-  <data name="Question1" xml:space="preserve"><value>Why is my profit lower than the price difference?</value></data>
-  <data name="Answer1" xml:space="preserve"><value>Fees are taken from both sides of the trade. The buyer fee and deposit fee raise what you pay, and the seller fee and any withdrawal fee lower what you receive. The calculator adds each one as a separate line, so you can see where the difference goes.</value></data>
-  <data name="Question2" xml:space="preserve"><value>Why can I not cash out my Steam proceeds?</value></data>
-  <data name="Answer2" xml:space="preserve"><value>Proceeds from a Steam Market sale are added to the Steam Wallet. Wallet balance can be spent on Steam but cannot be withdrawn as money.</value></data>
-  <data name="Question3" xml:space="preserve"><value>What is the break-even sell price?</value></data>
-  <data name="Answer3" xml:space="preserve"><value>It is the lowest price at which selling covers the cost, after every fee. Selling below it means a loss on that trade.</value></data>
-  <data name="Question4" xml:space="preserve"><value>What happens when a fee is not confirmed?</value></data>
-  <data name="Answer4" xml:space="preserve"><value>The calculator does not guess a fee. It labels that fee as not confirmed, so the result should be read with that in mind.</value></data>
-  <data name="BuyLabel" xml:space="preserve"><value>Buy on</value></data>
-  <data name="SellLabel" xml:space="preserve"><value>Sell on</value></data>
-  <data name="ItemLabel" xml:space="preserve"><value>Item (optional)</value></data>
-  <data name="ItemHelp" xml:space="preserve"><value>A skin name, such as AK-47 | Redline. Clear a price below to use its lowest current price.</value></data>
-  <data name="BuyPriceLabel" xml:space="preserve"><value>Buy price</value></data>
-  <data name="SellPriceLabel" xml:space="preserve"><value>Sell price</value></data>
-  <data name="PriceHelp" xml:space="preserve"><value>In US dollars, for one item.</value></data>
-  <data name="WithdrawalLabel" xml:space="preserve"><value>Include the withdrawal fee</value></data>
-  <data name="QuantityLabel" xml:space="preserve"><value>Quantity</value></data>
-  <data name="MarketplaceUnknown" xml:space="preserve"><value>Choose a marketplace from the list.</value></data>
-  <data name="PriceInvalid" xml:space="preserve"><value>Enter a price from $0.01 to $1,000,000.00.</value></data>
-  <data name="SteamPriceTooLow" xml:space="preserve"><value>The lowest possible Steam price is {0}.</value></data>
-  <data name="QuantityInvalid" xml:space="preserve"><value>Enter a whole number from 1 to 1,000.</value></data>
-  <data name="ItemUnknown" xml:space="preserve"><value>We do not know this item. Check the name or leave the field empty.</value></data>
-  <data name="NoCurrentPrice" xml:space="preserve"><value>No current price on {0}. Enter a price.</value></data>
-  <data name="NoMarketplacesTitle" xml:space="preserve"><value>No marketplaces to compare yet</value></data>
-  <data name="NoMarketplacesText" xml:space="preserve"><value>The fees of the marketplaces are not available at the moment. Please come back later.</value></data>
-  <data name="ProfitTile" xml:space="preserve"><value>Profit</value></data>
-  <data name="ProfitTileUnconfirmed" xml:space="preserve"><value>Profit before unconfirmed fees</value></data>
-  <data name="ReturnTile" xml:space="preserve"><value>Return on investment</value></data>
-  <data name="BreakEvenTile" xml:space="preserve"><value>Break-even sell price</value></data>
-  <data name="TableCaption" xml:space="preserve"><value>Every step from buying to selling</value></data>
-  <data name="LineColumn" xml:space="preserve"><value>Step</value></data>
-  <data name="PerItemColumn" xml:space="preserve"><value>Per item</value></data>
-  <data name="TotalColumn" xml:space="preserve"><value>Total for {0}</value></data>
-  <data name="BuyPriceLine" xml:space="preserve"><value>Buy price</value></data>
-  <data name="BuyerFeeLine" xml:space="preserve"><value>Buyer fee</value></data>
-  <data name="DepositFeeLine" xml:space="preserve"><value>Deposit fee</value></data>
-  <data name="CostLine" xml:space="preserve"><value>Cost</value></data>
-  <data name="SellPriceLine" xml:space="preserve"><value>Sell price</value></data>
-  <data name="SellerFeeLine" xml:space="preserve"><value>Seller fee</value></data>
-  <data name="WithdrawalFeeLine" xml:space="preserve"><value>Withdrawal fee</value></data>
-  <data name="ProceedsLine" xml:space="preserve"><value>Proceeds</value></data>
-  <data name="ProfitLine" xml:space="preserve"><value>Profit</value></data>
-  <data name="Rate" xml:space="preserve"><value>{0}%</value></data>
-  <data name="SteamRate" xml:space="preserve"><value>{0}% + {1}%, at least 1 cent each</value></data>
-  <data name="NotConfirmed" xml:space="preserve"><value>fee not confirmed</value></data>
-  <data name="Checked" xml:space="preserve"><value>checked {0}</value></data>
-  <data name="UnconfirmedNote" xml:space="preserve"><value>We have not confirmed the fees of {0} yet. They are left out here, so the real profit can be lower.</value></data>
   <data name="NameJoiner" xml:space="preserve"><value> and </value></data>
-  <data name="WalletNote" xml:space="preserve"><value>Proceeds on Steam are Steam Wallet balance and cannot be withdrawn as money.</value></data>
-  <data name="BuyerFeeNote" xml:space="preserve"><value>The buy price excludes a {0}% buyer fee.</value></data>
-  <data name="ItemPrices" xml:space="preserve"><value>Current lowest prices of {0}, {1}.</value></data>
-  <data name="AnswerTotal" xml:space="preserve"><value>{0}, for {1} items</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Buy on one marketplace, sell on another. See what is left.</value></data>
+  <data name="ItemUnknown" xml:space="preserve"><value>We do not know this item. Pick one below.</value></data>
+  <data name="TooFewMarketplaces" xml:space="preserve"><value>{0} is on fewer than two marketplaces right now. Pick another item below.</value></data>
+  <data name="PriceInvalid" xml:space="preserve"><value>Enter a price from {0} to $1,000,000.00.</value></data>
+  <data name="BuyPriceLabel" xml:space="preserve"><value>Buy on {0}</value></data>
+  <data name="SellPriceLabel" xml:space="preserve"><value>Sell on {0}</value></data>
+  <data name="ProfitLabel" xml:space="preserve"><value>What is left for you</value></data>
+  <data name="CostLabel" xml:space="preserve"><value>You pay</value></data>
+  <data name="ProceedsLabel" xml:space="preserve"><value>You receive</value></data>
+  <data name="ReturnLabel" xml:space="preserve"><value>Return</value></data>
+  <data name="WalletNote" xml:space="preserve"><value>Paid into your Steam Wallet. It cannot be withdrawn.</value></data>
+  <data name="WithdrawalNote" xml:space="preserve"><value>After the selling fee, before any withdrawal fee.</value></data>
+  <data name="BuyHeading" xml:space="preserve"><value>Buy on</value></data>
+  <data name="SellHeading" xml:space="preserve"><value>Sell on, after the fee</value></data>
+  <data name="Fee" xml:space="preserve"><value>{0}% fee</value></data>
+  <data name="SteamFee" xml:space="preserve"><value>15% fee</value></data>
+  <data name="FeeUnknown" xml:space="preserve"><value>fee unknown</value></data>
+  <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="ProfitLabelShort" xml:space="preserve"><value>What is left</value></data>
+  <data name="ProfitLabelUnconfirmed" xml:space="preserve"><value>What is left, before the fee of {0}</value></data>
+  <data name="UnconfirmedNote" xml:space="preserve"><value>We could not confirm that fee, so it is not taken off.</value></data>
 </root>

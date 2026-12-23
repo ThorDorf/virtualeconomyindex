@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace VirtualEconomyIndex.Web.Seo.IndexNow;
 
-/// <summary>The <c>IndexNow</c> configuration section, with its defaults in <c>Configuration/Web.SeoIndexNow.json</c>. The key comes from the environment variable <c>IndexNow__Key</c>.</summary>
+/// <summary>The <c>IndexNow</c> configuration section, with its defaults in <c>Configuration/Web.SeoIndexNow.json</c>. The key and the switch are in <c>Configuration/Worker.IndexNowSubmissionJob.json</c>, shared with the job; the key is public by design.</summary>
 public sealed partial class IndexNowOptions : IValidatableObject
 {
     public const string SectionName = "IndexNow";
