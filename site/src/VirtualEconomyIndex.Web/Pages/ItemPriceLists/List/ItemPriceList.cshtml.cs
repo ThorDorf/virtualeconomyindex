@@ -132,7 +132,9 @@ public sealed class ItemPriceListModel(
         this.SetPageType(WebPageTypes.ItemList);
         this.SetGame(gameSlug, list.GameIdentifier);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text.ForGame(listSlug + ".PageTitle", gameSlug));
-        Metadata.Description = text.ForGame(listSlug + ".PageDescription", gameSlug);
+        Metadata.Description = Methods?.Lead is { Cost: > 0m } cheapest
+            ? text["LeadDescription", text.ForGame(listSlug + ".Choice", gameSlug), View.Stage.Number!, list.GameName, cheapest.Title].Value
+            : text.ForGame(listSlug + ".PageDescription", gameSlug);
         Metadata.CanonicalPath = ItemPriceListReader.PathOf(gameSlug, listSlug);
         Metadata.IndexState = list.Rows.Count > 0 ? IndexState.Indexable : IndexState.NoIndex;
         Metadata.ContentModifiedAtUtc = lastDate.UtcDateTime;
