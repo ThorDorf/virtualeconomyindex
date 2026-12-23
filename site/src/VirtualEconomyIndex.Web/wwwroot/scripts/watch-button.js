@@ -28,9 +28,9 @@ const paint = () => {
   for (const button of document.querySelectorAll("button[data-watch]")) {
     const isWatched = addressesOf(button).some((path) => watched.has(path));
     button.setAttribute("aria-pressed", isWatched);
-    button.querySelector("use").setAttribute("href", `/images/icons.svg#star${isWatched ? "-filled" : ""}`);
+    button.querySelector("use")?.setAttribute("href", `/images/icons.svg#star${isWatched ? "-filled" : ""}`);
     const label = button.querySelector("[data-watch-label]");
-    if (label) label.textContent = isWatched ? textWatching : textWatch;
+    if (label) label.textContent = isWatched ? button.dataset.textWatching ?? textWatching : button.dataset.textWatch ?? textWatch;
     button.dataset.ready = "";
   }
 };

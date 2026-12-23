@@ -29,6 +29,7 @@ public sealed class WatchlistIntegrationTests(DatabaseFixture fixture)
             Assert.Contains("noindex, nofollow", html, StringComparison.Ordinal);
             Assert.Contains("data-watchlist-page", html, StringComparison.Ordinal);
             Assert.Contains("<noscript>", html, StringComparison.Ordinal);
+            Assert.Contains("stage-pair", html, StringComparison.Ordinal);
         });
     }
 
@@ -55,7 +56,8 @@ public sealed class WatchlistIntegrationTests(DatabaseFixture fixture)
             Assert.Equal(2, html.Split("data-watch-card=").Length - 1);
             Assert.Contains("20 Dec", html, StringComparison.Ordinal);
             Assert.Contains("Added today", html, StringComparison.Ordinal);
-            Assert.Contains("cs2/items/no-such-item</span>", html, StringComparison.Ordinal);
+            Assert.Contains("<span>No such item</span>", html, StringComparison.Ordinal);
+            Assert.Contains("data-text-watching=\"Remove\"", html, StringComparison.Ordinal);
             Assert.DoesNotContain("<script", html, StringComparison.Ordinal);
         });
     }

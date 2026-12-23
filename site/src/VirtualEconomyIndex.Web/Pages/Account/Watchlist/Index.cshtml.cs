@@ -45,6 +45,9 @@ public sealed class IndexModel(
     /// <summary>Items worth watching, for the first star and for the next one.</summary>
     public IReadOnlyList<ItemGridEntry> Suggestions { get; private set; } = [];
 
+    /// <summary>The end of the page, or null while no item has a price.</summary>
+    public PlayPair? PlayPair { get; private set; }
+
     /// <summary>The signed-in account, or null.</summary>
     public long? AccountIdentifier => HasAccounts ? AccountPageModel.UserIdentifierOf(User) : null;
 
@@ -67,6 +70,10 @@ public sealed class IndexModel(
                 item.ChangePercent24Hours,
                 text["Window24Hours"].Value))
             .ToList();
+
+        // The first pictures already lead the suggestions above, so the pair takes the last two.
+        var pictures = overview.TopItems.Select(item => item.ImageSourceUrl).Where(url => !string.IsNullOrWhiteSpace(url)).TakeLast(2).ToList();
+        PlayPair = overview.TopItems.Count == 0 ? null : new PlayPair(pictures.LastOrDefault(), pictures.FirstOrDefault(), overview.TopItems[0].GameSlug);
 
         Metadata.Title = text["Title"].Value;
         Metadata.Description = text["Description"].Value;

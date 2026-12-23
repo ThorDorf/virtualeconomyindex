@@ -13,4 +13,8 @@
   <data name="Indexes.Text" xml:space="preserve"><value>Follow the whole market on one line, and see which items move it today.</value></data>
   <data name="Marketplaces.Title" xml:space="preserve"><value>Which marketplace is cheapest?</value></data>
   <data name="Marketplaces.Text" xml:space="preserve"><value>See how often each one has the lowest price, and compare any two.</value></data>
+  <data name="GameAction" xml:space="preserve"><value>Play today&apos;s round</value></data>
+  <data name="SurpriseHeading" xml:space="preserve"><value>Not sure what to look for?</value></data>
+  <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
+  <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
 </root>
