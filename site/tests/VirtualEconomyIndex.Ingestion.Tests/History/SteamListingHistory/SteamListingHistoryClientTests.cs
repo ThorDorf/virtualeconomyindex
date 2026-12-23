@@ -209,6 +209,35 @@ public sealed class SteamListingHistoryClientTests
         Assert.NotNull(context.Provider.GetRequiredService<IOptionsMonitor<ConnectorOptions>>().Get(SourceName));
     }
 
+    [Fact]
+    public void ThePageNamesTheHeroAndEveryPartOfTheSet()
+    {
+        const string Lines = """
+            {"value":"Used By: Sand King"},{"value":" "},{"value":"Styles:","color":"9da1a9"},{"value":" Raider&#39;s Shoulder","color":"9da1a9"},{"value":" Cold Rage","color":"6c7075"},
+            {"value":" "},{"value":"Tunnel Raider","color":"9da1a9"},{"value":"Tunnel Raider Arms","color":"6c7075"},{"value":"Raider&#39;s Shoulder","color":"6c7075"},{"value":"A long story."}
+            """;
+
+        SourceItemOutfit outfit = ParseQueries(Description("Raider's Shoulder", Lines)).OutfitsByName["Raider's Shoulder"];
+
+        Assert.Equal(("Sand King", "Tunnel Raider"), (outfit.Hero, outfit.SetName));
+        Assert.Equal(["Tunnel Raider Arms", "Raider's Shoulder"], outfit.SetParts);
+    }
+
+    [Theory]
+    [InlineData("""{"value":"Manifold Paradox","color":"9da1a9"},{"value":"Manifold Paradox","color":"6c7075"}""")]
+    [InlineData("""{"value":"Other set","color":"9da1a9"},{"value":"Part one","color":"6c7075"},{"value":"Part two","color":"6c7075"}""")]
+    [InlineData("")]
+    public void AnItemOutsideASetHasOnlyItsHero(string lines)
+    {
+        SourceItemOutfit outfit = ParseQueries(Description("Manifold Paradox", lines)).OutfitsByName["Manifold Paradox"];
+
+        Assert.Equal(("Sand King", null), (outfit.Hero, outfit.SetName));
+        Assert.Empty(outfit.SetParts);
+    }
+
+    private static string Description(string name, string lines) =>
+        $$$"""{"state":{"data":{"descriptions":[{{{lines}}}],"tags":[{"category":"Slot","localized_tag_name":"Back"},{"category":"Hero","localized_tag_name":"Sand King"}]}},"queryKey":["market","description",570,"{{{name}}}"]}""";
+
     private static string PriceHistory(string name, int currencyIdentifier, string points) =>
         $$$"""{"state":{"data":{"ecurrency":{{{currencyIdentifier}}},"prices":[{{{points}}}]}},"queryKey":["market","pricehistory",730,"{{{name}}}"]}""";
 

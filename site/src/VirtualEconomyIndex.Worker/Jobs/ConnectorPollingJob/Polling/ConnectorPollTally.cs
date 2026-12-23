@@ -7,9 +7,9 @@ namespace VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling;
 /// <summary>
 /// What one poll has received so far: the matched observations, the counts and the last non-null resume cursor
 /// (architecture section 5.2, steps 1 and 3). Observations that fail <see cref="MarketplaceObservationValidator"/> are
-/// dropped and counted.
+/// dropped and counted; an offer above the maximum price of the game is left out as if it were not there.
 /// </summary>
-internal sealed class ConnectorPollTally(VariantMatchIndex matchIndex, int unmatchedNamesLogged)
+internal sealed class ConnectorPollTally(VariantMatchIndex matchIndex, int unmatchedNamesLogged, decimal? maximumPrice = null)
 {
     private readonly List<MatchedObservation> matched = [];
 
@@ -43,6 +43,11 @@ internal sealed class ConnectorPollTally(VariantMatchIndex matchIndex, int unmat
         {
             InvalidCount++;
             FirstInvalidReason ??= reason;
+            return;
+        }
+
+        if (observation.LowestPrice > maximumPrice)
+        {
             return;
         }
 
