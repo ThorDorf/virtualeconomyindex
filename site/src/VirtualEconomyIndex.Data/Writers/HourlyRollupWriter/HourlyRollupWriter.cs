@@ -78,15 +78,15 @@ internal sealed partial class HourlyRollupWriter(
         """;
 
     /// <summary>
-    /// One upsert of the reference prices that changed in the hour (data model section 2.2, <c>reference_price_hourly</c>:
-    /// written only when the price changed in the hour).
+    /// One upsert of the reference prices that changed in the range, each at the hour of its change (data model section 2.2,
+    /// <c>reference_price_hourly</c>: written only when the price changed in the hour).
     /// </summary>
     private const string SnapshotStatement = """
         INSERT INTO reference_price_hourly (variant_identifier, bucket_start_utc, price, marketplace_count, total_quantity)
-        SELECT current_price.variant_identifier, @bucketStartUtc, current_price.price, current_price.marketplace_count, current_price.total_quantity
+        SELECT current_price.variant_identifier, CAST(DATE_FORMAT(current_price.price_changed_at_utc, '%Y-%m-%d %H:00:00') AS DATETIME), current_price.price, current_price.marketplace_count, current_price.total_quantity
         FROM reference_prices AS current_price
-        WHERE current_price.price_changed_at_utc >= @bucketStartUtc
-            AND current_price.price_changed_at_utc < @bucketStartUtc + INTERVAL 1 HOUR
+        WHERE current_price.price_changed_at_utc >= @fromHourUtc
+            AND current_price.price_changed_at_utc < @toHourExclusiveUtc
         ON DUPLICATE KEY UPDATE
             price = current_price.price,
             marketplace_count = current_price.marketplace_count,
@@ -122,9 +122,10 @@ internal sealed partial class HourlyRollupWriter(
         return affectedRows;
     }
 
-    public async Task<int> SnapshotReferencePricesAsync(DateTime bucketStartUtc, CancellationToken cancellationToken)
+    public async Task<int> SnapshotReferencePricesAsync(DateTime fromHourUtc, DateTime toHourExclusiveUtc, CancellationToken cancellationToken)
     {
-        RequireWholeHour(bucketStartUtc, nameof(bucketStartUtc));
+        RequireWholeHour(fromHourUtc, nameof(fromHourUtc));
+        RequireWholeHour(toHourExclusiveUtc, nameof(toHourExclusiveUtc));
 
         var startedAt = timeProvider.GetTimestamp();
         int affectedRows;
@@ -132,12 +133,13 @@ internal sealed partial class HourlyRollupWriter(
         await using (var command = connection.CreateCommand())
         {
             command.CommandText = SnapshotStatement;
-            command.Parameters.AddWithValue("@bucketStartUtc", bucketStartUtc);
+            command.Parameters.AddWithValue("@fromHourUtc", fromHourUtc);
+            command.Parameters.AddWithValue("@toHourExclusiveUtc", toHourExclusiveUtc);
             affectedRows = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         }
 
         var durationMilliseconds = timeProvider.GetElapsedTime(startedAt).TotalMilliseconds;
-        LogSnapshotWritten(logger, bucketStartUtc, affectedRows, durationMilliseconds);
+        LogSnapshotWritten(logger, fromHourUtc, toHourExclusiveUtc, affectedRows, durationMilliseconds);
         return affectedRows;
     }
 
@@ -168,6 +170,6 @@ internal sealed partial class HourlyRollupWriter(
     [LoggerMessage(
         EventId = 2,
         Level = LogLevel.Information,
-        Message = "Hourly reference price snapshot of {BucketStartUtc:u}: {AffectedRows} rows affected in {DurationMilliseconds:F0} ms.")]
-    private static partial void LogSnapshotWritten(ILogger logger, DateTime bucketStartUtc, int affectedRows, double durationMilliseconds);
+        Message = "Hourly reference price snapshot of {FromHourUtc:u} to {ToHourExclusiveUtc:u}: {AffectedRows} rows affected in {DurationMilliseconds:F0} ms.")]
+    private static partial void LogSnapshotWritten(ILogger logger, DateTime fromHourUtc, DateTime toHourExclusiveUtc, int affectedRows, double durationMilliseconds);
 }

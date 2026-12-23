@@ -125,8 +125,7 @@ public sealed class RouteMapBuilder(
                     route.PagePath,
                     text["Route." + gameSlug, route.BuyMarketName, route.SellMarketName].Value,
                     formatter.FormatMarketValue(route.Profit)))
-                .ToList(),
-            game.OpensPage);
+                .ToList());
     }
 
     /// <summary>The key of a pair of places, the same in both directions; the script builds it the same way.</summary>

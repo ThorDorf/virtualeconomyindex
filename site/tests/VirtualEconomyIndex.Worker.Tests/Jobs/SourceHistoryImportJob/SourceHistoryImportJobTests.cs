@@ -278,6 +278,71 @@ public sealed class SourceHistoryImportJobTests
         Assert.Equal((3, 2), (options.MinimumMarketplacesOfFirstVariants, options.WalkRestartDays));
     }
 
+    [Fact]
+    public async Task Another_game_gets_every_fourth_request_until_the_main_game_is_complete()
+    {
+        store.AddVariants(1, 2, 3, 4);
+        store.MostSold["rust"] = [Sold(11, "Rust 11", 5), Sold(12, "Rust 12", 90), Sold(13, "Rust 13", 7)];
+        store.MostSold["tf2"] = [Sold(21, "Fortress 21", 1)];
+        var client = new StubClient("Shared");
+
+        await RunToEndAsync(client);
+
+        Assert.Equal(["Name 1", "Name 2", "Name 3", "Rust 12", "Name 4", "Fortress 21", "Rust 13", "Rust 11"], client.RequestedNames);
+        Assert.Equal(["730", "730", "730", "rust", "730", "tf2", "rust", "rust"], client.RequestedGames);
+        Assert.Equal(8, writer.Daily.Count);
+    }
+
+    [Fact]
+    public async Task A_pause_counts_for_every_game_of_the_source()
+    {
+        store.AddVariants(1, 2, 3, 4, 5);
+        store.MostSold["rust"] = [Sold(11, "Rust 11", 5), Sold(12, "Rust 12", 4)];
+        var client = new StubClient("Shared") { Failure = name => name == "Rust 11" ? new ConnectorPausedException("Shared", Now.AddMinutes(4), 429) : null };
+
+        await RunToEndAsync(client);
+        Assert.Equal(["Name 1", "Name 2", "Name 3", "Rust 11"], client.RequestedNames);
+
+        clock.Advance(TimeSpan.FromMinutes(5));
+        await RunToEndAsync(client);
+        Assert.Equal(["Name 4", "Name 5", "Rust 12"], client.RequestedNames.Skip(4));
+    }
+
+    [Fact]
+    public async Task A_source_with_statistics_only_asks_for_one_game_per_period_of_its_rate_limit()
+    {
+        store.AddVariants(1);
+        var client = new StubClient("Shared") { SupportsPerItemSeries = false };
+
+        await RunToEndAsync(client);
+        Assert.Equal(["730"], client.StatisticsGames);
+
+        clock.Advance(TimeSpan.FromSeconds(1));
+        await RunToEndAsync(client);
+        clock.Advance(TimeSpan.FromSeconds(1));
+        await RunToEndAsync(client);
+        clock.Advance(TimeSpan.FromSeconds(1));
+        await RunToEndAsync(client);
+        Assert.Equal(["730", "rust", "tf2"], client.StatisticsGames);
+    }
+
+    [Fact]
+    public void The_state_of_every_source_and_game_fits_the_saved_state()
+    {
+        var state = new SourceHistoryImportJobState { CohortKey = "order:traded-value,related-series;open:1,2,3,4,5,90,94;next:5" };
+        foreach (var number in Enumerable.Range(0, 12))
+        {
+            var progress = state.For($"SkinportSalesHistory{number}", "dota2");
+            progress.WalkStartedAtUtc = progress.StatisticsImportedAtUtc = progress.LastRequestAtUtc = Now.AddTicks(1234567);
+            progress.Position = new VariantPosition(3, false, -12345.678901m, 1234567);
+        }
+
+        Assert.InRange(state.Serialise().Length, 1, 3500);
+        Assert.Equal(state.Serialise(), SourceHistoryImportJobState.Parse(state.Serialise())!.Serialise());
+    }
+
+    private static ImportVariant Sold(int identifier, string name, int saleCount) => new(identifier, identifier * 10, name, true, null, 0m) { SaleCount = saleCount };
+
     private static SourceWindowStatistic Statistic(string name, short days) => new(name, days, 1m, 3m, 2m, 2m, 12, "USD");
 
     private async Task<List<JobStepResult>> RunToEndAsync(params StubClient[] clients)
@@ -297,7 +362,7 @@ public sealed class SourceHistoryImportJobTests
 
     private Task<JobStepResult> RunStepAsync(string? savedState, int seconds, int variantsPerStep, params StubClient[] clients)
     {
-        var options = new SourceHistoryImportJobOptions { GameSlug = "cs2", StatisticsRefreshHours = 6, SeriesRefreshDays = 7, WalkRestartDays = 7, VariantsPerStep = variantsPerStep, MinimumMarketplacesOfFirstVariants = 3, FailuresBeforePause = 3, FailurePauseMinutes = 60, MaximumDays = 365, MaximumDaysOfOtherVariants = 90 };
+        var options = new SourceHistoryImportJobOptions { GameSlug = "cs2", StatisticsRefreshHours = 6, SeriesRefreshDays = 7, WalkRestartDays = 7, VariantsPerStep = variantsPerStep, MinimumMarketplacesOfFirstVariants = 3, MaximumItemsOfOtherGames = 10, MainGameRequestsPerOtherGameRequest = 3, FailuresBeforePause = 3, FailurePauseMinutes = 60, MaximumDays = 365, MaximumDaysOfOtherVariants = 90 };
         var job = new Job(clients, store, writer, new StubConnectorOptions(), Options.Create(options), clock, NullLogger<Job>.Instance);
         var now = clock.GetUtcNow().UtcDateTime;
         return job.RunStepAsync(new JobStepContext(1, now, now.AddSeconds(seconds), now, null, savedState), CancellationToken.None);
@@ -322,6 +387,8 @@ public sealed class SourceHistoryImportJobTests
         public IReadOnlyList<SourceWindowStatistic> Statistics { get; init; } = [];
 
         public int StatisticsRequestCount { get; private set; }
+
+        public List<string> StatisticsGames { get; } = [];
 
         public Func<string, Exception?>? Failure { get; init; }
 
@@ -357,6 +424,7 @@ public sealed class SourceHistoryImportJobTests
         public Task<IReadOnlyList<SourceWindowStatistic>> GetWindowStatisticsAsync(string gameSlug, CancellationToken cancellationToken)
         {
             StatisticsRequestCount++;
+            StatisticsGames.Add(gameSlug);
             return Task.FromResult(Statistics);
         }
     }
@@ -376,7 +444,12 @@ public sealed class SourceHistoryImportJobTests
             Variants.AddRange(identifiers.Select(identifier => new ImportVariant(identifier, identifier * 10, $"Name {identifier}", true, null, 1000m - identifier)));
 
         public Task<ImportGame?> ReadGameAsync(string gameSlug, CancellationToken cancellationToken) =>
-            Task.FromResult<ImportGame?>(new ImportGame(1, gameSlug, "730"));
+            Task.FromResult<ImportGame?>(gameSlug == "cs2" ? new ImportGame(1, gameSlug, "730") : new ImportGame(gameSlug == "rust" ? (short)2 : (short)3, gameSlug, gameSlug));
+
+        public Dictionary<string, ImportVariant[]> MostSold { get; } = [];
+
+        public Task<IReadOnlyList<ImportVariant>> ReadMostSoldVariantsAsync(short gameIdentifier, int maximumCount, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<ImportVariant>>(MostSold.GetValueOrDefault(gameIdentifier == 2 ? "rust" : "tf2", []));
 
         public Task<IReadOnlyList<ImportVariant>> ReadVariantsAsync(short gameIdentifier, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<ImportVariant>>(Variants);
@@ -385,6 +458,14 @@ public sealed class SourceHistoryImportJobTests
 
         public Task<IReadOnlySet<int>> ReadFreshVariantsAsync(string sourceName, IReadOnlyList<int> variantIdentifiers, DateTime importedSinceUtc, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlySet<int>>(variantIdentifiers.Where(identifier => Fresh.Contains((sourceName, identifier))).ToHashSet());
+
+        public Dictionary<int, SourceItemOutfit> Outfits { get; } = [];
+
+        public Task WriteOutfitAsync(int variantIdentifier, SourceItemOutfit outfit, CancellationToken cancellationToken)
+        {
+            Outfits[variantIdentifier] = outfit;
+            return Task.CompletedTask;
+        }
 
         public Task<string?> ReadProgressAsync(CancellationToken cancellationToken) => Task.FromResult(Progress);
 
@@ -428,6 +509,7 @@ public sealed class SourceHistoryImportJobTests
         {
             Enabled = name != "Disabled",
             RateLimit = new ConnectorRateLimitOptions { TokenLimit = 1, TokensPerPeriod = 1, PeriodSeconds = name == "Slow" ? 12 : 1 },
+            Games = name == "Shared" ? new() { ["rust"] = new() { Enabled = true }, ["tf2"] = new() { Enabled = true }, ["dota2"] = new() } : [],
         };
 
         public IDisposable? OnChange(Action<ConnectorOptions, string?> listener) => null;

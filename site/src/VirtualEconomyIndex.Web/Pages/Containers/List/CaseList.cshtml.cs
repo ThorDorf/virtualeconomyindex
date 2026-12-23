@@ -150,12 +150,12 @@ public sealed class CaseListModel(
         return stage with
         {
             Number = formatter.FormatIndexValue(value.Value),
-            ChangePercent = data.Points.Count < SvgChartRenderer.MinimumPoints ? page.Statistics.ChangePercent7Days : null,
+            ChangePercent = PeriodChange.IsLine(data.Points) ? null : page.Statistics.ChangePercent7Days,
             ChangeWindow = text["StageWindow"].Value,
             Note = index.Name,
             Points = IndexPageBodyBuilder.EndAtCurrentValue(data.Points, index.CurrentValue, index.CurrentValueAtUtc),
             PointFormat = new StageNumberFormat(string.Empty, IndexDecimals),
-            Choices = data.Points.Count < SvgChartRenderer.MinimumPoints ? [] : BuildRanges(range),
+            Choices = PeriodChange.IsLine(data.Points) ? BuildRanges(range) : [],
             ChoicesLabel = text["RangeLabel"].Value,
             ActionText = text["StageAction"].Value,
             ActionUrl = IndexPageBodyBuilder.IndexPath(index.Slug),

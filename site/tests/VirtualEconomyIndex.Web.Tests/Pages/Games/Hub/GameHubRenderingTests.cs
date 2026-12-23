@@ -1,11 +1,7 @@
 using System.Net;
 using AngleSharp.Dom;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
-using VirtualEconomyIndex.Data.Queries.Pricing;
-using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
@@ -71,56 +67,21 @@ public sealed class GameHubRenderingTests
         Assert.Single(document.QuerySelectorAll("h1"));
     }
 
-    [Theory]
-    [InlineData("true", 0, new[] { "/sample-game/items/first/", "/sample-game/items/second/" })]
-    [InlineData("false", 1, new[] { "/sample-game/items/second/" })]
-    public async Task A_game_about_carrying_goods_opens_with_the_best_trip_and_every_rising_item_stands_below(string opensPage, int stageCount, string[] tiles)
+    [Fact]
+    public async Task A_game_where_nothing_rose_opens_with_its_best_known_item()
     {
-        const string Settings = "RouteMaps:Games:" + HubSamples.GameSlug + ":";
-        using var host = new HubTestHost(
-            HubSamples.Hub(indexes: [], capitalisation: []),
-            items: [Rising("First", 20m), Rising("Second", 8m)],
-            settings: new Dictionary<string, string?>
-            {
-                [Settings + "OpensPage"] = opensPage,
-                [Settings + "SellsByOffer"] = "true",
-                [Settings + "Width"] = "100",
-                [Settings + "Height"] = "100",
-                [Settings + "Hubs:North:X"] = "10",
-                [Settings + "Hubs:North:Y"] = "10",
-                [Settings + "Hubs:South:X"] = "90",
-                [Settings + "Hubs:South:Y"] = "90",
-            },
-            addServices: services =>
-            {
-                services.RemoveAll<ITradeRouteQuery>();
-                services.AddScoped<ITradeRouteQuery, OneRoute>();
-                services.RemoveAll<IMarketplaceComparisonQuery>();
-                services.AddScoped<IMarketplaceComparisonQuery, TwoCities>();
-            });
+        var showpiece = new GameShowpieceReadModel(
+            "sample-game", "Mirror", "mirror", "object:orb-neutral", true, 299_969m, "USD", new DateTime(2026, 12, 20, 14, 0, 0, DateTimeKind.Utc), []);
+        using var host = new HubTestHost(HubSamples.Hub(indexes: [], capitalisation: []), items: [Rising("Fallen", -3m)], showpieces: [showpiece]);
 
         var document = await host.GetAsync(Path);
 
-        Assert.Single(document.QuerySelectorAll("h1"));
-        Assert.Contains("Carried Good", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
-        Assert.Equal(stageCount, document.QuerySelectorAll("main [data-stage]:has(h1)").Length);
-        Assert.Equal(tiles, document.QuerySelectorAll("a.item-graph-tile").Select(Address));
-    }
-
-    private sealed class OneRoute : ITradeRouteQuery
-    {
-        public Task<IReadOnlyList<TradeRouteReadModel>> GetBestAsync(string gameSlug, decimal saleTaxPercent, int minimumQuantity, TradeRouteRules rules, int count, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<TradeRouteReadModel>>(
-                [new(1, "Carried Good", "/sample-game/items/carried-good/", "North", "North", 100m, "South", "South", 200m, 100m, null)]);
-    }
-
-    private sealed class TwoCities : IMarketplaceComparisonQuery
-    {
-        public Task<MarketplaceComparisonReadModel?> GetAsync(int variantIdentifier, CancellationToken cancellationToken) =>
-            Task.FromResult<MarketplaceComparisonReadModel?>(new(variantIdentifier, [Row("North", 100m), Row("South", 200m)]));
-
-        private static MarketplaceComparisonRowReadModel Row(string name, decimal ask) =>
-            new(1, name, name, name, default, new PriceReadModel(ask, "USD", name, name, DateTime.UtcNow), null, null, 10, null, null, false, null, PriceFreshness.Current, null);
+        var stage = Assert.Single(document.QuerySelectorAll("main [data-stage]:has(h1)"));
+        Assert.Contains("$299,969", stage.TextContent, StringComparison.Ordinal);
+        Assert.NotNull(stage.QuerySelector("a[href='/sample-game/items/mirror/']"));
+        var picture = stage.QuerySelector("img")!;
+        Assert.StartsWith("/images/objects/orb-neutral-", picture.GetAttribute("src"), StringComparison.Ordinal);
+        Assert.Equal(string.Empty, picture.GetAttribute("alt"));
     }
 
     private static ItemListItemReadModel Rising(string name, decimal changePercent7Days) => new(
@@ -194,7 +155,7 @@ public sealed class GameHubRenderingTests
         var document = await host.GetAsync(Path);
 
         Assert.Empty(document.QuerySelectorAll("main .stage-graph"));
-        Assert.Equal(["Items tracked"], document.QuerySelectorAll("main dl.statistic-grid dt").Select(Label).ToList());
+        Assert.Empty(document.QuerySelectorAll("main dl.statistic-grid dt"));
     }
 
     [Fact]
@@ -215,7 +176,8 @@ public sealed class GameHubRenderingTests
 
         var document = await host.GetAsync(Path);
 
-        Assert.Equal(["Value listed for sale", "Items tracked"], document.QuerySelectorAll("main dl.statistic-grid dt").Select(Label).ToList());
+        // Two numbers are too few for "Market today".
+        Assert.Empty(document.QuerySelectorAll("main dl.statistic-grid dt"));
         Assert.Empty(document.QuerySelectorAll("main .stage-graph"));
     }
 
@@ -234,7 +196,7 @@ public sealed class GameHubRenderingTests
     [Fact]
     public async Task The_market_map_colours_the_tiles_by_the_chosen_range_and_the_budget_row_runs_from_cheap_to_expensive()
     {
-        var items = Enumerable.Range(1, 30).Select(rank => HubSamples.MarketItem(rank, change7: rank == 1 ? -9m : 1m, change90: rank == 1 ? 4m : 0m)).ToArray();
+        var items = Enumerable.Range(1, 30).Select(rank => HubSamples.MarketItem(rank, change7: rank == 1 ? -19m : 1m, change90: rank == 1 ? 9m : 0m)).ToArray();
         using var host = new HubTestHost(HubSamples.Hub(), marketItems: items);
 
         var quarter = await host.GetAsync(Path);
@@ -249,6 +211,19 @@ public sealed class GameHubRenderingTests
         Assert.Equal("$970.00", prices[0]);
         Assert.Equal("$999.00", prices[^1]);
         Assert.Equal("What does your budget buy?", Text(quarter.QuerySelector("#budget-heading")!));
+    }
+
+    [Fact]
+    public async Task A_game_whose_source_does_not_tell_how_many_are_for_sale_has_no_market_map_and_no_budget_row()
+    {
+        using var host = new HubTestHost(
+            HubSamples.Hub(),
+            marketItems: Enumerable.Range(1, 40).Select(rank => HubSamples.MarketItem(rank)).ToArray(),
+            settings: new Dictionary<string, string?> { ["GameHub:GamesWithoutListedQuantity:0"] = HubSamples.GameSlug });
+
+        var document = await host.GetAsync(Path);
+
+        Assert.Empty(document.QuerySelectorAll(".market-map, .budget-row"));
     }
 
     [Fact]
@@ -285,7 +260,7 @@ public sealed class GameHubRenderingTests
     }
 
     [Fact]
-    public async Task A_young_price_history_shows_the_longest_range_it_has_and_none_shows_the_picture_colours()
+    public async Task A_young_price_history_shows_the_longest_range_it_has_and_none_shows_calm_tiles()
     {
         using var young = new HubTestHost(HubSamples.Hub(), marketItems: Enumerable.Range(1, 12).Select(rank => HubSamples.MarketItem(rank, change7: 5m)).ToArray());
         using var fresh = new HubTestHost(HubSamples.Hub(), marketItems: Enumerable.Range(1, 12).Select(rank => HubSamples.MarketItem(rank)).ToArray());
@@ -294,8 +269,19 @@ public sealed class GameHubRenderingTests
         var freshPage = await fresh.GetAsync(Path);
 
         Assert.All(youngPage.QuerySelectorAll(".market-map__tile"), tile => Assert.Equal("2", tile.GetAttribute("data-change-step")));
-        Assert.All(freshPage.QuerySelectorAll(".market-map__tile"), tile => Assert.Contains("market-map__tile--picture-colour", tile.ClassName, StringComparison.Ordinal));
+        Assert.All(freshPage.QuerySelectorAll(".market-map__tile"), tile => Assert.Null(tile.GetAttribute("data-change-step")));
         Assert.Empty(freshPage.QuerySelectorAll(".market-map .choice-control, .market-map__change"));
+    }
+
+    [Fact]
+    public async Task A_map_on_which_most_items_have_no_older_price_stays_calm()
+    {
+        using var host = new HubTestHost(HubSamples.Hub(), marketItems: Enumerable.Range(1, 12).Select(rank => HubSamples.MarketItem(rank, change7: rank <= 5 ? 5m : null)).ToArray());
+
+        var page = await host.GetAsync(Path);
+
+        Assert.Equal(12, page.QuerySelectorAll(".market-map__tile:not([data-change-step])").Length);
+        Assert.Empty(page.QuerySelectorAll(".market-map__change"));
     }
 
     /// <summary>The label of a tile without its methodology link.</summary>

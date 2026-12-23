@@ -55,6 +55,28 @@ public sealed class HigherOrLowerItemsQueryTests(DatabaseFixture fixture) : IAsy
     }
 
     [Fact]
+    public async Task Items_without_a_picture_are_there_only_when_none_is_required()
+    {
+        Assert.Contains((await GetAsync(Request with { RequiresPicture = false }))!.Items, item => item.ItemName == "AK-47 | Redline" && item.ImageSourceUrl is null);
+    }
+
+    [Fact]
+    public async Task A_game_chosen_by_its_trades_has_the_most_traded_items_of_the_days_before_the_round()
+    {
+        var items = (await GetAsync(Request))!.Items;
+        var (rare, often, most, tooLate) = (items[0], items[1], items[2], items[3]);
+        await AddTradesAsync(rare, Yesterday.AddDays(-1), 100m, 5);
+        await AddTradesAsync(often, Yesterday.AddDays(-1), 1m, 500);
+        await AddTradesAsync(most, Yesterday.AddDays(-7), 10m, 500);
+        await AddTradesAsync(tooLate, Yesterday, 100m, 500);
+
+        var request = Request with { Trades = new HigherOrLowerTradesRequest(["TestTrades"], 7, 10) };
+
+        Assert.Equal([most.VariantIdentifier, often.VariantIdentifier], (await GetAsync(request))!.Items.Select(item => item.VariantIdentifier));
+        Assert.Empty((await GetAsync(request with { Trades = new HigherOrLowerTradesRequest(["OtherSource"], 7, 10) }))!.Items);
+    }
+
+    [Fact]
     public async Task Days_built_from_imported_history_are_skipped()
     {
         await ExecuteAsync("UPDATE reference_price_daily SET history_basis = 'Backcast' WHERE price_date >= '2026-12-30'");
@@ -139,6 +161,9 @@ public sealed class HigherOrLowerItemsQueryTests(DatabaseFixture fixture) : IAsy
         return await provider.GetRequiredService<IHigherOrLowerItemsQuery>().GetOfFirstHourAsync(
             Request with { OldestPriceDate = day, NewestPriceDate = day }, beforeHourUtc, minimumItemCount, CancellationToken.None);
     }
+
+    private Task AddTradesAsync(HigherOrLowerItemReadModel item, DateOnly date, decimal price, int volume) => ExecuteAsync(FormattableString.Invariant(
+        $"INSERT INTO source_price_daily (variant_identifier, source_name, price_date, price_kind, price_amount, currency_code, volume, imported_at_utc) VALUES ({item.VariantIdentifier}, 'TestTrades', '{date:yyyy-MM-dd}', 'MedianSale', {price}, 'USD', {volume}, '2027-01-01')"));
 
     private async Task ExecuteAsync(string statement)
     {

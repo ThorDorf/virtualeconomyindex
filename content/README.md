@@ -149,6 +149,7 @@ Block codes (each alone on a line):
 | `{{table:cheapest:<category-path\|all>:<count>}}` | The items of a category with the lowest reference price, each once, with the lowest price and where it is asked. |
 | `{{table:cheapest-under:<weapon-slug>:<maximum-dollars>:<count>}}` | The cheapest items of a weapon under a maximum price in dollars. |
 | `{{table:most-expensive:<category-path\|all>:<count>}}` | The items of a category with the highest reference price, each once. |
+| `{{table:most-expensive-named:<name-part>:<count>}}` | The items with this in their name, such as `Charizard`, the highest reference price first. Spaces are allowed. |
 | `{{table:index-constituents:<index-slug>:<count>}}` | The largest constituents of an index. |
 | `{{table:movers:<gainers\|losers>:<24h\|7d\|30d>:<count>}}` | Biggest gainers or losers over the period. |
 | `{{table:variant-prices:<item-slug>}}` | Prices of every variant of an item. |

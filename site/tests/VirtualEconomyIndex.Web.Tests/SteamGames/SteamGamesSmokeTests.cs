@@ -71,6 +71,7 @@ public sealed class SteamGamesSmokeTests(DatabaseFixture fixture) : IAsyncLifeti
         Assert.Equal("skipped: no item variants yet for game rust", await RunJobAsync(factory.Services, clock, "ConnectorPollingJob:Waxpeer:rust"));
         Assert.Equal("tf2: 2 items listed, 0 without a category, 2 added, 0 changed", await RunJobAsync(factory.Services, clock, "WaxpeerCatalogueImportJob"));
         Assert.Equal(1m, await ReadAsync("SELECT COUNT(*) FROM items WHERE game_identifier = 30 AND category_identifier IS NULL"));
+        Assert.Equal(1m, await ReadAsync("SELECT COUNT(*) FROM items WHERE game_identifier = 30 AND JSON_UNQUOTE(JSON_EXTRACT(attributes, '$.kind')) = 'AK47u'"));
         Assert.Equal("tf2: 2 items listed, 0 without a category, 0 added, 0 changed", await RunJobAsync(factory.Services, clock, "WaxpeerCatalogueImportJob"));
         foreach (var (game, count) in new[] { ("rust", 3), ("dota2", 2), ("tf2", 2) })
         {
@@ -107,6 +108,8 @@ public sealed class SteamGamesSmokeTests(DatabaseFixture fixture) : IAsyncLifeti
         Assert.Contains("steamstatic.com/economy/image/picture-key/", rust, StringComparison.Ordinal);
         Assert.Contains("$31.00", await ReadPageAsync(releasedClient, "/dota2/items/exalted-manifold-paradox/"), StringComparison.Ordinal);
         Assert.Contains("$1.65", await ReadPageAsync(releasedClient, "/tf2/items/mann-co-supply-crate-key/"), StringComparison.Ordinal);
+        Assert.Contains("One key", await ReadPageAsync(releasedClient, "/tf2/"), StringComparison.Ordinal);
+        Assert.Contains("3 keys", await ReadPageAsync(releasedClient, "/tf2/weapons/"), StringComparison.Ordinal);
         Assert.Contains("All Team Fortress 2 items", await ReadPageAsync(releasedClient, "/tf2/all-items/"), StringComparison.Ordinal);
     }
 

@@ -22,4 +22,6 @@ internal sealed class ItemPageRelatedItemRow
     public decimal? ChangePercent7Days { get; init; }
 
     public string? RarityName { get; init; }
+
+    public string? AttributesJson { get; init; }
 }

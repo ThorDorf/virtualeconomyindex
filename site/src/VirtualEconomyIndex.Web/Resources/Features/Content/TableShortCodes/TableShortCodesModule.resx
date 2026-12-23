@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="MarketplaceFeesCaption" xml:space="preserve"><value>Fees of every marketplace the site shows</value></data>
   <data name="MarketplaceFeesSource" xml:space="preserve"><value>Source: the fee page of each marketplace. Last fee check: {0}. A fee nobody has checked yet reads “Not confirmed”.</value></data>
-  <data name="MarketplacePriceLevelsCaption" xml:space="preserve"><value>Items priced and lowest prices by marketplace</value></data>
+  <data name="MarketplacePriceLevelsCaption" xml:space="preserve"><value>Counter-Strike 2 items priced and lowest prices by marketplace</value></data>
   <data name="MarketplacePriceLevelsSource" xml:space="preserve"><value>Source: the lowest asks collected by this site. Last collected {0}.</value></data>
   <data name="CaseReturnsCaption" xml:space="preserve"><value>Expected value and return on investment by case</value></data>
   <data name="CaseReturnsSource" xml:space="preserve"><value>Source: this site’s case valuation, from the official odds and current reference prices. Calculated {0}.</value></data>
@@ -54,6 +54,7 @@
   <data name="CheapestCaption" xml:space="preserve"><value>Lowest prices of all items</value></data>
   <data name="CheapestCategoryCaption" xml:space="preserve"><value>{0}: the lowest prices</value></data>
   <data name="MostExpensiveCaption" xml:space="preserve"><value>Highest prices of all items</value></data>
+  <data name="MostExpensiveNamedCaption" xml:space="preserve"><value>Every version we follow, the most expensive first</value></data>
   <data name="MostExpensiveCategoryCaption" xml:space="preserve"><value>{0}: the highest prices</value></data>
   <data name="PriceRankingSource" xml:space="preserve"><value>Ranked by this site’s reference price, only items sold on several marketplaces. The lowest price is before buyer fees. Last updated {0}.</value></data>
   <data name="ColumnAskedOn" xml:space="preserve"><value>Where</value></data>

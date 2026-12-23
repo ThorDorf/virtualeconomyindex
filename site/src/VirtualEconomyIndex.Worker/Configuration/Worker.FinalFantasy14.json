@@ -33,13 +33,24 @@
     }
   },
   "Movers": {
-    "MinimumTradedDays": {
-      "ffxiv": 25
+    "Games": {
+      "ffxiv": {
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0,
+        "MinimumTradedDays": 25,
+        "MinimumDailyTradedValue": 250000
+      }
     }
   },
   "HistoryBackcast": {
     "SourcePriority": {
       "40": "UniversalisSales"
+    },
+    "SourceRules": {
+      "UniversalisSales": {
+        "WindowDays": 5,
+        "MaximumAnchorDistanceDays": 7
+      }
     }
   },
   "IndexationGate": {

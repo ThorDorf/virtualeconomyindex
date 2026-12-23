@@ -14,6 +14,9 @@ public sealed class AdvertisingOptions
 
     public AdvertisingNetworkName Network { get; set; } = AdvertisingNetworkName.None;
 
+    /// <summary>Whether pages load the script of an advertising network.</summary>
+    public bool ShowsNetwork => Enabled && Network != AdvertisingNetworkName.None;
+
     /// <summary>Whether a visitor who declined cookies still gets advertisements without personal data. Needs a legal check first.</summary>
     public bool ServeWithoutConsent { get; set; }
 

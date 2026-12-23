@@ -7,7 +7,10 @@ public sealed class SourceHistoryImportJobOptions
 {
     public const string SectionName = "SourceHistoryImport";
 
-    /// <summary>The game whose variants are imported (<c>games.slug</c>). Every registered history client serves this game.</summary>
+    /// <summary>
+    /// The main game (<c>games.slug</c>). Every registered history client serves it; the other games of a source are listed in
+    /// <c>Connectors:&lt;SourceName&gt;:Games</c> and share its rate limit.
+    /// </summary>
     [Required]
     public string GameSlug { get; set; } = string.Empty;
 
@@ -53,4 +56,12 @@ public sealed class SourceHistoryImportJobOptions
     /// </summary>
     [Range(1, 50)]
     public int MinimumMarketplacesOfFirstVariants { get; set; }
+
+    /// <summary>The most items of each other game whose daily series are imported: those sold most in the last 30 days.</summary>
+    [Range(1, 100000)]
+    public int MaximumItemsOfOtherGames { get; set; }
+
+    /// <summary>After this many requests for the main game a source spends one on another game. When the walk of the main game is complete, the others get every request.</summary>
+    [Range(1, 1000)]
+    public int MainGameRequestsPerOtherGameRequest { get; set; }
 }

@@ -1,6 +1,7 @@
 @* Currencies on one scale. Without the script it is a list of links with prices; the script turns the rungs into buttons. *@
 @model VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder.CurrencyLadderModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder.CurrencyLadderModel> Text
+<require-style name="currency-ladder" />
 @{
   var isBetween = false;
 }
@@ -8,7 +9,7 @@
 <section class="page-section currency-ladder" aria-labelledby="currency-ladder-heading" data-item-tint="@Model.Tint" data-enhance="currency-ladder">
   <div class="currency-ladder__answer">
     <h2 id="currency-ladder-heading" class="currency-ladder__heading">@Text["Heading"]</h2>
-    <p class="currency-ladder__sentence" aria-live="polite">
+    <p class="currency-ladder__sentence" aria-live="polite" aria-atomic="true">
       1 <a data-upper href="@Model.Upper.Path">@Model.Upper.Name</a> @Text["IsWorth"] <strong class="numeric" data-amount>@Model.AmountText</strong> <a data-lower href="@Model.Lower.Path">@(Model.AmountText == "1" ? Model.Lower.Name : Model.Lower.Plural)</a>
     </p>
     <p class="currency-ladder__note"><span data-hint hidden>@Text["Hint"] </span>@Text["Note"]</p>

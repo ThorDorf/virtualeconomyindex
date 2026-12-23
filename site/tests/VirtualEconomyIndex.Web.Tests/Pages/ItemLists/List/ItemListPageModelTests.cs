@@ -213,7 +213,9 @@ public sealed class ItemListPageModelTests : IDisposable
         Assert.Equal(-8m, model.Body.Stage.ChangePercent);
         Assert.Equal("$2.00", model.Body.Stage.Number);
         Assert.Equal("/cs2/items/ak-47-slate/", model.Body.Stage.ActionUrl);
-        Assert.Null(filtered.Body.Stage.ImageKey);
+
+        // A filtered list tells no change, but its first item still gives the page a face.
+        Assert.Equal("redline", filtered.Body.Stage.ImageKey);
         Assert.Null(filtered.Body.Stage.Number);
     }
 

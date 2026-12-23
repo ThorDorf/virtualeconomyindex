@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -34,8 +35,17 @@ public sealed class MarketMapBuilder(
             return null;
         }
 
-        var known = Ranges.Where(candidate => shown.Any(item => Change(item, candidate) is not null)).ToList();
+        // While most items have no older price yet, a grey map with a few coloured tiles would say nothing.
+        var known = Ranges.Where(candidate => shown.Count(item => Change(item, candidate) is not null) * 2 >= shown.Count).ToList();
         var used = !isRangeChosen && known.Count > 0 && !known.Contains(range) ? known[^1] : range;
+        if (known.Contains(used))
+        {
+            // A tile without a change says nothing, so it is left out, or stands last and small where the map needs it.
+            var withChange = shown.Where(item => Change(item, used) is not null).ToList();
+            shown = withChange.Count >= options.Value.MarketMapMinimumItemCount ? withChange : [.. withChange, .. shown.Except(withChange)];
+        }
+
+        shown = shown[..^((shown.Count - options.Value.MarketMapMinimumItemCount) % options.Value.MarketMapSmallTilesPerRow)];
         var path = GameHubPaths.Hub(gameSlug);
         var choices = known.Count < 2
             ? []
@@ -44,7 +54,8 @@ public sealed class MarketMapBuilder(
                 candidate == ChartRangeLinks.Default ? path : path + "?" + ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(candidate),
                 candidate == used)).ToList();
 
-        return new MarketMapModel(shown.Select(item => Tile(item, used)).ToList(), choices, known.Contains(used));
+        var hasChanges = known.Contains(used);
+        return new MarketMapModel(shown.Select(item => Tile(item, hasChanges ? Change(item, used) : null)).ToList(), choices, hasChanges ? text["Caption", text["Period" + used].Value].Value : text["CaptionWithoutChanges"].Value);
     }
 
     /// <summary>Items from the cheapest to the most expensive with the quick choices of the game; null when there are too few to choose from.</summary>
@@ -74,7 +85,8 @@ public sealed class MarketMapBuilder(
                 string.IsNullOrWhiteSpace(item.ImageSourceUrl) ? null : item.ImageSourceUrl,
                 formatter.FormatPrice(item.Price.Amount),
                 IsStart: ReferenceEquals(item, start),
-                ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.ImageSourceUrl, gameSlug)))).ToList(),
+                ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.ImageSourceUrl, gameSlug)),
+                VariantLabels.Shown(item.VersionLabel))).ToList(),
             quickPrices
                 .Select(price => (Price: price, Item: Nearest(row, price)))
                 .Where(choice => IsAbout(choice.Item.Price.Amount, choice.Price))
@@ -108,6 +120,15 @@ public sealed class MarketMapBuilder(
             .ToList();
     }
 
+    /// <summary>One tile, coloured by its change.</summary>
+    public MarketMapTile CreateTile(string name, string path, string? imageKey, decimal? changePercent, string? priceText = null) => new(
+        name,
+        path,
+        imageKey,
+        changePercent is null ? null : formatter.FormatChangePercent(changePercent),
+        changePercent is { } percent ? Step(percent) : null,
+        priceText);
+
     private static MarketMapItemReadModel Nearest(List<MarketMapItemReadModel> items, decimal price) =>
         items.MinBy(item => Math.Abs(item.Price.Amount - price))!;
 
@@ -121,17 +142,7 @@ public sealed class MarketMapBuilder(
         _ => item.ChangePercent90Days,
     };
 
-    private MarketMapTile Tile(MarketMapItemReadModel item, ChartRange range)
-    {
-        var change = Change(item, range);
-        return new MarketMapTile(
-            item.Name,
-            item.PagePath,
-            item.ImageSourceUrl,
-            change is null ? null : formatter.FormatChangePercent(change),
-            change is { } percent ? Step(percent) : null,
-            ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.ImageSourceUrl)));
-    }
+    private MarketMapTile Tile(MarketMapItemReadModel item, decimal? change) => CreateTile(item.Name, item.PagePath, item.ImageSourceUrl, change);
 
     private int Step(decimal changePercent)
     {

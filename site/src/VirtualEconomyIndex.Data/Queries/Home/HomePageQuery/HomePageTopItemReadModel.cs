@@ -1,6 +1,9 @@
 namespace VirtualEconomyIndex.Data.Queries.Home;
 
-/// <summary>One row of the top items table: an item with the reference price of its default variant.</summary>
+/// <summary>
+/// One row of the top items table: an item with the reference price of its default variant. <see cref="VersionLabel"/>
+/// names that variant.
+/// </summary>
 public sealed record HomePageTopItemReadModel(
     int Rank,
     string GameSlug,
@@ -13,4 +16,5 @@ public sealed record HomePageTopItemReadModel(
     decimal? ChangePercent7Days,
     decimal? ChangePercent30Days,
     decimal ListedValue,
-    int VariantIdentifier);
+    int VariantIdentifier,
+    string? VersionLabel = null);

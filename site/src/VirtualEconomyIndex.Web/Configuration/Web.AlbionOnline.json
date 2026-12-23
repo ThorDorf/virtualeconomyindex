@@ -21,7 +21,6 @@
         "MaximumPriceRatio": 1.5,
         "MinimumTradedDays": 25,
         "FaintAfterMinutes": 720,
-        "OpensPage": true,
         "Currency": "silver",
         "FractionDigits": 0,
         "Width": 800,

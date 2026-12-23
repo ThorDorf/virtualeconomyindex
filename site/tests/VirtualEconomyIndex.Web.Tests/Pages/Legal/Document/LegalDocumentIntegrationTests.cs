@@ -2,7 +2,6 @@ using System.Net;
 using AngleSharp.Html.Parser;
 using MySqlConnector;
 using VirtualEconomyIndex.Web.Components.AdvertisingSlot;
-using VirtualEconomyIndex.Web.Features.Advertising.Options;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Testing;
 
@@ -88,7 +87,9 @@ public sealed class LegalDocumentIntegrationTests : IAsyncLifetime
             ["Content:RootDirectory"] = contentRoot,
             ["Ingestion:UserAgent"] = UserAgent,
             ["Advertising:Enabled"] = "true",
-            ["Advertising:Network"] = nameof(AdvertisingNetworkName.None),
+            ["Advertising:Network"] = "AdSense",
+            ["Advertising:Networks:AdSense:PublisherIdentifier"] = "pub-0000000000000000",
+            ["Advertising:Networks:AdSense:AdUnitIdentifier"] = "1234567890",
         };
         foreach (var slotName in Enum.GetNames<AdvertisingSlotName>())
         {

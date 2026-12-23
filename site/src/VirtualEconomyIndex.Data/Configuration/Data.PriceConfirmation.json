@@ -1,0 +1,8 @@
+{
+  "PriceConfirmation": {
+    "AlwaysShownPercent": 20,
+    "MaximumDayStepPercent": 40,
+    "MinimumMovedDays": 5,
+    "MinimumMovePercent": 1
+  }
+}
