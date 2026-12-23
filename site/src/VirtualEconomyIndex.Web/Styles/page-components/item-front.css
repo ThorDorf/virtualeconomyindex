@@ -218,6 +218,15 @@
   clip-path: none;
 }
 
+/* A little darker than elsewhere, or red could not be read on a pink ground. */
+.item-front .price-display__change--gain {
+  color: color-mix(in oklch, var(--color-gain) 85%, var(--color-ink));
+}
+
+.item-front .price-display__change--loss {
+  color: color-mix(in oklch, var(--color-loss) 85%, var(--color-ink));
+}
+
 /* On the exact colour of an item, such as a dye, only ink can be read. */
 .item-front:is([data-colour-ink="light"], [data-colour-ink="dark"]) :is(.price-display__change, .price-display[class] .price-display__value) {
   color: var(--color-ink);
