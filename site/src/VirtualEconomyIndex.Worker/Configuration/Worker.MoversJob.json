@@ -15,8 +15,83 @@
       "osrs": {
         "MinimumPrice": 1000,
         "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 40,
         "MinimumDailyTradedValue": 20000000,
         "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+      },
+      "rs3": {
+        "MinimumPrice": 1000,
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 40,
+        "MinimumTradedDays": 25,
+        "MinimumDailyTradedValue": 200000000,
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+      },
+      "gw2": {
+        "MinimumPrice": 100,
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 20,
+        "MinimumTradedDays": 25,
+        "MinimumDailyTradedValue": 2500000,
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+      },
+      "warframe": {
+        "MinimumPrice": 5,
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0,
+        "MinimumTradedDays": 25,
+        "MinimumDailyTradedValue": 500,
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+      },
+      "poe": {
+        "MinimumPrice": 20,
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0,
+        "MinimumTradedDays": 28,
+        "MaximumChangePercent": 500,
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 2 }
+      },
+      "poe2": {
+        "MinimumPrice": 10,
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0,
+        "MinimumTradedDays": 10,
+        "MaximumChangePercent": 400,
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 2 }
+      },
+      "hypixel-skyblock": {
+        "MinimumPrice": 1000,
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 60,
+        "MaximumChangePercent": 500,
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+      },
+      "rust": {
+        "MinimumMarketplaces": 2,
+        "MinimumLiquidityScore": 40
+      },
+      "dota2": {
+        "MinimumMarketplaces": 2,
+        "MinimumLiquidityScore": 40
+      },
+      "tf2": {
+        "MinimumMarketplaces": 2,
+        "MinimumLiquidityScore": 25
+      },
+      "mtg": {
+        "MinimumPrice": 2,
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0
+      },
+      "pokemon": {
+        "MinimumPrice": 5,
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0
+      },
+      "yu-gi-oh": {
+        "MinimumPrice": 5,
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0
       }
     }
   }

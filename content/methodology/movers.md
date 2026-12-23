@@ -38,15 +38,16 @@ The lists rank the [price change](/methodology/price-change/) over 24 hours, 7 d
 Where several marketplaces sell the items of a game, an item is listed when:
 
 - it costs at least $1.00;
-- at least 3 marketplaces have a current price;
-- its [liquidity score](/methodology/liquidity-score/) is at least 40;
-- its price has no low-confidence badge.
+- at least 3 marketplaces have a current price, or 2 in a game with fewer marketplaces;
+- its [liquidity score](/methodology/liquidity-score/) is at least 40, or 25 in a game with few offers;
+- where 3 marketplaces are needed, its price has no low-confidence badge.
 
-A game with its own exchange has limits of its own, because there one careless trade can set a price. An item must then be traded often enough for its price to mean something.
+A game with a single price source has limits of its own, because there one careless trade can set a price. An item must then cost more than small change and trade often enough for its price to mean something. Some sources give no trade counts. There a card needs a price that moved over several days, and an item of an exchange needs many offers.
 
 ## Edge cases
 
 - **No earlier price.** The item is left out.
+- **Impossible changes.** Where an exchange gives no trade counts for past days, a rise to more than about five times the price and a fall of the same size are left out. They usually come from one odd trade.
 - **Your own filters.** They shorten the list and never change its order.
 
 ## Worked example

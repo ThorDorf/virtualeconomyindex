@@ -12,10 +12,16 @@ public sealed record MoverCandidate(
     decimal? ChangePercent24Hours,
     decimal? ChangePercent7Days,
     decimal? ChangePercent30Days,
-    MoverPriceRanges? Ranges = null)
+    MoverPriceRanges? Ranges = null,
+    int? MaximumChangePercent = null)
 {
-    /// <summary>The change in a window, or null when it is unknown or its prices do not hold (<see cref="MoverPriceRanges"/>).</summary>
-    public decimal? ChangeFor(string windowKey) => Ranges is null || IsSteady(windowKey) ? StoredChangeFor(windowKey) : null;
+    /// <summary>The change in a window, or null when it is unknown, too large, or its prices do not hold (<see cref="MoverPriceRanges"/>).</summary>
+    public decimal? ChangeFor(string windowKey) =>
+        StoredChangeFor(windowKey) is { } change
+            && (MaximumChangePercent is not { } maximum || (change <= maximum && change >= -100m * maximum / (100m + maximum)))
+            && (Ranges is null || IsSteady(windowKey))
+                ? change
+                : null;
 
     private bool IsSteady(string windowKey)
     {

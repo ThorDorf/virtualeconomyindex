@@ -82,12 +82,38 @@ public sealed class MoversJobTests
     }
 
     [Fact]
-    public void Old_School_RuneScape_has_its_own_filters_and_every_other_game_the_shared_ones()
+    public void Counter_Strike_2_has_the_shared_filters_and_Old_School_RuneScape_its_own()
     {
         var options = Options(Fragment());
 
         Assert.Equal(new MoversRules(1.00m, 3, 40), options.RulesOf("cs2"));
         Assert.Equal(new MoversRules(1000m, 1, 40, 20_000_000m, new MoversSteadyPriceOptions()), options.RulesOf("osrs"));
+    }
+
+    /// <summary>With the shared filters the lists of a game with one price source stay empty, so every new game chooses its own.</summary>
+    [Fact]
+    public void Every_game_but_Counter_Strike_2_has_filters_of_its_own_that_fit_its_price_sources()
+    {
+        var configuration = ShippedConfiguration();
+        var options = Options(configuration);
+        var sources = configuration.GetSection("Connectors").GetChildren()
+            .Select(connector => connector["GameSlug"])
+            .Where(slug => slug is not null)
+            .CountBy(slug => slug!)
+            .ToDictionary(StringComparer.Ordinal);
+        var games = sources.Keys
+            .Concat(configuration.GetSection("GameRelease:Games").GetChildren().Select(game => game.Key))
+            .Distinct(StringComparer.Ordinal)
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Contains("mtg", games);
+        Assert.Contains("rust", games);
+        Assert.Empty(games.Except(options.Games.Keys));
+        Assert.All(options.Games, game => Assert.NotNull(game.Value.MinimumMarketplaces));
+        Assert.All(options.Games, game => Assert.NotNull(game.Value.MinimumLiquidityScore));
+        Assert.All(["rust", "dota2", "tf2"], game => Assert.Equal(2, options.RulesOf(game).MinimumMarketplaces));
+        Assert.All(sources, game => Assert.InRange(options.RulesOf(game.Key).MinimumMarketplaces, 1, game.Value));
     }
 
     [Fact]
@@ -132,6 +158,14 @@ public sealed class MoversJobTests
         Assert.Null(candidate.ChangeFor(MoversWindowKeys.Days30));
     }
 
+    [Theory]
+    [InlineData(500, true)]
+    [InlineData(501, false)]
+    [InlineData(-83, true)]
+    [InlineData(-84, false)]
+    public void A_change_above_the_largest_believed_one_is_left_out(int change, bool counts) =>
+        Assert.Equal(counts ? change : null, (Candidate(1, 10m, change) with { MaximumChangePercent = 500 }).ChangeFor(MoversWindowKeys.Hours24));
+
     [Fact]
     public void An_unknown_window_key_fails_validation()
     {
@@ -155,6 +189,17 @@ public sealed class MoversJobTests
 
     private static MoverCandidate Candidate(int variant, decimal price, decimal? change24Hours) =>
         new(1, variant, price, change24Hours, null, null);
+
+    private static IConfiguration ShippedConfiguration()
+    {
+        var builder = new ConfigurationBuilder();
+        foreach (var path in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Configuration"), "*.json"))
+        {
+            builder.AddJsonFile(path, optional: false);
+        }
+
+        return builder.Build();
+    }
 
     private static IConfiguration Fragment() => new ConfigurationBuilder()
         .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.MoversJob.json"), optional: false)
