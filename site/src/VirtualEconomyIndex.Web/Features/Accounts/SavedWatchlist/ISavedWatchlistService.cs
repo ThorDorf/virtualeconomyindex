@@ -11,12 +11,14 @@ public interface ISavedWatchlistService
     /// <param name="userIdentifier">The account.</param>
     /// <param name="entries">The list of the browser.</param>
     /// <param name="knownPaths">The list as the last call for this account left it in the browser; empty the first time.</param>
+    /// <param name="knownQuantities">How many there were of them then. A number that the browser changed since wins, any other is as the account says.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The list for the browser, or null when the account no longer exists.</returns>
     Task<IReadOnlyList<SavedWatchlistEntry>?> MergeAsync(
         long userIdentifier,
         IReadOnlyList<SavedWatchlistEntry> entries,
         IReadOnlyList<string> knownPaths,
+        IReadOnlyDictionary<string, decimal> knownQuantities,
         CancellationToken cancellationToken);
 
     /// <summary>The list of the account, oldest entry first.</summary>

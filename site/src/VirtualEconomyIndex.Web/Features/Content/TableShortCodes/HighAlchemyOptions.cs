@@ -1,3 +1,5 @@
+using VirtualEconomyIndex.Data.Queries.Pricing;
+
 namespace VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 
 /// <summary>The rules of High Level Alchemy in one game.</summary>
@@ -17,4 +19,11 @@ public sealed class HighAlchemyOptions
     /// was sold once by mistake and cannot be bought for that.
     /// </summary>
     public decimal MaximumProfitPercent { get; set; }
+
+    /// <summary>False for a profit too good to be true.</summary>
+    public bool IsBelievable(HighAlchemyItemReadModel item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return item.ProfitPerCast <= item.Price * MaximumProfitPercent / 100m;
+    }
 }

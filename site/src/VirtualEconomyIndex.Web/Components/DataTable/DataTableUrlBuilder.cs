@@ -22,16 +22,17 @@ public static class DataTableUrlBuilder
         direction == SortDirection.Descending ? DescendingValue : AscendingValue;
 
     /// <summary>
-    /// The link of a sortable header: the active column toggles its direction, any other column sorts ascending.
+    /// The link of a sortable header: the active column toggles its direction, any other column sorts ascending, or descending when <paramref name="descendingFirst"/> is true.
     /// </summary>
-    public static string SortUrl(string path, QueryString query, string columnKey, SortState? current)
+    public static string SortUrl(string path, QueryString query, string columnKey, SortState? current, bool descendingFirst = false)
     {
         ArgumentException.ThrowIfNullOrEmpty(columnKey);
 
-        var direction = current is not null && string.Equals(current.Key, columnKey, StringComparison.Ordinal)
-            && current.Direction == SortDirection.Ascending
-                ? SortDirection.Descending
-                : SortDirection.Ascending;
+        var first = descendingFirst ? SortDirection.Descending : SortDirection.Ascending;
+        var second = descendingFirst ? SortDirection.Ascending : SortDirection.Descending;
+        var direction = current is not null && string.Equals(current.Key, columnKey, StringComparison.Ordinal) && current.Direction == first
+            ? second
+            : first;
 
         return Build(path, query, [SortParameter, DirectionParameter], [(SortParameter, columnKey), (DirectionParameter, DirectionValue(direction))]);
     }

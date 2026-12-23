@@ -257,3 +257,18 @@
     max-height: calc(100svh - 56px - 130px);
   }
 }
+
+.my-items__keep {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 480px);
+  text-align: center;
+}
+
+.my-items__keep[hidden] {
+  display: none;
+}
+
+.my-items__keep p {
+  margin: 0;
+}

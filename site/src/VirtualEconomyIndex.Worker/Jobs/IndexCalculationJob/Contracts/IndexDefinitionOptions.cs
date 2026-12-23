@@ -60,6 +60,12 @@ public sealed class IndexDefinitionOptions
     /// </summary>
     public DateOnly? FirstCloseDate { get; set; }
 
+    /// <summary>
+    /// <c>HasNoPastLine</c>: no values are calculated for the days before the index existed, because the source of the older prices
+    /// allows them on our own item pages only, while the values of an index can be downloaded.
+    /// </summary>
+    public bool HasNoPastLine { get; set; }
+
     /// <summary>True when <see cref="Weighting"/> is <see cref="DirectValueWeighting"/> (any letter case, as the configuration sync job reads it).</summary>
     public bool IsDirectValue => string.Equals(Weighting?.Trim(), DirectValueWeighting, StringComparison.OrdinalIgnoreCase);
 

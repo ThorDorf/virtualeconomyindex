@@ -12,7 +12,7 @@ public sealed class DatabaseOptions
 
     /// <summary>
     /// Command timeout of the Entity Framework Core context, in seconds. MySQL ends a reading query of the context itself after the
-    /// same time (<see cref="QueryTimeLimitInterceptor"/>).
+    /// same time (<see cref="QueryHintInterceptor"/>).
     /// </summary>
     [Range(1, 3600)]
     public int CommandTimeoutSeconds { get; set; } = 30;

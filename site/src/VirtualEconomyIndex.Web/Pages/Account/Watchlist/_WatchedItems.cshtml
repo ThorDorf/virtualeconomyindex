@@ -2,34 +2,54 @@
 @model VirtualEconomyIndex.Web.Pages.Account.Watchlist.WatchlistView
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel> Text
 @{
-  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> star = @<vc:watch-button path="@Model.StagePath" alias="@Model.StageAlias" />;
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> actions = @<text><partial name="_Quantity" model="Model.StageItem!" /><vc:watch-button path="@Model.StageItem!.Path" alias="@Model.StageItem.AliasPath" /></text>;
 }
-<vc:stage content="@(Model.StagePath is null ? Model.Stage : Model.Stage with { Extra = star(null) })" />
+@if (Model.Stage is not null)
+{
+  <vc:stage content="@(Model.StageItem is null ? Model.Stage : Model.Stage with { Extra = actions(null) })" />
+}
+else
+{
+  <div data-totals>
+    <vc:stage content="@Model.Totals[0]" />
+    @foreach (var pair in Model.Totals.Skip(1).Chunk(2))
+    {
+      <div class="stage-pair@(pair.Length == 1 ? " stage-pair--single" : null)">
+        @foreach (var total in pair)
+        {
+          <vc:stage content="@total" heading-level="2" />
+        }
+      </div>
+    }
+  </div>
+}
+@if (Model.OwnedTiles.Count > 0)
+{
+  <section class="page-section" aria-labelledby="watchlist-owned-heading">
+    <h2 id="watchlist-owned-heading">@Text["OwnedItemsHeading"]</h2>
+    <p class="item-grid-period">@Text["Period"]</p>
+    <partial name="_WatchedTiles" model="Model.OwnedTiles" />
+    @if (Model.OwnedRows.Count > 0)
+    {
+      <ul class="watchlist__rows">
+        @foreach (var item in Model.OwnedRows)
+        {
+          <li class="watchlist__row" data-watch-card="@item.Path" data-watch-alias="@item.AliasPath" data-watch-name="@item.Name">
+            <span class="watchlist__row-picture" data-item-tint="@VirtualEconomyIndex.Web.Components.ItemTint.ItemTintColour.AttributeValue(item.Tile.TintHue)"><item-image image-key="@item.Tile.ImageKey" alt="" size="128" /></span>
+            <a href="@item.Tile.Url">@item.Name</a>
+            <partial name="_Quantity" model="item" />
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
 @if (Model.Tiles.Count > 0)
 {
   <section class="page-section" aria-labelledby="watchlist-items-heading">
     <h2 id="watchlist-items-heading">@Text["ItemsHeading"]</h2>
     <p class="item-grid-period">@Text["Period"]</p>
-    <ul class="watchlist__items">
-      @foreach (var item in Model.Tiles)
-      {
-        <li class="watchlist__item" data-watch-card="@item.Path" data-watch-alias="@item.AliasPath" data-watch-name="@item.Name">
-          <vc:item-graph-tile content="@item.Tile" />
-          <dl class="watchlist__figures">
-            @if (item.VersionLabel is not null)
-            {
-              <div><dt>@Text["Version"]</dt><dd>@item.VersionLabel</dd></div>
-            }
-            @if (item.ChangeText is not null)
-            {
-              <div><dt>@Text["Last24Hours"]</dt><dd class="numeric">@item.ChangeText</dd></div>
-            }
-            <div><dt>@item.SinceLabel</dt>@if (item.SinceText is not null)
-              {<dd class="numeric">@item.SinceText</dd>}</div>
-          </dl>
-        </li>
-      }
-    </ul>
+    <partial name="_WatchedTiles" model="Model.Tiles" />
   </section>
 }
 @if (Model.Missing.Count > 0)

@@ -1,0 +1,26 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "poe-crafting-orbs": {
+        "Name": "VEI Path of Exile Crafting Orbs Index",
+        "GameSlug": "poe",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 6,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "Currency/CurrencyFractureRare": 1,
+            "Currency/CurrencyRerollRareVeiled": 1,
+            "Currency/CurrencyUpgradeInfluenceMod": 1,
+            "AtlasExiles/ApplyInfluence": 2,
+            "Currency/CurrencyModValues": 5,
+            "Currency/CurrencyRemoveMod": 100
+          }
+        }
+      }
+    }
+  }
+}
