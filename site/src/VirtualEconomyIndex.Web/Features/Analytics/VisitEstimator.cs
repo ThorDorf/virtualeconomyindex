@@ -5,11 +5,10 @@ namespace VirtualEconomyIndex.Web.Features.Analytics;
 /// <summary>
 /// Works out from one request which visit counters it adds to. Nothing is stored on the visitor's device and nothing about the
 /// request is kept, so the numbers are an estimate: a page shown from the browser's own cache is not seen, a reloaded first
-/// page counts as another visit, and a program that behaves like a browser is counted.
+/// page counts as another visit, and a program that behaves exactly like a browser is counted.
 /// </summary>
 public static class VisitEstimator
 {
-    private const string HeadlessBrowserToken = "HeadlessChrome";
     /// <summary>
     /// The header of a request that a script of this site sends for a page it shows inside the open one. It counts the events of
     /// that page and no page view.
@@ -33,19 +32,29 @@ public static class VisitEstimator
     }
 
     /// <summary>The counters a counted page view adds one to; empty when the request does not come from a person opening a page.</summary>
-    public static IReadOnlyList<string> KeysOf(HttpContext context)
+    public static IReadOnlyList<string> KeysOf(HttpContext context, VisitorCheck visitorCheck, VisitSourceReader sourceReader)
     {
         ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(visitorCheck);
+        ArgumentNullException.ThrowIfNull(sourceReader);
 
         var request = context.Request;
         if (IsShownByScript(request))
         {
-            return context.Items[EventItemsKey] is List<string> shown ? shown : [];
+            return context.Items[EventItemsKey] is List<string> shown && !visitorCheck.IsProgram(request) && !OwnVisitCookie.IsSet(request) ? shown : [];
         }
 
-        if (!IsOpenedByPerson(request) || IsReloadOfUnchangedPage(context))
+        if (!IsOpenedInBrowser(request) || IsReloadOfUnchangedPage(context))
         {
             return [];
+        }
+
+        var path = request.Path.Value ?? "/";
+        var previousPath = PreviousPathOnThisSite(request);
+        var isVisitStart = previousPath is null && !IsFetchSite(request, "same-origin");
+        if (visitorCheck.IsProgram(request) || OwnVisitCookie.IsSet(request))
+        {
+            return !isVisitStart ? [] : [OwnVisitCookie.IsSet(request) ? VisitCounterKeys.LeftOutOwn : VisitCounterKeys.LeftOutPrograms];
         }
 
         var keys = new List<string>();
@@ -54,8 +63,6 @@ public static class VisitEstimator
             keys.AddRange(events);
         }
 
-        var path = request.Path.Value ?? "/";
-        var previousPath = PreviousPathOnThisSite(request);
         if (string.Equals(previousPath, path, StringComparison.OrdinalIgnoreCase))
         {
             return keys;
@@ -67,11 +74,13 @@ public static class VisitEstimator
         if (previousPath is not null)
         {
             keys.Add(VisitCounterKeys.OpenedFrom(VisitPageTypeMapper.Map(previousPath)));
+            keys.Add(VisitCounterKeys.NextPage(path));
         }
-        else if (!string.Equals(request.Headers["Sec-Fetch-Site"].ToString(), "same-origin", StringComparison.OrdinalIgnoreCase))
+        else if (isVisitStart)
         {
             keys.Add(VisitCounterKeys.Entries);
             keys.Add(VisitCounterKeys.EntriesOn(type));
+            keys.Add(VisitCounterKeys.LandedOn(sourceReader.Read(request), path));
         }
 
         return keys;
@@ -81,17 +90,18 @@ public static class VisitEstimator
     /// Every current browser marks the opening of a page with <c>Sec-Fetch-Mode: navigate</c>; most crawlers and scripts do not
     /// send it. A page that is only fetched ahead carries a purpose, and a page inside a frame has another destination.
     /// </summary>
-    private static bool IsOpenedByPerson(HttpRequest request) =>
+    private static bool IsOpenedInBrowser(HttpRequest request) =>
         string.Equals(request.Headers["Sec-Fetch-Mode"].ToString(), "navigate", StringComparison.OrdinalIgnoreCase)
         && string.Equals(request.Headers["Sec-Fetch-Dest"].ToString(), "document", StringComparison.OrdinalIgnoreCase)
-        && string.IsNullOrEmpty(request.Headers["Sec-Purpose"].ToString())
-        && !request.Headers.UserAgent.ToString().Contains(HeadlessBrowserToken, StringComparison.OrdinalIgnoreCase);
+        && string.IsNullOrEmpty(request.Headers["Sec-Purpose"].ToString());
 
     /// <summary>Browsers do not let a page set the <c>Sec-Fetch</c> headers, so another site cannot send this.</summary>
     private static bool IsShownByScript(HttpRequest request) =>
         request.Headers.ContainsKey(ShownByScriptHeader)
-        && string.Equals(request.Headers["Sec-Fetch-Site"].ToString(), "same-origin", StringComparison.OrdinalIgnoreCase)
-        && !request.Headers.UserAgent.ToString().Contains(HeadlessBrowserToken, StringComparison.OrdinalIgnoreCase);
+        && IsFetchSite(request, "same-origin");
+
+    private static bool IsFetchSite(HttpRequest request, string site) =>
+        string.Equals(request.Headers["Sec-Fetch-Site"].ToString(), site, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// An unchanged page that the browser asked for again answers 304. Someone coming back to it is a visit; someone reloading

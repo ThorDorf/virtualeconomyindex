@@ -30,12 +30,18 @@ public sealed class PageViewCounterStore
     public IReadOnlyList<(DateOnly Day, string SourceKey, long Count)> Take()
     {
         var taken = new List<(DateOnly Day, string SourceKey, long Count)>();
+        var newestDay = totals.IsEmpty ? default : totals.Keys.Max(static key => key.Day);
         foreach (var ((day, sourceKey), box) in totals)
         {
             var count = Interlocked.Exchange(ref box.Value, 0);
             if (count > 0)
             {
                 taken.Add((day, sourceKey, count));
+            }
+            else if (day < newestDay)
+            {
+                // A finished day gets no more counts, and there is one key per page that was opened.
+                totals.TryRemove((day, sourceKey), out _);
             }
         }
 
