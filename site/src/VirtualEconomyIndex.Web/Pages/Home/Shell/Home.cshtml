@@ -23,7 +23,6 @@
     var opening = Model.OpeningGame;
     var hasLine = opening?.Star?.Line.Count > 1;
 }
-<require-style name="game-light" />
 <require-style name="home" />
 <require-style name="home-return" />
 <require-script name="daily-game" />
@@ -81,7 +80,7 @@
     <nav class="home-games" aria-label="@Text["GamesLabel"]">
         @foreach (var game in Model.Games)
         {
-            <a href="@game.Path" class="@(ReferenceEquals(game, opening) ? "is-shown" : null)" data-light="@game.LightHue" data-game="@game.Slug" data-line="@(game.Star is null ? null : string.Join(' ', game.Star.Line))" data-days="@(game.Star is null ? null : string.Join('|', game.Star.DayPrices))"><span class="home-games__icon@(game.FillsTile ? " home-games__icon--filled" : null)">@if (game.ImageKey is not null)
+            <a href="@game.Path" class="@(ReferenceEquals(game, opening) ? "is-shown" : null)" data-light="@game.LightHue" data-game="@game.Slug" data-line="@(game.Star is null ? null : string.Join(' ', game.Star.Line))" data-days="@(game.Star is null ? null : string.Join('|', game.Star.DayPrices))"><span class="game-icon@(game.FillsTile ? " game-icon--filled" : null)">@if (game.ImageKey is not null)
             {<item-image image-key="@game.ImageKey" alt="" size="128" />}</span><span>@game.Name</span></a>
         }
     </nav>

@@ -1,0 +1,13 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@using VirtualEconomyIndex.Web.Components.TagHelpers
+@model VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderViewModel
+@* The pages that have no word of their own in the bar. *@
+<details class="more-links" data-enhance="menu">
+  <summary class="site-header__link"><icon name="@IconNames.Menu" size="24" />@Model.MoreLabel</summary>
+  <ul class="more-links__panel">
+    @foreach (var link in Model.MoreLinks)
+    {
+        <li><a href="@link.Path" aria-current="@(link.IsCurrent ? "page" : null)">@link.Text</a></li>
+    }
+  </ul>
+</details>

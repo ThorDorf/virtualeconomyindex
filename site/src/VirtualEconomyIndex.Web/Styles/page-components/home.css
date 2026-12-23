@@ -244,40 +244,17 @@ body:has(.home-stage) {
   transition: color 0.3s;
 }
 
-.home-games__icon {
-  display: grid;
-  grid-template: 100% / 100%;
-  place-items: center;
+.home-games .game-icon {
   width: 56px;
   height: 56px;
-  overflow: hidden;
-  border-radius: 23%;
-  background: linear-gradient(160deg, oklch(0.93 0.05 var(--light-hue)), oklch(0.74 0.11 var(--light-hue)));
   transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.25, 1), box-shadow 0.3s;
-}
-
-.home-games .item-image {
-  width: 84%;
-  height: 80%;
-  border-radius: 0;
-  background: transparent;
-  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.3));
-  image-rendering: auto;
-}
-
-.home-games__icon--filled .item-image {
-  width: 100%;
-  height: 100%;
-  filter: none;
-  mask: none;
-  object-fit: cover;
 }
 
 .home-games .is-shown {
   color: #fff;
 }
 
-.home-games .is-shown .home-games__icon {
+.home-games .is-shown .game-icon {
   box-shadow: 0 0 0 3px var(--ground), 0 0 0 5.5px #fff;
 }
 
@@ -361,12 +338,12 @@ body:has(.home-stage) {
     font-size: 0.875rem;
   }
 
-  .home-games__icon {
+  .home-games .game-icon {
     width: 62px;
     height: 62px;
   }
 
-  .home-games a:hover .home-games__icon {
+  .home-games a:hover .game-icon {
     scale: 1.1;
   }
 }
@@ -387,7 +364,7 @@ body:has(.home-stage) {
     font-size: clamp(0.75rem, 0.94vw, 1rem);
   }
 
-  .home-games__icon {
+  .home-games .game-icon {
     width: clamp(48px, 4.3vw, 84px);
     height: clamp(48px, 4.3vw, 84px);
   }
@@ -408,6 +385,11 @@ body:has(.home-stage) {
 
 .home-return > a[hidden] {
   display: none;
+}
+
+/* The question about cookies stands over the foot of the window; the games stay above it. */
+body:has(.consent-banner:not([hidden])) .home-games {
+  padding-block-end: 92px;
 }
 
 /* What the money buys. */

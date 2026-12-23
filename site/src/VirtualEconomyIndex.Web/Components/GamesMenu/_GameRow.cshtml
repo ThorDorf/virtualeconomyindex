@@ -2,6 +2,7 @@
 @using VirtualEconomyIndex.Web.Components.GamesMenu
 @model IReadOnlyList<GamesMenuGame>
 @* The games as pictures, each leading to its own page of the same kind. *@
+<require-style name="game-tiles" />
 <ul class="games-menu__games games-menu__games--in-page">
   @foreach (var game in Model)
   {
