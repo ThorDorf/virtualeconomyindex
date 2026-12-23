@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries.Pricing;
@@ -34,6 +35,7 @@ public sealed class IndexModel(INewsletterService newsletterService, WeeklyEmail
         IsSent = sent == 1;
         if (!IsSent)
         {
+            Email = User.FindFirstValue(ClaimTypes.Email);
             await ReadMovesAsync(cancellationToken);
         }
 

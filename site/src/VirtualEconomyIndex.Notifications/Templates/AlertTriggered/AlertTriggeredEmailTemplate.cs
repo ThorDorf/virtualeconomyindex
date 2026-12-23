@@ -31,13 +31,22 @@ public sealed class AlertTriggeredEmailTemplate(
     public NotificationMessage Render(string recipientAddress, JsonElement payload)
     {
         var values = NotificationPayload.Read<AlertTriggeredPayload>(payload);
-        var heading = text[(values.PriceBasis == AlertPriceBasis.LowestAsk ? "HeadingLowest." : "Heading.") + values.ConditionType, values.ItemName, values.ThresholdText].Value;
+        var isAboutLowestAsk = values.PriceBasis == AlertPriceBasis.LowestAsk;
+        var isAboutPrice = values.ConditionType is AlertConditionType.PriceBelow or AlertConditionType.PriceAbove;
+        // The price it reached, not the price asked for: the two differ when it moved past in one step.
+        var reached = (isAboutPrice ? isAboutLowestAsk ? values.LowestAskText : values.ReferencePriceText : null) ?? values.ThresholdText;
+        var heading = text[(isAboutLowestAsk ? "HeadingLowest." : "Heading.") + values.ConditionType, values.ItemName, reached].Value;
         if (values.WindowKey is not null)
         {
             heading += text["Window." + values.WindowKey].Value;
         }
 
         var paragraphs = new List<string>();
+        if (isAboutPrice)
+        {
+            paragraphs.Add(text["AskedFor", values.ThresholdText].Value);
+        }
+
         if (values is { ReferencePriceText: { } referencePrice, ReferencePriceAtUtc: { } calculatedAtUtc })
         {
             paragraphs.Add(values.ChangeText is null
@@ -58,9 +67,18 @@ public sealed class AlertTriggeredEmailTemplate(
             paragraphs,
             new EmailLink(text["ViewItem"].Value, settings.BuildUrl(values.ItemPath + CampaignQuery)),
             [new EmailLink(text["ManageAlerts"].Value, settings.BuildUrl(ManageAlertsPath + CampaignQuery))],
-            text[values.IsRepeating ? "FooterRepeating" : "FooterOnce", createdOn].Value);
+            text[values.IsRepeating ? "FooterRepeating" : "FooterOnce", createdOn].Value,
+            PictureUrl(values.PictureAddress));
         return new NotificationMessage(recipientAddress, heading, textBody, htmlBody);
     }
+
+    /// <summary>Null for a stored key that is no address, so that no email shows a broken picture.</summary>
+    private string? PictureUrl(string? address) => address switch
+    {
+        ['/', ..] => options.Value.BuildUrl(address),
+        not null when address.StartsWith("https://", StringComparison.Ordinal) => address,
+        _ => null,
+    };
 
     private static string Time(DateTime value) => value.ToString(TimeFormat, Culture);
 }

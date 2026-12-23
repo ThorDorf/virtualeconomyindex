@@ -93,9 +93,9 @@
 /* Without a line to stand on, the picture has the card to itself. */
 .alert-card:not(:has(.alert-graph)) .alert-card__image {
   inset-block: auto calc(var(--spacing) * 4);
-  inset-inline: 10%;
-  width: 80%;
-  height: 62%;
+  inset-inline: auto 5%;
+  width: 62%;
+  height: 58%;
 }
 
 .alert-card .alert-graph {
@@ -313,6 +313,7 @@
 }
 
 .alert-list__detail {
+  white-space: normal;
   color: var(--color-ink-secondary);
 }
 
@@ -328,6 +329,9 @@
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
+
+  /* The words of the buttons start where the picture starts. */
+  margin-inline-start: calc(var(--spacing) * -5);
 }
 
 .alert-list__notice {
