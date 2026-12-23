@@ -24,7 +24,7 @@
 }
 
 .home-opening__lead {
-  margin: calc(var(--spacing) * 4) 0 calc(var(--spacing) * 6);
+  margin: calc(var(--spacing) * 3) 0 0;
   font-size: 1.1875rem;
   line-height: 1.4;
 }
@@ -70,29 +70,117 @@
   text-underline-offset: 0.3em;
 }
 
-.home-opening__answer {
+/* The guess: tap a price and the answer appears, without a script. */
+.home-guess {
   display: grid;
   justify-items: center;
-  color: var(--color-ink);
+  margin: 0;
   text-align: center;
-  text-decoration: none;
 }
 
-.home-opening__answer .item-image {
+.home-guess .item-image {
   width: 100%;
   height: auto;
-  max-height: 24rem;
-  aspect-ratio: 4 / 3;
+  max-height: 20rem;
+  aspect-ratio: 5 / 3;
   background: transparent;
   object-fit: contain;
   filter: drop-shadow(0 24px 22px rgb(0 0 0 / 0.26));
 }
 
-.home-opening__price {
-  font-size: clamp(2.25rem, 4vw, 3.5rem);
-  line-height: 1.1;
+.home-guess p {
+  margin: 0;
+}
+
+.home-guess .home-guess__name {
+  margin-block: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  font-size: var(--text-heading-4);
+  font-weight: 600;
+}
+
+.home-guess__prices {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: calc(var(--spacing) * 2);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.home-guess__prices label {
+  display: grid;
+  place-items: center;
+  min-height: 60px;
+  border-radius: var(--radius-full);
+  background: var(--color-canvas);
+  font-size: clamp(1.125rem, 4.6vw, 1.375rem);
   font-weight: 650;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  transition: scale var(--duration-base) var(--ease-standard);
+}
+
+.home-guess__prices label:active {
+  scale: 0.96;
+}
+
+.home-guess__prices label:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* After a tap: the right price stands out, the others step back. */
+.home-guess:has(:checked) label {
+  opacity: 0.45;
+}
+
+.home-guess:has(:checked) label:has(:checked) {
+  opacity: 1;
+}
+
+.home-guess:has(:checked) .home-guess__right {
+  background: var(--color-action);
+  color: var(--color-on-action);
+  opacity: 1;
+}
+
+.home-guess__result {
+  min-height: 5.5rem;
+  margin-block-start: calc(var(--spacing) * 3);
+  visibility: hidden;
+}
+
+.home-guess:has(:checked) .home-guess__result {
+  visibility: visible;
+}
+
+.home-guess__result p:first-child {
+  font-size: var(--text-heading-3);
+}
+
+.home-guess__result a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline: calc(var(--spacing) * 2);
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.home-guess__yes,
+.home-guess:has(.home-guess__right :checked) .home-guess__no {
+  display: none;
+}
+
+.home-guess:has(.home-guess__right :checked) .home-guess__yes {
+  display: inline;
 }
 
 .home-offer__rows small {
@@ -141,6 +229,15 @@
   transition: transform var(--duration-slow) var(--ease-standard);
 }
 
+/* A game without pictures shows the name of the item instead. */
+.home-games__item {
+  margin-block: auto;
+  font-size: var(--text-data);
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
 .home-games a:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -157,7 +254,6 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 24rem;
   padding: calc(var(--spacing) * 6);
   border-radius: var(--radius-large);
   background: var(--color-tint-stage);
@@ -174,7 +270,7 @@
 
 .home-offer h2 {
   margin-block-start: calc(var(--spacing) * 1);
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-size: 1.75rem;
   line-height: 1.08;
   font-weight: 650;
   letter-spacing: -0.03em;
@@ -214,7 +310,7 @@
   align-self: center;
   width: 100%;
   height: 0;
-  min-height: 9rem;
+  min-height: 12rem;
   max-width: 18rem;
   margin-block: calc(var(--spacing) * 3);
   filter: drop-shadow(0 12px 12px rgb(0 0 0 / 0.22));
@@ -228,65 +324,35 @@
   letter-spacing: -0.03em;
 }
 
-.home-offer__watch {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: calc(var(--spacing) * 3);
-}
-
-.home-offer__watch .watch-button {
-  position: relative;
-  z-index: 1;
-  flex: none;
-}
-
-.home-offer__pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: calc(var(--spacing) * 2);
-  margin-block: auto;
-  font-size: var(--text-lead);
-  font-weight: 600;
-}
-
-.home-offer__pair .item-image {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  filter: drop-shadow(0 12px 12px rgb(0 0 0 / 0.22));
-}
-
 .home-offer__rows,
 .home-offer__prices {
   display: grid;
   margin: auto 0 0;
-  padding: 0;
+  padding: calc(var(--spacing) * 4) 0 0;
   list-style: none;
 }
 
 .home-offer__rows li,
 .home-offer__subject {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
   align-items: center;
-  gap: calc(var(--spacing) * 4);
-  min-height: 60px;
+  gap: calc(var(--spacing) * 3);
+  min-height: 64px;
+  line-height: 1.3;
   font-weight: 600;
 }
 
 .home-offer__rows .item-image,
 .home-offer__subject .item-image {
-  width: 4.5rem;
-  height: 3.375rem;
+  width: 3.5rem;
+  height: 2.625rem;
 }
 
 .home-offer__rows .numeric {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--text-heading-3);
 }
 
 .home-offer .home-offer__subject {
@@ -323,6 +389,10 @@
 }
 
 @media (width >= 48rem) {
+  .home-games__item {
+    font-size: var(--text-heading-4);
+  }
+
   .home-games {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: calc(var(--spacing) * 3);
@@ -334,31 +404,35 @@
     font-size: var(--text-data);
   }
 
-  /* Two wide tiles in the first row and three below; what is missing leaves no hole. */
   .home-offers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: calc(var(--spacing) * 5);
-  }
-
-  .home-offer {
-    flex: 1 1 30%;
-    min-height: 27rem;
-    padding: calc(var(--spacing) * 8);
-  }
-
-  .home-offer--wide {
-    flex-basis: 45%;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    gap: calc(var(--spacing) * 4);
   }
 }
 
 @media (width >= 64rem) {
   .home-opening {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: calc(var(--spacing) * 12);
+    grid-template-rows: 1fr 1fr;
+    gap: 0 calc(var(--spacing) * 12);
     min-height: 34rem;
     padding-block: calc(var(--spacing) * 8);
+  }
+}
+
+@media (width >= 64rem) {
+  .home-opening__search {
+    padding-block-start: calc(var(--spacing) * 7);
+  }
+
+  .home-opening__title {
+    align-self: end;
+  }
+
+  .home-guess {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
   }
 }
 

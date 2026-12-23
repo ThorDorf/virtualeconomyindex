@@ -24,6 +24,7 @@ public static class HubServiceCollectionExtensions
         services.TryAddScoped<IndexChartDataFactory>();
         services.TryAddScoped<MarketMapBuilder>();
         services.TryAddScoped<GameDeckBuilder>();
+        services.TryAddScoped<GameHubMoreBuilder>();
         services.AddScoped<INavigationEntryProvider, GameHubNavigationEntryProvider>();
         services.AddScoped<IStaticSitemapPathSource, GameHubStaticSitemapPathSource>();
         return services;

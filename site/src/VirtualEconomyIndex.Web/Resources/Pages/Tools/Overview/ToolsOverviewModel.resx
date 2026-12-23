@@ -9,4 +9,6 @@
   <data name="Heading" xml:space="preserve"><value>Tools</value></data>
   <data name="Purpose" xml:space="preserve"><value>Tap an item and see the answer.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="MoreHeading" xml:space="preserve"><value>More games</value></data>
+  <data name="TitleWithGame" xml:space="preserve"><value>{0}: {1}</value></data>
 </root>

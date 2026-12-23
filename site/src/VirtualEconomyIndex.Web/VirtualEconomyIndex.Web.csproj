@@ -39,11 +39,13 @@
     </ItemGroup>
   </Target>
 
-  <!-- App_Data holds what the running application writes (data protection keys and more); it is never published (architecture section 9.2). -->
-  <ItemGroup>
-    <Content Remove="App_Data/**" />
-    <None Remove="App_Data/**" />
-  </ItemGroup>
+  <!--
+    App_Data holds what the running application writes (data protection keys and more); it is never published (architecture
+    section 9.2). Left out of every item, so that dotnet watch does not read the project again for each picture stored there.
+  -->
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);App_Data/**</DefaultItemExcludes>
+  </PropertyGroup>
 
   <!--
     Tailwind CSS 4 standalone binary, no Node.js (decision TECH-5; FND-018). The version is TailwindVersion in
@@ -105,9 +107,12 @@
     </ItemGroup>
   </Target>
 
-  <Target Name="RunTailwindStyleSheet" Inputs="@(TailwindStyleSheetInput)" Outputs="$(MSBuildProjectDirectory)/wwwroot/styles/site.css" DependsOnTargets="CollectTailwindStyleSheetInputs">
+  <Target Name="RunTailwindStyleSheet" Inputs="@(TailwindStyleSheetInput)" Outputs="$(MSBuildProjectDirectory)/wwwroot/styles/site.css" DependsOnTargets="CollectTailwindStyleSheetInputs;BuildPageComponentStyleSheets">
     <Exec Command="&quot;$(TailwindBinaryPath)&quot; --input Styles/site.css --output wwwroot/styles/site.css --minify" WorkingDirectory="$(MSBuildProjectDirectory)" />
-    <!-- Components that only a few pages use: one small style sheet each, loaded through require-style. -->
+  </Target>
+
+  <!-- Components that only a few pages use: one small style sheet each, loaded through require-style. Only a changed one is built again. -->
+  <Target Name="BuildPageComponentStyleSheets" Inputs="%(PageComponentStyleSheet.FullPath);$(TailwindBinaryPath)" Outputs="$(MSBuildProjectDirectory)/wwwroot/styles/%(PageComponentStyleSheet.Filename).css" DependsOnTargets="CollectTailwindStyleSheetInputs">
     <WriteLinesToFile File="$(IntermediateOutputPath)page-components/%(PageComponentStyleSheet.Filename).css" Lines="@import &quot;%(PageComponentStyleSheet.FullPath)&quot; layer(components)%3B" Overwrite="true" WriteOnlyWhenDifferent="true" />
     <Exec Command="&quot;$(TailwindBinaryPath)&quot; --input &quot;$(IntermediateOutputPath)page-components/%(PageComponentStyleSheet.Filename).css&quot; --output wwwroot/styles/%(PageComponentStyleSheet.Filename).css --minify" WorkingDirectory="$(MSBuildProjectDirectory)" />
   </Target>

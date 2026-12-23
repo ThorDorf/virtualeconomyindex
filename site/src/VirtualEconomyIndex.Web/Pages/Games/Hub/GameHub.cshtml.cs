@@ -25,6 +25,7 @@ using VirtualEconomyIndex.Web.Pages.ItemLists.List;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
+using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 using VirtualEconomyIndex.Web.Pages.RouteMaps;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -51,11 +52,13 @@ public sealed class GameHubModel(
     IMarketMapQuery marketMapQuery,
     MarketMapBuilder marketMapBuilder,
     GameDeckBuilder deckBuilder,
+    GameHubMoreBuilder moreBuilder,
     ColourWallReader colourWalls,
     ICategoryShowpieceQuery showpieceQuery,
     RouteMapBuilder routeMaps,
     IPageIndexStateResolver indexStates,
     IPageSectionLoader<GameHubContext> sectionLoader,
+    HigherOrLowerGames playableGames,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
@@ -70,6 +73,9 @@ public sealed class GameHubModel(
     ItemPriceListShowroomBuilder showroomBuilder) : PublicPageModel
 {
     private const char NoBreakSpace = '\u00A0';
+
+    /// <summary>The colour of the price game for a game without pictures.</summary>
+    private const int PlayTint = 7;
 
     public string Heading { get; private set; } = string.Empty;
 
@@ -92,6 +98,9 @@ public sealed class GameHubModel(
     /// <summary>The budget row, or null while too few items have a price.</summary>
     public BudgetRow? Budget { get; private set; }
 
+    /// <summary>The picture of the "Surprise me" stage: an item of the game, or null without one.</summary>
+    public string? SurpriseImageKey { get; private set; }
+
     public IReadOnlyList<GameHubMoverReadModel> Gainers { get; private set; } = [];
 
     public IReadOnlyList<GameHubMoverReadModel> Losers { get; private set; } = [];
@@ -103,6 +112,12 @@ public sealed class GameHubModel(
 
     /// <summary>The items that open the page side by side; null for a game with too few real pictures.</summary>
     public ItemDeckContent? Deck { get; private set; }
+
+    /// <summary>Whether the page shows one thing after its opening and names the rest in <see cref="More"/>.</summary>
+    public bool IsShort { get; private set; }
+
+    /// <summary>The other pages of the game, as one row; empty when there is nothing but a random item to lead to.</summary>
+    public IReadOnlyList<GameHubMoreTile> More { get; private set; } = [];
 
     /// <summary>The famous items that open the hub in place of <see cref="Stage"/>; usually null.</summary>
     public ItemShowroomContent? Showroom { get; private set; }
@@ -144,6 +159,9 @@ public sealed class GameHubModel(
     public IReadOnlyList<RenderedPageSection> Sections { get; private set; } = [];
 
     public string SourceMethodologyPath => options.Value.SourceMethodologyPath;
+
+    /// <summary>The price game with the items of this hub, or null while it has no round.</summary>
+    public StageContent? PricePlay { get; private set; }
 
     /// <summary>The full list of the day's rises, or null while it is hidden.</summary>
     public string? MoversPath { get; private set; }
@@ -191,6 +209,7 @@ public sealed class GameHubModel(
         ColourWall = await colourWalls.ReadForGameAsync(hub.Game.Slug, cancellationToken);
         RouteMap = await routeMaps.BuildForGameAsync(hub.Game.Slug, cancellationToken);
         Budget = marketMapBuilder.BuildBudget(hub.Game.Slug, ranked);
+        SurpriseImageKey = items.Where(item => pictureColour.HasClearColour(item.ImageSourceUrl)).Select(item => item.ImageSourceUrl).Skip(options.Value.SurprisePictureRank - 1).FirstOrDefault();
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
         Gainers = Gainers.Count < options.Value.MoverMinimumItemCount ? [] : Gainers;
@@ -209,6 +228,15 @@ public sealed class GameHubModel(
         CategoriesHeading = text.ForGame("CategoriesHeading", shortName);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
 
+        var play = (await playableGames.GetPlayableAsync(cancellationToken)).FirstOrDefault(game => game.GameSlug == hub.Game.Slug);
+        var playPicture = items.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.ImageSourceUrl))?.ImageSourceUrl;
+        PricePlay = play is null ? null : new StageContent(
+            text["GameTitle"].Value,
+            Lead: text["GameLead"].Value,
+            ImageKey: playPicture,
+            Tint: playPicture is null ? PlayTint : pictureColour.GetHueStep(playPicture),
+            ActionText: text["GameAction"].Value,
+            ActionUrl: play.Path);
         MoversPath = await indexStates.ResolveAsync(MoversPaths.Gainers(hub.Game.Slug), cancellationToken) == IndexState.Hidden ? null : MoversPaths.Gainers(hub.Game.Slug);
         GameShortName = shortName;
         if (RouteMap is not null)
@@ -242,7 +270,41 @@ public sealed class GameHubModel(
                 hub, HeadingWithNumber(hub.Game.Name), [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))], listEntry?.ItemCount, GameHubPaths.AllItems(hub.Game.Slug), cancellationToken);
         }
 
+        if (RouteMap is null && Stage?.Cards is null)
+        {
+            await ShortenAsync(hub, cancellationToken);
+        }
+
         return Page();
+    }
+
+    /// <summary>
+    /// One thing after the opening, not ten: what only this game has, or else its map and its budget row. Everything with an
+    /// address of its own becomes a tile in one row, so nothing is lost and nobody has to scroll past it.
+    /// </summary>
+    private async Task ShortenAsync(GameHubReadModel hub, CancellationToken cancellationToken)
+    {
+        IsShort = true;
+        var hasPriceBrackets = Sections.Any(section => section.Model is IReadOnlyList<ItemGraphTileContent>);
+        More = await moreBuilder.BuildAsync(hub, Sections, MoversPath, Chart, PricePlay is null ? null : SurpriseImageKey, PricePlay is not null, cancellationToken);
+        Sections = [.. Sections.Where(section => !GameHubMoreBuilder.IsListOfPages(section))];
+        if (ColourWall is not null || Sections.Count > 0)
+        {
+            MarketMap = null;
+        }
+
+        // The pages by budget answer the same question better.
+        if (MarketMap is null || hasPriceBrackets)
+        {
+            Budget = null;
+        }
+
+        RisingItems = Deck is null ? [.. RisingItems.Take(options.Value.CardCount)] : [];
+        Gainers = [];
+        Losers = [];
+        NewestContainers = [];
+        MoversPath = null;
+        Chart = null;
     }
 
     /// <summary>The items that rose most this week open the hub of a game without an index: the first on the stage, the others below it.</summary>
@@ -264,7 +326,7 @@ public sealed class GameHubModel(
             cancellationToken);
         var rising = (list?.Items ?? [])
             .Where(item => item is { ReferencePrice: not null, ChangePercent7Days: > 0m }
-                && (isFromMovers || item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent))
+                && item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent)
             .Take(options.Value.RisingItemCount + 1)
             .ToList();
         // The famous item of the game opens its page: everybody who plays it knows the picture and has an idea of the price.

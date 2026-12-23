@@ -1,0 +1,326 @@
+/*
+  Story: an article told in pictures. Flat grounds from edge to edge of the window, one thing on each: its real picture, a line
+  of words and a large number. The text between them stays in reading width.
+*/
+
+.article-layout--open {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Who wrote it and when is asked after reading. */
+.article-layout--open > .article-layout__byline {
+  order: 1;
+  justify-content: center;
+}
+
+.article-layout--open > .article-layout__title {
+  max-width: 60rem;
+  padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 5);
+  font-size: clamp(2rem, 9vw, 2.5rem);
+  line-height: 1.02;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.article-layout--open > .prose.prose {
+  margin-block-start: 0;
+  padding-block-start: 0;
+}
+
+/* The colours of "Higher or lower": bright in both themes, with dark words. */
+.article-layout {
+  --story-lightness: 0.85;
+  --story-ink: #17171a;
+}
+
+[data-theme="dark"] .article-layout {
+  --story-lightness: 0.74;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .article-layout {
+    --story-lightness: 0.74;
+  }
+}
+
+/* The grounds reach both edges; the body clips what is too much. */
+.article-layout > .prose > :is(.story-panels, .case-wall, .story-board) {
+  width: 100vw;
+  max-width: none;
+  margin-inline: calc(50% - 50vw);
+  margin-block: calc(var(--spacing) * 10);
+}
+
+.article-layout--open > .prose > :first-child:first-child {
+  margin-block-start: 0;
+}
+
+.story-panels {
+  display: grid;
+  grid-auto-rows: minmax(14rem, calc((100svh - 11.5rem - var(--foot-inset, 0px)) / 2));
+}
+
+.prose .story-panel {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-auto-rows: auto;
+  justify-items: center;
+  padding: calc(var(--spacing) * 5) var(--spacing-page, 1rem) calc(var(--spacing) * 5);
+  background: oklch(var(--story-lightness) 0.105 var(--tint-hue));
+  color: var(--story-ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.story-panel .story-panel__picture {
+  width: min(100%, 34rem);
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.24));
+  transition: scale var(--duration-base) var(--ease-standard);
+}
+
+/* Without a picture the words stand in the middle. */
+.story-panel:not(:has(.story-panel__picture)) {
+  grid-template-rows: none;
+  align-content: center;
+}
+
+.story-panel__label {
+  margin-block-start: calc(var(--spacing) * 3);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.story-panel__kind {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.story-panel__number {
+  font-size: 3rem;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.story-panels--single {
+  grid-auto-rows: minmax(24rem, 60svh);
+}
+
+/* Everything that comes out: the few good ones large, the many others small. */
+.case-wall__sum {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 44rem;
+  margin: 0 auto calc(var(--spacing) * 6);
+  text-align: center;
+}
+
+.case-wall__sum dt {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.case-wall__sum dd {
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.case-wall__row {
+  padding: calc(var(--spacing) * 5) var(--spacing-page, 1rem);
+  background: oklch(var(--story-lightness) 0.105 var(--tint-hue));
+  color: var(--story-ink);
+}
+
+.prose .case-wall__caption {
+  margin: 0 0 calc(var(--spacing) * 3);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-align: center;
+}
+
+.prose .case-wall__finds {
+  --finds: 1;
+
+  display: grid;
+  grid-template-columns: repeat(var(--finds), minmax(0, 1fr));
+  gap: calc(var(--spacing) * 1);
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .case-wall__finds > li {
+  margin: 0;
+}
+
+.case-wall__finds a {
+  display: block;
+}
+
+.case-wall__finds .item-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: transparent;
+  overflow: visible;
+}
+
+.case-wall__row--single .case-wall__finds {
+  max-width: 19rem;
+}
+
+.case-wall__row--few .case-wall__finds {
+  --finds: 3;
+
+  max-width: 44rem;
+}
+
+.case-wall__row--some .case-wall__finds {
+  --finds: 4;
+}
+
+.case-wall__row--many .case-wall__finds {
+  --finds: 8;
+}
+
+.prose .case-wall__note {
+  max-width: var(--reading-wide);
+  margin: calc(var(--spacing) * 4) auto 0;
+  padding-inline: 1rem;
+  color: var(--color-ink-muted);
+  text-align: center;
+}
+
+/* Up to twelve things beside each other. */
+.prose .story-board__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .story-board__list > li {
+  display: grid;
+  margin: 0;
+}
+
+.prose .story-board__entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 2);
+  background: oklch(var(--story-lightness) 0.105 var(--tint-hue));
+  color: var(--story-ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.story-board .story-board__picture {
+  width: 100%;
+  max-width: 10rem;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: transparent;
+  overflow: visible;
+}
+
+.story-board__number {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.story-board__name {
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+:is(.story-panel, .case-wall__finds a, .story-board__entry):focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .story-panel[href]:hover .story-panel__picture {
+    scale: 1.04;
+  }
+}
+
+@media (width >= 48rem) {
+  .article-layout--open > .article-layout__title {
+    padding-block: calc(var(--spacing) * 10) calc(var(--spacing) * 8);
+    font-size: clamp(3rem, 5vw, 4rem);
+  }
+
+  .article-layout > .prose > :is(.story-panels, .case-wall, .story-board) {
+    margin-block: calc(var(--spacing) * 16);
+  }
+
+  .story-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(26rem, 66svh);
+  }
+
+  .story-panels--single {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(28rem, 70svh);
+  }
+
+  .story-panel__label {
+    font-size: 1.75rem;
+  }
+
+  .story-panel__kind {
+    font-size: 1.1875rem;
+  }
+
+  :is(.story-panel__number, .case-wall__sum dd) {
+    font-size: 5rem;
+  }
+
+  .case-wall__sum dt,
+  .prose .case-wall__caption {
+    font-size: 1.75rem;
+  }
+
+  .case-wall__row {
+    padding-block: calc(var(--spacing) * 8);
+  }
+
+  .case-wall__row--some .case-wall__finds {
+    --finds: 8;
+  }
+
+  .case-wall__row--many .case-wall__finds {
+    --finds: 16;
+
+    max-width: 80rem;
+  }
+
+  .prose .story-board__list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

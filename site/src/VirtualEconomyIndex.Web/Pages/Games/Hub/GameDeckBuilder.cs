@@ -104,7 +104,8 @@ public sealed class GameDeckBuilder(
     private ItemDeckItem ToDeckItem(string gameSlug, ItemListItemReadModel item)
     {
         var (kind, name) = SplitName(item.Name);
-        var detail = string.Join(", ", new[] { kind, VariantLabels.Shown(item.VariantLabel) }.Where(part => part is not null));
+        var variant = options.Value.DeckOrdinaryVariantLabels.Contains(item.VariantLabel, StringComparer.Ordinal) ? null : VariantLabels.Shown(item.VariantLabel);
+        var detail = string.Join(", ", new[] { kind, variant }.Where(part => part is not null));
         return new ItemDeckItem(
             name,
             detail.Length == 0 ? null : detail,
@@ -119,7 +120,8 @@ public sealed class GameDeckBuilder(
     private void AddMover(List<ItemDeckItem> items, string gameSlug, IReadOnlyList<GameHubMoverReadModel> movers, int position, string labelKey)
     {
         var mover = movers.FirstOrDefault(candidate => !string.IsNullOrWhiteSpace(candidate.ImageSourceUrl)
-            && Math.Abs(candidate.ChangePercent) >= options.Value.DeckMoverMinimumChangePercent);
+            && Math.Abs(candidate.ChangePercent) >= options.Value.DeckMoverMinimumChangePercent
+            && Believable(candidate.ChangePercent) is not null);
         if (mover is null || items.Count < position)
         {
             return;
