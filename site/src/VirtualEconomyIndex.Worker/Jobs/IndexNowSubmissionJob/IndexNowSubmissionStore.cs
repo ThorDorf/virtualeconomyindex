@@ -17,6 +17,8 @@ public sealed class IndexNowSubmissionStore(MySqlDataSource dataSource) : IIndex
         LIMIT @limit
         """;
 
+    public string DatabaseName { get; } = new MySqlConnectionStringBuilder(dataSource.ConnectionString).Database;
+
     public async Task<IReadOnlyList<IndexNowPage>> ReadPendingPagesAsync(DateTime todayStartUtc, int limit, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);

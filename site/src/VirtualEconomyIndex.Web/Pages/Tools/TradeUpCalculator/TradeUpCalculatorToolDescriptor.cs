@@ -18,13 +18,7 @@ public sealed class TradeUpCalculatorToolDescriptor : IToolDescriptor
 
     public int Order => 60;
 
-    public IReadOnlyList<string> RelatedToolSlugs { get; } = ["float-ranges", "steam-fee-calculator"];
-
-    public IReadOnlyList<string> RelatedGlossarySlugs { get; } = ["trade-up-contract", "float-value", "rarity-grade"];
-
-    public string? MethodologySlug => "reference-price";
-
-    public DateOnly LastModifiedOn => new(2026, 12, 22);
+    public DateOnly LastModifiedOn => new(2026, 12, 23);
 
     public int? Tint => 1;
 

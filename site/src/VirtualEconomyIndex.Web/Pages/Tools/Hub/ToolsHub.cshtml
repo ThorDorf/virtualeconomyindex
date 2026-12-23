@@ -1,25 +1,10 @@
 @page "/{gameSlug:game}/tools/"
 @model VirtualEconomyIndex.Web.Pages.Tools.Hub.ToolsHubModel
-@using VirtualEconomyIndex.Web.Components.ItemTint
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Tools.Hub.ToolsHubModel> Text
 <vc:stage content="@Model.Stage" />
 <section class="page-section" aria-labelledby="tools-list-heading">
     <h2 class="visually-hidden" id="tools-list-heading">@Text["ListHeading"]</h2>
-    <ul class="feature-cards">
-        @foreach (var card in Model.Cards)
-        {
-            <li>
-                <a class="feature-card feature-card--tint" data-item-tint="@ItemTintColour.AttributeValue(card.Tint)" href="@card.Url">
-                    @if (card.ImageKey is not null)
-                    {
-                        <item-image image-key="@card.ImageKey" alt="" size="128" class="feature-card__image" />
-                    }
-                    <h3 class="feature-card__title">@card.Title</h3>
-                    <span class="feature-card__text">@card.Summary</span>
-                </a>
-            </li>
-        }
-    </ul>
+    <partial name="~/Pages/Tools/Shared/_ToolCards.cshtml" model="Model.Cards" />
 </section>
 <div class="page-section">
     <partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />

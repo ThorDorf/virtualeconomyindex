@@ -31,12 +31,8 @@ public sealed class GlossaryHubModel(
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
-        // A term of a game that is not open yet keeps its page, but the list does not promise the game.
-        var games = await gameListQuery.GetAsync(cancellationToken);
-        var terms = (await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken))
-            .Where(term => term.GameSlug is null || games.Games.Any(game => game.Slug == term.GameSlug))
-            .ToList();
-        Groups = await BuildGroupsAsync(terms, games, cancellationToken);
+        var terms = await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken);
+        Groups = await BuildGroupsAsync(terms, await gameListQuery.GetAsync(cancellationToken), cancellationToken);
 
         this.SetPageType(WebPageTypes.EditorialHub);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["Title"].Value);

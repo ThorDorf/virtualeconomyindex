@@ -12,12 +12,6 @@ public sealed class ToolsNavigationEntryProviderTests
 
         public Type ResourceType => typeof(ToolShared);
 
-        public IReadOnlyList<string> RelatedToolSlugs => [];
-
-        public IReadOnlyList<string> RelatedGlossarySlugs => [];
-
-        public string? MethodologySlug => null;
-
         public DateOnly LastModifiedOn => new(2026, 12, 19);
     }
 

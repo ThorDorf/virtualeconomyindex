@@ -6,7 +6,7 @@ using VirtualEconomyIndex.Web.Features.Images;
 namespace VirtualEconomyIndex.Web.Features.PublicData.SearchSuggestions;
 
 /// <summary>
-/// Groups the ranked search results into the suggestion groups <c>games</c>, <c>items</c>, <c>cases</c>, <c>collections</c>,
+/// Groups the ranked search results into the suggestion groups <c>games</c>, <c>lists</c>, <c>items</c>, <c>cases</c>, <c>collections</c>,
 /// <c>marketplaces</c> and <c>articles</c>. The group with the best result comes first, so "kilowatt" starts with the case. Search documents of type <see cref="SearchDocumentType.Content"/> (articles and
 /// glossary terms) go into <c>articles</c>. Index documents have no group in the task and are left out. Empty groups are
 /// left out, and the query's order is kept inside a group.
@@ -19,6 +19,7 @@ public sealed class SearchSuggestionsMapper(IItemImageUrlProvider imageUrlProvid
     private static readonly (SearchDocumentType DocumentType, string GroupType)[] GroupTypes =
     [
         (SearchDocumentType.Game, "games"),
+        (SearchDocumentType.ItemList, "lists"),
         (SearchDocumentType.Item, "items"),
         (SearchDocumentType.Container, "cases"),
         (SearchDocumentType.Collection, "collections"),

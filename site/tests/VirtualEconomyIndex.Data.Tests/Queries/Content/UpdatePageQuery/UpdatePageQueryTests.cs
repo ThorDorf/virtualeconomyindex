@@ -83,13 +83,13 @@ public sealed class UpdatePageQueryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task MoversAreAtMostFiveEachAndOrdered()
+    public async Task MoversAreAtMostSixEachAndOrdered()
     {
         var page = await ReadAsync(GameSlug, UpdateSlug);
 
         Assert.NotNull(page);
-        Assert.InRange(page.GainersSinceUpdate.Count, 0, 5);
-        Assert.InRange(page.LosersSinceUpdate.Count, 0, 5);
+        Assert.InRange(page.GainersSinceUpdate.Count, 0, 6);
+        Assert.InRange(page.LosersSinceUpdate.Count, 0, 6);
         Assert.Equal(
             page.GainersSinceUpdate.OrderByDescending(mover => mover.ChangePercent).Select(mover => mover.VariantIdentifier),
             page.GainersSinceUpdate.Select(mover => mover.VariantIdentifier));

@@ -34,6 +34,8 @@ public static class TableShortCodesServiceCollectionExtensions
         services.AddScoped<ITableShortCodeSource, CaseReturnsTableSource>();
         services.AddScoped<ITableShortCodeSource, CasePricesTableSource>();
         services.AddScoped<ITableShortCodeSource, MoversTableSource>();
+        services.TryAddScoped<SinceUpdateTableSource>();
+        services.AddScoped<ITableShortCodeSource>(provider => provider.GetRequiredService<SinceUpdateTableSource>());
         services.AddScoped<ITableShortCodeSource, IndexConstituentsTableSource>();
         services.AddScoped<ITableShortCodeSource, VariantPricesTableSource>();
         services.AddScoped<ITableShortCodeSource, DataSourcesTableSource>();

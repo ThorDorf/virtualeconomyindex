@@ -4,7 +4,7 @@ using VirtualEconomyIndex.Domain.Calculators.WhatIfPurchase;
 namespace VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase;
 
 /// <summary>One answer: the purchase, the latest price, every day between them and the calculated result.</summary>
-/// <param name="ItemName">The item with its variant, such as <c>AK-47 | Redline, Field-Tested</c>.</param>
+/// <param name="ItemName">The item, such as <c>AK-47 | Redline</c>.</param>
 /// <param name="ImageKey">The picture address of the item, or null.</param>
 /// <param name="ItemUrl">The item page, or null while that page is hidden.</param>
 /// <param name="Address">The address of this answer, relative to the tool page: the query string.</param>
@@ -20,9 +20,6 @@ public sealed record WhatIfPurchaseOutcome(
     IReadOnlyList<PurchaseHistoryDayReadModel> Days,
     WhatIfPurchaseResult Result)
 {
-    /// <summary>The item without its variant, for a card that names the variant on a line of its own.</summary>
-    public string? CardName { get; init; }
-
     /// <summary>The variant of the item, or null when it has only one.</summary>
     public string? VariantLabel { get; init; }
 

@@ -3,8 +3,8 @@ using System.ComponentModel.DataAnnotations;
 namespace VirtualEconomyIndex.Worker.Jobs.IndexNowSubmissionJob;
 
 /// <summary>
-/// The section <c>IndexNow</c> as the submission job reads it (architecture section 8, search playbook section 4.8). The key arrives
-/// as the environment variable <c>IndexNow__Key</c> and is never written into a fragment or a log.
+/// The section <c>IndexNow</c> as the submission job reads it (architecture section 8, search playbook section 4.8). The key is
+/// public by design (the site serves it at <c>/&lt;key&gt;.txt</c>), so it stands in the fragment; it is never written into a log.
 /// </summary>
 public sealed class IndexNowSubmissionJobOptions : IValidatableObject
 {
@@ -26,6 +26,13 @@ public sealed class IndexNowSubmissionJobOptions : IValidatableObject
     /// <summary><c>IndexNow:Host</c>: the public host name of the site, used in <c>host</c>, <c>keyLocation</c> and every submitted URL.</summary>
     [Required(AllowEmptyStrings = false)]
     public string Host { get; set; } = "virtualeconomyindex.com";
+
+    /// <summary>
+    /// The database of the live site. Pages are announced only from it, so that a local run or a test of a finished build never
+    /// submits its own pages in the name of the live site.
+    /// </summary>
+    [Required(AllowEmptyStrings = false)]
+    public string LiveDatabaseName { get; set; } = "virtualeconomyindex_com_db";
 
     /// <summary><c>IndexNow:MaximumUrlsPerRequest</c>: the most URLs one request carries (the protocol allows 10,000).</summary>
     [Range(1, 10000)]

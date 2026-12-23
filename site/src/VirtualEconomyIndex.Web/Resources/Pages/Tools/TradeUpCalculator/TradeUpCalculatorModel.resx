@@ -6,78 +6,44 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>CS2 Trade-Up Calculator: Odds, Float and Profit</value></data>
   <data name="Heading" xml:space="preserve"><value>CS2 trade-up calculator</value></data>
-  <data name="Description" xml:space="preserve"><value>Enter ten skins to see every possible trade-up outcome with its odds, output float and exterior, plus expected value and chance of profit.</value></data>
-  <data name="Purpose" xml:space="preserve"><value>Enter the ten skins of a trade-up contract to see what you can get, how likely each result is and whether it pays.</value></data>
-  <data name="ResultsHeading" xml:space="preserve"><value>Result</value></data>
-  <data name="Coverage" xml:space="preserve"><value>For ten skins from Consumer Grade to Classified. Trading five Covert skins for a knife or gloves is not covered.</value></data>
-  <data name="RowLegend" xml:space="preserve"><value>Row {0}</value></data>
-  <data name="ItemLabel" xml:space="preserve"><value>Skin</value></data>
-  <data name="FloatLabel" xml:space="preserve"><value>Float</value></data>
-  <data name="PriceLabel" xml:space="preserve"><value>Price, $</value></data>
-  <data name="InputHelp" xml:space="preserve"><value>Type a skin and its float; the float decides the exterior. Without a price of your own we use our reference price.</value></data>
-  <data name="MoreRowsHelp" xml:space="preserve"><value>An empty row is the same as the row above it.</value></data>
-  <data name="CardsHeadingCut" xml:space="preserve"><value>The {0} most valuable results</value></data>
-  <data name="SteamFeeLabel" xml:space="preserve"><value>Take the Steam Market fee off the results</value></data>
-  <data name="ErrorHeading" xml:space="preserve"><value>Not a valid contract yet</value></data>
-  <data name="ErrorLink" xml:space="preserve"><value>Some rows need a change. See what to fix</value></data>
+  <data name="Description" xml:space="preserve"><value>Pick ten skins and see every possible trade-up outcome with its odds, output float and exterior, plus expected value and chance of profit.</value></data>
   <data name="FillAllRows" xml:space="preserve"><value>Enter a skin in the first row.</value></data>
   <data name="ItemMissing" xml:space="preserve"><value>Row {0}: enter a skin.</value></data>
-  <data name="ItemUnknown" xml:space="preserve"><value>Row {0}: we do not know this skin. Pick it from the list while you type, or write its name as on the Steam market.</value></data>
   <data name="ItemUnusable" xml:space="preserve"><value>Row {0}: this item cannot go into a trade-up, because it has no collection, no rarity or no float.</value></data>
-  <data name="PricePlaceholder" xml:space="preserve"><value>Our price</value></data>
-  <data name="MoreRows" xml:space="preserve"><value>Use different skins (rows 2 to 10)</value></data>
-  <data name="ExampleLabel" xml:space="preserve"><value>Example: average profit from ten {0}</value></data>
-  <data name="CardsHeading" xml:space="preserve"><value>What you can get</value></data>
-  <data name="CardNote" xml:space="preserve"><value>{0} chance, {1}</value></data>
   <data name="FloatInvalid" xml:space="preserve"><value>Row {0}: enter a float from 0 to 1, for example 0.12.</value></data>
   <data name="FloatOutsideRange" xml:space="preserve"><value>Row {0}: the float must be from {1} to {2} for this item.</value></data>
-  <data name="ExteriorMismatch" xml:space="preserve"><value>Row {0}: a float like this is {1}, not {2}. Change the skin or enter the price yourself.</value></data>
-  <data name="PriceInvalid" xml:space="preserve"><value>Row {0}: enter a price of at least 0.01, for example 1.80.</value></data>
-  <data name="PriceMissing" xml:space="preserve"><value>Row {0}: we have no reference price for this item right now. Enter the price yourself.</value></data>
+  <data name="NoExample" xml:space="preserve">
+    <value>Tap a skin below to put ten of it in.</value>
+  </data>
   <data name="MixedRarity" xml:space="preserve"><value>All ten items must have the same rarity.</value></data>
   <data name="MixedStatTrak" xml:space="preserve"><value>Use only StatTrak or only normal items.</value></data>
   <data name="SouvenirNotAllowed" xml:space="preserve"><value>Souvenir items cannot be traded up.</value></data>
   <data name="CovertNotSupported" xml:space="preserve"><value>Covert items are not supported yet: the 2025 trade-up rule for knives and gloves is not confirmed.</value></data>
   <data name="NoOutcomes" xml:space="preserve"><value>{0} has no skin one rarity higher, so its items cannot be traded up.</value></data>
-  <data name="CostLabel" xml:space="preserve"><value>Cost</value></data>
-  <data name="ExpectedValueLabel" xml:space="preserve"><value>Expected value</value></data>
-  <data name="ProfitLabel" xml:space="preserve"><value>Profit</value></data>
-  <data name="ReturnLabel" xml:space="preserve"><value>Return on investment</value></data>
   <data name="ChanceLabel" xml:space="preserve"><value>Chance of profit</value></data>
-  <data name="MeanFloatLabel" xml:space="preserve"><value>Average input float, scaled to each skin's range</value></data>
-  <data name="InputSummary" xml:space="preserve"><value>{0} × {1} ({2})</value></data>
   <data name="Unpriced" xml:space="preserve"><value>We have no price for {0} of the possible results, so the expected value cannot be shown.</value></data>
-  <data name="OutcomesCaption" xml:space="preserve"><value>Possible results</value></data>
-  <data name="ColumnOutcome" xml:space="preserve"><value>Result</value></data>
-  <data name="ColumnChance" xml:space="preserve"><value>Chance</value></data>
-  <data name="ColumnFloat" xml:space="preserve"><value>Float</value></data>
-  <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
-  <data name="ColumnDifference" xml:space="preserve"><value>Against cost</value></data>
-  <data name="WearUnknown" xml:space="preserve"><value>wear unknown</value></data>
-  <data name="OutcomeDetail" xml:space="preserve"><value>{0}, {1}</value></data>
-  <data name="ReferencePriceSource" xml:space="preserve"><value>Reference price</value></data>
-  <data name="SteamPriceSource" xml:space="preserve"><value>Reference price after the Steam fee</value></data>
-  <data name="PriceNoteReference" xml:space="preserve"><value>Prices are reference prices, before any selling fee.</value></data>
-  <data name="PriceNoteSteam" xml:space="preserve"><value>Prices are what you would receive after the Steam Market fee.</value></data>
-  <data name="ExampleHeading" xml:space="preserve"><value>Worked example</value></data>
-  <data name="ExampleInputs" xml:space="preserve"><value>Seven skins come from collection A, which has 2 skins one rarity higher, and three from collection B, which has 3. Each skin from A has a chance of 7 ÷ 10 × 1 ÷ 2 = 35%, and each skin from B a chance of 3 ÷ 10 × 1 ÷ 3 = 10%.</value></data>
-  <data name="ExampleFloat" xml:space="preserve"><value>The ten skins can have any float from 0.00 to 1.00, and theirs average 0.12. For a result that ranges from 0.00 to 0.80, that gives 0.12 × 0.80 = 0.0960, which is Minimal Wear.</value></data>
-  <data name="ExampleValue" xml:space="preserve"><value>The results are worth $30 and $12 from A, and $40, $8 and $5 from B. Weighted by their chances, that is an expected value of $20.00.</value></data>
-  <data name="ExampleProfit" xml:space="preserve"><value>Ten inputs at $1.80 cost $18.00, so the profit is $2.00, a return of 11.1%. Only the $30 and $40 skins beat the cost, so the chance of profit is 45%.</value></data>
-  <data name="FormulaChance" xml:space="preserve"><value>Chance of a result = (inputs from its collection ÷ 10) × (1 ÷ skins one rarity higher in that collection).</value></data>
-  <data name="FormulaFloat" xml:space="preserve"><value>Scaled input float = (float − lowest float of the skin) ÷ (highest float − lowest float of the skin). Output float = lowest float of the result + average scaled input float × (highest float − lowest float of the result).</value></data>
-  <data name="FormulaValue" xml:space="preserve"><value>Expected value = the sum of chance × price over all results. Profit = expected value − cost. Return on investment = profit ÷ cost.</value></data>
-  <data name="FormulaProfitChance" xml:space="preserve"><value>Chance of profit = the total chance of the results worth more than the cost.</value></data>
-  <data name="QuestionsHeading" xml:space="preserve"><value>Questions and answers</value></data>
-  <data name="QuestionOdds" xml:space="preserve"><value>How are trade-up odds calculated?</value></data>
-  <data name="AnswerOdds" xml:space="preserve"><value>Each collection counts for its share of your ten skins, so seven skins from one collection give it a 70% chance. That chance is split equally between the skins one rarity higher in the collection.</value></data>
-  <data name="QuestionFloat" xml:space="preserve"><value>How is the output float calculated?</value></data>
-  <data name="AnswerFloat" xml:space="preserve"><value>Each input float is first scaled to the float range of its own skin, so 0 is the best that skin can be and 1 the worst. We average the ten scaled floats and place that average in the float range of the result. Valve has not published this rule: players worked it out from contracts made after the October 2025 update, so check a result that lands close to the edge of an exterior before you pay for it. The same average can give Factory New on one skin and Field-Tested on another, because their ranges differ.</value></data>
-  <data name="QuestionStatTrak" xml:space="preserve"><value>Can I trade up StatTrak with normal skins?</value></data>
-  <data name="AnswerStatTrak" xml:space="preserve"><value>No. Use ten StatTrak skins or ten normal ones. Ten StatTrak skins always give a StatTrak result. Souvenir skins cannot be used at all.</value></data>
-  <data name="QuestionFees" xml:space="preserve"><value>Are Steam fees included?</value></data>
-  <data name="AnswerFees" xml:space="preserve"><value>Only when you tick the Steam fee box. Each result is then counted at what you would receive after selling it on the Steam Market. Your input prices stay as you enter them.</value></data>
-  <data name="QuestionCovert" xml:space="preserve"><value>Can I trade up Covert skins to a knife or gloves?</value></data>
-  <data name="AnswerCovert" xml:space="preserve"><value>An update in October 2025 added a contract that turns five Covert skins into a knife or gloves. This calculator does not cover it, because we have not confirmed how its odds and floats work. It refuses Covert skins instead of guessing.</value></data>
-  <data name="ExampleAnswer" xml:space="preserve"><value>+$2.00</value></data>
+  <data name="ItemUnknown" xml:space="preserve"><value>Row {0}: we do not know this skin.</value></data>
+  <data name="ExteriorMismatch" xml:space="preserve"><value>Row {0}: a float like this is {1}, not {2}.</value></data>
+  <data name="PriceMissing" xml:space="preserve"><value>Row {0}: we have no price for this skin right now.</value></data>
+  <data name="ProfitLabel" xml:space="preserve"><value>Average profit</value></data>
+  <data name="CostLabel" xml:space="preserve"><value>Ten skins cost</value></data>
+  <data name="ExpectedValueLabel" xml:space="preserve"><value>Result is worth</value></data>
+  <data name="FeeChoiceLabel" xml:space="preserve"><value>Selling fee</value></data>
+  <data name="SlotsLabel" xml:space="preserve"><value>The ten skins of the contract</value></data>
+  <data name="OneLess" xml:space="preserve"><value>One less {0}</value></data>
+  <data name="OneMore" xml:space="preserve"><value>One more {0}</value></data>
+  <data name="WearAndFloat" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="FloatLabel" xml:space="preserve"><value>Float of {0}</value></data>
+  <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="StripLabel" xml:space="preserve"><value>Skins to put in</value></data>
+  <data name="SearchLabel" xml:space="preserve"><value>Find a skin</value></data>
+  <data name="Rarity" xml:space="preserve"><value>{0}</value></data>
+  <data name="CardNote" xml:space="preserve"><value>{0} chance</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Ten skins in, one better skin out. Tap a skin to put it in.</value></data>
+  <data name="StatTrak" xml:space="preserve"><value>StatTrak</value></data>
+  <data name="WithSteamFee" xml:space="preserve"><value>After the Steam fee</value></data>
+  <data name="WithoutSteamFee" xml:space="preserve"><value>Before fees</value></data>
+  <data name="PriceNote" xml:space="preserve"><value>At today's typical price across marketplaces.</value></data>
+  <data name="CardsHeading" xml:space="preserve"><value>You get one of these {0}</value></data>
+  <data name="Surprise" xml:space="preserve"><value>Find me a good one</value></data>
 </root>

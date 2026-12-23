@@ -127,6 +127,7 @@ public sealed class GuildWars2PricesFlowingTests(DatabaseFixture fixture) : IAsy
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:VirtualEconomyIndex"] = fixture.ConnectionString,
+                ["HistoryBackcast:MinimumPriceDays"] = "1",
                 ["CatalogueImport:GuildWars2:MinimumItems"] = "3",
                 ["CatalogueImport:GuildWars2:MaximumItems"] = "3",
                 ["CatalogueImport:GuildWars2:BatchSize"] = "2",

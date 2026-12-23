@@ -7,13 +7,11 @@
     var modifiedInstant = new DateTimeOffset(DateTime.SpecifyKind(Model.Document.ModifiedAtUtc, DateTimeKind.Utc));
 }
 <require-style name="reading" />
-<article>
-  <vc:breadcrumb trail="@Model.Trail" />
-  <div class="page-header">
-    <h1>@Model.Document.FrontMatter.Title</h1>
-    <p>@Text["LastUpdatedPrefix"] <time datetime="@Formatter.FormatIsoDateTime(modifiedInstant)">@Formatter.FormatDate(modifiedInstant)</time></p>
-  </div>
-  <div class="prose">
-    <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="@(new VirtualEconomyIndex.Web.Pages.EditorialSupport.ContentBodyViewModel(Model.Document.Body, 0))" />
-  </div>
-</article>
+<vc:breadcrumb trail="@Model.Trail" />
+<div class="page-header">
+  <h1>@Model.Document.FrontMatter.Title</h1>
+  <p>@Text["LastUpdatedPrefix"] <time datetime="@Formatter.FormatIsoDateTime(modifiedInstant)">@Formatter.FormatDate(modifiedInstant)</time></p>
+</div>
+<div class="prose">
+  <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="@(new VirtualEconomyIndex.Web.Pages.EditorialSupport.ContentBodyViewModel(Model.Document.Body, 0))" />
+</div>

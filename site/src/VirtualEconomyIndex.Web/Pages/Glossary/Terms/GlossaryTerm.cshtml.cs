@@ -45,8 +45,8 @@ public sealed class GlossaryTermModel : EditorialPageModel
     private readonly ToolCatalogue toolCatalogue;
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IEditorialShowcaseBuilder showcaseBuilder;
-    private readonly IStringLocalizer<GlossaryTermModel> text;
     private readonly IGameListQuery gameListQuery;
+    private readonly IStringLocalizer<GlossaryTermModel> text;
 
     public GlossaryTermModel(
         IContentDocumentService contentDocumentService,
@@ -56,8 +56,8 @@ public sealed class GlossaryTermModel : EditorialPageModel
         ToolCatalogue toolCatalogue,
         IStringLocalizerFactory localizerFactory,
         IEditorialShowcaseBuilder showcaseBuilder,
-        IStringLocalizer<GlossaryTermModel> text,
-        IGameListQuery gameListQuery)
+        IGameListQuery gameListQuery,
+        IStringLocalizer<GlossaryTermModel> text)
         : base(contentDocumentService, pagePatternBuilder)
     {
         ArgumentNullException.ThrowIfNull(definedTermNodeBuilder);
@@ -65,8 +65,8 @@ public sealed class GlossaryTermModel : EditorialPageModel
         ArgumentNullException.ThrowIfNull(toolCatalogue);
         ArgumentNullException.ThrowIfNull(localizerFactory);
         ArgumentNullException.ThrowIfNull(showcaseBuilder);
-        ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(gameListQuery);
+        ArgumentNullException.ThrowIfNull(text);
 
         this.contentDocumentService = contentDocumentService;
         this.pagePatternBuilder = pagePatternBuilder;
@@ -75,8 +75,8 @@ public sealed class GlossaryTermModel : EditorialPageModel
         this.toolCatalogue = toolCatalogue;
         this.localizerFactory = localizerFactory;
         this.showcaseBuilder = showcaseBuilder;
-        this.text = text;
         this.gameListQuery = gameListQuery;
+        this.text = text;
     }
 
     /// <summary>The body split into explanation, example and live example.</summary>
@@ -109,8 +109,8 @@ public sealed class GlossaryTermModel : EditorialPageModel
             ["term"] = term,
             ["definition"] = FirstSentence(shortDefinition),
         };
-        var games = (await gameListQuery.GetAsync(cancellationToken)).Games;
-        if (games.FirstOrDefault(game => game.Slug == frontMatter.Game?.ToGameSlug()) is { } game)
+        var games = await gameListQuery.GetAsync(cancellationToken);
+        if (games.Games.FirstOrDefault(game => game.Slug == frontMatter.Game?.ToGameSlug()) is { } game)
         {
             patternValues["gameTag"] = game.ShortName;
         }
@@ -151,7 +151,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
     }
 
     /// <summary>The related terms of the front matter that are published, each with the title of its file.</summary>
-    private async Task<IReadOnlyList<GlossaryLink>> BuildRelatedTermsAsync(ContentFrontMatter frontMatter, string currentPath, IReadOnlyList<GameListEntryReadModel> games, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<GlossaryLink>> BuildRelatedTermsAsync(ContentFrontMatter frontMatter, string currentPath, GameListReadModel games, CancellationToken cancellationToken)
     {
         if (frontMatter.RelatedTerms.Count == 0)
         {
@@ -159,7 +159,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         }
 
         var termByPath = (await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken))
-            .Where(summary => summary.GameSlug is null || summary.GameSlug == frontMatter.Game?.ToGameSlug() || games.Any(game => game.Slug == summary.GameSlug))
+            .Where(summary => summary.GameSlug == frontMatter.Game?.ToGameSlug() || GameGroups.IsOpen(summary.GameSlug, games))
             .GroupBy(summary => summary.UrlPath, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var candidates = frontMatter.RelatedTerms
@@ -177,7 +177,8 @@ public sealed class GlossaryTermModel : EditorialPageModel
     {
         var naming = new List<LinkCandidate>();
         var others = new List<LinkCandidate>();
-        foreach (var summary in await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken))
+        var games = await gameListQuery.GetAsync(cancellationToken);
+        foreach (var summary in (await ArticleList.ReadAllAsync(contentDocumentService, cancellationToken)).Where(article => GameGroups.IsOpen(article.GameSlug, games)))
         {
             var article = await contentDocumentService.GetByUrlPathAsync(summary.UrlPath, cancellationToken);
             var isNaming = article?.FrontMatter.RelatedTerms.Contains(termSlug, StringComparer.Ordinal) == true;

@@ -17,4 +17,7 @@ public sealed record UpdatePageEntityReadModel(
     decimal? FirstObservedPrice,
     DateTime? FirstObservedAtUtc,
     PriceReadModel? CurrentReferencePrice,
-    decimal? ChangeSinceFirstObservedPercent);
+    decimal? ChangeSinceFirstObservedPercent)
+{    /// <summary>The path of the page, or null when it is not served.</summary>
+    public string? UrlPath { get; init; }
+}

@@ -15,4 +15,8 @@ public sealed record MoversRowReadModel(
     decimal PreviousPrice,
     decimal ChangePercent,
     int? LiquidityScore,
-    string? ItemClassKey = null);
+    string? ItemClassKey = null)
+{
+    /// <summary>The path of the case page when the entry is a case, capsule or package: those have no item page. Null otherwise.</summary>
+    public string? ContainerUrlPath { get; init; }
+}

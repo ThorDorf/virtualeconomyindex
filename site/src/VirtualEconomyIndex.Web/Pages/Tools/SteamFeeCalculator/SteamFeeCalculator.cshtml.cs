@@ -1,7 +1,7 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Calculators.Shared;
 using VirtualEconomyIndex.Domain.Calculators.SteamMarketFee;
 using VirtualEconomyIndex.Web.Components.Formatting;
@@ -10,32 +10,39 @@ using VirtualEconomyIndex.Web.Seo;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.SteamFeeCalculator;
 
-/// <summary><c>/{gameSlug}/tools/steam-fee-calculator/</c>: the exact Steam Market fee in both directions (task TLS-007).</summary>
+/// <summary>
+/// <c>/{gameSlug}/tools/steam-fee-calculator/</c>: the exact Steam Market fee in both directions (task TLS-007), at a price the
+/// visitor sets with a slider or takes from an item.
+/// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Tool)]
 public sealed class SteamFeeCalculatorModel(
     ToolPageContext context,
     IDisplayFormatter formatter,
+    IItemPageQuery itemPageQuery,
+    ToolItemPicker itemPicker,
     IOptions<SteamMarketFeeOptions> feeOptions) : ToolPageModel(context)
 {
     public const string Slug = "steam-fee-calculator";
-    public const string BuyerPaysMode = "buyer-pays";
+    public const string ModeField = "mode";
+    public const string AmountField = "amount";
     public const string SellerReceivesMode = "seller-receives";
 
     public override string ToolSlug => Slug;
 
-    [BindProperty(SupportsGet = true, Name = "mode")]
-    public string? Mode { get; set; }
-
-    [BindProperty(SupportsGet = true, Name = "amount")]
-    [DisplayFormat(ConvertEmptyStringToNull = false)]
-    public string? Amount { get; set; }
-
-    [BindProperty(SupportsGet = true, Name = "quantity")]
-    public string? Quantity { get; set; }
-
     public SteamMarketFeeRates Rates { get; } = feeOptions.Value.ToRates();
 
-    /// <summary>The result, or null when an input is wrong.</summary>
+    /// <summary>Whether the price is what the seller wants to keep, and not what the buyer pays.</summary>
+    public bool IsSellerAmount { get; private set; }
+
+    /// <summary>The price field.</summary>
+    public ToolPrice Price { get; private set; } = new(AmountField, string.Empty, string.Empty, 0);
+
+    /// <summary>The item the price comes from; null when the configured one is not in the catalogue.</summary>
+    public ItemPageReadModel? Item { get; private set; }
+
+    public ToolStrip? Strip { get; private set; }
+
+    /// <summary>The result, or null when the price is wrong.</summary>
     public SteamFeeCalculatorResult? Result { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
@@ -46,38 +53,42 @@ public sealed class SteamFeeCalculatorModel(
         }
 
         DescribePage();
-        Mode ??= BuyerPaysMode;
-        Amount ??= "1.00";
-        Quantity ??= "1";
+        IsSellerAmount = Request.Query[ModeField] == SellerReceivesMode;
+        Item = await itemPageQuery.FindAsync(GameSlug, Request.Query[ToolItemPicker.ItemField], cancellationToken)
+            ?? await itemPageQuery.FindAsync(GameSlug, Context.Cards.GetExampleItem(ToolSlug), cancellationToken);
 
-        if (Mode is not (BuyerPaysMode or SellerReceivesMode))
+        var minimumCents = IsSellerAmount ? MoneyAmountParser.MinimumCents : SteamMarketFeeCalculator.MinimumBuyerPriceCents(Rates);
+        var itemCents = Item?.DefaultVariant()?.ReferencePrice is { } price ? CentRounding.RoundHalfUp(price.Amount * 100m) : 0;
+        var startCents = Math.Max(itemCents, minimumCents);
+
+        // Steam cannot charge every amount, so the price of an item becomes the nearest one below that it can.
+        var text = ToolPriceScale.Read(Request.Query, AmountField)
+            ?? ToolPriceScale.TextOf(IsSellerAmount ? startCents : SteamMarketFeeCalculator.FromBuyerPrice(startCents, Rates).BuyerPaysCents);
+        if (ToolInputReader.TryReadMoney(text, minimumCents, out var cents))
         {
-            AddFieldError("mode", "ModeInvalid");
+            var split = IsSellerAmount
+                ? SteamMarketFeeCalculator.FromSellerProceeds(cents, Rates)
+                : SteamMarketFeeCalculator.FromBuyerPrice(cents, Rates);
+            Result = new SteamFeeCalculatorResult(split, !IsSellerAmount && split.BuyerPaysCents < cents ? cents : null);
+            if (ToolPriceScale.IsFormRequest(Request.Query))
+            {
+                return Redirect(Metadata.CanonicalPath + ToolItemPicker.Address([.. ItemFields(), .. ModeFields(IsSellerAmount), new(AmountField, ToolPriceScale.TextOf(cents))]));
+            }
+        }
+        else
+        {
+            AddFieldError(AmountField, "AmountInvalid", formatter.FormatPrice(minimumCents / 100m));
         }
 
-        var minimumCents = Mode == SellerReceivesMode ? MoneyAmountParser.MinimumCents : SteamMarketFeeCalculator.MinimumBuyerPriceCents(Rates);
-        if (!ToolInputReader.TryReadMoney(Amount, minimumCents, out var amountCents))
-        {
-            AddFieldError("amount", "AmountInvalid", formatter.FormatPrice(minimumCents / 100m));
-        }
-
-        if (!ToolInputReader.TryReadInteger(Quantity, SteamMarketFeeCalculator.MinimumQuantity, SteamMarketFeeCalculator.MaximumQuantity, 1, out var quantity))
-        {
-            AddFieldError("quantity", "QuantityInvalid");
-        }
-
-        if (!HasFieldErrors)
-        {
-            var perItem = Mode == SellerReceivesMode
-                ? SteamMarketFeeCalculator.FromSellerProceeds(amountCents, Rates)
-                : SteamMarketFeeCalculator.FromBuyerPrice(amountCents, Rates);
-            Result = new SteamFeeCalculatorResult(
-                perItem,
-                SteamMarketFeeCalculator.Multiply(perItem, quantity),
-                quantity,
-                Mode == BuyerPaysMode && perItem.BuyerPaysCents < amountCents ? amountCents : null);
-        }
-
+        Price = new ToolPrice(AmountField, Localise(IsSellerAmount ? "SellerWants" : "BuyerPays"), text, ToolPriceScale.PositionOf(cents), FieldErrors.GetValueOrDefault(AmountField));
+        Strip = await itemPicker.GetStripAsync(new ToolItemChoice(GameSlug, Item?.Item.Slug, ModeFields(IsSellerAmount)), Request.Query, cancellationToken);
         return Page();
     }
+
+    /// <summary>The same price as what the seller keeps, or as what the buyer pays.</summary>
+    public string AddressOfMode(bool isSellerAmount) => ToolItemPicker.Address([.. ItemFields(), .. ModeFields(isSellerAmount), new(AmountField, Price.Text)]);
+
+    private KeyValuePair<string, string>[] ItemFields() => Item is null ? [] : [new(ToolItemPicker.ItemField, Item.Item.Slug)];
+
+    private static KeyValuePair<string, string>[] ModeFields(bool isSellerAmount) => isSellerAmount ? [new(ModeField, SellerReceivesMode)] : [];
 }

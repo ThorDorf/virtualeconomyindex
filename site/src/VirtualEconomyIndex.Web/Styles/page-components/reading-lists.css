@@ -1,0 +1,103 @@
+/*
+  Reading lists (design document section 4.8): the parts of single text pages: the cards of the methodology, the large figures
+  of the company pages and the folded change log. Used together with reading.css.
+*/
+
+/* The overview of the methods: every list is a grid of cards, the whole card is the link. */
+.prose--cards.prose--cards > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: calc(var(--spacing) * 3);
+  max-width: var(--reading-wide);
+  padding: 0;
+  list-style: none;
+}
+
+.prose--cards > ul > li {
+  position: relative;
+  margin: 0;
+  padding: calc(var(--spacing) * 5);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: 1.5;
+}
+
+.prose--cards > ul > li > a:first-child {
+  display: block;
+  margin-block-end: calc(var(--spacing) * 2);
+  color: var(--color-ink);
+  font-size: var(--text-heading-3);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: var(--text-heading-3--letter-spacing);
+  text-decoration: none;
+}
+
+.prose--cards > ul > li > a:first-child::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+@media (width >= 48rem) {
+  .prose--cards > ul > li {
+    min-height: 9rem;
+  }
+}
+
+@media (hover: hover) {
+  .prose--cards > ul > li:has(> a:first-child:hover) {
+    background: var(--color-raised);
+  }
+}
+
+/* A number written in bold at the head of a list entry is a large figure. */
+.prose--figures.prose--figures > ul:has(> li > strong:first-child) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: calc(var(--spacing) * 8);
+  max-width: var(--reading-wide);
+  margin-block: calc(var(--spacing) * 12);
+  padding: 0;
+  list-style: none;
+}
+
+.prose--figures > ul > li > strong:first-child {
+  display: block;
+  font-size: clamp(2.75rem, 5vw, 4rem);
+  line-height: 1.05;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.reading-details {
+  max-width: var(--container-prose);
+  margin-inline: auto;
+}
+
+.reading-details summary {
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.reading-details summary h2 {
+  display: inline;
+  font-size: var(--text-heading-3);
+}
+
+.reading-details dl > div {
+  padding-block: calc(var(--spacing) * 3);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.reading-details dt {
+  color: var(--color-ink-muted);
+  font-size: var(--text-data);
+}
+
+.reading-details dd {
+  margin: 0;
+}

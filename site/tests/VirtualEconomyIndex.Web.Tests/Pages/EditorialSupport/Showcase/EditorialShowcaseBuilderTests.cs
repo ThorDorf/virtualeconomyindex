@@ -202,6 +202,18 @@ public sealed class EditorialShowcaseBuilderTests
     }
 
     [Fact]
+    public async Task A_glossary_term_with_a_drawing_of_its_own_shows_that_and_no_item()
+    {
+        var term = Document(["redline"]);
+        term = term with { FrontMatter = term.FrontMatter with { Type = ContentFileType.Glossary } };
+        var builder = Builder(Item(110m, IndexState.Indexable), null, new EditorialShowcaseOptions { Drawings = { ["float"] = "gem-blue" } });
+
+        Assert.Equal(ItemDrawing.Prefix + "gem-blue", (await builder.BuildPictureAsync(term, CancellationToken.None)).ImageKey);
+        Assert.Null((await builder.BuildAsync(term, CancellationToken.None)).Number);
+        Assert.Equal("https://images.example/redline", (await builder.BuildPictureAsync(Document(["redline"]), CancellationToken.None)).ImageKey);
+    }
+
+    [Fact]
     public async Task The_picture_of_a_text_with_an_item_is_the_picture_of_the_item() =>
         Assert.Equal("https://images.example/redline", (await Builder(Item(110m, IndexState.Indexable)).BuildPictureAsync(Document(["redline"]), CancellationToken.None)).ImageKey);
 

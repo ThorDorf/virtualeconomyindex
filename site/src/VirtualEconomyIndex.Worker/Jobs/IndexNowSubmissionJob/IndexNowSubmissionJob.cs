@@ -12,6 +12,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexNowSubmissionJob;
 /// (task ING-043, decision SEO-5, search playbook section 4.8). One request carries at most <c>IndexNow:MaximumUrlsPerRequest</c> pages,
 /// oldest change first. A page is marked only after status 200 or 202; 429 writes nothing and counts one failure so the next tick
 /// retries; 403, 422 and every other status throw. The key is sent in the body and never logged.
+/// Only the live site submits: any other database than <c>IndexNow:LiveDatabaseName</c> ends the step without a request.
 /// </summary>
 public sealed partial class IndexNowSubmissionJob(
     IIndexNowSubmissionStore store,
@@ -30,6 +31,11 @@ public sealed partial class IndexNowSubmissionJob(
         if (!settings.Enabled || string.IsNullOrWhiteSpace(settings.Key))
         {
             return JobStepResult.Completed(0, 0, "disabled");
+        }
+
+        if (!string.Equals(store.DatabaseName, settings.LiveDatabaseName, StringComparison.OrdinalIgnoreCase))
+        {
+            return JobStepResult.Completed(0, 0, "IndexNow: not the live database, nothing submitted");
         }
 
         var now = timeProvider.GetUtcNow().UtcDateTime;

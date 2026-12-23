@@ -1,0 +1,16 @@
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@model ToolFrame
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ToolShared> Text
+@* The end of every tool page: how it works stands in the articles, not here. *@
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+<vc:related-articles />
+@if (Model.OtherTools.Count > 0)
+{
+  <section class="page-section" aria-labelledby="other-tools-heading">
+    <h2 id="other-tools-heading">@Text["OtherToolsHeading"]</h2>
+    <partial name="~/Pages/Tools/Shared/_ToolCards.cshtml" model="Model.OtherTools" />
+  </section>
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+<partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
