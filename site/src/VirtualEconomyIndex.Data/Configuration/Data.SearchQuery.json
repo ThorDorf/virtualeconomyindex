@@ -108,10 +108,12 @@
         "zgs": "Zamorak godsword"
       },
       "osrs": {
+        "2007scape": "Old School RuneScape",
         "3a": "3rd age",
         "3a pick": "3rd age pickaxe",
         "3rd age pick": "3rd age pickaxe",
         "anguish": "Necklace of anguish",
+        "arcane": "Arcane sigil",
         "b ring": "Berserker ring",
         "bandos": "Bandos chestplate",
         "blowpipe": "Toxic blowpipe (empty)",
@@ -189,6 +191,7 @@
         "vaal": "Vaal Orb"
       },
       "poe": {
+        "apothecary": "The Apothecary",
         "headhunter": "The Doctor",
         "hh card": "The Doctor",
         "mageblood": "The Apothecary",
@@ -220,6 +223,9 @@
         "det materia": "Savage Might Materia",
         "dh materia": "Heavens' Eye Materia",
         "direct hit materia": "Heavens' Eye Materia",
+        "ff": "Final Fantasy XIV",
+        "ff xiv": "Final Fantasy XIV",
+        "ff14": "Final Fantasy XIV",
         "jet black": "General-purpose Jet Black Dye",
         "jet black dye": "General-purpose Jet Black Dye",
         "pure white": "General-purpose Pure White Dye",

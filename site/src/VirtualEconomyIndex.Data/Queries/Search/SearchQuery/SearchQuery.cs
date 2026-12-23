@@ -34,6 +34,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNi
 
     private const int EndLength = 3;
     private const int MinimumGameTextLength = 3;
+    private const int MinimumJoinedWordsLength = 6;
 
     /// <summary>The last tier in which the title holds every word. After a nickname, looser matches are only noise.</summary>
     private const int LastTierOfWholeWordStarts = 4;
@@ -198,6 +199,12 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNi
             startsOfWords.Add($"CONCAT(' ', {title}) LIKE {parameters.Add("% " + escaped + "%")}");
             partsOfTitle.Add($"{title} LIKE {parameters.Add("%" + escaped + "%")}");
             var holdsWord = HoldsWord(parameters, stem);
+            if (stem.Length >= MinimumJoinedWordsLength)
+            {
+                // "biggrin" means "Big Grin".
+                holdsWord = $"({holdsWord} OR {joinedTitle} LIKE {parameters.Add("%" + escaped + "%")})";
+            }
+
             ownWords.Add(holdsWord);
             partsOfDocument.Add(searchText.Words.Count > 1 ? $"({holdsWord} OR CONCAT(' ', {gameWords}, ' ') LIKE {parameters.Add("% " + EscapeLikePattern(word) + " %")})" : holdsWord);
         }
