@@ -8,4 +8,5 @@ public enum SearchDocumentType
     Marketplace,
     Index,
     Content,
+    Game,
 }

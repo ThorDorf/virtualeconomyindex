@@ -1,5 +1,3 @@
-using VirtualEconomyIndex.Web.Components.ArticleLayout;
-using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures;
 using VirtualEconomyIndex.Web.Tests.StyleGuide;
 
 namespace VirtualEconomyIndex.Web.Tests.Components.ArticleLayout;
@@ -9,7 +7,6 @@ public sealed class ArticleLayoutMarkupTests
 {
     [Theory]
     [InlineData("full")]
-    [InlineData("without-takeaways")]
     [InlineData("without-update-date")]
     [InlineData("long-title")]
     [InlineData("contents-open-mobile")]
@@ -39,9 +36,8 @@ public sealed class ArticleLayoutMarkupTests
     }
 
     [Fact]
-    public async Task The_optional_parts_are_omitted()
+    public async Task An_article_that_was_never_updated_has_one_date()
     {
-        Assert.Null((await LoadCaseAsync("without-takeaways")).QuerySelector(".callout"));
         Assert.Single((await LoadCaseAsync("without-update-date")).QuerySelectorAll(".article-layout__byline time"));
     }
 
@@ -59,14 +55,13 @@ public sealed class ArticleLayoutMarkupTests
     }
 
     [Fact]
-    public void The_takeaways_are_html_encoded()
+    public async Task The_related_page_is_a_button_and_the_sources_are_folded_away()
     {
-        ArticleLayoutModel model = ArticleLayoutFixtures.Full with { Takeaways = ["Ask < bid"] };
-        using var writer = new StringWriter();
+        var example = await LoadCaseAsync("full");
 
-        model.TakeawaysBody().WriteTo(writer, System.Text.Encodings.Web.HtmlEncoder.Default);
-
-        Assert.Equal("<ul><li>Ask &lt; bid</li></ul>", writer.ToString());
+        Assert.Equal("/learn/float-values-and-wear-explained/", example.QuerySelector(".article-layout__related a.article-layout__action")!.GetAttribute("href"));
+        Assert.False(example.QuerySelector(".article-layout__sources details")!.HasAttribute("open"));
+        Assert.All(example.QuerySelectorAll(".article-layout__sources a"), link => Assert.Equal("noopener", link.GetAttribute("rel")));
     }
 
     private static async Task<AngleSharp.Dom.IElement> LoadCaseAsync(string caseName)

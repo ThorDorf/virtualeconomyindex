@@ -29,6 +29,8 @@ Wear, also called exterior, is the grade of visible damage on a Counter-Strike 2
 
 ## Explanation
 
+{{figure:wear-scale}}
+
 Wear describes how much a skin's surface shows use. Every skin with an exterior falls into one of five grades, from the least worn to the most worn: Factory New, Minimal Wear, Field-Tested, Well-Worn and Battle-Scarred. The grade comes from the skin's [float value](/glossary/float-value/), a number between 0.00 and 1.00 that the game sets when the skin is made.
 
 Items without an exterior, such as cases, stickers, agents and charms, have exactly one variant. Items with an exterior have one variant for each exterior, in a normal form and, where it exists, in StatTrak and Souvenir forms. A variant is one tradable form of an item with its own market name, so each variant is priced separately. Two skins with the same design but different grades are therefore different variants with different prices.

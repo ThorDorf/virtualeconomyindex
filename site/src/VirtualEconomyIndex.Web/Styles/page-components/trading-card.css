@@ -186,14 +186,18 @@
 }
 
 /* In a pocket the words are larger in proportion; in the small fan of a set only the name is left. */
+.trading-card--long-name .trading-card__name { font-size: 7.6cqw; }
+
 @container (width < 14rem) {
   .trading-card__name { font-size: 10.6cqw; }
+  .trading-card--long-name .trading-card__name { font-size: 8.2cqw; }
   .trading-card__edition,
   .trading-card__foot { font-size: max(0.75rem, 6.6cqw); }
 }
 
 @container (width < 8.5rem) {
-  .trading-card__name { font-size: 12cqw; }
+  .trading-card__name,
+  .trading-card--long-name .trading-card__name { font-size: 12cqw; }
   .trading-card__edition,
   .trading-card__foot { display: none; }
 }

@@ -62,6 +62,30 @@ public sealed class DataSourcesTableSourceTests
         }
     }
 
+    [Fact]
+    public void The_configured_game_sources_match_the_connector_settings()
+    {
+        var descriptions = new ConfigurationBuilder()
+            .AddJsonFile(FindSourceFile("VirtualEconomyIndex.Web/Configuration/Web.ContentTableShortCodes.json"))
+            .Build().GetSection(TableShortCodeOptions.SectionName).Get<TableShortCodeOptions>()!.GameSources;
+        var connectors = new ConfigurationBuilder();
+        foreach (var path in Directory.EnumerateFiles(Path.GetDirectoryName(FindSourceFile("VirtualEconomyIndex.Ingestion/Configuration/Ingestion.Skinport.json"))!, "*.json"))
+        {
+            connectors.AddJsonFile(path);
+        }
+
+        var settings = connectors.Build().GetSection("Connectors");
+        Assert.NotEmpty(descriptions);
+        foreach (var description in descriptions.Values.Where(description => description.Connector.Length > 0))
+        {
+            var connector = settings.GetSection(description.Connector);
+            var minutes = connector.GetValue<int>("PollingIntervalSeconds") / 60;
+
+            Assert.Equal(connector["AttributionText"], description.Attribution);
+            Assert.Equal(minutes < 60 ? $"Every {minutes} minutes" : minutes == 60 ? "Every hour" : $"Every {minutes / 60} hours", description.Frequency);
+        }
+    }
+
     private static string FindSourceFile(string relativePath)
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)

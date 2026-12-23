@@ -2,12 +2,12 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VirtualEconomyIndex.Web.Pages.Learn.Articles;
 
-/// <summary>The <c>Learn</c> configuration section; the default is the value of task WEB-041 step 4.</summary>
+/// <summary>Settings of the article pages, section <c>Learn</c>.</summary>
 public sealed class LearnOptions
 {
     public const string SectionName = "Learn";
 
-    /// <summary>The number of articles on one page of the hub.</summary>
-    [Range(1, 100)]
-    public int HubPageSize { get; set; } = 20;
+    /// <summary>An article with fewer words shows no list of its contents.</summary>
+    [Range(0, 100_000)]
+    public int ContentsMinimumWords { get; set; }
 }

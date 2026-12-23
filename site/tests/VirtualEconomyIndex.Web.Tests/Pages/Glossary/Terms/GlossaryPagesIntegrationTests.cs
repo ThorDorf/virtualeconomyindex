@@ -70,7 +70,7 @@ public sealed class GlossaryPagesIntegrationTests : IClassFixture<GlossaryPagesI
         Assert.Equal(1, CountOccurrences(document.QuerySelector("main")!.TextContent, definition));
         Assert.Contains(document.QuerySelectorAll("main h2"), heading => heading.TextContent.Trim() == "Explanation");
         Assert.Contains("0.0699", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
-        var related = document.QuerySelectorAll("main .glossary-term__links a").Select(link => link.GetAttribute("href")).ToList();
+        var related = document.QuerySelectorAll("main .glossary-term .term-list a").Select(link => link.GetAttribute("href")).ToList();
         Assert.Equal(["/glossary/wear/", "/glossary/factory-new/"], related);
         Assert.Contains("\"DefinedTerm\"", html, StringComparison.Ordinal);
         Assert.Contains("\"inDefinedTermSet\":\"https://", html, StringComparison.Ordinal);
@@ -88,7 +88,7 @@ public sealed class GlossaryPagesIntegrationTests : IClassFixture<GlossaryPagesI
         PublicPageAssertions.AssertPublicPage(response, html, "/glossary/", "index, follow, max-image-preview:large", "public");
         var document = new HtmlParser().ParseDocument(html);
         Assert.Equal("Glossary", document.QuerySelector("main h1")!.TextContent.Trim());
-        var links = document.QuerySelectorAll("main dt a").Select(link => link.GetAttribute("href")).ToList();
+        var links = document.QuerySelectorAll("main .term-list a").Select(link => link.GetAttribute("href")).ToList();
         Assert.Equal(["/glossary/factory-new/", FloatValuePath, "/glossary/wear/"], links);
     }
 
@@ -189,7 +189,7 @@ public sealed class GlossaryPagesIntegrationTests : IClassFixture<GlossaryPagesI
 
     private HostHolder CreateHost(string root) => new(new HostingWebApplicationFactory(
         fixture.ConnectionString,
-        new Dictionary<string, string?> { ["Content:RootDirectory"] = root }));
+        new Dictionary<string, string?> { ["Content:RootDirectory"] = root, ["RateLimiting:Pages:PermitLimit"] = "100000" }));
 
     private async Task InsertCopyOfFloatValueRowAsync(string urlPath, string sourcePath, string title)
     {

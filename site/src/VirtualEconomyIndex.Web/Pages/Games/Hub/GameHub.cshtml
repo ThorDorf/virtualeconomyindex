@@ -140,6 +140,7 @@ else if (!Model.IsOpenedBySection)
         <summary><h3>@Text.ForGame("MoreCategoriesHeading", Model.GameShortName)</h3><span class="more-categories__count numeric">@(Model.Categories.Count - Model.CategoryCardCount)</span></summary>
         @foreach (var group in GameHubCategoryGroup.From(Model.Categories.Skip(Model.CategoryCardCount)))
         {
+          <require-style name="letter-group" />
           <div class="letter-group">
             <h4 class="letter-group__letter">@group.Letter</h4>
             <ul class="letter-group__list">

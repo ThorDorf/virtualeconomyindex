@@ -72,10 +72,6 @@ The ten largest current constituents:
 
 Illustrative example: an index has two constituents with weights of 60 and 40 percent and stands at 1,000.00 at the rebalance. The first rises from 100 to 110 gold pieces, the second falls from 2,000,000 to 1,900,000. The price ratios are 1.10 and 0.95, and the weighted sum is 0.60 × 1.10 + 0.40 × 0.95 = 1.04. The index is 1,040.00. The size of a price plays no part, only its change does.
 
-## Change log
-
-Each change and dated correction is listed here with its date and reason.
-
 ## Related metrics
 
 - [Prices in game gold](/methodology/prices-in-game-gold/): the price the index uses.

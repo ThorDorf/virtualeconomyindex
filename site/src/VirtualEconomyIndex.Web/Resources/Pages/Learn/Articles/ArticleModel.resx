@@ -8,9 +8,7 @@
   <data name="BreadcrumbLearn" xml:space="preserve"><value>Learn</value></data>
   <data name="ReadingTime" xml:space="preserve"><value>{0} minute read</value></data>
   <data name="ReviewedBy" xml:space="preserve"><value>Reviewed by {0},</value></data>
-  <data name="AuthorRole" xml:space="preserve"><value>Author</value></data>
   <data name="PublisherName" xml:space="preserve"><value>Virtual Economy Index</value></data>
-  <data name="PublisherBiography" xml:space="preserve"><value>Virtual Economy Index publishes prices, price history and indexes of virtual items.</value></data>
   <data name="ItemsHeading" xml:space="preserve"><value>Prices to look at</value></data>
   <data name="NextHeading" xml:space="preserve"><value>Read next</value></data>
 </root>

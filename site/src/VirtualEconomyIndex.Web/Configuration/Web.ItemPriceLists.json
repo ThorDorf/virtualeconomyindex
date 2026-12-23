@@ -16,6 +16,7 @@
       "gw2": {
         "SourceUrl": "https://datawars2.ie/",
         "ChangeWindowDays": 365,
+        "UnitsPerTradedValue": 10000,
         "VolumeSourceNames": [ "DataWars2", "DataWars2LaterDays" ],
         "Tint": 1,
         "Lists": {
@@ -26,6 +27,7 @@
       },
       "warframe": {
         "SourceUrl": "https://relics.run/",
+        "ChangeWindowDays": 365,
         "VolumeSourceNames": [ "RelicsRun", "RelicsRunLaterDays" ],
         "Tint": 7,
         "Lists": {

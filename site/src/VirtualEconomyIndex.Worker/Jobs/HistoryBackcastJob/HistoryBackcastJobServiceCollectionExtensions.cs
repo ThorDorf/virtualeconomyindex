@@ -23,6 +23,7 @@ public static class HistoryBackcastJobServiceCollectionExtensions
             .ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<IHistoryBackcastStore, HistoryBackcastStore>();
+        services.TryAddScoped<HistoryBackcastCalculator>();
         services.AddBackgroundJob<HistoryBackcastJob>();
         return services;
     }

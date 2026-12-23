@@ -19,6 +19,12 @@
   line-height: var(--text-data--line-height);
 }
 
+/* Wide enough for every number the pointer can bring, so nothing moves. */
+.comparison-chart__legend [data-values] {
+  display: inline-block;
+  min-width: 4em;
+}
+
 .comparison-chart__legend .numeric {
   color: var(--color-ink-secondary);
 }
@@ -43,6 +49,22 @@
 .comparison-chart__grid {
   stroke: var(--color-border);
   stroke-width: var(--border-width);
+}
+
+/* The day under the pointer; the script moves it. */
+.comparison-chart__rule {
+  stroke: var(--color-ink-muted);
+  stroke-width: var(--border-width);
+  visibility: hidden;
+}
+
+.comparison-chart__frame[data-reading] .comparison-chart__rule {
+  visibility: visible;
+}
+
+.comparison-chart__period {
+  margin-inline-start: auto;
+  color: var(--color-ink-muted);
 }
 
 .comparison-chart__label {
@@ -84,6 +106,10 @@
 .comparison-chart__key--6 { background: var(--color-series-6); }
 
 @media (width < 48rem) {
+  .comparison-chart__period {
+    flex-basis: 100%;
+  }
+
   .comparison-chart__frame {
     height: 260px;
   }
