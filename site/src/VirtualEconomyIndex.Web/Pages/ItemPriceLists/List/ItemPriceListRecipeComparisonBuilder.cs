@@ -142,7 +142,8 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
             recipe.Recipe.Title,
             CostText(recipe.Cost),
             BarNote(recipe),
-            highest <= 0m ? 0 : (int)Math.Round(Math.Max(0m, recipe.Cost) / highest * 100m)))];
+            highest <= 0m ? 0 : (int)Math.Round(Math.Max(0m, recipe.Cost) / highest * 100m),
+            recipe.Cost))];
     }
 
     private string BarNote(PricedRecipe recipe)
