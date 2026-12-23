@@ -55,6 +55,7 @@ public sealed class SearchQueryTests
     [InlineData("ak 47 redline", RedlineTitle)]
     [InlineData("redlime", RedlineTitle)]
     [InlineData("titann holo", "Sticker | Titan (Holo) | Katowice 2014")]
+    [InlineData("night", "\u2605 Gut Knife | Night")]
     [InlineData("titan holo", "Sticker | Titan (Holo) | Katowice 2014")]
     [InlineData("dreams and nightmares", "Dreams & Nightmares Case")]
     [InlineData("shadow case", "Shadow Case")]
@@ -96,6 +97,8 @@ public sealed class SearchQueryTests
     [InlineData("Dreams & Nightmares", "Dreams Nightmares")]
     [InlineData("dreams and nightmares", "dreams nightmares")]
     [InlineData("Kilowatt Case prices", "Kilowatt Case")]
+    [InlineData("stattrak ak", "ak")]
+    [InlineData("deagle blaze", "desert eagle blaze")]
     [InlineData("and", "and")]
     [InlineData("\u2605", "")]
     public void PunctuationIsLeftOut(string text, string expected) => Assert.Equal(expected, SearchText.Parse(text).Value);
@@ -274,7 +277,8 @@ public sealed class SearchQueryTests
             .Append("Sticker | Titan (Holo) | Katowice 2014")
             .Append("Dreams & Nightmares Case")
             .Append("Shadow Case")
-            .Append("Shadow Case Key"))
+            .Append("Shadow Case Key")
+            .Append("Nightmare"))
         {
             context.Add(new SearchDocument
             {

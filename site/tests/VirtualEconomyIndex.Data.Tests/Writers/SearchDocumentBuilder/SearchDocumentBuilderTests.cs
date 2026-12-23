@@ -67,7 +67,10 @@ public sealed class SearchDocumentBuilderTests : IAsyncLifetime
         await using var context = fixture.CreateContext();
         Assert.False(await context.Set<SearchDocument>().AnyAsync(document =>
             document.DocumentType == SearchDocumentType.Item && document.EntityIdentifier == seeded.CaseIdentifier));
-        var container = await SingleDocumentAsync(SearchDocumentType.Container, seeded.CaseIdentifier);
+        // The search reads price and picture by the identifier of the container, which is not that of its item.
+        var containerIdentifier = (await context.Set<Container>().SingleAsync(candidate => candidate.ItemIdentifier == seeded.CaseIdentifier)).Identifier;
+        Assert.NotEqual(seeded.CaseIdentifier, containerIdentifier);
+        var container = await SingleDocumentAsync(SearchDocumentType.Container, containerIdentifier);
         Assert.Equal($"/{GameSlug}/cases/kilowatt-case/", container.UrlPath);
         Assert.Contains("Case", container.SearchText, StringComparison.Ordinal);
         Assert.Contains("Container", container.SearchText, StringComparison.Ordinal);
@@ -85,7 +88,25 @@ public sealed class SearchDocumentBuilderTests : IAsyncLifetime
         var document = await SingleDocumentAsync(SearchDocumentType.Game, seeded.GameIdentifier);
         Assert.Equal($"/{GameSlug}/", document.UrlPath);
         Assert.Equal(game.Name, document.Title);
-        Assert.EndsWith(" " + game.ShortName, document.SearchText, StringComparison.Ordinal);
+        Assert.EndsWith($" {game.ShortName} {GameSlug}", document.SearchText, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AListOfItemsIsNamedAfterItsGameAndCategory()
+    {
+        await SeedCatalogueAsync();
+
+        await RebuildAsync(SearchDocumentType.ItemList);
+
+        await using var context = fixture.CreateContext();
+        var game = await context.Set<Game>().SingleAsync(candidate => candidate.Slug == GameSlug);
+        var category = await context.Set<ItemCategory>().FirstAsync(candidate => candidate.GameIdentifier == game.Identifier);
+        var document = await SingleDocumentAsync(SearchDocumentType.ItemList, category.Identifier);
+        Assert.Equal($"{game.ShortName} {category.Name}", document.Title);
+        Assert.Equal($"/{GameSlug}/{category.Path}/", document.UrlPath);
+        var cases = await SingleDocumentAsync(SearchDocumentType.ItemList, -game.Identifier);
+        Assert.Equal($"{game.ShortName} Cases", cases.Title);
+        Assert.Equal($"/{GameSlug}/cases/", cases.UrlPath);
     }
 
     [Fact]

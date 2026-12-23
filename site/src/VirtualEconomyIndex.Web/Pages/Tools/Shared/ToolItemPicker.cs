@@ -1,0 +1,90 @@
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Data.Queries.Search;
+using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.Formatting;
+
+namespace VirtualEconomyIndex.Web.Pages.Tools.Shared;
+
+/// <summary>Fills the strip of a tool with items of the game: the most valuable of a kind, or what a search finds.</summary>
+public sealed class ToolItemPicker(
+    IItemListQuery itemListQuery,
+    ISearchQuery searchQuery,
+    IDisplayFormatter formatter,
+    IStringLocalizer<ToolShared> text,
+    IOptions<ToolsOptions> options)
+{
+    /// <summary>The query string name of the chosen item.</summary>
+    public const string ItemField = "item";
+
+    /// <summary>The query string name of the kind of items the strip shows.</summary>
+    public const string GroupField = "group";
+
+    private const string GroupTextPrefix = "Group:";
+
+    public async Task<ToolStrip> GetStripAsync(ToolItemChoice choice, IQueryCollection query, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        ArgumentNullException.ThrowIfNull(query);
+
+        var search = query[ToolStripSearch.FieldName].ToString().Trim();
+        var isSearch = search.Length is > 1 and <= ToolStripSearch.MaximumLength;
+        var groups = choice.Groups ?? (options.Value.ItemGroups.TryGetValue(choice.GameSlug, out var configured) ? configured : []);
+        var group = groups.FirstOrDefault(slug => slug == query[GroupField]) ?? (groups.Count > 0 ? groups[0] : null);
+        IReadOnlyList<KeyValuePair<string, string>> kept = query.ContainsKey(GroupField) && group is not null ? [.. choice.Kept, new(GroupField, group)] : choice.Kept;
+
+        var items = isSearch
+            ? await SearchAsync(search, choice, kept, cancellationToken)
+            : await ListAsync(group is ToolsOptions.EveryItem ? null : group, choice, kept, cancellationToken);
+        IReadOnlyList<KeyValuePair<string, string>> chosen = choice.CurrentSlug is null ? [] : [new(ItemField, choice.CurrentSlug)];
+        return new ToolStrip(
+            text["StripLabel"].Value,
+            items,
+            [.. groups.Select(slug => new ChoiceItem(
+                text[GroupTextPrefix + slug].Value,
+                Address([.. chosen, .. choice.Kept, new(GroupField, slug)]),
+                !isSearch && slug == group,
+                "nofollow"))],
+            new ToolStripSearch(text["SearchLabel"].Value, search, [.. chosen, .. kept]),
+            $"{group}:{search}");
+    }
+
+    /// <summary>The query string of some fields.</summary>
+    public static string Address(IEnumerable<KeyValuePair<string, string>> fields) =>
+        QueryHelpers.AddQueryString(string.Empty, fields.Select(field => KeyValuePair.Create(field.Key, (string?)field.Value)));
+
+    private async Task<IReadOnlyList<ToolStripItem>> ListAsync(string? category, ToolItemChoice choice, IReadOnlyList<KeyValuePair<string, string>> kept, CancellationToken cancellationToken)
+    {
+        var list = await itemListQuery.GetAsync(
+            choice.GameSlug,
+            category,
+            new ItemListFilter(null, null, null),
+            ItemListSort.MarketCapitalisationDescending,
+            new PagedRequest(1, options.Value.OfferedItems),
+            cancellationToken);
+        return [.. (list?.Items ?? [])
+            .Where(item => item.ReferencePrice is not null)
+            .Select(item => Item(item.Slug, item.Name, item.ImageSourceUrl, item.ReferencePrice, choice, kept))];
+    }
+
+    private async Task<IReadOnlyList<ToolStripItem>> SearchAsync(string search, ToolItemChoice choice, IReadOnlyList<KeyValuePair<string, string>> kept, CancellationToken cancellationToken)
+    {
+        var found = await searchQuery.GetAsync(search, choice.GameSlug, null, options.Value.OfferedItems, cancellationToken);
+        return [.. found.Results
+            .Where(result => result.DocumentType is SearchDocumentType.Item or SearchDocumentType.Container && result.ReferencePrice is not null)
+            .Select(result => Item(result.UrlPath.TrimEnd('/').Split('/')[^1], result.Title, result.ImageSourceUrl, result.ReferencePrice, choice, kept))
+            .DistinctBy(item => item.Key)];
+    }
+
+    private ToolStripItem Item(string slug, string name, string? imageKey, PriceReadModel? price, ToolItemChoice choice, IReadOnlyList<KeyValuePair<string, string>> kept) => new(
+        slug,
+        name,
+        Address([new(ItemField, slug), .. kept]),
+        imageKey,
+        price is null ? null : formatter.FormatPrice(price.Amount),
+        slug == choice.CurrentSlug);
+}

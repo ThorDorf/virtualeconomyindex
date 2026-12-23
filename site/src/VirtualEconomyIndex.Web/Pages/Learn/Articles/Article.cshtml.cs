@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ArticleLayout;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
@@ -34,6 +35,7 @@ public sealed class ArticleModel(
     ILinkModuleBuilder linkModuleBuilder,
     ToolCatalogue toolCatalogue,
     IEditorialShowcaseBuilder showcaseBuilder,
+    IGameListQuery gameListQuery,
     IStringLocalizerFactory localizerFactory,
     IOptions<LearnOptions> options,
     IStringLocalizer<ArticleModel> text) : EditorialPageModel(contentDocumentService, pagePatternBuilder)
@@ -159,12 +161,15 @@ public sealed class ArticleModel(
         }
     }
 
-    /// <summary>The newest other articles, those about the same game first.</summary>
+    /// <summary>The newest other articles about the same game, then those about every game; never another game.</summary>
     private async Task<IReadOnlyList<string>> FindNextPathsAsync(ContentFrontMatter frontMatter, CancellationToken cancellationToken)
     {
         var gameSlug = frontMatter.Game?.ToGameSlug();
+        var games = await gameListQuery.GetAsync(cancellationToken);
         var candidates = (await ArticleList.ReadAllAsync(contentDocuments, cancellationToken))
-            .OrderByDescending(article => string.Equals(article.GameSlug, gameSlug, StringComparison.Ordinal))
+            .Where(article => GameGroups.IsOpen(article.GameSlug, games))
+            .Where(article => article.GameSlug is null || gameSlug is null || article.GameSlug == gameSlug)
+            .OrderByDescending(article => article.GameSlug == gameSlug)
             .Select(article => new LinkCandidate(article.Title, article.UrlPath, IndexState.Indexable));
         var module = linkModuleBuilder.Build(LinkModulePageType, RelatedArticlesModuleName, Metadata.CanonicalPath, candidates);
         return module is null ? [] : [.. module.Entries.Select(entry => entry.Path)];

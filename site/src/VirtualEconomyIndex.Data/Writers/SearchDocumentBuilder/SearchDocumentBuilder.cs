@@ -30,6 +30,7 @@ internal sealed partial class SearchDocumentBuilder(
                item.game_identifier AS game_identifier,
                item.name AS title,
                LEFT(CONCAT_WS(' ',
+                   game.short_name,
                    item_class.name,
                    category.name,
                    parent_category.name,
@@ -51,7 +52,7 @@ internal sealed partial class SearchDocumentBuilder(
         """;
 
     internal const string ContainerSelect = """
-        SELECT item.identifier AS entity_identifier,
+        SELECT container.identifier AS entity_identifier,
                item.game_identifier AS game_identifier,
                item.name AS title,
                LEFT(CONCAT_WS(' ', container.container_type, item_class.name), 1000) AS search_text,
@@ -118,11 +119,34 @@ internal sealed partial class SearchDocumentBuilder(
         SELECT game.identifier AS entity_identifier,
                game.identifier AS game_identifier,
                game.name AS title,
-               game.short_name AS search_text,
+               CONCAT_WS(' ', game.short_name, game.slug) AS search_text,
                CONCAT('/', game.slug, '/') AS url_path,
                CAST(NULL AS CHAR(120)) AS image_file_name,
                1000 AS popularity_score
         FROM games AS game
+        """;
+
+    /// <summary>
+    /// The page of every category, and the page of all cases of a game. The latter has no category and no index state; it
+    /// has the negative identifier of its game.
+    /// </summary>
+    internal const string ItemListSelect = """
+        SELECT category.identifier AS entity_identifier,
+               category.game_identifier AS game_identifier,
+               CONCAT(game.short_name, ' ', category.name) AS title,
+               '' AS search_text,
+               CONCAT('/', game.slug, '/', category.path, '/') AS url_path,
+               CAST(NULL AS CHAR(120)) AS image_file_name,
+               category.item_count AS popularity_score
+        FROM item_categories AS category
+        INNER JOIN games AS game ON game.identifier = category.game_identifier
+        UNION ALL
+        SELECT -game.identifier, game.identifier, CONCAT(game.short_name, ' Cases'), '',
+               CONCAT('/', game.slug, '/cases/'), CAST(NULL AS CHAR(120)), 0
+        FROM games AS game
+        WHERE EXISTS (SELECT 1 FROM containers AS container
+                      INNER JOIN items AS item ON item.identifier = container.item_identifier
+                      WHERE item.game_identifier = game.identifier)
         """;
 
     internal static string UpsertStatement(string select)
@@ -194,6 +218,7 @@ internal sealed partial class SearchDocumentBuilder(
             SearchDocumentType.Index => IndexSelect,
             SearchDocumentType.Content => ContentSelect,
             SearchDocumentType.Game => GameSelect,
+            SearchDocumentType.ItemList => ItemListSelect,
             _ => throw new ArgumentOutOfRangeException(nameof(documentType), documentType, "Unknown search document type."),
         };
     }

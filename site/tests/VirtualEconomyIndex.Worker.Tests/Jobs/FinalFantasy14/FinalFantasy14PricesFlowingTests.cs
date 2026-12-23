@@ -139,6 +139,7 @@ public sealed class FinalFantasy14PricesFlowingTests(DatabaseFixture fixture) : 
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:VirtualEconomyIndex"] = fixture.ConnectionString,
+                ["HistoryBackcast:MinimumPriceDays"] = "1",
                 ["FinalFantasy14:MinimumItems"] = "2",
                 ["FinalFantasy14:BatchSize"] = "1",
                 ["Indexes:Definitions:ffxiv-100:Rule:MinimumTradedDays"] = "1",

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbUpdates" xml:space="preserve"><value>Updates</value></data>
+  <data name="Heading" xml:space="preserve"><value>{0} updates</value></data>
+  <data name="Title" xml:space="preserve"><value>{0} Updates and Their Effect on Prices</value></data>
+  <data name="Title.CS2" xml:space="preserve"><value>CS2 Updates: New Cases, Collections and Price Effects</value></data>
+  <data name="Description" xml:space="preserve"><value>Every {0} update explained: what changed, which items it touched and how prices moved afterwards, with live figures from the market.</value></data>
+  <data name="Description.CS2" xml:space="preserve"><value>Every Counter-Strike 2 update explained: new cases, collections and stickers, what changed, and how skin prices moved afterwards.</value></data>
+  <data name="Introduction" xml:space="preserve"><value>What each update changed, and what the market did next.</value></data>
+  <data name="NewestAction" xml:space="preserve"><value>Read the newest</value></data>
+  <data name="UpcomingHeading" xml:space="preserve"><value>Coming up</value></data>
+  <data name="UpdatesHeading" xml:space="preserve"><value>Updates explained</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No updates yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>No update of this game is explained yet.</value></data>
+  <data name="EmptyActionText" xml:space="preserve"><value>See {0} prices</value></data>
+  <data name="LatestHeading" xml:space="preserve"><value>Latest updates</value></data>
+  <data name="AllUpdatesLink" xml:space="preserve"><value>All updates and what they did to prices</value></data>
+</root>
