@@ -1,18 +1,13 @@
-using Microsoft.Extensions.Options;
-using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
-using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 
 namespace VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 
 /// <summary>
-/// <c>{{table:high-alchemy:count}}</c>: the items High Level Alchemy earns the most with until the buy limit starts again. An item
-/// that is hardly traded is left out: a high profit per cast is worth nothing when nobody sells the item.
+/// <c>{{table:high-alchemy:count}}</c>: the first items of <see cref="HighAlchemyRanking"/>.
 /// </summary>
 public sealed class HighAlchemyTableSource(
-    IHighAlchemyQuery query,
-    IOptions<ItemPriceListOptions> listOptions,
+    HighAlchemyRanking ranking,
     IDisplayFormatter formatter,
     TableBlockFactory table) : ITableShortCodeSource
 {
@@ -23,22 +18,12 @@ public sealed class HighAlchemyTableSource(
         var gameSlug = table.GameSlug(context);
         if (arguments.Count != 1
             || !table.TryParseCount(arguments[0], out var count)
-            || !table.Options.HighAlchemy.TryGetValue(gameSlug, out var rules)
-            || !listOptions.Value.Games.TryGetValue(gameSlug, out var lists))
+            || await ranking.GetAsync(gameSlug, cancellationToken) is not var (alchemy, rules, entries))
         {
             return null;
         }
 
-        var alchemy = await query.GetAsync(
-            new HighAlchemyRequest(gameSlug, rules.RuneName, [.. lists.VolumeSourceNames], listOptions.Value.VolumeWindowDays), cancellationToken);
-        var maximumCasts = rules.CastsPerHour * rules.BuyLimitHours;
-        var rows = (alchemy?.Items ?? [])
-            .Where(item => item.BuyLimit > 0)
-            .Select(item => (Item: item, Casts: Math.Min(item.BuyLimit!.Value, maximumCasts)))
-            .Where(row => row.Item.DailyVolume >= row.Casts)
-            .OrderByDescending(row => row.Item.ProfitPerCast * row.Casts)
-            .Take(count)
-            .ToList();
+        var rows = entries.Take(count).ToList();
         return rows.Count == 0
             ? null
             : new TableBlockViewModel(
@@ -62,7 +47,7 @@ public sealed class HighAlchemyTableSource(
                 table.Text(
                     "HighAlchemySource",
                     rules.RuneName.ToLowerInvariant(),
-                    formatter.FormatPrice(alchemy!.RunePrice),
+                    formatter.FormatPrice(alchemy.RunePrice),
                     formatter.FormatDateTime(new DateTimeOffset(alchemy.CalculatedAtUtc))));
     }
 }

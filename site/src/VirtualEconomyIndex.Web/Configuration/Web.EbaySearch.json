@@ -1,0 +1,7 @@
+{
+  "EbaySearch": {
+    "CampaignIdentifier": "",
+    "UrlTemplate": "https://www.ebay.com/sch/i.html?_nkw={query}&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid={campaign}&toolid=10001&mkevt=1",
+    "Games": [ "pokemon", "yu-gi-oh", "mtg" ]
+  }
+}

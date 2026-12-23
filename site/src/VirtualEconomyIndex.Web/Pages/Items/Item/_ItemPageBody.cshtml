@@ -6,6 +6,7 @@
 @using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Pages.Items.Provenance
+@inject VirtualEconomyIndex.Web.Features.ImportedHistory.ImportedHistoryRules ImportedHistory
 @inject IDisplayFormatter Format
 @inject EndpointDataSource Endpoints
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Item.ItemModel> Text
@@ -122,6 +123,10 @@
         {
           <a class="item-front__button" href="@Model.PriceListLink.Url"><strong>@Model.PriceListLink.Text</strong></a>
         }
+        @if (Model.EbayLink is not null)
+        {
+          <a class="item-front__button" href="@Model.EbayLink.Url" rel="@Model.EbayLink.Rel" target="_blank"><strong>@Text["FindOnEbay"]</strong><span class="affiliate-label">@Model.EbayLink.LabelText</span><span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
+        }
         <vc:alert-link path="@(Model.ShownVariantUrl ?? ViewContext.HttpContext.Request.Path.Value!)" />
       </div>
       @if (Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 || Model.Versions.Count > 0)
@@ -152,6 +157,10 @@
         @if (Model.PriceSourceUrl is not null)
         {
           <span>@Text["PriceSourceLead." + item.Game.Slug] <a href="@Model.PriceSourceUrl">@Text["PriceSourceName." + item.Game.Slug]</a></span>
+        }
+        @if (ImportedHistory.CreditOf(item.Game.Slug) is { } historyCredit)
+        {
+          <span>@Text["OlderDaysBy"] <a href="@historyCredit.Url">@historyCredit.Name</a></span>
         }
         @if (Model.SeasonDay is not null)
         {

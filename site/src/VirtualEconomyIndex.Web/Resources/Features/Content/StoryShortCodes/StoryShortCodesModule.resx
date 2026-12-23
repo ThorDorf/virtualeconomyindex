@@ -20,4 +20,8 @@
   <data name="TrainingKind" xml:space="preserve"><value>{0}, to level {1}</value></data>
   <data name="TrainingCosts" xml:space="preserve"><value>99 {0} costs you</value></data>
   <data name="TrainingEarns" xml:space="preserve"><value>99 {0} earns you</value></data>
+  <data name="AlchemyPrice" xml:space="preserve"><value>What players pay</value></data>
+  <data name="AlchemySpell" xml:space="preserve"><value>Turned into coins</value></data>
+  <data name="AlchemySpellKind" xml:space="preserve"><value>What the spell pays</value></data>
+  <data name="AlchemyBoardNote" xml:space="preserve"><value>What you keep for each cast, with the item and the nature rune paid.</value></data>
 </root>

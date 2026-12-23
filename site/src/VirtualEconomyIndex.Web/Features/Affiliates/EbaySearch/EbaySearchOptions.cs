@@ -1,0 +1,16 @@
+namespace VirtualEconomyIndex.Web.Features.Affiliates.EbaySearch;
+
+/// <summary>The section <c>EbaySearch</c>: the link from a card page to the same card on eBay, through the eBay Partner Network.</summary>
+public sealed class EbaySearchOptions
+{
+    public const string SectionName = "EbaySearch";
+
+    /// <summary>The number of our campaign at the eBay Partner Network. Public, not a secret. Without it no page has the link.</summary>
+    public string CampaignIdentifier { get; set; } = string.Empty;
+
+    /// <summary>The address of the search, with <c>{query}</c> and <c>{campaign}</c>. It leads straight to eBay: the network forbids links that hide where a visitor comes from.</summary>
+    public string UrlTemplate { get; set; } = string.Empty;
+
+    /// <summary>The slugs of the games whose items are sold on eBay.</summary>
+    public IReadOnlyList<string> Games { get; set; } = [];
+}
