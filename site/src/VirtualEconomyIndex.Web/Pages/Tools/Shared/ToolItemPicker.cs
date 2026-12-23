@@ -53,9 +53,12 @@ public sealed class ToolItemPicker(
             $"{group}:{search}");
     }
 
-    /// <summary>The slugs of the items with the highest value on the market.</summary>
-    public async Task<IReadOnlyList<string>> GetMostValuableAsync(string gameSlug, int count, CancellationToken cancellationToken) =>
-        [.. (await ReadAsync(gameSlug, null, cancellationToken)).Take(count).Select(item => item.Slug)];
+    /// <summary>The slugs of the items with the highest value on the market that the tool has an answer for.</summary>
+    public async Task<IReadOnlyList<string>> GetMostValuableAsync(ToolItemChoice choice, int count, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(choice);
+        return [.. (await ReadAsync(choice, null, cancellationToken)).Take(count).Select(item => item.Slug)];
+    }
 
     /// <summary>The query string of some fields.</summary>
     public static string Address(IEnumerable<KeyValuePair<string, string>> fields) =>
@@ -63,16 +66,16 @@ public sealed class ToolItemPicker(
 
     private async Task<IReadOnlyList<ToolStripItem>> ListAsync(string? category, ToolItemChoice choice, IReadOnlyList<KeyValuePair<string, string>> kept, CancellationToken cancellationToken)
     {
-        var items = await ReadAsync(choice.GameSlug, category, cancellationToken);
+        var items = await ReadAsync(choice, category, cancellationToken);
         return [.. items.Select(item => Item(item.Slug, item.Name, item.ImageSourceUrl, item.ReferencePrice, choice, kept))];
     }
 
-    private async Task<IEnumerable<ItemListItemReadModel>> ReadAsync(string gameSlug, string? category, CancellationToken cancellationToken)
+    private async Task<IEnumerable<ItemListItemReadModel>> ReadAsync(ToolItemChoice choice, string? category, CancellationToken cancellationToken)
     {
         var list = await itemListQuery.GetAsync(
-            gameSlug,
+            choice.GameSlug,
             category,
-            new ItemListFilter(null, null, null),
+            choice.Filter ?? new ItemListFilter(null, null, null),
             ItemListSort.MarketCapitalisationDescending,
             new PagedRequest(1, options.Value.OfferedItems),
             cancellationToken);
@@ -82,10 +85,16 @@ public sealed class ToolItemPicker(
     private async Task<IReadOnlyList<ToolStripItem>> SearchAsync(string search, ToolItemChoice choice, IReadOnlyList<KeyValuePair<string, string>> kept, CancellationToken cancellationToken)
     {
         var found = await searchQuery.GetAsync(search, choice.GameSlug, null, options.Value.OfferedItems, cancellationToken);
-        return [.. found.Results
+        var priced = found.Results
             .Where(result => result.DocumentType is SearchDocumentType.Item or SearchDocumentType.Container && result.ReferencePrice is not null)
-            .Select(result => Item(result.UrlPath.TrimEnd('/').Split('/')[^1], result.Title, result.ImageSourceUrl, result.ReferencePrice, choice, kept))
-            .DistinctBy(item => item.Key)];
+            .DistinctBy(SlugOf)
+            .ToList();
+        var answered = choice.Selection is { } selection ? await selection([.. priced.Select(SlugOf)], cancellationToken) : null;
+        return [.. priced
+            .Where(result => answered?.Contains(SlugOf(result)) ?? true)
+            .Select(result => Item(SlugOf(result), result.Title, result.ImageSourceUrl, result.ReferencePrice, choice, kept))];
+
+        static string SlugOf(SearchResultReadModel result) => result.UrlPath.TrimEnd('/').Split('/')[^1];
     }
 
     private ToolStripItem Item(string slug, string name, string? imageKey, PriceReadModel? price, ToolItemChoice choice, IReadOnlyList<KeyValuePair<string, string>> kept) => new(

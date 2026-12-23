@@ -11,7 +11,7 @@
       "ValuableOpeningItems": 6,
       "Games": {
         "cs2": {
-          "OpeningItems": [ "awp-dragon-lore", "ak-47-fire-serpent", "m4a4-howl", "awp-asiimov", "ak-47-redline", "karambit-doppler", "butterfly-knife-fade", "ak-47-case-hardened", "ak-47-vulcan", "desert-eagle-blaze" ]
+          "OpeningItems": [ "awp-dragon-lore", "ak-47-fire-serpent", "m4a4-howl", "awp-asiimov", "ak-47-redline", "karambit-doppler", "butterfly-knife-fade", "ak-47-case-hardened", "ak-47-vulcan", "desert-eagle-blaze", "chroma-case", "cs-go-weapon-case", "kilowatt-case", "fracture-case", "recoil-case", "dreams-nightmares-case" ]
         },
         "osrs": {
           "OpeningItems": [ "twisted-bow", "abyssal-whip", "dragon-claws", "old-school-bond", "armadyl-godsword" ],

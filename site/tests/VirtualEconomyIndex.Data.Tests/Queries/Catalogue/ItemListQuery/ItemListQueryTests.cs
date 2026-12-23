@@ -175,6 +175,18 @@ public sealed class ItemListQueryTests
     }
 
     [Fact]
+    public async Task PricedBetweenKeepsTheItemsThatCouldBeBoughtInThoseDays()
+    {
+        var today = DateOnly.FromDateTime(DatabaseFixture.SampleNowUtc);
+        var list = await GetAsync("rifles", NoFilter with { PricedBetween = (today.AddDays(-30), today.AddDays(-2)) }, ItemListSort.MarketCapitalisationDescending, new PagedRequest(1, DefaultPageSize));
+        var before = await GetAsync("rifles", NoFilter with { PricedBetween = (today.AddYears(-20), today.AddYears(-19)) }, ItemListSort.MarketCapitalisationDescending, new PagedRequest(1, DefaultPageSize));
+
+        Assert.NotEmpty(list!.Items);
+        Assert.All(list.Items, item => Assert.NotNull(item.ReferencePrice));
+        Assert.Empty(before!.Items);
+    }
+
+    [Fact]
     public async Task SecondPageOfFiveDoesNotRepeatTheFirstPage()
     {
         var first = await GetAsync("rifles", NoFilter, ItemListSort.PriceAscending, new PagedRequest(1, 5));

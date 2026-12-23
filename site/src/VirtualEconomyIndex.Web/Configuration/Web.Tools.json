@@ -30,7 +30,8 @@
     },
     "SteamMarketFee": {
       "SteamFeePercent": 5,
-      "PublisherFeePercent": 10
+      "PublisherFeePercent": 10,
+      "MaximumBuyerPriceDollars": 1800
     },
     "LinkedTools": {
       "osrs": [

@@ -6,4 +6,5 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.Shared;
 /// <param name="Text">The price as entered, without the currency sign.</param>
 /// <param name="Position">Where the slider stands, 0 to <see cref="ToolPriceScale.Steps"/>.</param>
 /// <param name="Error">What is wrong with the entered text, or null.</param>
-public sealed record ToolPrice(string Name, string Label, string Text, int Position, string? Error = null);
+/// <param name="Highest">The last place of the slider.</param>
+public sealed record ToolPrice(string Name, string Label, string Text, int Position, string? Error = null, int Highest = ToolPriceScale.Steps);

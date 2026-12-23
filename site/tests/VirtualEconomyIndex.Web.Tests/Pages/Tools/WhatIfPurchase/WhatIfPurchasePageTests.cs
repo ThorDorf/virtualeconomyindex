@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
+using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Indexes;
@@ -29,6 +30,7 @@ public sealed class WhatIfPurchasePageTests : IDisposable
 
     private const string PagePath = "/cs2/tools/what-if-you-had-bought/";
     private const string Redline = "ak-47-redline";
+    private const string WithoutHistory = "sport-gloves-hedge-maze";
     private static readonly DateOnly Today = new(2026, 12, 22);
 
     private readonly HostingWebApplicationFactory hostingFactory = new();
@@ -139,7 +141,7 @@ public sealed class WhatIfPurchasePageTests : IDisposable
             services.RemoveAll<IItemPageQuery>();
             services.AddSingleton<IItemPageQuery>(new ItemPageQuery(item));
             services.RemoveAll<IItemListQuery>();
-            services.AddSingleton<IItemListQuery>(new FixedItemListQuery([]));
+            services.AddSingleton<IItemListQuery>(new ItemsWithHistory());
             services.RemoveAll<IPurchaseHistoryQuery>();
             services.AddSingleton<IPurchaseHistoryQuery>(new PurchaseHistoryQuery());
             services.RemoveAll<IMoversQuery>();
@@ -174,6 +176,25 @@ public sealed class WhatIfPurchasePageTests : IDisposable
         Assert.Equal("$100.00", document.Answer());
     }
 
+    [Fact]
+    public async Task The_strip_offers_only_items_with_a_history()
+    {
+        var document = await GetAsync(string.Empty, "index, follow, max-image-preview:large");
+
+        var offered = document.QuerySelectorAll("#tool-strip-row a").Select(link => link.GetAttribute("href")).ToList();
+        Assert.Equal("?item=" + Redline, Assert.Single(offered));
+    }
+
+    private sealed class ItemsWithHistory : IItemListQuery
+    {
+        public Task<ItemListReadModel?> GetAsync(string gameSlug, string? categoryPath, ItemListFilter filter, ItemListSort sort, PagedRequest page, CancellationToken cancellationToken) =>
+            new FixedItemListQuery(filter.PricedBetween == (Today.AddDays(-365), Today.AddDays(-2)) ? [Listed(Redline)] : [Listed(WithoutHistory)])
+                .GetAsync(gameSlug, categoryPath, filter, sort, page, cancellationToken);
+    }
+
+    private static ItemListItemReadModel Listed(string slug) =>
+        new(slug, slug, null, null, null, null, VariantTestSupport.Price(30m, null), null, null, null, 1, 1, 30m, []);
+
     private sealed class TwoGames : IGameSlugCache
     {
         public bool Contains(string slug) => slug is "cs2" or "osrs";
@@ -199,6 +220,9 @@ public sealed class WhatIfPurchasePageTests : IDisposable
 
     private sealed class PurchaseHistoryQuery : IPurchaseHistoryQuery
     {
+        public Task<IReadOnlySet<string>> GetItemsWithHistoryAsync(short gameIdentifier, IReadOnlyCollection<string> itemSlugs, DateOnly fromDate, DateOnly untilDate, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlySet<string>>(itemSlugs.Where(slug => slug != WithoutHistory).ToHashSet());
+
         public Task<IReadOnlyList<PurchaseHistoryDayReadModel>> GetAsync(short gameIdentifier, int variantIdentifier, DateOnly fromDate, CancellationToken cancellationToken)
         {
             var firstPrice = variantIdentifier switch { 1 or 11 or OddListing => 20m, 2 or 12 => 40m, _ => 0m };

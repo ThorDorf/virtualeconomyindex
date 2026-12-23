@@ -198,6 +198,12 @@ internal sealed class ItemListQuery(
                 && mover.VariantIdentifier == row.Item!.DefaultVariantIdentifier));
         }
 
+        if (filter.PricedBetween is var (from, until))
+        {
+            items = items.Where(row => row.ReferencePrice!.Price != null && context.Set<ReferencePriceDaily>().Any(day =>
+                day.VariantIdentifier == row.Item!.DefaultVariantIdentifier && day.PriceDate >= from && day.PriceDate <= until && day.ClosePrice > 0m));
+        }
+
         if (filter.WithoutSealedProducts)
         {
             items = items.Where(row => row.Item!.AttributesJson == null || !EF.Functions.Like(row.Item.AttributesJson, SealedProductPattern));

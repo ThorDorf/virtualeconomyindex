@@ -68,6 +68,7 @@ public sealed class ToolsHubModel(ToolPageContext context, IStringLocalizer<Tool
         Stage = new StageContent(
             text.ForGame("Heading", GameSlug, game.Name),
             Lead: text["Purpose"].Value,
+            Tint: Cards.FirstOrDefault(card => card.Tint is not null)?.Tint,
             Trail: Trail);
         return Page();
     }

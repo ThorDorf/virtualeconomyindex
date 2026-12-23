@@ -40,6 +40,9 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
 
     protected ToolPageContext Context { get; } = context;
 
+    /// <summary>The game of the page, once <see cref="PrepareToolPageAsync"/> found it.</summary>
+    protected short GameIdentifier => game!.GameIdentifier;
+
     /// <summary>
     /// Returns <c>NotFound</c> for an unknown game or tool. Otherwise fills <see cref="PublicPageModel.Metadata"/> (the bare
     /// canonical path, indexable, breadcrumb, cache tag <c>prices:{gameIdentifier}</c>) and returns <see langword="null"/>.

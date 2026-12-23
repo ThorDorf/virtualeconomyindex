@@ -629,6 +629,23 @@
     background: color-mix(in oklch, var(--color-ink) 7%, transparent);
   }
 
+  /* While it is written in, the field takes the place of the words beside it; afterwards it stays wide enough for its text. */
+  .tool-strip__search input:not(:placeholder-shown) {
+    width: 9rem;
+  }
+
+  .tool-strip__head:has(input:focus) .tool-strip__groups {
+    display: none;
+  }
+
+  .tool-strip__head:has(input:focus) .tool-strip__search {
+    flex: 1;
+  }
+
+  .tool-strip__search input:focus {
+    width: 100%;
+  }
+
   .tool-rows-pair {
     gap: calc(var(--spacing) * 5);
   }
