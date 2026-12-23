@@ -34,7 +34,7 @@ public sealed class GameHubRenderingTests
         var words = document.QuerySelector("#introduction-heading")!.ParentElement!.QuerySelectorAll("p")
             .SkipLast(1)
             .Sum(paragraph => paragraph.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length);
-        Assert.InRange(words, 150, 250);
+        Assert.InRange(words, 20, 90);
         Assert.NotNull(document.QuerySelector("main a[href='/sample-game/all-items/']"));
         Assert.DoesNotContain("{0}", document.Body!.TextContent, StringComparison.Ordinal);
     }

@@ -189,7 +189,7 @@ public sealed class TradeUpCalculatorModel(
 
         string StripAddress(string raritySlug, bool statTrak) => QueryHelpers.AddQueryString(
             string.Empty,
-            [.. contract.Select(field => KeyValuePair.Create(field.Key, (string?)field.Value)), new(RarityField, raritySlug), new(KindField, statTrak ? StatTrakKind : "normal")]);
+            [.. contract.Where(field => field.Key != KindField).Select(field => KeyValuePair.Create(field.Key, (string?)field.Value)), new(RarityField, raritySlug), new(KindField, statTrak ? StatTrakKind : "normal")]);
 
         SurpriseAddress = await FindSurpriseAsync(cancellationToken);
         var askedSlug = rarities.First(rarity => rarity.Name == asked).Slug;

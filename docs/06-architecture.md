@@ -353,6 +353,7 @@ The distribution jobs use the same service for the chart images of automated pos
 | Route | Returns |
 |---|---|
 | `GET /images/share-cards/{gameSlug}/items/{itemSlug}.png` | card of an item (reference price of the default variant) |
+| `GET /images/share-cards/{gameSlug}/items/{itemSlug}/{variantSlug}.png` | card of one variant |
 | `GET /images/share-cards/{gameSlug}/cases/{containerSlug}.png` | card of a case |
 | `GET /images/share-cards/indexes/{indexSlug}.png` | card of an index, value with two decimals |
 | `GET /share/{shareToken}/card.png` | inventory value card from `portfolios.share_card_snapshot`; 404 when `is_share_enabled` is 0; `no-store` |

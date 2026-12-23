@@ -18,39 +18,23 @@
   <data name="CasesCard" xml:space="preserve"><value>Cases</value></data>
   <data name="CollectionsCard" xml:space="preserve"><value>Collections</value></data>
   <data name="IntroductionHeading" xml:space="preserve"><value>About these prices</value></data>
-  <data name="Introduction" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. It brings together the market as a whole, the named indexes and every group of items we follow. The pictures at the top lead to the price lists.
+  <data name="Introduction" xml:space="preserve"><value>A reference price is the median of the lowest asks at the marketplaces we follow, so one odd price moves it very little. Old prices are marked and left out.
 
-Every price comes from public marketplace listings. We collect the lowest ask of each marketplace and keep the time we saw it. The reference price of an item is the median of those asks. One marketplace with an unusual price therefore moves it very little. Prices older than a few hours are marked as stale and leave the calculation.
+We sell no items. A link that pays us never changes the order of a table, and nothing here is advice to buy or sell.</value><comment>{0} the game, {1} the number of category cards. An empty line starts a new paragraph. At most 90 words, without the lines a rights holder asks for.</comment></data>
+  <data name="Introduction.Magic" xml:space="preserve"><value>Prices are the TCGplayer market price of one printing of each card, read once a day through Scryfall. The card page names the set and the number. Foils, other printings and played copies cost something else.
 
-The indexes follow a fixed group of items over time. Each index starts at the same base value, so a later value shows how far the group has moved. Values are recalculated during the day and closed once a day at midnight, Coordinated Universal Time. Market capitalisation is the value of listed supply, not of every item that exists.
-
-Virtual Economy Index sells no items and owns no marketplace. A comparison table starts with the lowest price and says so when a buyer fee is not included. An affiliate link never changes that order. Nothing here is advice to buy or sell. Each figure links to a page that explains how it is calculated, so you can check it yourself.</value><comment>{0} the game, {1} the number of category cards. An empty line starts a new paragraph. 150 to 250 words.</comment></data>
-  <data name="Introduction.Magic" xml:space="preserve"><value>This page is the starting point for {0} card prices on Virtual Economy Index. We follow several hundred of the most played cards, and the groups above lead to their price lists.
-
-Every price comes from Scryfall, a card database. It is the TCGplayer market price in United States dollars of one printing of the card: the cheapest English, non-foil one from a regular set when we chose the cards, at least a year old where there is one. The card page names the set and the collector number. Other printings, foil cards and played copies have other prices.
-
-Scryfall publishes new prices once a day, so a price here can be up to a day old, and each page shows when we read it. There is one source for these cards, so a price is that source's figure and not a comparison of shops. We keep every daily price, and the chart on a card page shows how it moved.
-
-This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index sells no cards and owns no shop. Nothing here is advice to buy or sell.
+We sell no cards, and nothing here is advice to buy or sell. This site uses TCGplayer data but is not endorsed or certified by TCGplayer.
 
 Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value><comment>{0} the game. An empty line starts a new paragraph. The last paragraph is the notice the Fan Content Policy asks for (docs/expansion/sources/scryfall.md, point 9).</comment></data>
   <data name="Introduction.PoE" xml:space="preserve"><value>What players paid on the in-game Currency Exchange in the last hour with a trade, in Chaos Orbs. Current league, PC.</value></data>
   <data name="Introduction.PoE2" xml:space="preserve"><value>What players paid on the in-game Currency Exchange in the last hour with a trade, in Exalted Orbs. Current league.</value></data>
   <data name="Introduction.SkyBlock" xml:space="preserve"><value>The cheapest Bazaar offer right now, in coins. The Auction House, with its weapons, armour and pets, is not listed.</value></data>
-  <data name="Introduction.OSRS" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. Every price list starts at the pictures above.
+  <data name="Introduction.OSRS" xml:space="preserve"><value>Prices are in game gold, as items trade on the Grand Exchange, from the real-time prices of the RuneScape Wiki. One price a day closes each graph.
 
-Prices are in game gold, as items trade on the Grand Exchange. They come from the real-time prices of the RuneScape Wiki, and we keep the time of each one. Every day closes with one price per item, and those closes draw the graphs and the changes over a week, a month and a year.
+We sell no items and no gold, and nothing here is advice to buy or sell.</value></data>
+  <data name="Introduction.RS3" xml:space="preserve"><value>Prices are in game gold, as items trade on the Grand Exchange, from the real-time prices of the RuneScape Wiki. One price a day closes each graph.
 
-An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
-
-Virtual Economy Index sells no items and no gold, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
-  <data name="Introduction.RS3" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The links above lead to the price lists.
-
-Prices are in game gold, as items trade on the Grand Exchange. They come from the real-time prices of the RuneScape Wiki, and we keep the time of each one. Every day closes with one price per item, and those closes draw the graphs and the changes over a week and a month.
-
-An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
-
-Virtual Economy Index sells no items and no gold, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
+We sell no items and no gold, and nothing here is advice to buy or sell.</value></data>
   <data name="Introduction.FFXIV" xml:space="preserve"><value>Prices are in gil, from one data center in each region: Aether, Light, Mana and Materia. Players upload them to Universalis from the market board.
 
 Virtual Economy Index sells no items and no gil, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
@@ -62,27 +46,15 @@ Virtual Economy Index sells no items and no ISK, and it links to nobody who does
   <data name="Introduction.GW2" xml:space="preserve"><value>Every price is the lowest sell offer on the trading post, read from the game every hour. Older days come from DataWars2, a project of the community.
 
 The trading post keeps 15 percent of every sale. We sell no items and no gold, and nothing here is advice to buy or sell.</value></data>
-  <data name="Introduction.Rust" xml:space="preserve"><value>This page is the starting point for {0} skin prices on Virtual Economy Index. The groups above lead to the price lists, and every skin has its own page with its current price and its history.
+  <data name="Introduction.Rust" xml:space="preserve"><value>Prices are the lowest asks at Waxpeer, Skinport and rust.tm, read every half hour. The Steam Community Market is not among them and usually costs more. When only one or two copies are for sale, one seller sets the price.
 
-Prices come from three marketplaces where players sell skins to each other: Waxpeer, Skinport and rust.tm, the sister site of Market.CSGO for Rust. We read their public price lists every half hour and keep the lowest asking price in United States dollars and the number of copies for sale. The table on each page shows what every one of them asks. The Steam Community Market is not among them and is usually more expensive.
+We sell nothing, and nothing here is advice to buy or sell. This site is not affiliated with or endorsed by Facepunch Studios.</value></data>
+  <data name="Introduction.Dota 2" xml:space="preserve"><value>Prices are the lowest asks at Waxpeer, Skinport and market.dota2.net, read every half hour. The Steam Community Market is not among them and usually costs more. When only one or two copies are for sale, one seller sets the price.
 
-A low asking price is not always a trade that went through. When only one or two copies are for sale, a single seller sets the price, and it can jump from one day to the next. The number for sale on each page tells you how much weight to give it. We keep every daily price, and the chart on each page grows from the day we started.
+We sell nothing, and nothing here is advice to buy or sell. This site is not affiliated with or endorsed by Valve Corporation.</value></data>
+  <data name="Introduction.TF2" xml:space="preserve"><value>Prices are the lowest asks at Waxpeer, Skinport and tf2.tm, read every half hour. The Steam Community Market is not among them and usually costs more. When only one or two copies are for sale, one seller sets the price.
 
-Virtual Economy Index sells no skins and owns no marketplace. Nothing here is advice to buy or sell. Rust is a game by Facepunch Studios. This site is not affiliated with them or endorsed by them.</value></data>
-  <data name="Introduction.Dota 2" xml:space="preserve"><value>This page is the starting point for {0} item prices on Virtual Economy Index. The groups above lead to the price lists, and every item has its own page with its current price and its history.
-
-Prices come from three marketplaces where players sell items to each other: Waxpeer, Skinport and market.dota2.net, the sister site of Market.CSGO for Dota 2. We read their public price lists every half hour and keep the lowest asking price in United States dollars and the number of copies for sale. The table on each page shows what every one of them asks. The Steam Community Market is not among them and is usually more expensive.
-
-A low asking price is not always a trade that went through. When only one or two copies are for sale, a single seller sets the price, and it can jump from one day to the next. The number for sale on each page tells you how much weight to give it. We keep every daily price, and the chart on each page grows from the day we started.
-
-Virtual Economy Index sells no items and owns no marketplace. Nothing here is advice to buy or sell. Dota 2 is a game by Valve Corporation. This site is not affiliated with them or endorsed by them.</value></data>
-  <data name="Introduction.TF2" xml:space="preserve"><value>This page is the starting point for {0} item prices on Virtual Economy Index. The groups above lead to the price lists, and every item has its own page with its current price and its history.
-
-Prices come from three marketplaces where players sell items to each other: Waxpeer, Skinport and tf2.tm, the sister site of Market.CSGO for Team Fortress 2. We read their public price lists every half hour and keep the lowest asking price in United States dollars and the number of copies for sale. The table on each page shows what every one of them asks. The Steam Community Market is not among them and is usually more expensive.
-
-A low asking price is not always a trade that went through. When only one or two copies are for sale, a single seller sets the price, and it can jump from one day to the next. The number for sale on each page tells you how much weight to give it. We keep every daily price, and the chart on each page grows from the day we started.
-
-Virtual Economy Index sells no items and owns no marketplace. Nothing here is advice to buy or sell. Team Fortress 2 is a game by Valve Corporation. This site is not affiliated with them or endorsed by them.</value></data>
+We sell nothing, and nothing here is advice to buy or sell. This site is not affiliated with or endorsed by Valve Corporation.</value></data>
   <data name="Introduction.Warframe" xml:space="preserve"><value>Every price is the lowest offer in platinum of a player who is online on warframe.market. Older days are averages of the trades players reported there.
 
 Mods and arcanes have two prices: unranked and at their highest rank.</value></data>
