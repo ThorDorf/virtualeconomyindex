@@ -32,7 +32,7 @@ internal static class HistoryBackcastSeries
         ArgumentNullException.ThrowIfNull(options);
         unconvertedCount = 0;
         var pointsBySource = points.ToLookup(point => point.SourceName, StringComparer.Ordinal);
-        var pricesBySource = new List<(List<(DateOnly Date, decimal Price, int Volume)> Prices, int? MaximumAnchorDistanceDays)>();
+        var pricesBySource = new List<(List<(DateOnly Date, decimal Price, int Volume)> Prices, int? MaximumAnchorDistanceDays, int MinimumPriceDays)>();
         foreach (var sourceName in options.SourcePriority)
         {
             var isOwnExchange = pointsBySource[sourceName].Any() && pointsBySource[sourceName].All(point => point.CurrencyCode == SourcePriceDaily.GameCurrencyCode);
@@ -57,14 +57,14 @@ internal static class HistoryBackcastSeries
 
             // The averages of a game's own exchange are its real prices: neither smoothed nor scaled. A rule for the source says that they are not.
             var rule = options.SourceRules.TryGetValue(sourceName, out var ruleOfSource) ? ruleOfSource : null;
-            var isUsedAsIs = isOwnExchange && rule is null;
-            pricesBySource.Add((isUsedAsIs ? AfterLastGap(WithoutOutliers(prices, options), firstOwnClose?.Day ?? today, options.MaximumGapDays) : Smooth(prices, rule?.WindowDays ?? windowDays, options.MinimumNeighbourPrices), isUsedAsIs ? null : rule?.MaximumAnchorDistanceDays ?? options.MaximumAnchorDistanceDays));
+            var isUsedAsIs = isOwnExchange && rule?.WindowDays is null && rule?.MaximumAnchorDistanceDays is null;
+            pricesBySource.Add((isUsedAsIs ? AfterLastGap(WithoutOutliers(prices, rule?.MaximumOutlierFactor ?? options.MaximumOutlierFactor, options.OutlierNeighbourPrices), firstOwnClose?.Day ?? today, options.MaximumGapDays) : Smooth(prices, rule?.WindowDays ?? windowDays, options.MinimumNeighbourPrices), isUsedAsIs ? null : rule?.MaximumAnchorDistanceDays ?? options.MaximumAnchorDistanceDays, rule?.MinimumPriceDays ?? options.MinimumPriceDays));
         }
 
         var mostDays = pricesBySource.Max(source => source.Prices.Count);
-        foreach (var (prices, maximumAnchorDistanceDays) in pricesBySource.OrderBy(source => source.Prices.Count * 100 < mostDays * options.MinimumShareOfDaysPercent))
+        foreach (var (prices, maximumAnchorDistanceDays, minimumPriceDays) in pricesBySource.OrderBy(source => source.Prices.Count * 100 < mostDays * options.MinimumShareOfDaysPercent))
         {
-            if (prices.Count < options.MinimumPriceDays)
+            if (prices.Count < minimumPriceDays)
             {
                 continue;
             }
@@ -94,14 +94,13 @@ internal static class HistoryBackcastSeries
     }
 
     /// <summary>Leaves out the prices far from the median of their neighbours. A lasting move stays, because its neighbours moved too.</summary>
-    private static List<(DateOnly Date, decimal Price, int Volume)> WithoutOutliers(List<(DateOnly Date, decimal Price, int Volume)> prices, HistoryBackcastJobOptions options)
+    private static List<(DateOnly Date, decimal Price, int Volume)> WithoutOutliers(List<(DateOnly Date, decimal Price, int Volume)> prices, decimal? maximumFactor, int reach)
     {
-        if (options.MaximumOutlierFactor is not { } factor)
+        if (maximumFactor is not { } factor)
         {
             return prices;
         }
 
-        var reach = options.OutlierNeighbourPrices;
         return [.. prices.Where((price, index) =>
         {
             var median = Median(prices, Math.Max(0, index - reach), Math.Min(prices.Count, index + reach + 1));
