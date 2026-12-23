@@ -39,11 +39,13 @@
     </ItemGroup>
   </Target>
 
-  <!-- App_Data holds what the running application writes (data protection keys and more); it is never published (architecture section 9.2). -->
-  <ItemGroup>
-    <Content Remove="App_Data/**" />
-    <None Remove="App_Data/**" />
-  </ItemGroup>
+  <!--
+    App_Data holds what the running application writes (data protection keys and more); it is never published (architecture
+    section 9.2). Left out of every item, so that dotnet watch does not read the project again for each picture stored there.
+  -->
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);App_Data/**</DefaultItemExcludes>
+  </PropertyGroup>
 
   <!--
     Tailwind CSS 4 standalone binary, no Node.js (decision TECH-5; FND-018). The version is TailwindVersion in
