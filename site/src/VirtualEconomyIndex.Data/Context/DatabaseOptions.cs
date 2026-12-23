@@ -15,6 +15,13 @@ public sealed class DatabaseOptions
     public int CommandTimeoutSeconds { get; set; } = 30;
 
     /// <summary>
+    /// A connection that a page or job step did not use for longer than this is opened again before its next query. It must be
+    /// shorter than <c>wait_timeout</c> of the server.
+    /// </summary>
+    [Range(1, 3600)]
+    public int MaximumIdleSeconds { get; set; } = 10;
+
+    /// <summary>
     /// When true, <c>MigrateDatabaseAtStartAsync</c> applies pending migrations before the application serves requests.
     /// False in the fragment; the Web host's <c>appsettings.json</c> switches it on (FND-012).
     /// </summary>
