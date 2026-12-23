@@ -267,7 +267,8 @@ public sealed class GameHubRenderingTests
 
         var page = await host.GetAsync(Path);
 
-        Assert.Equal(12, page.QuerySelectorAll(".market-map__tile[data-change-step='']").Length);
+        // The twelfth tile would stand alone in a new row, so it is left out.
+        Assert.Equal(11, page.QuerySelectorAll(".market-map__tile[data-change-step='']").Length);
         Assert.Empty(page.QuerySelectorAll(".market-map__change"));
     }
 
