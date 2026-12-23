@@ -25,9 +25,25 @@ public sealed class MySteamItemsOptions
     [Range(1, 10000)]
     public int MaximumKeptResults { get; set; } = 500;
 
-    /// <summary>Seconds after which a visitor asks again while the inventory of another one is being read.</summary>
+    /// <summary>Seconds after which the page of a waiting visitor asks how far the line is.</summary>
     [Range(1, 60)]
-    public int BusyWaitSeconds { get; set; } = 4;
+    public int AskSeconds { get; set; } = 5;
+
+    /// <summary>A visitor whose page has not asked for this long has left and is passed over. A browser lets a page in the background ask once a minute.</summary>
+    [Range(65, 600)]
+    public int AwaySeconds { get; set; } = 90;
+
+    /// <summary>Visitors in the line; a further one is asked to come back later instead of waiting half an hour.</summary>
+    [Range(1, 1000)]
+    public int MaximumLineLength { get; set; } = 80;
+
+    /// <summary>A wait longer than this is spent with a game.</summary>
+    [Range(1, 600)]
+    public int GameFromSeconds { get; set; } = 12;
+
+    /// <summary>After this many refusals during the same inventory the visitor is told that Steam does not answer.</summary>
+    [Range(1, 10)]
+    public int MaximumRefusals { get; set; } = 3;
 
     /// <summary>Items in the picture.</summary>
     [Range(1, 9)]

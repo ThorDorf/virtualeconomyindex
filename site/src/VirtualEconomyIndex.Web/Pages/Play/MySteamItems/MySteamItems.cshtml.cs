@@ -1,9 +1,7 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.AccountServices.InventoryRequests;
-using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
@@ -20,11 +18,10 @@ namespace VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
 [IgnoreAntiforgeryToken]
 public sealed class MySteamItemsModel(
     MySteamItemsStore store,
-    MySteamItemsReader reader,
+    MySteamItemsLine line,
     MySteamItemsPrices prices,
     MySteamItemsPicture picture,
     IRateLimitGate rateLimitGate,
-    IGameListQuery gameListQuery,
     IOptions<MySteamItemsOptions> options,
     IConfiguration configuration,
     IStringLocalizer<MySteamItemsModel> text) : PublicPageModel
@@ -42,10 +39,6 @@ public sealed class MySteamItemsModel(
     [BindProperty(SupportsGet = true, Name = "result")]
     public string? Result { get; set; }
 
-    /// <summary>Present when this request may take as long as Steam does.</summary>
-    [BindProperty(SupportsGet = true, Name = "read")]
-    public string? Step { get; set; }
-
     /// <summary>Present when the visitor wants the other games in the picture too.</summary>
     [BindProperty(SupportsGet = true, Name = "all")]
     public string? EveryGame { get; set; }
@@ -57,12 +50,17 @@ public sealed class MySteamItemsModel(
     /// <summary>What went wrong, as the key of its text; null when nothing did.</summary>
     public string? Problem { get; private set; }
 
-    public string StepAddress => $"?result={Read!.Token}&read=1";
+    /// <summary>The place in the line, 1 for the next.</summary>
+    public int Place { get; private set; }
+
+    /// <summary>About how long it still takes.</summary>
+    public int Seconds { get; private set; }
+
+    public int AskSeconds => options.Value.AskSeconds;
+
+    public int GameFromSeconds => options.Value.GameFromSeconds;
 
     public string Hue { get; private set; } = ItemTintColour.AttributeValue(DefaultHue);
-
-    /// <summary>The games that are read, with their names.</summary>
-    public IReadOnlyList<(string Slug, string Name)> Games { get; private set; } = [];
 
     public int Year => prices.Year;
 
@@ -97,29 +95,13 @@ public sealed class MySteamItemsModel(
 
         if (EveryGame is not null && Read.State == MySteamItemsState.Done && HasMoreGames)
         {
-            (Read.IsEveryGameWanted, Read.IsIncomplete, Read.State) = (true, false, MySteamItemsState.Reading);
+            (Read.IsEveryGameWanted, Read.IsIncomplete, Read.Refusals, Read.State) = (true, false, 0, MySteamItemsState.Reading);
             return SeeOther($"{MySteamItemsPaths.Page}?result={Read.Token}");
         }
 
         if (Read.State == MySteamItemsState.Reading)
         {
-            if (Step is not null)
-            {
-                var gamesBefore = Read.Games.Count;
-                await reader.StepAsync(Read, prices);
-                if (Read.Games.Count > gamesBefore || Read.State != MySteamItemsState.Reading)
-                {
-                    return SeeOther($"{MySteamItemsPaths.Page}?result={Read.Token}");
-                }
-            }
-
-            // The browser keeps this page on the screen while the next request reads the next game.
-            var seconds = Step is null ? 0 : options.Value.BusyWaitSeconds;
-            Response.Headers["Refresh"] = string.Create(CultureInfo.InvariantCulture, $"{seconds};url={StepAddress}");
-            Games = [.. (await gameListQuery.GetAsync(cancellationToken)).Games
-                .Where(game => options.Value.GameSlugs.Contains(game.Slug))
-                .OrderBy(game => options.Value.GameSlugs.IndexOf(game.Slug))
-                .Select(game => (game.Slug, game.Name))];
+            (Place, Seconds) = line.GetPlace(Read);
             return Page();
         }
 
@@ -163,6 +145,12 @@ public sealed class MySteamItemsModel(
         if (!await rateLimitGate.TryAcquireAsync(RateLimitingPolicyNames.InventoryLookup, address, cancellationToken))
         {
             Problem = "VisitorLimitReached";
+            return Page();
+        }
+
+        if (line.IsFull)
+        {
+            Problem = "LineFull";
             return Page();
         }
 

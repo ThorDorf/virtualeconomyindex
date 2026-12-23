@@ -1,5 +1,8 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Composition;
+using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
+using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 
 namespace VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
 
@@ -17,7 +20,11 @@ public sealed class MySteamItemsModule : IFeatureModule, IEndpointModule
             .ValidateOnStart();
         services.AddSingleton<MySteamItemsStore>();
         services.AddSingleton<MySteamItemsReader>();
+        services.AddSingleton<MySteamItemsLine>();
+        services.AddHostedService(provider => provider.GetRequiredService<MySteamItemsLine>());
         services.AddSingleton<MySteamItemsExample>();
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<INavigationEntryProvider, MySteamItemsNavigationEntryProvider>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, MySteamItemsSitemapPathSource>());
         services.AddScoped<MySteamItemsPrices>();
         services.AddScoped<MySteamItemsPicture>();
     }
@@ -41,6 +48,18 @@ public sealed class MySteamItemsModule : IFeatureModule, IEndpointModule
             context.Response.Headers.CacheControl = "public, max-age=3600";
             return Results.Bytes(drawn, PictureType);
         }).AllowAnonymous().WithDisplayName("My Steam items: example");
+
+        endpoints.MapGet(MySteamItemsPaths.PlaceRoute, (string token, HttpContext context, MySteamItemsStore store, MySteamItemsLine line) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            if (store.Find(token) is not { State: MySteamItemsState.Reading } read)
+            {
+                return Results.Json(new { isReady = true, place = 0, seconds = 0 });
+            }
+
+            var (place, seconds) = line.GetPlace(read);
+            return Results.Json(new { isReady = false, place, seconds });
+        }).AllowAnonymous().WithDisplayName("My Steam items: place in the line");
 
         endpoints.MapGet(MySteamItemsPaths.PictureRoute, async (
             string token, HttpContext context, MySteamItemsStore store, MySteamItemsPicture picture, IRateLimitGate limits) =>

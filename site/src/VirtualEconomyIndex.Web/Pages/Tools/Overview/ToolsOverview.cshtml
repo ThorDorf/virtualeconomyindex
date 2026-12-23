@@ -1,6 +1,7 @@
 @page "/tools/"
 @model VirtualEconomyIndex.Web.Pages.Tools.Overview.ToolsOverviewModel
 <vc:stage content="@Model.Stage" />
+<partial name="~/Pages/Play/MySteamItems/_MySteamItemsInvite.cshtml" />
 @foreach (var shared in Model.InEveryGame)
 {
   <section class="page-section" aria-labelledby="tool-@shared.ToolSlug">

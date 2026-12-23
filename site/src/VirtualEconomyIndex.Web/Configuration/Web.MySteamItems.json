@@ -3,11 +3,15 @@
     "MySteamItems": true
   },
   "MySteamItems": {
-    "IsListed": false,
+    "IsListed": true,
     "GameSlugs": [ "cs2", "rust", "dota2", "tf2" ],
     "KeepMinutes": 60,
     "MaximumKeptResults": 500,
-    "BusyWaitSeconds": 4,
+    "AskSeconds": 5,
+    "AwaySeconds": 90,
+    "MaximumLineLength": 80,
+    "GameFromSeconds": 12,
+    "MaximumRefusals": 3,
     "MaximumPictures": 9,
     "MaximumListedItems": 48,
     "StartDays": 7,
