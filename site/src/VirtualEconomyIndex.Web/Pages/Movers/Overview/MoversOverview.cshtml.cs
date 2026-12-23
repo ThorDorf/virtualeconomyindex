@@ -9,7 +9,6 @@ using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
-using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
@@ -102,14 +101,12 @@ public sealed class MoversOverviewModel(
                     PathOf(game, item),
                     item.ImageSourceUrl,
                     item.ChangePercent,
-                    ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.ImageSourceUrl, game.Slug)),
                     displayFormatter.FormatPrice(item.Price, game.NativeCurrencyCode))),
             ],
             [],
-            HasChanges: true,
+            text[game.NativeCurrencyCode is null ? "WallCaption" : "WallCaptionTraded"].Value,
             Identifier: MoversOverviewGame.SectionPrefix + game.Slug,
-            Heading: game.Name,
-            Caption: text[game.NativeCurrencyCode is null ? "WallCaption" : "WallCaptionTraded"].Value);
+            Heading: game.Name);
 
     private async Task<List<MoversOverviewLink>> LinksOfAsync(MoversOverviewGameReadModel game, CancellationToken cancellationToken)
     {

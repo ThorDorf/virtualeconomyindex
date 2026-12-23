@@ -17,6 +17,8 @@
     "FailuresBeforePause": 3,
     "FailurePauseMinutes": 60,
     "VariantsPerStep": 50,
-    "MinimumMarketplacesOfFirstVariants": 3
+    "MinimumMarketplacesOfFirstVariants": 3,
+    "MaximumItemsOfOtherGames": 500,
+    "MainGameRequestsPerOtherGameRequest": 3
   }
 }

@@ -27,6 +27,12 @@
   overflow-wrap: anywhere;
 }
 
+.item-graph-tile__note {
+  flex: none;
+  margin-block-start: calc(var(--spacing) * 1);
+  font-size: var(--text-data);
+}
+
 /* The picture takes the space between the name and the figures and reaches a little into the graph. */
 .item-graph-tile .item-graph-tile__image {
   flex: 1 1 0;
@@ -137,5 +143,17 @@
 @media (width < 40rem) {
   .item-grid > li:nth-child(odd):last-child:has(.item-graph-tile):not(:has(.item-graph-tile__image)) {
     grid-column: 1 / -1;
+  }
+}
+
+/* On a phone the change moves below the price instead of leaving the tile. */
+@media (width < 40rem) {
+  .item-graph-tile {
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .item-graph-tile__figures {
+    flex-wrap: wrap;
+    row-gap: 0;
   }
 }

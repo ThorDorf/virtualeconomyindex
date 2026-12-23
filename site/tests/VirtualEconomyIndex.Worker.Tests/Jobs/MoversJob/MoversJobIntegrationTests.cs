@@ -82,6 +82,32 @@ public sealed class MoversJobIntegrationTests(DatabaseFixture fixture) : IAsyncL
     }
 
     [Fact]
+    public async Task An_exchange_with_published_trades_lists_only_items_traded_on_most_days_for_enough()
+    {
+        var variants = await PrepareVariantsAsync();
+
+        // Variant 0 is traded every day for 100, variant 2 every day for nothing, variant 3 for 100 on two days only.
+        foreach (var (variant, days, volume) in new[] { (variants[0], 28, 10), (variants[2], 28, 0), (variants[3], 2, 150) })
+        {
+            await ExecuteAsync($"DELETE FROM source_price_daily WHERE variant_identifier = {variant}");
+            for (var day = 1; day <= days; day++)
+            {
+                await ExecuteAsync($"INSERT INTO source_price_daily (variant_identifier, source_name, price_date, price_kind, price_amount, currency_code, volume, imported_at_utc) VALUES ({variant}, 'SampleTrades', UTC_DATE() - INTERVAL {day} DAY, 'average', 10, 'USD', {volume}, UTC_TIMESTAMP())");
+            }
+        }
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)), new()
+        {
+            ["Movers:Games:cs2:MinimumMarketplaces"] = "1",
+            ["Movers:Games:cs2:MinimumLiquidityScore"] = "0",
+            ["Movers:Games:cs2:MinimumTradedDays"] = "25",
+            ["Movers:Games:cs2:MinimumDailyTradedValue"] = "50",
+        });
+
+        Assert.Equal([variants[0]], await ListAsync($"SELECT variant_identifier FROM movers_snapshots WHERE window_key = '24-hours' AND variant_identifier IN ({string.Join(',', variants)})"));
+    }
+
+    [Fact]
     public async Task A_price_that_stayed_the_same_counts_in_the_hours_without_a_row()
     {
         var variants = await PrepareVariantsAsync();

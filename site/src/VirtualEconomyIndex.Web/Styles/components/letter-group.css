@@ -73,7 +73,7 @@
   min-width: calc(var(--spacing) * 10);
   min-height: calc(var(--spacing) * 10);
   border-radius: var(--radius-medium);
-  color: var(--color-accent);
+  color: var(--color-ink);
   font-weight: 500;
   text-decoration: none;
 }

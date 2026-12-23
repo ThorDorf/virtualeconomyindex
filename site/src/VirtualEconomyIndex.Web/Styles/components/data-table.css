@@ -200,3 +200,8 @@
 .data-table--sticky-first-column thead tr > :first-child {
   background-color: var(--color-canvas);
 }
+
+/* A name in a table is its own link: ink like every name on the site; blue is for links inside running text. */
+.data-table :is(tbody th, tbody td) a:not(.button) {
+  color: var(--color-ink);
+}

@@ -290,11 +290,11 @@ public sealed class MarketplaceComparisonModel(
         .DistinctBy(gap => gap.Item.ItemSlug)
         .Take(options.Value.GapCardCount / 2)
         .Select(gap => new ItemGridEntry(
-            VariantLabels.Shown(gap.Item.VariantLabel) is { } label ? text["ItemWithVariant", gap.Item.ItemName, label].Value : gap.Item.ItemName,
+            gap.Item.ItemName,
             ItemPageBodyBuilder.ItemPath(gap.Item.GameSlug, gap.Item.ItemSlug),
             gap.Item.ImageSourceUrl,
             gap.Lower,
-            Note: text["Gap", formatter.FormatSharePercent((gap.Higher - gap.Lower) / gap.Higher * Hundred), cheaperOnFirst ? comparison.Second.Name : comparison.First.Name].Value,
+            Note: ItemGridEntry.NoteOf(VariantLabels.Shown(gap.Item.VariantLabel), text["Gap", formatter.FormatSharePercent((gap.Higher - gap.Lower) / gap.Higher * Hundred), cheaperOnFirst ? comparison.Second.Name : comparison.First.Name].Value),
             WatchPath: ItemGridEntry.NotWatchable))
         .ToList();
 

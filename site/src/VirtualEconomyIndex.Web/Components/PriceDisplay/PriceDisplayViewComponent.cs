@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.TagHelpers;
+using VirtualEconomyIndex.Web.Features.TradeUnits;
 
 namespace VirtualEconomyIndex.Web.Components.PriceDisplay;
 
@@ -15,15 +16,18 @@ public sealed class PriceDisplayViewComponent : ViewComponent
     private readonly IStringLocalizer<PriceDisplayViewComponent> localizer;
     private readonly IDisplayFormatter formatter;
     private readonly IDisplayClock clock;
+    private readonly ITradeUnit? tradeUnit;
 
     public PriceDisplayViewComponent(
         IStringLocalizer<PriceDisplayViewComponent> localizer,
         IDisplayFormatter formatter,
-        IDisplayClock clock)
+        IDisplayClock clock,
+        ITradeUnit? tradeUnit = null)
     {
         this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
         this.formatter = formatter ?? throw new ArgumentNullException(nameof(formatter));
         this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        this.tradeUnit = tradeUnit;
     }
 
     /// <summary>Builds the price.</summary>
@@ -34,7 +38,7 @@ public sealed class PriceDisplayViewComponent : ViewComponent
     /// <param name="observedAt">When the price was observed; at the stale level the price is muted and a freshness badge follows it.</param>
     /// <param name="source">Where the price comes from, for the <c>title</c>.</param>
     /// <param name="currencyCode">The own currency of the game on a page with several games; null means the currency of the page.</param>
-    public IViewComponentResult Invoke(
+    public async Task<IViewComponentResult> InvokeAsync(
         decimal? amount,
         decimal? changePercent = null,
         string changeWindow = "24 hours",
@@ -80,7 +84,8 @@ public sealed class PriceDisplayViewComponent : ViewComponent
                 _ => null,
             } : null,
             ChangeWindowText: hasChange ? localizer["InWindow", changeWindow].Value : null,
-            IsConvertible: gameCurrencyCode is null && formatter.PricesAreConvertible);
+            IsConvertible: gameCurrencyCode is null && formatter.PricesAreConvertible,
+            TradeUnitText: tradeUnit is null || gameCurrencyCode is not null ? null : await tradeUnit.CountAsync(amount, HttpContext.RequestAborted));
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/PriceDisplay/Default.cshtml", model);

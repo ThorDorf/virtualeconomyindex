@@ -34,6 +34,22 @@ public sealed class EditorialShowcaseBuilderTests
         Assert.Equal("/cs2/items/redline/", showcase.ActionUrl);
     }
 
+    [Theory]
+    [InlineData(ContentGame.Cs2, "cs2")]
+    [InlineData(ContentGame.Dota2, "dota2")]
+    [InlineData(ContentGame.YuGiOh, "yu-gi-oh")]
+    [InlineData(ContentGame.All, "cs2")]
+    public async Task The_item_is_looked_up_in_the_game_of_the_text(ContentGame game, string expected)
+    {
+        var item = Item(110m, IndexState.Indexable);
+        item = item with { Game = item.Game with { Slug = expected } };
+        var document = Document(["redline"]);
+        document = document with { FrontMatter = document.FrontMatter with { Game = game } };
+
+        Assert.Equal($"/{expected}/items/redline/", (await BuildAsync(document, item)).ActionUrl);
+        Assert.Equal($"/{expected}/items/redline/", Assert.Single(await Builder(item).BuildItemsAsync(document, CancellationToken.None)).Url);
+    }
+
     [Fact]
     public async Task An_item_without_a_price_shows_neither_a_number_nor_a_line()
     {
@@ -43,6 +59,16 @@ public sealed class EditorialShowcaseBuilderTests
         Assert.Null(showcase.Number);
         Assert.Null(showcase.ChangePercent);
         Assert.Empty(showcase.Points);
+    }
+
+    [Fact]
+    public async Task A_line_of_a_few_days_shows_no_change()
+    {
+        var showcase = await BuildAsync(Document(["redline"]), Item(110m, IndexState.Indexable), new EditorialShowcaseOptions { MinimumChangeDays = 91 });
+
+        Assert.Equal(Rising, showcase.Points);
+        Assert.Null(showcase.ChangePercent);
+        Assert.Null(showcase.ChangeWindow);
     }
 
     [Fact]
@@ -161,7 +187,7 @@ public sealed class EditorialShowcaseBuilderTests
     private sealed class OneItemQuery(ItemPageReadModel? item) : IItemPageQuery
     {
         public Task<ItemPageReadModel?> GetAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken) =>
-            Task.FromResult(item?.Item.Slug == itemSlug ? item : null);
+            Task.FromResult(item?.Item.Slug == itemSlug && item.Game.Slug == gameSlug ? item : null);
     }
 
     private sealed class OneCaseQuery(IndexState? state) : IContainerPageQuery

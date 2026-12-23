@@ -25,4 +25,6 @@ public sealed class SteamFeeCalculatorToolDescriptor : IToolDescriptor
     public DateOnly LastModifiedOn { get; } = new(2026, 12, 22);
 
     public int? Tint => 7;
+
+    public string? ImageKey => "object:coin-teal";
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>Build the kit</value></data>
+  <data name="CheapestKit" xml:space="preserve"><value>The cheapest full kit</value></data>
+  <data name="OwnKit" xml:space="preserve"><value>Your kit</value></data>
+  <data name="Surprise" xml:space="preserve"><value>Surprise me</value></data>
+  <data name="Previous" xml:space="preserve"><value>{0}: cheaper skin</value></data>
+  <data name="Next" xml:space="preserve"><value>{0}: more expensive skin</value></data>
+  <data name="Slot.Weapon" xml:space="preserve"><value>Weapon</value></data>
+  <data name="Slot.Helmet" xml:space="preserve"><value>Helmet</value></data>
+  <data name="Slot.Chest" xml:space="preserve"><value>Chest</value></data>
+  <data name="Slot.Legs" xml:space="preserve"><value>Legs</value></data>
+  <data name="Slot.Boots" xml:space="preserve"><value>Boots</value></data>
+  <data name="Slot.Door" xml:space="preserve"><value>Door</value></data>
+</root>
