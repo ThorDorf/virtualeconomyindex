@@ -1,13 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
-using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Pages.Tools.Discovery;
@@ -25,7 +23,7 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.Overview;
 public sealed class ToolsOverviewModel(
     ToolPageContext context,
     AnsweredToolCards answeredCards,
-    IOptions<GamesMenuOptions> gamePictures,
+    GameFaces gameFaces,
     IStringLocalizer<ToolsOverviewModel> text) : PublicPageModel
 {
     /// <summary>The colour of the stage: that of the drawing beside the tools on other pages.</summary>
@@ -46,12 +44,13 @@ public sealed class ToolsOverviewModel(
             return NotFound();
         }
 
+        var faces = await gameFaces.GetAsync(cancellationToken);
         InEveryGame =
         [
             .. tools.GroupBy(tool => tool.ToolSlug, StringComparer.Ordinal).Where(group => group.Count() > 1).Select(group => new ToolOfEveryGame(
                 group.Key,
                 context.LocalizerFactory.Create(group.First().ResourceType)[group.First().TitleResourceKey].Value,
-                [.. group.Select(tool => LinkOf(games.First(game => game.Slug == tool.GameSlug), ToolsDiscoveryPaths.ToolPagePath(tool)))])),
+                [.. group.Select(tool => LinkOf(games.First(game => game.Slug == tool.GameSlug), ToolsDiscoveryPaths.ToolPagePath(tool), faces))])),
         ];
         OfOneGame = await ReadToolsOfOneGameAsync(games, cancellationToken);
 
@@ -77,21 +76,31 @@ public sealed class ToolsOverviewModel(
     {
         var sharedPaths = InEveryGame.SelectMany(tool => tool.Games).Select(game => game.Path).ToHashSet(StringComparer.Ordinal);
         var groups = new List<ToolsOfOneGame>();
+        var single = new List<ToolCard>();
         foreach (var game in games)
         {
             var cards = (await answeredCards.GetAsync(game.Slug, cancellationToken)).Where(card => !sharedPaths.Contains(card.Url)).ToList();
-            if (cards.Count > 0)
+            if (cards is [var only])
+            {
+                single.Add(only with { Title = text["TitleWithGame", game.Name, only.Title].Value });
+            }
+            else if (cards.Count > 0)
             {
                 groups.Add(new ToolsOfOneGame(game.Slug, game.Name, cards));
             }
         }
 
+        if (single.Count > 0)
+        {
+            groups.Add(new ToolsOfOneGame("more-games", text["MoreHeading"].Value, single));
+        }
+
         return groups;
     }
 
-    private GamesMenuGame LinkOf(GameListEntryReadModel game, string path)
+    private GamesMenuGame LinkOf(GameListEntryReadModel game, string path, IReadOnlyDictionary<string, GameFace> faces)
     {
-        var picture = gamePictures.Value.Games.GetValueOrDefault(game.Slug);
-        return new GamesMenuGame(game.Name, path, picture?.Url, ItemTintColour.AttributeValue(picture?.Tint));
+        var face = faces.GetValueOrDefault(game.Slug);
+        return new GamesMenuGame(game.Name, path, face?.ImageKey, face?.Tint ?? gameFaces.TintWithoutPicture(game.Slug));
     }
 }

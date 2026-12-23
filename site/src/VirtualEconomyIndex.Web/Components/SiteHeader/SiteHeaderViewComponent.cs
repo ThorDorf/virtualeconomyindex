@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
-using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
 
@@ -30,7 +28,7 @@ public sealed class SiteHeaderViewComponent : ViewComponent
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IStringLocalizer<SiteHeaderViewComponent> localizer;
     private readonly IStringLocalizer<Shared> sharedLocalizer;
-    private readonly IOptions<GamesMenuOptions> gamePictures;
+    private readonly GameFaces gameFaces;
     private readonly IConfiguration configuration;
 
     public SiteHeaderViewComponent(
@@ -38,14 +36,14 @@ public sealed class SiteHeaderViewComponent : ViewComponent
         IStringLocalizerFactory localizerFactory,
         IStringLocalizer<SiteHeaderViewComponent> localizer,
         IStringLocalizer<Shared> sharedLocalizer,
-        IOptions<GamesMenuOptions> gamePictures,
+        GameFaces gameFaces,
         IConfiguration configuration)
     {
         this.navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
         this.localizerFactory = localizerFactory ?? throw new ArgumentNullException(nameof(localizerFactory));
         this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
         this.sharedLocalizer = sharedLocalizer ?? throw new ArgumentNullException(nameof(sharedLocalizer));
-        this.gamePictures = gamePictures ?? throw new ArgumentNullException(nameof(gamePictures));
+        this.gameFaces = gameFaces ?? throw new ArgumentNullException(nameof(gameFaces));
         this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
     }
 
@@ -54,7 +52,8 @@ public sealed class SiteHeaderViewComponent : ViewComponent
         var cancellationToken = HttpContext.RequestAborted;
         var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
         var gameEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
-        var games = gameEntries.Select(CreateGame).ToList();
+        var faces = await gameFaces.GetAsync(cancellationToken);
+        var games = gameEntries.Select(entry => CreateGame(entry, faces)).ToList();
         var hub = GameNavigation.HubOf(gameEntries, ViewData[LayoutViewDataKeys.CurrentGameSlug] as string);
         var gamePages = GameNavigation.PagesOf(await navigationService.GetEntriesAsync(NavigationArea.Game, cancellationToken), hub);
         var requestPath = HttpContext.Request.Path.Value ?? HomePath;
@@ -92,11 +91,12 @@ public sealed class SiteHeaderViewComponent : ViewComponent
     private static string SectionOf(string path, int partCount) =>
         "/" + string.Join('/', path.Split('/', StringSplitOptions.RemoveEmptyEntries).Take(partCount)) + "/";
 
-    private GamesMenuGame CreateGame(NavigationEntry entry)
+    private GamesMenuGame CreateGame(NavigationEntry entry, IReadOnlyDictionary<string, GameFace> faces)
     {
-        var picture = gamePictures.Value.Games.GetValueOrDefault(entry.Path.Trim('/'));
+        var gameSlug = entry.Path.Trim('/');
+        var face = faces.GetValueOrDefault(gameSlug);
         var name = NavigationLabel.Resolve(entry, localizerFactory);
-        return new GamesMenuGame(name, entry.Path, picture?.Url, ItemTintColour.AttributeValue(picture?.Tint));
+        return new GamesMenuGame(name, entry.Path, face?.ImageKey, face?.Tint ?? gameFaces.TintWithoutPicture(gameSlug));
     }
 
     /// <summary>

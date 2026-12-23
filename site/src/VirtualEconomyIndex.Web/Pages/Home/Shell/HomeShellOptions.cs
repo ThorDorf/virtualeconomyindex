@@ -11,7 +11,7 @@ public sealed class HomeShellOptions
     [Required(AllowEmptyStrings = false)]
     public string ToolsGameSlug { get; set; } = "cs2";
 
-    /// <summary>The games whose best known item is offered instead of typing; the last one also stands beside the star.</summary>
+    /// <summary>The games whose best known item is offered instead of typing.</summary>
     public string[] ExampleGames { get; set; } = ["cs2", "poe", "osrs"];
 
     /// <summary>The number of items to open instead of typing.</summary>
@@ -30,10 +30,6 @@ public sealed class HomeShellOptions
     [Range(1, 10)]
     public int ComparedItemAttempts { get; set; } = 3;
 
-    /// <summary>The number of articles of the "Latest articles" section.</summary>
-    [Range(1, 12)]
-    public int LatestArticleCount { get; set; } = 3;
-
     /// <summary>The item of the day is one of this many most expensive top items with a picture; each day takes the next one.</summary>
     [Range(1, 50)]
     public int ItemOfTheDayCandidateCount { get; set; } = 30;
@@ -42,11 +38,19 @@ public sealed class HomeShellOptions
     [Range(0, 100000)]
     public decimal ItemOfTheDayMinimumPrice { get; set; } = 50m;
 
-    /// <summary>The number of days the line of the item of the day shows.</summary>
-    [Range(2, 365)]
-    public int ItemOfTheDayHistoryDays { get; set; } = 90;
+    /// <summary>The number of prices to choose from in the guess.</summary>
+    [Range(2, 4)]
+    public int GuessCount { get; set; } = 3;
+
+    /// <summary>Every price of the guess is this many times the one before.</summary>
+    [Range(1.5, 10)]
+    public double GuessStep { get; set; } = 2.5;
 
     /// <summary>The number of moves, each of another game.</summary>
     [Range(0, 8)]
     public int MoveCount { get; set; } = 4;
+
+    /// <summary>A move of an item with a longer name is left out: the names stand in a narrow column.</summary>
+    [Range(5, 200)]
+    public int MoveNameMaximumLength { get; set; } = 32;
 }
