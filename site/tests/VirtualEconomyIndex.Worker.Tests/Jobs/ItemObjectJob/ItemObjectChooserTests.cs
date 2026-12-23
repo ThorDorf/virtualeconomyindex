@@ -24,8 +24,17 @@ public sealed class ItemObjectChooserTests
     [InlineData("osrs", null, "Something nobody has a word for", "object:coins-gold")]
     [InlineData("poe", "divination-cards", "The Red Sword", "object:card-red")]
     [InlineData("poe", "essences", "Weeping Essence of Hatred", "object:crystal-red")]
+    [InlineData("gw2", "crafting-materials", "Bolt of Gossamer", "object:cloth-")]
+    [InlineData("gw2", "weapons", "Eternity", "object:sword-")]
+    [InlineData("gw2", "weapons", "The Legend", "object:sword-")]
+    [InlineData("gw2", "trophies-and-rare-materials", "Glob of Ectoplasm", "object:orb-")]
+    [InlineData("gw2", "trophies-and-rare-materials", "Mystic Coin", "object:coin-gold")]
+    [InlineData("gw2", "runes-sigils-and-upgrades", "Superior Rune of the Scholar", "object:rune-")]
+    [InlineData("osrs", null, "Runite bolts", "object:bow-teal")]
+    [InlineData("warframe", "mods", "Primed Flow", "object:card-")]
+    [InlineData("warframe", "prime-parts", "Akjagara Prime Barrel", "object:gear-")]
     public void The_name_and_the_category_choose_the_drawing(string game, string? category, string name, string expected) =>
-        Assert.Equal(expected, new ItemObjectChooser(Shipped).Choose(Shipped.Games[game], category, name));
+        Assert.StartsWith(expected, new ItemObjectChooser(Shipped).Choose(Shipped.Games[game], category, name), StringComparison.Ordinal);
 
     [Fact]
     public void The_same_name_always_gets_the_same_colour()
@@ -40,7 +49,7 @@ public sealed class ItemObjectChooserTests
         var chooser = new ItemObjectChooser(Shipped);
         var folder = Path.Combine(SourceFolder, "VirtualEconomyIndex.Web", "wwwroot", "images", "objects");
         var drawings = Shipped.ObjectWords.Keys
-            .Concat(Shipped.Games.Values.SelectMany(game => game.CategoryObjects.Values.Append(game.UsualObject)))
+            .Concat(Shipped.Games.Values.SelectMany(game => game.CategoryObjects.Values.Concat(game.CategoryUsualObjects.Values).Concat(game.ObjectWords.Keys).Append(game.UsualObject)))
             .Distinct();
         var names = Shipped.ColourWords.Values.SelectMany(words => words).Append("Nameless").ToList();
 
