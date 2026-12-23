@@ -18,6 +18,9 @@ public static class RateLimitingPolicyNames
     /// <summary>Per email address, through <see cref="IRateLimitGate"/>.</summary>
     public const string MagicLink = "MagicLink";
 
+    /// <summary>Per network and day, sign-in links to any address, through <see cref="IRateLimitGate"/>. It protects the daily quota of the email provider.</summary>
+    public const string MagicLinkNetwork = "MagicLinkNetwork";
+
     /// <summary>Per signed-in user (per address when nobody is signed in), POST under <c>/account/</c>.</summary>
     public const string AccountWrite = "AccountWrite";
 
@@ -31,5 +34,5 @@ public static class RateLimitingPolicyNames
     public const string ShareCard = "ShareCard";
 
     public static IReadOnlyList<string> All { get; } =
-        [Pages, Search, SignIn, MagicLink, AccountWrite, InventoryLookup, NewsletterSignUp, ShareCard];
+        [Pages, Search, SignIn, MagicLink, MagicLinkNetwork, AccountWrite, InventoryLookup, NewsletterSignUp, ShareCard];
 }

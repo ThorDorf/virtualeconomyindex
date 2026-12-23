@@ -30,6 +30,10 @@
             <span class="budget-row__figure" data-item-tint="@item.Tint"><span class="budget-row__price numeric">@item.PriceText</span></span>
             <span class="budget-row__name"><item-name text="@item.Name" /></span>
           }
+          @if (item.Version is not null)
+          {
+            <span class="budget-row__version">@item.Version</span>
+          }
         </a>
       </li>
     }

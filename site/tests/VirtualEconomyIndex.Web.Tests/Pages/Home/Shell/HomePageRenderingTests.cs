@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Data.Queries.Home;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
+using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 using VirtualEconomyIndex.Web.Tests.Pages.Tools;
@@ -125,6 +126,29 @@ public sealed class HomePageRenderingTests
         Assert.Empty(document.QuerySelectorAll("main [style]"));
     }
 
+    [Fact]
+    public async Task Several_games_stand_right_below_the_opening_and_the_menus_name_them()
+    {
+        var runeScape = new GameListEntryReadModel(20, "osrs", "Old School RuneScape", "OSRS", 4000);
+        using var host = new Host(new FakeGameListQuery(CounterStrike, runeScape), new FakeContentDocumentService(), [], "/cs2/", "/osrs/")
+        {
+            Showpieces =
+            [
+                new("cs2", "AWP | Dragon Lore", "awp-dragon-lore", null, true, 9500m, "USD", DateTime.UnixEpoch, []),
+                new("osrs", "Twisted bow", "twisted-bow", "object:bow-orange", true, 1500m, "USD", DateTime.UnixEpoch, []),
+            ],
+        };
+
+        var document = await host.GetAsync("/");
+
+        var tiles = document.QuerySelectorAll("#games-heading ~ ul .item-graph-tile");
+        Assert.Equal(["/cs2/", "/osrs/"], tiles.Select(tile => tile.GetAttribute("href")));
+        Assert.Equal("Old School RuneScape", tiles[1].QuerySelector("h3")!.TextContent);
+        Assert.Contains("Twisted bow", tiles[1].TextContent, StringComparison.Ordinal);
+        Assert.Equal("/images/objects/bow-orange-256.webp", tiles[1].QuerySelector("img")!.GetAttribute("src"));
+        Assert.Equal(["/cs2/", "/osrs/"], document.QuerySelector(".site-footer__list")!.QuerySelectorAll("a").Select(link => link.GetAttribute("href")));
+    }
+
     private static ContentSummary Article(string slug, DateOnly publishedOn) =>
         new($"Title {slug}", $"Description {slug}", $"/learn/{slug}/", null, null, publishedOn, publishedOn);
 
@@ -143,6 +167,10 @@ public sealed class HomePageRenderingTests
                 services.AddScoped<IHomePageQuery>(_ => new FakeHomePageQuery(Overview));
                 services.RemoveAll<IPriceHistoryQuery>();
                 services.AddScoped<IPriceHistoryQuery, FakePriceHistoryQuery>();
+                services.RemoveAll<IGameShowpieceQuery>();
+                services.AddScoped<IGameShowpieceQuery>(_ => new FakeGameShowpieceQuery(Showpieces));
+                services.RemoveAll<IEditorialShowcaseBuilder>();
+                services.AddScoped<IEditorialShowcaseBuilder, FakeEditorialShowcaseBuilder>();
                 services.RemoveAll<IContentDocumentService>();
                 services.AddScoped(_ => contentDocumentService);
                 services.RemoveAll<IToolDescriptor>();
@@ -158,6 +186,8 @@ public sealed class HomePageRenderingTests
 
         /// <summary>The market data of the page; <c>null</c> answers an empty market.</summary>
         public HomePageReadModel? Overview { get; init; }
+
+        public IReadOnlyList<GameShowpieceReadModel> Showpieces { get; init; } = [];
 
         public async Task<IDocument> GetAsync(string path)
         {

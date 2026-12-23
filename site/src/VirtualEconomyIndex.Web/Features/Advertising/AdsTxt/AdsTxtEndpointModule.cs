@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Composition;
+using VirtualEconomyIndex.Web.Features.Advertising.AdSense;
+using VirtualEconomyIndex.Web.Features.Advertising.Options;
 
 namespace VirtualEconomyIndex.Web.Features.Advertising.AdsTxt;
 
@@ -16,7 +18,7 @@ public sealed class AdsTxtEndpointModule : IEndpointModule
         ArgumentNullException.ThrowIfNull(endpoints);
 
         endpoints
-            .MapGet(Path, (IOptions<AdsTxtOptions> options, HttpContext context) =>
+            .MapGet(Path, (IOptions<AdsTxtOptions> options, IOptions<AdvertisingOptions> advertising, HttpContext context) =>
             {
                 var settings = options.Value;
                 if (settings.Mode == AdsTxtMode.Redirect)
@@ -26,7 +28,7 @@ public sealed class AdsTxtEndpointModule : IEndpointModule
 
                 IEnumerable<string> records = settings.Mode == AdsTxtMode.Inline
                     ? settings.Lines.Where(line => !string.IsNullOrWhiteSpace(line)).Select(line => line.Trim())
-                    : [PlaceholderRecord];
+                    : [AdSenseAccount.Publisher(advertising.Value) is { } publisher ? AdSenseAccount.AdsTxtRecord(publisher) : PlaceholderRecord];
                 context.Response.Headers.CacheControl = "public, max-age=3600";
                 return Results.Text(string.Join('\n', records.Append("OWNERDOMAIN=" + settings.OwnerDomain)) + "\n", "text/plain; charset=utf-8");
             })

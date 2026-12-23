@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.RouteMap;
 
 namespace VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures;
@@ -24,6 +25,13 @@ public static class RouteMapFixtures
         From: West,
         To: North,
         ProfitText: "0.22 ISK");
+
+    public static RouteMapContent Opening { get; } = Trip with
+    {
+        PageHeading = "EVE Online item prices",
+        PageLead = "20,223 items, priced every day.",
+        Trail = [new BreadcrumbItem("Home", "/"), new BreadcrumbItem("EVE Online", null)],
+    };
 
     public static RouteMapContent NoTrip { get; } = Trip with { Heading = "No trip pays", Lead = "Dodixie is cheapest, at 3.17 ISK.", From = null, To = null, ProfitText = null, ItemName = null, ItemUrl = null };
 }

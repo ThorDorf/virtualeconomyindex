@@ -25,8 +25,8 @@ public sealed class PageTypeAdvertisingSlotPolicyTests : IClassFixture<PageTypeA
     [Fact]
     public void A_page_shows_the_slots_of_its_type()
     {
-        Assert.Equal([AdvertisingSlotName.Leaderboard, AdvertisingSlotName.InContent, AdvertisingSlotName.AfterContent, AdvertisingSlotName.Anchor], Shown("/", "Home"));
-        Assert.Equal([AdvertisingSlotName.Rail, AdvertisingSlotName.AfterContent], Shown("/search/", "SearchResults"));
+        Assert.Equal([AdvertisingSlotName.InContent, AdvertisingSlotName.AfterContent], Shown("/", "Home"));
+        Assert.Equal([AdvertisingSlotName.Rail, AdvertisingSlotName.AfterContent], Shown("/cs2/rifles/", "ItemList"));
     }
 
     [Fact]
@@ -66,13 +66,13 @@ public sealed class PageTypeAdvertisingSlotPolicyTests : IClassFixture<PageTypeA
     }
 
     [Fact]
-    public void A_tool_has_its_leaderboard_on_wide_screens_only()
+    public void An_article_has_its_rail_on_wide_screens_only()
     {
         using var scope = services.CreateScope();
         var widths = scope.ServiceProvider.GetRequiredService<IAdvertisingSlotBreakpointProvider>();
 
-        Assert.Equal(new AdvertisingSlotBreakpoints(true, false), widths.GetBreakpoints(AdvertisingSlotName.Leaderboard, CreateViewContext("/cs2/tools/x/", "Tool")));
-        Assert.Equal(AdvertisingSlotBreakpoints.Both, widths.GetBreakpoints(AdvertisingSlotName.Leaderboard, CreateViewContext("/", "Home")));
+        Assert.Equal(new AdvertisingSlotBreakpoints(true, false), widths.GetBreakpoints(AdvertisingSlotName.Rail, CreateViewContext("/learn/x/", "Article")));
+        Assert.Equal(AdvertisingSlotBreakpoints.Both, widths.GetBreakpoints(AdvertisingSlotName.InContent, CreateViewContext("/", "Home")));
     }
 
     private List<AdvertisingSlotName> Shown(string path, string? pageType, Action<ViewContext>? change = null)

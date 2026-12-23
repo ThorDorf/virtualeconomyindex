@@ -27,7 +27,7 @@ public sealed class CurrencyLadderTests
     private static readonly MarketMapItemReadModel[] Items =
     [
         Item("Divine Orb", 230m),
-        Item("Scroll of Wisdom", 0.04m),
+        Item("Scroll of Wisdom", 0.0149m),
         Item("Mirror of Kalandra", 299_000m),
         Item("Not On The Ladder", 5m),
     ];
@@ -43,6 +43,9 @@ public sealed class CurrencyLadderTests
         Assert.Equal(["Mirror of Kalandra", "Divine Orb", "Chaos Orb", "Scroll of Wisdom"], ladder.QuerySelectorAll("li").Select(rung => rung.GetAttribute("data-name")));
         Assert.Equal(["true", "true", "false", "false"], ladder.QuerySelectorAll("li").Select(rung => rung.GetAttribute("data-chosen")));
         Assert.Equal(["false", "true", "false", "false"], ladder.QuerySelectorAll("li").Select(rung => rung.GetAttribute("data-between")));
+
+        // The script divides these, so a price below a hundredth keeps all its figures.
+        Assert.Equal("0.0149", ladder.QuerySelector("[data-name='Scroll of Wisdom']")!.GetAttribute("data-price"));
 
         // Without the script every rung but the currency of the prices is a link, and the buttons are hidden.
         Assert.Equal(["/sample-game/items/mirror-of-kalandra/", "/sample-game/items/divine-orb/", "/sample-game/items/scroll-of-wisdom/"], ladder.QuerySelectorAll("li a").Select(link => link.GetAttribute("href")));
@@ -89,9 +92,9 @@ public sealed class CurrencyLadderTests
         Assert.Contains(ladder.ComparedWith, ladder.Plurals.Keys);
         Assert.All(ladder.Plurals.Keys.Where(name => name != ladder.Unit), name => Assert.Contains(name, listed));
 
-        // A new league changes both dates.
+        // A new league changes both dates: prices start with the first full day, the league the evening before.
         Assert.Equal(
-            configuration.GetSection($"Connectors:{connector}").Get<PathOfExileOptions>()!.LeagueStartsOn,
+            configuration.GetSection($"Connectors:{connector}").Get<PathOfExileOptions>()!.LeagueStartsOn!.Value.AddDays(-1),
             configuration.GetSection("ItemPage").Get<ItemPageOptions>()!.SeasonStarts[gameSlug]);
     }
 

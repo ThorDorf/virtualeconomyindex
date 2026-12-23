@@ -10,9 +10,6 @@ public sealed class SecurityHeadersOptions
 {
     public const string SectionName = "Security";
 
-    /// <summary>The switch that adds <see cref="ContentSecurityPolicySourcesOptions"/>' additional sources (decision MON-4).</summary>
-    public const string AdvertisingEnabledKey = "Advertising:Enabled";
-
     /// <summary>Value of <c>Strict-Transport-Security</c>, sent only over HTTPS.</summary>
     [Required(AllowEmptyStrings = false)]
     public string StrictTransportSecurity { get; set; } = string.Empty;

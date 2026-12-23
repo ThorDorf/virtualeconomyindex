@@ -13,7 +13,8 @@
         <span class="affiliate-label">@Model.CheapestLink.LabelText</span>
       }
       <a class="item-stage__button" href="@Model.CheapestLink.Url" rel="@Model.CheapestLink.Rel" target="_blank">@Text["ViewOffer", Format.FormatPrice(Model.CheapestOffer.LowestAsk), Model.CheapestOffer.Name]<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
-    }</text>;
+    }
+    <vc:alert-link path="@ViewContext.HttpContext.Request.Path.Value!" /></text>;
 }
 <vc:stage content="@(Model.Stage with { Extra = offer(null) })" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />

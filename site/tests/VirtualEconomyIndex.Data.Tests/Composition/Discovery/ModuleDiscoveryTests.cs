@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using VirtualEconomyIndex.Data.Composition;
@@ -60,23 +61,43 @@ public sealed class ModuleDiscoveryTests
     }
 
     [Fact]
-    public void Fragments_are_inserted_at_the_front_in_ordinal_order()
+    public void All_fragments_together_are_one_source_at_the_front()
     {
         var builder = CreateBuilder();
-        var sourceCountBefore = builder.Configuration.Sources.Count;
+        var sourcesBefore = builder.Configuration.Sources.ToList();
 
         builder.AddVirtualEconomyIndexModules();
 
-        var catalogue = GetCatalogue(builder);
-        var fragmentCount = catalogue.ConfigurationFragmentFileNames.Count;
-        Assert.Equal(sourceCountBefore + fragmentCount, builder.Configuration.Sources.Count);
-        var insertedPaths = builder.Configuration.Sources
-            .Take(fragmentCount)
-            .Cast<FileConfigurationSource>()
-            .Select(source => source.Path!)
-            .ToList();
-        Assert.Equal(catalogue.ConfigurationFragmentFileNames, insertedPaths);
-        Assert.All(builder.Configuration.Sources.Take(fragmentCount).Cast<FileConfigurationSource>(), source => Assert.False(source.Optional));
+        Assert.NotEmpty(GetCatalogue(builder).ConfigurationFragmentFileNames);
+        Assert.Equal(sourcesBefore, builder.Configuration.Sources.Skip(1));
+        var values = Assert.IsType<MemoryConfigurationSource>(builder.Configuration.Sources[0]).InitialData!;
+        Assert.Contains(values, pair => pair.Key == ProbeKey);
+    }
+
+    [Fact]
+    public void A_later_fragment_wins_and_a_missing_or_broken_fragment_fails()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            File.WriteAllText(Path.Combine(directory.FullName, "A.json"), """{ "Section": { "Value": "first", "Only": "A", "Empty": null, "List": [ "one", "two" ] } }""");
+            File.WriteAllText(Path.Combine(directory.FullName, "B.json"), """{ "section": { "value": "second" } }""");
+            File.WriteAllText(Path.Combine(directory.FullName, "Broken.json"), "{");
+
+            var values = ConfigurationFragments.Read(directory.FullName, ["A.json", "B.json"]);
+
+            Assert.Equal("second", values["Section:Value"]);
+            Assert.Equal("A", values["Section:Only"]);
+            Assert.Equal("two", values["Section:List:1"]);
+            Assert.True(values.ContainsKey("Section:Empty"));
+            Assert.False(values.ContainsKey("Section"));
+            Assert.Throws<FileNotFoundException>(() => ConfigurationFragments.Read(directory.FullName, ["C.json"]));
+            Assert.Throws<InvalidDataException>(() => ConfigurationFragments.Read(directory.FullName, ["Broken.json"]));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
     }
 
     [Fact]

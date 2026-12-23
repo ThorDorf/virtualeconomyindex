@@ -64,15 +64,13 @@
   height: 100%;
 }
 
-/* A metallic colour catches the light in its upper half, clear of the words. */
+/* A metallic colour catches a soft light across its whole width from above, clear of the words. */
 [data-metallic="true"]::after {
   content: "";
   position: absolute;
   inset: 0 0 50%;
   z-index: -1;
-  background: linear-gradient(115deg, transparent 18%, rgb(255 255 255 / 0.42) 42%, transparent 60%);
-  mask-image: linear-gradient(black, transparent);
-  transition: translate var(--duration-slow) var(--ease-standard);
+  background: linear-gradient(rgb(255 255 255 / 0.3), transparent);
 }
 
 .colour-wall__name {
@@ -92,12 +90,7 @@
 }
 
 .colour-wall__more {
-  margin: calc(var(--spacing) * 5) 0 0;
-}
-
-.colour-wall__more a {
-  color: var(--color-ink);
-  font-weight: 600;
+  margin: calc(var(--spacing) * 6) 0 0;
 }
 
 @media (hover: hover) {
@@ -108,10 +101,6 @@
   .colour-wall__tiles > li:hover {
     z-index: 1;
     scale: 1.06;
-  }
-
-  .colour-wall__tile:hover::after {
-    translate: 30% 0;
   }
 }
 

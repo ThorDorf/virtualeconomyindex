@@ -8,7 +8,15 @@
   }
   @foreach (var group in Model.Groups)
   {
-    <vc:item-grid items="@group.Items" heading="@group.Heading" heading-level="3" maximum-columns="4" />
+    @if (group.Cards.Count > 0)
+    {
+      <h3 class="item-grid-section__heading">@group.Heading</h3>
+      <vc:trading-card-binder pockets="@group.Cards" is-row="true" />
+    }
+    else
+    {
+      <vc:item-grid items="@group.Items" heading="@group.Heading" heading-level="3" maximum-columns="4" />
+    }
   }
   <partial name="~/Pages/Items/Surprise/_SurpriseMeLink.cshtml" model="Model.GameSlug" />
 </section>

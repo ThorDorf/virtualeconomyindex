@@ -55,7 +55,8 @@ public sealed class ToolsHubModel(ToolPageContext context, IStringLocalizer<Tool
                     $"/{GameSlug}/tools/{descriptor.ToolSlug}/",
                     localizer[descriptor.TitleResourceKey].Value,
                     localizer[descriptor.SummaryResourceKey].Value,
-                    descriptor.Tint);
+                    descriptor.Tint,
+                    descriptor.ImageKey);
             })
             .ToList();
 
