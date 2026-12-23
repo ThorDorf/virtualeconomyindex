@@ -25,6 +25,8 @@ internal static class SimilarTitleRanking
             .ToList();
         return scored
             .Where(entry => entry.Score >= scored[0].Score - MaximumDistanceToBest)
+            .OrderByDescending(entry => Math.Round(entry.Score, 2))
+            .ThenByDescending(entry => entry.Row.Weight)
             .Select(entry => entry.Row)
             .ToList();
     }

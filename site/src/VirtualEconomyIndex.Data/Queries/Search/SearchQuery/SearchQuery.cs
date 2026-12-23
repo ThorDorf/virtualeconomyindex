@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
@@ -10,12 +11,12 @@ namespace VirtualEconomyIndex.Data.Queries.Search;
 #pragma warning restore IDE0130
 
 /// <summary>
-/// Searches in at most 4 statements: the documents that hold every word; only where there are none, the documents with a
-/// similar title (full-text index <c>ft_search_documents_title_search_text</c>); then the reference prices of the item
-/// and of the container results.
+/// Searches for what a nickname means (one statement for each group of games that has it), then the documents that hold every
+/// word; only where there are none, the documents with a similar title (full-text index
+/// <c>ft_search_documents_title_search_text</c>); then reads the reference prices of the item and of the container results.
 /// Not cached: the search page is not cached (architecture section 3.3).
 /// </summary>
-internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearchQuery
+internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNicknames nicknames, IOptions<SearchQueryOptions> options) : ISearchQuery
 {
     internal const int MinimumTextLength = 2;
     internal const int MaximumTextLength = 80;
@@ -34,6 +35,9 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
     private const int EndLength = 3;
     private const int MinimumGameTextLength = 3;
 
+    /// <summary>The last tier in which the title holds every word. After a nickname, looser matches are only noise.</summary>
+    private const int LastTierOfWholeWordStarts = 4;
+
     private static readonly string ReferenceCurrencyCode = CurrencyCode.UnitedStatesDollar.Value;
 
     private const string SelectDocuments = """
@@ -47,6 +51,15 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             game.slug AS GameSlug,
             native_currency.code AS NativeCurrencyCode,
         """;
+
+    /// <summary>The share of the title that was typed counts, so "Abyssal whip" comes before a longer name with "whip" in it.</summary>
+    private string Weight(int textLength) => string.Create(
+        CultureInfo.InvariantCulture,
+        $"""
+        (COALESCE(document.popularity_score, 0)
+                    + {options.Value.Weights.TitleShare} * LEAST(1, {textLength} / GREATEST(1, CHAR_LENGTH(document.title)))
+                    + IF(native_currency.code IS NULL, {options.Value.Weights.DollarPrice}, {options.Value.Weights.GameCurrencyPrice}) * LOG10(1 + COALESCE(reference_price.price, 0)))
+        """);
 
     private const string Limit = "LIMIT {2}";
 
@@ -90,7 +103,21 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             return new SearchReadModel(trimmed, []);
         }
 
-        var rows = await ReadRowsAsync(CompleteMatches(searchText), gameSlug, documentType, limit, cancellationToken);
+        var rows = new List<SearchResultRow>();
+        foreach (var (gameSlugs, meantText) in nicknames.WriteOut(trimmed, gameSlug))
+        {
+            rows.AddRange(await ReadRowsAsync(CompleteMatches(meantText, gameSlugs), gameSlug, documentType, limit, cancellationToken));
+        }
+
+        // Several games can use one nickname: the best of each comes first.
+        rows = rows.OrderBy(row => row.Tier).ToList();
+        var isNickname = rows.Count > 0;
+        if (rows.Count < limit)
+        {
+            var literalRows = await ReadRowsAsync(CompleteMatches(searchText, null), gameSlug, documentType, limit, cancellationToken);
+            rows.AddRange(literalRows.Where(row => !isNickname || row.Tier <= LastTierOfWholeWordStarts));
+        }
+
         if (rows.Count == 0)
         {
             var candidates = await ReadRowsAsync(SimilarTitles(searchText), gameSlug, documentType, SimilarTitleCandidates, cancellationToken);
@@ -98,7 +125,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
         }
 
         // A marketplace and the review written about it share one page.
-        rows = rows.DistinctBy(row => row.UrlPath, StringComparer.Ordinal).ToList();
+        rows = rows.DistinctBy(row => row.UrlPath, StringComparer.Ordinal).Take(limit).ToList();
 
         var details = await ReadDetailsAsync(rows, cancellationToken);
 
@@ -138,14 +165,14 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
     /// <summary>
     /// The documents that hold every word of the text. A game or a list that is named comes first, then the title
     /// decides: the whole title, whole words, its start, parts of words, and last the documents that need their search text
-    /// to hold every word. Equally good titles are ordered by price in each game, and the games take turns: prices in coins of
-    /// a game do not compare with money. The search text starts with the normalized title (<c>SearchDocumentBuilder</c>), so
+    /// to hold every word. Equally good titles are ordered by weight in each game, and the games take turns. The search text starts with the normalized title (<c>SearchDocumentBuilder</c>), so
     /// the filter compares plain columns and stays fast over every document. The full-text score is not used here: it counts pairs of letters, so long texts such as "Battle-Scarred" outrank "Kilowatt Case", and
     /// the index leaves out every pair with an "a" or an "i", so it cannot find "Titan" at all.
     /// </summary>
-    private static Statement CompleteMatches(SearchText searchText)
+    private Statement CompleteMatches(SearchText searchText, IReadOnlyList<string>? gameSlugs)
     {
         var parameters = new Parameters();
+        var ofGames = gameSlugs is null ? string.Empty : $"AND game.slug IN ({string.Join(", ", gameSlugs.Select(slug => parameters.Add(slug)))})";
         var title = SearchText.NormalizedColumn("document.title");
         // Compared without spaces, so "ak 47" is the start of "AK-47 | Redline".
         var joinedTitle = $"REPLACE({title}, ' ', '')";
@@ -163,14 +190,21 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
         var ownWords = new List<string>();
         foreach (var word in searchText.Words)
         {
-            var escaped = EscapeLikePattern(word);
-            wholeWords.Add($"{titleWords} LIKE {parameters.Add("% " + escaped + " %")}");
+            // "sharks" means "Shark", and "case" means "CS2 Cases".
+            var stem = SearchText.Stem(word);
+            var escaped = EscapeLikePattern(stem);
+            var forms = new[] { word, stem, stem + "s" }.Distinct(StringComparer.Ordinal);
+            wholeWords.Add($"({string.Join(" OR ", forms.Select(form => $"{titleWords} LIKE {parameters.Add("% " + EscapeLikePattern(form) + " %")}"))})");
             startsOfWords.Add($"CONCAT(' ', {title}) LIKE {parameters.Add("% " + escaped + "%")}");
             partsOfTitle.Add($"{title} LIKE {parameters.Add("%" + escaped + "%")}");
-            var holdsWord = HoldsWord(parameters, word);
+            var holdsWord = HoldsWord(parameters, stem);
             ownWords.Add(holdsWord);
-            partsOfDocument.Add(searchText.Words.Count > 1 ? $"({holdsWord} OR CONCAT(' ', {gameWords}, ' ') LIKE {parameters.Add("% " + escaped + " %")})" : holdsWord);
+            partsOfDocument.Add(searchText.Words.Count > 1 ? $"({holdsWord} OR CONCAT(' ', {gameWords}, ' ') LIKE {parameters.Add("% " + EscapeLikePattern(word) + " %")})" : holdsWord);
         }
+
+        var joinedStems = EscapeLikePattern(string.Concat(searchText.Words.Select(SearchText.Stem)));
+        var wholeTitle = $"({joinedTitle} LIKE {parameters.Add(joinedText)} OR {joinedTitle} LIKE {parameters.Add(joinedStems)})";
+        var weight = Weight(searchText.Value.Length);
 
         // "osrs" and "old" mean the game; "ring" does not mean Magic: The Gathering.
         var name = parameters.Add("% " + EscapeLikePattern(searchText.Value) + " %");
@@ -183,7 +217,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
             CASE
                     WHEN document.document_type = 'Game' AND {isGame} THEN 0
                     WHEN document.document_type = 'ItemList' AND {string.Join(" AND ", wholeWords)} THEN 0
-                    WHEN document.document_type <> 'Content' AND {joinedTitle} LIKE {parameters.Add(joinedText)} THEN 1
+                    WHEN document.document_type <> 'Content' AND {wholeTitle} THEN 1
                     WHEN {string.Join(" AND ", wholeWords)} THEN 2
                     WHEN {joinedTitle} LIKE {start} THEN 3
                     WHEN {string.Join(" AND ", startsOfWords)} THEN 4
@@ -195,8 +229,11 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
         return new Statement(
             $"""
             {SelectDocuments}
-                ({joinedTitle} LIKE {start}) AS IsPrefixMatch
+                ({joinedTitle} LIKE {start}) AS IsPrefixMatch,
+                {tier} AS Tier,
+                {weight} AS Weight
             {FromDocuments}
+                {ofGames}
                 AND {string.Join(" AND ", partsOfDocument)}
                 AND ({string.Join(" OR ", ownWords)})
             ORDER BY
@@ -204,9 +241,9 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
                 {TypeOrder},
                 ROW_NUMBER() OVER (
                     PARTITION BY {tier}, {TypeOrder}, document.game_identifier
-                    ORDER BY reference_price.price DESC, document.popularity_score DESC, CHAR_LENGTH(document.title), document.title, document.identifier),
-                native_currency.code IS NOT NULL,
-                reference_price.price DESC,
+                    ORDER BY ({joinedTitle} LIKE {parameters.Add(joinedText)}) DESC, {weight} DESC, document.title, document.identifier),
+                ({joinedTitle} LIKE {parameters.Add(joinedText)}) DESC,
+                {weight} DESC,
                 document.title,
                 document.identifier
             {Limit}
@@ -219,7 +256,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
     /// <see cref="SimilarTitleRanking"/> to choose from. The full-text index and the first and last letters of each word give the
     /// candidates; a word the document holds counts with all its pairs of letters, another with the pairs the title holds.
     /// </summary>
-    private static Statement SimilarTitles(SearchText searchText)
+    private Statement SimilarTitles(SearchText searchText)
     {
         var parameters = new Parameters();
         var candidates = new List<string>
@@ -251,7 +288,9 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context) : ISearc
         return new Statement(
             $"""
             {SelectDocuments}
-                FALSE AS IsPrefixMatch
+                FALSE AS IsPrefixMatch,
+                7 AS Tier,
+                {Weight(searchText.Value.Length)} AS Weight
             {FromDocuments}
                 AND ({string.Join(" OR ", candidates)})
                 AND ({share}) >= {parameters.Add(minimumShare)}
