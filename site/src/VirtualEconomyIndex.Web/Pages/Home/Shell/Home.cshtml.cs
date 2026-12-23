@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
+using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
@@ -128,8 +129,8 @@ public sealed class HomeModel : PublicPageModel
     /// <summary>The item on the opening stage: a valuable one with a colourful picture, every day another one. <c>null</c> before the first prices.</summary>
     public HomePageTopItemReadModel? ItemOfTheDay { get; private set; }
 
-    /// <summary>The prices to choose from for <see cref="ItemOfTheDay"/>, the lowest first.</summary>
-    public IReadOnlyList<HomeGuess> Guesses { get; private set; } = [];
+    /// <summary>The items to guess one after the other: the item of the day, then well-known items of other games.</summary>
+    public IReadOnlyList<HomeGuessRound> GuessRounds { get; private set; } = [];
 
     /// <summary>The number of items tracked across the released games.</summary>
     public int ItemCount { get; private set; }
@@ -142,7 +143,7 @@ public sealed class HomeModel : PublicPageModel
         var context = new HomePageContext(games.Games);
         Games = await SelectGamesWithHubAsync(context.Games, cancellationToken);
         var faces = await gameFaces.GetAsync(cancellationToken);
-        GameLinks = [.. Games.Select(game => CreateGameLink(game, faces.GetValueOrDefault(game.Slug)))];
+        GameLinks = [.. Games.Select(game => CreateGameLink(game, faces.GetValueOrDefault(game.Slug) ?? GameFace.None))];
         await LoadOverviewAsync(faces, cancellationToken);
         await LoadMovesAsync(cancellationToken);
         Tool = await ReadToolAsync(cancellationToken);
@@ -170,17 +171,8 @@ public sealed class HomeModel : PublicPageModel
         return games.Where(game => hubPaths.Contains(GameHubPath(game.Slug))).ToList();
     }
 
-    private HomeGame CreateGameLink(GameListEntryReadModel game, GameFace? face)
-    {
-        var showpiece = face?.IsOfShowpiece == true ? face.Showpiece : null;
-        return new HomeGame(
-            game.Name,
-            GameHubPath(game.Slug),
-            face?.ImageKey,
-            face?.Tint ?? gameFaces.TintWithoutPicture(game.Slug),
-            showpiece is null ? null : formatter.FormatShortPrice(showpiece.Price, showpiece.CurrencyCode),
-            showpiece?.ItemName);
-    }
+    private static HomeGame CreateGameLink(GameListEntryReadModel game, GameFace face) =>
+        new(game.Name, GameHubPath(game.Slug), face.ImageKey, face.Tint, face.FillsTile);
 
     /// <summary>
     /// A rise of one game, a fall of the next; when few games moved, the next moves of the same games fill the tile.
@@ -216,6 +208,7 @@ public sealed class HomeModel : PublicPageModel
             .ThenBy(item => item.Rank)
             .ToList();
         ChooseItemOfTheDay(itemsWithImage);
+        GuessRounds = BuildGuessRounds(faces);
         var others = itemsWithImage.Where(item => item != ItemOfTheDay).DistinctBy(item => item.ImageSourceUrl).ToList();
         var known = options.ExampleGames.Select(game => faces.GetValueOrDefault(game)?.Showpiece).OfType<GameShowpieceReadModel>().Where(showpiece => showpiece.IsItemPageServed).ToList();
         Examples = BuildExamples(known, others);
@@ -292,32 +285,62 @@ public sealed class HomeModel : PublicPageModel
             return;
         }
 
-        var now = timeProvider.GetUtcNow().UtcDateTime;
         var valuable = itemsWithImage.Where(item => item.ReferencePrice.Amount >= options.ItemOfTheDayMinimumPrice).ToList();
         var striking = valuable.Where(item => pictureColour.HasClearColour(item.ImageSourceUrl)).ToList();
         var candidates = striking.Count > 0 ? striking : valuable.Count > 0 ? valuable : itemsWithImage;
-        ItemOfTheDay = candidates[DateOnly.FromDateTime(now).DayNumber % Math.Min(candidates.Count, options.ItemOfTheDayCandidateCount)];
-        Guesses = BuildGuesses(ItemOfTheDay.ReferencePrice.Amount, ItemOfTheDay.ReferencePrice.CurrencyCode, DateOnly.FromDateTime(now).DayNumber);
+        ItemOfTheDay = candidates[DayNumber % Math.Min(candidates.Count, options.ItemOfTheDayCandidateCount)];
     }
 
-    /// <summary>The right price between wrong ones that are clearly apart; its place changes with the day.</summary>
-    private HomeGuess[] BuildGuesses(decimal price, string currencyCode, int dayNumber)
+    private int DayNumber => DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime).DayNumber;
+
+    private List<HomeGuessRound> BuildGuessRounds(IReadOnlyDictionary<string, GameFace> faces)
     {
-        var place = dayNumber % options.GuessCount;
+        if (ItemOfTheDay is not { ImageSourceUrl: { } firstPicture } first)
+        {
+            return [];
+        }
+
+        var gameNames = Games.ToDictionary(game => game.Slug, game => game.Name, StringComparer.Ordinal);
+        var others = Games
+            .Where(game => game.Slug != first.GameSlug && faces.GetValueOrDefault(game.Slug) is { FillsTile: false })
+            .Select(game => faces[game.Slug].Showpiece)
+            .OfType<GameShowpieceReadModel>()
+            .Where(item => item.IsItemPageServed && item.ItemName.Length <= options.MoveNameMaximumLength && ItemDrawing.RealPicture(item.ImageSourceUrl) is { Length: > 0 })
+            .ToList();
+        var start = others.Count == 0 ? 0 : DayNumber * (options.GuessRoundCount - 1) % others.Count;
         return
+        [
+            CreateRound(first.ItemName, first.GameSlug, first.ItemSlug, firstPicture, first.ReferencePrice.Amount, first.ReferencePrice.CurrencyCode, 0),
+            .. others.Skip(start).Concat(others.Take(start)).Take(options.GuessRoundCount - 1)
+                .Select((item, index) => CreateRound(item.ItemName, item.GameSlug, item.ItemSlug, item.ImageSourceUrl!, item.Price, item.CurrencyCode, index + 1)),
+        ];
+
+        HomeGuessRound CreateRound(string itemName, string gameSlug, string itemSlug, string imageKey, decimal price, string currencyCode, int number) => new(
+            itemName,
+            gameNames.GetValueOrDefault(gameSlug, string.Empty),
+            ItemPath(gameSlug, itemSlug),
+            imageKey,
+            ItemTintColour.AttributeValue(pictureColour.GetHueStep(imageKey, gameSlug)),
+            formatter.FormatShortPrice(price, currencyCode),
+            BuildGuesses(price, currencyCode, (DayNumber + (number * 2)) % options.GuessCount));
+    }
+
+    /// <summary>The right price between wrong ones that are clearly apart; its place changes with the day and the round.</summary>
+    private HomeGuess[] BuildGuesses(decimal price, string currencyCode, int place) =>
         [
             .. Enumerable.Range(0, options.GuessCount).Select(index => new HomeGuess(
                 RoundPriceText(price * (decimal)Math.Pow(options.GuessStep, index - place), currencyCode),
                 index == place)),
         ];
-    }
 
     /// <summary>A price with two leading digits, such as <c>$1,500</c>.</summary>
     private string RoundPriceText(decimal price, string currencyCode)
     {
         var step = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)price)) - 1);
-        var priceText = formatter.FormatPrice(Math.Round(price / step) * step, currencyCode);
-        return priceText.EndsWith(".00", StringComparison.Ordinal) ? priceText[..^3] : priceText;
+        var priceText = formatter.FormatShortPrice(Math.Round(price / step) * step, currencyCode);
+        return priceText.EndsWith(".00", StringComparison.Ordinal)
+            ? priceText[..^3]
+            : priceText.Replace(".0K", "K", StringComparison.Ordinal).Replace(".0M", "M", StringComparison.Ordinal).Replace(".0B", "B", StringComparison.Ordinal);
     }
 
     /// <summary>The page of an item, for example <c>/cs2/items/ak-47-redline/</c>.</summary>

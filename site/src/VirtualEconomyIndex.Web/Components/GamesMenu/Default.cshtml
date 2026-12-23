@@ -15,7 +15,7 @@
           <ul class="games-menu__games">
             @foreach (var game in Model.Games)
             {
-                <li><a class="games-menu__tile" href="@game.Path" data-item-tint="@game.Tint" aria-current="@(game == Model.CurrentGame ? "true" : null)">@if (game.ImageKey is not null){<item-image image-key="@game.ImageKey" alt="" size="128" />}<span>@game.Name</span></a></li>
+                <li><a class="games-menu__tile@(game.FillsTile ? " games-menu__tile--filled" : null)" href="@game.Path" data-item-tint="@game.Tint" aria-current="@(game == Model.CurrentGame ? "true" : null)">@if (game.ImageKey is not null){<item-image image-key="@game.ImageKey" alt="" size="128" />}<span>@game.Name</span></a></li>
             }
           </ul>
         </nav>

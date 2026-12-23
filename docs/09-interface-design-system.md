@@ -939,8 +939,8 @@ MOBILE
 
 One question and three answers, no more; every section shows a real item, real prices and no explanation. In this order:
 
-1. "What is it worth?": a real item, another one every day, with three prices to choose from. A tap shows the true price, a link to its history and one to the price game. Radio buttons and CSS, no script. Beside it (below it on a phone) the large search field with three items to open.
-2. "Pick a game": every released game as its best known item with the price.
+1. "What is it worth?": three real items of different games, one after the other and others every day, each with three prices to choose from. A tap shows the true price as a link to its history; after the last one stand the score and the way to This or that. Radio buttons, checkboxes and CSS, no script. Beside it (below it on a phone) the large search field with three items to open.
+2. "Pick a game": every released game as the picture of a well known item, without a price. A picture with a background of its own fills the whole tile (`FillsTile` in `Web.GamesMenu.json`), all others stand free.
 3. Three tiles, each a link under its word in the bar: "What went up and down this week?" (moves of different games), "Where is it cheapest?" (one item on up to four marketplaces), "Is it worth opening?" (a tool with its current answer).
 
 Articles, the watchlist and the indexes are reached from the bar, the star and the footer. A tile without data is left out.

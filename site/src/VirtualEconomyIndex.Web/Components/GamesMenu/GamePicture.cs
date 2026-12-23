@@ -9,6 +9,9 @@ public sealed class GamePicture
     /// <summary>The address of the picture of an item of the game, or null for none: the menu then shows the name alone.</summary>
     public string? Picture { get; set; }
 
+    /// <summary>True when the pictures of the game have a background of their own, such as a card or a square icon: the picture then fills its tile.</summary>
+    public bool FillsTile { get; set; }
+
     /// <summary>What players call the game, for the closed menu on a phone, such as <c>OSRS</c>.</summary>
     [Required]
     public string ShortName { get; set; } = string.Empty;

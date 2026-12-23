@@ -13,8 +13,9 @@
   <data name="Guess.Label" xml:space="preserve"><value>What is {0} worth?</value></data>
   <data name="Guess.Right" xml:space="preserve"><value>Right!</value></data>
   <data name="Guess.Wrong" xml:space="preserve"><value>Not quite.</value></data>
-  <data name="Guess.History" xml:space="preserve"><value>See how it got there</value></data>
-  <data name="Guess.Another" xml:space="preserve"><value>Play on</value></data>
+  <data name="Guess.Next" xml:space="preserve"><value>Next item</value></data>
+  <data name="Guess.Score" xml:space="preserve"><value>right out of {0}</value></data>
+  <data name="Guess.PlayOn" xml:space="preserve"><value>Now: which sells more?</value></data>
   <data name="GamesHeading" xml:space="preserve"><value>Pick a game</value></data>
   <data name="OffersLabel" xml:space="preserve"><value>What you can do here</value></data>
   <data name="Movers.Word" xml:space="preserve"><value>What moved</value></data>

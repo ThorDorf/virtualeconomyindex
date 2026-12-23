@@ -120,9 +120,9 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
     private GamesMenuGame CreateGame(NavigationEntry entry, IReadOnlyDictionary<string, GameFace> faces)
     {
         var gameSlug = entry.Path.Trim('/');
-        var face = faces.GetValueOrDefault(gameSlug);
+        var face = faces.GetValueOrDefault(gameSlug) ?? GameFace.None;
         var name = NavigationLabel.Resolve(entry, localizerFactory);
-        return new GamesMenuGame(name, entry.Path, face?.ImageKey, face?.Tint ?? gameFaces.TintWithoutPicture(gameSlug));
+        return new GamesMenuGame(name, entry.Path, face.ImageKey, face.Tint, face.FillsTile);
     }
 
     /// <summary>

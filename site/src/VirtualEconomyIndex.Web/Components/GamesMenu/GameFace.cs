@@ -3,11 +3,12 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 namespace VirtualEconomyIndex.Web.Components.GamesMenu;
 
 /// <summary>What stands for a game.</summary>
-/// <param name="Showpiece">The best known item of the game.</param>
-/// <param name="ImageKey">A real picture, or null; of the showpiece when <see cref="IsOfShowpiece"/>.</param>
+/// <param name="ImageKey">A real picture, or null.</param>
 /// <param name="Tint">The colour behind it: the value of <c>data-item-tint</c>.</param>
-public sealed record GameFace(GameShowpieceReadModel Showpiece, string? ImageKey, string Tint)
+/// <param name="FillsTile">True for a picture with a background of its own, which fills its tile.</param>
+/// <param name="Showpiece">The best known item of the game with its price, or null; the picture can show another item.</param>
+public sealed record GameFace(string? ImageKey, string Tint, bool FillsTile, GameShowpieceReadModel? Showpiece)
 {
-    /// <summary>False when the picture shows another item of the game, whose price is not known here.</summary>
-    public bool IsOfShowpiece => ImageKey is null || ImageKey == Showpiece.ImageSourceUrl;
+    /// <summary>A game without a picture and without prices.</summary>
+    public static GameFace None { get; } = new(null, ItemTint.ItemTintColour.AttributeValue(null), false, null);
 }

@@ -110,6 +110,42 @@
   margin-block: auto;
 }
 
+/* A picture with a background of its own fills the tile; the name stands on a shade at its foot. */
+.games-menu__panel .games-menu__tile--filled,
+.games-menu__games--in-page .games-menu__tile--filled {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+}
+
+.games-menu__tile--filled::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 38%, rgb(0 0 0 / 0.5) 68%, rgb(0 0 0 / 0.78));
+}
+
+.games-menu__tile--filled > span {
+  z-index: 1;
+}
+
+.games-menu__games .games-menu__tile--filled .item-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  scale: 1.12;
+}
+
+/* In the row that names the game of the page; here and not with the row, because the parts come after the layout. */
+.game-row__name .item-image {
+  width: 40px;
+  height: 30px;
+  background: transparent;
+}
+
 .games-menu__tile[aria-current] {
   background: var(--color-tint-ground);
 }

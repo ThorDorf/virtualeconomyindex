@@ -70,12 +70,52 @@
   text-underline-offset: 0.3em;
 }
 
-/* The guess: tap a price and the answer appears, without a script. */
+/*
+  The guess: tap a price and the answer appears, then the next item, without a script. All rounds lie in one place; those that are
+  not on are invisible but still laid out, so nothing jumps and the right answers are counted.
+*/
 .home-guess {
   display: grid;
+  counter-reset: right-answers;
+}
+
+.home-guess__round {
+  display: grid;
+  grid-area: 1 / 1;
+  align-content: center;
   justify-items: center;
-  margin: 0;
+  min-width: 0;
   text-align: center;
+}
+
+/* Every round colours the whole opening. */
+.home-guess__round::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: var(--color-tint-stage);
+}
+
+.home-guess__round:not(:first-child),
+.home-guess__round:has(.home-guess__next :checked) {
+  visibility: hidden;
+}
+
+.home-guess__round:has(.home-guess__next :checked) + .home-guess__round:not(:has(.home-guess__next :checked)) {
+  visibility: visible;
+  animation: home-guess-in var(--duration-slow) var(--ease-standard);
+}
+
+@keyframes home-guess-in {
+  from {
+    opacity: 0;
+    translate: 2rem 0;
+  }
+}
+
+.home-guess__right :checked {
+  counter-increment: right-answers;
 }
 
 .home-guess .item-image {
@@ -88,8 +128,19 @@
   filter: drop-shadow(0 24px 22px rgb(0 0 0 / 0.26));
 }
 
+/* A small painted picture stays small. */
+.home-guess .item-image--pixels {
+  max-height: 13rem;
+}
+
 .home-guess p {
   margin: 0;
+}
+
+.home-guess__name span {
+  display: block;
+  font-size: var(--text-data);
+  font-weight: 400;
 }
 
 .home-guess .home-guess__name {
@@ -125,6 +176,18 @@
   transition: scale var(--duration-base) var(--ease-standard);
 }
 
+/* The money of a game has a name, which stands below the number. */
+.home-guess__prices--units label {
+  padding-inline: calc(var(--spacing) * 4);
+  font-size: 1.0625rem;
+  line-height: 1.15;
+}
+
+.home-guess__prices--units .numeric {
+  text-align: center;
+  white-space: normal;
+}
+
 .home-guess__prices label:active {
   scale: 0.96;
 }
@@ -135,51 +198,79 @@
 }
 
 /* After a tap: the right price stands out, the others step back. */
-.home-guess:has(:checked) label {
+.home-guess__prices:has(:checked) label {
   opacity: 0.45;
 }
 
-.home-guess:has(:checked) label:has(:checked) {
+.home-guess__prices:has(:checked) label:has(:checked) {
   opacity: 1;
 }
 
-.home-guess:has(:checked) .home-guess__right {
+.home-guess__prices:has(:checked) .home-guess__right {
   background: var(--color-action);
   color: var(--color-on-action);
   opacity: 1;
 }
 
 .home-guess__result {
-  min-height: 5.5rem;
-  margin-block-start: calc(var(--spacing) * 3);
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: calc(var(--spacing) * 3);
+  min-height: 7rem;
+  margin-block-start: calc(var(--spacing) * 4);
   visibility: hidden;
 }
 
-.home-guess:has(:checked) .home-guess__result {
-  visibility: visible;
+.home-guess__prices:has(:checked) + .home-guess__result {
+  visibility: inherit;
 }
 
-.home-guess__result p:first-child {
+.home-guess__result p {
   font-size: var(--text-heading-3);
+  line-height: 1.3;
 }
 
-.home-guess__result a {
+.home-guess__result p a {
+  color: var(--color-ink);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.home-guess__score {
+  display: block;
+  font-size: var(--text-body);
+}
+
+.home-guess__score::before {
+  content: counter(right-answers) " ";
+}
+
+.home-guess__next {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  margin-inline: calc(var(--spacing) * 2);
-  color: var(--color-ink);
+  min-height: 52px;
+  padding-inline: calc(var(--spacing) * 7);
+  border-radius: var(--radius-full);
+  background: var(--color-action);
+  color: var(--color-on-action);
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.home-guess__next:focus-visible,
+.home-guess__next:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .home-guess__yes,
-.home-guess:has(.home-guess__right :checked) .home-guess__no {
+.home-guess__round:has(.home-guess__right :checked) .home-guess__no {
   display: none;
 }
 
-.home-guess:has(.home-guess__right :checked) .home-guess__yes {
+.home-guess__round:has(.home-guess__right :checked) .home-guess__yes {
   display: inline;
 }
 
@@ -229,13 +320,32 @@
   transition: transform var(--duration-slow) var(--ease-standard);
 }
 
-/* A game without pictures shows the name of the item instead. */
-.home-games__item {
-  margin-block: auto;
-  font-size: var(--text-data);
-  line-height: 1.2;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+/* A picture with a background of its own fills the tile; the name stands on a shade at its top. */
+.home-games .home-games__filled {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+}
+
+.home-games__filled .home-games__name {
+  z-index: 1;
+}
+
+.home-games__filled::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.5) 32%, transparent 62%);
+}
+
+.home-games .home-games__filled .item-image {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  scale: 1.12;
 }
 
 .home-games a:focus-visible {
@@ -389,17 +499,13 @@
 }
 
 @media (width >= 48rem) {
-  .home-games__item {
-    font-size: var(--text-heading-4);
-  }
-
   .home-games {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: calc(var(--spacing) * 3);
   }
 
   .home-games a {
-    min-height: 13rem;
+    min-height: 12rem;
     padding: calc(var(--spacing) * 4);
     font-size: var(--text-data);
   }
@@ -421,6 +527,16 @@
 }
 
 @media (width >= 64rem) {
+  .home-games {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .home-games a {
+    min-height: 11rem;
+    padding: calc(var(--spacing) * 3);
+    font-size: var(--text-label);
+  }
+
   .home-opening__search {
     padding-block-start: calc(var(--spacing) * 7);
   }
@@ -440,5 +556,9 @@
   .home-offer .home-offer__image,
   .home-games .item-image {
     transition: none;
+  }
+
+  .home-guess__round:nth-child(n) {
+    animation: none;
   }
 }
