@@ -2,50 +2,49 @@
 title: "Spread"
 working-title: ""
 slug: "spread"
-description: "The spread is the gap between a Counter-Strike 2 variant's lowest ask and its highest bid, in dollars and as a percent. Learn how the site calculates it."
+description: "The spread is the gap between the cheapest offer and the highest buy order for an item. A small spread means that buyers and sellers almost agree."
 type: glossary
 status: published
-game: cs2
+game: all
 author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-23
 machine-assisted: true
 term: "Spread"
-short-definition: "The spread is the gap between a Counter-Strike 2 variant's lowest ask and its highest bid, in dollars and as a percent of the lowest ask."
+short-definition: "The spread is the gap between the cheapest offer and the highest buy order for the same item."
 related-tools: []
 related-items: []
 related-terms:
   - lowest-ask
   - buy-order
   - liquidity
-  - reference-price
+  - arbitrage
+disclosure: none
 ---
 
-The spread is the gap between a Counter-Strike 2 variant's lowest ask and its highest bid, in dollars and as a percent of the lowest ask.
+The spread is the gap between the cheapest offer and the highest buy order for the same item.
 
 ## Explanation
 
-The spread is calculated in two steps. First the site subtracts the highest bid from the lowest ask to get the gap in dollars. Then it divides that gap by the lowest ask and multiplies by 100 to get the spread percent. A small percent means the buyer and seller prices are close.
+Sellers want more, buyers want to pay less, and the space between the best of both is the spread. We show it as an amount and as a percentage of the cheapest offer.
 
-When the highest bid is above the lowest ask, the spread is negative. The site shows this as it is, with the label "crossed market", because a crossed market means a buyer and a seller could trade at once on that marketplace, which often clears quickly.
+It is what impatience costs. If you buy at once and sell again at once, you lose the spread, and fees come on top. Traders who place orders on both sides and wait earn it instead.
 
-When no highest bid exists, the spread cannot be calculated, and the site shows a dash. The liquidity score then counts the spread as zero for that variant, which lowers its score.
+A small spread usually belongs to an item that is traded all day. A wide one is a warning: the price you see is what sellers hope for, and nobody is ready to pay close to it.
 
-A wide spread is a sign that a variant trades slowly or that its buyers and sellers disagree on price. It is one input to the liquidity score, so the two values should be read together.
-
-The spread does not show a trend. It is a snapshot of the current order book at the time of observation.
+Now and then the highest buy order lies above the cheapest offer. That is possible when the two are on different marketplaces, where they cannot meet. We call it a crossed market. Fees and waiting time often explain why nobody has closed the gap.
 
 ## Example
 
-A variant with a lowest ask and a highest bid shows both values on its item page, and the spread follows from them. The spread percent is shown beside the dollar gap, so a reader can compare variants with different prices.
+The cheapest offer is $40 and the highest buy order is $34. The spread is $6, which is 15 percent of $40. For another item it is $40 and $39.60, or 1 percent. The second one is much easier to sell again.
 
 ## Related terms
 
 - [Lowest ask](/glossary/lowest-ask/)
-- [Buy order](/glossary/buy-order/)
+- [Buy order (bid)](/glossary/buy-order/)
 - [Liquidity](/glossary/liquidity/)
-- [Reference price](/glossary/reference-price/)
+- [Arbitrage](/glossary/arbitrage/)
 
-See it on the site: [Spread methodology](/methodology/spread/) and [Liquidity score methodology](/methodology/liquidity-score/).
+See it on the site: [how the spread is calculated](/methodology/spread/).

@@ -6,8 +6,8 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="Heading" xml:space="preserve"><value>Glossary</value></data>
-  <data name="Title" xml:space="preserve"><value>Counter-Strike 2 Trading Glossary</value></data>
-  <data name="Description" xml:space="preserve"><value>Plain definitions of the words used in Counter-Strike 2 skin trading, from float value and wear to buy orders, spreads and market capitalisation.</value></data>
+  <data name="Title" xml:space="preserve"><value>Glossary of Game Item Trading</value></data>
+  <data name="Description" xml:space="preserve"><value>Plain definitions of the words used when people trade game items, from spread and buy order to the special terms of each game, with an example for each.</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No terms yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>The glossary has no published terms yet.</value></data>
   <data name="EmptyActionText" xml:space="preserve"><value>Go to the home page</value></data>

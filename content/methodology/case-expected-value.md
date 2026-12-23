@@ -63,12 +63,6 @@ Expected value is a long-run average and most openings return less than the cost
 
 Illustrative example: the tier means are 0.40, 2.10, 9.50, 48.00 and 620.00 dollars. Expected value = 0.7992×0.40 + 0.1598×2.10 + 0.032×9.50 + 0.0064×48.00 + 0.0026×620.00 = 2.88. A case at 0.90 plus a key at 2.49 costs 3.39. Return on investment = (2.88 − 3.39) ÷ 3.39 = −15.1 percent. These numbers are round examples, not current prices.
 
-## Change log
-
-2026-12-22: The share of contents with a price counts variants by their chance instead of their number, and every rarity needs prices for at least half of its openings.
-
-2026-12-18: First publication
-
 ## Related metrics
 
 - [Reference price](/methodology/reference-price/)

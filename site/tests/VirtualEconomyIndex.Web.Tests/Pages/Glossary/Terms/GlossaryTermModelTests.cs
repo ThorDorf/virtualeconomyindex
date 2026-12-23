@@ -58,6 +58,20 @@ public sealed class GlossaryTermModelTests
         Assert.Equal(3, layout.Breadcrumb.Count);
     }
 
+    [Theory]
+    [InlineData(ContentGame.All)]
+    [InlineData(ContentGame.Warframe)]
+    public async Task The_title_of_a_term_without_an_open_game_names_no_game(ContentGame game)
+    {
+        var document = Term("spread", "Spread");
+        document = document with { FrontMatter = document.FrontMatter with { Game = game } };
+        var model = CreateModel(new FakeDocumentService([document], []));
+
+        await model.OnGetAsync("spread", CancellationToken.None);
+
+        Assert.Equal("Spread: Meaning in Game Item Trading - Virtual Economy Index", model.Metadata.Title);
+    }
+
     [Fact]
     public async Task The_definition_is_html_encoded()
     {

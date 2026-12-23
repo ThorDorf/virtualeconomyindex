@@ -22,7 +22,7 @@ public sealed class LearnHubModelTests
         Assert.IsType<PageResult>(await model.OnGetAsync(CancellationToken.None));
 
         Assert.Equal(["/learn/a/", "/learn/b/"], Assert.Single(model.Groups).Entries.Select(article => article.Content.Url));
-        Assert.Equal("Learn: Counter-Strike 2 Trading Guides and Articles", model.Metadata.Title);
+        Assert.Equal("Learn: How Prices of Game Items Work - Virtual Economy Index", model.Metadata.Title);
         Assert.InRange(model.Metadata.Description.Length, 120, 155);
         Assert.Equal("/learn/", model.Metadata.CanonicalPath);
         Assert.Equal(IndexState.Indexable, model.Metadata.IndexState);

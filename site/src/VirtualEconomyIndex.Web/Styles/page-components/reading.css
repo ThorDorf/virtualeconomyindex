@@ -365,8 +365,23 @@
   }
 }
 
+/* A game with one or two articles takes half a row, so that small games stand beside each other. */
 @media (width >= 80rem) {
+  .editorial-shelves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--spacing) * 6);
+  }
+
+  .editorial-shelf:has(li:nth-child(3)) {
+    grid-column: 1 / -1;
+  }
+
   .editorial-shelf .editorial-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .editorial-shelf:has(li:nth-child(3)) .editorial-tiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

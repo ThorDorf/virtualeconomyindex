@@ -33,7 +33,10 @@ public sealed class GlossaryTermModel : EditorialPageModel
     private const string RelatedTermsModuleName = "RelatedTerms";
     private const string AppliedPagesModuleName = "AppliedPages";
     private const string ArticlesModuleName = "Articles";
-    private const string Cs2GameSlug = "cs2";
+
+    /// <summary>The title wording of a term that belongs to no single open game.</summary>
+    private const string EveryGameWording = "EveryGame";
+
 
     private readonly IContentDocumentService contentDocumentService;
     private readonly IPagePatternBuilder pagePatternBuilder;
@@ -104,9 +107,18 @@ public sealed class GlossaryTermModel : EditorialPageModel
         var patternValues = new Dictionary<string, string>
         {
             ["term"] = term,
-            ["gameTag"] = text["GameTag"].Value,
             ["definition"] = FirstSentence(shortDefinition),
         };
+        var games = await gameListQuery.GetAsync(cancellationToken);
+        if (games.Games.FirstOrDefault(game => frontMatter.Game.HasSlug(game.Slug)) is { } game)
+        {
+            patternValues["gameTag"] = game.ShortName;
+        }
+        else
+        {
+            patternValues["wording"] = EveryGameWording;
+        }
+
         Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.GlossaryTerm, patternValues);
         Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.GlossaryTerm, patternValues);
         Metadata.Breadcrumb =
@@ -120,7 +132,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
             Metadata.StructuredData.Add(node);
         }
 
-        var relatedTerms = await BuildRelatedTermsAsync(frontMatter, path, cancellationToken);
+        var relatedTerms = await BuildRelatedTermsAsync(frontMatter, path, games, cancellationToken);
         var seeAlso = BuildSeeAlso(frontMatter, path);
 
         Parts = GlossaryBodySplitter.Split(Document.Body, frontMatter.ShortDefinition);
@@ -139,16 +151,15 @@ public sealed class GlossaryTermModel : EditorialPageModel
     }
 
     /// <summary>The related terms of the front matter that are published, each with the title of its file.</summary>
-    private async Task<IReadOnlyList<GlossaryLink>> BuildRelatedTermsAsync(ContentFrontMatter frontMatter, string currentPath, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<GlossaryLink>> BuildRelatedTermsAsync(ContentFrontMatter frontMatter, string currentPath, GameListReadModel games, CancellationToken cancellationToken)
     {
         if (frontMatter.RelatedTerms.Count == 0)
         {
             return [];
         }
 
-        var games = await gameListQuery.GetAsync(cancellationToken);
         var termByPath = (await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken))
-            .Where(summary => GameGroups.IsOpen(summary.GameSlug, games))
+            .Where(summary => frontMatter.Game.HasSlug(summary.GameSlug) || GameGroups.IsOpen(summary.GameSlug, games))
             .GroupBy(summary => summary.UrlPath, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var candidates = frontMatter.RelatedTerms
@@ -181,14 +192,9 @@ public sealed class GlossaryTermModel : EditorialPageModel
     /// <summary>The registered tools of the front matter's <c>related-tools</c>; a tool that is not built yet is left out.</summary>
     private List<GlossaryLink> BuildSeeAlso(ContentFrontMatter frontMatter, string currentPath)
     {
-        if (frontMatter.Game != ContentGame.Cs2 || frontMatter.RelatedTools.Count == 0)
-        {
-            return [];
-        }
-
         var candidates = frontMatter.RelatedTools
-            .Select(toolSlug => toolCatalogue.Find(Cs2GameSlug, toolSlug))
-            .OfType<IToolDescriptor>()
+            .SelectMany(toolCatalogue.FindInEveryGame)
+            .Where(tool => frontMatter.Game == ContentGame.All || frontMatter.Game.HasSlug(tool.GameSlug))
             .Select(tool => new LinkCandidate(
                 localizerFactory.Create(tool.ResourceType)[tool.TitleResourceKey].Value,
                 GlossaryPaths.Tool(tool.GameSlug, tool.ToolSlug),

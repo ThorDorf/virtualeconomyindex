@@ -161,14 +161,15 @@ public sealed class ArticleModel(
         }
     }
 
-    /// <summary>The newest other articles about open games, those about the same game first.</summary>
+    /// <summary>The newest other articles about the same game, then those about every game; never another game.</summary>
     private async Task<IReadOnlyList<string>> FindNextPathsAsync(ContentFrontMatter frontMatter, CancellationToken cancellationToken)
     {
         var gameSlug = frontMatter.Game?.ToGameSlug();
         var games = await gameListQuery.GetAsync(cancellationToken);
         var candidates = (await ArticleList.ReadAllAsync(contentDocuments, cancellationToken))
             .Where(article => GameGroups.IsOpen(article.GameSlug, games))
-            .OrderByDescending(article => string.Equals(article.GameSlug, gameSlug, StringComparison.Ordinal))
+            .Where(article => article.GameSlug is null || gameSlug is null || article.GameSlug == gameSlug)
+            .OrderByDescending(article => article.GameSlug == gameSlug)
             .Select(article => new LinkCandidate(article.Title, article.UrlPath, IndexState.Indexable));
         var module = linkModuleBuilder.Build(LinkModulePageType, RelatedArticlesModuleName, Metadata.CanonicalPath, candidates);
         return module is null ? [] : [.. module.Entries.Select(entry => entry.Path)];
