@@ -28,7 +28,11 @@
     ],
     "SmallPictureBaseUrls": [
       "https://web.poecdn.com/image/Art/",
-      "https://repoe-fork.github.io/poe2/Art/"
+      "https://repoe-fork.github.io/poe2/Art/",
+      "https://render.guildwars2.com/file/",
+      "https://v2.xivapi.com/api/asset",
+      "https://sky.coflnet.com/static/icon/",
+      "https://warframe.market/static/assets/"
     ],
     "StoredPictures": {
       "osrs": "https://secure.runescape.com/m=itemdb_oldschool/obj_big.gif?id=",
