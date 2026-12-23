@@ -18,7 +18,7 @@ public sealed class SeoOptions : IValidatableObject
     public bool ForceNoIndex { get; set; }
 
     [Required(AllowEmptyStrings = false)]
-    public string DefaultSocialImagePath { get; set; } = "/images/social-default.png";
+    public string DefaultSocialImagePath { get; set; } = "/images/brand/social-default.png";
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
