@@ -27,7 +27,7 @@ public sealed class GameHubIntegrationTests(DatabaseFixture fixture)
         Assert.Equal("Counter-Strike 2 skin prices", document.QuerySelector("h1")!.TextContent.Trim());
         Assert.NotNull(document.QuerySelector("main a[href='/cs2/rifles/']"));
         Assert.NotNull(document.QuerySelector("main .stage-graph"));
-        Assert.Contains(document.QuerySelectorAll("header a[aria-current]"), link => link.TextContent.Trim() == "Items" && link.GetAttribute("href") == HubPath);
+        Assert.Contains(document.QuerySelectorAll("header a[aria-current]"), link => link.TextContent.Trim() == "Overview" && link.GetAttribute("href") == HubPath);
     }
 
     [Fact]

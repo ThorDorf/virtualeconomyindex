@@ -95,9 +95,9 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
         Assert.NotNull(board.QuerySelector(".exchange-board__note time"));
         Assert.Contains("3,954", Assert.Single(board.QuerySelectorAll("tbody tr")).TextContent, StringComparison.Ordinal);
 
-        // Only the prayer list has prices here: one card is no row, so the list stands with the links alone.
+        // Only one item of the prayer list has a price here, below MinimumPricedItemsPercent, so the page does not lead to the list yet.
         Assert.Empty(main.QuerySelectorAll(".price-list-card"));
-        Assert.NotNull(main.QuerySelector($"a[href='{PrayerPath}']"));
+        Assert.Null(main.QuerySelector($"a[href='{PrayerPath}']"));
         Assert.Empty(main.QuerySelectorAll("[style]"));
     }
 
