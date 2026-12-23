@@ -3,17 +3,19 @@ using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
+using VirtualEconomyIndex.Domain.Pricing;
 
 namespace VirtualEconomyIndex.Data.Queries.Indexes;
 
 /// <summary>
-/// Reads the list in two statements: the live indexes with the slug of their game, and the final daily values of the last
-/// 90 days of all of them by the primary key of <c>index_values</c>.
+/// Reads the list in three statements: the live indexes with their game, the final daily values of the last 90 days of all of
+/// them by the primary key of <c>index_values</c>, and their current constituents.
 /// </summary>
 internal sealed class IndexListQuery : IIndexListQuery
 {
     private const string CacheKey = "IndexList";
     private const int SparklineDayCount = 90;
+    private const int ShownConstituentCount = 12;
     private const int WeekDayCount = 7;
     private const int MonthDayCount = 30;
     private const int ChangeDecimals = 4;
@@ -35,7 +37,7 @@ internal sealed class IndexListQuery : IIndexListQuery
         IndexListReadModel? loaded = null;
 
         // The untagged scope entry caches the index identifiers; on a miss its factory also stores the list under their
-        // tags, so a cold call still runs two statements.
+        // tags, so a cold call still runs three statements.
         IndexListTagScope? scope = await cachedQuery.GetOrCreateAsync(
             $"{CacheKey}:Scope",
             QueryCachePolicyNames.Index,
@@ -83,7 +85,16 @@ internal sealed class IndexListQuery : IIndexListQuery
                     .FirstOrDefault(),
                 index.CurrentValue,
                 index.CurrentValueAtUtc,
-                index.PreviousCloseValue))
+                index.PreviousCloseValue,
+                context.Set<Game>()
+                    .Where(game => game.Identifier == index.GameIdentifier)
+                    .Select(game => game.Name)
+                    .FirstOrDefault(),
+                (from game in context.Set<Game>()
+                 join currency in context.Set<Currency>() on game.NativeCurrencyIdentifier equals currency.Identifier
+                 where game.Identifier == index.GameIdentifier
+                 select currency.Code).FirstOrDefault(),
+                index.Divisor))
             .ToListAsync(cancellationToken);
 
         if (indexes.Count == 0)
@@ -106,6 +117,16 @@ internal sealed class IndexListQuery : IIndexListQuery
             .Select(value => new IndexListQueryValueRow(value.IndexIdentifier, value.PeriodStartUtc, value.Value))
             .ToListAsync(cancellationToken);
 
+        var constituents = await (
+                from constituent in context.Set<IndexConstituent>().AsNoTracking()
+                join variant in context.Set<ItemVariant>().AsNoTracking() on constituent.VariantIdentifier equals variant.Identifier
+                join item in context.Set<Item>().AsNoTracking() on variant.ItemIdentifier equals item.Identifier
+                where identifiers.Contains(constituent.IndexIdentifier) && constituent.EffectiveToDate == null
+                orderby constituent.IndexIdentifier, constituent.Position
+                select new { constituent.IndexIdentifier, constituent.Units, item.SourceKey, item.ImageSourceUrl })
+            .ToListAsync(cancellationToken);
+        var constituentsByIndex = constituents.ToLookup(constituent => constituent.IndexIdentifier);
+
         ILookup<short, IndexListQueryValueRow> valuesByIndex = values.ToLookup(value => value.IndexIdentifier);
 
         var entries = indexes
@@ -126,7 +147,18 @@ internal sealed class IndexListQuery : IIndexListQuery
                     ChangePercent(row.CurrentValue, row.PreviousCloseValue),
                     ChangePercent(row.CurrentValue, ValueOn(WeekDayCount)),
                     ChangePercent(row.CurrentValue, ValueOn(MonthDayCount)),
-                    series.Select(value => new SparklinePointReadModel(DateOnly.FromDateTime(value.PeriodStartUtc), value.Value)).ToList());
+                    series.Select(value => new SparklinePointReadModel(DateOnly.FromDateTime(value.PeriodStartUtc), value.Value)).ToList())
+                {
+                    GameName = row.GameName,
+                    CurrencyCode = row.CurrencyCode,
+                    Divisor = row.Divisor,
+                    ConstituentCount = constituentsByIndex[row.Identifier].Count(),
+                    Constituents = constituentsByIndex[row.Identifier]
+                        .Where(constituent => !string.IsNullOrEmpty(constituent.ImageSourceUrl))
+                        .Take(ShownConstituentCount)
+                        .Select(constituent => new IndexListConstituentReadModel(constituent.SourceKey, constituent.Units, constituent.ImageSourceUrl!))
+                        .ToList(),
+                };
             })
             .ToList();
 

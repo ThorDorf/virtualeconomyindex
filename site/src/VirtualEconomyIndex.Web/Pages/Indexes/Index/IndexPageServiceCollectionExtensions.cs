@@ -20,6 +20,7 @@ public static class IndexPageServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<IndexChartDataFactory>();
         services.TryAddScoped<IndexPageBodyBuilder>();
+        services.TryAddScoped<IndexTexts>();
         return services;
     }
 }

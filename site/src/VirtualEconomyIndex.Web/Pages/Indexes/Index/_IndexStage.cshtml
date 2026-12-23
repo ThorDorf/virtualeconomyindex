@@ -1,0 +1,57 @@
+@model VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexStage
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexModel> Text
+<require-style name="index-stage" />
+@{
+  var modifiers = (Model.IsLevelFirst ? null : " index-stage--change-first") + (Model.Change is null ? " index-stage--without-line" : null);
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> level = @<text><span class="price-display__value numeric">@Model.Level</span></text>;
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> change = @<text>@if (Model.ChangeIcon is not null) {<icon name="@Model.ChangeIcon" size="24" />}@Model.Change</text>;
+}
+<div class="index-stage@(modifiers)" id="chart" data-stage data-item-tint="@ItemTintColour.AttributeValue(Model.Tint)">
+  <div class="index-stage__ground"><vc:stage-graph points="@Model.Points" format="@Model.PointFormat" /></div>
+  <vc:breadcrumb trail="@Model.Trail" />
+  <div class="index-stage__heading">
+    <h1>@Model.Title</h1>
+    <p>@Model.Lead</p>
+  </div>
+  @if (Model.Pictures.Count > 0)
+  {
+    <ul class="index-stage__pictures">
+      @foreach (var picture in Model.Pictures)
+      {
+        <li>@if (picture.Url is null) {<item-image image-key="@picture.ImageKey" alt="@picture.Name" size="256" />} else {<a href="@picture.Url" title="@picture.Name"><item-image image-key="@picture.ImageKey" alt="@picture.Name" size="256" /></a>}</li>
+      }
+    </ul>
+  }
+  <div class="index-stage__foot">
+    <div>
+      @if (Model.Level is null)
+      {
+        <p class="index-stage__number">@Text["NoValue"]</p>
+      }
+      else if (Model.IsLevelFirst)
+      {
+        <p class="index-stage__number">@level(null)</p>
+        @if (Model.Change is not null)
+        {
+          <p class="index-stage__second numeric">@change(null) @Model.ChangeWindow</p>
+        }
+      }
+      else
+      {
+        <p class="index-stage__number numeric">@change(null)</p>
+        <p class="index-stage__second numeric"><span class="index-stage__window">@Model.ChangeWindow ·</span> @level(null)</p>
+      }
+      <p class="index-stage__note"><span data-stage-note>@Model.Name</span>
+        @if (Model.UpdatedAt is { } updatedAt)
+        {
+          <time relative-prefix="@Text["UpdatedPrefix"].Value" relative-to="@updatedAt"></time>
+        }
+      </p>
+    </div>
+    @if (Model.Choices.Count > 0)
+    {
+      <vc:choice-control label="@Text["RangeLabel"].Value" items="@Model.Choices" />
+    }
+  </div>
+</div>

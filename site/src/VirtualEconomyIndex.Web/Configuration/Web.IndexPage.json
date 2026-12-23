@@ -8,11 +8,17 @@
       "IndexMethodologyPath": "/methodology/index-rules/",
       "DefaultStageHue": 8,
       "StageHues": {
-        "cs2-100": 8,
+        "cs2-100": 7,
         "cs2-case-index": 2,
-        "cs2-market-capitalisation": 5
+        "cs2-market-capitalisation": 4,
+        "osrs-raid-gear": 1,
+        "gw2-legendary-materials": 9
       },
-      "MoverCount": 6,
+      "CardCount": 12,
+      "PanelPictureCount": 3,
+      "BorrowedPictures": {
+        "cs2-market-capitalisation": "cs2-100"
+      },
       "OpenConstituentCount": 10
     }
   }
