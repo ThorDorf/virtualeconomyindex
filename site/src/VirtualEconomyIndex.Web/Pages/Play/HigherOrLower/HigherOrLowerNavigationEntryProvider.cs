@@ -15,7 +15,7 @@ public sealed class HigherOrLowerNavigationEntryProvider : INavigationEntryProvi
                 NavigationArea.Footer,
                 "FooterHigherOrLower",
                 typeof(HigherOrLowerNavigationEntryProvider),
-                HigherOrLowerModel.PagePath,
+                HigherOrLowerPaths.Default,
                 Order,
                 ParentPath),
         ]);

@@ -41,7 +41,7 @@ internal sealed partial class ObservationChangeWriter(
         var settings = options.Value;
 
         // Rule a, then rule b.
-        var summaries = await summaryWriter.GetCurrentStatesAsync(batch.MarketplaceIdentifier, cancellationToken).ConfigureAwait(false);
+        var summaries = await summaryWriter.GetCurrentStatesAsync(batch.MarketplaceIdentifier, batch.GameIdentifier, cancellationToken).ConfigureAwait(false);
         var exchangeRates = NeedsConversion(batch)
             ? await LoadNewestExchangeRatesAsync(cancellationToken).ConfigureAwait(false)
             : new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
@@ -66,7 +66,7 @@ internal sealed partial class ObservationChangeWriter(
         }
 
         var result = detection.Result;
-        LogWritten(batch.ConnectorName, result.Seen, result.Changed, result.Rejected, result.Unconvertible, result.Delisted);
+        LogWritten(batch.ConnectorName, result.Seen, result.Changed, result.Rejected, result.Unconvertible, result.Delisted, result.Withheld);
         return result;
     }
 
@@ -137,6 +137,6 @@ internal sealed partial class ObservationChangeWriter(
     private partial void LogRejected(string connectorName, string marketHashName, decimal price, decimal referencePrice);
 
     [LoggerMessage(EventId = 2, Level = LogLevel.Information,
-        Message = "Wrote poll of connector {ConnectorName}: {SeenCount} seen, {ChangedCount} changed, {RejectedCount} rejected, {UnconvertibleCount} unconvertible, {DelistedCount} delisted")]
-    private partial void LogWritten(string connectorName, int seenCount, int changedCount, int rejectedCount, int unconvertibleCount, int delistedCount);
+        Message = "Wrote poll of connector {ConnectorName}: {SeenCount} seen, {ChangedCount} changed, {RejectedCount} rejected, {UnconvertibleCount} unconvertible, {DelistedCount} delisted, {WithheldCount} withheld without a reference price")]
+    private partial void LogWritten(string connectorName, int seenCount, int changedCount, int rejectedCount, int unconvertibleCount, int delistedCount, int withheldCount);
 }

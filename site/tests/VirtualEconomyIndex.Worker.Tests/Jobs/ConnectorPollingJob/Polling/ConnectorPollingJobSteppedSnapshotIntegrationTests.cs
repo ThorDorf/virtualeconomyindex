@@ -194,9 +194,9 @@ public sealed class ConnectorPollingJobSteppedSnapshotIntegrationTests : IClassF
             Assert.Contains("matched=0 unmatched=5", afterTheImport.Summary, StringComparison.Ordinal);
             Assert.Equal(1, connector.FetchCallCount);
 
-            // The set-up lists six variants at this marketplace, which the complete snapshot delists; no price of the file is written.
-            Assert.Equal(6, await CountDelistingsAsync());
-            Assert.Equal(6, await CountObservationsAsync());
+            // The six variants the set-up lists at this marketplace belong to the default game: the complete snapshot of another game leaves them listed.
+            Assert.Equal(0, await CountDelistingsAsync());
+            Assert.Equal(0, await CountObservationsAsync());
         }
         finally
         {

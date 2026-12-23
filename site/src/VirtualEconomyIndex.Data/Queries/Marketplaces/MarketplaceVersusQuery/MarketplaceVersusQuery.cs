@@ -119,6 +119,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
         short firstIdentifier = scope.First.Identifier;
         short secondIdentifier = scope.Second.Identifier;
 
+        IQueryable<int> comparedVariants = MainGameVariants.Identifiers(context);
         var overlap =
             from first in context.Set<MarketplaceListingSummary>().AsNoTracking()
             join second in context.Set<MarketplaceListingSummary>().AsNoTracking()
@@ -130,6 +131,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
                 && first.LowestPrice > 0m
                 && second.LastSeenAtUtc >= currentAfterUtc
                 && second.LowestPrice != null
+                && comparedVariants.Contains(first.VariantIdentifier)
             select new { first, second };
 
         List<(decimal First, decimal Second)> pricePairs = (await overlap
@@ -167,6 +169,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
         short secondIdentifier = scope.Second.Identifier;
         decimal maximumFactor = gapOptions.MaximumFactorFromReferencePrice;
 
+        IQueryable<int> comparedVariants = MainGameVariants.Identifiers(context);
         var rows = await (
                 from first in context.Set<MarketplaceListingSummary>().AsNoTracking()
                 join second in context.Set<MarketplaceListingSummary>().AsNoTracking()
@@ -181,6 +184,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
                     && first.LowestPrice > 0m
                     && second.LastSeenAtUtc >= currentAfterUtc
                     && second.LowestPrice != null
+                    && comparedVariants.Contains(first.VariantIdentifier)
                     && referencePrice.LiquidityScore >= MinimumSampleLiquidityScore
                     && referencePrice.Price >= MinimumSamplePrice
                     && first.LowestPrice <= referencePrice.Price * maximumFactor

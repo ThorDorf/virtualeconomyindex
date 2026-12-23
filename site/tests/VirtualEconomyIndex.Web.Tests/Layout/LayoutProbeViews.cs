@@ -39,6 +39,7 @@ public sealed class LayoutProbePage : Page
 
     public override Task ExecuteAsync()
     {
+        ViewData[LayoutViewDataKeys.PageType] = VirtualEconomyIndex.Web.Tests.Components.AdvertisingSlot.AdvertisingSlotProbePage.PageType;
         ViewData[LayoutViewDataKeys.Title] = Title;
         ViewData[LayoutViewDataKeys.RobotsDirective] = RobotsDirective;
 

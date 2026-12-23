@@ -13,20 +13,20 @@ public sealed class CohortsHostCommandReadIntegrationTests(CohortsDatabase datab
         Assert.True(lines.Length >= 6, "The five cohorts of the plan and at least one cohort of a single game are listed.");
         Assert.StartsWith("90\tOpen\t5000\t", lines[5], StringComparison.Ordinal);
         Assert.Contains(lines, line => line.StartsWith("94\tPlanned\t500\t0\t", StringComparison.Ordinal));
-        Assert.Contains(lines, line => line.StartsWith("96\tOpen\t5000\t0\t", StringComparison.Ordinal));
-        Assert.StartsWith("1\tOpen\t300\t26\t", lines[0], StringComparison.Ordinal);
+        Assert.Contains(lines, line => line.StartsWith("96\tOpen\t10000\t0\t", StringComparison.Ordinal));
+        Assert.StartsWith("1\tOpen\t300\t27\t", lines[0], StringComparison.Ordinal);
         Assert.Equal(["2\tPlanned\t1500\t0\t0.0000\t-", "3\tPlanned\t5000\t0\t0.0000\t-"], lines[1..3]);
     }
 
     [Fact]
-    public async Task List_pages_of_cohort_1_prints_its_26_sample_pages()
+    public async Task List_pages_of_cohort_1_prints_its_27_sample_pages()
     {
         var (exitCode, lines) = await database.RunAsync("list", "--pages", "1");
 
         Assert.Equal(0, exitCode);
-        Assert.Equal(26, lines.Length);
+        Assert.Equal(27, lines.Length);
         Assert.All(lines, line => Assert.Equal(4, line.Split('\t').Length));
-        Assert.Equal(26, lines.Select(line => line.Split('\t')[0]).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(27, lines.Select(line => line.Split('\t')[0]).Distinct(StringComparer.Ordinal).Count());
     }
 
     [Fact]

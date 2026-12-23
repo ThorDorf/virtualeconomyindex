@@ -105,6 +105,7 @@ The work has four parts:
 | MON-041 | NitroPay adapter | 4 | `feature:advertising-nitropay` |
 | MON-042 | Network split test: Playwire and Venatus | 5 | `feature:advertising-split-test` |
 | MON-043 | Paddle fallback provider | 4 | `feature:billing-provider-paddle` |
+| MON-044 | Google Analytics after a cookie choice, first version | 1 | `feature:google-analytics-first-version` |
 
 ## Tasks
 
@@ -619,7 +620,7 @@ The work has four parts:
 - Size: S
 - Model: standard
 - Provides: feature:google-analytics
-- Depends on: MON-013, feature:consent-platform, owner:adsense-application
+- Depends on: MON-013, feature:consent-platform, owner:adsense-application, MON-044
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Consent/GoogleAnalytics/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.GoogleAnalytics.json`, `site/src/VirtualEconomyIndex.Web/Pages/Shared/BodyEnd/_GoogleAnalyticsLoader.cshtml`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/google-analytics-loader.js`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Consent/GoogleAnalytics/`, `site/tests/VirtualEconomyIndex.EndToEnd/Consent/GoogleAnalytics/`
 - Read first: `docs/05-monetisation-plan.md` sections 4.2, 4.3 and 10.2 (step 10); `docs/06-architecture.md` section 8 (`Analytics:GoogleAnalyticsEnabled`); decision HOST-7
@@ -1281,3 +1282,31 @@ The work has four parts:
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
 **Out of scope.** Moving to Stripe as a direct seller (plan section 7.3; a new task when its three conditions hold). Migrating active subscribers between providers.
+
+## Added on 2026-12-22
+
+What was built without a task of its own, and the gaps that are known.
+
+### MON-044 Google Analytics after a cookie choice, first version
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: feature:google-analytics-first-version
+- Depends on: component:Badge, feature:page-view-counter
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Consent/GoogleAnalytics/`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/google-analytics.js`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/Consent/ConsentMarkupTests.cs`, `site/tests/VirtualEconomyIndex.EndToEnd/Consent/ConsentBehaviourTests.cs`
+- Read first: `docs/01-decisions.md` HOST-7 and MON-6
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. The owner sees visits in Google Analytics, and only of visitors who agreed.
+
+**Steps.**
+1. An own cookie choice with an equal yes and no, and a button to change it later.
+2. The Google tag loads only after a yes.
+
+**Acceptance.**
+- [ ] Before a choice and after a no, no request goes to Google and no cookie of it exists.
+- [ ] Without a measurement identifier nothing of this appears.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Consent Mode version 2 and a certified consent platform (MON-013, MON-020).

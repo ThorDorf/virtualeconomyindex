@@ -1,7 +1,10 @@
 using System.Globalization;
 using AngleSharp.Html.Parser;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using MySqlConnector;
 using VirtualEconomyIndex.Testing;
+using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Items.PriceLists;
@@ -27,6 +30,19 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
         // The games are kept by the reset.
         await ExecuteAsync("UPDATE games SET is_released = 0 WHERE slug = 'osrs'");
         await fixture.ResetAsync();
+    }
+
+    [Fact]
+    public async Task The_hub_of_the_game_leads_to_every_list()
+    {
+        using var factory = new HostingWebApplicationFactory(fixture.ConnectionString, new Dictionary<string, string?>());
+        using var client = factory.CreateClient();
+
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/osrs/", UriKind.Relative)));
+
+        var listCount = factory.Services.GetRequiredService<IOptions<ItemPriceListOptions>>().Value.Games["osrs"].Lists.Count;
+        Assert.Equal(listCount, document.QuerySelectorAll("main a[href^='/osrs/prices/']").Select(link => link.GetAttribute("href")).Distinct().Count());
+        Assert.DoesNotContain("$", document.QuerySelector("main")!.TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -73,12 +89,13 @@ public sealed class PriceListItemPageIntegrationTests(DatabaseFixture fixture) :
 
         var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri("/osrs/", UriKind.Relative)));
 
-        var cards = document.QuerySelector("#categories-heading")!.ParentElement!;
-        Assert.Equal("Price lists", document.QuerySelector("#categories-heading")!.TextContent);
+        // Without trades there is no exchange board, so the most traded items have a card as well.
+        var cards = document.QuerySelectorAll(".price-list-card").Select(link => link.GetAttribute("href")!).ToList();
         Assert.Equal(
-            ["/osrs/prices/most-traded/", "/osrs/prices/prayer-training/", "/osrs/prices/herblore-training/", "/osrs/prices/construction-training/", "/osrs/prices/crafting-training/"],
-            cards.QuerySelectorAll("li a").Select(link => link.GetAttribute("href")!).Take(5));
-        Assert.Empty(cards.QuerySelectorAll("a[href='/osrs/cases/'], a[href='/osrs/collections/']"));
+            ["/osrs/prices/prayer-training/", "/osrs/prices/herblore-training/", "/osrs/prices/construction-training/", "/osrs/prices/crafting-training/", "/osrs/prices/most-traded/"],
+            cards.Take(5));
+        Assert.Equal(8, cards.Count);
+        Assert.Null(document.QuerySelector("main a[href='/osrs/cases/'], main a[href='/osrs/collections/']"));
         Assert.Equal("Old School RuneScape item prices", document.QuerySelector("h1")!.TextContent);
         Assert.DoesNotContain("skin", document.Title + document.QuerySelector("meta[name=description]")!.GetAttribute("content") + document.QuerySelector("main")!.TextContent, StringComparison.OrdinalIgnoreCase);
     }

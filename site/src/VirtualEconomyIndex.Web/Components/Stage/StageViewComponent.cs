@@ -24,7 +24,7 @@ public sealed class StageViewComponent(IDisplayFormatter formatter, IStringLocal
         ArgumentException.ThrowIfNullOrWhiteSpace(content.Name);
         ArgumentOutOfRangeException.ThrowIfNotEqual(headingLevel is 1 or 2, true, nameof(headingLevel));
 
-        if (content is { Number: not null, ChangePercent: null } && PeriodChange.Over(content.Points) is { } change)
+        if (content is { Number: not null, ChangePercent: null, HasMeaningfulChange: true } && PeriodChange.Over(content.Points) is { } change)
         {
             content = content with { ChangePercent = change.Percent, ChangeWindow = text["ChangeInDays", change.Days.ToString(CultureInfo.InvariantCulture)].Value };
         }
@@ -33,7 +33,7 @@ public sealed class StageViewComponent(IDisplayFormatter formatter, IStringLocal
         var model = new StageViewModel(
             content with { ImageKey = hasPicture ? content.ImageKey : null },
             headingLevel == 1 ? "h1" : "h2",
-            hasPicture ? "item-stage" : "item-stage item-stage--without-picture",
+            hasPicture || content.Cards is { Count: > 0 } ? "item-stage" : "item-stage item-stage--without-picture",
             content.Name.Length + (content.Kind?.Length ?? 0) > LongNameLength ? "item-stage__long-name" : null,
             ItemTintColour.AttributeValue(content.Tint),
             content.ChangePercent is null ? null : formatter.FormatChangePercent(content.ChangePercent),

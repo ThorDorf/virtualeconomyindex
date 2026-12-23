@@ -45,6 +45,9 @@ public sealed class HistoryBackcastJobOptions
     [Range(1, 61)]
     public int AverageSaleWindowDays { get; set; } = 1;
 
+    /// <summary>What differs for one source, by its name. A source without an entry follows the settings above.</summary>
+    public IDictionary<string, HistoryBackcastSourceRule> SourceRules { get; } = new Dictionary<string, HistoryBackcastSourceRule>(StringComparer.Ordinal);
+
     /// <summary>
     /// A source with a price on fewer days than this share of the days of the source that has the most is only used when no other
     /// fits: Steam has no sales above its price limit and few just below it.
@@ -59,4 +62,19 @@ public sealed class HistoryBackcastJobOptions
     /// <summary>The most rows one multi-row upsert writes (decision TECH-3).</summary>
     [Range(1, 1000)]
     public int WriteBatchSize { get; set; }
+}
+
+/// <summary>
+/// The settings of one source, <c>HistoryBackcast:SourceRules:&lt;SourceName&gt;</c>. Players report the trades of Albion Online, some of
+/// them weeks later, and a day may rest on a handful of sales.
+/// </summary>
+public sealed class HistoryBackcastSourceRule
+{
+    /// <summary>Takes the place of the window for medians or averages, also for a source in the currency of a game.</summary>
+    [Range(1, 61)]
+    public int? WindowDays { get; set; }
+
+    /// <summary>Takes the place of <see cref="HistoryBackcastJobOptions.MaximumAnchorDistanceDays"/>.</summary>
+    [Range(0, 60)]
+    public int? MaximumAnchorDistanceDays { get; set; }
 }

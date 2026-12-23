@@ -19,4 +19,14 @@ public sealed class FloatRangesEndToEndTests(SiteFixture site)
             await page.Locator("output").GetByText("A float of 0.1500 is").WaitForAsync();
             Assert.Equal(4, await page.Locator("output tbody tr").CountAsync());
         });
+
+    [Fact]
+    public Task A_skin_fills_in_its_range_and_prices() =>
+        PageSmoke.RunAsync(site, "/cs2/tools/float-ranges/", async page =>
+        {
+            await page.Locator("main [name=item]").FillAsync("ak-47-redline");
+            await page.Locator(".calculator__inputs button[type=submit]").ClickAsync();
+            await page.Locator("output a[href='/cs2/items/ak-47-redline/']").WaitForAsync();
+            Assert.Contains("$31.65", await page.Locator("output tbody").InnerTextAsync(), StringComparison.Ordinal);
+        });
 }

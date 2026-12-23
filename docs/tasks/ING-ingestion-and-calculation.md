@@ -116,6 +116,11 @@ No task in this file needs a `read-model:` capability: jobs write the tables tha
 | ING-058 | Index-state rules: marketplace profile and comparison pages | 1 | none |
 | ING-059 | ByMykel catalogue: merge records that share a market hash name | 0 | none |
 | ING-060 | Connector contract: complete snapshots prepared over several steps | 1 | `contract:ISnapshotPreparingConnector` |
+| ING-069 | Imported history: scaled to our own prices and without false jumps | 1 | `feature:history-smoothing` |
+| ING-070 | A missed daily close is made up for the same day | 1 | `feature:late-daily-close` |
+| ING-071 | One far-off listing never sets a price | 1 | `feature:outlier-protection` |
+| ING-072 | A game shows itself once its prices are good | 1 | `job:GameReleaseJob` |
+| ING-073 | Index closes that stay provisional after a real large move | 1 | none |
 
 What can run at the same time: the connector and source-client tasks ING-005 to ING-014, ING-051 and ING-056 (each owns only its own folder, test folder and fragment); the pipeline parts ING-016, ING-017 and ING-018; and every job task whose dependencies are done, because each job owns its own folder under `Worker/Jobs/`, its test folder and its fragment. Four jobs are built by two or three tasks in separate folders, in sequence: `CatalogueImportJob` (ING-020, ING-021), `ReferencePriceJob` (ING-030, ING-031), `IndexStateEvaluationJob` (ING-040, ING-050, ING-058) and the index definitions that plug into ING-035 (ING-037 to ING-039).
 
@@ -1732,6 +1737,8 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/GameUpdateMonitorJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.GameUpdateMonitorJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/GameUpdateMonitorJob/`
 - Read first: `docs/06-architecture.md` sections 4.2 (rows `GameUpdateMonitorJob`, `IndexCalculationJob`) and 8 (`GameUpdates:*`); `docs/07-data-model.md` sections 2.4 (`game_updates`), 2.3 (`index_values`) and 2.5 (`notification_outbox`); `docs/04-traffic-growth-and-retention-playbook.md` section 3.5; this file, "Rules for every task in this file"
 
+**State on 2026-12-22.** Only the reader of the feed exists (ING-056). Missing: the job.
+
 **Goal.** A new official game update, or a sharp index move, is recorded within 5 minutes, starts event mode, speeds up the indicative index and tells the owner once.
 
 **Steps.**
@@ -2047,3 +2054,127 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - [ ] Rule 9 commands pass.
 
 **Out of scope.** Daily history (ING-063). `itemordershistogram`, `pricehistory`, inventory calls and any logged-in endpoint.
+
+## Added on 2026-12-22
+
+What was built without a task of its own, and the gaps that are known.
+
+### ING-069 Imported history: scaled to our own prices and without false jumps
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: feature:history-smoothing
+- Depends on: ING-062, ING-063, ING-064, ING-066
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/HistoryBackcastJob/HistoryBackcastSeries.cs`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/HistoryBackcastJob/HistoryBackcastSeriesTests.cs`
+- Read first: `docs/01-decisions.md` DATA; tasks ING-062 to ING-066
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. The graph of an item goes back further than our own prices, and a single odd sale does not look like a crash.
+
+**Steps.**
+1. A day is the median of the days around it, over more days for a source of averages.
+2. The series is scaled to our own first close; a source far from it gives way to the next.
+3. The averages of a game's own exchange keep every move and are not scaled.
+
+**Acceptance.**
+- [ ] The recorded series of a sticker has no false jump.
+- [ ] A second run changes no row, and an archive row never changes.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Naming the source under the graph (WEB-059).
+
+### ING-070 A missed daily close is made up for the same day
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: feature:late-daily-close
+- Depends on: ING-036, ING-037
+- Locks: none
+- Owned paths: `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexDailyCloseJob/IndexDailyCloseJobIntegrationTests.cs`
+- Read first: `docs/06-architecture.md` (jobs); task ING-036
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. When the site was down in the morning, the day still gets its index value.
+
+**Steps.**
+1. After the morning window the job writes a close that is missing and leaves an existing one alone.
+2. The daily prices of that day are made up for in the same way, and the listing counts of the day stay current.
+
+**Acceptance.**
+- [ ] Before the window the job writes nothing; after it a missing close is written once.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Closes that stay provisional (ING-073).
+
+### ING-071 One far-off listing never sets a price
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: feature:outlier-protection
+- Depends on: calculator:ReferencePrice, ING-030
+- Locks: none
+- Owned paths: `site/tests/VirtualEconomyIndex.Domain.Tests/Pricing/ReferencePriceCalculation/ReferencePriceCalculatorTests.cs`
+- Read first: `docs/01-decisions.md` DATA; task ING-030
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. A single listing at a fantasy price no longer becomes the price of an item.
+
+**Steps.**
+1. Of two asks more than three times apart the lower one counts; an ask below the last close is never refused.
+2. Only a price that two marketplaces agree on may refuse new observations.
+
+**Acceptance.**
+- [ ] One ask far above the last close gives no price.
+- [ ] Two asks that agree outweigh the last close.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Prices of games with one official exchange.
+
+### ING-072 A game shows itself once its prices are good
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:GameReleaseJob
+- Depends on: read-model:GameListQuery, ING-030, ING-040
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/GameReleaseJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.GameReleaseJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/GameReleaseJob/`
+- Read first: `docs/expansion/how-to-add-a-game.md`
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. A new game appears without a new build: a job checks its prices and switches it on.
+
+**Steps.**
+1. Per game the settings name how many items need a fresh price and a few known items with a plausible range.
+2. The job shows the game when all of that is true.
+
+**Acceptance.**
+- [ ] A game stays hidden while a check fails, and once shown it stays shown.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Hiding a game again.
+
+### ING-073 Index closes that stay provisional after a real large move
+
+- Phase: 1
+- Size: M
+- Model: senior
+- Provides: none
+- Depends on: ING-036, ING-037
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexDailyCloseJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexDailyCloseJob.json`
+- Read first: `docs/01-decisions.md` (indexes); `docs/06-architecture.md` (jobs); tasks ING-036 and ING-070
+
+**Goal.** Added 2026-12-22 (project manager). A close is final only when it lies within 8 percent of the last final close (`QualityGate:MaximumAbsoluteDailyChangePercent`). After a real larger move no later close can ever become final again. There must be a way to accept such a move. **The project manager decides the rule before anyone starts**: for example an owner action, or acceptance when several closes in a row agree.
+
+**Steps.**
+1. Write the decided rule into the settings and the job.
+2. The owner status page names every index whose close has been provisional for more than a day.
+3. Tests: a real move, a single wrong day, a repeated run.
+
+**Acceptance.**
+- [ ] After a real move of 12 percent the closes become final again by the decided rule.
+- [ ] One wrong day never becomes final by itself.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Changing the limit of 8 percent.

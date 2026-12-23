@@ -12,11 +12,6 @@
   margin: 16px 0;
 }
 
-.prose__lead {
-  font-size: var(--text-lead);
-  line-height: var(--text-lead--line-height);
-}
-
 .prose h2 {
   margin: 48px 0 16px;
 }

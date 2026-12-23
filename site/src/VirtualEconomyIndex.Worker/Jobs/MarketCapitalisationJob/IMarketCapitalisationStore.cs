@@ -6,7 +6,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.MarketCapitalisationJob;
 public interface IMarketCapitalisationStore
 {
     /// <summary>Every game, in ascending order.</summary>
-    Task<IReadOnlyList<short>> ReadGameIdentifiersAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<short>> ReadGameIdentifiersAsync(int minimumMarketplaces, CancellationToken cancellationToken);
 
     /// <summary>The item classes, categories and variants of a game.</summary>
     Task<CapitalisationCatalogue> ReadCatalogueAsync(short gameIdentifier, CancellationToken cancellationToken);

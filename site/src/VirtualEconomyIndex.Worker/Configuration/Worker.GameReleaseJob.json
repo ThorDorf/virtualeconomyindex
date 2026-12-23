@@ -17,6 +17,32 @@
           "Twisted bow": { "Minimum": 300000000, "Maximum": 5000000000 }
         }
       },
+      "gw2": {
+        "MinimumPricedItems": 100,
+        "MaximumPriceAgeMinutes": 180,
+        "PlausiblePrices": {
+          "Glob of Ectoplasm": { "Minimum": 500, "Maximum": 10000 },
+          "Mystic Coin": { "Minimum": 3000, "Maximum": 100000 }
+        }
+      },
+      "rs3": {
+        "MinimumPricedItems": 100,
+        "MaximumPriceAgeMinutes": 120,
+        "PlausiblePrices": {
+          "Nature rune": { "Minimum": 50, "Maximum": 3000 },
+          "Grimy torstol": { "Minimum": 300, "Maximum": 20000 },
+          "Bond": { "Minimum": 40000000, "Maximum": 500000000 },
+          "Ek-ZekKil": { "Minimum": 400000000, "Maximum": 8000000000 }
+        }
+      },
+      "warframe": {
+        "MinimumPricedItems": 100,
+        "MaximumPriceAgeMinutes": 360,
+        "PlausiblePrices": {
+          "Frost Prime Set": { "Minimum": 20, "Maximum": 300 },
+          "Arcane Energize": { "Minimum": 2, "Maximum": 100 }
+        }
+      },
       "pokemon": {
         "MinimumPricedItems": 500,
         "MaximumPriceAgeMinutes": 360,

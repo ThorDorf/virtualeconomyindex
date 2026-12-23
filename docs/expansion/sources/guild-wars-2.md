@@ -62,3 +62,10 @@ The official documentation of the API is the community-maintained Guild Wars 2 w
 | Batch size | 200 identifiers |
 | Published limit | 300 requests per minute per IP; ours 1 per second (condition 2) |
 | Price unit | coins; copper conversion to be confirmed from a recorded response |
+
+## Update of 2026-12-22 (EXP-028)
+
+- **Terms.** The ArenaNet page still shows only a request to enable JavaScript, so the terms remain unread and `TermsReviewedOnDate` stays empty. Prices are displayed all the same, under decision DATA-4 as changed by the owner on 2026-12-20: a source without a licence agreement may be used. This replaces condition 1. Conditions 2 to 5 hold.
+- **Unit.** Confirmed from live answers: prices are whole copper. A Glob of Ectoplasm answered 1998 (19 silver 98 copper), Eternity about 32,000,000 (3,200 gold).
+- **Fees.** 5 percent to list and 10 percent when the item sells, each at least 1 copper (`https://wiki.guildwars2.com/wiki/Trading_Post`).
+- **History and volume.** The official interface has neither. They come from DataWars2 (`https://api.datawars2.ie`), a community project without a key: a list of all items with their sales, and daily averages per item. It publishes no terms and no rate limit; we send one request every two seconds and name it on every page that uses its data. Its sales are worked out from changes in the offers. Purchases from sell offers (`sell_sold`) are used; sales to buy orders are not, because a withdrawn order looks like a filled one.

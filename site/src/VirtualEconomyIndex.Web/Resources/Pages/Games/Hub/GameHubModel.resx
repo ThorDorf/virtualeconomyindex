@@ -11,8 +11,8 @@
   <data name="DailyCloseNote" xml:space="preserve"><value>Only items on offer, not the whole market. {0}</value><comment>{0} the date of the close</comment></data>
   <data name="SincePreviousClose" xml:space="preserve"><value>Change since the previous close</value></data>
   <data name="BaseStatement" xml:space="preserve"><value>Base {0} on {1}.</value><comment>{0} the base value, {1} the base date</comment></data>
+  <data name="SealedHeading" xml:space="preserve"><value>Sealed products</value></data>
   <data name="CategoriesHeading" xml:space="preserve"><value>Categories</value></data>
-  <data name="PriceListsHeading" xml:space="preserve"><value>Price lists</value></data>
   <data name="ItemCount" xml:space="preserve"><value>{0} items</value><comment>{0} the number of items of the category, more than one</comment></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value><comment>{0} is 1</comment></data>
   <data name="CasesCard" xml:space="preserve"><value>Cases</value></data>
@@ -50,20 +50,78 @@ Everyone starts from nothing in a new league. Early prices swing widely, and the
 Virtual Economy Index sells no items and no currency, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
   <data name="Introduction.SkyBlock" xml:space="preserve"><value>All {0} prices on this site start here. The {1} links above lead to the price lists, and every item has a page of its own.
 
-Prices are in coins and come from the Bazaar, the market where SkyBlock players trade materials, enchanted books and shards in bulk. Each price is the cheapest offer at that moment, so it is what you pay if you buy at once. If you place a buy order instead, you usually pay less and wait. We read the public data of the server several times an hour. An item that nobody bought instantly in the last seven days has no price, because a single offer says little about it.
+Prices are in coins and come from the Bazaar, the market where SkyBlock players trade materials, enchanted books and shards in bulk. Each price is the cheapest offer at that moment, so it is what you pay if you buy at once. If you place a buy order instead, you usually pay less and wait. We read the public data of the server several times an hour. An item that players bought instantly fewer than 20 times in the last seven days has no price, because a single offer says little about it.
 
 Weapons, armour and pets are sold in the Auction House, where every piece can be different. They are not listed here.
 
 Virtual Economy Index sells no items and no coins, and it links to nobody who does.</value></data>
-  <data name="Introduction.OSRS" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+  <data name="Introduction.OSRS" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The links above lead to the price lists.
 
 Prices are in game gold, as items trade on the Grand Exchange. They come from the real-time prices of the RuneScape Wiki, and we keep the time of each one. Every day closes with one price per item, and those closes draw the graphs and the changes over a week, a month and a year.
 
 An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
 
 Virtual Economy Index sells no items and no gold, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
+  <data name="Introduction.RS3" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The links above lead to the price lists.
+
+Prices are in game gold, as items trade on the Grand Exchange. They come from the real-time prices of the RuneScape Wiki, and we keep the time of each one. Every day closes with one price per item, and those closes draw the graphs and the changes over a week and a month.
+
+An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
+
+Virtual Economy Index sells no items and no gold, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
+  <data name="Introduction.FFXIV" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+
+Prices are in gil, as items stand on the market board. We read one data center in each region: Aether, Light, Mana and Materia. The prices come from Universalis, where players upload what they see on the market board. Normal and high quality have prices of their own.
+
+An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
+
+Virtual Economy Index sells no items and no gil, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
+  <data name="Introduction.EVE" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+
+Prices are in ISK, as items stand on the regional market. We read the sell orders in the five big trade hubs: Jita, Amarr, Dodixie, Rens and Hek. They come from the interface that CCP, the developer of the game, offers for this.
+
+An index follows a fixed group of items over time. It starts at a round base value, so a later value shows how far the group has moved.
+
+Virtual Economy Index sells no items and no ISK, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
   <data name="AllItemsLink" xml:space="preserve"><value>All items, listed alphabetically</value></data>
   <data name="MarketplaceCountInWords" xml:space="preserve"><value>several</value><comment>Takes the place of the number in "from {n} marketplaces" of the page description.</comment></data>
+  <data name="Introduction.GW2" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+
+Prices are the lowest sell offers on the trading post, in gold, silver and copper, read from the game itself every hour. We follow the items that players spend the most gold on: crafting materials, runes and sigils, legendary weapons, dyes, food and much more. An item nobody trades is not here.
+
+The history before we started comes from DataWars2, a project of the community that has watched the trading post for years. From then on, every day closes with a price of our own, and those closes draw the graphs.
+
+Remember the fees when you compare: the trading post keeps 5 percent of your asking price when you list an item and another 10 percent when it sells.
+
+Virtual Economy Index sells no items and no gold, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
+  <data name="Introduction.Rust" xml:space="preserve"><value>This page is the starting point for {0} skin prices on Virtual Economy Index. The groups above lead to the price lists, and every skin has its own page with its current price and its history.
+
+Prices come from three marketplaces where players sell skins to each other: Waxpeer, Skinport and rust.tm, the sister site of Market.CSGO for Rust. We read their public price lists every half hour and keep the lowest asking price in United States dollars and the number of copies for sale. The table on each page shows what every one of them asks. The Steam Community Market is not among them and is usually more expensive.
+
+A low asking price is not always a trade that went through. When only one or two copies are for sale, a single seller sets the price, and it can jump from one day to the next. The number for sale on each page tells you how much weight to give it. We keep every daily price, and the chart on each page grows from the day we started.
+
+Virtual Economy Index sells no skins and owns no marketplace. Nothing here is advice to buy or sell. Rust is a game by Facepunch Studios. This site is not affiliated with them or endorsed by them.</value></data>
+  <data name="Introduction.Dota 2" xml:space="preserve"><value>This page is the starting point for {0} item prices on Virtual Economy Index. The groups above lead to the price lists, and every item has its own page with its current price and its history.
+
+Prices come from three marketplaces where players sell items to each other: Waxpeer, Skinport and market.dota2.net, the sister site of Market.CSGO for Dota 2. We read their public price lists every half hour and keep the lowest asking price in United States dollars and the number of copies for sale. The table on each page shows what every one of them asks. The Steam Community Market is not among them and is usually more expensive.
+
+A low asking price is not always a trade that went through. When only one or two copies are for sale, a single seller sets the price, and it can jump from one day to the next. The number for sale on each page tells you how much weight to give it. We keep every daily price, and the chart on each page grows from the day we started.
+
+Virtual Economy Index sells no items and owns no marketplace. Nothing here is advice to buy or sell. Dota 2 is a game by Valve Corporation. This site is not affiliated with them or endorsed by them.</value></data>
+  <data name="Introduction.TF2" xml:space="preserve"><value>This page is the starting point for {0} item prices on Virtual Economy Index. The groups above lead to the price lists, and every item has its own page with its current price and its history.
+
+Prices come from three marketplaces where players sell items to each other: Waxpeer, Skinport and tf2.tm, the sister site of Market.CSGO for Team Fortress 2. We read their public price lists every half hour and keep the lowest asking price in United States dollars and the number of copies for sale. The table on each page shows what every one of them asks. The Steam Community Market is not among them and is usually more expensive.
+
+A low asking price is not always a trade that went through. When only one or two copies are for sale, a single seller sets the price, and it can jump from one day to the next. The number for sale on each page tells you how much weight to give it. We keep every daily price, and the chart on each page grows from the day we started.
+
+Virtual Economy Index sells no items and owns no marketplace. Nothing here is advice to buy or sell. Team Fortress 2 is a game by Valve Corporation. This site is not affiliated with them or endorsed by them.</value></data>
+  <data name="Introduction.Warframe" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+
+Prices are in platinum and come from warframe.market, where players offer items to each other. Each one is the lowest price asked by a seller who is online. We follow the items that players spend the most platinum on: prime sets and their parts, arcanes, mods and rare weapons.
+
+A mod or an arcane has two prices, one unranked and one at its highest rank. On the page of a set you can see whether it is cheaper to buy it whole or part by part.
+
+The history before we started is the average price of the trades that players reported each day. From then on, every day closes with a price of our own, and those closes draw the graphs.</value></data>
   <data name="ItemCount.Magic" xml:space="preserve"><value>{0} cards</value></data>
   <data name="ItemCountOne.Magic" xml:space="preserve"><value>{0} card</value></data>
   <data name="ItemsTrackedLabel.Magic" xml:space="preserve"><value>Cards tracked</value></data>
@@ -71,6 +129,9 @@ Virtual Economy Index sells no items and no gold, and it links to nobody who doe
   <data name="StageLead" xml:space="preserve"><value>{0} items, priced every day.</value></data>
   <data name="StageLead.Magic" xml:space="preserve"><value>{0} of the most played cards, priced every day.</value></data>
   <data name="StageWindow" xml:space="preserve"><value>in 7 days</value></data>
+  <data name="StageWindow30Days" xml:space="preserve"><value>in 30 days</value></data>
+  <data name="StageNoteMostValuable" xml:space="preserve"><value>{0}, one of the most valuable</value></data>
+  <data name="CategoryTopPrice" xml:space="preserve"><value>Up to {0}</value></data>
   <data name="StageNote" xml:space="preserve"><value>{0}, up most this week</value></data>
   <data name="StageAction" xml:space="preserve"><value>See this item</value></data>
   <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
@@ -85,6 +146,10 @@ Virtual Economy Index sells no items and no gold, and it links to nobody who doe
   <data name="IndexNote" xml:space="preserve"><value>The whole market in one number, daily close</value></data>
   <data name="IndexAction" xml:space="preserve"><value>See the index</value></data>
   <data name="NewestHeading" xml:space="preserve"><value>Newest cases</value></data>
+  <data name="MoversLink" xml:space="preserve"><value>See everything that moved today</value></data>
+  <data name="GameTitle" xml:space="preserve"><value>Higher or lower?</value></data>
+  <data name="GameLead" xml:space="preserve"><value>Two items, one price. Guess whether the other one costs more, ten times in a row.</value></data>
+  <data name="GameAction" xml:space="preserve"><value>Play today’s round</value></data>
   <data name="SurpriseHeading" xml:space="preserve"><value>Not sure what to look for?</value></data>
   <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
   <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
@@ -94,12 +159,12 @@ Virtual Economy Index sells no items and no gold, and it links to nobody who doe
   <data name="CategoriesHeading.Pokémon" xml:space="preserve"><value>The most valuable cards of every set</value></data>
   <data name="ItemCount.Pokémon" xml:space="preserve"><value>{0} cards</value></data>
   <data name="ItemCountOne.Pokémon" xml:space="preserve"><value>{0} card</value></data>
-  <data name="ItemsTrackedLabel.Pokémon" xml:space="preserve"><value>Cards tracked</value></data>
-  <data name="AllItemsLink.Pokémon" xml:space="preserve"><value>All cards, listed alphabetically</value></data>
-  <data name="StageLead.Pokémon" xml:space="preserve"><value>{0} of the most valuable cards, priced every day.</value></data>
+  <data name="ItemsTrackedLabel.Pokémon" xml:space="preserve"><value>Cards and products tracked</value></data>
+  <data name="AllItemsLink.Pokémon" xml:space="preserve"><value>All cards and sealed products, listed alphabetically</value></data>
+  <data name="StageLead.Pokémon" xml:space="preserve"><value>{0} cards and sealed products, priced every day.</value></data>
   <data name="StageAction.Pokémon" xml:space="preserve"><value>See this card</value></data>
   <data name="SurpriseLead.Pokémon" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
-  <data name="Introduction.Pokémon" xml:space="preserve"><value>This page is the starting point for Pokémon card prices on Virtual Economy Index. We follow the most valuable cards of the English sets, from the first Base Set of 1999 to the newest release, and each set above leads to its price list.
+  <data name="Introduction.Pokémon" xml:space="preserve"><value>This page is the starting point for Pokémon card prices on Virtual Economy Index. We follow the most valuable cards of the English sets, from the first Base Set of 1999 to the newest release, and the sealed products: booster boxes, Elite Trainer Boxes, tins and collections. Each set and each kind of product above leads to its price list.
 
 Every price is the TCGplayer market price in United States dollars for an ungraded card. It follows what buyers paid lately, not what sellers ask. A card printed in several finishes, such as holofoil and reverse holofoil, has a price for each.
 

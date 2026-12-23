@@ -11,9 +11,25 @@ public sealed record MoverCandidate(
     decimal Price,
     decimal? ChangePercent24Hours,
     decimal? ChangePercent7Days,
-    decimal? ChangePercent30Days)
+    decimal? ChangePercent30Days,
+    MoverPriceRanges? Ranges = null)
 {
-    public decimal? ChangeFor(string windowKey) => windowKey switch
+    /// <summary>The change in a window, or null when it is unknown or its prices do not hold (<see cref="MoverPriceRanges"/>).</summary>
+    public decimal? ChangeFor(string windowKey) => Ranges is null || IsSteady(windowKey) ? StoredChangeFor(windowKey) : null;
+
+    private bool IsSteady(string windowKey)
+    {
+        var start = windowKey switch
+        {
+            MoversWindowKeys.Hours24 => Ranges!.Around24HoursAgo,
+            MoversWindowKeys.Days7 => Ranges!.Around7DaysAgo,
+            MoversWindowKeys.Days30 => Ranges!.Around30DaysAgo,
+            _ => null,
+        };
+        return Ranges!.Now is { } now && start is not null && (now.Lowest > start.Highest || now.Highest < start.Lowest);
+    }
+
+    private decimal? StoredChangeFor(string windowKey) => windowKey switch
     {
         MoversWindowKeys.Hours24 => ChangePercent24Hours,
         MoversWindowKeys.Days7 => ChangePercent7Days,

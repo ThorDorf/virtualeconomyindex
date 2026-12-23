@@ -12,4 +12,5 @@ internal sealed record MarketplaceDefinition(
     string QuoteCurrencyCode,
     bool IsEnabled,
     bool IsDisplayed,
-    bool IncludesInReferencePrice);
+    bool IncludesInReferencePrice,
+    bool RequiresReferencePrice = false);

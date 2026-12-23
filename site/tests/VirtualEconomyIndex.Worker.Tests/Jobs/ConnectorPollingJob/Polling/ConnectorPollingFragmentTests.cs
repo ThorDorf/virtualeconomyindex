@@ -12,12 +12,16 @@ using VirtualEconomyIndex.Worker.Scheduling;
 namespace VirtualEconomyIndex.Worker.Tests.Jobs.ConnectorPollingJob.Polling;
 
 /// <summary>
-/// The shipped configuration fragments: every connector module of the Ingestion project gives one polling job, and every
+/// The shipped configuration fragments: every connector module of the Ingestion project gives one polling job, and one per further game, and every
 /// job name has a valid <c>Jobs:ConnectorPollingJob:&lt;ConnectorName&gt;</c> section.
 /// </summary>
 public sealed class ConnectorPollingFragmentTests
 {
     private const string ConnectorNamespacePrefix = "VirtualEconomyIndex.Ingestion.Connectors.";
+
+    private static readonly string[] ConnectorsOfSeveralGames = ["MarketCsgo", "Skinport", "Waxpeer"];
+
+    private static readonly string[] FurtherGames = ["dota2", "rust", "tf2"];
 
     [Fact]
     public async Task Every_registered_connector_gives_one_job_whose_schedule_section_is_in_the_shipped_fragments()
@@ -44,7 +48,9 @@ public sealed class ConnectorPollingFragmentTests
         Assert.NotEmpty(connectorNames);
         Assert.Equal(ExpectedConnectorNames().Order(StringComparer.Ordinal), connectorNames.Order(StringComparer.Ordinal));
         Assert.Equal(
-            connectorNames.Select(name => JobScheduleReader.ConnectorPollingJobNamePrefix + name).Order(StringComparer.Ordinal),
+            connectorNames
+                .Concat(ConnectorsOfSeveralGames.SelectMany(name => FurtherGames.Select(game => name + ":" + game)))
+                .Select(name => JobScheduleReader.ConnectorPollingJobNamePrefix + name).Order(StringComparer.Ordinal),
             jobs.Select(job => job.Name).Order(StringComparer.Ordinal));
         Assert.Equal(jobs.Count, jobs.Select(job => job.Name).Distinct(StringComparer.Ordinal).Count());
         foreach (var job in jobs)

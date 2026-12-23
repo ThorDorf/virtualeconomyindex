@@ -6,16 +6,30 @@
       "BaseAddress": "https://market.csgo.com/",
       "PollingIntervalSeconds": 600,
       "RateLimit": {
-        "TokenLimit": 1,
+        "TokenLimit": 4,
         "TokensPerPeriod": 1,
-        "PeriodSeconds": 300
+        "PeriodSeconds": 60
       },
       "MaximumItemsPerCycle": 2000,
       "IncludeInReferencePrice": true,
       "PriceBasis": "BuyerPays",
       "AttributionText": "Prices from Market.CSGO",
       "TermsUrl": "https://market.csgo.com/en/static/terms",
+      "Games": {
+        "rust": { "Enabled": true, "BaseAddress": "https://rust.tm/" },
+        "dota2": { "Enabled": true, "BaseAddress": "https://market.dota2.net/" },
+        "tf2": { "Enabled": true, "BaseAddress": "https://tf2.tm/" }
+      },
       "TermsReviewedOnDate": ""
+    },
+    "MarketCsgoSisterSites": {
+      "BaseAddress": "https://rust.tm/",
+      "PollingIntervalSeconds": 1800,
+      "RateLimit": {
+        "TokenLimit": 4,
+        "TokensPerPeriod": 1,
+        "PeriodSeconds": 60
+      }
     }
   },
   "Marketplaces": {
@@ -36,14 +50,18 @@
         "SourceUrl": ""
       },
       "AffiliateUrlTemplate": "",
-      "AffiliateEnabled": false
+      "AffiliateEnabled": false,
+      "AffiliateAllowedHosts": [ "market.csgo.com", "rust.tm", "market.dota2.net", "tf2.tm" ]
     }
   },
   "Jobs": {
     "ConnectorPollingJob": {
       "MarketCsgo": {
         "Enabled": true,
-        "IntervalSeconds": 600
+        "IntervalSeconds": 600,
+        "rust": { "Enabled": true, "IntervalSeconds": 1800 },
+        "dota2": { "Enabled": true, "IntervalSeconds": 1800 },
+        "tf2": { "Enabled": true, "IntervalSeconds": 1800 }
       }
     }
   }

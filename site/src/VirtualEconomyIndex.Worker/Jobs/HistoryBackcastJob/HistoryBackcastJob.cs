@@ -10,7 +10,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
 /// close of a variant, from the best imported daily series, scaled to that close (task ING-066, decision DATA-10). The first run
 /// treats every variant with a series; later runs only those whose series was imported since the previous run started, or whose
 /// first own close is new or has become final since then. When a setting of the calculation changes, the next run treats every
-/// variant again, so that no days calculated in the old way stay behind. A variant without an own close waits for it. Rows with basis
+/// variant again, so that no days calculated in the old way stay behind. A variant without an own close waits for it, except on a game's own exchange. Rows with basis
 /// <c>Archive</c> are never changed.
 /// </summary>
 public sealed partial class HistoryBackcastJob(
@@ -20,7 +20,7 @@ public sealed partial class HistoryBackcastJob(
     ILogger<HistoryBackcastJob> logger) : IBackgroundJob
 {
     /// <summary>Raise this when the code of <see cref="HistoryBackcastSeries"/> gives other prices with the same settings.</summary>
-    private const int CalculationVersion = 2;
+    private const int CalculationVersion = 3;
 
     private const char PositionSeparator = '|';
 
@@ -58,12 +58,7 @@ public sealed partial class HistoryBackcastJob(
                 var firstDays = new Dictionary<int, DateOnly>();
                 foreach (var variant in variants)
                 {
-                    if (!firstOwnCloses.TryGetValue(variant, out var firstOwnClose))
-                    {
-                        continue;
-                    }
-
-                    var series = HistoryBackcastSeries.Create(variant, points[variant], firstOwnClose, exchangeRates, settings, out var unconverted);
+                    var series = HistoryBackcastSeries.Create(variant, points[variant], firstOwnCloses.GetValueOrDefault(variant), today, exchangeRates, settings, out var unconverted);
                     unconvertedCount += unconverted;
                     if (series.Count > 0)
                     {
@@ -105,7 +100,9 @@ public sealed partial class HistoryBackcastJob(
     /// <summary>Everything that decides which prices a series gives.</summary>
     private static string CalculationKey(HistoryBackcastJobOptions settings) => string.Create(
         CultureInfo.InvariantCulture,
-        $"{CalculationVersion};{string.Join(',', settings.SourcePriority)};{settings.MedianSaleWindowDays};{settings.AverageSaleWindowDays};{settings.MinimumShareOfDaysPercent};{settings.MaximumRateAgeDays};{settings.MaximumAnchorDistanceDays};{settings.MaximumScaleFactor}");
+        $"{CalculationVersion};{string.Join(',', settings.SourcePriority)};{settings.MedianSaleWindowDays};{settings.AverageSaleWindowDays};{settings.MinimumShareOfDaysPercent};{settings.MaximumRateAgeDays};{settings.MaximumAnchorDistanceDays};{settings.MaximumScaleFactor}")
+        + string.Concat(settings.SourceRules.OrderBy(rule => rule.Key, StringComparer.Ordinal).Select(rule => string.Create(
+            CultureInfo.InvariantCulture, $";{rule.Key}:{rule.Value.WindowDays}:{rule.Value.MaximumAnchorDistanceDays}")));
 
     private static string FormatPosition(int variantIdentifier, string? calculationKey) =>
         variantIdentifier.ToString(CultureInfo.InvariantCulture) + (calculationKey is null ? string.Empty : PositionSeparator + calculationKey);

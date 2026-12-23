@@ -1,0 +1,9 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+@foreach (var (caseName, heading, card) in TradingCardFixtures.Cases)
+{
+  <section class="style-guide-case" data-style-guide-case="trading-card--@caseName">
+    <h3>@heading</h3>
+    <div class="style-guide-case__stage style-guide-trading-card"><vc:trading-card content="@card" /></div>
+  </section>
+}

@@ -15,7 +15,7 @@ machine-assisted: true
 takeaways:
   - "Our price is the cheapest offer on the Bazaar: what you pay if you buy right now."
   - "The server publishes both sides of the market. The gap between them is what patience is worth."
-  - "An item that nobody bought instantly in the last seven days has no price."
+  - "An item bought instantly fewer than 20 times in the last seven days has no price."
 related-tools: []
 related-items: []
 related-terms:
@@ -51,7 +51,7 @@ An illustrative example: the cheapest offer is 1,464 coins and the best buy orde
 
 ## When does an item have no price?
 
-When nobody bought it instantly in the last seven days, or when nobody offers it now. One forgotten offer at an invented amount would otherwise become the price of something nobody buys.
+When it was bought instantly fewer than 20 times in the last seven days, or when nobody offers it now. One forgotten offer at an invented amount would otherwise become the price of something nobody buys.
 
 Even with that rule, look twice at things that hardly move. High levels of rare enchantments often have only a few offers, and the next one can be far more expensive.
 

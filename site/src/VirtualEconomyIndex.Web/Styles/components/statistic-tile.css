@@ -31,6 +31,7 @@
 
 .page-section > p + .statistic-grid,
 .page-section > p + .item-grid,
+.page-section > p + .trading-card-row,
 .page-section > .statistic-grid + p,
 .prose > .statistic-grid + p,
 .page-section .data-table__scroll + p {

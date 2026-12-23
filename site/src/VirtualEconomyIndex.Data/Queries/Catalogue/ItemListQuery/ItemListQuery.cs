@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Pricing;
 
 namespace VirtualEconomyIndex.Data.Queries.Catalogue;
@@ -21,6 +22,7 @@ internal sealed class ItemListQuery(
 {
     internal const int SparklineDays = 30;
 
+    private const string NameSeparator = " | ";
     private const string CacheKeyPrefix = "ItemList";
     private const string ScopeCacheKeyPrefix = "ItemListScope";
 
@@ -50,15 +52,16 @@ internal sealed class ItemListQuery(
             return null;
         }
 
-        // Visitors can type any price, so those lists are not cached: each would be an entry of its own.
-        if (filter.MinimumPrice is not null || filter.MaximumPrice is not null)
+        // Visitors can type any price and combine the name filters in thousands of ways, so those lists are not cached.
+        var nameFilterCount = new[] { filter.NameSubject, filter.NameFinish, filter.NameEnding }.Count(value => value is not null);
+        if (filter.MinimumPrice is not null || filter.MaximumPrice is not null || filter.OnlyWeeklyGainers || nameFilterCount > 1)
         {
             return await ReadAsync(scope, filter, sort, page, cancellationToken);
         }
 
         var cacheKey = string.Create(
             CultureInfo.InvariantCulture,
-            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter.RarityKey}:{sort}:{page.PageNumber}:{page.PageSize}");
+            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter.RarityKey}:{filter.NameSubject}:{filter.NameFinish}:{filter.NameEnding}:{filter.OnlyWeeklyGainers}:{sort}:{page.PageNumber}:{page.PageSize}");
 
         return await cachedQuery.GetOrCreateAsync(
             cacheKey,
@@ -151,6 +154,27 @@ internal sealed class ItemListQuery(
             items = items.Where(row => row.Item!.Rarity!.RarityKey == rarityKey);
         }
 
+        if (filter.NameSubject is { } subject)
+        {
+            var beforeFinish = NameSeparator + subject + " (";
+            var beforeEnding = NameSeparator + subject + NameSeparator;
+            items = items.Where(row => row.Item!.Name.Contains(beforeFinish) || row.Item.Name.Contains(beforeEnding));
+        }
+
+        if (filter.NameFinish is { } finish)
+        {
+            // A finish can be followed by more, as in "(Holo, Champion)".
+            var onlyFinish = "(" + finish + ")";
+            var finishAndMore = "(" + finish + ",";
+            items = items.Where(row => row.Item!.Name.Contains(onlyFinish) || row.Item.Name.Contains(finishAndMore));
+        }
+
+        if (filter.NameEnding is { } ending)
+        {
+            var lastPart = NameSeparator + ending;
+            items = items.Where(row => row.Item!.Name.EndsWith(lastPart));
+        }
+
         if (filter.MinimumPrice is { } minimumPrice)
         {
             items = items.Where(row => row.ReferencePrice!.Price >= minimumPrice);
@@ -159,6 +183,15 @@ internal sealed class ItemListQuery(
         if (filter.MaximumPrice is { } maximumPrice)
         {
             items = items.Where(row => row.ReferencePrice!.Price <= maximumPrice);
+        }
+
+        if (filter.OnlyWeeklyGainers)
+        {
+            items = items.Where(row => context.Set<MoversSnapshot>().Any(mover =>
+                mover.GameIdentifier == gameIdentifier
+                && mover.WindowKey == MoversWindowKeys.Days7
+                && mover.Direction == MoversDirection.Gainers
+                && mover.VariantIdentifier == row.Item!.DefaultVariantIdentifier));
         }
 
         return items;
@@ -173,6 +206,7 @@ internal sealed class ItemListQuery(
             ImageSourceUrl = row.Item.ImageSourceUrl,
             RarityName = row.Item.Rarity!.Name,
             RarityColourHex = row.Item.Rarity.ColourHex,
+            AttributesJson = row.Item.Game!.EconomyType == EconomyType.TradingCards ? row.Item.AttributesJson : null,
             DefaultVariantIdentifier = row.Item.DefaultVariantIdentifier,
             ReferencePrice = row.ReferencePrice!.Price,
             CalculatedAtUtc = (DateTime?)row.ReferencePrice.CalculatedAtUtc,
@@ -281,7 +315,10 @@ internal sealed class ItemListQuery(
             hasReferencePrice ? row.MarketplaceCount ?? 0 : 0,
             hasReferencePrice ? row.TotalQuantity ?? 0 : 0,
             hasReferencePrice ? row.ListedValue ?? 0m : 0m,
-            sparkline);
+            sparkline)
+        {
+            AttributesJson = row.AttributesJson,
+        };
     }
 
     /// <summary>Game, then the parent category, then the category (search playbook section 6.3); "Home" is interface text (TECH-12).</summary>

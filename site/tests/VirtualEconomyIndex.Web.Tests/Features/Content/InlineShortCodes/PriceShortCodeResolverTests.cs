@@ -7,7 +7,7 @@ namespace VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes;
 public sealed class PriceShortCodeResolverTests
 {
     private static PriceShortCodeResolver Create(ItemPageReadModel? item, VariantPageReadModel? variant, Action<InlineShortCodeOptions>? configure = null) =>
-        new(new FakeItemPageQuery(item), new FakeVariantPageQuery(variant), PriceFilter, Values, Options(configure));
+        new(new FakeItemPageQuery(item), new FakeVariantPageQuery(variant), PriceFilter, Values, new FakeGameSlugCache(), Options(configure));
 
     [Fact]
     public async Task The_default_variant_price_carries_source_and_observation_time()
@@ -19,6 +19,17 @@ public sealed class PriceShortCodeResolverTests
         Assert.Equal(
             "<data value=\"31.20\" data-currency-amount=\"31.20\" title=\"Reference price, 19 Dec 2026, 11:55 UTC\">$31.20</data>",
             html);
+    }
+
+    [Fact]
+    public async Task A_game_with_its_own_exchange_shows_its_own_currency_with_drawn_coins()
+    {
+        var resolver = Create(ItemPage(Variant(11, "default", Price(1830m))), null);
+
+        var html = Render(await resolver.ResolveAsync(Invocation("price", "ak-47-redline"), new("/learn/example/", "gw2"), default));
+
+        Assert.EndsWith(">18<span class=\"coin coin--silver\">s</span> 30<span class=\"coin coin--copper\">c</span></data>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-currency-amount", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -35,7 +46,7 @@ public sealed class PriceShortCodeResolverTests
     public async Task The_game_of_the_page_is_used_and_the_configured_game_otherwise()
     {
         var query = new FakeItemPageQuery(ItemPage(Variant(11, "field-tested", Price(1m))));
-        var resolver = new PriceShortCodeResolver(query, new FakeVariantPageQuery(null), PriceFilter, Values, Options(options => options.GameSlug = "configured"));
+        var resolver = new PriceShortCodeResolver(query, new FakeVariantPageQuery(null), PriceFilter, Values, new FakeGameSlugCache(), Options(options => options.GameSlug = "configured"));
 
         await resolver.ResolveAsync(Invocation("price", "ak-47-redline"), GameContext, default);
         await resolver.ResolveAsync(Invocation("price", "ak-47-redline"), new VirtualEconomyIndex.Web.Features.Content.ShortCodes.ShortCodeContext("/articles/x/", null), default);
