@@ -18,6 +18,8 @@ public sealed class ShareCardSvgRenderer(IWebHostEnvironment environment) : ISha
     private const int TitleLineLength = 36;
     private const int LineTop = 400;
     private const int LineBottom = 540;
+    private const int MarkGap = 20;
+    private const int MaximumMarkSize = 100;
 
     /// <summary>The embedded font holds the characters before this one and some punctuation.</summary>
     private const char LastLatinCharacter = '\u0100';
@@ -37,6 +39,7 @@ public sealed class ShareCardSvgRenderer(IWebHostEnvironment environment) : ISha
         Append(svg, $"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{Width}\" height=\"{Height}\" viewBox=\"0 0 {Width} {Height}\" font-family=\"Inter\" fill=\"{ShareCardPalette.Ink}\">");
         Append(svg, $"<rect width=\"{Width}\" height=\"{Height}\" fill=\"{ShareCardPalette.Stage(model.HueStep)}\"/>");
         AppendLine(svg, model);
+        AppendMarks(svg, model.Marks ?? []);
         svg.Append(logo.Value);
         AppendText(svg, Width - Margin, 91, 26, 500, model.DateText, alignRight: true);
 
@@ -100,6 +103,24 @@ public sealed class ShareCardSvgRenderer(IWebHostEnvironment environment) : ISha
         var bottom = Height - LineTop;
         Append(svg, $"<g transform=\"translate(-{LinePadding} {LineTop})\"><polygon points=\"{line.PolylinePoints} {right},{bottom} {LinePadding},{bottom}\" fill=\"{ShareCardPalette.Ground(model.HueStep)}\"/>");
         Append(svg, $"<polyline points=\"{line.PolylinePoints}\" fill=\"none\" stroke=\"{ShareCardPalette.Ink}\" stroke-width=\"5\" stroke-linejoin=\"round\"/><circle cx=\"{right}\" cy=\"{last}\" r=\"12\"/></g>");
+    }
+
+    /// <summary>One round mark per answer. The sign says right or wrong, not the colour alone.</summary>
+    private static void AppendMarks(StringBuilder svg, IReadOnlyList<bool> marks)
+    {
+        if (marks.Count == 0)
+        {
+            return;
+        }
+
+        var size = Math.Min(MaximumMarkSize, (Width - 2 * Margin - MarkGap * (marks.Count - 1)) / marks.Count);
+        for (var index = 0; index < marks.Count; index++)
+        {
+            var (colour, sign) = marks[index] ? (ShareCardPalette.Gain, "M30 52l14 14l27 -31") : (ShareCardPalette.Loss, "M34 34l32 32M66 34l-32 32");
+            var scale = size / 100.0;
+            Append(svg, $"<g transform=\"translate({Margin + index * (size + MarkGap)} {LineTop}) scale({scale})\"><circle cx=\"50\" cy=\"50\" r=\"50\" fill=\"{colour}\"/>");
+            Append(svg, $"<path d=\"{sign}\" fill=\"none\" stroke=\"{ShareCardPalette.Stage(null)}\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>");
+        }
     }
 
     private static void AppendText(StringBuilder svg, int x, int y, int size, int weight, string text, bool alignRight = false, int letterSpacing = 0)

@@ -69,4 +69,16 @@ public sealed class HigherOrLowerRoundTests
 
         Assert.Single(drawn);
     }
+
+    [Fact]
+    public void A_round_mixes_the_categories_of_a_game_whose_dearest_items_are_mostly_one_kind()
+    {
+        var items = HigherOrLowerTestItems.Many(60)
+            .Select((item, position) => item with { CategoryPath = position % 6 == 0 ? "rifles/ak-47" : position % 6 == 1 ? "stickers" : "knives/karambit" })
+            .ToList();
+
+        var round = HigherOrLowerRound.Draw(items, HigherOrLowerRound.CreateSeed(new DateOnly(2026, 12, 21), 0), 11, 15m, 1_000m);
+
+        Assert.All(round.CountBy(item => item.CategoryPath!), category => Assert.InRange(category.Value, 3, 5));
+    }
 }

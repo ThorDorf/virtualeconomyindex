@@ -14,9 +14,6 @@
   <data name="NotYetChecked" xml:space="preserve"><value>Not yet checked</value></data>
   <data name="Visit" xml:space="preserve"><value>Visit {0}</value></data>
   <data name="FeesHeading" xml:space="preserve"><value>Fees</value></data>
-  <data name="FeeTableCaption" xml:space="preserve"><value>Fees of {0}</value></data>
-  <data name="ColumnFee" xml:space="preserve"><value>Fee</value></data>
-  <data name="ColumnAmount" xml:space="preserve"><value>Amount</value></data>
   <data name="ColumnLastChecked" xml:space="preserve"><value>Last checked</value></data>
   <data name="HowWeCalculate" xml:space="preserve"><value>How we calculate this</value></data>
   <data name="PriceLevelHeading" xml:space="preserve"><value>Price level</value></data>
@@ -28,7 +25,6 @@
   <data name="BarsLabel" xml:space="preserve"><value>The same share on the other marketplaces</value></data>
   <data name="CompareWith" xml:space="preserve"><value>Compare with {0}</value><comment>{0} the marketplace of the page</comment></data>
   <data name="CheapestHeading" xml:space="preserve"><value>Cheapest on {0} right now</value><comment>{0} the marketplace</comment></data>
-  <data name="CheapestText" xml:space="preserve"><value>Compared with the next cheapest marketplace, for items that trade often. Prices far from the reference price are left out.</value></data>
   <data name="FeesUnknown" xml:space="preserve"><value>We have not confirmed the fees of {0} yet.</value><comment>{0} the marketplace</comment></data>
   <data name="CoverageHeading" xml:space="preserve"><value>Prices we track</value></data>
   <data name="CoverageNote" xml:space="preserve"><value>of {0}</value><comment>{0} all items of the game</comment></data>

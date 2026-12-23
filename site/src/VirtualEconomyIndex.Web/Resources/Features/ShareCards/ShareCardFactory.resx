@@ -7,6 +7,15 @@
   <data name="ChangeWindow" xml:space="preserve">
     <value>in 30 days</value>
   </data>
+  <data name="HigherOrLowerNote" xml:space="preserve">
+    <value>Same questions for you. Can you beat it?</value>
+  </data>
+  <data name="HigherOrLowerScore" xml:space="preserve">
+    <value>{0} of {1} right</value>
+  </data>
+  <data name="HigherOrLowerTitle" xml:space="preserve">
+    <value>Higher or lower</value>
+  </data>
   <data name="IndexNote" xml:space="preserve">
     <value>Calculated from live prices</value>
   </data>

@@ -1,7 +1,8 @@
-/* size-budget-bytes: 1280 */
+/* size-budget-bytes: 1408 */
 // The price moves from the last one to the new one. The new price is already in the page; the text ends exactly as it was.
 const duration = 700;
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+const run = () => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (const card of document.querySelectorAll('[data-enhance="count-up"]')) {
     const number = card.querySelector(".price-display__value");
     const from = Number(card.dataset.countFrom);
@@ -20,4 +21,6 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     };
     step(performance.now());
   }
-}
+};
+run();
+addEventListener("content-replaced", run);

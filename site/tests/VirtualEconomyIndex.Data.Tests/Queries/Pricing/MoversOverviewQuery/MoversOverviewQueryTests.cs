@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Testing;
 
 namespace VirtualEconomyIndex.Data.Tests.Queries.Pricing.MoversOverviewQuery;
@@ -27,7 +28,7 @@ public sealed class MoversOverviewQueryTests(DatabaseFixture fixture) : IAsyncLi
         var overview = await GetAsync();
 
         var game = Assert.Single(overview.Games);
-        Assert.Equal(("cs2", null), (game.Slug, game.NativeCurrencyCode));
+        Assert.Equal(("cs2", null, MoversWindowKeys.Hours24), (game.Slug, game.NativeCurrencyCode, game.WindowKey));
         Assert.Equal(DateTimeKind.Utc, overview.CalculatedAtUtc!.Value.Kind);
         foreach (var items in new[] { game.Gainers, game.Losers })
         {
@@ -55,6 +56,19 @@ public sealed class MoversOverviewQueryTests(DatabaseFixture fixture) : IAsyncLi
         Assert.Equal(wall.Count, wall.Select(item => item.ItemSlug).Distinct().Count());
         Assert.Equal(largestRise, wall[^1].ItemSlug);
         Assert.All(game.Gainers.Take(2).Concat(game.Losers.Take(2)), item => Assert.Contains(wall, tile => tile.ItemSlug == item.ItemSlug));
+    }
+
+    [Fact]
+    public async Task A_game_without_a_move_in_a_day_has_its_week()
+    {
+        await ExecuteAsync("DELETE FROM movers_snapshots WHERE window_key <> '24-hours'");
+        await ExecuteAsync("UPDATE movers_snapshots SET window_key = '7-days'");
+
+        var game = Assert.Single((await GetAsync()).Games);
+
+        Assert.Equal(MoversWindowKeys.Days7, game.WindowKey);
+        Assert.NotEmpty(game.Gainers);
+        Assert.NotEmpty(game.WallItems);
     }
 
     [Fact]

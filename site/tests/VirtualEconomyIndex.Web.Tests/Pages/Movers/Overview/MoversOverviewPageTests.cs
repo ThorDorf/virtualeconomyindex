@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Pages.Movers.Overview;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
@@ -59,7 +60,8 @@ public sealed class MoversOverviewPageTests : IDisposable
         Assert.DoesNotContain("Standard", main.TextContent, StringComparison.Ordinal);
 
         var links = main.QuerySelectorAll("a").Select(link => link.GetAttribute("href")).ToList();
-        Assert.Contains("/cs2/movers/gainers/", links);
+        Assert.Contains("/cs2/movers/gainers/?window=7-days", links);
+        Assert.Contains("Up most this week", main.QuerySelector("#movers-cs2")!.TextContent, StringComparison.Ordinal);
         Assert.DoesNotContain("/osrs/movers/gainers/", links);
         Assert.Contains("/osrs/", links);
         Assert.Contains("/cs2/cases/fracture-case/", links);
@@ -68,7 +70,7 @@ public sealed class MoversOverviewPageTests : IDisposable
 
         // Old School RuneScape has enough moves for a wall of tiles, Counter-Strike 2 shows cards.
         Assert.Equal(11, main.QuerySelectorAll("#movers-osrs .market-map__tile[data-change-step='-3']").Length);
-        Assert.Contains("was traded today", main.QuerySelector("#movers-osrs .market-map__caption")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("Change in 24 hours", main.QuerySelector("#movers-osrs .market-map__caption")!.TextContent, StringComparison.Ordinal);
         Assert.Null(main.QuerySelector("#movers-cs2 .market-map"));
         Assert.Contains("Abyssal whip 11 (Charged)", main.QuerySelector("#movers-osrs .market-map")!.TextContent, StringComparison.Ordinal);
 
@@ -90,6 +92,18 @@ public sealed class MoversOverviewPageTests : IDisposable
         Assert.Empty(await SitemapPathsAsync());
     }
 
+    [Fact]
+    public async Task When_every_game_shows_its_week_the_page_does_not_say_today()
+    {
+        query.Overview = query.Overview with { Games = [query.Overview.Games[0]] };
+        using var client = factory.CreateClient();
+        var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri(PagePath, UriKind.Relative)));
+
+        Assert.Equal("What moved this week", document.QuerySelector("h1")!.TextContent.Trim());
+        Assert.StartsWith("What Moved This Week", document.Title, StringComparison.Ordinal);
+        Assert.Equal("index, follow, max-image-preview:large", document.QuerySelector("meta[name='robots']")!.GetAttribute("content"));
+    }
+
     private async Task<List<string>> SitemapPathsAsync()
     {
         await using var scope = factory.Services.CreateAsyncScope();
@@ -107,11 +121,12 @@ public sealed class MoversOverviewPageTests : IDisposable
     {
         public MoversOverviewReadModel Overview { get; set; } = new(
             [
-                new("cs2", "Counter-Strike 2", null, [new("Fracture Case", "fracture-case", "Standard", "standard", null, 1.25m, 12.5m, "/cs2/cases/fracture-case/")], [], []),
+                new("cs2", "Counter-Strike 2", null, MoversWindowKeys.Days7, [new("Fracture Case", "fracture-case", "Standard", "standard", null, 1.25m, 12.5m, "/cs2/cases/fracture-case/")], [], []),
                 new(
                     "osrs",
                     "Old School RuneScape",
                     "OSRSCOINS",
+                    MoversWindowKeys.Hours24,
                     [],
                     [Whip(1)],
                     [.. Enumerable.Range(1, 11).Select(Whip)]),
