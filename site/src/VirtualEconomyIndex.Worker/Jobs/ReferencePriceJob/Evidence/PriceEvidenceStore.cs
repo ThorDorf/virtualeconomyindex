@@ -22,6 +22,19 @@ internal sealed class PriceEvidenceStore(MySqlDataSource dataSource) : IPriceEvi
         GROUP BY sale.variant_identifier
         """;
 
+    /// <summary>Statistics of the last days only: when their source stops, old ones do not speak against new prices.</summary>
+    private const string MedianSalesStatement = """
+        SELECT statistic.variant_identifier, MAX(statistic.median_price)
+        FROM source_sales_statistics AS statistic
+        WHERE statistic.variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
+            AND statistic.window_days = 90
+            AND statistic.volume >= @minimumSales
+            AND statistic.median_price > 0
+            AND statistic.currency_code = 'USD'
+            AND statistic.observed_at_utc >= UTC_TIMESTAMP() - INTERVAL 7 DAY
+        GROUP BY statistic.variant_identifier
+        """;
+
     private const string AskAtStatement = """
         SELECT observation.price
         FROM price_observations AS observation
@@ -75,6 +88,29 @@ internal sealed class PriceEvidenceStore(MySqlDataSource dataSource) : IPriceEvi
         }
 
         return averages;
+    }
+
+    public async Task<IReadOnlyDictionary<int, decimal>> ReadMedianSalesAsync(
+        int firstVariantIdentifier,
+        int lastVariantIdentifier,
+        int minimumSales,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = MedianSalesStatement;
+        command.Parameters.AddWithValue("@firstVariantIdentifier", firstVariantIdentifier);
+        command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
+        command.Parameters.AddWithValue("@minimumSales", minimumSales);
+
+        var medians = new Dictionary<int, decimal>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            medians[reader.GetInt32(0)] = reader.GetDecimal(1);
+        }
+
+        return medians;
     }
 
     public async Task<decimal?> ReadAskAtAsync(int variantIdentifier, short marketplaceIdentifier, DateTime atUtc, CancellationToken cancellationToken)
