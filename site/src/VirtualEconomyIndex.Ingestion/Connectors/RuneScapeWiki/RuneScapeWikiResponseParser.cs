@@ -145,6 +145,27 @@ internal static class RuneScapeWikiResponseParser
         return [.. points.Values];
     }
 
+    /// <summary><c>{"4151":{"id":"4151","timestamp":"2026-12-23T17:31:29.000Z","price":716810,"volume":749}}</c></summary>
+    public static async Task<IReadOnlyDictionary<int, decimal>> ParseLatestGuidePricesAsync(Stream body, CancellationToken cancellationToken)
+    {
+        using JsonDocument document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
+        Dictionary<int, decimal> prices = [];
+        if (document.RootElement.ValueKind == JsonValueKind.Object)
+        {
+            foreach (JsonProperty property in document.RootElement.EnumerateObject())
+            {
+                if (property.Value.ValueKind == JsonValueKind.Object
+                    && int.TryParse(property.Name, NumberStyles.None, CultureInfo.InvariantCulture, out int identifier)
+                    && ReadPrice(property.Value, "price") is { } price)
+                {
+                    prices[identifier] = price;
+                }
+            }
+        }
+
+        return prices;
+    }
+
     private static IEnumerable<(int Identifier, JsonElement Row)> ReadItemRows(JsonElement root)
     {
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("data", out JsonElement data) || data.ValueKind != JsonValueKind.Object)

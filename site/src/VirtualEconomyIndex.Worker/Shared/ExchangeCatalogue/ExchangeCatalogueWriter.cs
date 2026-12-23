@@ -97,7 +97,7 @@ public sealed class ExchangeCatalogueWriter(
             .Select(itemClass => (short?)itemClass.Identifier)
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw new CatalogueImportException($"The game {target.GameSlug} has no item_classes row with the class key '{target.ItemClassKey}'.");
-        return new Place(game, classIdentifier, exchanges);
+        return new Place(game, classIdentifier, exchanges, target.PictureAddressPattern);
     }
 
     /// <summary>Creates the missing categories; returns the identifier of each by name.</summary>
@@ -154,7 +154,7 @@ public sealed class ExchangeCatalogueWriter(
         // Read without the entity: the MySQL provider cannot read a DATE column into DateOnly.
         var stored = await database.Set<Item>()
             .Where(item => item.GameIdentifier == place.Game && sourceKeys.Contains(item.SourceKey))
-            .Select(item => new { item.Identifier, item.SourceKey, item.Name, item.CategoryIdentifier, item.AttributesJson })
+            .Select(item => new { item.Identifier, item.SourceKey, item.Name, item.CategoryIdentifier, item.ImageSourceUrl, item.AttributesJson })
             .ToDictionaryAsync(item => item.SourceKey, StringComparer.Ordinal, cancellationToken);
 
         var externalItemIdentifiers = batch.SelectMany(entry => entry.Variants).Select(variant => variant.ExternalItemIdentifier).ToList();
@@ -177,6 +177,7 @@ public sealed class ExchangeCatalogueWriter(
         foreach (var entry in batch)
         {
             int? category = categories[entry.CategoryName];
+            var picture = entry.Picture is null ? null : place.PictureAddressPattern?.Replace("{0}", entry.Picture, StringComparison.Ordinal);
             if (!stored.TryGetValue(entry.SourceKey, out var current))
             {
                 var item = new Item
@@ -187,6 +188,7 @@ public sealed class ExchangeCatalogueWriter(
                     SourceKey = entry.SourceKey,
                     Name = entry.Name,
                     Slug = PlaceholderSlugPrefix + entry.SourceKey,
+                    ImageSourceUrl = picture,
                     Status = ItemStatus.Active,
                     AttributesJson = entry.AttributesJson,
                     UpdatedAtUtc = nowUtc,
@@ -208,6 +210,7 @@ public sealed class ExchangeCatalogueWriter(
             }
             else if (!string.Equals(current.Name, entry.Name, StringComparison.Ordinal)
                 || current.CategoryIdentifier != category
+                || (picture is not null && !string.Equals(current.ImageSourceUrl, picture, StringComparison.Ordinal))
                 || !JsonNode.DeepEquals(Parse(current.AttributesJson), Parse(entry.AttributesJson)))
             {
                 await database.Set<Item>()
@@ -216,6 +219,7 @@ public sealed class ExchangeCatalogueWriter(
                         setters => setters
                             .SetProperty(item => item.Name, entry.Name)
                             .SetProperty(item => item.CategoryIdentifier, category)
+                            .SetProperty(item => item.ImageSourceUrl, item => picture ?? item.ImageSourceUrl)
                             .SetProperty(item => item.AttributesJson, entry.AttributesJson)
                             .SetProperty(item => item.UpdatedAtUtc, nowUtc),
                         cancellationToken);
@@ -323,5 +327,5 @@ public sealed class ExchangeCatalogueWriter(
     /// <summary>MySQL stores JSON in its own order and spacing, so texts are compared by content.</summary>
     private static JsonNode? Parse(string? json) => json is null ? null : JsonNode.Parse(json);
 
-    private sealed record Place(short Game, short ItemClass, IReadOnlyList<short> Exchanges);
+    private sealed record Place(short Game, short ItemClass, IReadOnlyList<short> Exchanges, string? PictureAddressPattern);
 }

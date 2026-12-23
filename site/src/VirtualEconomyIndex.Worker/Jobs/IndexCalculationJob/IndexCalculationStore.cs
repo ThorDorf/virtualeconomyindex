@@ -15,17 +15,20 @@ internal sealed class IndexCalculationStore(MySqlDataSource dataSource) : IIndex
         ORDER BY market_index.identifier
         """;
 
-    /// <summary>The newest daily close on or before the as-of date, for each current constituent (one lateral lookup per row).</summary>
+    /// <summary>The newest two daily closes before the as-of date, whose own close is still the current price, for each current constituent.</summary>
     private const string ConstituentPricesStatement = """
         SELECT constituent.variant_identifier, constituent.units, constituent.weight, current_price.price,
-            latest_close.close_price, latest_close.price_date
+            latest_close.close_price, latest_close.price_date,
+            (SELECT earlier.close_price FROM reference_price_daily AS earlier
+                WHERE earlier.variant_identifier = constituent.variant_identifier AND earlier.price_date < latest_close.price_date AND earlier.close_price > 0
+                ORDER BY earlier.price_date DESC LIMIT 1)
         FROM index_constituents AS constituent
         LEFT JOIN reference_prices AS current_price ON current_price.variant_identifier = constituent.variant_identifier
         LEFT JOIN LATERAL (
             SELECT daily.close_price, daily.price_date
             FROM reference_price_daily AS daily
             WHERE daily.variant_identifier = constituent.variant_identifier
-                AND daily.price_date <= @asOfDate
+                AND daily.price_date < @asOfDate
                 AND daily.close_price > 0
             ORDER BY daily.price_date DESC
             LIMIT 1
@@ -102,7 +105,8 @@ internal sealed class IndexCalculationStore(MySqlDataSource dataSource) : IIndex
                 reader.GetDecimal(2),
                 reader.IsDBNull(3) ? null : reader.GetDecimal(3),
                 reader.IsDBNull(4) ? null : reader.GetDecimal(4),
-                reader.IsDBNull(5) ? null : DateOnly.FromDateTime(reader.GetDateTime(5))));
+                reader.IsDBNull(5) ? null : DateOnly.FromDateTime(reader.GetDateTime(5)),
+                reader.IsDBNull(6) ? null : reader.GetDecimal(6)));
         }
 
         return rows;

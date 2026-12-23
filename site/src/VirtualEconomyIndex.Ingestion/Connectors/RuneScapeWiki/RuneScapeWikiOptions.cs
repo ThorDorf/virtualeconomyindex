@@ -30,6 +30,18 @@ public sealed class RuneScapeWikiOptions
     [RegularExpression(@"https://.*\{0\}.*")]
     public string GuideSeriesUrl { get; set; } = string.Empty;
 
+    /// <summary>The guide price and the trades of each day of one item since the exchange opened, for the price history pages; <c>{0}</c> is the item identifier. Empty for a game without them.</summary>
+    [RegularExpression(@"https://.*\{0\}.*")]
+    public string GuideHistoryUrl { get; set; } = string.Empty;
+
+    /// <summary>The guide prices of now for many items at once; <c>{0}</c> are the item identifiers.</summary>
+    [RegularExpression(@"https://.*\{0\}.*")]
+    public string LatestGuidePricesUrl { get; set; } = string.Empty;
+
+    /// <summary>What stands between two identifiers in <see cref="LatestGuidePricesUrl"/>.</summary>
+    [Required]
+    public string LatestGuidePricesSeparator { get; set; } = "|";
+
     /// <summary>The page of an item on the wiki, which every shown price links to; <c>{0}</c> is the item identifier.</summary>
     [Required]
     [RegularExpression(@".*\{0\}.*")]

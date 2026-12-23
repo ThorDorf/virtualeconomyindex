@@ -33,7 +33,7 @@ We collect only what is in this table. We do not collect your date of birth, you
 |---|---|---|---|
 | Account record: internal identifier, sign-in method, creation time | Provide the account | Contract (article 6(1)(b)) | Until the account is deleted. Accounts unused for 24 months are deleted after a warning email 30 days before |
 | Email address | Sign-in by magic link, alerts, service messages | Contract | Same as the account |
-| Email address for the newsletter | Marketing email | Consent (article 6(1)(a)), given in a separate unticked box and confirmed by a second email | Until you unsubscribe. Proof of consent is kept 2 years after |
+| Email address for the newsletter | Marketing email | Consent (article 6(1)(a)), given on its own form, apart from signing in, and confirmed by a second email | Until you unsubscribe. Proof of consent is kept 2 years after |
 | Steam identifier, display name, avatar URL | Sign-in through Steam; reading your inventory | Contract | Same as the account. Display name and avatar are refreshed, not archived |
 | Google account identifier and email | Sign-in | Contract | Same as the account |
 | Inventory contents and inventory value history | The inventory-value feature you asked for | Contract | Until you disconnect the inventory or delete the account |
@@ -61,14 +61,14 @@ We rely on legitimate interest, article 6(1)(f), for two things. The first is se
 |---|---|---|
 | simply.com (hosting of the application and its web space, database, backups, DNS, mailboxes) | Processor | Everything the site stores: web space, server logs with IP addresses, the database including account data, backups of both, and email correspondence |
 | Google Search Console | Independent controller | No visitor data from us. Google's own search data about the site |
-| Transactional email provider (named here when accounts launch) | Processor | Email addresses, message content |
+| Resend (Plus Five Five, Inc., United States), which sends our email | Processor | Your email address and the content of the sign-in links, price alerts and weekly emails you ask for |
 | Merchant of record (named here when paid plans launch) | Independent controller for the sale | Billing data, which we never hold |
 | Valve (Steam sign-in; item images loaded from its network) | Independent controller | Your IP address reaches Valve's image hosts on every page with item images |
 | Google Analytics | Processor | Only after you accept: the data in the table above. Your IP address reaches Google, which says it does not store it |
 | Google (sign-in, when accounts launch) | Independent controller | That you signed in here |
 | Telegram and Discord | Independent controllers | Alert content sent to the channel you chose |
 
-Where a recipient is outside the European Economic Area, the transfer relies on the European Union–United States Data Privacy Framework or on standard contractual clauses We add a recipient to this table only when its service is switched on.
+Where a recipient is outside the European Economic Area, the transfer relies on the European Union–United States Data Privacy Framework or on standard contractual clauses. We add a recipient to this table only when its service is switched on.
 
 ## How long do we keep your data, and what about backups?
 

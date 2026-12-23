@@ -20,7 +20,8 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
 
     private const string ConstituentsStatement = """
         SELECT constituent.variant_identifier, constituent.effective_from_date, constituent.units, constituent.weight, constituent.position,
-            latest_close.close_price, latest_close.price_date
+            latest_close.close_price, latest_close.price_date,
+            previous_close.close_price AS previous_close_price, close_before_previous.close_price AS close_before_previous_price
         FROM index_constituents AS constituent
         LEFT JOIN LATERAL (
             SELECT daily.close_price, daily.price_date
@@ -29,6 +30,20 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
             ORDER BY daily.price_date DESC
             LIMIT 1
         ) AS latest_close ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT daily.close_price, daily.price_date
+            FROM reference_price_daily AS daily
+            WHERE daily.variant_identifier = constituent.variant_identifier AND daily.price_date < latest_close.price_date AND daily.close_price > 0
+            ORDER BY daily.price_date DESC
+            LIMIT 1
+        ) AS previous_close ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT daily.close_price, daily.price_date
+            FROM reference_price_daily AS daily
+            WHERE daily.variant_identifier = constituent.variant_identifier AND daily.price_date < previous_close.price_date AND daily.close_price > 0
+            ORDER BY daily.price_date DESC
+            LIMIT 1
+        ) AS close_before_previous ON TRUE
         WHERE constituent.index_identifier = @indexIdentifier AND constituent.effective_to_date IS NULL
         ORDER BY constituent.position, constituent.variant_identifier
         """;
@@ -120,7 +135,9 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
                 reader.GetDecimal(3),
                 reader.GetInt16(4),
                 reader.IsDBNull(5) ? null : reader.GetDecimal(5),
-                reader.IsDBNull(6) ? null : DateOnly.FromDateTime(reader.GetDateTime(6))),
+                reader.IsDBNull(6) ? null : DateOnly.FromDateTime(reader.GetDateTime(6)),
+                reader.IsDBNull(7) ? null : reader.GetDecimal(7),
+                reader.IsDBNull(8) ? null : reader.GetDecimal(8)),
             cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<decimal>> ReadHourlyValuesAsync(short indexIdentifier, DateOnly day, CancellationToken cancellationToken) =>

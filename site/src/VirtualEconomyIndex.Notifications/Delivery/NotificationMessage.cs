@@ -6,4 +6,5 @@ namespace VirtualEconomyIndex.Notifications.Delivery;
 /// <param name="TextBody">The plain text.</param>
 /// <param name="HtmlBody">The same as HTML.</param>
 /// <param name="DeduplicationKey">A repeated send with the same key reaches the recipient once, when the provider supports it.</param>
-public sealed record NotificationMessage(string RecipientAddress, string Subject, string TextBody, string HtmlBody, string DeduplicationKey = "");
+/// <param name="UnsubscribeUrl">Only for email that somebody subscribed to: the address behind the unsubscribe button of the mail program.</param>
+public sealed record NotificationMessage(string RecipientAddress, string Subject, string TextBody, string HtmlBody, string DeduplicationKey = "", string? UnsubscribeUrl = null);

@@ -14,6 +14,11 @@ public sealed class EmailOptions
     [EmailAddress]
     public string FromAddress { get; set; } = string.Empty;
 
+    /// <summary>The sender of email that somebody subscribed to, apart from sign-in links and alerts.</summary>
+    [Required]
+    [EmailAddress]
+    public string MarketingFromAddress { get; set; } = string.Empty;
+
     [Required]
     public string FromName { get; set; } = string.Empty;
 

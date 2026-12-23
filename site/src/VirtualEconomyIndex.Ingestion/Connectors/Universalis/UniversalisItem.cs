@@ -1,6 +1,6 @@
 namespace VirtualEconomyIndex.Ingestion.Connectors.Universalis;
 
-/// <summary>One item of the item list that can be sold on the market board. Icons and descriptions are the publisher's, so they are never read.</summary>
+/// <summary>One item of the item list that can be sold on the market board.</summary>
 /// <param name="Identifier">The item identifier of the game.</param>
 /// <param name="Name">The English name.</param>
 /// <param name="CategoryName">The market board category, for example "Metal".</param>
@@ -9,4 +9,5 @@ namespace VirtualEconomyIndex.Ingestion.Connectors.Universalis;
 /// <param name="ItemLevel">The item level, or null.</param>
 /// <param name="ColourHex">The colour of a dye as "#1e1e1e", or null.</param>
 /// <param name="IsMetallicColour">True when that colour is metallic.</param>
-public sealed record UniversalisItem(int Identifier, string Name, string CategoryName, int CategoryGroup, bool HasHighQuality, int? ItemLevel, string? ColourHex = null, bool IsMetallicColour = false);
+/// <param name="Picture">The path of its icon in the files of the game, or null.</param>
+public sealed record UniversalisItem(int Identifier, string Name, string CategoryName, int CategoryGroup, bool HasHighQuality, int? ItemLevel, string? ColourHex = null, bool IsMetallicColour = false, string? Picture = null);

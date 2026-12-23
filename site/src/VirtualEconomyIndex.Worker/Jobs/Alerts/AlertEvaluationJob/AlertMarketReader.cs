@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.AccountServices.AlertItems;
 using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
 
 namespace VirtualEconomyIndex.Worker.Jobs.Alerts.AlertEvaluationJob;
@@ -34,6 +35,7 @@ internal sealed class AlertMarketReader(VirtualEconomyIndexDbContext context)
             row.ReferencePriceAtUtc,
             row.ChangePercent24Hours,
             row.ChangePercent7Days,
-            [.. asksByVariant[row.VariantIdentifier]]));
+            [.. asksByVariant[row.VariantIdentifier]],
+            ItemDrawing.RealPicture(row.ImageSourceUrl)));
     }
 }

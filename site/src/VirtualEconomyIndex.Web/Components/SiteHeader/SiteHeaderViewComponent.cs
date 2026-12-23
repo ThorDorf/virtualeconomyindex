@@ -11,7 +11,8 @@ namespace VirtualEconomyIndex.Web.Components.SiteHeader;
 
 /// <summary>
 /// The global header (design document section 3.2). Its markup never depends on a cookie or on the signed-in state
-/// (decision HOST-2): the sign-in link is replaced on the client through <c>data-account-region</c>.
+/// (decision HOST-2). The link says "Account" to everybody, which is right either way: the sign-in page sends who is signed in on
+/// to the account.
 /// </summary>
 public sealed class SiteHeaderViewComponent : ViewComponent
 {
