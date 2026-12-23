@@ -61,7 +61,10 @@ public sealed class AccountSceneBuilder(
 
             var scene = await ForItemAsync(item, price, canSetPrice: false, cancellationToken) with
             {
-                Email = text[item.ChangePercent24Hours > 0m ? "Rose" : "Fell", item.ItemName.TrimStart('★', ' '), alertText.Price(item)].Value,
+                // An item that did not move is shown without an email about it.
+                Email = item.ChangePercent24Hours is null or 0m
+                    ? null
+                    : text[item.ChangePercent24Hours > 0m ? "Rose" : "Fell", item.ItemName.TrimStart('★', ' '), alertText.Price(item)].Value,
             };
             if (scene.Graph is not null)
             {

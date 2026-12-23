@@ -15,7 +15,7 @@
 
 /* The first section below brings its own distance to the footer. */
 .account-split:last-child {
-  margin-block-end: calc(var(--spacing) * -12);
+  margin-block-end: calc(var(--spacing) * -16);
 }
 
 .account-split__panel {
