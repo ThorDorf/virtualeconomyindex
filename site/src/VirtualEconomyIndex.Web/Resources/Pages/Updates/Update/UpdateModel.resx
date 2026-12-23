@@ -16,9 +16,7 @@
   <data name="NextHeading" xml:space="preserve"><value>Before and after</value></data>
   <data name="AllUpdatesLink" xml:space="preserve"><value>All {0} updates</value></data>
   <data name="GameLink" xml:space="preserve"><value>{0} prices</value></data>
-  <data name="AuthorRole" xml:space="preserve"><value>Author</value></data>
   <data name="PublisherName" xml:space="preserve"><value>Virtual Economy Index</value></data>
-  <data name="PublisherBiography" xml:space="preserve"><value>Virtual Economy Index publishes prices, price history and indexes of virtual items.</value></data>
   <data name="GainersHeading" xml:space="preserve"><value>Rose most</value></data>
   <data name="LosersHeading" xml:space="preserve"><value>Fell most</value></data>
   <data name="SinceUpdate" xml:space="preserve"><value>since the update</value></data>

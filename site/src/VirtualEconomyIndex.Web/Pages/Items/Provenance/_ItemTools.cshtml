@@ -1,4 +1,5 @@
 @model VirtualEconomyIndex.Web.Pages.Items.Provenance.ItemToolsModel
+@using VirtualEconomyIndex.Web.Seo.LinkModules
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Provenance.ItemToolsSection> Text
 <section class="page-section" aria-labelledby="item-tools-heading">
   <h2 id="item-tools-heading">@Text["Heading"]</h2>
@@ -6,7 +7,7 @@
     @foreach (var link in Model.Links)
     {
       <li>
-        <a class="feature-card" href="@link.Url">
+        <a class="feature-card" href="@link.Url" rel="@LinkRelations.ForInternalLink(link.Url)">
           <h3 class="feature-card__title">@link.Title</h3>
           <span class="feature-card__text">@link.Summary</span>
         </a>

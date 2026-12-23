@@ -1,4 +1,5 @@
 @model VirtualEconomyIndex.Web.Pages.Containers.Contents.ExpectedValueModel
+@using VirtualEconomyIndex.Web.Seo.LinkModules
 @using Microsoft.AspNetCore.Html
 @using VirtualEconomyIndex.Web.Components.DataTable
 @using VirtualEconomyIndex.Web.Components.Formatting
@@ -32,7 +33,7 @@
   <p>@Model.CoverageText</p>
   @if (Model.CalculatorPath is not null)
   {
-    <p><a href="@Model.CalculatorPath">@Text["OpenCalculator"]</a></p>
+    <p><a href="@Model.CalculatorPath" rel="@LinkRelations.ForInternalLink(Model.CalculatorPath)">@Text["OpenCalculator"]</a></p>
   }
   @if (Model.Items.Count > 0)
   {
