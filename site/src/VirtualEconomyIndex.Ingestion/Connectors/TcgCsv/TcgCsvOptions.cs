@@ -67,4 +67,11 @@ public sealed class TcgCsvOptions
     /// <summary>When the newest build is older than this, polls fail, so old prices are not shown as current.</summary>
     [Range(1, 365)]
     public int MaximumBuildAgeDays { get; set; } = 3;
+
+    /// <summary>
+    /// A market price is left out when the cheapest offer is more than this many times higher: the price is then left over from an
+    /// old or mistaken sale of a card that hardly ever sells, and nobody can buy near it.
+    /// </summary>
+    [Range(1.0, 1000.0)]
+    public decimal MaximumOfferToMarketPriceRatio { get; set; } = 3m;
 }

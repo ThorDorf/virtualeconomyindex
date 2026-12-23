@@ -48,8 +48,9 @@ public sealed class SiteHeaderViewComponent : ViewComponent
     public async Task<IViewComponentResult> InvokeAsync()
     {
         var cancellationToken = HttpContext.RequestAborted;
-        var headerEntries = await navigationService.GetHeaderEntriesAsync(ViewData[LayoutViewDataKeys.CurrentGameSlug] as string, cancellationToken);
+        var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
         var gameEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
+        var currentGameSlug = ViewData[LayoutViewDataKeys.CurrentGameSlug] as string;
         var requestPath = HttpContext.Request.Path.Value ?? HomePath;
 
         var model = new SiteHeaderViewModel(
@@ -58,9 +59,9 @@ public sealed class SiteHeaderViewComponent : ViewComponent
             FullLogoPath: "/images/logo-full.svg",
             MarkLogoPath: "/images/logo-mark.svg",
             Games: BuildGames(gameEntries),
-            CurrentGameSlug: ViewData[LayoutViewDataKeys.CurrentGameSlug] as string,
+            CurrentGameSlug: currentGameSlug,
             NavigationLabel: localizer["PrimaryNavigationLabel"].Value,
-            Links: BuildLinks(headerEntries, requestPath),
+            Links: BuildLinks(GameNavigation.ForGame(headerEntries, gameEntries, currentGameSlug), requestPath),
             ShowCurrencySelector: configuration.GetValue<bool>(CurrencySelectorEnabledKey),
             SignInLabel: localizer["SignIn"].Value,
             SignInPath: configuration.GetValue<bool>(AccountsEnabledKey) ? SignInPath : null,

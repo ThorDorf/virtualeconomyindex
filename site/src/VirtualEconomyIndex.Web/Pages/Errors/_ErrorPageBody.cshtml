@@ -1,6 +1,7 @@
 @model VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel> Text
 @using VirtualEconomyIndex.Web.Pages.Errors
+@using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Components.Navigation
 @inject INavigationService NavigationService
 @inject VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolCatalogue ToolCatalogue
@@ -23,21 +24,23 @@
 @if (Model.Kind == ErrorPageKind.NotFound)
 {
     <div class="error-page" data-error-kind="not-found">
+        <item-image image-key="object:planet-violet" alt="" size="256" class="error-page__image" />
         <h1>@Text["NotFoundTitle"]</h1>
         <p class="error-page__text">@Text["NotFoundText"]</p>
         <div class="error-page__search">
             <vc:search-box identifier="@Model.SearchInputIdentifier" />
         </div>
         <ul class="error-page__links">
-            <li><a href="/">@Text["LinkHome"]</a></li>
+            <li><a button-variant="Primary" href="/">@Text["LinkHome"]</a></li>
             @if (showCounterStrike)
             {
-                <li><a href="@CounterStrikePath">@Text["LinkCounterStrike"]</a></li>
+                <li><a button-variant="Secondary" href="@CounterStrikePath">@Text["LinkCounterStrike"]</a></li>
             }
             @if (showTools)
             {
-                <li><a href="@(CounterStrikePath + "tools/")">@Text["LinkTools"]</a></li>
+                <li><a button-variant="Secondary" href="@(CounterStrikePath + "tools/")">@Text["LinkTools"]</a></li>
             }
+            <li><a button-variant="Secondary" href="@WhereNext.Path(WhereNextPlace.Game)">@Text["LinkGame"]</a></li>
         </ul>
     </div>
 }

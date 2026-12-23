@@ -60,9 +60,9 @@ public sealed class IndexListModel(
             Metadata.CacheTags.Add(CacheTags.Index(index.Identifier));
         }
 
-        // Before the first close a table would hold only dashes.
-        var hasValue = rows.Any(row => row.ValueText is not null);
-        Rows = hasValue ? rows : [];
+        // An index that has no value yet would be a row of dashes, so it appears with its first close.
+        Rows = [.. rows.Where(row => row.ValueText is not null)];
+        var hasValue = Rows.Count > 0;
 
         this.SetPageType(WebPageTypes.IndexList);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value);

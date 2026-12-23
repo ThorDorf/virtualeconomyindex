@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 
@@ -55,11 +56,11 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
             BuildBars(shown),
             text["RecipesNote", options.Value.MaximumDaysToBuyMethodItems, options.Value.RecipeAverageDays, experience].Value
                 + (recipes.Exists(recipe => recipe.Recipe.Product is not null) ? " " + text["RecipesNoteSale"].Value : string.Empty),
-            [BuildTable(listSlug, recipes)],
+            [BuildTable(gameSlug, listSlug, recipes)],
             null,
             [.. methods.Select(method => new ItemPriceListMethodExplanation(
-                text[listSlug + ".Method." + method.Key].Value,
-                text[listSlug + ".Method." + method.Key + ".Text"].Value,
+                text.ForGame(listSlug + ".Method." + method.Key, gameSlug),
+                text.ForGame(listSlug + ".Method." + method.Key + ".Text", gameSlug),
                 method.Value.SourceUrl))],
             new ItemPriceListMethodLead(lead.Recipe.Title, lead.Recipe.RequiredLevel, lead.Cost, lead.Recipe.Product is not null, lead.Shown, BuildPoints(game, lead.Recipe, prices, methodPrices!.LastDate)));
     }
@@ -166,7 +167,7 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
         return IsTradedEnough(recipe) ? note : note + ". " + text["MethodHardlyTraded", options.Value.MaximumDaysToBuyMethodItems].Value;
     }
 
-    private ItemPriceListMethodTable BuildTable(string listSlug, List<PricedRecipe> recipes)
+    private ItemPriceListMethodTable BuildTable(string gameSlug, string listSlug, List<PricedRecipe> recipes)
     {
         var sells = recipes.Exists(recipe => recipe.Recipe.Product is not null);
         var columns = new List<ColumnDefinition>
@@ -184,8 +185,8 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
         }
 
         return new ItemPriceListMethodTable(
-            text[listSlug + ".MethodsTableHeading"].Value,
-            text[listSlug + ".MethodsTableText"].Value,
+            text.ForGame(listSlug + ".MethodsTableHeading", gameSlug),
+            text.ForGame(listSlug + ".MethodsTableText", gameSlug),
             columns,
             [.. recipes.Select(recipe => new DataTableRow(new Dictionary<string, IHtmlContent>
             {

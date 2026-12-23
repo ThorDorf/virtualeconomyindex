@@ -1,5 +1,5 @@
 /*
-  MarketMap: the items with the highest listed value as tiles that touch both edges of the window. The place in the order sets
+  MarketMap: the items with the highest listed value as tiles. The place in the order sets
   the size: 5 large, 6 wide and 16 small tiles fill 8 columns by 6 rows. A phone leaves the small ones out: 4 columns by 8 rows.
 */
 
@@ -28,7 +28,7 @@
   grid-auto-rows: 5.5rem;
   grid-auto-flow: dense;
   gap: calc(var(--spacing) * 1);
-  margin: calc(var(--spacing) * 5) calc(50% - 50vw + var(--spacing) * 4) 0;
+  margin: calc(var(--spacing) * 5) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -73,10 +73,6 @@
   text-decoration: none;
 }
 
-.market-map__tile--picture-colour {
-  background: var(--color-tint-stage);
-}
-
 .market-map__tile:is([data-change-step="1"], [data-change-step="2"], [data-change-step="3"]) {
   --market-map-colour: var(--color-gain);
 }
@@ -91,13 +87,13 @@
 }
 
 .market-map__tile:is([data-change-step="2"], [data-change-step="-2"]) {
-  --market-map-depth: 1.2;
-  --market-map-strength: 0.09;
+  --market-map-depth: 0.9;
+  --market-map-strength: 0.08;
 }
 
 .market-map__tile:is([data-change-step="3"], [data-change-step="-3"]) {
-  --market-map-depth: 2.4;
-  --market-map-strength: 0.14;
+  --market-map-depth: 1.9;
+  --market-map-strength: 0.12;
 }
 
 .market-map .market-map__image {

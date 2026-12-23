@@ -1,0 +1,174 @@
+/* PatienceBoard: what waiting saves, item by item. The bar is the share saved, compared with the largest on the board. */
+
+.patience-board {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+/* On a phone only the sentence stays in view while the rows scroll; on a computer the whole column does. */
+.patience-board__answer {
+  display: contents;
+}
+
+.patience-board .patience-board__heading {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  letter-spacing: var(--text-body--letter-spacing);
+}
+
+.patience-board__sentence {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  order: 1;
+  margin: 0;
+  /* Room for the site header, which comes back when the visitor scrolls up. */
+  padding-block: calc(52px + var(--spacing) * 3) calc(var(--spacing) * 3);
+  background: var(--color-canvas);
+  font-size: var(--text-heading-2);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: var(--text-heading-2--letter-spacing);
+  text-wrap: balance;
+}
+
+.patience-board__sentence a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.patience-board__sentence a:hover {
+  text-decoration: underline;
+}
+
+.patience-board__prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 10);
+  order: 2;
+  margin: 0 0 calc(var(--spacing) * 5);
+}
+
+.patience-board__prices dt,
+.patience-board__note {
+  color: var(--color-ink-secondary);
+}
+
+.patience-board__prices dd {
+  margin: 0;
+  font-size: var(--text-heading-3);
+  font-weight: 600;
+}
+
+.patience-board__note {
+  margin: 0;
+}
+
+.patience-board__items {
+  order: 3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The hit area of the name covers the row. */
+.patience-board__items > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--spacing) calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: var(--radius-large);
+}
+
+.patience-board__name,
+.patience-board__choice {
+  padding: 0;
+  /* Keeps a row that gets the keyboard focus out from under the sentence. */
+  scroll-margin-block-start: calc(var(--spacing) * 40);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+}
+
+.patience-board__name::after,
+.patience-board__choice::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-large);
+}
+
+.patience-board__choice {
+  cursor: pointer;
+}
+
+.patience-board__choice[hidden],
+.patience-board[data-ready] .patience-board__name {
+  display: none;
+}
+
+.patience-board__choice:focus-visible,
+.patience-board__name:focus-visible {
+  outline: none;
+}
+
+.patience-board__choice:focus-visible::after,
+.patience-board__name:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+}
+
+.patience-board__share {
+  color: var(--color-ink-secondary);
+}
+
+.patience-board__bar {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: 8px;
+  fill: var(--color-tint-ground);
+}
+
+.patience-board__items > li:hover,
+.patience-board__items > li[data-chosen="true"] {
+  background: var(--color-tint-stage);
+}
+
+.patience-board__items > li[data-chosen="true"] .patience-board__bar {
+  fill: var(--color-ink);
+}
+
+@media (width >= 64rem) {
+  .patience-board {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: calc(var(--spacing) * 16);
+  }
+
+  .patience-board__answer {
+    position: sticky;
+    inset-block-start: calc(var(--spacing) * 24);
+    display: block;
+    align-self: start;
+  }
+
+  .patience-board__prices {
+    margin-block-start: calc(var(--spacing) * 5);
+  }
+
+  .patience-board__sentence {
+    position: static;
+    margin: calc(var(--spacing) * 3) 0;
+    padding: 0;
+    font-size: var(--text-heading-1);
+    line-height: 1.1;
+    letter-spacing: var(--text-heading-1--letter-spacing);
+  }
+}

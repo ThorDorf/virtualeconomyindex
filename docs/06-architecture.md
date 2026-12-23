@@ -327,7 +327,7 @@ connect-src 'self'; frame-ancestors 'none';
 base-uri 'self'; form-action 'self'
 ```
 
-Additional sources for advertising and consent come from `Security:ContentSecurityPolicy:Additional*Sources` and are added only when `Advertising:Enabled` is true.
+Additional sources for advertising and consent come from `Security:ContentSecurityPolicy:Additional*Sources` and are added only when an advertising network is switched on, and only on pages that can show advertising; every other page keeps the policy above. Google supports AdSense only with a nonce, which cached HTML cannot carry, or with a more permissive policy ([help page](https://support.google.com/adsense/answer/16283098), read 2026-12-23), so these sources are wide.
 
 Anti-forgery: every POST under `/account/` validates the anti-forgery token (form field, or header `RequestVerificationToken` taken from `state.json`). `/webhooks/…` is exempt and validates a provider signature instead.
 
@@ -677,6 +677,7 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 |---|---|---|---|
 | `ConnectionStrings:VirtualEconomyIndex` | string | none (secret) | MySQL connection. In production the publish workflow builds it from the GitHub secrets `DATABASE_USER` and `DATABASE_PASSWORD` (server `mysql46.unoeuro.com`, database `virtualeconomyindex_com_db`) and writes it into the published `web.config` as the environment variable `ConnectionStrings__VirtualEconomyIndex` (section 9.5) |
 | `Database:CommandTimeoutSeconds` | int | 30 | Default command timeout |
+| `Database:MaximumIdleSeconds` | int | 10 | A connection a page or job step did not use for longer is opened again before its next query |
 | `Data:BulkInsertRowsPerStatement` | int | 1000 | Rows per multi-row `INSERT` statement (TECH-3, section 2.4) |
 | `Ingestion:UserAgent` | string | see 5.1 | Sent on every outbound request |
 | `Connectors:<Name>:Enabled` | bool | false | Kill switch for polling (DATA-4) |

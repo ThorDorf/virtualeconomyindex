@@ -9,6 +9,12 @@ public sealed class ItemPriceListDefinition
     /// <summary>The place of the list among the links to the other lists.</summary>
     public int SortOrder { get; set; }
 
+    /// <summary>True when the items stand on tiles in their own colours above the table: for items people know by their looks.</summary>
+    public bool HasTiles { get; set; }
+
+    /// <summary>The file name of our own drawing that stands for the list on the start page of the game, such as <c>bone-neutral</c>.</summary>
+    public string? Drawing { get; set; }
+
     /// <summary>The colour of the list on its stage and its card: a hue step of the design system. Null takes that of the game.</summary>
     [Range(0, ItemTintColour.HueCount - 1)]
     public int? Tint { get; set; }

@@ -38,6 +38,7 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
         {
             services.AddScoped<IHigherOrLowerItemsQuery>(_ => query);
             services.AddScoped<IGameListQuery>(_ => games);
+            services.AddScoped<IGameShowpieceQuery, NoShowpieces>();
             services.AddSingleton<IGameSlugCache>(new ListedGames(games));
             services.AddSingleton<TimeProvider>(timeProvider);
         }));
@@ -410,6 +411,12 @@ public sealed partial class HigherOrLowerPageTests : IDisposable
     private sealed class ListedGames(FakeGameListQuery games) : IGameSlugCache
     {
         public bool Contains(string slug) => games.Slugs.Contains(slug);
+    }
+
+    private sealed class NoShowpieces : IGameShowpieceQuery
+    {
+        public Task<IReadOnlyList<GameShowpieceReadModel>> GetAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<GameShowpieceReadModel>>([]);
     }
 
     private sealed class FakeItemsQuery : IHigherOrLowerItemsQuery

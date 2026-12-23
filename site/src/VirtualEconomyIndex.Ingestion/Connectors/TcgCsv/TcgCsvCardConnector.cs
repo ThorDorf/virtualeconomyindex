@@ -187,7 +187,7 @@ public abstract partial class TcgCsvCardConnector(
     private static async Task<IReadOnlyList<TcgCsvCard>> ReadCardsAsync(HttpClient client, TcgCsvOptions options, TcgCsvSet set, CancellationToken cancellationToken)
     {
         await using Stream pricesBody = await GetAsync(client, FormatSetPath(options.PricesPath, options.CategoryIdentifier, set.Identifier), cancellationToken);
-        ILookup<int, TcgCsvPrice> prices = (await TcgCsvResponseParser.ParsePricesAsync(pricesBody, cancellationToken)).ToLookup(price => price.ProductIdentifier);
+        ILookup<int, TcgCsvPrice> prices = (await TcgCsvResponseParser.ParsePricesAsync(pricesBody, options.MaximumOfferToMarketPriceRatio, cancellationToken)).ToLookup(price => price.ProductIdentifier);
         if (prices.Count == 0)
         {
             return [];

@@ -10,7 +10,6 @@ using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
-using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.ShareBars;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
@@ -57,9 +56,6 @@ public sealed class MarketplaceListModel(
 
     /// <summary>The blue of the name mark; every game below has the colour of its own marketplace or item.</summary>
     private const int StageTint = 8;
-
-    /// <summary>Tiles without a picture get colours that lie far apart.</summary>
-    private const int HueStride = 5;
 
     /// <summary>The headers of the table are the links, so no choice needs a text of its own.</summary>
     private static readonly IReadOnlyList<SortChoice> Choices =
@@ -206,14 +202,14 @@ public sealed class MarketplaceListModel(
 
         var pictures = (await gameShowpieceQuery.GetAsync(cancellationToken)).ToDictionary(showpiece => showpiece.GameSlug, showpiece => showpiece.ImageSourceUrl);
         var compared = ComparedGames.Select(game => game.Slug).ToHashSet();
-        return [.. games.Select((game, position) =>
+        return [.. games.Select(game =>
         {
             var picture = pictures.GetValueOrDefault(game.GameSlug);
             return new ItemGraphTileContent(
                 game.GameName,
                 compared.Contains(game.GameSlug) ? "#" + game.GameSlug : $"/{game.GameSlug}/",
                 picture,
-                pictureColour.GetHueStep(picture) ?? position * HueStride % ItemTintColour.HueCount)
+                pictureColour.GetHueStep(picture, game.GameSlug))
             {
                 Note = game.Marketplaces.Count == 1 ? game.Marketplaces[0].Name : text["TileMarketplaces", game.Marketplaces.Count].Value,
                 ValueText = text["TilePrices", formatter.FormatCount(game.Marketplaces.Sum(place => place.PriceCount), CountContext.Table)].Value,

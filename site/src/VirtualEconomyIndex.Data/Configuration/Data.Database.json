@@ -1,6 +1,7 @@
 {
   "Database": {
     "CommandTimeoutSeconds": 30,
+    "MaximumIdleSeconds": 10,
     "MigrateAtStart": false
   }
 }

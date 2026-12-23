@@ -12,6 +12,7 @@ using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Analytics;
@@ -35,6 +36,7 @@ public sealed class HigherOrLowerModel(
     HigherOrLowerRoundReader roundReader,
     HigherOrLowerGames games,
     IGameListQuery gameListQuery,
+    IGameShowpieceQuery gameShowpieceQuery,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IAbsoluteUrlBuilder absoluteUrlBuilder,
@@ -84,6 +86,9 @@ public sealed class HigherOrLowerModel(
 
     /// <summary>The other games that can be played.</summary>
     public IReadOnlyList<HigherOrLowerPlayableGame> OtherGames { get; private set; } = [];
+
+    /// <summary><see cref="OtherGames"/> as tiles, each with an item of its game; only filled where they are shown, before and after a round.</summary>
+    public IReadOnlyList<ItemGraphTileContent> OtherGameTiles { get; private set; } = [];
 
     /// <summary>Every game with a round, the current one marked; empty while there is no other one.</summary>
     public IReadOnlyList<ChoiceItem> GameChoices { get; private set; } = [];
@@ -251,6 +256,16 @@ public sealed class HigherOrLowerModel(
 
         var playableGames = await games.GetPlayableAsync(cancellationToken);
         OtherGames = [.. playableGames.Where(playable => playable.GameSlug != GameSlug)];
+        if (OtherGames.Count > 0 && Progress is { AnswerCount: 0 } or { IsFinished: true })
+        {
+            var pictures = (await gameShowpieceQuery.GetAsync(cancellationToken)).ToDictionary(showpiece => showpiece.GameSlug, showpiece => showpiece.ImageSourceUrl);
+            OtherGameTiles = [.. OtherGames.Select(other =>
+            {
+                var picture = pictures.GetValueOrDefault(other.GameSlug);
+                return new ItemGraphTileContent(other.Name, other.Path, picture, pictureColour.GetHueStep(picture, other.GameSlug), Caption: text["PlayDaily"].Value);
+            })];
+        }
+
         GameChoices = OtherGames.Count == 0 ? [] : [.. playableGames.Select(playable => new ChoiceItem(playable.Name, playable.Path, playable.GameSlug == GameSlug))];
         FillMetadata(isStart, shortName);
         return Page();

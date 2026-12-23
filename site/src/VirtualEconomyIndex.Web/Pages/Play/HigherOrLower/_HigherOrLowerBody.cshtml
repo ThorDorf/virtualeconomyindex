@@ -2,6 +2,7 @@
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
 @using VirtualEconomyIndex.Web.Pages.Support
+<require-style name="price-duel" />
 @{
     var text = Model.Text;
     var trail = Model.Trail.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();

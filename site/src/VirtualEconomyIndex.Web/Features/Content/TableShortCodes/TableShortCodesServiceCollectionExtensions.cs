@@ -37,6 +37,7 @@ public static class TableShortCodesServiceCollectionExtensions
         services.AddScoped<ITableShortCodeSource, DataSourcesTableSource>();
         services.AddScoped<ITableShortCodeSource, CheapestTableSource>();
         services.AddScoped<ITableShortCodeSource, MostExpensiveTableSource>();
+        services.AddScoped<ITableShortCodeSource, MostExpensiveNamedTableSource>();
         services.AddScoped<ITableShortCodeSource, StatTrakPremiumTableSource>();
         services.AddScoped<ITableShortCodeSource, StatTrakPremiumByPriceTableSource>();
         services.AddScoped<ITableShortCodeSource, TrainingCostsTableSource>();

@@ -1,0 +1,83 @@
+@page "/api/docs/"
+@model VirtualEconomyIndex.Web.Pages.Company.FreeData.FreeDataModel
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.Stage
+@using VirtualEconomyIndex.Web.Pages.Company.FreeData
+@inject Microsoft.Extensions.Localization.IStringLocalizer<FreeDataModel> Text
+@functions {
+  private const int PageTint = 5;
+  private const int SecondsPerMinute = 60;
+}
+@{
+  var limits = Model.Limits;
+  var windowMinutes = limits.WindowSeconds / SecondsPerMinute;
+  var stage = new StageContent(
+    Text["Heading"].Value,
+    Lead: Text["Lead"].Value,
+    Tint: PageTint,
+    Number: Text["Number", limits.RequestsPerWindow].Value,
+    Note: Text["NumberNote", windowMinutes].Value,
+    ActionText: Text["OpenExample"].Value,
+    ActionUrl: Model.ExamplePath,
+    Trail: Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+  var addresses = new (string Address, string Answer)[]
+  {
+    ("/indexes", Text["AddressIndexes"].Value),
+    ("/indexes/{index}", Text["AddressIndex"].Value),
+    ("/indexes/{index}/values", Text["AddressIndexValues"].Value),
+    ("/indexes/{index}/history.csv", Text["AddressIndexFile"].Value),
+    ("/games", Text["AddressGames"].Value),
+    ("/games/{game}/items", Text["AddressItems", limits.DefaultPageSize, limits.MaximumPageSize].Value),
+    ("/games/{game}/items/{item}", Text["AddressItem"].Value),
+    ("/games/{game}/items/{item}/variants/{variant}/history", Text["AddressHistory", limits.ItemHistoryDays].Value),
+  };
+}
+<vc:stage content="@stage" />
+<section class="page-section prose">
+  <h2>@Text["StartHeading"]</h2>
+  <p>@Text["StartText"]</p>
+  <h3>@Text["CommandLineLabel"]</h3>
+  <pre tabindex="0"><code>@Model.CommandLineExample</code></pre>
+  <h3>@Text["BrowserLabel"]</h3>
+  <pre tabindex="0"><code>@Model.BrowserExample</code></pre>
+
+  <h2>@Text["AddressesHeading"]</h2>
+  <p>@Text["AddressesText", Model.BaseAddress]</p>
+  <table>
+    <thead><tr><th scope="col">@Text["AddressColumn"]</th><th scope="col">@Text["AnswerColumn"]</th></tr></thead>
+    <tbody>
+      @foreach (var (address, answer) in addresses)
+      {
+        <tr><td><code>@address</code></td><td>@answer</td></tr>
+      }
+    </tbody>
+  </table>
+  <p>@Text["NamesText"]</p>
+  <p>@Text["DatesText"]</p>
+
+  <h2>@Text["AnswersHeading"]</h2>
+  <p>@Text["AnswersText"]</p>
+  <h3>@Text["ItemExampleLabel"]</h3>
+  <pre tabindex="0"><code>@FreeDataExamples.Item</code></pre>
+  <p>@Text["PriceText", limits.MinimumMarketplaces, Model.PriceExpiryDays]</p>
+  <h3>@Text["HistoryExampleLabel"]</h3>
+  <pre tabindex="0"><code>@FreeDataExamples.ItemHistory</code></pre>
+  <h3>@Text["IndexExampleLabel"]</h3>
+  <pre tabindex="0"><code>@FreeDataExamples.IndexValues</code></pre>
+  <p>@Text["DaysText"]</p>
+
+  <h2>@Text["CreditHeading"]</h2>
+  <p>@Text["CreditText"]</p>
+  <pre tabindex="0"><code>@Model.CreditExample</code></pre>
+  <p>@Text["LicenceBefore"] <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">@Text["LicenceLink"]</a>.</p>
+  <p>@Text["CurrentPricesText"] <a href="/contact/">@Text["ContactLink"]</a></p>
+  <p><a href="/legal/terms/">@Text["TermsLink"]</a></p>
+
+  <h2>@Text["LimitsHeading"]</h2>
+  <p>@Text["LimitsText", limits.RequestsPerWindow, windowMinutes]</p>
+  <p>@Text["ErrorsText"]</p>
+
+  <h2>@Text["MissingHeading"]</h2>
+  <p>@Text["MissingText"]</p>
+  <p><a href="/methodology/">@Text["MethodologyLink"]</a></p>
+</section>

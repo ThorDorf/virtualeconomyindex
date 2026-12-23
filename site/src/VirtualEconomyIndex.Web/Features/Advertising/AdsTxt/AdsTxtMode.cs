@@ -2,7 +2,7 @@ namespace VirtualEconomyIndex.Web.Features.Advertising.AdsTxt;
 
 public enum AdsTxtMode
 {
-    /// <summary>Says that nobody may sell our advertising space.</summary>
+    /// <summary>The record of our Google AdSense account, or without one that nobody may sell our advertising space.</summary>
     Placeholder,
 
     /// <summary>The lines from configuration.</summary>
