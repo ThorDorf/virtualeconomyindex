@@ -1,0 +1,28 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Features.Embeds.EmbedOfferModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Features.Embeds.EmbedModule> Text
+<require-script name="copy-text" />
+<require-style name="embed-offer" />
+<section class="page-section embed-offer">
+  <details>
+    <summary><h2>@Text["Heading"]</h2><icon name="chevron-down" size="20" /></summary>
+    <p>@Text["Text"]</p>
+    <div class="embed-offer__part">
+      <label for="embed-snippet">@Text["SnippetLabel"]</label>
+      <textarea id="embed-snippet" class="embed-offer__text" rows="5" readonly spellcheck="false" aria-describedby="embed-snippet-hint">@Model.Snippet</textarea>
+      <p id="embed-snippet-hint" class="embed-offer__hint">@Text["SnippetHint"]</p>
+      <div class="embed-offer__actions">
+        <button type="button" button-variant="Secondary" data-enhance="copy-text" data-copies="embed-snippet" data-copied-text="@Text["Copied"]" hidden>@Text["Copy"]</button>
+        <a href="@Model.FramePath" rel="nofollow">@Text["Preview"]</a>
+      </div>
+    </div>
+    @if (Model.Citation is not null)
+    {
+      <div class="embed-offer__part">
+        <p class="embed-offer__label">@Text["CitationLabel"]</p>
+        <p id="embed-citation" data-citation>@Model.Citation</p>
+        <button type="button" button-variant="Secondary" data-enhance="copy-text" data-copies="embed-citation" data-copied-text="@Text["Copied"]" hidden>@Text["Copy"]</button>
+      </div>
+    }
+  </details>
+</section>

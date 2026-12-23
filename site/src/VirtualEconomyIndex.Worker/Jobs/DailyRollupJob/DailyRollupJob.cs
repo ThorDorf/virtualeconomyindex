@@ -6,8 +6,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.DailyRollupJob;
 
 /// <summary>
 /// Turns hourly rows into daily rows and writes <c>reference_price_daily</c> (architecture section 4.2; data model
-/// sections 2.2 and 3). Every run recomputes yesterday and today (UTC), so a late hourly row is picked up. Both days fit in
-/// one step. Every write is an upsert, so a repeated step or run leaves the same rows; a failure is thrown, so the runner
+/// sections 2.2 and 3). Every run recomputes yesterday and today (UTC), so a late hourly row is picked up. Today
+/// waits for a second step when yesterday took more than half of the time. Every write is an upsert, so a repeated step or run leaves the same rows; a failure is thrown, so the runner
 /// records <c>Failed</c> and the next scheduled run retries.
 /// </summary>
 public sealed partial class DailyRollupJob(
@@ -23,12 +23,27 @@ public sealed partial class DailyRollupJob(
 
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
         var yesterday = today.AddDays(-1);
-        var rowCount = await recomputer.RecomputeAsync(yesterday, today, cancellationToken).ConfigureAwait(false);
-        LogCompleted(logger, yesterday, today, 2, rowCount);
+        var todayText = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var firstDay = context.SavedState == todayText ? today : yesterday;
+        var rowCount = 0;
+        if (firstDay == yesterday)
+        {
+            var startedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
+            rowCount = await recomputer.RecomputeAsync(yesterday, yesterday, cancellationToken).ConfigureAwait(false);
+            var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
+            if (nowUtc + (nowUtc - startedAtUtc) > context.DeadlineUtc)
+            {
+                return JobStepResult.Continue(todayText, 1, 0, 1, string.Create(CultureInfo.InvariantCulture, $"Recomputed {yesterday:yyyy-MM-dd} ({rowCount} rows affected); {todayText} follows."));
+            }
+        }
+
+        rowCount += await recomputer.RecomputeAsync(today, today, cancellationToken).ConfigureAwait(false);
+        var dayCount = today.DayNumber - firstDay.DayNumber + 1;
+        LogCompleted(logger, firstDay, today, dayCount, rowCount);
         return JobStepResult.Completed(
-            2,
+            dayCount,
             0,
-            string.Create(CultureInfo.InvariantCulture, $"Recomputed 2 days ({rowCount} rows affected) of {yesterday:yyyy-MM-dd} to {today:yyyy-MM-dd}."));
+            string.Create(CultureInfo.InvariantCulture, $"Recomputed {dayCount} days ({rowCount} rows affected) of {firstDay:yyyy-MM-dd} to {todayText}."));
     }
 
     [LoggerMessage(

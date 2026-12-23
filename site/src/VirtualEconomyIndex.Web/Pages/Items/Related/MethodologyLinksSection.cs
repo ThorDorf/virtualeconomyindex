@@ -22,8 +22,15 @@ public sealed class MethodologyLinksSection(
 
     public async ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
-        var published = await contentDocuments.ListAsync(ContentType.Methodology, 1, cancellationToken);
         ArgumentNullException.ThrowIfNull(context);
+
+        if (options.Value.MethodologyArticles.TryGetValue(context.Item.Game.Slug, out var articlePath)
+            && await contentDocuments.GetByUrlPathAsync(articlePath, cancellationToken) is { } article)
+        {
+            return new MethodologyLinksModel(text["Heading"].Value, [new MethodologyLink(article.FrontMatter.Title, article.UrlPath)]);
+        }
+
+        var published = await contentDocuments.ListAsync(ContentType.Methodology, 1, cancellationToken);
         var links = (options.Value.MethodologyPathsOfGames.GetValueOrDefault(context.Item.Game.Slug) ?? options.Value.MethodologyPaths)
             .Select(path => published.FirstOrDefault(page => page.UrlPath == path))
             .OfType<ContentSummary>()
