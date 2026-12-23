@@ -37,7 +37,7 @@ public sealed partial class MoversJob(
                 ofGame = [.. ofGame.Where(candidate => ranges.ContainsKey(candidate.VariantIdentifier)).Select(candidate => candidate with { Ranges = ranges[candidate.VariantIdentifier] })];
             }
 
-            candidates.AddRange(ofGame);
+            candidates.AddRange(ofGame.Select(candidate => candidate with { MaximumChangePercent = rules.MaximumChangePercent }));
         }
 
         var lists = MoversRanking.Rank([.. games.Select(game => game.Identifier)], candidates, settings.Windows, settings.ListSize);

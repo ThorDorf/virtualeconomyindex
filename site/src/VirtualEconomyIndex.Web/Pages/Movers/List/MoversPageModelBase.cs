@@ -140,12 +140,21 @@ public abstract class MoversPageModelBase(
         var rules = options.Value.RulesOf(read.Game.Slug);
         var minimumPrice = displayFormatter.FormatPrice(rules.MinimumPrice);
         EligibilityText = rules is { MinimumTradedDays: { } tradedDays, MinimumDailyTradedValue: { } dailyValue }
-            ? text["EligibilityTradedFormat", tradedDays, displayFormatter.FormatMarketValue(dailyValue)].Value
+            ? text["EligibilityTradedFormat", tradedDays, displayFormatter.FormatMarketValue(dailyValue), minimumPrice].Value
+            : rules.MinimumTradedDays is { } daysWithTrades
+            ? text["EligibilityTradedDaysFormat", minimumPrice, daysWithTrades].Value
             : rules is { MinimumDailyTradedValue: { } tradedValue, SteadyPrices: not null }
             ? text["EligibilityOfSteadyExchangeFormat", minimumPrice, displayFormatter.FormatPrice(tradedValue)].Value
+            : rules is { MinimumMarketplaces: 1, MinimumLiquidityScore: 0 }
+            ? text["EligibilityPriceFormat", minimumPrice].Value
             : rules.MinimumMarketplaces == 1
             ? text["EligibilityOfExchangeFormat", minimumPrice, rules.MinimumLiquidityScore].Value
             : text.ForGame("EligibilityFormat", read.Game.ShortName, minimumPrice, rules.MinimumMarketplaces, rules.MinimumLiquidityScore);
+
+        if (rules is { MinimumTradedDays: not null, MinimumLiquidityScore: > 0 })
+        {
+            EligibilityText += " " + text["EligibilityLiquidityFormat", rules.MinimumLiquidityScore].Value;
+        }
 
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
