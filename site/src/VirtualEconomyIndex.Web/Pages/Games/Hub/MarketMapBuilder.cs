@@ -35,7 +35,8 @@ public sealed class MarketMapBuilder(
             return null;
         }
 
-        var known = Ranges.Where(candidate => shown.Any(item => Change(item, candidate) is not null)).ToList();
+        // While most items have no older price yet, a grey map with a few coloured tiles would say nothing.
+        var known = Ranges.Where(candidate => shown.Count(item => Change(item, candidate) is not null) * 2 >= shown.Count).ToList();
         var used = !isRangeChosen && known.Count > 0 && !known.Contains(range) ? known[^1] : range;
         if (known.Contains(used))
         {
@@ -53,7 +54,8 @@ public sealed class MarketMapBuilder(
                 candidate == ChartRangeLinks.Default ? path : path + "?" + ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(candidate),
                 candidate == used)).ToList();
 
-        return new MarketMapModel(shown.Select(item => Tile(item, used)).ToList(), choices, known.Contains(used) ? text["Caption", text["Period" + used].Value].Value : text["CaptionWithoutChanges"].Value);
+        var hasChanges = known.Contains(used);
+        return new MarketMapModel(shown.Select(item => Tile(item, hasChanges ? Change(item, used) : null)).ToList(), choices, hasChanges ? text["Caption", text["Period" + used].Value].Value : text["CaptionWithoutChanges"].Value);
     }
 
     /// <summary>Items from the cheapest to the most expensive with the quick choices of the game; null when there are too few to choose from.</summary>
@@ -140,7 +142,7 @@ public sealed class MarketMapBuilder(
         _ => item.ChangePercent90Days,
     };
 
-    private MarketMapTile Tile(MarketMapItemReadModel item, ChartRange range) => CreateTile(item.Name, item.PagePath, item.ImageSourceUrl, Change(item, range));
+    private MarketMapTile Tile(MarketMapItemReadModel item, decimal? change) => CreateTile(item.Name, item.PagePath, item.ImageSourceUrl, change);
 
     private int Step(decimal changePercent)
     {
