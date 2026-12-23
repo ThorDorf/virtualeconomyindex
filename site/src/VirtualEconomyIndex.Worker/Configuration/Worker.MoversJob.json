@@ -13,7 +13,7 @@
     "MinimumLiquidityScore": 40,
     "Games": {
       "cs2": {
-        "ConfirmedByOffersAbovePercent": 20
+        "ConfirmedByOffersAbovePercent": 0
       },
       "osrs": {
         "MinimumPrice": 1000,
@@ -72,17 +72,17 @@
       "rust": {
         "MinimumMarketplaces": 2,
         "MinimumLiquidityScore": 40,
-        "ConfirmedByOffersAbovePercent": 20
+        "ConfirmedByOffersAbovePercent": 0
       },
       "dota2": {
         "MinimumMarketplaces": 2,
         "MinimumLiquidityScore": 40,
-        "ConfirmedByOffersAbovePercent": 20
+        "ConfirmedByOffersAbovePercent": 0
       },
       "tf2": {
         "MinimumMarketplaces": 2,
         "MinimumLiquidityScore": 25,
-        "ConfirmedByOffersAbovePercent": 20
+        "ConfirmedByOffersAbovePercent": 0
       },
       "mtg": {
         "MinimumPrice": 2,
