@@ -44,7 +44,7 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
         if (options.WholePictureBaseUrls.Exists(beginning => imageKey.StartsWith(beginning, StringComparison.Ordinal)))
         {
             return !sizes.Contains(widthPixels) ? null
-                : imageKey.EndsWith(LargestPicture, StringComparison.Ordinal) ? string.Create(CultureInfo.InvariantCulture, $"{imageKey[..^LargestPicture.Length]}?size={widthPixels}")
+                : imageKey.EndsWith(LargestPicture, StringComparison.Ordinal) ? string.Create(CultureInfo.InvariantCulture, $"{imageKey[..^LargestPicture.Length]}?size={(HasSmallEnding(imageKey) ? sizes.Min() : widthPixels)}")
                 : imageKey;
         }
 
@@ -77,7 +77,9 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
     public bool IsPixelPicture(string? imageKey) => imageKey is not null && StoredPictureFolder(imageKey) is not null;
 
     public bool IsSmallPicture(string? imageKey) => imageKey is not null
-        && options.SmallPictureBaseUrls.Exists(beginning => imageKey.StartsWith(beginning, StringComparison.Ordinal));
+        && (HasSmallEnding(imageKey) || options.SmallPictureBaseUrls.Exists(beginning => imageKey.StartsWith(beginning, StringComparison.Ordinal)));
+
+    private bool HasSmallEnding(string imageKey) => options.SmallPictureEndings.Exists(ending => imageKey.EndsWith(ending, StringComparison.Ordinal));
 
     private string? StoredPictureFolder(string imageKey) =>
         options.StoredPictures.FirstOrDefault(stored => imageKey.StartsWith(stored.Value, StringComparison.Ordinal)).Key;

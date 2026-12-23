@@ -50,7 +50,7 @@ public sealed class PlayerExchangeSection(
         {
             var profit = tax.FlipProfit(bid, ask);
             var profitText = formatter.FormatSignedAmount(profit);
-            lines.Add(new(text["Flip"].Value, profit, profitText, text["FlipNote", formatter.FormatPrice(bid), formatter.FormatPrice(ask)].Value, format, IsProfit: true));
+            lines.Add(new(text["Flip"].Value, profit, profitText, text.ForGame("FlipNote", item.Game.Slug, formatter.FormatPrice(bid), formatter.FormatPrice(ask)), format, IsProfit: true));
             actions.Add(new(text["FlipAction", Math.Abs(profit) < ShortAmountStart ? profitText : (profit > 0m ? "+" : string.Empty) + Short(profit)].Value, text["FlipActionNote"].Value, PieceReckonerModel.HeadingIdentifier));
         }
 

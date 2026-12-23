@@ -16,11 +16,6 @@
   <data name="Privacy" xml:space="preserve"><value>No sign-in. Your inventory has to be public. Forgotten after an hour.</value></data>
   <data name="ExampleAlternative" xml:space="preserve"><value>Example: nine items with their total value and the change of the year</value></data>
   <data name="ExampleCaption" xml:space="preserve"><value>Example inventory, real prices</value></data>
-  <data name="ReadingHeading" xml:space="preserve"><value>Reading your items</value></data>
-  <data name="ReadingBusy" xml:space="preserve"><value>Someone else is first. You are next.</value></data>
-  <data name="Continue" xml:space="preserve"><value>Continue</value></data>
-  <data name="GameItems" xml:space="preserve"><value>{0} items</value></data>
-  <data name="GameNothing" xml:space="preserve"><value>nothing</value></data>
   <data name="PictureAlternative" xml:space="preserve"><value>{0} items worth {1}</value></data>
   <data name="Send" xml:space="preserve"><value>Send</value></data>
   <data name="CopyPicture" xml:space="preserve"><value>Copy picture</value></data>
@@ -43,4 +38,12 @@
   <data name="Problem.NotFound" xml:space="preserve"><value>Steam does not know this profile. Check the address.</value></data>
   <data name="Problem.SteamUnavailable" xml:space="preserve"><value>Steam is not answering right now. It limits how many inventories can be read. Try again in a few minutes.</value></data>
   <data name="Problem.NothingPriced" xml:space="preserve"><value>We know no price for anything in this inventory, so there is no picture to make.</value></data>
+  <data name="PlaceNext" xml:space="preserve"><value>You are next</value></data>
+  <data name="PlaceNth" xml:space="preserve"><value>Number {0} in line</value></data>
+  <data name="WaitSoon" xml:space="preserve"><value>Your picture appears here in a moment.</value></data>
+  <data name="WaitMinute" xml:space="preserve"><value>Your picture appears here in about a minute.</value></data>
+  <data name="WaitMinutes" xml:space="preserve"><value>Your picture appears here in about {0} minutes.</value></data>
+  <data name="PlayMeanwhile" xml:space="preserve"><value>Play Higher or lower while you wait</value></data>
+  <data name="Problem.LineFull" xml:space="preserve"><value>So many people are making their picture that the line is full. Try again in a quarter of an hour.</value></data>
+  <data name="InviteLead" xml:space="preserve"><value>What is your inventory worth, and what did the year do to it?</value></data>
 </root>
