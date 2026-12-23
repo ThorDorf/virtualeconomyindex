@@ -18,6 +18,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexDailyCloseJob;
 /// status <c>Live</c>.</item>
 /// <item>A <c>Live</c> index gets its <c>Daily</c> row for <c>day</c> (00:00): the value at each constituent's close of <c>day</c>
 /// through <see cref="IndexValueCalculator"/>, open, high and low from that day's hourly values, final when the quality gate passes.
+/// A larger move becomes final once the closes of the following days confirm it (<see cref="IndexDailyCloseRules.IsConfirmedMove"/>).
 /// A final row is never changed; a final close sets <c>previous_close_value</c> and writes the index tag with <c>purgesEdge</c> true.
 /// A <c>DirectValue</c> index takes its close from its provider at 00:00 of the next day.</item>
 /// <item>Constituents without a close for more than <c>Indexes:MaximumCarryForwardDays</c> end on <c>day</c>, and the remaining units are
@@ -221,6 +222,17 @@ public sealed partial class IndexDailyCloseCalculator(
         var liveMarketplaces = await store.CountLiveMarketplacesAsync(timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-staleAfterMinutes), index.IsInGameExchange, cancellationToken).ConfigureAwait(false);
         var previousFinal = await store.ReadPreviousFinalCloseAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false);
         var (passed, change) = IndexDailyCloseRules.EvaluateGate(value, coveragePercent, liveMarketplaces, previousFinal, gateOptions.Value, index.IsInGameExchange);
+        if (!passed)
+        {
+            var confirmedFrom = day.AddDays(-gateOptions.Value.ConfirmingCloses);
+            var provisional = await store.ReadProvisionalClosesAsync(index.Identifier, confirmedFrom, day, cancellationToken).ConfigureAwait(false);
+            if (IndexDailyCloseRules.IsConfirmedMove(value, day, coveragePercent, liveMarketplaces, provisional, gateOptions.Value, index.IsInGameExchange))
+            {
+                await store.ConfirmClosesAsync(index.Identifier, confirmedFrom, day, cancellationToken).ConfigureAwait(false);
+                LogConfirmed(logger, index.Slug, confirmedFrom);
+                passed = true;
+            }
+        }
 
         await store.UpsertDailyCloseAsync(
             new DailyCloseRow(index.Identifier, day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), value, open, high, low, coveragePercent, constituentCount, passed),
@@ -308,6 +320,9 @@ public sealed partial class IndexDailyCloseCalculator(
 
     [LoggerMessage(EventId = 7, Level = LogLevel.Warning, Message = "Index {IndexSlug}: no close of {Day:yyyy-MM-dd} to rebalance at.")]
     private static partial void LogNoCloseForRebalance(ILogger logger, string indexSlug, DateOnly day);
+
+    [LoggerMessage(EventId = 9, Level = LogLevel.Information, Message = "Index {IndexSlug}: the larger move of {Day:yyyy-MM-dd} is confirmed by the closes after it; its provisional closes are final.")]
+    private static partial void LogConfirmed(ILogger logger, string indexSlug, DateOnly day);
 
     [LoggerMessage(EventId = 8, Level = LogLevel.Critical, Message = "Index {IndexSlug}: the daily close of {Day:yyyy-MM-dd} failed.")]
     private static partial void LogFailed(ILogger logger, Exception exception, string indexSlug, DateOnly day);

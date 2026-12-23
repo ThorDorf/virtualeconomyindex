@@ -52,6 +52,19 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
         LIMIT 1
         """;
 
+    private const string ProvisionalStatement = """
+        SELECT period_start_utc, value, coverage_percent FROM index_values
+        WHERE index_identifier = @indexIdentifier AND granularity = 'Daily' AND is_final = 0
+            AND period_start_utc >= @fromDayStartUtc AND period_start_utc < @dayStartUtc
+        ORDER BY period_start_utc
+        """;
+
+    private const string ConfirmStatement = """
+        UPDATE index_values SET is_final = 1
+        WHERE index_identifier = @indexIdentifier AND granularity = 'Daily' AND is_final = 0
+            AND period_start_utc >= @fromDayStartUtc AND period_start_utc < @dayStartUtc
+        """;
+
     private const string LiveMarketplacesStatement = """
         SELECT COUNT(*) FROM marketplaces AS marketplace
         WHERE marketplace.is_displayed = 1 AND marketplace.marketplace_type <> 'PriceAggregator' AND (marketplace.marketplace_type = 'InGameExchange') = @isInGameExchange AND EXISTS (
@@ -136,6 +149,27 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
     {
         var rows = await ReadAsync(PreviousFinalStatement, command => AddDay(command, indexIdentifier, day), reader => reader.GetDecimal(0), cancellationToken).ConfigureAwait(false);
         return rows.Count == 0 ? null : rows[0];
+    }
+
+    public async Task<IReadOnlyList<ProvisionalDailyClose>> ReadProvisionalClosesAsync(short indexIdentifier, DateOnly fromDay, DateOnly day, CancellationToken cancellationToken) =>
+        await ReadAsync(
+            ProvisionalStatement,
+            command =>
+            {
+                AddDay(command, indexIdentifier, day);
+                command.Parameters.AddWithValue("@fromDayStartUtc", fromDay.ToDateTime(TimeOnly.MinValue));
+            },
+            reader => new ProvisionalDailyClose(DateOnly.FromDateTime(reader.GetDateTime(0)), reader.GetDecimal(1), reader.GetDecimal(2)),
+            cancellationToken).ConfigureAwait(false);
+
+    public async Task ConfirmClosesAsync(short indexIdentifier, DateOnly fromDay, DateOnly day, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = ConfirmStatement;
+        AddDay(command, indexIdentifier, day);
+        command.Parameters.AddWithValue("@fromDayStartUtc", fromDay.ToDateTime(TimeOnly.MinValue));
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<int> CountLiveMarketplacesAsync(DateTime seenSinceUtc, bool isInGameExchange, CancellationToken cancellationToken)

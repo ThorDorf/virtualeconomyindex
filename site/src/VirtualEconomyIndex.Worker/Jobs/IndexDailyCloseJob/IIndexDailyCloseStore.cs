@@ -16,6 +16,12 @@ public interface IIndexDailyCloseStore
     /// <summary>The newest final <c>Daily</c> value before <paramref name="day"/>.</summary>
     Task<decimal?> ReadPreviousFinalCloseAsync(short indexIdentifier, DateOnly day, CancellationToken cancellationToken);
 
+    /// <summary>The provisional <c>Daily</c> rows from <paramref name="fromDay"/> up to the day before <paramref name="day"/>.</summary>
+    Task<IReadOnlyList<ProvisionalDailyClose>> ReadProvisionalClosesAsync(short indexIdentifier, DateOnly fromDay, DateOnly day, CancellationToken cancellationToken);
+
+    /// <summary>Makes the provisional <c>Daily</c> rows from <paramref name="fromDay"/> up to the day before <paramref name="day"/> final.</summary>
+    Task ConfirmClosesAsync(short indexIdentifier, DateOnly fromDay, DateOnly day, CancellationToken cancellationToken);
+
     /// <summary>Displayed marketplaces with a summary seen at or after <paramref name="seenSinceUtc"/>.</summary>
     Task<int> CountLiveMarketplacesAsync(DateTime seenSinceUtc, bool isInGameExchange, CancellationToken cancellationToken);
 
