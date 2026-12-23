@@ -16,8 +16,8 @@ machine-assisted: true
 
 What is a rare skin, a trading card or a pile of game gold worth today? We show the price, where it comes from and how it has moved.
 
-- {{count:items}} items
-- {{count:marketplaces}} marketplaces
+- **{{count:items}}** items
+- **{{count:marketplaces}}** marketplaces
 
 ## Neutral
 
@@ -31,6 +31,6 @@ Every number names its source and its time. Every [method](/methodology/) is pub
 
 ## Who runs it
 
-Virtual Economy Index, `contact@virtualeconomyindex.com`. The texts are by our [editorial team](/authors/editorial-team/). Some are drafted with a language model from our own data, checked automatically before they appear and reviewed afterwards.
+Virtual Economy Index, [contact@virtualeconomyindex.com](mailto:contact@virtualeconomyindex.com). The texts are by our [editorial team](/authors/editorial-team/). Some are drafted with a language model from our own data, checked automatically before they appear and reviewed afterwards.
 
 Questions, corrections or press? Go to the [contact page](/contact/).

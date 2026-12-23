@@ -9,4 +9,5 @@ public enum SearchDocumentType
     Index,
     Content,
     Game,
+    ItemList,
 }

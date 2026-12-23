@@ -61,7 +61,7 @@ public sealed class CollectionListModel(
         }
 
         var read = await collectionListQuery.GetAsync(gameSlug, cancellationToken);
-        if (read is null)
+        if (read is not { Collections.Count: > 0 })
         {
             return NotFound();
         }

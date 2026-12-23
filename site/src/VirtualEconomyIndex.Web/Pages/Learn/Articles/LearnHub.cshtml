@@ -9,10 +9,12 @@
 {
     <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="/" />
 }
-@foreach (var group in Model.Groups)
-{
-    <section class="page-section text-group editorial-shelf" aria-labelledby="@group.Identifier">
-        <h2 id="@group.Identifier">@(group.Game?.Name ?? Text["AllGames"].Value)</h2>
-        <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="group.Entries" />
-    </section>
-}
+<div class="editorial-shelves">
+    @foreach (var group in Model.Groups)
+    {
+        <section class="page-section text-group editorial-shelf" aria-labelledby="@group.Identifier">
+            <h2 id="@group.Identifier">@(group.Game?.Name ?? Text["AllGames"].Value)</h2>
+            <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="group.Entries" />
+        </section>
+    }
+</div>

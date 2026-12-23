@@ -42,6 +42,8 @@
   <data name="CategoryValue" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="OtherCategory" xml:space="preserve"><value>Other</value></data>
   <data name="ResultLinkText" xml:space="preserve"><value>Anyone with the link to this page can open it for {0} hours. It does not show whose inventory it is.</value></data>
+  <data name="CopyLinkButton" xml:space="preserve"><value>Copy link</value></data>
+  <data name="LinkCopied" xml:space="preserve"><value>Link copied</value></data>
   <data name="TopHeading" xml:space="preserve"><value>Most valuable items</value></data>
   <data name="QuantityNote" xml:space="preserve"><value>{0} of them, {1} together</value></data>
   <data name="HoldingsHeading" xml:space="preserve"><value>Everything in it</value></data>
@@ -53,14 +55,4 @@
   <data name="NotPriced" xml:space="preserve"><value>Not priced</value></data>
   <data name="RowsLeftOut" xml:space="preserve"><value>The table shows the {0} entries worth most and leaves out {1}.</value></data>
   <data name="StorageUnits" xml:space="preserve"><value>Items inside storage units are not included: Steam does not show them to anyone but the owner. Applied stickers and low floats are not priced either.</value></data>
-  <data name="HowItWorks" xml:space="preserve"><value>You enter a Steam profile. We read its public Counter-Strike 2 inventory, look up each item by its market name and multiply the quantity by the reference price: the typical price across the marketplaces we compare. A profile is read at most once an hour.</value></data>
-  <data name="WorkedExample" xml:space="preserve"><value>An inventory holds two cases at $0.90 each, one skin at $31.20 and one sticker without a price. The total is 2 × $0.90 + $31.20 = $33.00. It has 4 items: 3 with a price and 1 without.</value></data>
-  <data name="Question1" xml:space="preserve"><value>Does my inventory have to be public?</value></data>
-  <data name="Answer1" xml:space="preserve"><value>Yes. We never ask you to sign in, so we see what every visitor of your Steam profile sees. If the inventory is private, the page explains how to make it public.</value></data>
-  <data name="Question2" xml:space="preserve"><value>Which price do you use?</value></data>
-  <data name="Answer2" xml:space="preserve"><value>The reference price: the median of the lowest asks of the marketplaces we compare. It is what an item typically costs, not what you would receive after the fees of a sale.</value></data>
-  <data name="Question3" xml:space="preserve"><value>Do you store my inventory?</value></data>
-  <data name="Answer3" xml:space="preserve"><value>The result is kept for 24 hours so that its link works, and is then deleted. The link holds a random code, never your profile.</value></data>
-  <data name="Question4" xml:space="preserve"><value>Why are some items not priced?</value></data>
-  <data name="Answer4" xml:space="preserve"><value>Medals, coins and other items that cannot be sold have no price. Rare items can lack one when no marketplace we compare has an offer. They are counted, but not in the total.</value></data>
 </root>

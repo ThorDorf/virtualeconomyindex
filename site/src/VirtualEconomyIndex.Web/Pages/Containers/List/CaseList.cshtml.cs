@@ -94,7 +94,7 @@ public sealed class CaseListModel(
             _ => ContainerListSort.ReleasedOnDescending,
         };
         var read = await containerListQuery.GetAsync(gameSlug, order, new PagedRequest(pageNumber, pageSize), cancellationToken);
-        if (read is null || PaginationWindow.Create(pageNumber, read.TotalCount, pageSize) is not { } window)
+        if (read is not { TotalCount: > 0 } || PaginationWindow.Create(pageNumber, read.TotalCount, pageSize) is not { } window)
         {
             return NotFound();
         }

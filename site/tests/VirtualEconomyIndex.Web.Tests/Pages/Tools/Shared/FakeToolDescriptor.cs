@@ -16,11 +16,5 @@ internal sealed class FakeToolDescriptor(string gameSlug, string toolSlug, int o
 
     public int Order { get; } = order;
 
-    public IReadOnlyList<string> RelatedToolSlugs { get; init; } = [];
-
-    public IReadOnlyList<string> RelatedGlossarySlugs { get; init; } = [];
-
-    public string? MethodologySlug { get; init; }
-
     public DateOnly LastModifiedOn => new(2026, 12, 19);
 }

@@ -1,4 +1,5 @@
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
+using VirtualEconomyIndex.Domain.Calculators.SteamMarketFee;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Pages.EditorialBlocks.Figures;
 
@@ -12,6 +13,10 @@ namespace VirtualEconomyIndex.Web.Features.Content.FigureShortCodes;
 public sealed class FigureShortCodeResolver(IMarketplaceListQuery marketplaceListQuery) : IShortCodeResolver
 {
     private const string SellerFeesName = "seller-fees";
+    private const string SteamFeeName = "steam-fee";
+
+    /// <summary>The 10 dollars of the figure's title.</summary>
+    private const long SteamFeeExampleCents = 10_00;
 
     /// <summary>The figures by the name a text uses.</summary>
     public static IReadOnlyDictionary<string, string> PartialPaths { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
@@ -23,7 +28,7 @@ public sealed class FigureShortCodeResolver(IMarketplaceListQuery marketplaceLis
         ["reference-price"] = "~/Pages/EditorialBlocks/Figures/_ReferencePrice.cshtml",
         ["spread"] = "~/Pages/EditorialBlocks/Figures/_Spread.cshtml",
         ["data-freshness"] = "~/Pages/EditorialBlocks/Figures/_DataFreshness.cshtml",
-        ["steam-fee"] = "~/Pages/EditorialBlocks/Figures/_SteamFee.cshtml",
+        [SteamFeeName] = "~/Pages/EditorialBlocks/Figures/_SteamFee.cshtml",
         [SellerFeesName] = "~/Pages/EditorialBlocks/Figures/_SellerFees.cshtml",
     };
 
@@ -42,9 +47,12 @@ public sealed class FigureShortCodeResolver(IMarketplaceListQuery marketplaceLis
         }
 
         var name = invocation.Arguments[0];
-        object? model = name == SellerFeesName
-            ? SellerFees.Create((await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces)
-            : name;
+        object? model = name switch
+        {
+            SellerFeesName => SellerFees.Create((await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces),
+            SteamFeeName => SteamMarketFeeCalculator.FromBuyerPrice(SteamFeeExampleCents, SteamMarketFeeRates.Default),
+            _ => name,
+        };
         return model is null ? null : new BlockShortCodeResult(path, model);
     }
 }

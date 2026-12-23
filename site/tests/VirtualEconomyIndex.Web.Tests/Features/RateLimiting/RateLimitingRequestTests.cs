@@ -48,6 +48,7 @@ public sealed class RateLimitingRequestTests
     [InlineData("/health")]
     [InlineData("/jobs/run")]
     [InlineData("/jobs/run/")]
+    [InlineData("/webhooks/discord/interactions/")]
     public async Task Health_and_jobs_run_are_never_limited_by_Pages(string path)
     {
         using var factory = CreateFactory(1);

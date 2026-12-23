@@ -20,14 +20,14 @@ public sealed class WarframeHistoryLevelTests
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.Warframe.json"))
             .Build();
         var options = configuration.GetSection(HistoryBackcastJobOptions.SectionName).Get<HistoryBackcastJobOptions>()!;
-        var firstDay = new DateOnly(2026, 12, 14);
-        var points = Enumerable.Range(0, 8).Select(day =>
+        var firstDay = new DateOnly(2026, 12, 10);
+        var points = Enumerable.Range(0, 12).Select(day =>
             new BackcastSourcePoint(1, SourceName, firstDay.AddDays(day), SourcePriceKind.AverageSale, 21m, SourcePriceDaily.GameCurrencyCode, 38));
         var rates = new Dictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>> { [SourcePriceDaily.GameCurrencyCode] = [] };
-        var close = new FirstOwnClose(firstDay.AddDays(7), 15m);
+        var close = new FirstOwnClose(firstDay.AddDays(11), 15m);
 
         var days = HistoryBackcastSeries.Create(1, points, close, close.Day.AddDays(1), rates, options, out _);
 
-        Assert.Equal(Enumerable.Repeat(15m, 7), days.Select(day => day.Price));
+        Assert.Equal(Enumerable.Repeat(15m, 11), days.Select(day => day.Price));
     }
 }

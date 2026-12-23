@@ -1,5 +1,4 @@
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
-using VirtualEconomyIndex.Web.Components.CalculatorLayout;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
@@ -30,7 +29,7 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
     /// <summary>The literal slug of the tool, the same as <see cref="IToolDescriptor.ToolSlug"/>.</summary>
     public abstract string ToolSlug { get; }
 
-    /// <summary>The descriptor of this tool; set by <see cref="PrepareToolPage"/>.</summary>
+    /// <summary>The descriptor of this tool; set by <see cref="PrepareToolPageAsync"/>.</summary>
     public IToolDescriptor? Descriptor { get; private set; }
 
     public bool HasFieldErrors => fieldErrors.Count > 0;
@@ -44,12 +43,6 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
     /// canonical path, indexable, breadcrumb, cache tag <c>prices:{gameIdentifier}</c>) and returns <see langword="null"/>.
     /// The game list is read through a cached query that the route constraint has already loaded.
     /// </summary>
-    protected IActionResult? PrepareToolPage()
-    {
-        return PrepareToolPageAsync(CancellationToken.None).GetAwaiter().GetResult();
-    }
-
-    /// <summary>The asynchronous form of <see cref="PrepareToolPage"/>.</summary>
     protected async Task<IActionResult?> PrepareToolPageAsync(CancellationToken cancellationToken)
     {
         var descriptor = Context.Catalogue.Find(GameSlug, ToolSlug);
@@ -78,6 +71,7 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
             new BreadcrumbEntry(Context.SharedLocalizer["BreadcrumbTools"].Value, $"/{GameSlug}/tools/"),
             new BreadcrumbEntry(toolLocalizer[descriptor.TitleResourceKey].Value, null),
         ];
+        OtherTools = await Context.Cards.GetAsync(GameSlug, ToolSlug, cancellationToken);
         return null;
     }
 
@@ -99,13 +93,29 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
         ViewData[LayoutViewDataKeys.PageType] = PageType;
     }
 
-    /// <summary>What the calculator layout prints around the tool: keys <c>Heading</c> and <c>Purpose</c>, its colour and the trail.</summary>
-    public CalculatorLayoutModel BuildCalculatorLayout() => new(
+    /// <summary>The cards of the other tools of the game; set by <see cref="PrepareToolPageAsync"/>.</summary>
+    public IReadOnlyList<ToolCard> OtherTools { get; private set; } = [];
+
+    /// <summary>What the tool layout prints around the tool: keys <c>Heading</c> and <c>Purpose</c>, the trail and the other tools.</summary>
+    /// <param name="tint">The colour of the ground, usually that of the item on it; null for the colour of the tool.</param>
+    /// <param name="answer">The answer, or null when a value is wrong.</param>
+    public ToolFrame BuildFrame(int? tint, ToolAnswer? answer) => new(
         toolLocalizer!["Heading"].Value,
         toolLocalizer["Purpose"].Value,
-        Tint: Descriptor!.Tint,
-        Breadcrumb: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
-        UpdatedAtUtc: Metadata.ContentModifiedAtUtc);
+        Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
+        tint ?? Descriptor!.Tint,
+        answer,
+        OtherTools);
+
+    /// <summary>Forgets every recorded message, before a page tries its next example.</summary>
+    protected void ForgetFieldErrors()
+    {
+        fieldErrors.Clear();
+        ModelState.Clear();
+    }
+
+    /// <summary>A text of the tool's own resource file.</summary>
+    protected string Localise(string resourceKey, params object[] arguments) => toolLocalizer![resourceKey, arguments].Value;
 
     /// <summary>
     /// Records a message beside the input <paramref name="fieldName"/>. The text is read from the resource file of the tool
