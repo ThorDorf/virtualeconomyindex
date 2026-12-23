@@ -14,6 +14,7 @@ using VirtualEconomyIndex.Web.Pages.Indexes.Index;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 using VirtualEconomyIndex.Web.Pages.Play.OnePriceIsALie;
 using VirtualEconomyIndex.Web.Pages.Play.ThisOrThat;
+using VirtualEconomyIndex.Web.Pages.Play.TradeOffer;
 
 namespace VirtualEconomyIndex.Web.Features.ShareCards;
 
@@ -27,6 +28,7 @@ public sealed class ShareCardFactory(
     IOptions<HigherOrLowerOptions> higherOrLowerOptions,
     IOptions<ThisOrThatOptions> thisOrThatOptions,
     IOptions<OnePriceIsALieOptions> onePriceIsALieOptions,
+    IOptions<TradeOfferOptions> tradeOfferOptions,
     IPriceHistoryQuery priceHistoryQuery,
     IndexChartDataFactory indexChartDataFactory,
     IndexPageBodyBuilder indexPageBodyBuilder,
@@ -49,6 +51,9 @@ public sealed class ShareCardFactory(
 
     /// <summary>A violet.</summary>
     private const int OnePriceIsALieHueStep = 10;
+
+    /// <summary>A green.</summary>
+    private const int TradeOfferHueStep = 5;
 
     /// <summary>The card of an item, or null when it has no served page or no price.</summary>
     public async Task<ShareCardModel?> ForItemAsync(string gameSlug, string itemSlug, CancellationToken cancellationToken)
@@ -158,6 +163,22 @@ public sealed class ShareCardFactory(
                 text["OnePriceIsALieGames"].Value,
                 text["HigherOrLowerNote"].Value,
                 OnePriceIsALieHueStep,
+                marks);
+
+    /// <summary>The card of a finished round of "Trade offer", or null when the result is not one of them.</summary>
+    public ShareCardModel? ForTradeOffer(string result) =>
+        HigherOrLowerResult.TryRead(result, tradeOfferOptions.Value.QuestionCount) is not { } marks
+            ? null
+            : new ShareCardModel(
+                text["TradeOfferTitle"].Value,
+                text["HigherOrLowerScore", marks.Count(mark => mark), marks.Count].Value,
+                null,
+                null,
+                string.Empty,
+                [],
+                text["ThisOrThatGames"].Value,
+                text["HigherOrLowerNote"].Value,
+                TradeOfferHueStep,
                 marks);
 
     private async Task<ShareCardModel> ForVariantAsync(
