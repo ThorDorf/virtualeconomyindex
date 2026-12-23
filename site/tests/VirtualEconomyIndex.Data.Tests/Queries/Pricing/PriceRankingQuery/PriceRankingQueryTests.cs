@@ -40,6 +40,16 @@ public sealed class PriceRankingQueryTests(DatabaseFixture fixture)
     }
 
     [Fact]
+    public async Task A_part_of_the_name_keeps_only_the_items_of_that_name()
+    {
+        var named = (await GetAsync(Request with { NamePart = "redline" }))!;
+
+        Assert.Contains(named.Rows, row => row.ItemSlug == "ak-47-redline");
+        Assert.All(named.Rows, row => Assert.Contains("redline", row.ItemSlug, StringComparison.Ordinal));
+        Assert.Empty((await GetAsync(Request with { NamePart = "no-such-name" }))!.Rows);
+    }
+
+    [Fact]
     public async Task A_price_from_too_few_marketplaces_is_left_out()
     {
         Assert.All((await GetAsync(Request with { MinimumMarketplaceCount = 3 }))!.Rows, row => Assert.True(row.MarketplaceCount >= 3));
