@@ -72,12 +72,8 @@
 }
 
 .budget-row__slider {
-  display: block;
   width: min(100%, 36rem);
-  height: 44px;
   margin: calc(var(--spacing) * 8) auto 0;
-  accent-color: var(--color-ink);
-  cursor: grab;
 }
 
 .budget-row__slider[hidden] {
