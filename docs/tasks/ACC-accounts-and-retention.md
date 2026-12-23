@@ -1146,6 +1146,8 @@ Parallel work: after ACC-010 the sign-in tasks ACC-011 to ACC-013 own separate f
 
 **Goal.** Queued inventory reads are fetched, matched to variants and valued; with this job the inventory fetch works end to end.
 
+**Changed on 2026-12-23 (project manager).** The public tool "Inventory value" (TLS-016) no longer waits for this job: it reads Steam while its visitor waits, one inventory at a time, with the limit `SteamInventory:MaximumReadSeconds`. TECH-4 is about background work and stays as it is. This job is needed only for reads that belong to a portfolio (step 5); it must claim only rows with a `portfolio_identifier`.
+
 **Steps.**
 1. Schedule `IntervalSeconds` 5, which in practice means every `/jobs/run` call (TECH-4), so a queued fetch starts within about 5 minutes; skipped while `Features:InventoryValue` is false. Each step claims up to 5 `Queued` rows with `FOR UPDATE SKIP LOCKED` and set `Fetching`.
 2. A row with `steam_identifier` `pending`: resolve the profile name with `ISteamInventoryClient`; not found ends the row as `NotFound`. If a `Done` row of the same identifier and game younger than `Inventory:CacheMinutes` exists, copy its result instead of fetching.
