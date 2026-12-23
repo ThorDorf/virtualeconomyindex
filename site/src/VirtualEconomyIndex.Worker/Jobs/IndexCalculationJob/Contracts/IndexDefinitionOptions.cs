@@ -54,6 +54,12 @@ public sealed class IndexDefinitionOptions
     /// <summary><c>BaseDateUtc</c>: the earliest base date as <c>yyyy-MM-dd</c>; empty keeps the index switched off. The first constitution stores the day it happens.</summary>
     public string? BaseDateUtc { get; set; }
 
+    /// <summary>
+    /// <c>FirstCloseDate</c>, for an index with a direct value only: the first day whose daily close counted everything, as
+    /// <c>yyyy-MM-dd</c>. Daily closes of earlier days are removed; empty keeps every close.
+    /// </summary>
+    public DateOnly? FirstCloseDate { get; set; }
+
     /// <summary>True when <see cref="Weighting"/> is <see cref="DirectValueWeighting"/> (any letter case, as the configuration sync job reads it).</summary>
     public bool IsDirectValue => string.Equals(Weighting?.Trim(), DirectValueWeighting, StringComparison.OrdinalIgnoreCase);
 

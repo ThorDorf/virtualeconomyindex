@@ -15,4 +15,13 @@ internal interface IIndexCalculationStore
     /// stored value, coverage, constituent count or current value changed, so that the caller writes the cache tag only then.
     /// </summary>
     Task<bool> WriteHourlyValueAsync(HourlyIndexValue value, CancellationToken cancellationToken);
+
+    /// <summary>Deletes the <c>Daily</c> values of one index before <paramref name="firstCloseDate"/>. Returns true when there were any.</summary>
+    Task<bool> DeleteDailyClosesBeforeAsync(short indexIdentifier, DateOnly firstCloseDate, CancellationToken cancellationToken);
+
+    /// <summary>The newest final daily close of one index, or null.</summary>
+    Task<decimal?> ReadNewestFinalCloseAsync(short indexIdentifier, CancellationToken cancellationToken);
+
+    /// <summary>Sets <c>indexes.previous_close_value</c>; null shows no change. Returns true when it was different.</summary>
+    Task<bool> SetPreviousCloseAsync(short indexIdentifier, decimal? previousClose, CancellationToken cancellationToken);
 }
