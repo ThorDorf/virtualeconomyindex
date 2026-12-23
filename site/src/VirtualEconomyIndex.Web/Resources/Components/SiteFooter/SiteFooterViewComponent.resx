@@ -30,6 +30,7 @@
   <data name="OperatorRegistration" xml:space="preserve"><value></value></data>
   <data name="OperatorAddress" xml:space="preserve"><value>contact@virtualeconomyindex.com</value></data>
   <data name="Copyright" xml:space="preserve"><value>© {0}</value></data>
+  <data name="HistoryCredit.hypixel-skyblock" xml:space="preserve"><value>Older SkyBlock prices by {0}</value><comment>On every page, because graphs of this game also stand on pages about all games. {0} the name of the source.</comment></data>
   <data name="ChartsByTradingView" xml:space="preserve"><value>Charts by TradingView</value></data>
   <data name="Disclaimergw2" xml:space="preserve"><value>virtualeconomyindex.com is a price index. It is not affiliated with, endorsed by or sponsored by ArenaNet or NCSOFT. Guild Wars 2 is a trademark of NCSOFT Corporation. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.</value></data>
   <data name="Disclaimerwarframe" xml:space="preserve"><value>virtualeconomyindex.com is a price index. It is not affiliated with, endorsed by or sponsored by Digital Extremes or warframe.market. Warframe is a trademark of Digital Extremes Ltd. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.</value></data>

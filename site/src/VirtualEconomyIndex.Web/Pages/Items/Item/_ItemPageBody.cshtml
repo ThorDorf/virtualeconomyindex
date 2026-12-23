@@ -6,6 +6,7 @@
 @using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Pages.Items.Provenance
+@inject VirtualEconomyIndex.Web.Features.ImportedHistory.ImportedHistoryRules ImportedHistory
 @inject IDisplayFormatter Format
 @inject EndpointDataSource Endpoints
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Item.ItemModel> Text
@@ -152,6 +153,10 @@
         @if (Model.PriceSourceUrl is not null)
         {
           <span>@Text["PriceSourceLead." + item.Game.Slug] <a href="@Model.PriceSourceUrl">@Text["PriceSourceName." + item.Game.Slug]</a></span>
+        }
+        @if (ImportedHistory.CreditOf(item.Game.Slug) is { } historyCredit)
+        {
+          <span>@Text["OlderDaysBy"] <a href="@historyCredit.Url">@historyCredit.Name</a></span>
         }
         @if (Model.SeasonDay is not null)
         {
