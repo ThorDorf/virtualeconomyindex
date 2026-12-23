@@ -3,6 +3,7 @@
 @using VirtualEconomyIndex.Web.Components.ItemTint
 @using VirtualEconomyIndex.Web.Features.Accounts
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.AlertListModel> Text
+<require-style name="account-page" />
 <header class="page-header">
   <h1>@Text["Heading"]</h1>
   @if (Model.Entries.Count == 0)

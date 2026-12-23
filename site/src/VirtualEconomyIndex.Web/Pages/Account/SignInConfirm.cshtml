@@ -2,6 +2,7 @@
 @model VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel
 @using VirtualEconomyIndex.Web.Features.Accounts
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel> Text
+<require-style name="account-page" />
 @{
   Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> form = @<form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.SignInConfirm">
     <input type="hidden" name="@VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel.TokenParameter" value="@Model.Token">
