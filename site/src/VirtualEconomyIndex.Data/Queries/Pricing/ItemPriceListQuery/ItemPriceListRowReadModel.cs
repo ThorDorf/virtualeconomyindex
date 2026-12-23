@@ -20,6 +20,9 @@ public sealed record ItemPriceListRowReadModel(
     decimal? DailyValue,
     IReadOnlyList<ItemPriceListCloseReadModel> Closes)
 {
+    /// <summary>The daily closes of the last 30 days, oldest first; every row has them.</summary>
+    public IReadOnlyList<decimal> MonthCloses { get; init; } = [];
+
     public decimal? ChangeMonthPercent => ChangePercent(PriceMonthAgo);
 
     public decimal? ChangeWindowPercent => ChangePercent(PriceBeforeWindow);

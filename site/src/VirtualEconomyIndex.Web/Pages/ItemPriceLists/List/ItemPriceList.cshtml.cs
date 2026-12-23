@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -24,6 +25,7 @@ namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 public sealed class ItemPriceListModel(
     ItemPriceListReader reader,
     ItemPriceListViewBuilder viewBuilder,
+    ExchangeBoardBuilder boardBuilder,
     ItemPriceListMethodComparer methodComparer,
     ItemPriceListRecipeComparisonBuilder recipeComparisonBuilder,
     IPagePatternBuilder pagePatternBuilder,
@@ -36,8 +38,14 @@ public sealed class ItemPriceListModel(
 
     public ItemPriceListView View { get; private set; } = null!;
 
+    /// <summary>The most traded items as a board in place of the table; null for a list of named items.</summary>
+    public ExchangeBoardContent? Board { get; private set; }
+
     /// <summary>The training methods side by side; null for a list without them.</summary>
     public ItemPriceListMethodComparison? Methods { get; private set; }
+
+    /// <summary>The experience of the highest level, by which the level bar scales the costs.</summary>
+    public int ExperienceForHighestLevel { get; private set; }
 
     public string TableHeading { get; private set; } = string.Empty;
 
@@ -69,6 +77,7 @@ public sealed class ItemPriceListModel(
         }
 
         View = viewBuilder.Build(gameSlug, listSlug, list);
+        Board = boardBuilder.Build(gameSlug, listSlug, list);
         Methods = await methodComparer.CompareAsync(gameSlug, listSlug, list, cancellationToken);
         if (Methods?.Lead is { } lead)
         {
@@ -87,6 +96,7 @@ public sealed class ItemPriceListModel(
         var lastDate = new DateTimeOffset(list.LastDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
         var game = options.Value.Games[gameSlug];
         GameSlug = gameSlug;
+        ExperienceForHighestLevel = game.ExperienceForHighestLevel;
         NextStages = await BuildNextStagesAsync(gameSlug, listSlug, game, cancellationToken);
         var listNote = text.ForGame(listSlug + ".Note", gameSlug, game.Lists[listSlug].ExperienceMultiplier, game.ExperienceForHighestLevel.ToString("N0", CultureInfo.InvariantCulture));
         SourceUrl = game.SourceUrl;
@@ -130,14 +140,13 @@ public sealed class ItemPriceListModel(
         {
             if (await reader.ReadAsync(gameSlug, nextSlug, cancellationToken) is { Rows.Count: > 0 } next)
             {
-                // The first keeps the colour of the game, the second is neutral, so that the two stand apart.
                 var stage = viewBuilder.BuildNextStage(gameSlug, nextSlug, next);
                 if ((await methodComparer.CompareAsync(gameSlug, nextSlug, next, cancellationToken))?.Lead is { } lead)
                 {
                     stage = recipeComparisonBuilder.WithLead(stage, lead);
                 }
 
-                stages.Add(stages.Count == 0 ? stage : stage with { Tint = null });
+                stages.Add(stage);
             }
         }
 

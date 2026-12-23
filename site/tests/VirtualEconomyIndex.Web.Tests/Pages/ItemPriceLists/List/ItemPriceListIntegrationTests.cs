@@ -77,6 +77,30 @@ public sealed class ItemPriceListIntegrationTests(DatabaseFixture fixture) : IAs
     }
 
     [Fact]
+    public async Task The_page_of_the_game_opens_with_the_board_and_a_card_for_every_other_list()
+    {
+        await ExecuteAsync("UPDATE games SET is_released = 1 WHERE slug = 'osrs'");
+        await ExecuteAsync("""
+            INSERT INTO source_price_daily (variant_identifier, source_name, price_date, price_kind, price_amount, currency_code, volume, imported_at_utc)
+                WITH RECURSIVE days AS (SELECT 1 AS day UNION ALL SELECT day + 1 FROM days WHERE day < 30)
+                SELECT 900001, 'RuneScapeWiki', DATE_SUB(DATE(UTC_TIMESTAMP()), INTERVAL day DAY), 'AverageSale', 4000, 'XXX', 1000, UTC_TIMESTAMP() FROM days;
+            """);
+
+        var (status, html) = await GetAsync("/osrs/");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        var main = new HtmlParser().ParseDocument(html).QuerySelector("main")!;
+        var board = main.QuerySelector(".exchange-board")!;
+        Assert.Contains("4.0M gp changes hands every day", board.QuerySelector("h2")!.TextContent, StringComparison.Ordinal);
+        Assert.Contains("3,954", Assert.Single(board.QuerySelectorAll("tbody tr")).TextContent, StringComparison.Ordinal);
+        Assert.Equal(7, main.QuerySelectorAll(".price-list-card").Length);
+
+        // 25,862 dragon bones of 3,954 at the chaos altar.
+        Assert.Contains("102.3M gp", main.QuerySelector($".price-list-card[href='{PrayerPath}']")!.TextContent, StringComparison.Ordinal);
+        Assert.Empty(main.QuerySelectorAll("[style]"));
+    }
+
+    [Fact]
     public async Task A_second_game_has_its_own_lists_texts_and_source()
     {
         await ExecuteAsync("UPDATE games SET is_released = 1 WHERE slug = 'rs3'");

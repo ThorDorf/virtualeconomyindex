@@ -64,7 +64,7 @@ public sealed class HighAlchemyQueryTests(DatabaseFixture fixture) : IAsyncLifet
 
     private async Task AddItemAsync(int identifier, string name, decimal price, int alchemyValue, int buyLimit)
     {
-        var attributes = GameAttributeSerializer.Serialize(new OldSchoolRuneScapeItem(identifier, false, buyLimit, null, alchemyValue, null));
+        var attributes = GameAttributeSerializer.Serialize(new RuneScapeItem(identifier, false, buyLimit, null, alchemyValue, null));
         await ExecuteAsync($"""
             INSERT INTO items (identifier, game_identifier, item_class_identifier, source_key, name, slug, status, attributes, updated_at_utc, created_at_utc)
                 SELECT {identifier}, identifier, 60, {identifier}, {name}, {identifier}, 'Active', {attributes}, UTC_TIMESTAMP(), UTC_TIMESTAMP() FROM games WHERE slug = 'osrs';

@@ -12,7 +12,6 @@
   <data name="SincePreviousClose" xml:space="preserve"><value>Change since the previous close</value></data>
   <data name="BaseStatement" xml:space="preserve"><value>Base {0} on {1}.</value><comment>{0} the base value, {1} the base date</comment></data>
   <data name="CategoriesHeading" xml:space="preserve"><value>Categories</value></data>
-  <data name="PriceListsHeading" xml:space="preserve"><value>Price lists</value></data>
   <data name="ItemCount" xml:space="preserve"><value>{0} items</value><comment>{0} the number of items of the category, more than one</comment></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value><comment>{0} is 1</comment></data>
   <data name="CasesCard" xml:space="preserve"><value>Cases</value></data>
@@ -55,7 +54,7 @@ Prices are in coins and come from the Bazaar, the market where SkyBlock players 
 Weapons, armour and pets are sold in the Auction House, where every piece can be different. They are not listed here.
 
 Virtual Economy Index sells no items and no coins, and it links to nobody who does.</value></data>
-  <data name="Introduction.OSRS" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+  <data name="Introduction.OSRS" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The links above lead to the price lists.
 
 Prices are in game gold, as items trade on the Grand Exchange. They come from the real-time prices of the RuneScape Wiki, and we keep the time of each one. Every day closes with one price per item, and those closes draw the graphs and the changes over a week, a month and a year.
 

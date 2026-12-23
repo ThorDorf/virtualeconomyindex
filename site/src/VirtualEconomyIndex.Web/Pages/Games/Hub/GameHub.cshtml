@@ -61,7 +61,7 @@ else
     </ul>
   </section>
 }
-@if (Model.Categories.All(category => category.ImageKey is null))
+@if (Model.Categories.Count > 0 && Model.Categories.All(category => category.ImageKey is null))
 {
   <section class="page-section" aria-labelledby="categories-heading">
     <h2 id="categories-heading">@Model.CategoriesHeading</h2>

@@ -37,6 +37,9 @@ public sealed class ItemPriceListQueryTests(DatabaseFixture fixture) : IAsyncLif
         // Two of the ten days of the window have trades; the other eight count as nothing traded.
         Assert.Equal(200m, list.Rows[0].DailyVolume);
         Assert.Equal(900_000m, list.Rows[0].DailyValue);
+        Assert.Equal(list.Rows.Sum(row => row.DailyValue), list.TotalDailyValue);
+        Assert.Equal(3, list.TotalItemCount);
+        Assert.Equal([3000m, 4500m], list.Rows[0].MonthCloses);
     }
 
     [Fact]
