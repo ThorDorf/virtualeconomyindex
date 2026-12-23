@@ -40,6 +40,8 @@ internal sealed class OwnedItemsQuery(VirtualEconomyIndexDbContext context) : IO
                         item.ImageSourceUrl,
                         CategoryPath = item.Category!.Path,
                         Price = price.Price!.Value,
+                        variant.Slug,
+                        IsDefault = item.DefaultVariantIdentifier == variant.Identifier,
                         PagePath = context.Set<PageIndexState>()
                             .Where(state => state.PageType == PageType.Item && state.EntityIdentifier == item.Identifier && state.State != IndexState.Hidden)
                             .Select(state => state.UrlPath)
@@ -65,6 +67,7 @@ internal sealed class OwnedItemsQuery(VirtualEconomyIndexDbContext context) : IO
                     row.CategoryPath,
                     row.ImageSourceUrl,
                     row.PagePath,
+                    row.PagePath is null || row.IsDefault || string.IsNullOrEmpty(row.Slug) ? row.PagePath : $"{row.PagePath}{row.Slug}/",
                     row.Price,
                     startPrices.TryGetValue(row.Identifier, out var startPrice) ? startPrice : null));
             }

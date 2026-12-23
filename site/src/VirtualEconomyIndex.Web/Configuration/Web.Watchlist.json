@@ -1,5 +1,14 @@
 {
   "Pages": {
-    "Watchlist": { "MaximumEntries": 200, "HistoryDays": 30, "SuggestionCount": 6, "FrontPageItemCount": 4 }
+    "Watchlist": {
+      "MaximumEntries": 200,
+      "MaximumOwnedItems": 1000,
+      "MaximumQuantity": 100000000000,
+      "OwnedTileCount": 12,
+      "MinimumKnownPercent": 90,
+      "HistoryDays": 30,
+      "SuggestionCount": 6,
+      "FrontPageItemCount": 4
+    }
   }
 }

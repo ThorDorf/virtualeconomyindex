@@ -46,4 +46,6 @@
   <data name="PlayMeanwhile" xml:space="preserve"><value>Play Higher or lower while you wait</value></data>
   <data name="Problem.LineFull" xml:space="preserve"><value>So many people are making their picture that the line is full. Try again in a quarter of an hour.</value></data>
   <data name="InviteLead" xml:space="preserve"><value>What is your inventory worth, and what did the year do to it?</value></data>
+  <data name="Keep" xml:space="preserve"><value>Keep these items</value></data>
+  <data name="KeepNote" xml:space="preserve"><value>See what they are worth tomorrow. Saved in this browser.</value></data>
 </root>

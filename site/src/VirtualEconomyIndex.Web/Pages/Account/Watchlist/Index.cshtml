@@ -13,7 +13,7 @@
 {
   <require-script name="watchlist-account" />
 }
-<div class="watchlist" data-watchlist-page>
+<div class="watchlist" data-watchlist-page data-maximum-quantity="@Model.MaximumQuantity.ToString(System.Globalization.CultureInfo.InvariantCulture)">
   <header class="watchlist__head">
     <h1>@Text["Heading"]</h1>
     <p>@Text["EmptyLead"]</p>
@@ -21,6 +21,10 @@
 </div>
 <p class="watchlist__notice" role="alert" data-watchlist-failed hidden>@Text["Failed"]</p>
 <noscript><p class="watchlist__notice">@Text["WithoutScript"]</p></noscript>
+@if (Model.OffersSteam)
+{
+  <p class="watchlist__steam"><strong>@Text["SteamLead"]</strong> <a button-variant="Primary" button-size="Large" href="@VirtualEconomyIndex.Web.Pages.Play.MySteamItems.MySteamItemsPaths.Page">@Text["Steam"]</a></p>
+}
 @if (Model.Suggestions.Count > 0)
 {
   <section class="page-section" aria-labelledby="watchlist-suggestions-heading">

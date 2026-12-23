@@ -8,7 +8,8 @@ namespace VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
 /// <param name="Quantity">How many pieces there are.</param>
 /// <param name="Price">Today's price of one.</param>
 /// <param name="StartPrice">The price of one at the start of the year, or null.</param>
-public sealed record MySteamItemsItem(string Title, string Kind, string? ImageKey, string? PagePath, int Quantity, decimal Price, decimal? StartPrice)
+/// <param name="WatchPath">The address the watchlist keeps for exactly this version, or null.</param>
+public sealed record MySteamItemsItem(string Title, string Kind, string? ImageKey, string? PagePath, int Quantity, decimal Price, decimal? StartPrice, string? WatchPath = null)
 {
     public decimal Value => Price * Quantity;
 
