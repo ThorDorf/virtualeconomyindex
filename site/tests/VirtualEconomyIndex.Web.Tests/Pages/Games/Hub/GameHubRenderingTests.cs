@@ -250,7 +250,7 @@ public sealed class GameHubRenderingTests
         var freshPage = await fresh.GetAsync(Path);
 
         Assert.All(youngPage.QuerySelectorAll(".market-map__tile"), tile => Assert.Equal("2", tile.GetAttribute("data-change-step")));
-        Assert.All(freshPage.QuerySelectorAll(".market-map__tile"), tile => Assert.True(string.IsNullOrEmpty(tile.GetAttribute("data-change-step"))));
+        Assert.All(freshPage.QuerySelectorAll(".market-map__tile"), tile => Assert.Equal(string.Empty, tile.GetAttribute("data-change-step")));
         Assert.Empty(freshPage.QuerySelectorAll(".market-map .choice-control, .market-map__change"));
     }
 
@@ -261,7 +261,7 @@ public sealed class GameHubRenderingTests
 
         var page = await host.GetAsync(Path);
 
-        Assert.Equal(11, page.QuerySelectorAll(".market-map__tile[data-change-step='']").Length);
+        Assert.Equal(12, page.QuerySelectorAll(".market-map__tile[data-change-step='']").Length);
         Assert.Empty(page.QuerySelectorAll(".market-map__change"));
     }
 

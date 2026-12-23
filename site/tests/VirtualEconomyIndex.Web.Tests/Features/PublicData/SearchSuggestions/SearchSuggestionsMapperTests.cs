@@ -26,7 +26,7 @@ public sealed class SearchSuggestionsMapperTests
     private static SearchSuggestionsMapper CreateMapper() => new(ImageProvider, Formatter);
 
     [Fact]
-    public void Results_are_grouped_in_the_documented_order_and_index_results_are_left_out()
+    public void The_group_with_the_best_result_comes_first_and_index_results_are_left_out()
     {
         var results = new[]
         {
@@ -35,13 +35,14 @@ public sealed class SearchSuggestionsMapperTests
             Result(SearchDocumentType.Index, 3, "Redline index", "/indexes/redline/"),
             Result(SearchDocumentType.Collection, 4, "Redline collection", "/cs2/collections/redline/"),
             Result(SearchDocumentType.Container, 5, "Redline case", "/cs2/cases/redline/"),
+            Result(SearchDocumentType.Game, 7, "Counter-Strike 2", "/cs2/"),
             Result(SearchDocumentType.Item, 6, "AK-47 | Redline", "/cs2/items/ak-47-redline/"),
         };
 
         var response = CreateMapper().Map(results, 8);
 
-        Assert.Equal(["items", "cases", "collections", "marketplaces", "articles"], response.Groups.Select(group => group.Type));
-        Assert.Equal("AK-47 | Redline", response.Groups[0].Options.Single().Name);
+        Assert.Equal(["articles", "marketplaces", "collections", "cases", "games", "items"], response.Groups.Select(group => group.Type));
+        Assert.Equal("AK-47 | Redline", response.Groups[^1].Options.Single().Name);
     }
 
     [Fact]

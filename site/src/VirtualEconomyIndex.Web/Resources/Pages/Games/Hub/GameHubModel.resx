@@ -46,7 +46,6 @@
   <data name="StageLead.Magic" xml:space="preserve"><value>{0} of the most played cards, priced every day.</value></data>
   <data name="StageWindow" xml:space="preserve"><value>in 7 days</value></data>
   <data name="StageWindow30Days" xml:space="preserve"><value>in 30 days</value></data>
-  <data name="StageNoteMostValuable" xml:space="preserve"><value>{0}, one of the most valuable</value></data>
   <data name="CategoryTopPrice" xml:space="preserve"><value>Up to {0}</value></data>
   <data name="StageNote" xml:space="preserve"><value>{0}, up most this week</value></data>
   <data name="StageAction" xml:space="preserve"><value>See this item</value></data>

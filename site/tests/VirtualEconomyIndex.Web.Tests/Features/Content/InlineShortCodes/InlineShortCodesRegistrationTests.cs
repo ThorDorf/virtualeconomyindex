@@ -12,6 +12,7 @@ using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Seo.Routing;
 using VirtualEconomyIndex.Web.Tests.Features.Content.Validation;
+using VirtualEconomyIndex.Web.Tests.Pages.Games.Hub;
 using static VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes.InlineShortCodeTestSupport;
 
 namespace VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes;
@@ -19,7 +20,7 @@ namespace VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes;
 public sealed class InlineShortCodesRegistrationTests
 {
     /// <summary>Names of <c>Content:ShortCodes:KnownNames</c> that are not inline value codes of this task.</summary>
-    private static readonly string[] OtherNames = ["statistic", "chart", "table", "cookie-register", "user-agent"];
+    private static readonly string[] OtherNames = ["statistic", "chart", "table", "items", "figure", "cookie-register", "user-agent"];
 
     private sealed class FixedLinkBuilder : IOutboundMarketplaceLinkBuilder
     {
@@ -51,6 +52,7 @@ public sealed class InlineShortCodesRegistrationTests
         services.AddSingleton<IIndexPageQuery>(new FakeIndexPageQuery(null));
         services.AddSingleton<IMarketplacePageQuery>(new FakeMarketplacePageQuery(null));
         services.AddSingleton<IMarketplaceListQuery>(new FakeMarketplaceListQuery(0));
+        services.AddSingleton<IGameListQuery>(new FixedGameListQuery());
         services.AddSingleton<IGameHubQuery>(new FakeGameHubQuery(null));
         services.AddSingleton<IMarketCapitalisationQuery>(new FakeMarketCapitalisationQuery(null));
         services.AddSingleton<IOutboundMarketplaceLinkBuilder>(new FixedLinkBuilder());

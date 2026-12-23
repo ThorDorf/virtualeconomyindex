@@ -51,8 +51,7 @@
   margin: 0 0 calc(var(--spacing) * 5);
 }
 
-.patience-board__prices dt,
-.patience-board__note {
+.patience-board__prices dt {
   color: var(--color-ink-secondary);
 }
 
@@ -60,10 +59,6 @@
   margin: 0;
   font-size: var(--text-heading-3);
   font-weight: 600;
-}
-
-.patience-board__note {
-  margin: 0;
 }
 
 .patience-board__items {

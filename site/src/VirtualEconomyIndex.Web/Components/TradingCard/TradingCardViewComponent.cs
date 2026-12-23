@@ -27,6 +27,9 @@ public sealed class TradingCardViewComponent : ViewComponent
     /// <summary>With fewer changes the line of a card is as soft as its echoes.</summary>
     private const int MinimumChangeCount = 3;
 
+    /// <summary>A longer name is set smaller, so that it ends above the price line.</summary>
+    private const int LongNameLength = 30;
+
     /// <summary>How far the closing lines lie outside the drawing, so that their stroke is not seen.</summary>
     private const int Outside = 10;
 
@@ -35,7 +38,7 @@ public sealed class TradingCardViewComponent : ViewComponent
         ArgumentNullException.ThrowIfNull(content);
 
         var look = content.Look;
-        var cssClass = $"trading-card trading-card--{Lower(look.Tone)} trading-card--frame-{Lower(look.Frame)} trading-card--foil-{Lower(look.Foil)}{(IsQuiet(content.DailyCloses) ? " trading-card--quiet" : null)}";
+        var cssClass = $"trading-card trading-card--{Lower(look.Tone)} trading-card--frame-{Lower(look.Frame)} trading-card--foil-{Lower(look.Foil)}{(IsQuiet(content.DailyCloses) ? " trading-card--quiet" : null)}{(IsLong(content.Name) ? " trading-card--long-name" : null)}";
         var model = new TradingCardViewModel(
             content,
             ItemTintColour.AttributeValue(look.Hue),
@@ -46,6 +49,8 @@ public sealed class TradingCardViewComponent : ViewComponent
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/TradingCard/Default.cshtml", model);
     }
+
+    internal static bool IsLong(string name) => name.Length > LongNameLength;
 
     /// <summary>Whether the price changed on fewer days than make a line worth looking at.</summary>
     internal static bool IsQuiet(IReadOnlyList<decimal> closes) =>

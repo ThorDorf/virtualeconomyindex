@@ -1,22 +1,25 @@
+@addTagHelper *, VirtualEconomyIndex.Web
 @model VirtualEconomyIndex.Web.Pages.Items.TradingCardDetails.TradingCardDetailsModel
 <section class="page-section" aria-labelledby="card-details-heading">
   <h2 id="card-details-heading">@Model.Heading</h2>
-  <div class="prose">
-    @if (Model.About is not null)
-    {
+  @if (Model.About is not null)
+  {
+    <div class="prose">
       <p>@Model.About</p>
-    }
-    <p>@Model.PriceText</p>
-    <ul>
+    </div>
+  }
+  @if (Model.Facts.Count > 0)
+  {
+    <dl class="statistic-grid">
       @foreach (var fact in Model.Facts)
       {
-        <li>@fact</li>
+        <vc:statistic-tile label="@fact.Label" value="@fact.Value" />
       }
-    </ul>
-    @if (Model.SetPath is not null)
-    {
-      <p><a href="@Model.SetPath">@Model.SetLinkText</a></p>
-    }
-    <p>@Model.SourceNotice</p>
-  </div>
+    </dl>
+  }
+  @if (Model.SetPath is not null)
+  {
+    <p><a class="item-stage__more" href="@Model.SetPath">@Model.SetLinkText</a></p>
+  }
+  <p class="item-grid-period">@Model.PriceText @Model.SourceNotice</p>
 </section>

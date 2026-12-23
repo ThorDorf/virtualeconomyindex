@@ -54,6 +54,133 @@
           "Frequency": "Every 4 hours",
           "Attribution": "Steam Community Market prices. Not affiliated with Valve Corporation.",
           "TermsReadOn": "2026-12-17"
+        },
+        "DMarket": {
+          "Taken": "Lowest ask and number of listings",
+          "Frequency": "Every 30 minutes",
+          "Attribution": "Prices from DMarket"
+        }
+      },
+      "GameSources": {
+        "osrs": {
+          "Source": "RuneScape Wiki real-time prices",
+          "SourceUrl": "https://oldschool.runescape.wiki/w/RuneScape:Real-time_Prices",
+          "Taken": "Latest trades and volume on the Grand Exchange",
+          "Connector": "RuneScapeWiki",
+          "Frequency": "Every 5 minutes",
+          "Attribution": "Prices from the RuneScape Wiki real-time prices"
+        },
+        "rs3": {
+          "Source": "RuneScape Wiki real-time prices",
+          "SourceUrl": "https://runescape.wiki/w/RuneScape:Real-time_Prices",
+          "Taken": "Latest trades and volume on the Grand Exchange",
+          "Connector": "RuneScape3Wiki",
+          "Frequency": "Every 5 minutes",
+          "Attribution": "Prices from the RuneScape Wiki real-time prices"
+        },
+        "poe": {
+          "Source": "Grinding Gear Games",
+          "SourceUrl": "https://www.pathofexile.com/developer/docs/reference",
+          "Taken": "Hourly trades on the currency exchange",
+          "Connector": "PathOfExile",
+          "Frequency": "Every 15 minutes",
+          "Attribution": "Prices from the public currency exchange data of Path of Exile. This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
+        },
+        "poe2": {
+          "Source": "Grinding Gear Games",
+          "SourceUrl": "https://www.pathofexile.com/developer/docs/reference",
+          "Taken": "Hourly trades on the currency exchange",
+          "Connector": "PathOfExile2",
+          "Frequency": "Every 15 minutes",
+          "Attribution": "Prices from the public currency exchange data of Path of Exile 2. This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
+        },
+        "ffxiv": {
+          "Source": "Universalis",
+          "SourceUrl": "https://universalis.app/",
+          "Taken": "Lowest offers on the market board of four data centers",
+          "Connector": "UniversalisLight",
+          "Frequency": "Every 40 minutes",
+          "Attribution": "Prices from Universalis, uploaded by players"
+        },
+        "eve": {
+          "Source": "EVE Swagger Interface of CCP",
+          "SourceUrl": "https://developers.eveonline.com/",
+          "Taken": "Market orders at five trade hubs",
+          "Connector": "EveJita",
+          "Frequency": "Every 2 hours",
+          "Attribution": "Prices from the EVE Swagger Interface of CCP Games"
+        },
+        "gw2": {
+          "Source": "Guild Wars 2 API of ArenaNet",
+          "SourceUrl": "https://wiki.guildwars2.com/wiki/API:2/commerce/prices",
+          "Taken": "Offers and orders on the trading post, with sales figures and older days from DataWars2",
+          "Connector": "GuildWars2",
+          "Frequency": "Every hour",
+          "Attribution": "Item prices: Guild Wars 2 trading post API (ArenaNet). Sales and history: DataWars2"
+        },
+        "hypixel-skyblock": {
+          "Source": "Hypixel Public API",
+          "SourceUrl": "https://api.hypixel.net/",
+          "Taken": "Bazaar orders and volume",
+          "Connector": "HypixelSkyBlock",
+          "Frequency": "Every 15 minutes",
+          "Attribution": "Prices from the public API of the Hypixel server."
+        },
+        "warframe": {
+          "Source": "warframe.market",
+          "SourceUrl": "https://warframe.market/",
+          "Taken": "Offers of players, with older days from relics.run",
+          "Connector": "WarframeMarket",
+          "Frequency": "Every 5 minutes",
+          "Attribution": "Item prices: warframe.market. History: relics.run"
+        },
+        "mtg": {
+          "Source": "Scryfall",
+          "SourceUrl": "https://scryfall.com/",
+          "Taken": "TCGplayer market prices and card data",
+          "Connector": "Scryfall",
+          "Frequency": "Every 3 hours",
+          "Attribution": "Prices from Scryfall (TCGplayer market price, United States dollars)"
+        },
+        "pokemon": {
+          "Source": "TCGCSV",
+          "SourceUrl": "https://tcgcsv.com/",
+          "Taken": "TCGplayer market prices and card data",
+          "Connector": "TcgCsv",
+          "Frequency": "Every hour",
+          "Attribution": "TCGplayer market prices, collected by TCGCSV"
+        },
+        "yu-gi-oh": {
+          "Source": "TCGCSV",
+          "SourceUrl": "https://tcgcsv.com/",
+          "Taken": "TCGplayer market prices and card data",
+          "Connector": "TcgCsvYuGiOh",
+          "Frequency": "Every hour",
+          "Attribution": "TCGplayer market prices, collected by TCGCSV"
+        },
+        "rust": {
+          "Source": "Waxpeer, Skinport and rust.tm",
+          "SourceUrl": "",
+          "Taken": "Lowest ask and number of listings",
+          "Connector": "",
+          "Frequency": "Every 30 minutes",
+          "Attribution": "Prices from Waxpeer, Skinport and rust.tm"
+        },
+        "dota2": {
+          "Source": "Waxpeer, Skinport and market.dota2.net",
+          "SourceUrl": "",
+          "Taken": "Lowest ask and number of listings",
+          "Connector": "",
+          "Frequency": "Every 30 minutes",
+          "Attribution": "Prices from Waxpeer, Skinport and market.dota2.net"
+        },
+        "tf2": {
+          "Source": "Waxpeer, Skinport and tf2.tm",
+          "SourceUrl": "",
+          "Taken": "Lowest ask and number of listings",
+          "Connector": "",
+          "Frequency": "Every 30 minutes",
+          "Attribution": "Prices from Waxpeer, Skinport and tf2.tm"
         }
       }
     }

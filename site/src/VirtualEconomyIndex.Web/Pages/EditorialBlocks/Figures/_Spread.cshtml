@@ -1,0 +1,11 @@
+@model string
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Features.Content.FigureShortCodes.FigureShortCodesModule> Text
+<require-style name="figures" />
+<figure class="figure figure--spread" data-item-tint="7">
+  <figcaption class="figure__title">@Text["SpreadTitle"]</figcaption>
+  <div class="figure__gap">
+    <p><span class="figure__number numeric">$28.00</span><span>@Text["SpreadBid"]</span></p>
+    <p class="figure__gap-size"><span class="numeric">$3.00</span></p>
+    <p><span class="figure__number numeric">$31.00</span><span>@Text["SpreadAsk"]</span></p>
+  </div>
+</figure>

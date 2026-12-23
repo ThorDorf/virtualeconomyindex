@@ -192,7 +192,7 @@
   <data name="LevelBarLabel" xml:space="preserve"><value>Your level</value></data>
   <data name="LevelBarRemaining" xml:space="preserve"><value>{0} experience to go, {1} done</value><comment>Filled in by the script: {0} an amount, {1} a percentage.</comment></data>
   <data name="BoardHeading" xml:space="preserve"><value>{0} changes hands every day</value><comment>{0} an amount of game gold.</comment></data>
-  <data name="BoardNote" xml:space="preserve"><value>The price of {0} items times the number traded, on an average day of the last {1}.</value></data>
+  <data name="BoardNote" xml:space="preserve"><value>{0} items, average of the last {1} days.</value></data>
   <data name="BoardLink" xml:space="preserve"><value>See the {0} most traded items</value></data>
   <data name="BoardColumnLine" xml:space="preserve"><value>Price over 30 days</value></data>
   <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>
@@ -220,27 +220,27 @@
   <data name="EmptyTitle" xml:space="preserve"><value>No prices yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>The prices for this list are still being collected. Please come back later.</value></data>
   <data name="most-traded.Heading.gw2" xml:space="preserve"><value>Most traded items in Guild Wars 2</value></data>
-  <data name="most-traded.Introduction.gw2" xml:space="preserve"><value>Ranked by gold spent: what players pay for an item in a day, added up over everything they buy of it on the trading post.</value></data>
+  <data name="most-traded.Introduction.gw2" xml:space="preserve"><value>Ranked by the gold players spend on the trading post in a day.</value></data>
   <data name="most-traded.PageTitle.gw2" xml:space="preserve"><value>Most Traded GW2 Items by Gold</value></data>
   <data name="most-traded.PageDescription.gw2" xml:space="preserve"><value>The Guild Wars 2 items players spend the most gold on at the trading post each day, with their prices and the change over a month and a year.</value></data>
-  <data name="most-traded.Note.gw2" xml:space="preserve"><value>Only purchases from a sell offer count. A player who sells straight into a buy order is not in these figures.</value></data>
-  <data name="NotePrices.gw2" xml:space="preserve"><value>Prices are the lowest sell offer in game gold, from the last daily close on {0}. The changes compare that close with the ones 30 and 365 days earlier.</value></data>
-  <data name="NoteTrades.gw2" xml:space="preserve"><value>The gold and units traded are daily averages over {0} days. The game does not publish its sales, so DataWars2 works them out from how the offers on the trading post change. Read them as good estimates.</value></data>
+  <data name="most-traded.Note.gw2" xml:space="preserve"><value>Sales into a buy order are not counted.</value></data>
+  <data name="NotePrices.gw2" xml:space="preserve"><value>Prices are the lowest sell offers at the close of {0}.</value></data>
+  <data name="NoteTrades.gw2" xml:space="preserve"><value>Trades are daily averages over {0} days. DataWars2 estimates them from how the offers change.</value></data>
   <data name="SourceLink.gw2" xml:space="preserve"><value>Sales and price history from DataWars2</value></data>
   <data name="OtherListsHeading.gw2" xml:space="preserve"><value>More Guild Wars 2 prices</value></data>
   <data name="most-traded.Heading.warframe" xml:space="preserve"><value>Most traded items in Warframe</value></data>
-  <data name="most-traded.Introduction.warframe" xml:space="preserve"><value>Ranked by platinum spent: the price of an item times the trades players closed on warframe.market, per day.</value></data>
+  <data name="most-traded.Introduction.warframe" xml:space="preserve"><value>Ranked by the platinum players spend on an item in a day.</value></data>
   <data name="most-traded.PageTitle.warframe" xml:space="preserve"><value>Most Traded Warframe Items by Platinum</value></data>
   <data name="most-traded.PageDescription.warframe" xml:space="preserve"><value>The Warframe items players spend the most platinum on each day, with their prices and the change over a month and a year.</value></data>
-  <data name="most-traded.Note.warframe" xml:space="preserve"><value>A mod or an arcane is listed with its unranked price. Trades at a higher rank are not counted in its row.</value></data>
-  <data name="NotePrices.warframe" xml:space="preserve"><value>Prices are the lowest sell orders in platinum, from the last daily close on {0}. The changes compare that close with the ones 30 and 365 days earlier.</value></data>
-  <data name="NoteTrades.warframe" xml:space="preserve"><value>The platinum and units traded are daily averages over {0} days. They count trades that players marked as closed on warframe.market, so trades agreed elsewhere are missing.</value></data>
+  <data name="most-traded.Note.warframe" xml:space="preserve"><value>Mods and arcanes count unranked.</value></data>
+  <data name="NotePrices.warframe" xml:space="preserve"><value>Prices are the lowest sell orders at the close of {0}.</value></data>
+  <data name="NoteTrades.warframe" xml:space="preserve"><value>Trades are daily averages over {0} days, as players closed them on warframe.market.</value></data>
   <data name="SourceLink.warframe" xml:space="preserve"><value>Trades and price history from relics.run</value></data>
   <data name="OtherListsHeading.warframe" xml:space="preserve"><value>More Warframe prices</value></data>
   <data name="ColumnDailyValue.warframe" xml:space="preserve"><value>Platinum traded a day</value></data>
   <data name="TileMostTraded.warframe" xml:space="preserve"><value>Most platinum traded a day</value></data>
   <data name="StageNoteMostTraded.warframe" xml:space="preserve"><value>Price of {0}, which moves the most platinum a day</value></data>
-  <data name="ChartNote.warframe" xml:space="preserve"><value>The items with the most platinum traded on this page. Every line starts at 100, so a line at 200 means the price has doubled.</value></data>
+  <data name="ChartNote.warframe" xml:space="preserve"><value>Every line starts at 100. At 200 the price has doubled.</value></data>
   <data name="ChoicesLabel" xml:space="preserve"><value>Price list</value></data>
   <data name="StageItemLink" xml:space="preserve"><value>See {0}</value></data>
   <data name="StageChangeWindow" xml:space="preserve"><value>in a year</value></data>
@@ -281,4 +281,5 @@
   <data name="UnitToHighestLevel" xml:space="preserve"><value>gp to level 99</value></data>
   <data name="UnitEarned" xml:space="preserve"><value>gp profit</value></data>
   <data name="StageNoteRecipe" xml:space="preserve"><value>{0}, from level {1}</value></data>
+  <data name="ChartNote.gw2" xml:space="preserve"><value>Every line starts at 100. At 200 the price has doubled.</value></data>
 </root>

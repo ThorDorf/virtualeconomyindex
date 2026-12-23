@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MoversTitle" xml:space="preserve">
+    <value>Biggest price moves in 24 hours</value>
+  </data>
+  <data name="MoversOpening" xml:space="preserve">
+    <value>{0}: the biggest price moves of the last 24 hours</value>
+  </data>
+  <data name="RiseLine" xml:space="preserve">
+    <value>▲ {0} {1}, now {2}</value>
+  </data>
+  <data name="FallLine" xml:space="preserve">
+    <value>▼ {0} {1}, now {2}</value>
+  </data>
+  <data name="MoversAlternativeText" xml:space="preserve">
+    <value>{0}, {1}. Largest rises in 24 hours: {2}. Largest falls: {3}.</value>
+  </data>
+  <data name="ItemRises" xml:space="preserve">
+    <value>{0} went up {1} in 24 hours and costs {2} now.</value>
+  </data>
+  <data name="ItemFalls" xml:space="preserve">
+    <value>{0} fell {1} in 24 hours and costs {2} now.</value>
+  </data>
+  <data name="HighestInDays" xml:space="preserve">
+    <value>That is its highest price in {0} days.</value>
+  </data>
+  <data name="LowestInDays" xml:space="preserve">
+    <value>That is its lowest price in {0} days.</value>
+  </data>
+  <data name="BeforeDays" xml:space="preserve">
+    <value>{0} days ago it was about {1}.</value>
+  </data>
+  <data name="ItemAlternativeText" xml:space="preserve">
+    <value>{0} costs {1}, {2} in 24 hours. The graph shows its price over {3} days.</value>
+  </data>
+  <data name="InADay" xml:space="preserve">
+    <value>in 24 hours</value>
+  </data>
+  <data name="GraphNote" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="SourceNote" xml:space="preserve">
+    <value>Automatic price report</value>
+  </data>
+  <data name="Hashtags" xml:space="preserve">
+    <value>#{0}</value>
+  </data>
+</root>

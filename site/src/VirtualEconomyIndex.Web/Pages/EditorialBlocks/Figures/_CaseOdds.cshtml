@@ -1,0 +1,16 @@
+@model string
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Features.Content.FigureShortCodes.FigureShortCodesModule> Text
+<require-style name="figures" />
+@{
+  // The official chances in percent; the smallest is one in 385.
+  var odds = new (string Name, string Percent)[] { ("MilSpec", "79.92"), ("Restricted", "15.98"), ("Classified", "3.20"), ("Covert", "0.64"), ("RareSpecialItem", "0.26") };
+}
+<figure class="figure" data-item-tint="8">
+  <figcaption class="figure__title">@Text["OddsTitle"]</figcaption>
+  <ol class="figure__rows">
+    @foreach (var chance in odds)
+    {
+      <li><span class="figure__name">@Text["Odds." + chance.Name]</span><svg class="figure__bar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="@chance.Percent" height="1" /></svg><span class="figure__range numeric">@chance.Percent%</span></li>
+    }
+  </ol>
+</figure>

@@ -17,6 +17,8 @@ internal sealed class MoversRowSource
 
     public string? ImageFileName { get; init; }
 
+    public string? ItemClassKey { get; init; }
+
     public string? ImageSourceUrl { get; init; }
 
     public decimal Price { get; init; }

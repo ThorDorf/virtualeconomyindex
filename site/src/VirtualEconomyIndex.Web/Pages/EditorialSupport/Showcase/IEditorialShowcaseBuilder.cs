@@ -7,10 +7,13 @@ namespace VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 public interface IEditorialShowcaseBuilder
 {
     /// <summary>
-    /// The first item of the front matter's <c>related-items</c> that the catalogue has, else the first chart in the text, else
-    /// <see cref="EditorialShowcase.Empty"/>.
+    /// The first item of the front matter's <c>related-items</c> that the catalogue has, else our own drawing for the text
+    /// with the line of the first chart in the text.
     /// </summary>
     Task<EditorialShowcase> BuildAsync(ContentDocument document, CancellationToken cancellationToken);
+
+    /// <summary>Only the picture of <see cref="BuildAsync"/>, without prices, for a list of many texts.</summary>
+    Task<EditorialPicture> BuildPictureAsync(ContentDocument document, CancellationToken cancellationToken);
 
     /// <summary>The items of <c>related-items</c> whose page is served, as cards.</summary>
     Task<IReadOnlyList<ItemGridEntry>> BuildItemsAsync(ContentDocument document, CancellationToken cancellationToken);
