@@ -4,6 +4,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Items.PlayerExchange;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
@@ -18,7 +19,8 @@ public sealed class StatisticsSection(
     IDisplayFormatter formatter,
     IStringLocalizer<StatisticsSection> text,
     IOptions<ItemPriceHistoryOptions> options,
-    IOptions<ItemPageOptions> itemPageOptions) : IPageSection<ItemPageContext>
+    IOptions<ItemPageOptions> itemPageOptions,
+    IOptions<PlayerExchangeOptions> playerExchangeOptions) : IPageSection<ItemPageContext>
 {
     private const int HighAndLowPeriodDays = 30;
 
@@ -51,6 +53,12 @@ public sealed class StatisticsSection(
         var highestBid = hasTableByMarket ? null : page?.Marketplaces
             .Where(row => row.Freshness == PriceFreshness.Current)
             .Max(row => row.HighestBuyOrderPrice?.Amount);
+
+        // What a player gets for the item says this better.
+        if (highestBid is not null && playerExchangeOptions.Value.Games.ContainsKey(item.Game.Slug))
+        {
+            return null;
+        }
 
         // The score compares marketplaces, so it says nothing about the one exchange inside a game.
         var score = formatter.PricesAreConvertible ? page?.LiquidityScore : null;

@@ -16,4 +16,8 @@
   <data name="ColumnPrice" xml:space="preserve"><value>Lowest price</value></data>
   <data name="ColumnHighestBuyOrder" xml:space="preserve"><value>Highest buy order</value></data>
   <data name="ColumnUpdated" xml:space="preserve"><value>Checked</value></data>
+  <data name="BuyAction" xml:space="preserve"><value>Buy for {0}</value></data>
+  <data name="BuyActionNote" xml:space="preserve"><value>in {0}</value></data>
+  <data name="TripAction" xml:space="preserve"><value>Resell, +{0}</value></data>
+  <data name="TripActionNote" xml:space="preserve"><value>in {0}, after tax</value></data>
 </root>

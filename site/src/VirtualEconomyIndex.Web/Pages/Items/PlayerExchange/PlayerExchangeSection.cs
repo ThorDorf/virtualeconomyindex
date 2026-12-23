@@ -1,0 +1,78 @@
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Support;
+
+namespace VirtualEconomyIndex.Web.Pages.Items.PlayerExchange;
+
+/// <summary>
+/// What a player keeps who sells now, pays who buys now, and earns with a flip, in a game with one exchange that names its highest
+/// buy price. The tax of the game is taken off.
+/// </summary>
+public sealed class PlayerExchangeSection(
+    IDisplayFormatter formatter,
+    IStringLocalizer<PlayerExchangeSection> text,
+    IOptions<PlayerExchangeOptions> options) : IPageSection<ItemPageContext>
+{
+    private const decimal ShortAmountStart = 10_000_000m;
+
+    public int Order => 551;
+
+    public string PartialPath => "~/Pages/Items/PlayerExchange/_PieceReckoner.cshtml";
+
+    public ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var item = context.Item;
+        if (!options.Value.Games.TryGetValue(item.Game.Slug, out var game)
+            || context.Comparison?.Rows is not [{ ListedAsk.Amount: > 0m and var ask, HighestBuyOrderPrice.Amount: > 0m and var bid }])
+        {
+            return ValueTask.FromResult<object?>(null);
+        }
+
+        var tax = game.TaxOf(item.Item.Slug);
+        var format = formatter.PageNumberFormat;
+        var kept = tax.After(bid);
+        var saleNote = tax.On(bid) > 0m
+            ? text.ForGame("SellNote", item.Game.Slug, formatter.FormatPrice(bid), formatter.FormatPrice(tax.On(bid))).ToString()
+            : text.ForGame("SellNoteWithoutTax", item.Game.Slug, formatter.FormatPrice(bid));
+        var afterTax = text[tax.On(bid) > 0m ? "AfterTax" : "WithoutTax"].Value;
+        var lines = new List<PieceReckonerLine>
+        {
+            new(text["Sell"].Value, kept, formatter.FormatPrice(kept), saleNote, format),
+            new(text["Buy"].Value, ask, formatter.FormatPrice(ask), text.ForGame("BuyNote", item.Game.Slug), format),
+        };
+        var actions = new List<ItemFrontAction> { new(text["SellAction", Short(kept)].Value, afterTax, PieceReckonerModel.HeadingIdentifier) };
+
+        if (Math.Abs(ask - bid) <= ask * options.Value.MaximumFlipSharePercent / 100m)
+        {
+            var profit = tax.FlipProfit(bid, ask);
+            var profitText = formatter.FormatSignedAmount(profit);
+            lines.Add(new(text["Flip"].Value, profit, profitText, text["FlipNote", formatter.FormatPrice(bid), formatter.FormatPrice(ask)].Value, format, IsProfit: true));
+            actions.Add(new(text["FlipAction", Math.Abs(profit) < ShortAmountStart ? profitText : (profit > 0m ? "+" : string.Empty) + Short(profit)].Value, text["FlipActionNote"].Value, PieceReckonerModel.HeadingIdentifier));
+        }
+
+        var attributes = GameAttributeSerializer.Deserialize<PlayerExchangeItemAttributes>(item.Item.AttributesJson);
+        if (attributes?.HighAlchemyValue is { } alchemy && alchemy >= ask * options.Value.MinimumAlchemySharePercent / 100m)
+        {
+            lines.Add(new(text["Alchemy"].Value, alchemy, formatter.FormatPrice(alchemy), text["AlchemyNote"].Value, format));
+        }
+
+        // One piece in four hours leaves nothing to choose.
+        var limit = attributes?.BuyLimit;
+        return ValueTask.FromResult<object?>(new PieceReckonerModel(
+            text["Heading"].Value,
+            limit ?? game.MaximumPieces ?? options.Value.MaximumPieces,
+            limit is null ? null : text["BuyLimit", formatter.FormatCount(limit.Value, CountContext.Table)].Value,
+            lines,
+            actions));
+    }
+
+    /// <summary>Ten figures do not fit in a button.</summary>
+    private string Short(decimal amount) => Math.Abs(amount) < ShortAmountStart ? formatter.FormatPrice(amount) : formatter.FormatMarketValue(amount);
+}
+
+/// <summary>The two facts of a RuneScape item that matter to a trader; an item of another game has neither.</summary>
+public sealed record PlayerExchangeItemAttributes(int? BuyLimit, int? HighAlchemyValue) : IItemAttributes;
