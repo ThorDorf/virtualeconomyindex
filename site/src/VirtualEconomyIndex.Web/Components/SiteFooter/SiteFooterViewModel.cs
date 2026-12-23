@@ -19,4 +19,5 @@ public sealed record SiteFooterViewModel(
     IReadOnlyList<string> OperatorDetails,
     string CopyrightText,
     string ChartsAttributionText,
-    string ChartsAttributionUrl);
+    string ChartsAttributionUrl,
+    IReadOnlyList<SiteFooterLink> HistoryCredits);

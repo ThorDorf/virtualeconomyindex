@@ -19,7 +19,7 @@ public sealed class ItemStoryShortCodeResolver(StoryPanelFactory panels, IOption
     private static readonly Dictionary<string, int> ItemCounts = new(StringComparer.Ordinal) { ["show"] = 1, ["pair"] = 2 };
     private const string BoardName = "board";
     private const string CloseUpName = "closeup";
-    private const string BoardPartialPath = "~/Pages/EditorialBlocks/Story/_StoryBoard.cshtml";
+    internal const string BoardPartialPath = "~/Pages/EditorialBlocks/Story/_StoryBoard.cshtml";
     private const int MaximumBoardLength = 12;
 
     /// <summary>The places the style sheet can show close up.</summary>
