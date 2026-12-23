@@ -46,9 +46,9 @@ public sealed partial class CollectedHistoryLoadJob(
         var progress = CollectedHistoryProgress.Parse(await store.ReadProgressAsync(cancellationToken));
         progress.KeepOnly([.. files.Select(file => file.Name)]);
         var open = files.Where(file => IsDue(progress.For(file.Name, file.Length))).ToList();
-        if (open.Count == 0)
+        if (open.Count == 0 && !files.Any(file => IsDrawingDue(progress.For(file.Name, file.Length))))
         {
-            return JobStepResult.Completed(0, 0, "Every file is loaded or waits for its catalogue.");
+            return JobStepResult.Completed(0, 0, "Every file is loaded and drawn, or waits for its catalogue or prices.");
         }
 
         var recalculates = await calculator.IsRecalculationPendingAsync(cancellationToken);
@@ -75,15 +75,80 @@ public sealed partial class CollectedHistoryLoadJob(
             }
         }
 
-        var openCount = files.Count(file => IsDue(progress.For(file.Name, file.Length)));
-        var summary = string.Create(CultureInfo.InvariantCulture, $"{loadedCount} series loaded, {openCount} of {files.Count} files left.");
-        LogStep(Name, loadedCount, openCount);
+        var drawnCount = 0;
+        foreach (var file in files)
+        {
+            if (UtcNow() >= context.DeadlineUtc)
+            {
+                break;
+            }
+
+            // A file counts attempts once it was read to its end, so it is readable.
+            var fileProgress = progress.For(file.Name, file.Length);
+            if (IsDrawingDue(fileProgress))
+            {
+                drawnCount += await DrawMissingGraphsAsync(file, fileProgress, progress, recalculates, context.DeadlineUtc, cancellationToken);
+            }
+        }
+
+        var openCount = files.Count(file => IsDue(progress.For(file.Name, file.Length)) || IsDrawingDue(progress.For(file.Name, file.Length)));
+        var summary = string.Create(CultureInfo.InvariantCulture, $"{loadedCount} series loaded, {drawnCount} missing graphs drawn, {openCount} of {files.Count} files left.");
+        LogStep(Name, loadedCount, drawnCount, openCount);
         return openCount == 0
-            ? JobStepResult.Completed(loadedCount, failedCount, summary)
-            : JobStepResult.Continue(open[0].Name, loadedCount, failedCount, openCount, summary);
+            ? JobStepResult.Completed(loadedCount + drawnCount, failedCount, summary)
+            : JobStepResult.Continue(open.Count > 0 ? open[0].Name : files[0].Name, loadedCount + drawnCount, failedCount, openCount, summary);
     }
 
     private bool IsDue(CollectedHistoryFileProgress progress) => !progress.IsLoaded && !(progress.NextAttemptAtUtc > UtcNow());
+
+    private bool IsDrawingDue(CollectedHistoryFileProgress progress) => progress.AttemptCount > 0 && !progress.IsDrawn && !(progress.NextDrawAtUtc > UtcNow());
+
+    /// <summary>
+    /// Draws the graphs of the series that were loaded before their item had a price of our own to be scaled to, as in a game that
+    /// opens with the release. HistoryBackcastJob would come to them too, but it is one of the last jobs and needs hours for a new game.
+    /// </summary>
+    private async Task<int> DrawMissingGraphsAsync(
+        FileInfo file, CollectedHistoryFileProgress fileProgress, CollectedHistoryProgress progress, bool recalculates, DateTime deadlineUtc, CancellationToken cancellationToken)
+    {
+        CollectedHistoryHeader header;
+        using (var content = await CollectedHistoryFile.OpenAsync(file.FullName, cancellationToken))
+        {
+            header = content.Header;
+        }
+
+        var drawnCount = 0;
+        while (UtcNow() < deadlineUtc)
+        {
+            var variants = await store.ReadVariantsWithoutGraphAsync(
+                header.GameSlug, header.SourceName, fileProgress.DrawnVariantIdentifier, options.Value.GraphsPerBatch, cancellationToken);
+            if (variants.Count > 0)
+            {
+                await calculator.CalculateAsync(variants, recalculates, cancellationToken);
+                drawnCount += variants.Count;
+                fileProgress.DrawnVariantIdentifier = variants[^1];
+            }
+
+            var isPassComplete = variants.Count < options.Value.GraphsPerBatch;
+            if (isPassComplete)
+            {
+                // Prices of a new game arrive over some hours: the next pass takes the items that got theirs in the meantime.
+                var waitingCount = await store.CountVariantsWithoutPriceAsync(header.GameSlug, header.SourceName, cancellationToken);
+                fileProgress.DrawAttemptCount++;
+                fileProgress.DrawnVariantIdentifier = 0;
+                fileProgress.IsDrawn = fileProgress.DrawAttemptCount >= options.Value.MaximumAttempts
+                    || waitingCount * 100 <= fileProgress.MatchedCount * (long)(100 - options.Value.MinimumMatchedPercent);
+                fileProgress.NextDrawAtUtc = UtcNow().AddMinutes(options.Value.RetryMinutes);
+            }
+
+            await store.WriteProgressAsync(progress.Serialise(), UtcNow(), cancellationToken);
+            if (isPassComplete)
+            {
+                break;
+            }
+        }
+
+        return drawnCount;
+    }
 
     /// <summary>Loads the file from where the last step stopped until its end or the deadline; returns the number of series written.</summary>
     private async Task<int> LoadFileAsync(FileInfo file, CollectedHistoryProgress progress, bool recalculates, DateTime deadlineUtc, CancellationToken cancellationToken)
@@ -190,8 +255,8 @@ public sealed partial class CollectedHistoryLoadJob(
 
     private static DateTime WholeSeconds(DateTime value) => new(value.Ticks - (value.Ticks % TimeSpan.TicksPerSecond), DateTimeKind.Utc);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "{JobName}: {LoadedCount} series loaded, {OpenCount} files left.")]
-    private partial void LogStep(string jobName, int loadedCount, int openCount);
+    [LoggerMessage(Level = LogLevel.Information, Message = "{JobName}: {LoadedCount} series loaded, {DrawnCount} missing graphs drawn, {OpenCount} files left.")]
+    private partial void LogStep(string jobName, int loadedCount, int drawnCount, int openCount);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Collected history {FileName} could not be read; it is tried again later.")]
     private partial void LogUnreadable(Exception exception, string fileName);

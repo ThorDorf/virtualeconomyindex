@@ -10,6 +10,7 @@
   "CollectedHistory": {
     "Directory": "App_Data/collected-history",
     "ItemsPerBatch": 20,
+    "GraphsPerBatch": 100,
     "MinimumMatchedPercent": 80,
     "RetryMinutes": 10,
     "MaximumAttempts": 144
