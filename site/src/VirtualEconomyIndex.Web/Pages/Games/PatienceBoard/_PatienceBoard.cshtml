@@ -6,7 +6,7 @@
 <section class="page-section patience-board" aria-labelledby="patience-board-heading" data-item-tint="@Model.Tint" data-enhance="patience-board">
   <div class="patience-board__answer">
     <h2 id="patience-board-heading" class="patience-board__heading">@Text["Heading"]</h2>
-    <p class="patience-board__sentence" aria-live="polite">@Text["SentenceStart"] <span class="numeric" data-saving>@Model.First.SavingText</span> @Text["SentenceEnd"] <a data-name href="@Model.First.Path">@Model.First.Name</a></p>
+    <p class="patience-board__sentence" aria-live="polite" aria-atomic="true">@Text["SentenceStart"] <span class="numeric" data-saving>@Model.First.SavingText</span> @Text["SentenceEnd"] <a data-name href="@Model.First.Path">@Model.First.Name</a></p>
     <dl class="patience-board__prices">
       <div><dt>@Text["Now"]</dt><dd class="numeric" data-now>@Model.First.NowText</dd></div>
       <div><dt>@Text["Order"]</dt><dd class="numeric" data-order>@Model.First.OrderText</dd></div>

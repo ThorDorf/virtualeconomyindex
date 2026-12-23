@@ -1,0 +1,21 @@
+@page "/{gameSlug:game}/prices/{listSlug:cardlist}/"
+@model VirtualEconomyIndex.Web.Pages.TradingCardLists.List.TradingCardListModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+<vc:stage content="@Model.Stage" />
+<section class="page-section" aria-labelledby="card-list-heading">
+  <h2 id="card-list-heading" class="visually-hidden">@Model.Text["CardsHeading"]</h2>
+  <p class="item-grid-period">@Model.Text["CardPeriod"]</p>
+  <vc:trading-card-binder pockets="@Model.Pockets" />
+</section>
+<section class="page-section" aria-labelledby="card-list-notes-heading">
+  <h2 id="card-list-notes-heading">@Model.Text["NotesHeading"]</h2>
+  <div class="prose">
+    @foreach (var note in Model.Notes)
+    {
+      <p>@note</p>
+    }
+    <p><a href="@Model.HubPath">@Model.HubLinkText</a></p>
+  </div>
+</section>
+<vc:related-articles />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

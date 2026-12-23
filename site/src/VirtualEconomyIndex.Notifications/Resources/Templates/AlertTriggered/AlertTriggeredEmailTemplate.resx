@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading.PriceBelow" xml:space="preserve"><value>{0} fell to {1}</value></data>
+  <data name="Heading.PriceAbove" xml:space="preserve"><value>{0} rose to {1}</value></data>
+  <data name="HeadingLowest.PriceBelow" xml:space="preserve"><value>Lowest listing of {0} fell to {1}</value></data>
+  <data name="HeadingLowest.PriceAbove" xml:space="preserve"><value>Lowest listing of {0} rose to {1}</value></data>
+  <data name="Heading.ChangePercentAbove" xml:space="preserve"><value>{0} rose by {1}</value></data>
+  <data name="Heading.ChangePercentBelow" xml:space="preserve"><value>{0} fell by {1}</value></data>
+  <data name="Window.24-hours" xml:space="preserve"><value> in 24 hours</value></data>
+  <data name="Window.7-days" xml:space="preserve"><value> in 7 days</value></data>
+  <data name="ReferencePrice" xml:space="preserve"><value>The typical price is {0} (calculated {1}).</value></data>
+  <data name="ReferencePriceWithChange" xml:space="preserve"><value>The typical price is {0}, {1}{2} (calculated {3}).</value></data>
+  <data name="LowestAsk" xml:space="preserve"><value>The lowest listing is {0} on {1}, seen {2}.</value></data>
+  <data name="ViewItem" xml:space="preserve"><value>View item</value></data>
+  <data name="ManageAlerts" xml:space="preserve"><value>Manage alerts</value></data>
+  <data name="FooterOnce" xml:space="preserve"><value>You set this alert on {0}. It has now done its job and is switched off.</value></data>
+  <data name="FooterRepeating" xml:space="preserve"><value>You set this alert on {0}. It stays on until you switch it off.</value></data>
+</root>

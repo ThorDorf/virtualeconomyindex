@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
+using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJobChanges;
 
@@ -85,6 +86,21 @@ public sealed class ReferencePriceChangeStepTests
         Assert.Equal(1, row.VariantIdentifier);
         Assert.Equal((byte)70, row.LiquidityScore);
         Assert.Equal(5.1495m, Math.Round(row.ChangePercent7Days!.Value, 4));
+    }
+
+    [Fact]
+    public async Task A_card_shows_no_change_that_one_sale_made_and_another_game_keeps_it()
+    {
+        var harness = Harness.Create();
+        AddPriced(harness.Store, 1, 2);
+        harness.Store.DailyByDaysAgo[(1, 30)] = harness.Store.DailyByDaysAgo[(2, 30)] = 2m;
+        harness.Store.DailyByDaysAgo[(1, 7)] = harness.Store.DailyByDaysAgo[(2, 7)] = 9m;
+        harness.Store.TradingCardCloses[1] = [2m, 2m, 9m, 9m];
+
+        await harness.Step.ExecuteAsync([1, 2], isFullRun: true, CancellationToken.None);
+
+        Assert.Equal([null, 400m], harness.Store.Updated.Select(row => row.ChangePercent30Days));
+        Assert.Equal([11.1111m, 11.1111m], harness.Store.Updated.Select(row => row.ChangePercent7Days));
     }
 
     [Fact]
@@ -190,6 +206,7 @@ public sealed class ReferencePriceChangeStepTests
                 store,
                 Options.Create(new ReferencePriceChangesOptions { ChangeRefreshMinutes = 60 }),
                 Options.Create(new ReferencePriceJobOptions { BatchSize = batchSize }),
+                new PriceConfirmationRule(20m, 40m, 5, 1m),
                 new FakeTimeProvider(Now),
                 NullLogger<ReferencePriceChangeStep>.Instance);
             return new Harness { Store = store, Step = step };

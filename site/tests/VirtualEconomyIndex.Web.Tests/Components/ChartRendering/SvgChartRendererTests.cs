@@ -218,6 +218,21 @@ public sealed class SvgChartRendererTests
         Assert.Equal("$0.02; $0.03; $0.04; $0.05; $0.06", Labels(rendering.ValueTicks));
     }
 
+    [Theory]
+    [InlineData("0.002", "0.009")]
+    [InlineData("0.0041", "0.0044")]
+    [InlineData("0.006", "0.012")]
+    public void Prices_below_a_cent_get_distinct_labels_that_are_not_zero(string lowest, string highest)
+    {
+        var labels = Render(Series(1, lowest, highest, lowest)).ValueTicks.Select(tick => tick.Label).ToList();
+
+        Assert.True(labels.Count >= 2);
+        Assert.Equal(labels.Distinct(), labels);
+
+        // Only the bottom of an axis that starts at zero is zero.
+        Assert.DoesNotContain("$0.00", labels.Skip(1));
+    }
+
     [Fact]
     public void Index_points_and_percentages_are_labelled_by_their_unit()
     {

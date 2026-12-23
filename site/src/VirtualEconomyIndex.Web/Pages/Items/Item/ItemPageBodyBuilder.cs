@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
@@ -68,8 +69,15 @@ public sealed class ItemPageBodyBuilder(
             cheapestLink = linkBuilder.Build(lowest.MarketplaceSlug, itemWithGame, variant.Slug, AffiliatePlacement.ItemSummary);
         }
 
+        // An item of a game with its own exchange can go weeks without a sale; its last daily close is then the price people know.
+        var lastClose = isOnlyOnOwnExchange && reference is null ? history?.Series is [.., { } last] ? last : null : null;
+        var headlineAmount = reference?.Amount ?? lastClose?.Value;
         string? lastKnownText = null;
-        if (!hasCurrentPrice && reference is not null)
+        if (lastClose is not null)
+        {
+            lastKnownText = text["LastKnownPrice", formatter.FormatDate(new DateTimeOffset(lastClose.Date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))].Value;
+        }
+        else if (!hasCurrentPrice && reference is not null)
         {
             lastKnownText = text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
         }
@@ -106,7 +114,8 @@ public sealed class ItemPageBodyBuilder(
             ImageAlternativeText: imageAlternativeText,
             Rarity: ParseRarity(item.Item.RarityName),
             HasCurrentPrice: hasCurrentPrice,
-            HeadlineAmount: reference?.Amount,
+            HeadlineAmount: headlineAmount,
+            LongNumberClass: StageViewComponent.LongNumberClass(headlineAmount is null ? null : formatter.FormatPrice(headlineAmount)),
             HeadlineObservedAt: reference is null ? null : AsUtc(reference.ObservedAtUtc),
             HeadlineSource: reference?.MarketplaceName,
             LastKnownPriceText: lastKnownText,
@@ -154,6 +163,7 @@ public sealed class ItemPageBodyBuilder(
         var shown = sections.Select(section => section.Model).OfType<PriceListsSectionModel>()
             .SelectMany(model => model.Items)
             .Select(item => item.Url)
+            .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
         return sections
             .Select(section => section.Model is RelatedItemsModel related ? section with { Model = related.Without(shown) } : section)

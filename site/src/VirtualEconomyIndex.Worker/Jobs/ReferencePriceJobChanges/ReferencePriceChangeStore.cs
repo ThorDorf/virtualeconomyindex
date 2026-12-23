@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using MySqlConnector;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 
 namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJobChanges;
@@ -41,6 +42,16 @@ internal sealed class ReferencePriceChangeStore(MySqlDataSource dataSource) : IR
         FROM reference_price_daily
         WHERE price_date = @priceDate AND close_price IS NOT NULL AND variant_identifier IN 
         """;
+
+    private const string TradingCardClosesPrefix = """
+        SELECT daily.variant_identifier, daily.close_price
+        FROM item_variants AS variant
+        INNER JOIN games AS game ON game.identifier = variant.game_identifier AND game.economy_type = @economyType
+        INNER JOIN reference_price_daily AS daily ON daily.variant_identifier = variant.identifier
+        WHERE daily.price_date > @afterDate AND daily.close_price IS NOT NULL AND variant.identifier IN 
+        """;
+
+    private const string TradingCardClosesSuffix = " ORDER BY daily.variant_identifier, daily.price_date";
 
     /// <summary>The eligibility of step 3 of ING-030 (PROD-2: the Steam Community Market counts whenever it is displayed).</summary>
     private const string VolumesPrefix = """
@@ -146,6 +157,25 @@ internal sealed class ReferencePriceChangeStore(MySqlDataSource dataSource) : IR
         await using var command = connection.CreateCommand();
         command.Parameters.AddWithValue("@priceDate", priceDate.ToDateTime(TimeOnly.MinValue));
         SetListStatement(command, DailyClosesPrefix, string.Empty, variantIdentifiers);
+        return await ReadHistoryAsync(command, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyList<ReferencePriceHistoryRow>> ReadTradingCardClosesAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        DateOnly afterDate,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(variantIdentifiers);
+        if (variantIdentifiers.Count == 0)
+        {
+            return [];
+        }
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.Parameters.AddWithValue("@economyType", nameof(EconomyType.TradingCards));
+        command.Parameters.AddWithValue("@afterDate", afterDate.ToDateTime(TimeOnly.MinValue));
+        SetListStatement(command, TradingCardClosesPrefix, TradingCardClosesSuffix, variantIdentifiers);
         return await ReadHistoryAsync(command, cancellationToken).ConfigureAwait(false);
     }
 

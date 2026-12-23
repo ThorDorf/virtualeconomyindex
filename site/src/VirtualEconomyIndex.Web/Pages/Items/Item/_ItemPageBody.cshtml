@@ -31,7 +31,7 @@
     trail.Add(new BreadcrumbItem(item.Item.Name, null));
   }
 }
-<div class="item-stage@(Model.HasPicture || Model.Card is not null ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 || Model.Versions.Count > 0 ? " item-stage--with-variants" : null)" id="chart" data-stage data-item-tint="@Model.Tint" data-colour-ink="@Model.Colour?.Ink">
+<div class="item-stage@(Model.HasPicture || Model.Card is not null ? null : " item-stage--without-picture")@(Model.Exteriors.Count > 0 || Model.Qualities.Count > 0 || Model.Versions.Count > 0 ? " item-stage--with-variants" : null)@(Model.LongNumberClass is null ? null : " " + Model.LongNumberClass)" id="chart" data-stage data-item-tint="@Model.Tint" data-colour-ink="@Model.Colour?.Ink">
   <div class="item-stage__ground">@if (Model.Colour is not null)
     {<svg class="item-stage__colour" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="@Model.Colour.Hex" /></svg>}<vc:stage-graph points="@Model.History" format="@Model.HistoryFormat" /></div>
   <vc:breadcrumb trail="@trail" />
@@ -118,6 +118,7 @@
       {
         <a class="item-stage__button" href="@Model.PriceListLink.Url">@Model.PriceListLink.Text</a>
       }
+      <vc:alert-link path="@(Model.ShownVariantUrl ?? ViewContext.HttpContext.Request.Path.Value!)" />
     </div>
   </div>
 </div>

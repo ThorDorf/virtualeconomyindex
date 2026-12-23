@@ -60,7 +60,7 @@ public sealed class CurrencyLadderSection(
                 game.Plurals.GetValueOrDefault(item.Name, item.Name),
                 item.Path,
                 item.Price,
-                formatter.FormatInvariantAmount(item.Price),
+                item.Price.ToString(CultureInfo.InvariantCulture),
                 formatter.FormatPrice(item.Price),
                 index == 0 ? 0 : GapBetween(priced[index - 1].Price, item.Price)))
             .ToList();

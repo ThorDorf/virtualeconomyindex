@@ -5,6 +5,8 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Home;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
+using VirtualEconomyIndex.Web.Features.Accounts;
+using VirtualEconomyIndex.Web.Features.Accounts.SavedWatchlist;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
 using VirtualEconomyIndex.Web.Pages.Home.Shell;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -15,7 +17,9 @@ namespace VirtualEconomyIndex.Web.Pages.Account.Watchlist;
 /// <summary>
 /// <c>/account/watchlist/</c>: the items this browser watches, without an account. The list is in the browser only (key
 /// <c>watchlist</c>), so the page arrives empty and <c>watchlist.js</c> posts the list to get it back with prices. The post reads
-/// and changes nothing, so it needs no anti-forgery token; it is a post to keep the list out of addresses and server logs.
+/// and changes nothing, so it needs no anti-forgery token; it is a post to keep the list out of addresses and server logs. With an
+/// account, <c>watchlist-account.js</c> also keeps the list the same as the one in the account. That post does change something,
+/// and is safe without a token because another site can neither send JSON here nor get the session cookie sent along.
 /// </summary>
 [EnableRateLimiting(RateLimitingPolicyNames.Search)]
 [IgnoreAntiforgeryToken]
@@ -26,15 +30,28 @@ public sealed class IndexModel(
     WatchlistViewBuilder viewBuilder,
     IStringLocalizer<IndexModel> text,
     IOptions<WatchlistOptions> options,
+    ISavedWatchlistService savedWatchlistService,
+    IConfiguration configuration,
     TimeProvider timeProvider) : PublicPageModel
 {
     public const string PagePath = "/account/watchlist/";
+
+    /// <summary>Where <c>watchlist-account.js</c> sends the list.</summary>
+    public const string AccountAddress = PagePath + "?handler=Account";
 
     /// <summary>Room for a full list of the longest addresses.</summary>
     private const int MaximumRequestBytes = 512 * 1024;
 
     /// <summary>Items worth watching, for the first star and for the next one.</summary>
     public IReadOnlyList<ItemGridEntry> Suggestions { get; private set; } = [];
+
+    /// <summary>The signed-in account, or null.</summary>
+    public long? AccountIdentifier => HasAccounts ? AccountPageModel.UserIdentifierOf(User) : null;
+
+    /// <summary>True when the visitor can sign in to have the list on every device.</summary>
+    public bool OffersSignIn => HasAccounts && AccountIdentifier is null;
+
+    private bool HasAccounts => configuration.GetValue<bool>(AccountsOptions.FeatureKey);
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
@@ -74,6 +91,32 @@ public sealed class IndexModel(
             .ToList();
         var items = await watchedItemsQuery.GetAsync(requests, options.Value.HistoryDays, cancellationToken);
         return Partial("_WatchedItems", viewBuilder.Build(items, requests.Select(request => request.Path).ToList()));
+    }
+
+    public async Task<IActionResult> OnPostAccountAsync([FromBody] AccountWatchlistRequest? list, CancellationToken cancellationToken)
+    {
+        if (AccountIdentifier is not { } account)
+        {
+            return NotFound();
+        }
+
+        if (!ModelState.IsValid || list?.Entries is null)
+        {
+            return BadRequest();
+        }
+
+        var entries = list.Entries
+            .Where(entry => WatchedAddress.IsValid(entry?.Path))
+            .DistinctBy(entry => entry.Path, StringComparer.Ordinal)
+            .Take(options.Value.MaximumEntries)
+            .Select(entry => new SavedWatchlistEntry(entry.Path!, entry.AddedAt))
+            .ToList();
+
+        // A browser can know its old list and what it added since.
+        var known = (list.Known ?? []).Where(WatchedAddress.IsValid).Take(options.Value.MaximumEntries * 2).Select(path => path!).ToList();
+        return await savedWatchlistService.MergeAsync(account, entries, known, cancellationToken) is { } merged
+            ? new JsonResult(new { version = 1, entries = merged })
+            : NotFound();
     }
 
     /// <summary>A clock that is ahead must not put an entry into the future.</summary>

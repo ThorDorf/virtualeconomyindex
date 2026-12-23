@@ -1,0 +1,9 @@
+{
+  "TradingCardSetWorth": {
+    "MinimumCardCount": 5,
+    "ReadCount": 200,
+    "BoosterBoxCategories": {
+      "pokemon": "booster-boxes"
+    }
+  }
+}

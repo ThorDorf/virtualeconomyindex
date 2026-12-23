@@ -3,7 +3,7 @@
 @{
   var content = Model.Content;
   Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> name = @<text>@if (content.Kind is not null)
-    {<span class="item-stage__kind">@content.Kind<span class="visually-hidden"> | </span></span>}@content.Name</text>;
+    {<span class="item-stage__kind@(content.HasSmallKind ? " item-stage__kind--small" : null)">@content.Kind<span class="visually-hidden"> | </span></span>}@content.Name</text>;
 }
 <div class="@Model.CssClass" id="@content.Identifier" data-stage data-item-tint="@Model.Tint">
   <div class="item-stage__ground"><vc:stage-graph points="@(content.Points ?? [])" format="@content.PointFormat" /></div>

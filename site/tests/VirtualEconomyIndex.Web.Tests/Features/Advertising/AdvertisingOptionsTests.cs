@@ -11,7 +11,7 @@ namespace VirtualEconomyIndex.Web.Tests.Features.Advertising;
 public sealed class AdvertisingOptionsTests
 {
     private static readonly string[] PageTypesWithoutSlots =
-        [WebPageTypes.EditorialHub, WebPageTypes.Author, WebPageTypes.Company, WebPageTypes.Legal, WebPageTypes.Pricing];
+        [WebPageTypes.EditorialHub, WebPageTypes.Author, WebPageTypes.Company, WebPageTypes.Legal, WebPageTypes.Pricing, WebPageTypes.SearchResults];
 
     [Fact]
     public void Everything_is_off_as_shipped()
@@ -23,17 +23,17 @@ public sealed class AdvertisingOptionsTests
         Assert.False(options.Enabled);
         Assert.False(options.ServeWithoutConsent);
         Assert.Equal(AdvertisingNetworkName.None, options.Network);
-        Assert.All(Enum.GetValues<AdvertisingSlotName>(), slot => Assert.False(slots.IsSlotEnabled(slot)));
+        Assert.False(slots.Enabled);
+        Assert.Equal([AdvertisingSlotName.Rail, AdvertisingSlotName.InContent, AdvertisingSlotName.AfterContent], Enum.GetValues<AdvertisingSlotName>().Where(slots.IsSlotEnabled));
         Assert.Equal(["tradeit.gg", "waxpeer.com"], options.BlockedAdvertiserDomains.Where(domain => domain.Value).Select(domain => domain.Key).Order(StringComparer.Ordinal));
     }
 
-    /// <summary>The table of plan section 3.3. The letters: L leaderboard, C in the content (once, until the rule on the number of sections exists), R rail, A after the content, F fixed to the bottom.</summary>
+    /// <summary>The table of plan section 3.3. The letters: C in the content (once, until the rule on the number of sections exists), R rail, A after the content. No leaderboard, which would push the price down, and nothing fixed to the bottom, which Google allows on desktop only.</summary>
     [Theory]
-    [InlineData("LCAF", "Home", "GameHub")]
-    [InlineData("LRAF", "ItemList", "ContainerList", "CollectionList", "AllItems", "Movers")]
-    [InlineData("LCRAF", "Item", "Variant", "Case", "Collection", "Article", "Glossary", "Methodology", "Release", "MarketplaceList", "MarketplaceProfile", "MarketplaceComparison", "IndexList", "Index", "Statistics")]
-    [InlineData("lRA", "Tool")]
-    [InlineData("RA", "SearchResults")]
+    [InlineData("CA", "Home", "GameHub")]
+    [InlineData("RA", "ItemList", "ContainerList", "CollectionList", "AllItems", "Movers")]
+    [InlineData("CRA", "Item", "Variant", "Case", "Collection", "Article", "Glossary", "Methodology", "Release", "MarketplaceList", "MarketplaceProfile", "MarketplaceComparison", "IndexList", "Index", "Statistics")]
+    [InlineData("RA", "Tool")]
     public void The_slots_of_each_page_type_are_those_of_the_plan(string expected, params string[] pageTypes)
     {
         using var factory = new HostingWebApplicationFactory();
@@ -55,7 +55,10 @@ public sealed class AdvertisingOptionsTests
 
     [Theory]
     [InlineData("Advertising:Network", "AdSense", "PublisherIdentifier")]
-    [InlineData("Advertising:Network", "AdSense", "cannot show its advertisements yet")]
+    [InlineData("Advertising:Network", "AdSense", "AdUnitIdentifier")]
+    [InlineData("Advertising:Network", "AdSense", "needs Consent:Enabled", "Consent:Enabled")]
+    [InlineData("Advertising:Network", "NitroPay", "only show the advertisements of AdSense")]
+    [InlineData("Advertising:Networks:AdSense:PublisherIdentifier", "ca-pub-0000000000000000", "sixteen digits")]
     [InlineData("Advertising:PageTypes:Tool:Anchor:Mobile", "true", "MON-4")]
     [InlineData("Advertising:PageTypes:Tool:Leaderboard:Mobile", "true", "MON-4")]
     [InlineData("Advertising:PageTypes:Item:InContent:MaximumPerPage", "3", "from 1 to 2")]
@@ -63,9 +66,9 @@ public sealed class AdvertisingOptionsTests
     [InlineData("Advertising:AdsTxt:Mode", "Inline", "Lines")]
     [InlineData("Advertising:AdsTxt:Mode", "Redirect", "RedirectUrl")]
     [InlineData("Advertising:HousePromotions:TradeUp:ActionUrl", "//example.com/", "a path on this site")]
-    public void A_wrong_value_stops_the_application(string key, string value, string message)
+    public void A_wrong_value_stops_the_application(string key, string value, string message, string? switchedOff = null)
     {
-        using var factory = new HostingWebApplicationFactory(additionalSettings: new Dictionary<string, string?> { ["Advertising:Enabled"] = "true", [key] = value });
+        using var factory = new HostingWebApplicationFactory(additionalSettings: new Dictionary<string, string?> { ["Advertising:Enabled"] = "true", [key] = value, [switchedOff ?? "Consent:Unused"] = "false" });
 
         var exception = Assert.ThrowsAny<Exception>(() => factory.Services);
 
@@ -74,15 +77,12 @@ public sealed class AdvertisingOptionsTests
 
     private static string Describe(Dictionary<AdvertisingSlotName, AdvertisingPlacementOptions> slots) => string.Concat(slots.OrderBy(slot => slot.Key switch
     {
-        AdvertisingSlotName.Leaderboard => 0,
         AdvertisingSlotName.InContent => 1,
         AdvertisingSlotName.Rail => 2,
         AdvertisingSlotName.AfterContent => 3,
         _ => 4,
     }).Select(slot => (slot.Key, slot.Value.Desktop, slot.Value.Mobile, slot.Value.MaximumPerPage) switch
     {
-        (AdvertisingSlotName.Leaderboard, true, true, 1) => "L",
-        (AdvertisingSlotName.Leaderboard, true, false, 1) => "l",
         (AdvertisingSlotName.InContent, true, true, 1) => "C",
         (AdvertisingSlotName.Rail, true, false, 1) => "R",
         (AdvertisingSlotName.AfterContent, true, true, 1) => "A",

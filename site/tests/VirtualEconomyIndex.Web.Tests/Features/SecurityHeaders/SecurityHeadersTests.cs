@@ -49,7 +49,7 @@ public sealed class SecurityHeadersTests : IDisposable
     }
 
     [Fact]
-    public async Task Additional_sources_appear_only_when_advertising_is_enabled()
+    public async Task Additional_sources_appear_only_when_an_advertising_network_is_switched_on()
     {
         var sources = new Dictionary<string, string?>
         {
@@ -59,6 +59,9 @@ public sealed class SecurityHeadersTests : IDisposable
         using var withAdvertising = new HostingWebApplicationFactory(additionalSettings: new Dictionary<string, string?>(sources)
         {
             ["Advertising:Enabled"] = "true",
+            ["Advertising:Network"] = "AdSense",
+            ["Advertising:Networks:AdSense:PublisherIdentifier"] = "pub-0000000000000000",
+            ["Advertising:Networks:AdSense:AdUnitIdentifier"] = "1234567890",
         });
 
         var off = await SendAsync(withoutAdvertising.Server, "/", IPAddress.Loopback, forwardedProto: null);

@@ -18,6 +18,9 @@ public sealed class StageGraphViewComponent : ViewComponent
     /// <summary>The empty edge the renderer leaves around the line.</summary>
     private const int RendererPadding = 2;
 
+    /// <summary>A price below this is printed with four significant digits, so it keeps more decimals.</summary>
+    private const decimal SmallPriceLimit = 0.01m;
+
     /// <param name="points">The daily closes, oldest first; a missing day keeps the close before it. Fewer than two draw nothing.</param>
     /// <param name="format">How the script prints the value of a day; US dollars when null.</param>
     public IViewComponentResult Invoke(IReadOnlyList<ChartPoint> points, StageNumberFormat? format = null)
@@ -46,7 +49,7 @@ public sealed class StageGraphViewComponent : ViewComponent
             startTop,
             Percent(lastTop / viewHeight),
             points[0].Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-            string.Join(' ', closes.Select(close => close.ToString("0.####", CultureInfo.InvariantCulture))),
+            string.Join(' ', closes.Select(close => close.ToString(close < SmallPriceLimit ? "0.##########" : "0.####", CultureInfo.InvariantCulture))),
             format.Prefix,
             format.Suffix,
             format.Decimals,
