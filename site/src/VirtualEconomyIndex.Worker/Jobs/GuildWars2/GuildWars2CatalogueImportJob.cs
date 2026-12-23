@@ -31,7 +31,7 @@ public sealed class GuildWars2CatalogueImportJob(
             return JobStepResult.Completed(0, 0, "The connector is switched off.");
         }
 
-        var target = new ExchangeCatalogueTarget(settings.GameSlug, settings.ItemClassKey, [settings.MarketplaceSlug], GuildWars2Categories.Names, settings.BatchSize);
+        var target = new ExchangeCatalogueTarget(settings.GameSlug, settings.ItemClassKey, [settings.MarketplaceSlug], GuildWars2Categories.Names, settings.BatchSize, settings.PictureAddressPattern);
         await writer.EnsureReadyAsync(target, cancellationToken);
 
         // A paused source fails the step, so that the next call tries again; a finished run would wait a week.
@@ -57,7 +57,7 @@ public sealed class GuildWars2CatalogueImportJob(
             item.Identifier.ToString(CultureInfo.InvariantCulture),
             item.Name,
             GuildWars2Categories.GetCategoryName(item.Type),
-            GameAttributeSerializer.Serialize(new GuildWars2Item(item.Identifier, item.Type))));
+            GameAttributeSerializer.Serialize(new GuildWars2Item(item.Identifier, item.Type))) { Picture = item.Picture });
         return await writer.WriteAsync(target, [.. items], context, cancellationToken);
     }
 }

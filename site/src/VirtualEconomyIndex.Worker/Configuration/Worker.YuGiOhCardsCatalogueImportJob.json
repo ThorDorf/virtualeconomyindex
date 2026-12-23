@@ -8,6 +8,7 @@
   "CatalogueImport": {
     "YuGiOhCards": {
       "GameSlug": "yu-gi-oh",
+      "PictureAddressPattern": "https://tcgplayer-cdn.tcgplayer.com/product/{0}_in_1000x1000.jpg",
       "ItemClassKey": "Card",
       "MarketplaceSlug": "tcgplayer-yu-gi-oh",
       "BatchSize": 200,

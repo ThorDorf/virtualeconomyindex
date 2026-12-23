@@ -33,7 +33,8 @@ public sealed class FinalFantasy14CatalogueImportJob(
             settings.ItemClassKey,
             settings.MarketplaceSlugs,
             [],
-            settings.BatchSize);
+            settings.BatchSize,
+            settings.PictureAddressPattern);
         await writer.EnsureReadyAsync(target, cancellationToken);
 
         // The list takes a good part of a step to read, so the writing may start in the next one.
@@ -72,6 +73,9 @@ public sealed class FinalFantasy14CatalogueImportJob(
             item.Name,
             item.CategoryName,
             GameAttributeSerializer.Serialize(new FinalFantasy14Item(item.Identifier, item.ItemLevel, item.HasHighQuality, item.ColourHex, item.IsMetallicColour)),
-            variants);
+            variants)
+        {
+            Picture = item.Picture,
+        };
     }
 }

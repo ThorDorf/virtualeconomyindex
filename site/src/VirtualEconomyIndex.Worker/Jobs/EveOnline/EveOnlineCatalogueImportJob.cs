@@ -33,7 +33,8 @@ public sealed class EveOnlineCatalogueImportJob(
             settings.ItemClassKey,
             settings.MarketplaceSlugs,
             [],
-            settings.BatchSize);
+            settings.BatchSize,
+            settings.PictureAddressPattern);
         await writer.EnsureReadyAsync(target, cancellationToken);
 
         // The list takes most of a step to read, so the writing usually starts in the next one.
@@ -62,5 +63,8 @@ public sealed class EveOnlineCatalogueImportJob(
         item.Identifier.ToString(CultureInfo.InvariantCulture),
         item.Name,
         item.CategoryName,
-        GameAttributeSerializer.Serialize(new EveOnlineItem(item.Identifier, item.GroupName)));
+        GameAttributeSerializer.Serialize(new EveOnlineItem(item.Identifier, item.GroupName)))
+    {
+        Picture = item.Identifier.ToString(CultureInfo.InvariantCulture),
+    };
 }

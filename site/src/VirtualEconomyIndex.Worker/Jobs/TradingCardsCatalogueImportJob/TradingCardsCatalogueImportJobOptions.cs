@@ -8,6 +8,9 @@ public sealed class TradingCardsCatalogueImportJobOptions : IValidatableObject
     [Required]
     public string GameSlug { get; set; } = string.Empty;
 
+    /// <summary>The address of the picture of an item, with <c>{0}</c> for what names it at the source; null for none.</summary>
+    public string? PictureAddressPattern { get; set; }
+
     [Required]
     public string ItemClassKey { get; set; } = string.Empty;
 

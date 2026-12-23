@@ -95,7 +95,10 @@ internal static class TradingCardSelector
                 product.SetIdentifier,
                 hasSet ? product.SetName : null,
                 hasSet ? product.SetReleasedOn : null)),
-            [.. prices.Select(price => new ExchangeCatalogueVariant(price.Finish, price.ExternalItemIdentifier))]);
+            [.. prices.Select(price => new ExchangeCatalogueVariant(price.Finish, price.ExternalItemIdentifier))])
+        {
+            Picture = product.ProductIdentifier.ToString(CultureInfo.InvariantCulture),
+        };
     }
 
     private static int FindKind(string name, IReadOnlyList<SealedProductKindOptions> kinds)
@@ -124,5 +127,8 @@ internal static class TradingCardSelector
         name,
         card.SetName,
         GameAttributeSerializer.Serialize<object>(attributes),
-        [.. prices.Select(price => new ExchangeCatalogueVariant(price.Finish, price.ExternalItemIdentifier))]);
+        [.. prices.Select(price => new ExchangeCatalogueVariant(price.Finish, price.ExternalItemIdentifier))])
+    {
+        Picture = card.ProductIdentifier.ToString(CultureInfo.InvariantCulture),
+    };
 }

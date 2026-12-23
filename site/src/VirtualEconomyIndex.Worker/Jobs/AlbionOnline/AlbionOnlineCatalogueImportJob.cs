@@ -29,7 +29,8 @@ public sealed class AlbionOnlineCatalogueImportJob(
             settings.ItemClassKey,
             settings.MarketplaceSlugs,
             [.. items.Select(item => item.Category).Distinct(StringComparer.Ordinal)],
-            settings.BatchSize);
+            settings.BatchSize,
+            settings.PictureAddressPattern);
         await writer.EnsureReadyAsync(target, cancellationToken);
         return await writer.WriteAsync(target, [.. items.Select(Describe)], context, cancellationToken);
     }
@@ -39,7 +40,10 @@ public sealed class AlbionOnlineCatalogueImportJob(
         item.Name,
         item.Category,
         GameAttributeSerializer.Serialize(new AlbionOnlineItemAttributes(item.Identifier, item.Tier)),
-        [.. item.Enchantments.Select(enchantment => new ExchangeCatalogueVariant(GetLabel(item, enchantment), item.GetExternalIdentifier(enchantment)))]);
+        [.. item.Enchantments.Select(enchantment => new ExchangeCatalogueVariant(GetLabel(item, enchantment), item.GetExternalIdentifier(enchantment)))])
+    {
+        Picture = item.Identifier,
+    };
 
     /// <summary>
     /// Players write tier and enchantment as one number, "4.2". An item that is only traded without enchantment needs no such name, and an

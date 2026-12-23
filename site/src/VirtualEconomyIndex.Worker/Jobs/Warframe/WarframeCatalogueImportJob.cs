@@ -41,7 +41,7 @@ public sealed class WarframeCatalogueImportJob(
             return JobStepResult.Completed(0, 0, "The connector is switched off.");
         }
 
-        var target = new ExchangeCatalogueTarget(settings.GameSlug, settings.ItemClassKey, [settings.MarketplaceSlug], WarframeCategories.Names, settings.BatchSize);
+        var target = new ExchangeCatalogueTarget(settings.GameSlug, settings.ItemClassKey, [settings.MarketplaceSlug], WarframeCategories.Names, settings.BatchSize, settings.PictureAddressPattern);
         await writer.EnsureReadyAsync(target, cancellationToken);
         var tradedValues = await ReadTradedValuesAsync(cancellationToken);
         var listed = await client.GetItemsAsync(cancellationToken);
@@ -101,7 +101,10 @@ public sealed class WarframeCatalogueImportJob(
         AttributesJson: null,
         item.MaximumRank is { } maximumRank
             ? [ToVariant(item.Slug, 0), ToVariant(item.Slug, maximumRank)]
-            : [new ExchangeCatalogueVariant("Standard", item.Slug)]);
+            : [new ExchangeCatalogueVariant("Standard", item.Slug)])
+    {
+        Picture = item.Picture,
+    };
 
     private static ExchangeCatalogueVariant ToVariant(string slug, int rank) => new(
         WarframeVariant.GetLabel(rank),

@@ -9,6 +9,7 @@
   "CatalogueImport": {
     "HypixelSkyBlock": {
       "GameSlug": "hypixel-skyblock",
+      "PictureBaseAddress": "https://sky.coflnet.com/static/icon/",
       "ItemClassKey": "Item",
       "MarketplaceSlug": "hypixel-skyblock-bazaar",
       "BatchSize": 200
