@@ -23,6 +23,8 @@ disclosure: none
 
 The spread is the gap between the lowest price at which a Counter-Strike 2 variant is offered for sale and the highest price a buyer currently offers, in dollars and as a percent of the lowest ask.
 
+{{figure:spread}}
+
 ## Formula
 
 `spread = lowest ask − highest bid`

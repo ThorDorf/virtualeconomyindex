@@ -29,22 +29,6 @@
   text-decoration: none;
 }
 
-.letter-group__terms {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
-  gap: calc(var(--spacing) * 8);
-  margin: 0;
-}
-
-.letter-group__terms dt {
-  font-weight: 600;
-}
-
-.letter-group__terms dd {
-  margin: calc(var(--spacing) * 1) 0 0;
-  color: var(--color-ink-secondary);
-}
-
 @media (hover: hover) {
   .letter-group__link:hover {
     color: var(--color-accent);
@@ -82,9 +66,4 @@
   .letter-links__link:hover {
     background: var(--color-surface);
   }
-}
-
-/* The letters at the head of the glossary wrap, so that every one is in sight. */
-.item-stage:has(~ .letter-group) .choice-control__list {
-  flex-wrap: wrap;
 }

@@ -1,0 +1,16 @@
+@model string
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Features.Content.FigureShortCodes.FigureShortCodesModule> Text
+<require-style name="figures" />
+<figure class="figure" data-item-tint="5">
+  <figcaption class="figure__title">@Text["TradeUpTitle"]</figcaption>
+  <svg class="figure__slots" viewBox="0 0 99 9" aria-hidden="true">
+    @for (var slot = 0; slot < 10; slot++)
+    {
+      <rect x="@(slot * 10)" width="9" height="9" rx="2" opacity="@(slot < 7 ? "1" : "0.35")" />
+    }
+  </svg>
+  <ul class="figure__ages">
+    <li><span class="figure__number numeric">70%</span><strong>@Text["TradeUp.First"]</strong><span>@Text["TradeUp.First.Text"]</span></li>
+    <li><span class="figure__number numeric">30%</span><strong>@Text["TradeUp.Second"]</strong><span>@Text["TradeUp.Second.Text"]</span></li>
+  </ul>
+</figure>

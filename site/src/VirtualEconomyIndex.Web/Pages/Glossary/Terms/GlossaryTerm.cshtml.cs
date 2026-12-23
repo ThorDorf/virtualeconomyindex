@@ -141,14 +141,17 @@ public sealed class GlossaryTermModel : EditorialPageModel
             return [];
         }
 
-        var titleByPath = (await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken))
+        var termByPath = (await GlossaryTermList.ReadAllAsync(contentDocumentService, cancellationToken))
             .GroupBy(summary => summary.UrlPath, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.First().Title, StringComparer.Ordinal);
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var candidates = frontMatter.RelatedTerms
             .Select(GlossaryPaths.Term)
-            .Where(titleByPath.ContainsKey)
-            .Select(termPath => new LinkCandidate(titleByPath[termPath], termPath, IndexState.Indexable));
-        return ToLinks(linkModuleBuilder.Build(LinkModulePageType, RelatedTermsModuleName, currentPath, candidates));
+            .Where(termByPath.ContainsKey)
+            .Select(termPath => new LinkCandidate(termByPath[termPath].Title, termPath, IndexState.Indexable));
+        var module = linkModuleBuilder.Build(LinkModulePageType, RelatedTermsModuleName, currentPath, candidates);
+        return module is null
+            ? []
+            : await GlossaryTermList.BuildLinksAsync(contentDocumentService, showcaseBuilder, module.Entries.Select(entry => termByPath[entry.Path]), cancellationToken);
     }
 
     /// <summary>The articles that name the term in <c>related-terms</c>, then the newest others.</summary>

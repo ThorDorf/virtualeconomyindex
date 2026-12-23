@@ -19,7 +19,7 @@ namespace VirtualEconomyIndex.Web.Tests.Features.Content.InlineShortCodes;
 public sealed class InlineShortCodesRegistrationTests
 {
     /// <summary>Names of <c>Content:ShortCodes:KnownNames</c> that are not inline value codes of this task.</summary>
-    private static readonly string[] OtherNames = ["statistic", "chart", "table", "cookie-register", "user-agent"];
+    private static readonly string[] OtherNames = ["statistic", "chart", "table", "items", "figure", "cookie-register", "user-agent"];
 
     private sealed class FixedLinkBuilder : IOutboundMarketplaceLinkBuilder
     {

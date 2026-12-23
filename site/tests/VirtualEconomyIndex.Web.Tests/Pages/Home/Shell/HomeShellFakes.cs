@@ -28,6 +28,8 @@ internal sealed class FakeEditorialShowcaseBuilder : IEditorialShowcaseBuilder
 {
     public Task<EditorialShowcase> BuildAsync(ContentDocument document, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+    public Task<EditorialPicture> BuildPictureAsync(ContentDocument document, CancellationToken cancellationToken) => throw new NotSupportedException();
+
     public Task<IReadOnlyList<ItemGridEntry>> BuildItemsAsync(ContentDocument document, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task<IReadOnlyList<EditorialTile>> BuildTilesAsync(IEnumerable<string> urlPaths, CancellationToken cancellationToken) =>

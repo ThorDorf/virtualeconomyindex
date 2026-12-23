@@ -1,0 +1,16 @@
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@model IReadOnlyList<VirtualEconomyIndex.Web.Components.GlossaryTermLayout.GlossaryLink>
+<ul class="term-list">
+  @foreach (var link in Model)
+  {
+    <li>
+      <a class="term-list__link" href="@link.Url">
+        @if (link.ImageKey is not null)
+        {
+          <span class="term-list__picture" data-item-tint="@ItemTintColour.AttributeValue(link.Tint)"><item-image image-key="@link.ImageKey" alt="" size="64" /></span>
+        }
+        <span>@link.Text</span>
+      </a>
+    </li>
+  }
+</ul>
