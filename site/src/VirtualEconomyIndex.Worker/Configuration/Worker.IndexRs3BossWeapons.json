@@ -1,0 +1,29 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "rs3-boss-weapons": {
+        "Name": "VEI RS3 Boss Weapons Index",
+        "GameSlug": "rs3",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 9,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "59350": 1,
+            "52511": 1,
+            "53338": 1,
+            "51772": 1,
+            "52053": 1,
+            "52057": 1,
+            "55480": 1,
+            "57162": 1,
+            "57158": 1
+          }
+        }
+      }
+    }
+  }
+}

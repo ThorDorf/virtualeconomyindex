@@ -62,4 +62,13 @@
   <data name="PointsAndCost" xml:space="preserve"><value>{0} points ({1})</value></data>
   <data name="WindowNinetyDays" xml:space="preserve"><value>90 days</value></data>
   <data name="ConstituentsTableHeading" xml:space="preserve"><value>Everything in it</value></data>
+  <data name="Title.dota2-arcanas" xml:space="preserve"><value>Arcanas</value></data>
+  <data name="Title.rs3-boss-weapons" xml:space="preserve"><value>Boss weapons</value></data>
+  <data name="Title.eve-battleship-minerals" xml:space="preserve"><value>A battleship in minerals</value></data>
+  <data name="Definition.dota2-arcanas" xml:space="preserve"><value>what ten Arcanas cost together, one for each of ten heroes</value></data>
+  <data name="Definition.rs3-boss-weapons" xml:space="preserve"><value>what nine tier 95 boss weapons cost together</value></data>
+  <data name="Definition.eve-battleship-minerals" xml:space="preserve"><value>what the minerals of one battleship cost in Jita</value></data>
+  <data name="MethodologySummary.dota2-arcanas" xml:space="preserve"><value>One of each of ten Arcanas that are bought every day, at the median of the lowest asks across marketplaces. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="MethodologySummary.rs3-boss-weapons" xml:space="preserve"><value>One of each: the nine weapons and what they cost together on the Grand Exchange. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="MethodologySummary.eve-battleship-minerals" xml:space="preserve"><value>The seven minerals in the amounts one Raven, Megathron, Armageddon or Dominix takes, at the lowest sell orders in Jita. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
 </root>
