@@ -21,7 +21,7 @@ public sealed class ChannelAdapterTests : IDisposable
     public void Dispose() => handler.Dispose();
 
     [Fact]
-    public async Task BlueskyCountsLinksAndHashtagsInBytes()
+    public async Task TheWholeBlueskyPictureOpensThePageAndHashtagsAreCountedInBytes()
     {
         handler.Answer("""{"accessJwt":"jwt","did":"did:plc:1"}""").Answer("""{"blob":{"$type":"blob","size":3}}""").Answer("""{"uri":"at://1"}""");
         var adapter = new BlueskyChannelAdapter(handler, Options.Create(new BlueskyChannelOptions { Handle = "vei.bsky.social", ApplicationPassword = "secret" }), clock);
@@ -34,12 +34,11 @@ public sealed class ChannelAdapterTests : IDisposable
         var record = body.RootElement.GetProperty("record");
         var text = Encoding.UTF8.GetBytes(record.GetProperty("text").GetString()!);
         var facets = record.GetProperty("facets").EnumerateArray().ToList();
-        Assert.Equal(["#MTG", "virtualeconomyindex.com/mtg/movers/gainers"], facets.Select(facet => Encoding.UTF8.GetString(
+        Assert.Equal(["#MTG"], facets.Select(facet => Encoding.UTF8.GetString(
             text[facet.GetProperty("index").GetProperty("byteStart").GetInt32()..facet.GetProperty("index").GetProperty("byteEnd").GetInt32()])));
-        Assert.Equal(Post.TargetUrl, facets[1].GetProperty("features")[0].GetProperty("uri").GetString());
-        var image = record.GetProperty("embed").GetProperty("images")[0];
-        Assert.Equal("Séance rose", image.GetProperty("alt").GetString());
-        Assert.Equal(3, image.GetProperty("image").GetProperty("size").GetInt32());
+        var card = record.GetProperty("embed").GetProperty("external");
+        Assert.Equal(Post.TargetUrl, card.GetProperty("uri").GetString());
+        Assert.Equal(3, card.GetProperty("thumb").GetProperty("size").GetInt32());
     }
 
     [Fact]

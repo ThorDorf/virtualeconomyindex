@@ -37,8 +37,9 @@ internal sealed class KnownItemReader(VirtualEconomyIndexDbContext context) : IK
                     item.Name,
                     PagePath = containerPage.UrlPath ?? itemPage.UrlPath,
                     price.Price,
+                    item.ImageSourceUrl,
                 })
             .ToListAsync(cancellationToken).ConfigureAwait(false);
-        return [.. rows.DistinctBy(row => row.Name).Select(row => new KnownItem(gameSlug, row.CurrencyCode ?? Dollar, row.VariantIdentifier, row.Name, row.PagePath!, row.Price!.Value))];
+        return [.. rows.DistinctBy(row => row.Name).Select(row => new KnownItem(gameSlug, row.CurrencyCode ?? Dollar, row.VariantIdentifier, row.Name, row.PagePath!, row.Price!.Value, row.ImageSourceUrl))];
     }
 }

@@ -11,5 +11,5 @@ public sealed record PriceMove(
     string PagePath,
     decimal Price,
     decimal ChangePercent,
-    // One of our drawings, a real picture that is never shown here, or nothing.
+    // A picture of the item, one of our drawings, or nothing.
     string? ImageSourceUrl = null);

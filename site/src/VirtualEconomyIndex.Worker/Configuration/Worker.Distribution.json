@@ -43,274 +43,165 @@
       }
     },
     "PriceNews": {
-      "MinimumChangePercent": 3,
+      "MinimumChangePercent": 10,
       "MaximumChangePercent": 60,
       "MaximumAgeHours": 6,
       "DaysBetweenPostsOfAnItem": 14,
       "HistoryDays": 90,
       "MinimumHistoryPoints": 45,
-      "PostsPerTypeAndGamePerDay": 3,
       "CandidatesPerGame": 12,
       "KnownItemWeight": 4,
-      "MinimumQuestionRatio": 1.2,
-      "MaximumQuestionRatio": 4,
-      "MinimumSwapRatio": 3,
-      "DrawingWords": {
-        "crate": [
-          "Case",
-          "crate",
-          "chest"
-        ],
-        "crown": [
-          "partyhat",
-          "crown",
-          "tiara"
-        ],
-        "whip": [
-          "whip"
-        ],
-        "scythe": [
-          "scythe"
-        ],
-        "bow": [
-          "bow",
-          "shortbow",
-          "longbow"
-        ],
-        "sword": [
-          "sword",
-          "longsword",
-          "godsword",
-          "greatsword"
-        ],
-        "dagger": [
-          "dagger"
-        ],
-        "axe": [
-          "axe",
-          "battleaxe",
-          "hatchet"
-        ],
-        "pickaxe": [
-          "pickaxe"
-        ],
-        "hammer": [
-          "maul",
-          "warhammer",
-          "hammer"
-        ],
-        "spear": [
-          "spear",
-          "lance"
-        ],
-        "staff": [
-          "staff",
-          "wand",
-          "battlestaff"
-        ],
-        "shield": [
-          "shield",
-          "kiteshield"
-        ],
-        "helmet": [
-          "helm",
-          "helmet"
-        ],
-        "legs": [
-          "platelegs"
-        ],
-        "boots": [
-          "boots"
-        ],
-        "ring": [
-          "ring"
-        ],
-        "book": [
-          "book",
-          "tome",
-          "codex"
-        ],
-        "scroll": [
-          "scroll"
-        ],
-        "potion": [
-          "potion",
-          "brew"
-        ],
-        "bone": [
-          "bone",
-          "bones"
-        ],
-        "log": [
-          "logs"
-        ],
-        "ore": [
-          "ore"
-        ],
-        "ingot": [
-          "bar",
-          "ingot"
-        ],
-        "rune": [
-          "rune"
-        ],
-        "orb": [
-          "orb"
-        ],
-        "key": [
-          "key"
-        ],
-        "seed": [
-          "seed"
-        ],
-        "fish": [
-          "shark",
-          "lobster",
-          "tuna"
-        ],
-        "gem": [
-          "ruby",
-          "sapphire",
-          "emerald",
-          "diamond",
-          "onyx",
-          "gem"
-        ],
-        "feather": [
-          "feather"
-        ]
-      },
+      "PostsPerGamePerDay": 6,
       "Games": {
         "cs2": {
           "Name": "Counter-Strike 2",
           "Hashtag": "CS2",
-          "Colour": "orange",
-          "KnownItems": {
-            "Kilowatt Case": "crate-orange",
-            "Fracture Case": "crate-teal",
-            "Recoil Case": "crate-red",
-            "Revolution Case": "crate-violet",
-            "Dreams & Nightmares Case": "crate-violet",
-            "Snakebite Case": "crate-green",
-            "Glove Case": "crate-red",
-            "Gamma Case": "crate-green",
-            "Chroma Case": "crate-blue",
-            "Spectrum Case": "crate-violet",
-            "Clutch Case": "crate-orange",
-            "Prisma Case": "crate-blue",
-            "Operation Bravo Case": "crate-green",
-            "Operation Hydra Case": "crate-teal",
-            "Operation Breakout Weapon Case": "crate-blue",
-            "Horizon Case": "crate-orange",
-            "Danger Zone Case": "crate-red"
-          }
+          "ShowsPictures": false,
+          "KnownItems": [
+            "Kilowatt Case",
+            "Fracture Case",
+            "Recoil Case",
+            "Revolution Case",
+            "Dreams & Nightmares Case",
+            "Snakebite Case",
+            "Glove Case",
+            "Gamma Case",
+            "Chroma Case",
+            "Spectrum Case",
+            "Clutch Case",
+            "Prisma Case",
+            "Operation Bravo Case",
+            "Operation Hydra Case",
+            "Operation Breakout Weapon Case",
+            "Horizon Case",
+            "Danger Zone Case"
+          ]
         },
         "rust": {
           "Name": "Rust",
           "Hashtag": "playRust",
-          "Colour": "red"
+          "ShowsPictures": false
         },
         "dota2": {
           "Name": "Dota 2",
           "Hashtag": "Dota2",
-          "Colour": "red"
+          "ShowsPictures": false
         },
         "tf2": {
           "Name": "Team Fortress 2",
           "Hashtag": "TF2",
-          "Colour": "orange"
+          "ShowsPictures": false
         },
         "osrs": {
           "Name": "Old School RuneScape",
           "Hashtag": "OSRS",
-          "Colour": "gold",
-          "KnownItems": {
-            "Abyssal whip": "whip-red",
-            "Twisted bow": "bow-red",
-            "Dragon boots": "boots-red",
-            "Primordial boots": "boots-red",
-            "Pegasian boots": "boots-green",
-            "Eternal boots": "boots-violet",
-            "Berserker ring": "ring-red",
-            "Archers ring": "ring-green",
-            "Dragon bones": "bone-neutral",
-            "Superior dragon bones": "bone-neutral",
-            "Armadyl godsword": "sword-neutral",
-            "Bandos godsword": "sword-orange",
-            "Shark": "fish-neutral",
-            "Uncut onyx": "gem-neutral",
-            "Kodai wand": "staff-blue",
-            "Red partyhat": "crown-red",
-            "Blue partyhat": "crown-blue",
-            "Saradomin godsword": "sword-blue",
-            "Zamorak godsword": "sword-red",
-            "Dragon pickaxe": "pickaxe-red",
-            "Dragon axe": "axe-red",
-            "Lobster": "fish-red",
-            "Uncut dragonstone": "gem-violet",
-            "Prayer potion(4)": "potion-teal",
-            "Super restore(4)": "potion-violet"
-          }
+          "ShowsPictures": true,
+          "PictureSide": 300,
+          "HasPixelPictures": true,
+          "KnownItems": [
+            "Abyssal whip",
+            "Twisted bow",
+            "Dragon boots",
+            "Primordial boots",
+            "Pegasian boots",
+            "Eternal boots",
+            "Berserker ring",
+            "Archers ring",
+            "Dragon bones",
+            "Superior dragon bones",
+            "Armadyl godsword",
+            "Bandos godsword",
+            "Shark",
+            "Uncut onyx",
+            "Kodai wand",
+            "Red partyhat",
+            "Blue partyhat",
+            "Saradomin godsword",
+            "Zamorak godsword",
+            "Dragon pickaxe",
+            "Dragon axe",
+            "Lobster",
+            "Uncut dragonstone",
+            "Prayer potion(4)",
+            "Super restore(4)",
+            "Torva platebody",
+            "Bandos chestplate",
+            "Osmumten's fang",
+            "Elder maul",
+            "Dragon warhammer",
+            "Zaryte crossbow",
+            "Ancestral robe top",
+            "Ancestral robe bottom",
+            "Tumeken's shadow (uncharged)",
+            "Scythe of vitur (uncharged)",
+            "Dragon claws",
+            "Ghrazi rapier",
+            "Old school bond"
+          ]
         },
         "rs3": {
           "Name": "RuneScape 3",
           "Hashtag": "RuneScape",
-          "Colour": "teal"
+          "ShowsPictures": true,
+          "PictureSide": 300,
+          "HasPixelPictures": true
         },
         "mtg": {
           "Name": "Magic: The Gathering",
           "Hashtag": "MTG",
-          "Colour": "violet"
+          "ShowsPictures": false
         },
         "pokemon": {
           "Name": "Pokémon cards",
           "Hashtag": "PokemonTCG",
-          "Colour": "gold"
+          "ShowsPictures": false
         },
         "yu-gi-oh": {
           "Name": "Yu-Gi-Oh! cards",
           "Hashtag": "YuGiOh",
-          "Colour": "violet"
+          "ShowsPictures": false
         },
         "poe": {
           "Name": "Path of Exile",
           "Hashtag": "PathOfExile",
-          "Colour": "red"
+          "ShowsPictures": true,
+          "PictureSide": 240
         },
         "poe2": {
           "Name": "Path of Exile 2",
           "Hashtag": "PathOfExile2",
-          "Colour": "orange"
+          "ShowsPictures": true,
+          "PictureSide": 240
         },
         "gw2": {
           "Name": "Guild Wars 2",
           "Hashtag": "GuildWars2",
-          "Colour": "red"
+          "ShowsPictures": false
         },
         "warframe": {
           "Name": "Warframe",
           "Hashtag": "Warframe",
-          "Colour": "teal"
+          "ShowsPictures": false
         },
         "ffxiv": {
           "Name": "Final Fantasy XIV",
           "Hashtag": "FFXIV",
-          "Colour": "blue"
+          "ShowsPictures": false
         },
         "eve": {
           "Name": "EVE Online",
           "Hashtag": "EVEOnline",
-          "Colour": "teal"
+          "ShowsPictures": false
         },
         "hypixel-skyblock": {
           "Name": "Hypixel SkyBlock",
           "Hashtag": "HypixelSkyblock",
-          "Colour": "green"
+          "ShowsPictures": false
         },
         "albion": {
           "Name": "Albion Online",
           "Hashtag": "AlbionOnline",
-          "Colour": "gold"
+          "ShowsPictures": false
         }
       }
     }

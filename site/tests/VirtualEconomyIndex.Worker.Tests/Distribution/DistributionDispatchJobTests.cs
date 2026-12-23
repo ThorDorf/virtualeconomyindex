@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -15,6 +16,7 @@ public sealed class DistributionDispatchJobTests : IDisposable
     private readonly FakeTimeProvider clock = new(new DateTimeOffset(2026, 12, 23, 12, 0, 0, TimeSpan.Zero));
     private readonly FakeStore store = new();
     private readonly FakeAdapter adapter = new();
+    private HttpStatusCode pageStatus = HttpStatusCode.OK;
     private readonly DistributionOptions options = new() { Enabled = true, Channels = { ["Test"] = new DistributionChannelOptions { Enabled = true } } };
 
     public void Dispose() => Directory.Delete(folder, recursive: true);
@@ -104,6 +106,19 @@ public sealed class DistributionDispatchJobTests : IDisposable
         Assert.Equal(1, adapter.SentCount);
     }
 
+    [Fact]
+    public async Task APostWaitsUntilItsPageAnswers()
+    {
+        pageStatus = HttpStatusCode.ServiceUnavailable;
+        await AddPostAsync();
+        await RunAsync();
+        Assert.Equal((0, DistributionPostState.Draft, "The page answered 503"), (adapter.SentCount, store.Posts[0].State, store.Posts[0].LastError));
+
+        pageStatus = HttpStatusCode.OK;
+        await RunAsync();
+        Assert.Equal(1, adapter.SentCount);
+    }
+
     private DistributionImageStore Images() => new(Options.Create(options), new HostingEnvironment { ContentRootPath = folder }, clock);
 
     private async Task AddPostAsync()
@@ -122,8 +137,16 @@ public sealed class DistributionDispatchJobTests : IDisposable
     private Task<JobStepResult> RunAsync()
     {
         var now = clock.GetUtcNow().UtcDateTime;
-        return new DistributionDispatchJob(store, Images(), [adapter], Options.Create(options), clock, NullLogger<DistributionDispatchJob>.Instance)
+        return new DistributionDispatchJob(store, Images(), [adapter], new PageClients(pageStatus), Options.Create(options), clock, NullLogger<DistributionDispatchJob>.Instance)
             .RunStepAsync(new JobStepContext(1, now, now.AddSeconds(45), now, null, null), CancellationToken.None);
+    }
+
+    private sealed class PageClients(HttpStatusCode status) : HttpMessageHandler, IHttpClientFactory
+    {
+        public HttpClient CreateClient(string name) => new(this, disposeHandler: false);
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(status));
     }
 
     private sealed class FakeAdapter : IDistributionChannelAdapter

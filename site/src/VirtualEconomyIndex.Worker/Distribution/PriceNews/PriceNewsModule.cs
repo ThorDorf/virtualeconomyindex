@@ -22,8 +22,12 @@ public sealed class PriceNewsModule : IFeatureModule
         services.TryAddScoped<IPriceMoveReader, PriceMoveReader>();
         services.TryAddScoped<ISingleItemLog, SingleItemLog>();
         services.TryAddScoped<IKnownItemReader, KnownItemReader>();
-        services.TryAddSingleton<IDrawingStore, DrawingStore>();
-        services.TryAddSingleton<DrawingChooser>();
+        services.AddHttpClient(ItemPictureReader.HttpClientName).ConfigureHttpClient(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(10);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("VirtualEconomyIndexBot/1.0 (+https://virtualeconomyindex.com/about/)");
+        });
+        services.TryAddSingleton<IItemPictureReader, ItemPictureReader>();
         services.TryAddScoped<PriceNewsWriter>();
         services.AddBackgroundJob<PriceNewsPostJob>();
     }

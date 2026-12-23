@@ -18,8 +18,8 @@ public sealed class PriceNewsTests : IDisposable
     {
         Name = "Counter-Strike 2",
         Hashtag = "CS2",
-        Colour = "red",
-        KnownItems = { ["Cheap Case"] = "crate-blue", ["Middle Case"] = "crate-red", ["Dear Case"] = "crate-green" },
+        ShowsPictures = true,
+        KnownItems = ["Item 5"],
     };
 
     private readonly FakeTimeProvider clock = new(new DateTimeOffset(2026, 12, 23, 12, 0, 0, TimeSpan.Zero));
@@ -27,6 +27,7 @@ public sealed class PriceNewsTests : IDisposable
     private readonly FakePlanner planner = new();
     private readonly List<PriceMove> moves = [];
     private readonly List<KnownItem> known = [];
+    private readonly FakePictures pictures = new();
     private readonly HashSet<string> recentPaths = [];
     private readonly ServiceProvider localisation = new ServiceCollection()
         .AddLogging()
@@ -36,66 +37,51 @@ public sealed class PriceNewsTests : IDisposable
     public void Dispose() => localisation.Dispose();
 
     [Theory]
-    [InlineData(5, 0, PriceStoryKind.HalfPrice)]
-    [InlineData(20, 0, PriceStoryKind.TwicePrice)]
-    [InlineData(8.5, 0, PriceStoryKind.Lowest)]
-    [InlineData(12.5, 0, PriceStoryKind.Highest)]
-    [InlineData(10.5, 26, PriceStoryKind.SinceYesterday)]
-    [InlineData(9.5, -1, PriceStoryKind.SinceMonth)]
-    public void TheStrongestThingToSayIsTold(double price, double change, PriceStoryKind expected) =>
-        Assert.Equal(expected, PriceStory.Of((decimal)price, (decimal)change, [9, 10, 10, 10, 10, 10, 11, 9, 12]).Kind);
+    [InlineData(5, PriceStoryKind.HalfPrice, -50)]
+    [InlineData(20, PriceStoryKind.TwicePrice, 100)]
+    [InlineData(8.5, PriceStoryKind.Lowest, -15)]
+    [InlineData(13, PriceStoryKind.Highest, 30)]
+    [InlineData(11.5, PriceStoryKind.SinceWeek, 15)]
+    [InlineData(5.8, PriceStoryKind.SinceWeek, -42)]
+    public void TheStrongestThingToSayIsTold(double price, PriceStoryKind expected, double change)
+    {
+        var story = PriceStory.Of((decimal)price, [10, 10, 10, 10, 10, 10, 12, 9, 10, 10, 10, 10, 10, 10, 10], 8)!;
+        Assert.Equal((expected, (decimal)change), (story.Kind, Math.Round(story.ChangePercent, 1)));
+    }
+
+    [Fact]
+    public void AStartOnADayWithAStrangePriceTellsNothing() => Assert.Null(PriceStory.Of(10, [20, 10, 10, 10, 10, 10, 10], -1));
 
     [Theory]
-    [InlineData(PriceStoryKind.HalfPrice, -50, "Case: half of the September price. $5 now. #CS2", ">Halved<")]
-    [InlineData(PriceStoryKind.Lowest, -10, "Case: cheapest in 90 days. $5 now. #CS2", ">90-day low<")]
-    [InlineData(PriceStoryKind.SinceYesterday, 26.4, "Case: up 26% since yesterday. $5 now. #CS2", ">+26%<")]
-    [InlineData(PriceStoryKind.SinceMonth, -32, "Case: down 32% since September. $5 now. #CS2", ">−32%<")]
-    public async Task AStoryIsOneSentenceAndOneStatement(PriceStoryKind kind, double change, string expected, string statement)
+    [InlineData(PriceStoryKind.HalfPrice, -50, "Case has halved since September, from $10 to $5. #CS2", ">Halved<", ">since September<")]
+    [InlineData(PriceStoryKind.Lowest, -10, "Case at its lowest in 90 days: $5. #CS2", ">Lowest<", ">in 90 days<")]
+    [InlineData(PriceStoryKind.SinceWeek, -26.4, "Case down 26% in a week, from $10 to $5. #CS2", ">−26%<", ">in a week<")]
+    [InlineData(PriceStoryKind.SinceMonth, -32, "Case down 32% since September, from $10 to $5. #CS2", ">−32%<", ">since September<")]
+    public async Task TheTextAndThePictureSayTheSame(PriceStoryKind kind, double change, string expected, string statement, string period)
     {
-        var move = new PriceMove("cs2", "USD", 1, "Case", "/cs2/cases/case/", 5, 5);
-
-        var content = await Writer().WriteStoryAsync(move, new PriceStory(kind, (decimal)change, 1), [10, 9, 8], new DateTime(2026, 9, 24, 0, 0, 0, DateTimeKind.Utc), Game, CancellationToken.None);
+        var content = await WriteAsync("Case", kind, change);
 
         Assert.Equal(expected, content.Text(230));
         Assert.Equal(expected[..^5], content.Text(expected.Length - 1));
-        Assert.Equal("SingleItem:cs2:2026-12-23", content.DeduplicationKey);
-        Assert.Contains(statement, rasteriser.Svg, StringComparison.Ordinal);
-    }
-
-    [Theory]
-    [InlineData("Dragon claws", null, null)]
-    [InlineData("Abyssal whip", "object:sword-violet", "whip-violet")]
-    [InlineData("Rune sword (g)", null, "sword-red")]
-    [InlineData("Swordfish", "https://example.com/a-green.png", null)]
-    [InlineData("Dear Case", null, "crate-green")]
-    public void ADrawingIsShownOnlyWhenTheNameSaysWhatTheThingIs(string itemName, string? image, string? expected) =>
-        Assert.Equal(expected, Chooser().Choose(itemName, image, Game).DrawingName);
-
-    [Fact]
-    public async Task ASwapDrawsTheThingAsOftenAsItIsNamed()
-    {
-        var content = await Writer().WriteSwapAsync(new("cs2", "USD", 40, "Dear Case", "/dear/", 37), new("cs2", "USD", 50, "Cheap Case", "/cheap/", 3), 12, Game, CancellationToken.None);
-
-        Assert.Equal("Dear Case or 12 × Cheap Case? #CS2", content!.Text(230));
-        Assert.Equal(13, rasteriser.Svg.Split("<image").Length - 1);
+        Assert.Equal("/cs2/cases/case/", content.TargetPath);
+        Assert.All([">Case<", ">Counter-Strike 2<", statement, period, ">24 Sep: $10<", ">Now: $5<", "data:,picture"], part => Assert.Contains(part, rasteriser.Svg, StringComparison.Ordinal));
     }
 
     [Fact]
-    public async Task TheTypesTakeTurnsAndAGameGetsEachOnceADay()
+    public async Task AGameWithoutPermissionShowsNoPicture()
     {
-        AddGame("cs2", "Item");
-        AddGame("osrs", "Item");
-        AddGame("unknown", "Item");
-        known.AddRange([new("cs2", "USD", 50, "Cheap Case", "/cheap/", 2), new("cs2", "USD", 60, "Middle Case", "/middle/", 5), new("cs2", "USD", 40, "Dear Case", "/dear/", 11)]);
+        Game.ShowsPictures = false;
+        await WriteAsync("Case", PriceStoryKind.Lowest, -10);
+        Game.ShowsPictures = true;
 
-        for (var run = 0; run < 8; run++)
-        {
-            await RunAsync();
-        }
+        Assert.DoesNotContain("<image", rasteriser.Svg, StringComparison.Ordinal);
+    }
 
-        Assert.Equal(
-            ["SingleItem:cs2", "WhichCostsMore:cs2", "SingleItem:osrs", "Swap:cs2", "WhichCostsMore:osrs", "Swap:osrs"],
-            planner.Keys.Select(key => key[..key.LastIndexOf(':')]));
+    [Fact]
+    public async Task AnItemWhosePictureIsMissingIsNotPosted()
+    {
+        pictures.IsMissing = true;
+        Assert.Null(await WriteAsync("Case", PriceStoryKind.Lowest, -10));
     }
 
     [Fact]
@@ -131,8 +117,7 @@ public sealed class PriceNewsTests : IDisposable
     [Fact]
     public async Task ThePictureLeavesOutWhatTheFontLacks()
     {
-        var move = new PriceMove("cs2", "USD", 1, "★ Knife <&> 龍", "/knife/", 5, 5);
-        await Writer().WriteStoryAsync(move, new PriceStory(PriceStoryKind.SinceYesterday, 5, 5), [4, 5], clock.GetUtcNow().UtcDateTime, Game, CancellationToken.None);
+        await WriteAsync("★ Knife <&> 龍", PriceStoryKind.SinceWeek, 5);
 
         Assert.Contains("Knife &lt;&amp;&gt;", rasteriser.Svg, StringComparison.Ordinal);
         Assert.DoesNotContain("★", rasteriser.Svg, StringComparison.Ordinal);
@@ -144,18 +129,24 @@ public sealed class PriceNewsTests : IDisposable
         for (var index = 0; index < 6; index++)
         {
             var rises = index < 3;
-            moves.Add(new PriceMove(slug, "USD", index + 1, $"{itemName} {index}", $"/{slug}/items/item-{index}/", 10 + index, rises ? 20 - index : -10 + index));
+            moves.Add(new PriceMove(slug, "USD", index + 1, $"{itemName} {index}", $"/{slug}/items/item-{index}/", 10 + index, rises ? 20 - index : -10 + index, "https://example.com/item.png"));
         }
     }
 
-    private PriceNewsWriter Writer() => new(localisation.GetRequiredService<IStringLocalizer<PriceNewsText>>(), new FakePrices(), rasteriser, new FakeDrawings(), Chooser(), clock);
+    private async Task<DistributionPostContent> WriteAsync(string itemName, PriceStoryKind kind, double change) => (await Writer().WriteAsync(
+        new PriceMove("cs2", "USD", 1, itemName, "/cs2/cases/case/", 5, 5, "https://example.com/case.png"),
+        new PriceStory(kind, (decimal)change, 1, 0),
+        [10, 9, 8],
+        new DateTime(2026, 9, 24, 0, 0, 0, DateTimeKind.Utc),
+        Game,
+        CancellationToken.None))!;
 
-    private static DrawingChooser Chooser() => new(Options.Create(new PriceNewsOptions { DrawingWords = { ["whip"] = ["whip"], ["sword"] = ["sword"] } }));
+    private PriceNewsWriter Writer() => new(localisation.GetRequiredService<IStringLocalizer<PriceNewsText>>(), new FakePrices(), rasteriser, pictures, clock);
 
     private Task<JobStepResult> RunAsync(int postsPerDay = 1)
     {
         var now = clock.GetUtcNow().UtcDateTime;
-        var options = Options.Create(new PriceNewsOptions { PostsPerTypeAndGamePerDay = postsPerDay, Games = { ["cs2"] = Game, ["osrs"] = Game } });
+        var options = Options.Create(new PriceNewsOptions { PostsPerGamePerDay = postsPerDay, Games = { ["cs2"] = Game, ["osrs"] = Game } });
         return new PriceNewsPostJob(new FakeReader(moves), new FakeKnownItems(known), new FakeHistory(), Writer(), planner, planner, new FakeItemLog(recentPaths), options, clock)
             .RunStepAsync(new JobStepContext(1, now, now.AddSeconds(45), now, null, null), CancellationToken.None);
     }
@@ -189,9 +180,12 @@ public sealed class PriceNewsTests : IDisposable
             Task.FromResult<IReadOnlyList<KnownItem>>([.. items.Select(item => item with { GameSlug = gameSlug })]);
     }
 
-    private sealed class FakeDrawings : IDrawingStore
+    private sealed class FakePictures : IItemPictureReader
     {
-        public Task<string?> ReadAsync(string drawingName, CancellationToken cancellationToken) => Task.FromResult<string?>("data:," + drawingName);
+        public bool IsMissing { get; set; }
+
+        public Task<ItemPicture?> ReadAsync(string? address, int side, bool hasPixels, CancellationToken cancellationToken) =>
+            Task.FromResult(address is null || IsMissing ? null : new ItemPicture("data:,picture", side, side));
     }
 
     private sealed class FakeItemLog(IReadOnlySet<string> paths) : ISingleItemLog
@@ -203,7 +197,7 @@ public sealed class PriceNewsTests : IDisposable
     {
         public Task<PriceHistoryReadModel?> GetAsync(int variantIdentifier, short? marketplaceIdentifier, DateTime fromUtc, DateTime toUtc, PriceHistoryGranularity granularity, CancellationToken cancellationToken) =>
             Task.FromResult<PriceHistoryReadModel?>(new PriceHistoryReadModel(variantIdentifier, null, granularity,
-                [.. Enumerable.Range(0, 60).Select(day => new PriceHistoryPointReadModel(fromUtc.AddDays(day), 9, 9, 9, 9 + day % 3, null, false))]));
+                [.. Enumerable.Range(0, 60).Select(day => new PriceHistoryPointReadModel(fromUtc.AddDays(day), 9, 9, 9, 9 + (day % 3 * 0.1m), null, false))]));
     }
 
     /// <summary>The planner and the log of its posts in one.</summary>
