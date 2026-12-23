@@ -2,7 +2,7 @@
 title: "How we measure Albion Online prices"
 working-title: ""
 slug: "how-we-measure-albion-online-prices"
-description: "Our Albion Online prices are the lowest offers in seven cities, as players last saw them. Here is how we read them, how old they can be and what we leave out."
+description: "Our Albion Online prices are the lowest offers in seven cities, as players last saw them: how we read them, how old they can be and what we leave out."
 type: article
 status: published
 game: albion
@@ -25,6 +25,8 @@ related-terms:
 sources:
   - title: "Albion Online Data Project"
     url: "https://www.albion-online-data.com/"
+  - title: "Albion Online Data Project, item list of the game (ao-bin-dumps)"
+    url: "https://github.com/ao-data/ao-bin-dumps"
 disclosure: none
 ---
 
