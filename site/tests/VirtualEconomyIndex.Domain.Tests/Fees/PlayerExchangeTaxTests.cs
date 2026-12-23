@@ -18,5 +18,6 @@ public sealed class PlayerExchangeTaxTests
     {
         Assert.Equal(2_581_296m, GrandExchange.FlipProfit(1_381_297_000m, 1_388_878_296m));
         Assert.Equal(-1_615m, GrandExchange.FlipProfit(695_000m, 707_535m));
+        Assert.Equal(4m, new PlayerExchangeTax(7.5m, OrderFeePercent: 3m).FlipProfit(800m, 925m), 0);
     }
 }

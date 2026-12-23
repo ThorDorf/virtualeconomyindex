@@ -77,6 +77,27 @@
   object-fit: contain;
 }
 
+/* A photograph with its own background runs from edge to edge above the name; its thin grey frame is cut off. */
+.item-front .item-front__picture.item-image--framed[class] {
+  flex: 1 1 16rem;
+  align-self: stretch;
+  width: calc(100% + var(--spacing) * 10);
+  max-width: none;
+  max-height: 22rem;
+  aspect-ratio: auto;
+  margin: 0 calc(var(--spacing) * -5);
+  object-fit: cover;
+  translate: 0 -5%;
+  clip-path: inset(5% 0);
+  filter: none;
+}
+
+/* Like a card in the corner of the photograph, so that the star can be seen on any of them. */
+.item-front:has(.item-image--framed) > .watch-button {
+  border-radius: var(--radius-full);
+  background: var(--color-canvas);
+}
+
 /* The picture that was tapped grows into this one (picture-morph.js). */
 .item-front__picture:not(dialog *),
 .item-front__card {
@@ -435,6 +456,17 @@
 
   .item-front:has(.item-image--sharp:is(.item-image--pixels, .item-image--small)) .item-front__actions {
     margin-block-start: calc(var(--spacing) * 5);
+  }
+
+  .item-front .item-front__picture.item-image--framed[class] {
+    align-self: center;
+    width: 100%;
+    height: auto;
+    max-height: 26rem;
+    aspect-ratio: 3 / 2;
+    margin: calc(var(--spacing) * 6) 0;
+    translate: none;
+    clip-path: inset(2% round var(--radius-large));
   }
 
   .item-front__card {

@@ -85,6 +85,11 @@
       "warframe": {
         "TaxPercent": 0,
         "MaximumPieces": 10
+      },
+      "eve": {
+        "TaxPercent": 7.5,
+        "OrderFeePercent": 3,
+        "MaximumPieces": 500
       }
     }
   }
