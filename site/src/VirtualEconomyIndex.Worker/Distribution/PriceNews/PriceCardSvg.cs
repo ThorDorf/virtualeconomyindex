@@ -4,30 +4,9 @@ using System.Text;
 
 namespace VirtualEconomyIndex.Worker.Distribution.PriceNews;
 
-/// <summary>What the picture of a price story says.</summary>
-/// <param name="ItemName">The item, as its page calls it.</param>
-/// <param name="GameName">Its game.</param>
-/// <param name="Statement">The large words, such as a percentage.</param>
-/// <param name="Period">What the statement covers, such as "since September".</param>
-/// <param name="StartText">The day and price at the left end of the graph.</param>
-/// <param name="EndText">The price now.</param>
-/// <param name="Falls">Whether the price fell; decides the colour.</param>
-/// <param name="Picture">The picture of the item, or null.</param>
-/// <param name="Closes">The prices of the graph, oldest first.</param>
-public sealed record PriceCard(
-    string ItemName,
-    string GameName,
-    string Statement,
-    string Period,
-    string StartText,
-    string EndText,
-    bool Falls,
-    ItemPicture? Picture,
-    IReadOnlyList<decimal> Closes);
-
 /// <summary>
-/// The picture of an automatic post: the item, what its price did and the line of its price, so that it is understood without
-/// the text beside it. It holds literal sizes, because its output is a picture and not a page.
+/// The picture of an automatic post: real pictures of the items and as few words as possible. It holds literal sizes, because its
+/// output is a picture and not a page.
 /// </summary>
 public static class PriceCardSvg
 {
@@ -36,44 +15,78 @@ public static class PriceCardSvg
 
     public const int Height = 630;
 
-    private const int Margin = 56;
-    private const int Inner = Width - 2 * Margin;
-    private const int GraphTop = 370;
+    private const int Half = Width / 2;
+    private const int NameLength = 30;
+    private const int GraphTop = 60;
     private const int GraphBottom = 570;
-    private const int PictureCentre = 960;
-    private const int PictureMiddle = 215;
-    private const int WordsWidth = 660;
-    private const int NameLength = 34;
+    private const string Dark = "#20140f";
+    private const string Light = "#ffffff";
 
     /// <summary>The average width of a bold letter, as a part of the font size.</summary>
-    private const double LetterWidth = 0.57;
+    private const double LetterWidth = 0.56;
 
     /// <summary>The embedded font holds the characters before this one and some punctuation.</summary>
     private const char LastLatinCharacter = '\u0100';
 
-    public static string Render(PriceCard card)
+    public static string SideBySide(CardItem first, CardItem second, IReadOnlyList<string> grounds)
     {
-        ArgumentNullException.ThrowIfNull(card);
-        var (paper, ground, ink, strong) = card.Falls ? ("#fff1ef", "#ffd3ce", "#2b0f0d", "#c8261c") : ("#ecfaf0", "#c3ecd0", "#0c2716", "#12853f");
-        var svg = new StringBuilder(8192);
-        Append(svg, $"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"{Width}\" height=\"{Height}\" viewBox=\"0 0 {Width} {Height}\" font-family=\"Inter\">");
-        Append(svg, $"<rect width=\"{Width}\" height=\"{Height}\" fill=\"{paper}\"/>");
-        AppendGraph(svg, card.Closes, ground, strong);
+        var svg = Start(grounds[0]);
+        Append(svg, $"<rect x=\"{Half}\" width=\"{Half}\" height=\"{Height}\" fill=\"{grounds[^1]}\"/>");
+        AppendHalf(svg, first, Half / 2, InkOn(grounds[0]));
+        AppendHalf(svg, second, Half + Half / 2, InkOn(grounds[^1]));
+        return End(svg);
+    }
 
-        var name = Shorten(card.ItemName);
-        var wordsWidth = card.Picture is null ? Inner : WordsWidth;
-        AppendText(svg, Margin, 66, 28, 500, ink, card.GameName);
-        AppendText(svg, Margin, 126, Fit(name, wordsWidth, 58), 700, ink, name);
-        AppendText(svg, Margin - 4, 278, Fit(card.Statement, wordsWidth, 170), 700, strong, card.Statement);
-        AppendText(svg, Margin, 330, 38, 600, ink, card.Period);
-        if (card.Picture is { } picture)
-        {
-            Append(svg, $"<image xlink:href=\"{picture.Address}\" x=\"{PictureCentre - picture.Width / 2}\" y=\"{PictureMiddle - picture.Height / 2}\" width=\"{picture.Width}\" height=\"{picture.Height}\"/>");
-        }
+    /// <summary>One picture; the surprising price is the large one.</summary>
+    public static string TwoStates(CardItem dearer, CardItem cheaper, IReadOnlyList<string> grounds)
+    {
+        var svg = Start(grounds[0]);
+        var ink = InkOn(grounds[0]);
+        AppendPicture(svg, dearer.Picture, 340, Height / 2);
+        AppendText(svg, 690, 150, 38, 600, ink, cheaper.Label);
+        AppendText(svg, 686, 250, 104, 700, ink, cheaper.Statement);
+        AppendText(svg, 690, 366, 38, 600, ink, dearer.Label);
+        AppendText(svg, 682, 516, Fit(dearer.Statement, 480, 170), 700, "#c81e10", dearer.Statement);
+        return End(svg);
+    }
 
-        AppendText(svg, Margin, 600, 32, 600, ink, card.StartText);
-        AppendText(svg, Width - Margin, 600, 32, 700, ink, card.EndText, "end");
-        return svg.Append("</svg>").ToString();
+    /// <summary>Two lines that start at the same point.</summary>
+    public static string YearRace(CardItem winner, IReadOnlyList<decimal> winnerPrices, CardItem loser, IReadOnlyList<decimal> loserPrices, string period, IReadOnlyList<string> grounds)
+    {
+        const int GraphWidth = 610;
+        const int WordsLeft = 636;
+        var svg = Start(grounds[0]);
+        var ink = InkOn(grounds[0]);
+        var first = Smooth(winnerPrices);
+        var second = Smooth(loserPrices);
+        var highest = Math.Max(first.Max(), second.Max());
+        var lowest = Math.Min(first.Min(), second.Min());
+        AppendLine(svg, Points(second, GraphWidth, lowest, highest, GraphTop), ink, 8, 0.55);
+        AppendLine(svg, Points(first, GraphWidth, lowest, highest, GraphTop), "#ffd83d", 12, 1);
+        AppendText(svg, WordsLeft, 132, 104, 700, "#ffd83d", winner.Statement);
+        AppendText(svg, WordsLeft, 190, 38, 600, ink, winner.Label);
+        AppendPicture(svg, winner.Picture, 1050, 140);
+        AppendText(svg, WordsLeft, 540, 104, 700, ink, loser.Statement);
+        AppendText(svg, WordsLeft, 596, 38, 600, ink, loser.Label);
+        AppendPicture(svg, loser.Picture, 1050, 490);
+        AppendText(svg, 56, 596, 28, 500, ink, period);
+        return End(svg);
+    }
+
+    public static string YearChange(CardItem item, IReadOnlyList<decimal> prices, string period, IReadOnlyList<string> grounds)
+    {
+        var svg = Start(grounds[0]);
+        var ink = InkOn(grounds[0]);
+        var rises = prices[^1] > prices[0];
+        var line = Points(prices, Width, 0, prices.Max(), rises ? 200 : 330);
+        Append(svg, $"<polygon points=\"{line}{Width},{Height} 0,{Height}\" fill=\"{ink}\" opacity=\"0.16\"/>");
+        AppendLine(svg, line, ink, 9, 1);
+        // The line is low where the words stand: a rise starts on the left, a fall ends on the right.
+        var left = rises ? 50 : 600;
+        AppendText(svg, left, 220, rises ? 220 : 190, 700, ink, item.Statement);
+        AppendText(svg, left + 10, 300, 38, 600, ink, period);
+        AppendPicture(svg, item.Picture, rises ? 740 : 330, rises ? 215 : 180);
+        return End(svg);
     }
 
     /// <summary>Leaves out characters the font lacks, such as the star of knives, and cuts a long name at a space.</summary>
@@ -89,20 +102,61 @@ public static class PriceCardSvg
         return text[..(space > NameLength / 2 ? space : NameLength - 1)].TrimEnd(' ', '|', '(', ',') + "…";
     }
 
-    private static int Fit(string text, int width, int largest) => (int)Math.Min(largest, width / (LetterWidth * Math.Max(1, text.Length)));
-
-    private static void AppendGraph(StringBuilder svg, IReadOnlyList<decimal> closes, string ground, string line)
+    private static void AppendHalf(StringBuilder svg, CardItem item, int centre, string ink)
     {
-        // The line above the words is zero, so that half the price is half the height.
-        var highest = closes.Max();
+        AppendText(svg, centre, 84, 38, 600, ink, item.Label, "middle");
+        AppendPicture(svg, item.Picture, centre, 268);
+        AppendText(svg, centre, 540, Fit(item.Statement, Half - 60, 124), 700, ink, item.Statement, "middle");
+    }
+
+    private static StringBuilder Start(string ground)
+    {
+        var svg = new StringBuilder(8192);
+        Append(svg, $"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"{Width}\" height=\"{Height}\" viewBox=\"0 0 {Width} {Height}\" font-family=\"Inter\">");
+        Append(svg, $"<rect width=\"{Width}\" height=\"{Height}\" fill=\"{ground}\"/>");
+        return svg;
+    }
+
+    private static string End(StringBuilder svg) => svg.Append("</svg>").ToString();
+
+    /// <summary>The average of two weeks around each day against the first day; the first and last day stay exact.</summary>
+    private static List<double> Smooth(IReadOnlyList<decimal> prices)
+    {
+        const int Side = 7;
+        var start = (double)prices[0];
+        return [.. Enumerable.Range(0, prices.Count).Where(day => day % Side == 0 || day == prices.Count - 1).Select(day =>
+            day == 0 || day == prices.Count - 1
+                ? (double)prices[day] / start
+                : prices.Skip(Math.Max(0, day - Side)).Take(2 * Side + 1).Average(price => (double)price) / start)];
+    }
+
+    private static string Points(IReadOnlyList<decimal> values, int width, decimal lowest, decimal highest, int top) =>
+        Points([.. values.Select(value => (double)value)], width, (double)lowest, (double)highest, top);
+
+    private static string Points(List<double> values, int width, double lowest, double highest, int top)
+    {
         var points = new StringBuilder();
-        for (var index = 0; index < closes.Count; index++)
+        for (var index = 0; index < values.Count; index++)
         {
-            Append(points, $"{(double)Width * index / (closes.Count - 1):0.#},{GraphBottom - (double)(closes[index] / highest) * (GraphBottom - GraphTop):0.#} ");
+            Append(points, $"{(double)width * index / (values.Count - 1):0.#},{GraphBottom - (values[index] - lowest) / (highest - lowest) * (GraphBottom - top):0.#} ");
         }
 
-        Append(svg, $"<polygon points=\"{points}{Width},{Height} 0,{Height}\" fill=\"{ground}\"/>");
-        Append(svg, $"<polyline points=\"{points}\" fill=\"none\" stroke=\"{line}\" stroke-width=\"7\" stroke-linejoin=\"round\"/>");
+        return points.ToString();
+    }
+
+    private static void AppendLine(StringBuilder svg, string points, string colour, int width, double opacity) =>
+        Append(svg, $"<polyline points=\"{points}\" fill=\"none\" stroke=\"{colour}\" stroke-width=\"{width}\" stroke-linejoin=\"round\" stroke-linecap=\"round\" opacity=\"{opacity}\"/>");
+
+    private static void AppendPicture(StringBuilder svg, ItemPicture picture, int centre, int middle) =>
+        Append(svg, $"<image xlink:href=\"{picture.Address}\" x=\"{centre - picture.Width / 2}\" y=\"{middle - picture.Height / 2}\" width=\"{picture.Width}\" height=\"{picture.Height}\"/>");
+
+    private static int Fit(string text, int width, int largest) => (int)Math.Min(largest, width / (LetterWidth * Math.Max(1, text.Length)));
+
+    /// <summary>White words on a dark ground.</summary>
+    private static string InkOn(string ground)
+    {
+        var value = int.Parse(ground.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        return 0.3 * (value >> 16) + 0.59 * ((value >> 8) & 255) + 0.11 * (value & 255) < 128 ? Light : Dark;
     }
 
     private static bool IsInFont(char character) => character is >= ' ' and < LastLatinCharacter or '™' or '’' or '–' or '−' or '…';
@@ -112,3 +166,8 @@ public static class PriceCardSvg
 
     private static void Append(StringBuilder text, FormattableString value) => text.Append(value.ToString(CultureInfo.InvariantCulture));
 }
+
+/// <param name="Label">The words above the statement.</param>
+/// <param name="Statement">The price or the change.</param>
+/// <param name="Picture">The real picture of exactly this item.</param>
+public sealed record CardItem(string Label, string Statement, ItemPicture Picture);

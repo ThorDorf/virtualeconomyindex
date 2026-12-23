@@ -13,5 +13,5 @@ public sealed class BlueskyChannelOptions
     public string ApplicationPassword { get; set; } = string.Empty;
 
     /// <summary>The words under the picture, which opens the page.</summary>
-    public string LinkTitle { get; set; } = "See the live price and full graph";
+    public string LinkTitle { get; set; } = "See the live price";
 }

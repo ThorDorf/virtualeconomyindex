@@ -1,26 +1,17 @@
 using Microsoft.Extensions.Options;
-using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Worker.Distribution.Core;
 using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Worker.Distribution.PriceNews;
 
-/// <summary>
-/// Plans one price post per run, so that the posts of a day are spread over the day. The games take turns.
-/// </summary>
+/// <summary>Plans the first idea of the list that is true now and was not posted lately; one per run, so that a day is spread.</summary>
 public sealed class PriceNewsPostJob(
-    IPriceMoveReader moves,
-    IKnownItemReader knownItems,
-    IPriceHistoryQuery history,
-    PriceNewsWriter writer,
+    PriceIdeaWriter writer,
     IDistributionPostPlanner planner,
     IDistributionPostStore store,
-    ISingleItemLog singleItemLog,
     IOptions<PriceNewsOptions> options,
     TimeProvider timeProvider) : IBackgroundJob
 {
-    private const int PictureAttempts = 3;
-
     public string Name => nameof(PriceNewsPostJob);
 
     public async Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken)
@@ -33,82 +24,28 @@ public sealed class PriceNewsPostJob(
 
         planner.DeleteOldImages();
         var now = timeProvider.GetUtcNow().UtcDateTime;
-        var planned = await store.GetKeysSinceAsync(now.Date, cancellationToken).ConfigureAwait(false);
-        if (await NextStoryAsync(planned, now, cancellationToken).ConfigureAwait(false) is not { } content)
+        if (IdeasOf(await store.GetKeysSinceAsync(now.Date, cancellationToken).ConfigureAwait(false)).Count >= options.Value.PostsPerDay)
         {
-            return JobStepResult.Completed(0, 0, "nothing new to post");
+            return JobStepResult.Completed(0, 0, "enough for today");
         }
 
-        var number = CountOf(planned, content.DeduplicationKey) + 1;
-        content = number == 1 ? content : content with { DeduplicationKey = $"{content.DeduplicationKey}-{number}" };
-        return JobStepResult.Completed(await planner.PlanAsync(content, cancellationToken).ConfigureAwait(false), 0, content.DeduplicationKey);
-    }
-
-    /// <summary>The item of the next game with the most surprising price: a large move, or an item that everyone knows.</summary>
-    private async Task<DistributionPostContent?> NextStoryAsync(IReadOnlyList<string> planned, DateTime now, CancellationToken cancellationToken)
-    {
-        var settings = options.Value;
-        var since = now.AddHours(-settings.MaximumAgeHours);
-        var recentPaths = await singleItemLog.GetPathsSinceAsync(now.AddDays(-settings.DaysBetweenPostsOfAnItem), cancellationToken).ConfigureAwait(false);
-        var movesByGame = (await moves.ReadAsync(since, cancellationToken).ConfigureAwait(false)).ToLookup(move => move.GameSlug);
-        foreach (var (gameSlug, game) in NextGames(planned))
+        var recent = IdeasOf(await store.GetKeysSinceAsync(now.AddDays(-options.Value.DaysBetweenRepeats), cancellationToken).ConfigureAwait(false));
+        foreach (var idea in options.Value.Ideas.Where(idea => (idea.Until ?? DateOnly.MaxValue) >= DateOnly.FromDateTime(now) && !recent.Contains(PriceIdeaWriter.KeyOf(idea))))
         {
-            List<(PriceMove Move, PriceStory Story, List<PriceHistoryPointReadModel> Points)> stories = [];
-            var known = game.KnownItems.Count == 0 ? [] : await knownItems.ReadAsync(gameSlug, game.KnownItems, since, cancellationToken).ConfigureAwait(false);
-            var candidates = movesByGame[gameSlug].OrderByDescending(move => Math.Abs(move.ChangePercent)).Take(settings.CandidatesPerGame)
-                .Concat(known.Select(item => new PriceMove(gameSlug, item.CurrencyCode, item.VariantIdentifier, item.Name, item.PagePath, item.Price, 0, item.ImageSourceUrl)));
-            foreach (var candidate in candidates.DistinctBy(move => move.PagePath).Where(move => !recentPaths.Contains(move.PagePath)))
+            if (await writer.WriteAsync(idea, cancellationToken).ConfigureAwait(false) is { } content)
             {
-                var points = (await history.GetAsync(candidate.VariantIdentifier, null, now.Date.AddDays(-settings.HistoryDays), now.Date, PriceHistoryGranularity.Daily, cancellationToken).ConfigureAwait(false))?
-                    .Points.Where(point => !point.IsCarriedForward && point.PeriodStartUtc < now.Date).ToList() ?? [];
-                if (points.Count < settings.MinimumHistoryPoints)
-                {
-                    continue;
-                }
-
-                var weekIndex = points.FindIndex(point => point.PeriodStartUtc == now.Date.AddDays(-7));
-                if (PriceStory.Of(candidate.Price, [.. points.Select(point => point.Close)], weekIndex) is not { } story)
-                {
-                    continue;
-                }
-
-                if (game.KnownItems.Contains(candidate.ItemName, StringComparer.OrdinalIgnoreCase))
-                {
-                    story = story with { Strength = story.Strength * settings.KnownItemWeight };
-                }
-
-                if (Math.Abs(story.ChangePercent) >= settings.MinimumChangePercent && story.ChangePercent <= settings.MaximumStoryChangePercent)
-                {
-                    stories.Add((candidate, story, points));
-                }
-            }
-
-            // An item whose picture is missing makes room for the next one.
-            foreach (var found in stories.OrderByDescending(found => found.Story.Strength).Take(PictureAttempts))
-            {
-                var points = found.Points[found.Story.StartIndex..];
-                var content = await writer.WriteAsync(found.Move, found.Story, [.. points.Select(point => point.Close)], points[0].PeriodStartUtc, game, cancellationToken).ConfigureAwait(false);
-                if (content is not null)
-                {
-                    return content;
-                }
+                // The day keeps the key unique when the idea comes back.
+                content = content with { DeduplicationKey = $"{content.DeduplicationKey}:{now:yyyy-MM-dd}" };
+                return JobStepResult.Completed(await planner.PlanAsync(content, cancellationToken).ConfigureAwait(false), 0, content.DeduplicationKey);
             }
         }
 
-        return null;
+        return JobStepResult.Completed(0, 0, "no idea is true now");
     }
 
-    /// <summary>The games that may still get a post today; those with the fewest come first.</summary>
-    private IEnumerable<KeyValuePair<string, PriceNewsGameOptions>> NextGames(IReadOnlyList<string> planned) =>
-        options.Value.Games
-            .Where(entry => CountOf(planned, writer.KeyOf(entry.Key)) < options.Value.PostsPerGamePerDay)
-            .OrderBy(entry => CountOf(planned, writer.KeyOf(entry.Key)))
-            .ThenBy(entry => entry.Key, StringComparer.Ordinal);
-
-    /// <summary>The second post of a day has the key of the first with a number behind it.</summary>
-    private static int CountOf(IReadOnlyList<string> planned, string key) =>
-        planned.Select(NewsOf).Distinct(StringComparer.Ordinal).Count(news => news == key || news.StartsWith(key + "-", StringComparison.Ordinal));
-
-    /// <summary>The key without the channel and the language.</summary>
-    private static string NewsOf(string key) => string.Join(':', key.Split(':').Take(3));
+    /// <summary>The keys without the day, the channel and the language.</summary>
+    private static HashSet<string> IdeasOf(IReadOnlyList<string> keys) =>
+        keys.Where(key => key.StartsWith(PriceIdeaWriter.PostType + ":", StringComparison.Ordinal))
+            .Select(key => string.Join(':', key.Split(':').Take(2)))
+            .ToHashSet(StringComparer.Ordinal);
 }

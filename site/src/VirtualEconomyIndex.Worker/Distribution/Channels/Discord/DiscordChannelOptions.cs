@@ -9,5 +9,5 @@ public sealed class DiscordChannelOptions
     public string WebhookUrl { get; set; } = string.Empty;
 
     /// <summary>The words that open the page.</summary>
-    public string LinkTitle { get; set; } = "See the live price and full graph";
+    public string LinkTitle { get; set; } = "See the live price";
 }

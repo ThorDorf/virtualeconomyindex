@@ -13,5 +13,5 @@ public sealed class TelegramChannelOptions
     public string ChannelIdentifier { get; set; } = string.Empty;
 
     /// <summary>The words that open the page.</summary>
-    public string LinkTitle { get; set; } = "See the live price and full graph";
+    public string LinkTitle { get; set; } = "See the live price";
 }
