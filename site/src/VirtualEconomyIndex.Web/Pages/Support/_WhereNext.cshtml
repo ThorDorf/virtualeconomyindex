@@ -1,6 +1,9 @@
 @model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Support.WhereNextPlace>
 @using VirtualEconomyIndex.Web.Components.Navigation
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Features.Images
 @using VirtualEconomyIndex.Web.Pages.Support
+@inject IItemPictureColour PictureColour
 @inject INavigationService Navigation
 @inject Microsoft.Extensions.Localization.IStringLocalizer<WhereNext> Text
 @{
@@ -9,10 +12,17 @@
   var places = Model.Where(place => place != WhereNextPlace.Indexes || header.Any(entry => entry.Path == WhereNext.Path(place)));
 }
 <nav class="page-section" aria-label="@Text["Heading"]">
-  <ul class="headline-list">
+  <ul class="feature-cards">
     @foreach (var place in places)
     {
-      <li><a class="headline-list__link" href="@WhereNext.Path(place)"><span class="headline-list__title">@Text[place + ".Title"]</span><span class="headline-list__text">@Text[place + ".Text"]</span></a></li>
+      var imageKey = WhereNext.ImageKey(place);
+      <li>
+        <a class="feature-card feature-card--tint" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(imageKey))" href="@WhereNext.Path(place)">
+          <item-image image-key="@imageKey" alt="" size="128" class="feature-card__image" />
+          <span class="feature-card__title">@Text[place + ".Title"]</span>
+          <span class="feature-card__text">@Text[place + ".Text"]</span>
+        </a>
+      </li>
     }
   </ul>
 </nav>

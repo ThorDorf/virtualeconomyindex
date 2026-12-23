@@ -8,7 +8,7 @@ namespace VirtualEconomyIndex.Web.Tests.Features.Content.Validation;
 /// The rules that connect one content file to others, checked for files with <c>status: published</c> only (except the
 /// duplicate slug rule, which covers every file of a folder): related terms and tools name existing files, every short
 /// code is a known name of <c>Content:ShortCodes:KnownNames</c>, every internal link is root-relative with a trailing
-/// slash, and slugs are unique inside a folder.
+/// slash, every picture exists, and slugs are unique inside a folder.
 /// </summary>
 /// <remarks>
 /// <c>related-items</c> slugs are database identifiers of the item catalogue, not files, so they are not checked here.
@@ -20,6 +20,7 @@ internal static partial class ContentReferenceChecker
     private const char InternalLinkFragmentStart = '#';
     private const char InternalLinkQueryStart = '?';
     private const char RootRelativeSlash = '/';
+    private const string PictureFolder = "/images/";
     private const string ProtocolRelativePrefix = "//";
 
     /// <summary>Every broken reference rule of the documents, as sentences; empty when none is broken.</summary>
@@ -59,6 +60,16 @@ internal static partial class ContentReferenceChecker
                 var target = match.Groups["target"].Value;
                 if (IsExternalOrFragment(target))
                 {
+                    continue;
+                }
+
+                if (target.StartsWith(PictureFolder, StringComparison.Ordinal))
+                {
+                    if (!File.Exists(ContentFolderLocator.StaticFilePath(target)))
+                    {
+                        problems.Add($"{document.RelativePath}: the picture '{target}' does not exist.");
+                    }
+
                     continue;
                 }
 

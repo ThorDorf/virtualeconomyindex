@@ -35,6 +35,13 @@
   text-decoration: none;
 }
 
+.prose--cards img {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0 0 calc(var(--spacing) * 3);
+  object-fit: contain;
+}
+
 .prose--cards > ul > li > a:first-child::after {
   content: "";
   position: absolute;
