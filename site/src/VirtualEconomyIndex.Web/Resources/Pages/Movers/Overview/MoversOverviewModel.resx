@@ -4,30 +4,33 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="PageTitle" xml:space="preserve"><value>What Moved Today: Game Item Prices</value></data>
+  <data name="PageTitle.24-hours" xml:space="preserve"><value>What Moved Today: Game Item Prices</value></data>
   <data name="PageDescription" xml:space="preserve"><value>The game items whose prices rose and fell most in the last 24 hours, game by game. New every hour, without the items that hardly trade.</value></data>
-  <data name="Heading" xml:space="preserve"><value>What moved today</value></data>
+  <data name="Heading.24-hours" xml:space="preserve"><value>What moved today</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="Window.24-hours" xml:space="preserve"><value>24 hours</value></data>
   <data name="Window.7-days" xml:space="preserve"><value>7 days</value></data>
-  <data name="HeadingWeek" xml:space="preserve"><value>What moved this week</value></data>
-  <data name="PageTitleWeek" xml:space="preserve"><value>What Moved This Week: Game Item Prices</value></data>
+  <data name="Heading.7-days" xml:space="preserve"><value>What moved this week</value></data>
+  <data name="PageTitle.7-days" xml:space="preserve"><value>What Moved This Week: Game Item Prices</value></data>
   <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="StageNote" xml:space="preserve"><value>{0} in {1}, now {2}, over {3}</value></data>
   <data name="StageAction" xml:space="preserve"><value>See this item</value></data>
-  <data name="GainersHeading" xml:space="preserve"><value>Up most</value></data>
-  <data name="LosersHeading" xml:space="preserve"><value>Down most</value></data>
-  <data name="GainersHeadingWeek" xml:space="preserve"><value>Up most this week</value></data>
-  <data name="LosersHeadingWeek" xml:space="preserve"><value>Down most this week</value></data>
+  <data name="GainersHeading.24-hours" xml:space="preserve"><value>Up most</value></data>
+  <data name="LosersHeading.24-hours" xml:space="preserve"><value>Down most</value></data>
+  <data name="GainersHeading.7-days" xml:space="preserve"><value>Up most this week</value></data>
+  <data name="LosersHeading.7-days" xml:space="preserve"><value>Down most this week</value></data>
   <data name="AllGainers" xml:space="preserve"><value>All rises</value></data>
   <data name="AllLosers" xml:space="preserve"><value>All falls</value></data>
   <data name="GameLink" xml:space="preserve"><value>More from {0}</value></data>
   <data name="RulesText" xml:space="preserve"><value>Only items that trade often.</value></data>
   <data name="RulesLink" xml:space="preserve"><value>How we choose price movers</value></data>
-  <data name="EmptyTitle" xml:space="preserve"><value>A quiet day</value></data>
-  <data name="EmptyText" xml:space="preserve"><value>The next list comes within the hour.</value></data>
-  <data name="EmptyActionText" xml:space="preserve"><value>Go to the home page</value></data>
   <data name="GamesLabel" xml:space="preserve"><value>Go to a game</value></data>
   <data name="WallCaption" xml:space="preserve"><value>Change in {0}. A bigger tile has more money listed.</value></data>
   <data name="WallCaptionTraded" xml:space="preserve"><value>Change in {0}. A bigger tile traded for more today.</value></data>
+  <data name="Window.30-days" xml:space="preserve"><value>30 days</value></data>
+  <data name="Heading.30-days" xml:space="preserve"><value>What moved this month</value></data>
+  <data name="PageTitle.30-days" xml:space="preserve"><value>What Moved This Month: Game Item Prices</value></data>
+  <data name="GainersHeading.30-days" xml:space="preserve"><value>Up most this month</value></data>
+  <data name="LosersHeading.30-days" xml:space="preserve"><value>Down most this month</value></data>
+  <data name="EmptyHeading" xml:space="preserve"><value>Pick a game</value></data>
 </root>

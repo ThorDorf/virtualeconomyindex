@@ -6,7 +6,7 @@
 <vc:stage content="@Model.Stage" />
 @if (Model.Games.Count == 0)
 {
-  <vc:empty-state title="@Model.Text["EmptyTitle"].Value" text="@Model.Text["EmptyText"].Value" action-text="@Model.Text["EmptyActionText"].Value" action-url="/" />
+  <vc:game-tiles heading="@Model.Text["EmptyHeading"].Value" />
 }
 @if (Model.GameChoices.Count > 0)
 {
@@ -29,7 +29,7 @@
         continue;
       }
 
-      <h3 class="item-grid-section__heading" id="@identifier">@Model.Text[game.IsWeek ? heading + "Week" : heading]</h3>
+      <h3 class="item-grid-section__heading" id="@identifier">@Model.Text[heading + "." + game.WindowKey]</h3>
       <ul class="item-grid item-grid--row-of-four mb-10" aria-labelledby="@identifier">
         @foreach (var card in cards)
         {
@@ -46,6 +46,9 @@
     </ul>
   </div>
 }
-<p class="page-section text-data text-ink-secondary">@Model.Text["RulesText"] <a href="@Model.MethodologyPath">@Model.Text["RulesLink"]</a></p>
+@if (Model.Games.Count > 0)
+{
+  <p class="page-section text-data text-ink-secondary">@Model.Text["RulesText"] <a href="@Model.MethodologyPath">@Model.Text["RulesLink"]</a></p>
+}
 <partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Indexes })" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

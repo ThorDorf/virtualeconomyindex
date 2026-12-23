@@ -130,7 +130,37 @@ public sealed class MoversPageModelTests
 
         Assert.IsType<PageResult>(await model.OnGetAsync("cs2", CancellationToken.None));
         Assert.Empty(model.Rows);
+        Assert.Empty(model.WindowChoices);
         Assert.Null(model.Metadata.ContentModifiedAtUtc);
+    }
+
+    [Theory]
+    [InlineData("", "7-days", 2)]
+    [InlineData("", "30-days", 1)]
+    [InlineData("?window=30-days", "24-hours", 2)]
+    public async Task A_window_without_a_move_shows_the_shortest_one_that_has_some(string queryString, string windowKey, int choiceCount)
+    {
+        var model = Gainers(new FakeMoversQuery(Read(MoversDirection.Gainers, Row(1)), windowKey), queryString: queryString);
+
+        await model.OnGetAsync("cs2", CancellationToken.None);
+
+        Assert.Single(model.Rows);
+        Assert.Equal(choiceCount, model.WindowChoices.Count);
+        var current = Assert.Single(model.WindowChoices, choice => choice.IsCurrent);
+        Assert.Equal(windowKey == MoversWindowKeys.Hours24, !current.Url.Contains('?', StringComparison.Ordinal));
+        Assert.Contains(windowKey.Replace('-', ' '), model.Stage.Note, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_game_with_a_currency_of_its_own_shows_no_dollars()
+    {
+        var read = Read(MoversDirection.Gainers, Row(1));
+        var model = Gainers(new FakeMoversQuery(read with { Game = read.Game with { Slug = "osrs", NativeCurrencyCode = "OSRSCOINS" } }));
+
+        await model.OnGetAsync("osrs", CancellationToken.None);
+
+        Assert.DoesNotContain("$", model.Stage.Note, StringComparison.Ordinal);
+        Assert.DoesNotContain("$", model.EligibilityText, StringComparison.Ordinal);
     }
 
     [Fact]

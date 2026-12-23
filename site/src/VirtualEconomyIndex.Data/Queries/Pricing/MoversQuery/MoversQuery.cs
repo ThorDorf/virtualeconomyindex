@@ -47,7 +47,12 @@ internal sealed class MoversQuery(
             token => context.Set<Game>()
                 .AsNoTracking()
                 .Where(candidate => candidate.Slug == gameSlug)
-                .Select(candidate => new MoversGameReadModel(candidate.Identifier, candidate.Slug, candidate.Name, candidate.ShortName))
+                .Select(candidate => new MoversGameReadModel(
+                    candidate.Identifier,
+                    candidate.Slug,
+                    candidate.Name,
+                    candidate.ShortName,
+                    context.Set<Currency>().Where(currency => currency.Identifier == candidate.NativeCurrencyIdentifier).Select(currency => currency.Code).FirstOrDefault()))
                 .FirstOrDefaultAsync(token),
             cancellationToken);
 
@@ -110,7 +115,7 @@ internal sealed class MoversQuery(
                 source.VariantSlug,
                 source.ImageFileName,
                 source.ImageSourceUrl,
-                new PriceReadModel(source.Price, ReferenceCurrencyCode, null, null, AsUtc(source.CalculatedAtUtc)),
+                new PriceReadModel(source.Price, game.NativeCurrencyCode ?? ReferenceCurrencyCode, null, null, AsUtc(source.CalculatedAtUtc)),
                 source.PreviousPrice,
                 source.ChangePercent,
                 source.LiquidityScore,

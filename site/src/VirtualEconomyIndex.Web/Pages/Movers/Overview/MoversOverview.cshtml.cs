@@ -25,7 +25,7 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
 namespace VirtualEconomyIndex.Web.Pages.Movers.Overview;
 
 /// <summary>
-/// <c>/movers/</c>, "What moved today": the largest rises and falls of the last 24 hours in every released game, or of the last 7 days in a game that was quiet (product
+/// <c>/movers/</c>, "What moved today": the largest rises and falls of the last 24 hours in every released game, or of the last 7 or 30 days in a game that was quiet (product
 /// specification section 3.9; address: owner decision of 2026-12-22). The rows are those of the stored lists of the games.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.ItemList)]
@@ -66,7 +66,7 @@ public sealed class MoversOverviewModel(
                 [.. game.Gainers.Select(item => CardOf(game, item))],
                 [.. game.Losers.Select(item => CardOf(game, item))],
                 WallOf(game),
-                game.WindowKey != MoversWindowKeys.Hours24,
+                game.WindowKey,
                 await LinksOfAsync(game, cancellationToken)));
         }
 
@@ -89,11 +89,13 @@ public sealed class MoversOverviewModel(
         Tint: pictureColour.GetHueStep(item.ImageSourceUrl, game.Slug),
         CurrencyCode: game.NativeCurrencyCode);
 
-    /// <summary>Whether every game shows its week, so that "today" would not be true.</summary>
-    private static bool IsWeek(MoversOverviewReadModel overview) =>
-        overview.Games.Count > 0 && overview.Games.All(game => game.WindowKey != MoversWindowKeys.Hours24);
+    /// <summary>The longest window of the page once no game has one of 24 hours, so that "today" is never untrue.</summary>
+    private static string WindowOf(MoversOverviewReadModel overview) =>
+        overview.Games.Count == 0 || overview.Games.Any(game => game.WindowKey == MoversWindowKeys.Hours24)
+            ? MoversWindowKeys.Hours24
+            : MoversWindowKeys.All.Last(key => overview.Games.Any(game => game.WindowKey == key));
 
-    private static string HeadingKey(MoversOverviewReadModel overview) => IsWeek(overview) ? "HeadingWeek" : "Heading";
+    private static string HeadingKey(MoversOverviewReadModel overview) => "Heading." + WindowOf(overview);
 
     private bool HasWall(MoversOverviewGameReadModel game) => game.WallItems.Count >= options.Value.OverviewWallItemCount;
 
@@ -167,7 +169,7 @@ public sealed class MoversOverviewModel(
     {
         this.SetPageType(WebPageTypes.Movers);
         Metadata.CacheTags.Add(CacheTags.PricesAll);
-        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text[IsWeek(overview) ? "PageTitleWeek" : "PageTitle"].Value);
+        Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle." + WindowOf(overview)].Value);
         Metadata.Description = text["PageDescription"].Value;
         Metadata.CanonicalPath = PagePath;
         Metadata.IndexState = overview.Games.Count > 0 ? IndexState.Indexable : IndexState.NoIndex;

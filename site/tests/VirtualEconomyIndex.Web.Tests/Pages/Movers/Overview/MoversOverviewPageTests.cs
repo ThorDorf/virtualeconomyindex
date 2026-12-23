@@ -31,6 +31,7 @@ public sealed class MoversOverviewPageTests : IDisposable
         {
             services.AddScoped<IMoversOverviewQuery>(_ => query);
             services.AddScoped<IPageIndexStateResolver>(_ => new FakeResolver());
+            services.AddScoped<IGameShowpieceQuery, NoShowpieces>();
             services.AddScoped<IGameListQuery>(_ => new FakeGameListQuery { Slugs = { "cs2", "osrs" } });
         }));
     }
@@ -89,18 +90,21 @@ public sealed class MoversOverviewPageTests : IDisposable
         var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri(PagePath, UriKind.Relative)));
 
         Assert.Equal("noindex, follow", document.QuerySelector("meta[name='robots']")!.GetAttribute("content"));
+        Assert.Equal(["/cs2/", "/osrs/"], document.QuerySelectorAll("main .item-graph-tile").Select(tile => tile.GetAttribute("href")));
         Assert.Empty(await SitemapPathsAsync());
     }
 
-    [Fact]
-    public async Task When_every_game_shows_its_week_the_page_does_not_say_today()
+    [Theory]
+    [InlineData("7-days", "week")]
+    [InlineData("30-days", "month")]
+    public async Task When_no_game_moved_in_a_day_the_page_names_the_longer_window(string windowKey, string period)
     {
-        query.Overview = query.Overview with { Games = [query.Overview.Games[0]] };
+        query.Overview = query.Overview with { Games = [query.Overview.Games[0] with { WindowKey = windowKey }] };
         using var client = factory.CreateClient();
         var document = new HtmlParser().ParseDocument(await client.GetStringAsync(new Uri(PagePath, UriKind.Relative)));
 
-        Assert.Equal("What moved this week", document.QuerySelector("h1")!.TextContent.Trim());
-        Assert.StartsWith("What Moved This Week", document.Title, StringComparison.Ordinal);
+        Assert.Equal("What moved this " + period, document.QuerySelector("h1")!.TextContent.Trim());
+        Assert.StartsWith("What moved this " + period, document.Title, StringComparison.OrdinalIgnoreCase);
         Assert.Equal("index, follow, max-image-preview:large", document.QuerySelector("meta[name='robots']")!.GetAttribute("content"));
     }
 
@@ -137,6 +141,12 @@ public sealed class MoversOverviewPageTests : IDisposable
             new($"Abyssal whip {number}", $"abyssal-whip-{number}", number == 11 ? "Charged" : "Standard", number == 11 ? "charged" : "standard", null, 12000m, -20m, null);
 
         public Task<MoversOverviewReadModel> GetAsync(int itemsPerDirection, int wallItemCount, CancellationToken cancellationToken) => Task.FromResult(Overview);
+    }
+
+    private sealed class NoShowpieces : IGameShowpieceQuery
+    {
+        public Task<IReadOnlyList<GameShowpieceReadModel>> GetAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<GameShowpieceReadModel>>([]);
     }
 
     private sealed class FakeResolver : IPageIndexStateResolver
