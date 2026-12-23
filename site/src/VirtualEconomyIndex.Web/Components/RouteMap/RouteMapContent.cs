@@ -1,3 +1,5 @@
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
+
 namespace VirtualEconomyIndex.Web.Components.RouteMap;
 
 /// <summary>What a route map shows.</summary>
@@ -29,4 +31,13 @@ public sealed record RouteMapContent(
     string? ItemUrl = null,
     RouteMapHub? From = null,
     RouteMapHub? To = null,
-    string? ProfitText = null);
+    string? ProfitText = null)
+{
+    /// <summary>The name of the page when the map opens it; the map then prints the level-one heading and the breadcrumb.</summary>
+    public string? PageHeading { get; init; }
+
+    /// <summary>One sentence below <see cref="PageHeading"/>.</summary>
+    public string? PageLead { get; init; }
+
+    public IReadOnlyList<BreadcrumbItem> Trail { get; init; } = [];
+}
