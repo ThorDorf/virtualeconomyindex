@@ -68,10 +68,10 @@ public sealed class IndexDailyCloseJobTests
     }
 
     [Theory]
-    [InlineData(1120, 1115, 100, 3, true)]
-    [InlineData(1120, 1115, 89.99, 3, false)]
-    [InlineData(1120, 1115, 100, 2, false)]
-    [InlineData(1300, 1115, 100, 3, false)]
+    [InlineData(1120, 1115.0, 100, 3, true)]
+    [InlineData(1120, 1115.0, 89.99, 3, false)]
+    [InlineData(1120, 1115.0, 100, 2, false)]
+    [InlineData(1300, 1115.0, 100, 3, false)]
     [InlineData(1120, null, 100, 3, false)]
     public void A_larger_move_is_confirmed_by_two_agreeing_closes_before_it(double twoDaysBefore, double? dayBefore, double coverage, int marketplaces, bool expected)
     {
