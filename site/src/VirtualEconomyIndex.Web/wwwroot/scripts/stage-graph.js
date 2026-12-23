@@ -1,4 +1,4 @@
-/* size-budget-bytes: 2176 */
+/* size-budget-bytes: 2304 */
 // When the page opens, the line draws itself and the price runs through its days to today; touching the page ends it at once.
 // Moving over the graph shows the price of that day in place of the current price; leaving it brings the current price back.
 const enhance = (graph) => {
@@ -14,7 +14,8 @@ const enhance = (graph) => {
   const points = graph.querySelector("polyline").getAttribute("points").split(" ").map((pair) => Number(pair.split(",")[1]));
   const height = graph.querySelector("svg").viewBox.baseVal.height;
   const right = parseFloat(dot.getAttribute("cx"));
-  const current = [price.innerHTML, note.textContent];
+  // The price may be counting on from another wear: the number it ends at is the current one.
+  const current = [price.dataset.countText ?? price.innerHTML, note.textContent];
 
   // Copper is counted in gold, silver and copper: 20999 is "2g 9s 99c", and from a hundred gold on only the gold is shown.
   const coin = (count, metal) => `${count}<span class="coin coin--${metal}">${metal[0]}</span>`;
@@ -68,7 +69,7 @@ const enhance = (graph) => {
 
 // Only for the opening of a page, and not again when the visitor changes the wear or the range of the same page.
 const arrive = (stage, plot, last, showDay, finish) => {
-  const isSamePage = document.referrer.split("?")[0] === location.href.split("?")[0];
+  const isSamePage = "counted" in stage.dataset || document.referrer.split("?")[0] === location.href.split("?")[0];
   if (!stage.querySelector("h1") || stage.closest("dialog") || last < 6 || isSamePage || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   let start;
   let isOver = false;

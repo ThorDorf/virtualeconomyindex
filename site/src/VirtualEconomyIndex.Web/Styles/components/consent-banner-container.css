@@ -3,7 +3,7 @@
   position: fixed;
   z-index: var(--layer-consent);
   inset-inline: 12px;
-  bottom: 12px;
+  bottom: calc(12px + var(--foot-inset, 0px));
   box-sizing: border-box;
   max-width: 26rem;
   max-height: 60vh;
@@ -50,7 +50,7 @@
 @media (min-width: 48rem) {
   .consent-banner:not([hidden]) {
     inset-inline: 24px auto;
-    bottom: 24px;
+    bottom: calc(24px + var(--foot-inset, 0px));
   }
 }
 

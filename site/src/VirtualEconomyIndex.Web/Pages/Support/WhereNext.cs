@@ -9,6 +9,7 @@ public sealed class WhereNext
         WhereNextPlace.Movers => "/movers/",
         WhereNextPlace.Indexes => "/indexes/",
         WhereNextPlace.Marketplaces => "/marketplaces/",
+        WhereNextPlace.Tools => "/tools/",
         _ => throw new ArgumentOutOfRangeException(nameof(place), place, "The place has no address."),
     };
 }
