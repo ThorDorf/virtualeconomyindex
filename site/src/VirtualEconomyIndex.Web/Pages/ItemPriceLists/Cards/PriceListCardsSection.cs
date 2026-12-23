@@ -32,7 +32,7 @@ public sealed class PriceListCardsSection(
 
     public static string ViewBox { get; } = string.Create(CultureInfo.InvariantCulture, $"{LinePadding} 0 {LineWidth - (2 * LinePadding)} {GroundHeight}");
 
-    public int Order => 200;
+    public int Order => 420;
 
     public string PartialPath => "~/Pages/ItemPriceLists/Cards/_PriceListCards.cshtml";
 

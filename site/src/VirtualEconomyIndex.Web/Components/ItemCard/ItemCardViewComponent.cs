@@ -8,7 +8,7 @@ using VirtualEconomyIndex.Web.Features.Images;
 namespace VirtualEconomyIndex.Web.Components.ItemCard;
 
 /// <summary>A card of one item: picture, name, price and change (design document section 4.4). The name is its only link; without an address it is plain text.</summary>
-public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent> localizer, IItemPictureColour pictureColour) : ViewComponent
+public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent> localizer, IItemPictureColour pictureColour, IItemImageUrlProvider imageUrls) : ViewComponent
 {
     private const string ColourTokenPrefix = "--color-";
 
@@ -39,17 +39,20 @@ public sealed class ItemCardViewComponent(IStringLocalizer<ItemCardViewComponent
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
+        // A picture that has no address leaves no room behind: the name takes its place, on a colour of its own.
+        var hasPicture = imageUrls.HasPicture(imageKey);
+
         return View("/Components/ItemCard/Default.cshtml", new ItemCardViewModel(
             name,
 
             // A tag helper passes a null text on as an empty one, here and below.
             string.IsNullOrEmpty(url) ? null : url,
-            imageKey,
+            hasPicture ? imageKey : null,
             price,
             changePercent,
             string.IsNullOrEmpty(changeWindow) ? localizer["DefaultChangeWindow"].Value : changeWindow,
             grade is { } known ? "item-card--" + RarityTokens.GetColourToken(known)[ColourTokenPrefix.Length..] : null,
-            ItemTintColour.AttributeValue(tint ?? pictureColour.GetHueStep(imageKey)),
+            ItemTintColour.AttributeValue(tint ?? (hasPicture ? pictureColour.GetHueStep(imageKey) : ItemTintColour.OfName(name))),
             string.IsNullOrEmpty(note) ? null : note,
             string.IsNullOrEmpty(watchPath) ? null : watchPath,
             string.IsNullOrEmpty(currencyCode) ? null : currencyCode));

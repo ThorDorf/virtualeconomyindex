@@ -172,7 +172,7 @@ public sealed class HomeModel : PublicPageModel
 
     private HomeGame CreateGameLink(GameListEntryReadModel game, GameFace? face)
     {
-        var showpiece = face?.Showpiece;
+        var showpiece = face?.IsOfShowpiece == true ? face.Showpiece : null;
         return new HomeGame(
             game.Name,
             GameHubPath(game.Slug),
@@ -263,11 +263,10 @@ public sealed class HomeModel : PublicPageModel
         }
     }
 
-    /// <summary>The first tool, in the order of its game, that has an answer at the current prices, else the first with its sentence.</summary>
+    /// <summary>The first tool, in the order of its game, that has an answer at the current prices, or null.</summary>
     private async Task<HomeTool?> ReadToolAsync(CancellationToken cancellationToken)
     {
-        var tools = toolCatalogue.GetTools(options.ToolsGameSlug);
-        foreach (var tool in tools)
+        foreach (var tool in toolCatalogue.GetTools(options.ToolsGameSlug))
         {
             if (toolHighlights.FirstOrDefault(highlight => highlight.ToolSlug == tool.ToolSlug) is { } highlight
                 && await highlight.GetAsync(options.ToolsGameSlug, cancellationToken) is { ImageKey: not null } answer)
@@ -276,13 +275,7 @@ public sealed class HomeModel : PublicPageModel
             }
         }
 
-        if (tools.Count == 0)
-        {
-            return null;
-        }
-
-        var texts = localizerFactory.Create(tools[0].ResourceType);
-        return new HomeTool(QuestionOf(tools[0]), texts[tools[0].SummaryResourceKey].Value, null, tools[0].ImageKey);
+        return null;
     }
 
     /// <summary>What a visitor would ask, else the title of the tool.</summary>

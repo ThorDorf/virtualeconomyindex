@@ -48,10 +48,6 @@ public sealed class ItemImageOptions
     [Required(AllowEmptyStrings = false)]
     public string StoredPicturesDirectory { get; set; } = "App_Data/item-pictures";
 
-    /// <summary>Our own drawing in place of a picture the source does not have.</summary>
-    [Required(AllowEmptyStrings = false)]
-    public string MissingPicturePath { get; set; } = "/images/objects/coins-orange-256.webp";
-
     /// <summary>A visitor waits this long at most for a picture that is not kept yet, then gets the address of the source.</summary>
     [Range(1, 60)]
     public int StoredPictureTimeoutSeconds { get; set; } = 8;

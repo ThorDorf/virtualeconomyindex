@@ -14,12 +14,12 @@ public sealed class HigherOrLowerProgress
     /// <summary>The answer "the next item costs less".</summary>
     public const char LowerAnswer = 'l';
 
-    private HigherOrLowerProgress(IReadOnlyList<HigherOrLowerItemReadModel> items, string answers, IReadOnlyList<bool> outcomes, bool endsAtFirstMistake)
+    private HigherOrLowerProgress(IReadOnlyList<HigherOrLowerItemReadModel> items, string answers, IReadOnlyList<bool> outcomes)
     {
         Items = items;
         Answers = answers;
         Outcomes = outcomes;
-        IsFinished = answers.Length == items.Count - 1 || (endsAtFirstMistake && outcomes.Contains(false));
+        IsFinished = answers.Length == items.Count - 1;
     }
 
     /// <summary>The items of the round, one more than there are questions.</summary>
@@ -40,23 +40,17 @@ public sealed class HigherOrLowerProgress
 
     public int CorrectCount => Outcomes.Count(outcome => outcome);
 
-    /// <summary>The number of right answers in a row up to now.</summary>
-    public int Streak => Outcomes.Reverse().TakeWhile(outcome => outcome).Count();
-
     /// <summary>The last item whose price is known: the first item, or the item of the last answer.</summary>
     public HigherOrLowerItemReadModel KnownItem => Items[AnswerCount];
-
-    /// <summary>The item before <see cref="KnownItem"/>, or null before the first answer.</summary>
-    public HigherOrLowerItemReadModel? PreviousItem => AnswerCount == 0 ? null : Items[AnswerCount - 1];
 
     /// <summary>The item whose price is asked for, or null when the round is finished.</summary>
     public HigherOrLowerItemReadModel? HiddenItem => IsFinished ? null : Items[AnswerCount + 1];
 
     /// <summary>
-    /// Checks the answers against the items. Null when they do not belong to the round: another letter, more answers than
-    /// questions, or answers after the mistake that ended a free game.
+    /// Checks the answers against the items. Null when they do not belong to the round: another letter, or more answers
+    /// than questions.
     /// </summary>
-    public static HigherOrLowerProgress? Create(IReadOnlyList<HigherOrLowerItemReadModel> items, string answers, bool endsAtFirstMistake)
+    public static HigherOrLowerProgress? Create(IReadOnlyList<HigherOrLowerItemReadModel> items, string answers)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(answers);
@@ -69,7 +63,7 @@ public sealed class HigherOrLowerProgress
         var outcomes = new List<bool>(answers.Length);
         for (var position = 0; position < answers.Length; position++)
         {
-            if (answers[position] is not (HigherAnswer or LowerAnswer) || (endsAtFirstMistake && outcomes.Contains(false)))
+            if (answers[position] is not (HigherAnswer or LowerAnswer))
             {
                 return null;
             }
@@ -78,6 +72,6 @@ public sealed class HigherOrLowerProgress
             outcomes.Add(isHigher == (answers[position] == HigherAnswer));
         }
 
-        return new HigherOrLowerProgress(items, answers, outcomes, endsAtFirstMistake);
+        return new HigherOrLowerProgress(items, answers, outcomes);
     }
 }

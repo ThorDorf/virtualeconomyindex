@@ -13,6 +13,7 @@
     ViewData["Title"] = Text["Title"].Value;
     var pageOverride = Model.Mode.SlotOverride;
 }
+<require-style name="style-guide" />
 <div class="style-guide" data-style-guide-component="layout" data-advertising-mode="@Model.Mode.Name">
     <vc:breadcrumb trail="@FoundationFixtures.LayoutTrail" />
     <header class="page-header">

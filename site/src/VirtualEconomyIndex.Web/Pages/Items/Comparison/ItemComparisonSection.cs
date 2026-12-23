@@ -13,9 +13,6 @@ using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.PublicData.ChartSeries;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
-using VirtualEconomyIndex.Web.Pages.Tools.Discovery;
-using VirtualEconomyIndex.Web.Pages.Tools.Shared;
-using VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.Comparison;
 
@@ -28,7 +25,6 @@ public sealed class ItemComparisonSection(
     IComparisonItemQuery comparisonItemQuery,
     IPriceHistoryQuery priceHistoryQuery,
     IIndexListQuery indexListQuery,
-    ToolCatalogue tools,
     IDisplayFormatter formatter,
     IStringLocalizer<ItemComparisonSection> text,
     IOptions<ItemComparisonOptions> options,
@@ -117,10 +113,7 @@ public sealed class ItemComparisonSection(
                     "nofollow"))
                 .ToList(),
             chart?.Summary ?? (partner is null ? text["NotFound"].Value : text["NoHistory", partner.Name].Value),
-            chart,
-            tools.Find(item.Game.Slug, WhatIfPurchaseModel.Slug) is { } tool
-                ? $"{ToolsDiscoveryPaths.ToolPagePath(tool)}?{ToolItemPicker.ItemField}={item.Item.Slug}.{variant.Slug}"
-                : null);
+            chart);
     }
 
     /// <summary>One related item, the case, an index and then more related items, a different kind of relation each time; only what has a line to draw.</summary>

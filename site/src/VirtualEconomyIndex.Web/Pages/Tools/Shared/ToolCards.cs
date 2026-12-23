@@ -2,6 +2,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.Shared;
 
@@ -12,6 +13,7 @@ public sealed class ToolCards(
     IItemPageQuery itemPageQuery,
     IItemPictureColour pictureColour,
     IStringLocalizer<ToolShared> sharedText,
+    IOptions<PlacePictureOptions> placePictures,
     IOptions<ToolsOptions> options)
 {
     /// <summary>The slug of the item a tool opens with, or null when none is configured.</summary>
@@ -27,12 +29,13 @@ public sealed class ToolCards(
             var picture = GetExampleItem(gameSlug, tool.ToolSlug) is { } itemSlug
                 ? (await itemPageQuery.GetAsync(gameSlug, itemSlug, cancellationToken))?.Item.ImageSourceUrl
                 : null;
+            picture ??= placePictures.Value.Find(tool.ToolSlug);
             cards.Add(new ToolCard(
                 $"/{gameSlug}/tools/{tool.ToolSlug}/",
                 text[tool.TitleResourceKey].Value,
                 text[tool.SummaryResourceKey].Value,
                 picture is null ? tool.Tint : pictureColour.GetHueStep(picture),
-                picture ?? tool.ImageKey));
+                picture));
         }
 
         if (options.Value.LinkedTools.TryGetValue(gameSlug, out var linked))

@@ -5,13 +5,13 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
-using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemDeck;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.ItemShowroom;
@@ -50,6 +50,7 @@ public sealed class GameHubModel(
     IndexChartDataFactory chartDataFactory,
     IMarketMapQuery marketMapQuery,
     MarketMapBuilder marketMapBuilder,
+    GameDeckBuilder deckBuilder,
     ColourWallReader colourWalls,
     ICategoryShowpieceQuery showpieceQuery,
     RouteMapBuilder routeMaps,
@@ -65,11 +66,10 @@ public sealed class GameHubModel(
     IStringLocalizer<GameHubModel> text,
     IOptions<GameHubOptions> options,
     IOptions<MoversListOptions> moversOptions,
+    IOptions<GameShowpieceQueryOptions> showpieceOptions,
     ItemPriceListShowroomBuilder showroomBuilder) : PublicPageModel
 {
     private const char NoBreakSpace = '\u00A0';
-    /// <summary>A section below this order stands right below the opening and may take its place.</summary>
-    private const int OpeningOrderEnd = 100;
 
     public string Heading { get; private set; } = string.Empty;
 
@@ -101,11 +101,11 @@ public sealed class GameHubModel(
     /// <summary>The opening of a game without an index: the item that rose most this week, or the one that stands for the game when nothing rose. Null when the game has an index or no price.</summary>
     public StageContent? Stage { get; private set; }
 
+    /// <summary>The items that open the page side by side; null for a game with too few real pictures.</summary>
+    public ItemDeckContent? Deck { get; private set; }
+
     /// <summary>The famous items that open the hub in place of <see cref="Stage"/>; usually null.</summary>
     public ItemShowroomContent? Showroom { get; private set; }
-
-    /// <summary>Whether the first section carries the heading of the page.</summary>
-    public bool IsOpenedBySection { get; private set; }
 
     /// <summary>The items that rose most this week, after the one on the stage.</summary>
     public IReadOnlyList<ItemGraphTileContent> RisingItems { get; private set; } = [];
@@ -193,6 +193,8 @@ public sealed class GameHubModel(
         Budget = marketMapBuilder.BuildBudget(hub.Game.Slug, ranked);
         Gainers = SelectMovers(hub.Gainers, []);
         Losers = SelectMovers(hub.Losers, Gainers);
+        Gainers = Gainers.Count < options.Value.MoverMinimumItemCount ? [] : Gainers;
+        Losers = Losers.Count < options.Value.MoverMinimumItemCount ? [] : Losers;
         NewestContainers = hub.NewestContainers.Where(container => container.ImageSourceUrl is not null).Take(options.Value.CardCount).ToList();
         var categories = await GameHubCategories.LinkableAsync(hub, indexStates, cancellationToken);
         Categories = BuildCategories(hub, shortName, categories, items);
@@ -206,7 +208,6 @@ public sealed class GameHubModel(
 
         CategoriesHeading = text.ForGame("CategoriesHeading", shortName);
         Sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
-        IsOpenedBySection = Showroom is null && RouteMap is null && Sections is [{ Order: < OpeningOrderEnd, Model: IPageOpening }, ..];
 
         MoversPath = await indexStates.ResolveAsync(MoversPaths.Gainers(hub.Game.Slug), cancellationToken) == IndexState.Hidden ? null : MoversPaths.Gainers(hub.Game.Slug);
         GameShortName = shortName;
@@ -229,12 +230,16 @@ public sealed class GameHubModel(
             await FillRisingItemsAsync(hub.Game, shortName, listEntry?.ItemCount, cancellationToken);
             Stage = await BuildCardStageAsync(hub.Game, shortName, listEntry?.ItemCount, cancellationToken) ?? Stage;
         }
-
-        if (IsOpenedBySection)
+        else
         {
-            var trail = Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
-            Sections = [Sections[0] with { Model = ((IPageOpening)Sections[0].Model).OpenPage(Heading, trail) }, .. Sections.Skip(1)];
-            Stage = null;
+            Stage = await BuildShowpieceStageAsync(hub.Game, shortName, listEntry?.ItemCount, cancellationToken);
+        }
+
+        // A map of the markets, drawn cards or a wall of colours already show the game itself.
+        if (Showroom is null && RouteMap is null && Stage?.Cards is null)
+        {
+            Deck = await deckBuilder.BuildAsync(
+                hub, HeadingWithNumber(hub.Game.Name), [.. Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path))], listEntry?.ItemCount, GameHubPaths.AllItems(hub.Game.Slug), cancellationToken);
         }
 
         return Page();
@@ -262,18 +267,21 @@ public sealed class GameHubModel(
                 && (isFromMovers || item.ChangePercent7Days <= options.Value.RisingItemMaximumChangePercent))
             .Take(options.Value.RisingItemCount + 1)
             .ToList();
+        // The famous item of the game opens its page: everybody who plays it knows the picture and has an idea of the price.
+        var hasFamousItem = showpieceOptions.Value.ItemSlugs.ContainsKey(game.Slug);
+        Stage = hasFamousItem || rising.Count == 0 ? await BuildShowpieceStageAsync(game, shortName, itemCount, cancellationToken) : null;
         if (rising.Count == 0)
         {
-            Stage = await BuildShowpieceStageAsync(game, shortName, itemCount, cancellationToken);
             return;
         }
 
+        var isFirstOnStage = Stage is null;
         var first = rising[0];
-        Stage = new StageContent(
+        Stage ??= new StageContent(
             Heading,
             Lead: StageLead(shortName, itemCount),
             ImageKey: string.IsNullOrWhiteSpace(first.ImageSourceUrl) ? null : first.ImageSourceUrl,
-            ImageAlternativeText: AlternativeTextOf(first.Name, first.ImageSourceUrl),
+            ImageAlternativeText: first.Name,
             Tint: pictureColour.GetHueStep(first.ImageSourceUrl, game.Slug),
             Number: formatter.FormatPrice(first.ReferencePrice!.Amount),
             ChangePercent: first.ChangePercent7Days,
@@ -297,8 +305,8 @@ public sealed class GameHubModel(
                 .ToList();
         }
 
-        // The first one is on the stage, unless a showroom, a section or the map of the game opens the page.
-        RisingItems = RisingCards.Count > 0 ? [] : rising.Skip(Showroom is null && RouteMap is null && !IsOpenedBySection ? 1 : 0)
+        // The first one is on the stage, unless a showroom, the map or the famous item of the game opens the page.
+        RisingItems = RisingCards.Count > 0 ? [] : rising.Skip(Showroom is null && RouteMap is null && isFirstOnStage ? 1 : 0)
             .Take(options.Value.RisingItemCount)
             .Select(item => new ItemGraphTileContent(
                 item.Name,
@@ -309,6 +317,7 @@ public sealed class GameHubModel(
                 item.ChangePercent7Days,
                 item.Sparkline.Select(point => point.Value).ToList()))
             .ToList();
+        RisingItems = RisingItems.Count < options.Value.MoverMinimumItemCount ? [] : RisingItems;
     }
 
     private async Task<StageContent?> BuildShowpieceStageAsync(GameHubGameReadModel game, string shortName, int? itemCount, CancellationToken cancellationToken)
@@ -320,7 +329,7 @@ public sealed class GameHubModel(
                 Heading,
                 Lead: StageLead(shortName, itemCount),
                 ImageKey: string.IsNullOrWhiteSpace(showpiece.ImageSourceUrl) ? null : showpiece.ImageSourceUrl,
-                ImageAlternativeText: AlternativeTextOf(showpiece.ItemName, showpiece.ImageSourceUrl),
+                ImageAlternativeText: showpiece.ItemName,
                 Tint: pictureColour.GetHueStep(showpiece.ImageSourceUrl, game.Slug),
                 Number: formatter.FormatPrice(showpiece.Price, showpiece.CurrencyCode),
                 Note: showpiece.ItemName,
@@ -332,11 +341,14 @@ public sealed class GameHubModel(
                 Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
     }
 
+    /// <summary>A number at the end of the name of the game does not start the next row.</summary>
+    private string HeadingWithNumber(string gameName) =>
+        gameName.LastIndexOf(' ') is var space and >= 0 && char.IsAsciiDigit(gameName[^1])
+            ? Heading.Replace(gameName, gameName[..space] + NoBreakSpace + gameName[(space + 1)..], StringComparison.Ordinal)
+            : Heading;
+
     private string? StageLead(string shortName, int? itemCount) =>
         itemCount is { } count ? text.ForGame("StageLead", shortName, formatter.FormatCount(count, CountContext.Table)) : null;
-
-    /// <summary>One of our own drawings is no picture of the item, so it has no words of its own.</summary>
-    private static string AlternativeTextOf(string itemName, string? imageSourceUrl) => ItemDrawing.IsDrawing(imageSourceUrl) ? string.Empty : itemName;
 
     /// <summary>The most valuable cards of the game, held as a fan, with the price and the line of the first; null for a game without drawn cards.</summary>
     private async Task<StageContent?> BuildCardStageAsync(GameHubGameReadModel game, string shortName, int? itemCount, CancellationToken cancellationToken)

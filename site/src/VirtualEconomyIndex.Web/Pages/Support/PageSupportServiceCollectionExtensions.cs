@@ -10,6 +10,7 @@ public static class PageSupportServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
 
         services.AddLocalization();
+        services.AddOptions<PlacePictureOptions>().BindConfiguration(PlacePictureOptions.SectionName);
         services.TryAddScoped(typeof(IPageSectionLoader<>), typeof(PageSectionLoader<>));
         return services;
     }

@@ -9,12 +9,6 @@
   text-align: center;
 }
 
-.error-page .error-page__image {
-  height: auto;
-  margin: 0 auto calc(var(--spacing) * 6);
-  background: transparent;
-}
-
 .error-page__text {
   margin: calc(var(--spacing) * 4) 0 calc(var(--spacing) * 6);
   color: var(--color-ink-secondary);

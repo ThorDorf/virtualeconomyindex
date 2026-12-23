@@ -84,24 +84,32 @@ const enhance = (form) => {
     return option;
   };
 
-  const suggestion = ({ name, url, imageUrl, priceText, changeText, changeDirection }) => {
-    const picture = create("span", "search-suggestions__picture");
+  const suggestion = (type, { name, url, imageUrl, priceText, changeText, changeDirection, gameName, tint, isFramed }) => {
+    const [kind, ...rest] = name.replace("\u2605 ", "").split(" | ");
+    const title = rest.join(", ") || kind;
+    const label = [rest.length ? kind : "", type === "items" || type === "cases" ? gameName : form.dataset[type]].filter(Boolean).join(", ");
+    const words = create("span", "search-suggestions__name", title);
+    words.append(" ", create("span", "search-suggestions__label", label));
+    const content = [words];
     if (imageUrl) {
+      const picture = create("span", `search-suggestions__picture${isFramed ? " search-suggestions__picture--framed" : ""}`);
       const image = create("img", "search-suggestions__image");
       image.src = imageUrl;
       image.alt = "";
-      image.width = 64;
-      image.height = 48;
+      picture.dataset.itemTint = tint;
       picture.append(image);
+      content.unshift(picture);
     }
-    const numbers = create("span", "search-suggestions__numbers numeric");
-    if (priceText) numbers.append(create("span", "search-suggestions__price", priceText));
-    if (changeText) {
-      const change = create("span", `search-suggestions__change search-suggestions__change--${changeDirection}`, changeText);
-      change.append(create("span", "visually-hidden", ` ${form.dataset.changeWindow}`));
-      numbers.append(" ", change);
+    if (priceText) {
+      const numbers = create("span", "search-suggestions__numbers numeric", priceText);
+      if (changeText) {
+        const change = create("span", `search-suggestions__change search-suggestions__change--${changeDirection}`, changeText);
+        change.append(create("span", "visually-hidden", ` ${form.dataset.changeWindow}`));
+        numbers.append(" ", change);
+      }
+      content.push(" ", numbers);
     }
-    return link(url, picture, create("span", "search-suggestions__name", name), " ", numbers);
+    return link(url, ...content);
   };
 
   const render = (text, groups) => {
@@ -109,21 +117,10 @@ const enhance = (form) => {
       show(form.dataset.emptyText);
       return;
     }
-    const all = link(
-      `${form.action}?${new URLSearchParams({ q: text })}`,
-      create("span", "search-suggestions__name", form.dataset.allText.replace("{0}", () => text)),
-    );
-    show("", ...groups.map(({ type, options: entries }) => {
-      const group = create("div", "search-suggestions__group");
-      const heading = create("div", "search-suggestions__heading", form.dataset[type]);
-      heading.id = `${identifier}-${type}`;
-      heading.setAttribute("role", "presentation");
-      group.setAttribute("role", "group");
-      group.setAttribute("aria-labelledby", heading.id);
-      group.append(heading, ...entries.map(suggestion));
-      return group;
-    }), all);
-    options = [...list.querySelectorAll('[role="option"]')];
+    const all = link(`${form.action}?${new URLSearchParams({ q: text })}`, create("span", "search-suggestions__name", form.dataset.allText.replace("{0}", () => text)));
+    const shown = [...groups.flatMap(({ type, options: entries }) => entries.map((entry) => suggestion(type, entry))), all];
+    show("", ...shown);
+    options = shown;
     options.forEach((option, index) => { option.id = `${identifier}-${index}`; });
   };
 

@@ -99,7 +99,7 @@
 }
 
 /* The name of the rarity says what the dots would. */
-.case-contents .item-card[class*="--rarity-"] .item-card__link::before {
+.case-contents .item-card[class*="--rarity-"] :is(.item-card__kind, .item-card__finish)::before {
   content: none;
 }
 

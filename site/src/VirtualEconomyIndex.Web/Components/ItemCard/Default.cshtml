@@ -4,10 +4,11 @@
 @{
   // Razor prints a data- attribute even without a value, so the whole attribute is written here.
   var watch = Model.WatchPath is null ? null : new Microsoft.AspNetCore.Html.HtmlString("data-watch-card=\"" + System.Text.Encodings.Web.HtmlEncoder.Default.Encode(Model.WatchPath) + "\"");
-  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> name = @<text>@if (Model.Kind is not null) {<span class="item-card__kind">@Model.Kind<span class="visually-hidden"> | </span></span>}@Model.Finish</text>;
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> name = @<text>@if (Model.Kind is not null) {<span class="item-card__kind">@Model.Kind<span class="visually-hidden"> | </span></span>}<span class="item-card__finish">@Model.Finish</span></text>;
 }
-<article class="item-card @Model.EdgeClass" data-item-tint="@Model.Tint" @watch>
-  @if (!string.IsNullOrWhiteSpace(Model.ImageKey))
+<require-script name="picture-morph" />
+<article class="item-card @(Model.ImageKey is null ? "item-card--words" : null) @Model.EdgeClass" data-item-tint="@Model.Tint" @watch>
+  @if (Model.ImageKey is not null)
   {
     <item-image image-key="@Model.ImageKey" alt="" size="256" />
   }

@@ -19,6 +19,4 @@ public sealed class CaseExpectedValueToolDescriptor : IToolDescriptor
     public DateOnly LastModifiedOn { get; } = new(2026, 12, 23);
 
     public int? Tint => 3;
-
-    public string? ImageKey => "object:key-gold";
 }

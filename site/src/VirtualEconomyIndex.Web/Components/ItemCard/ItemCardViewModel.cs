@@ -16,9 +16,11 @@ public sealed record ItemCardViewModel(
 {
     private const string Bar = " | ";
 
-    /// <summary>The part of the name before its first bar ("AK-47"), or null when it has none.</summary>
-    public string? Kind => Name.IndexOf(Bar, StringComparison.Ordinal) is > 0 and var bar ? Name[..bar] : null;
+    /// <summary>The part of the name before its first bar ("AK-47"), without the star of knives and gloves, or null when it has none.</summary>
+    public string? Kind => BarPosition is > 0 and var bar ? Name[..bar].TrimStart('★', ' ') : null;
 
     /// <summary>The rest of the name ("Redline").</summary>
-    public string Finish => Kind is null ? Name : Name[(Kind.Length + Bar.Length)..];
+    public string Finish => BarPosition is > 0 and var bar ? Name[(bar + Bar.Length)..] : Name.TrimStart('★', ' ');
+
+    private int BarPosition => Name.IndexOf(Bar, StringComparison.Ordinal);
 }

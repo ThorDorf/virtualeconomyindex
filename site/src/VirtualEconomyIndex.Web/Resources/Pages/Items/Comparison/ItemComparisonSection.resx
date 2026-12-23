@@ -14,5 +14,4 @@
   <data name="Period" xml:space="preserve"><value>{0} days</value></data>
   <data name="NotFound" xml:space="preserve"><value>There is no price for that one. Pick another.</value></data>
   <data name="NoHistory" xml:space="preserve"><value>{0} has too few days of prices to compare yet.</value></data>
-  <data name="WhatIfLink" xml:space="preserve"><value>What if you had bought it?</value></data>
 </root>

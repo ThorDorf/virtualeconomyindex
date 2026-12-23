@@ -26,6 +26,7 @@ public sealed class ConsentBannerContainerViewComponent(
             consent.MaximumAgeDays,
             localizer["Label"].Value,
             localizer["Text"].Value,
+            localizer["Withdraw"].Value,
             localizer["PolicyLink"].Value,
             localizer["Decline"].Value,
             localizer["Accept"].Value);

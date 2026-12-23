@@ -13,6 +13,9 @@ public sealed record ChannelSendResult(string? PlatformPostIdentifier, string? E
 
     public static ChannelSendResult NotConfirmed(string error) => new(null, error, false);
 
+    /// <summary>Nothing was sent, so it is safe to try again.</summary>
+    public static ChannelSendResult NotYet(string error) => new(null, error, true);
+
     /// <summary>Too many requests is a clear refusal and is tried again; a server error may have published the post, so it is not.</summary>
     public static ChannelSendResult Refused(string platform, HttpStatusCode statusCode) =>
         new(null, $"{platform} answered {(int)statusCode}", statusCode == HttpStatusCode.TooManyRequests);
