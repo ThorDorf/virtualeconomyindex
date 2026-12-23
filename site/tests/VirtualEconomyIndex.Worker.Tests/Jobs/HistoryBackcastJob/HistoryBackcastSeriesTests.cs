@@ -1,6 +1,5 @@
 using VirtualEconomyIndex.Domain.SourceHistory;
 using VirtualEconomyIndex.Worker.Jobs.HistoryBackcastJob;
-using Xunit;
 
 namespace VirtualEconomyIndex.Worker.Tests.Jobs.HistoryBackcastJob;
 
