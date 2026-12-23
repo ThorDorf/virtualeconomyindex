@@ -18,12 +18,14 @@ import sys
 from pathlib import Path
 
 import numpy
-from PIL import Image
+from PIL import Image, PngImagePlugin
 
 from item_picture_colours import KEY_LENGTH, PARALLEL_DOWNLOADS, REPOSITORY, download, key
 
 OUTPUT = REPOSITORY / "site/src/VirtualEconomyIndex.Web/Features/Images/item-picture-edges.txt"
 SMALL_SIZE = "/128fx96f"
+# Some of the pictures carry long texts, which Pillow refuses otherwise.
+PngImagePlugin.MAX_TEXT_CHUNK = 64 * 1024 * 1024
 # A pixel this transparent is the glow or shadow around an object, not the object.
 VISIBLE_ALPHA = 60
 

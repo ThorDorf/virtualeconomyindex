@@ -1,24 +1,12 @@
 @model VirtualEconomyIndex.Web.Pages.Play.HigherOrLower.HigherOrLowerModel
-@using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
-@using VirtualEconomyIndex.Web.Pages.Support
-<require-style name="price-duel" />
-<require-style name="answer-track" />
 @{
     var text = Model.Text;
-    var trail = Model.Trail.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
-<div class="price-duel-top">
-    <vc:breadcrumb trail="@trail" />
-    @if (Model.GameChoices.Count > 0)
-    {
-        <vc:choice-control label="@text["OtherGamesHeading"].Value" items="@Model.GameChoices" />
-    }
-</div>
 @if (Model.Progress is not { } progress)
 {
     <div class="page-header">
-        <h1>@Model.Heading</h1>
+        <h1>@text["BreadcrumbGame"]</h1>
     </div>
     <section class="page-section">
         <vc:empty-state title="@text["EmptyTitle"].Value" text="@text["EmptyText"].Value" action-text="@text["EmptyActionText"].Value" action-url="/" />
@@ -26,125 +14,98 @@
 }
 else
 {
-    @* A round goes on inside this page, so what the later questions need is loaded now. *@
-    <require-script name="count-up" />
+    <require-style name="price-game" />
     <require-script name="copy-link" />
-    <require-script name="price-duel" />
+    <require-script name="price-game" />
+    var outcome = progress.AnswerCount == 0 ? null : progress.Outcomes[^1] ? "right" : "wrong";
     <p class="visually-hidden" id="play-status" role="status"></p>
-    <section id="play" aria-labelledby="play-heading">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-3">
-            <h1 class="m-0 text-heading-3" id="play-heading">@Model.Heading</h1>
-            @if (progress.PreviousItem is not null)
+    <section class="price-game" id="play" aria-labelledby="play-heading" data-outcome="@outcome" data-price="@(outcome is null ? null : Model.PriceOf(progress.KnownItem))">
+        <div class="price-game__bar@(progress.IsFinished ? " price-game__bar--result" : null)">
+            <h1 class="price-game__heading" id="play-heading">@text["BreadcrumbGame"]@if (Model.GameName is not null)
+                {<span class="price-game__of">: @Model.GameName</span>}</h1>
+            @if (!progress.IsFinished && Model.FriendResult is { } friend)
             {
-                var isRight = progress.Outcomes[^1];
-                <p class="@(progress.IsFinished ? "visually-hidden" : "m-0 answer-outcome")" data-outcome="@(isRight ? "right" : "wrong")">@text[isRight ? "Right" : "Wrong"]</p>
+                <p class="price-game__rival">@text["FriendChallenge", friend.Count(right => right), friend.Count]</p>
             }
-            @if (!progress.IsFinished)
-            {
-                <p class="visually-hidden">@text[Model.IsDaily ? "QuestionNumberDaily" : "QuestionNumberFree", progress.AnswerCount + 1, progress.QuestionCount]</p>
-            }
-            @if (Model.IsDaily && !progress.IsFinished)
-            {
-                <partial name="_HigherOrLowerTrack" model="Model" />
-            }
+            <partial name="_HigherOrLowerTrack" model="Model" />
         </div>
-
-        @if (progress.HiddenItem is { } hiddenItem)
-        {
-            @if (Model.FriendResult is { } friend)
-            {
-                <p class="mt-0 mb-3">@text["FriendChallenge", friend.Count(outcome => outcome), friend.Count]</p>
-            }
-            <div class="price-duel@(progress.AnswerCount > 0 ? " price-duel--moved" : null) stage-pair stage-pair--screen">
-                @Model.KnownCardStart
-                    <vc:stage content="@Model.CreateKnownStage(progress.KnownItem)" heading-level="2" />
-                @Html.Raw("</div>")
-                <div class="grid" data-card="hidden">
-                    <vc:stage content="@Model.CreateHiddenStage(hiddenItem)" heading-level="2" />
-                </div>
-                @* The buttons stand where the two halves meet, with the streak between them. *@
-                <form class="price-duel__seam" method="get" action="@(Model.PagePath)#play">
-                    <input type="hidden" name="@HigherOrLowerModel.RoundParameter" value="@Model.Round" />
-                    @if (Model.FreeGameNumber is { } freeGameNumber)
+        <div class="price-game__stage">
+            <div class="price-game__track">
+                @if (!progress.IsFinished)
+                {
+                    @for (var position = progress.AnswerCount; position <= progress.AnswerCount + 1; position++)
                     {
-                        <input type="hidden" name="@HigherOrLowerModel.GameParameter" value="@freeGameNumber" />
+                        var name = HigherOrLowerItemName.Of(progress.Items[position]);
+                        var isKnown = position == progress.AnswerCount;
+                        <div class="price-game__panel@(isKnown && outcome is not null ? " price-game__panel--was-" + outcome : null)" data-item-tint="@Model.Hues[position]">
+                            <partial name="_HigherOrLowerPicture" model="@Model.CreatePicture(position, 512)" />
+                            <h2 class="price-game__name">@name.Title</h2>
+                            <p class="price-game__kind">@name.Kind</p>
+                            <div class="price-game__answer">
+                                @if (isKnown)
+                                {
+                                    var price = Model.PriceOf(progress.KnownItem);
+                                    <p class="price-game__price@(price.Length > HigherOrLowerModel.LongPriceLength ? " price-game__price--long" : null)">@price</p>
+                                }
+                                else
+                                {
+                                    <form class="price-game__choices" method="get" action="@Model.PagePath" aria-label="@text["Question", name.Full]">
+                                        <partial name="_HigherOrLowerRoundFields" model="Model" />
+                                        @if (Model.FriendResult is { } friendResult)
+                                        {
+                                            <input type="hidden" name="@HigherOrLowerModel.FriendParameter" value="@HigherOrLowerResult.Write(friendResult)" />
+                                        }
+                                        <button class="price-game__button" type="submit" name="@HigherOrLowerModel.AnswersParameter" value="@(progress.Answers + HigherOrLowerProgress.HigherAnswer)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l7 12H1z" /></svg>@text["Higher"]</button>
+                                        <button class="price-game__button" type="submit" name="@HigherOrLowerModel.AnswersParameter" value="@(progress.Answers + HigherOrLowerProgress.LowerAnswer)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14L1 2h14z" /></svg>@text["Lower"]</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
                     }
-                    @if (Model.FriendResult is { } friendResult)
-                    {
-                        <input type="hidden" name="@HigherOrLowerModel.FriendParameter" value="@HigherOrLowerResult.Write(friendResult)" />
-                    }
-                    <fieldset class="price-duel__answers">
-                        <legend class="visually-hidden">@text["Question", Model.NameOf(hiddenItem)]</legend>
-                        <button class="price-duel__button price-duel__button--higher" type="submit" name="@HigherOrLowerModel.AnswersParameter" value="@(progress.Answers + HigherOrLowerProgress.HigherAnswer)"><icon name="chevron-down" size="20" />@text["Higher"]</button>
-                        <p class="price-duel__streak" data-streak="@progress.Streak"><strong class="numeric">@progress.Streak</strong> <span>@text["StreakUnit"]</span></p>
-                        <button class="price-duel__button" type="submit" name="@HigherOrLowerModel.AnswersParameter" value="@(progress.Answers + HigherOrLowerProgress.LowerAnswer)">@text["Lower"]<icon name="chevron-down" size="20" /></button>
-                    </fieldset>
-                    @if (progress.AnswerCount > 0)
-                    {
-                        <span class="price-duel__reaction price-duel__reaction--@(progress.Outcomes[^1] ? "right" : "wrong")" aria-hidden="true"><icon name="@(progress.Outcomes[^1] ? "check" : "x")" size="24" /></span>
-                    }
-                </form>
+                }
+                else
+                {
+                    <div class="price-game__result" data-result="@progress.CorrectCount">
+                        <div class="price-game__score">
+                            <h2 tabindex="-1"><span data-score>@progress.CorrectCount</span> <small>@text["ScoreOf", progress.QuestionCount]</small></h2>
+                            <p>@Model.Verdict</p>
+                            <div class="price-game__actions">
+                                <a class="price-game__button" href="@Model.FreeGamePath" rel="nofollow">@text["PlayAgain"]</a>
+                                <form method="get" action="@Model.PagePath">
+                                    <input type="hidden" name="@HigherOrLowerModel.SourceParameter" value="@HigherOrLowerModel.SharedResultSource" />
+                                    <partial name="_HigherOrLowerRoundFields" model="Model" />
+                                    <input type="hidden" name="@HigherOrLowerModel.FriendParameter" value="@Model.SharedResult" />
+                                    <button type="button" class="price-game__button price-game__button--quiet" data-enhance="copy-link" data-share-text="@Model.ShareText" data-copied-text="@text["LinkCopied"]" hidden>@text["ShareButton"]</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div>
+                            <ol class="price-game__played">
+                                @for (var position = 1; position <= progress.QuestionCount; position++)
+                                {
+                                    var item = progress.Items[position];
+                                    var name = HigherOrLowerItemName.Of(item);
+                                    var wasRight = progress.Outcomes[position - 1];
+                                    <li>
+                                        <a class="price-game__tile" href="@item.ItemPagePath" title="@name.Full">
+                                            <span class="price-game__tile-ground" data-item-tint="@Model.Hues[position]">
+                                                <partial name="_HigherOrLowerPicture" model="@Model.CreatePicture(position, 256)" />
+                                                <span class="price-game__mark price-game__mark--@(wasRight ? "right" : "wrong")"><icon name="@(wasRight ? "check" : "x")" size="16" /><span class="visually-hidden">@text[wasRight ? "Right" : "Wrong"]</span></span>
+                                            </span>
+                                            <span class="visually-hidden">@name.Full</span>
+                                            @Model.TilePriceOf(item)
+                                        </a>
+                                    </li>
+                                }
+                            </ol>
+                            <p class="price-game__date">@text["PricesOf", Model.PriceDateText]</p>
+                        </div>
+                    </div>
+                }
             </div>
-            @if (progress.AnswerCount == 0)
-            {
-                <partial name="_HigherOrLowerOtherGames" model="Model" />
-            }
-        }
-        else
-        {
-            Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> playOn =
-                @<text>
-                    @if (Model.IsDaily)
-                    {
-                        <partial name="_HigherOrLowerTrack" model="Model" />
-                        <form method="get" action="@Model.PagePath">
-                            <input type="hidden" name="@HigherOrLowerModel.SourceParameter" value="@HigherOrLowerModel.SharedResultSource" />
-                            <input type="hidden" name="@HigherOrLowerModel.RoundParameter" value="@Model.Round" />
-                            <input type="hidden" name="@HigherOrLowerModel.FriendParameter" value="@Model.SharedResult" />
-                            <button type="button" class="item-stage__button" data-enhance="copy-link" data-share-text="@Model.ShareText" data-copied-text="@text["LinkCopied"]" hidden>@text["ShareButton"]</button>
-                        </form>
-                    }
-                    @if (!Model.IsDaily || Model.IsOlderRound)
-                    {
-                        <a class="item-stage__more" href="@(Model.PagePath)#play">@text["PlayDaily"]</a>
-                    }
-                    @if (Model.PreviousRoundPath is not null)
-                    {
-                        <a class="item-stage__more" href="@(Model.PreviousRoundPath)#play" rel="nofollow">@text["PlayRoundOf", Model.PreviousRoundDateText]</a>
-                    }
-                    <a class="@(Model.IsDaily ? "item-stage__more" : "item-stage__button")" href="@(Model.FreeGamePath)#play" rel="nofollow">@text[Model.IsDaily ? "PlayFree" : "PlayFreeAgain"]</a>
-                </text>;
-            <div class="answer-result" data-result="@progress.CorrectCount">
-                <vc:stage content="@(Model.CreateResultStage(progress) with { Extra = playOn(null) })" heading-level="2" />
-            </div>
-            @if (Model.IsDaily)
-            {
-                <noscript>
-                    <textarea class="mt-6 block w-full rounded-large border border-border p-4" rows="5" aria-label="@text["CopyLabel"]" readonly>@Model.ResultText</textarea>
-                </noscript>
-            }
-            <partial name="_HigherOrLowerOtherGames" model="Model" />
-            <details class="more-categories">
-                <summary><h3>@text["ItemsHeading"]</h3><span class="more-categories__count">@(progress.AnswerCount + 1)</span></summary>
-                <ol class="item-grid">
-                    @foreach (var item in progress.Items.Take(progress.AnswerCount + 1))
-                    {
-                        <li>
-                            @if (item.ItemPagePath is { } itemPagePath)
-                            {
-                                <vc:item-card name="@Model.NameOf(item)" url="@itemPagePath" image-key="@item.ImageSourceUrl" price="@item.ClosePrice" />
-                            }
-                            else
-                            {
-                                @Model.NameOf(item)
-                                <vc:price-display amount="@item.ClosePrice" source="@Model.PriceSourceText" />
-                            }
-                        </li>
-                    }
-                </ol>
-                <p class="my-6 text-caption text-ink-muted">@Model.PriceNoteText</p>
-            </details>
-            <partial name="~/Pages/Support/_WhereNext.cshtml" model="@Model.NextPlaces" />
-        }
+        </div>
     </section>
+    <div id="play-more" class="price-game-more">
+        <partial name="_HigherOrLowerOtherGames" model="Model" />
+    </div>
 }

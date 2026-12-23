@@ -47,7 +47,7 @@ public static class HigherOrLowerRound
             {
                 var wantsDearer = sameAnswers >= difficulty.SameAnswerAtMost
                     ? !lastWasDearer
-                    : (Mix(Mix(seed) + (ulong)drawn.Count) & 1) == 0;
+                    : (Mix(Mix(seed ^ (uint)drawn[0].VariantIdentifier) + (ulong)drawn.Count) & 1) == 0;
                 var progress = questionCount == 1 ? 0m : (drawn.Count - 1m) / (questionCount - 1m);
                 position = FindNext(remaining, drawn, difficulty, progress, wantsDearer);
             }
