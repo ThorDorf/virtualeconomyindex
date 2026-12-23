@@ -11,6 +11,10 @@ public sealed class ItemPriceListOptions
     [Range(1, 200)]
     public int MaximumItems { get; set; }
 
+    /// <summary>The rows of the exchange board on the page of the game; the list itself has them all.</summary>
+    [Range(1, 50)]
+    public int BoardExcerptItems { get; set; }
+
     /// <summary>The number of lines in the chart, one per colour of the design system.</summary>
     [Range(1, 6)]
     public int ChartItemCount { get; set; }

@@ -1,6 +1,10 @@
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
+using VirtualEconomyIndex.Web.Tests.Components.Formatting;
 using VirtualEconomyIndex.Web.Tests.Hosting;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.ItemPriceLists.List;
@@ -81,12 +85,30 @@ public sealed class ItemPriceListViewBuilderTests
         Assert.Equal(8, view.Stage.Choices!.Count);
     }
 
-    private static ItemPriceListView Build(string listSlug, params ItemPriceListRowReadModel[] rows)
+    [Fact]
+    public void A_currency_with_smaller_coins_is_written_in_those_coins()
     {
-        using var factory = new HostingWebApplicationFactory();
+        var view = BuildFor("gw2", "GWCOPPER", "most-traded", Row("Glob of Ectoplasm", 1830m, 2000m));
+
+        Assert.Equal("18s 30c", view.Stage.Number);
+        Assert.Null(view.Stage.Unit);
+        Assert.Contains("trading post", view.Stage.Lead, StringComparison.Ordinal);
+    }
+
+    private static ItemPriceListView Build(string listSlug, params ItemPriceListRowReadModel[] rows) =>
+        BuildFor("osrs", new FixedPageCurrency().GameCurrencyCode!, listSlug, rows);
+
+    private static ItemPriceListView BuildFor(string gameSlug, string currencyCode, string listSlug, params ItemPriceListRowReadModel[] rows)
+    {
+        using var baseFactory = new HostingWebApplicationFactory();
+        using var factory = baseFactory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IDisplayFormatter>();
+            services.AddSingleton<IDisplayFormatter>(DisplayFormatterFactory.Create(pageCurrency: new FixedPageCurrency(currencyCode)));
+        }));
         using var scope = factory.Services.CreateScope();
         return scope.ServiceProvider.GetRequiredService<ItemPriceListViewBuilder>()
-            .Build("osrs", listSlug, new ItemPriceListReadModel(20, "Old School RuneScape", LastDate, rows));
+            .Build(gameSlug, listSlug, new ItemPriceListReadModel(20, "Old School RuneScape", LastDate, rows));
     }
 
     private static ItemPriceListRowReadModel Row(string name, decimal price, decimal priceYearAgo) => new(

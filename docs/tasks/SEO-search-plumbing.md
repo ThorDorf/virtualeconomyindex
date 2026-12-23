@@ -1060,6 +1060,8 @@ SEO-036 to SEO-039 were added after the numbering of SEO-001 to SEO-035 was fixe
 - Owned paths: `docs/tasks/done/indexation-log.md`, `docs/tasks/done/cohort-1-membership.md`
 - Read first: `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.5, 5.3, 6.6 and 11.1; decisions SEO-2, SEO-3, SEO-4, EVD-5 and section 10 (phase 1 exit); tasks SEO-018, SEO-032 and SEO-034 in this file; `docs/tasks/OWN-owner-actions.md` task OWN-021
 
+**State on 2026-12-22.** The gate is open (`IndexationGate:OpenFirstCohort`). Missing: the output of the launch check, the list of the first pages, the log and the proof from the live site.
+
 **Goal.** Cohort 1 (300 pages) is released on production with every launch check passed and its membership recorded, which starts the 90-day clock of validation gate B. This task writes no application code and needs no owner command (decision SEO-2 of 2026-12-20): the agent runs the launch check against the public origin, opens cohort 1 by a configuration change, and reruns jobs through the run-job workflow (OPS-027).
 
 **Steps.**

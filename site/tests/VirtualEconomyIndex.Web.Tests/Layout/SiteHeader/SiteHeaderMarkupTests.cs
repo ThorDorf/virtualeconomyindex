@@ -28,7 +28,7 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
 
         var header = document.QuerySelector("header.site-header")!;
         Assert.Equal(
-            ["a.site-header__logo", "div.site-header__games", "nav.site-header__navigation", "div.site-header__search", "div.site-header__preferences", "a.site-header__menu-button"],
+            ["a.site-header__logo", "div.site-header__games", "nav.site-header__navigation", "div.site-header__search", "a.watchlist-link", "div.site-header__preferences", "a.site-header__menu-button"],
             header.Children.Select(child => $"{child.LocalName}.{child.ClassName}"));
         Assert.Equal(["currency-selector", "theme-switch"], header.QuerySelector(".site-header__preferences")!.Children.Select(child => child.ClassName));
         Assert.NotNull(header.QuerySelector(".site-header__games .game-switcher"));
@@ -73,7 +73,7 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
         var (document, _) = await LoadAsync(host.WithCurrency);
 
         Assert.Null(document.QuerySelector(".site-header__account"));
-        Assert.Empty(document.QuerySelectorAll("[data-sign-in-link], a[href^='/account/']"));
+        Assert.Empty(document.QuerySelectorAll("[data-sign-in-link], a[href^='/account/sign-in']"));
     }
 
     [Fact]

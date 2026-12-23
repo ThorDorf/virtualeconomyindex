@@ -52,6 +52,52 @@ public sealed class MoversJobIntegrationTests(DatabaseFixture fixture) : IAsyncL
     }
 
     [Fact]
+    public async Task An_item_that_is_rarely_traded_is_no_mover_where_the_game_publishes_its_trades()
+    {
+        var variants = await PrepareVariantsAsync();
+
+        // No item has trades on 31 of 30 days.
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)), new() { ["Movers:Games:cs2:MinimumTradedDays"] = "31" });
+
+        Assert.Equal(0, await ScalarAsync($"SELECT COUNT(*) FROM movers_snapshots WHERE variant_identifier IN ({string.Join(',', variants)})"));
+    }
+
+    [Fact]
+    public async Task A_game_with_rules_of_its_own_lists_only_well_traded_items_whose_price_holds()
+    {
+        var variants = await PrepareVariantsAsync();
+        await ExecuteAsync($"UPDATE marketplace_listing_summaries SET sales_count_last_24_hours = NULL WHERE variant_identifier IN ({string.Join(',', variants)})");
+        await ExecuteAsync($"DELETE FROM reference_price_hourly WHERE variant_identifier IN ({string.Join(',', variants)})");
+
+        // Variant 0 is traded and holds its price, variant 2 is hardly traded, variant 3 was as dear 24 hours ago for one hour.
+        foreach (var (variant, trades, highestAtStart) in new[] { (variants[0], 100, 10m), (variants[2], 1, 10m), (variants[3], 100, 13m) })
+        {
+            await ExecuteAsync(FormattableString.Invariant($"UPDATE marketplace_listing_summaries SET sales_count_last_24_hours = {trades} WHERE variant_identifier = {variant} ORDER BY marketplace_identifier LIMIT 1"));
+            await AddHourlyPricesAsync(variant, (0, 12.5m), (5, 12.4m), (24, 10m), (26, highestAtStart));
+        }
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)), RulesForSteadyPrices("100"));
+
+        Assert.Equal([variants[0]], await ListAsync("SELECT variant_identifier FROM movers_snapshots WHERE window_key = '24-hours'"));
+    }
+
+    [Fact]
+    public async Task A_price_that_stayed_the_same_counts_in_the_hours_without_a_row()
+    {
+        var variants = await PrepareVariantsAsync();
+        await ExecuteAsync($"DELETE FROM reference_price_hourly WHERE variant_identifier IN ({string.Join(',', variants)})");
+
+        // Variant 0 holds its price. Variant 2 was at 10 until an hour ago. Variant 3 cost 13 until 25 hours ago.
+        await AddHourlyPricesAsync(variants[0], (5, 12.5m), (72, 10m));
+        await AddHourlyPricesAsync(variants[2], (1, 12.5m), (72, 10m));
+        await AddHourlyPricesAsync(variants[3], (5, 12.5m), (25, 10m), (72, 13m));
+
+        await RunJobAsync(new FakeTimeProvider(SampleNow.AddMinutes(10)), RulesForSteadyPrices(null));
+
+        Assert.Equal([variants[0]], await ListAsync("SELECT variant_identifier FROM movers_snapshots WHERE window_key = '24-hours'"));
+    }
+
+    [Fact]
     public async Task A_failed_insert_leaves_the_previous_snapshot()
     {
         var variants = await PrepareVariantsAsync();
@@ -86,11 +132,28 @@ public sealed class MoversJobIntegrationTests(DatabaseFixture fixture) : IAsyncL
         return variants;
     }
 
-    private ServiceProvider CreateProvider(FakeTimeProvider clock)
+    private static Dictionary<string, string?> RulesForSteadyPrices(string? minimumDailyTradedValue) => new()
+    {
+        ["Movers:Games:cs2:MinimumMarketplaces"] = "1",
+        ["Movers:Games:cs2:MinimumLiquidityScore"] = "0",
+        ["Movers:Games:cs2:MinimumDailyTradedValue"] = minimumDailyTradedValue,
+        ["Movers:Games:cs2:SteadyPrices:RecentHours"] = "3",
+    };
+
+    private async Task AddHourlyPricesAsync(long variant, params (int HoursAgo, decimal Price)[] prices)
+    {
+        foreach (var (hoursAgo, price) in prices)
+        {
+            await ExecuteAsync(FormattableString.Invariant($"INSERT INTO reference_price_hourly (variant_identifier, bucket_start_utc, price, marketplace_count, total_quantity) VALUES ({variant}, '{SampleNow.AddHours(-hoursAgo):yyyy-MM-dd HH:00:00}', {price}, 1, 1)"));
+        }
+    }
+
+    private ServiceProvider CreateProvider(FakeTimeProvider clock, Dictionary<string, string?>? settings = null)
     {
         var configuration = new ConfigurationBuilder()
             .AddConfiguration(fixture.SampleConfiguration)
             .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "Configuration", "Worker.MoversJob.json"), optional: false)
+            .AddInMemoryCollection(settings)
             .Build();
         return fixture.CreateServiceProvider(services =>
         {
@@ -100,9 +163,9 @@ public sealed class MoversJobIntegrationTests(DatabaseFixture fixture) : IAsyncL
         });
     }
 
-    private async Task RunJobAsync(FakeTimeProvider clock)
+    private async Task RunJobAsync(FakeTimeProvider clock, Dictionary<string, string?>? settings = null)
     {
-        await using var provider = CreateProvider(clock);
+        await using var provider = CreateProvider(clock, settings);
         await using var scope = provider.CreateAsyncScope();
         var job = scope.ServiceProvider.GetServices<IBackgroundJob>().OfType<Job>().Single();
         var now = clock.GetUtcNow().UtcDateTime;

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>CS2 Inventory Value Calculator (Steam)</value></data>
+  <data name="Description" xml:space="preserve"><value>Paste a Steam profile and see what its Counter-Strike 2 inventory is worth at current cross-market prices. Public inventories only, no sign-in needed.</value></data>
+  <data name="Heading" xml:space="preserve"><value>CS2 inventory value calculator</value></data>
+  <data name="Purpose" xml:space="preserve"><value>See what a public Steam inventory is worth today, at the typical price of each item across marketplaces.</value></data>
+  <data name="FormHeading" xml:space="preserve"><value>Whose inventory?</value></data>
+  <data name="ProfileLabel" xml:space="preserve"><value>Steam profile</value></data>
+  <data name="ProfileHelp" xml:space="preserve"><value>The address of the profile, such as steamcommunity.com/id/name, or the 17 digit Steam identifier.</value></data>
+  <data name="Submit" xml:space="preserve"><value>Show the value</value></data>
+  <data name="Privacy" xml:space="preserve"><value>We read only the public inventory of the profile you enter. Results are kept for {0} hours and can be opened only through your result link.</value></data>
+  <data name="ProfileInvalid" xml:space="preserve"><value>Enter a Steam profile address or a 17 digit Steam identifier.</value></data>
+  <data name="VisitorLimitReached" xml:space="preserve"><value>You have valued {0} profiles in the last hour. Try again later.</value></data>
+  <data name="WaitingHeading" xml:space="preserve"><value>Reading the inventory</value></data>
+  <data name="WaitingText" xml:space="preserve"><value>Steam usually answers within a few seconds. The result opens by itself.</value></data>
+  <data name="WaitingAction" xml:space="preserve"><value>Open the result</value></data>
+  <data name="BusyHeading" xml:space="preserve"><value>One moment, you are next</value></data>
+  <data name="BusyText" xml:space="preserve"><value>We read one inventory at a time and another one is being read now. This page tries again by itself every few seconds.</value></data>
+  <data name="BusyAction" xml:space="preserve"><value>Try again now</value></data>
+  <data name="PrivateHeading" xml:space="preserve"><value>This inventory is private</value></data>
+  <data name="PrivateText" xml:space="preserve"><value>Steam shows it to its owner only. If it is yours, you can make it public in a minute.</value></data>
+  <data name="MakePublicHeading" xml:space="preserve"><value>Make your inventory public</value></data>
+  <data name="MakePublicStep1" xml:space="preserve"><value>Open the privacy settings of your Steam profile.</value></data>
+  <data name="MakePublicStep2" xml:space="preserve"><value>Set "My profile" and "Inventory" to "Public".</value></data>
+  <data name="MakePublicStep3" xml:space="preserve"><value>Wait a minute, then enter your profile again below.</value></data>
+  <data name="NotFoundHeading" xml:space="preserve"><value>No such Steam profile</value></data>
+  <data name="NotFoundText" xml:space="preserve"><value>Steam does not know this profile. Check the address and enter it again.</value></data>
+  <data name="UnavailableHeading" xml:space="preserve"><value>Steam did not answer</value></data>
+  <data name="UnavailableText" xml:space="preserve"><value>Steam limits how many inventories can be read. Try again in a few minutes.</value></data>
+  <data name="ResultHeading" xml:space="preserve"><value>Inventory value</value></data>
+  <data name="ResultEmpty" xml:space="preserve"><value>This inventory holds no Counter-Strike 2 items that everyone can see.</value></data>
+  <data name="ResultAllPriced" xml:space="preserve"><value>{0} items, all with a price.</value></data>
+  <data name="ResultSomePriced" xml:space="preserve"><value>{0} items: {1} with a price, {2} without. Those without are not in the total.</value></data>
+  <data name="ResultNote" xml:space="preserve"><value>At the typical price across marketplaces</value></data>
+  <data name="ChangeWindow" xml:space="preserve"><value>in 7 days</value></data>
+  <data name="ValueAnother" xml:space="preserve"><value>Value another inventory</value></data>
+  <data name="BarsLabel" xml:space="preserve"><value>Value by category</value></data>
+  <data name="CategoryValue" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="OtherCategory" xml:space="preserve"><value>Other</value></data>
+  <data name="ResultLinkText" xml:space="preserve"><value>Anyone with the link to this page can open it for {0} hours. It does not show whose inventory it is.</value></data>
+  <data name="TopHeading" xml:space="preserve"><value>Most valuable items</value></data>
+  <data name="QuantityNote" xml:space="preserve"><value>{0} of them, {1} together</value></data>
+  <data name="HoldingsHeading" xml:space="preserve"><value>Everything in it</value></data>
+  <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>
+  <data name="ColumnQuantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="ColumnTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="ColumnChange" xml:space="preserve"><value>7 days</value></data>
+  <data name="NotPriced" xml:space="preserve"><value>Not priced</value></data>
+  <data name="RowsLeftOut" xml:space="preserve"><value>The table shows the {0} entries worth most and leaves out {1}.</value></data>
+  <data name="StorageUnits" xml:space="preserve"><value>Items inside storage units are not included: Steam does not show them to anyone but the owner. Applied stickers and low floats are not priced either.</value></data>
+  <data name="HowItWorks" xml:space="preserve"><value>You enter a Steam profile. We read its public Counter-Strike 2 inventory, look up each item by its market name and multiply the quantity by the reference price: the typical price across the marketplaces we compare. A profile is read at most once an hour.</value></data>
+  <data name="WorkedExample" xml:space="preserve"><value>An inventory holds two cases at $0.90 each, one skin at $31.20 and one sticker without a price. The total is 2 × $0.90 + $31.20 = $33.00. It has 4 items: 3 with a price and 1 without.</value></data>
+  <data name="Question1" xml:space="preserve"><value>Does my inventory have to be public?</value></data>
+  <data name="Answer1" xml:space="preserve"><value>Yes. We never ask you to sign in, so we see what every visitor of your Steam profile sees. If the inventory is private, the page explains how to make it public.</value></data>
+  <data name="Question2" xml:space="preserve"><value>Which price do you use?</value></data>
+  <data name="Answer2" xml:space="preserve"><value>The reference price: the median of the lowest asks of the marketplaces we compare. It is what an item typically costs, not what you would receive after the fees of a sale.</value></data>
+  <data name="Question3" xml:space="preserve"><value>Do you store my inventory?</value></data>
+  <data name="Answer3" xml:space="preserve"><value>The result is kept for 24 hours so that its link works, and is then deleted. The link holds a random code, never your profile.</value></data>
+  <data name="Question4" xml:space="preserve"><value>Why are some items not priced?</value></data>
+  <data name="Answer4" xml:space="preserve"><value>Medals, coins and other items that cannot be sold have no price. Rare items can lack one when no marketplace we compare has an offer. They are counted, but not in the total.</value></data>
+</root>

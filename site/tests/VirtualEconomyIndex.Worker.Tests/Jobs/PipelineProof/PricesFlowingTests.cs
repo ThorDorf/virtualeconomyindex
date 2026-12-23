@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using MySqlConnector;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Ingestion.Catalogue.CounterStrike2;
 using VirtualEconomyIndex.Ingestion.Shared;
@@ -19,6 +20,7 @@ using VirtualEconomyIndex.Worker.Jobs.DailyRollupJob;
 using VirtualEconomyIndex.Worker.Jobs.DataRetentionJob;
 using VirtualEconomyIndex.Worker.Jobs.HourlyRollupJob;
 using VirtualEconomyIndex.Worker.Jobs.MarketplaceConfigurationSyncJob;
+using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 using VirtualEconomyIndex.Worker.Scheduling;
 using PollingJob = VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling.ConnectorPollingJob;
 
@@ -51,6 +53,8 @@ public sealed class PricesFlowingTests : IClassFixture<PricesFlowingTests.ResetO
         "Worker.HourlyRollupJob.json",
         "Worker.DailyRollupJob.json",
         "Worker.DataRetentionJob.json",
+        "Worker.ReferencePriceJob.json",
+        "Data.Queries.json",
     ];
 
     private static readonly DateTime FirstPollUtc = DatabaseFixture.SampleNowUtc;
@@ -162,11 +166,107 @@ public sealed class PricesFlowingTests : IClassFixture<PricesFlowingTests.ResetO
     }
 
     /// <summary>
+    /// A source with <c>RequiresReferencePrice</c> whose unit is wrong by a factor of 100, first hidden and accepted without the rule,
+    /// then displayed: none of its prices reaches the comparison of an item page, the reference price or the cheapest marketplace.
+    /// Variants 0 to 9 are priced by two other marketplaces, variant 10 by one, variant 11 by none.
+    /// </summary>
+    [Theory]
+    [InlineData("100")]
+    [InlineData("0.01")]
+    public async Task PricesInAWrongUnitOfASourceThatNeedsAReferencePriceNeverShow(string wrongFactorText)
+    {
+        const string Guarded = "ProofGamma";
+        const string ShownGuardedPrices =
+            "SELECT COUNT(*) FROM marketplace_listing_summaries AS summary JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier "
+            + "WHERE marketplace.connector_name = 'ProofGamma' AND (summary.lowest_price IS NOT NULL OR summary.highest_buy_order_price IS NOT NULL)";
+        var wrongFactor = decimal.Parse(wrongFactorText, CultureInfo.InvariantCulture);
+        var connectors = ConnectorNames.Select(name => new ProofConnector(name)).ToList();
+        void SetPrices(ProofConnector connector, int variantCount, decimal factor)
+        {
+            for (var variantIndex = 0; variantIndex < variantCount; variantIndex++)
+            {
+                connector.Prices[ProofCatalogue.MarketHashNames[variantIndex]] = ((10m + variantIndex) * factor, 5);
+            }
+        }
+
+        SetPrices(connectors[0], 11, 1m);
+        SetPrices(connectors[1], 10, 1m);
+        SetPrices(connectors[2], VariantCount, wrongFactor);
+
+        // As on the server before the switch: hidden, without the rule, every wrong price stored.
+        var hidden = CreateConfiguration(new Dictionary<string, string?> { [$"Connectors:{Guarded}:DisplayEnabled"] = "false" });
+        await using (var provider = CreateProvider(hidden, new ProofCatalogueSource(), connectors))
+        {
+            await RunToCompletionAsync(provider, "MarketplaceConfigurationSyncJob");
+            await RunToCompletionAsync(provider, "CatalogueImportJob");
+            await PollAllAsync(provider);
+            await RunToCompletionAsync(provider, "ReferencePriceJob");
+        }
+
+        Assert.Equal(VariantCount, await CountAsync(ShownGuardedPrices));
+
+        var displayed = CreateConfiguration(new Dictionary<string, string?> { [$"Connectors:{Guarded}:RequiresReferencePrice"] = "true" });
+        await using var displayedProvider = CreateProvider(displayed, new ProofCatalogueSource(), connectors);
+        await RunToCompletionAsync(displayedProvider, "MarketplaceConfigurationSyncJob");
+        Assert.Equal(1, await CountAsync("SELECT COUNT(*) FROM marketplaces WHERE connector_name = 'ProofGamma' AND is_displayed = 1"));
+        await RunToCompletionAsync(displayedProvider, "ReferencePriceJob");
+        await AssertGuardedPricesShownAsync(0);
+
+        clock.Advance(TimeSpan.FromMinutes(31));
+        await PollAllAsync(displayedProvider);
+        await RunToCompletionAsync(displayedProvider, "ReferencePriceJob");
+        await AssertGuardedPricesShownAsync(0);
+
+        // In the right unit the ten prices that two marketplaces confirm show, and the other two stay hidden.
+        SetPrices(connectors[2], VariantCount, 1m);
+        clock.Advance(TimeSpan.FromMinutes(31));
+        await PollAllAsync(displayedProvider);
+        await RunToCompletionAsync(displayedProvider, "ReferencePriceJob");
+        await AssertGuardedPricesShownAsync(10);
+
+        // A unit that turns wrong later takes the shown prices away again.
+        SetPrices(connectors[2], VariantCount, wrongFactor);
+        clock.Advance(TimeSpan.FromMinutes(31));
+        await PollAllAsync(displayedProvider);
+        await RunToCompletionAsync(displayedProvider, "ReferencePriceJob");
+        await AssertGuardedPricesShownAsync(0);
+
+        async Task AssertGuardedPricesShownAsync(int expectedCount)
+        {
+            Assert.Equal(expectedCount, await CountAsync(ShownGuardedPrices));
+            Assert.Equal(11, await CountAsync("SELECT COUNT(*) FROM reference_prices WHERE price BETWEEN 10 AND 20 AND lowest_price = price AND highest_price = price"));
+            Assert.Equal(11, await CountAsync("SELECT COUNT(*) FROM reference_prices WHERE price IS NOT NULL"));
+            if (expectedCount == 0)
+            {
+                Assert.Equal(0, await CountAsync(
+                    "SELECT COUNT(*) FROM reference_prices JOIN marketplaces ON marketplaces.identifier = lowest_marketplace_identifier WHERE connector_name = 'ProofGamma'"));
+            }
+
+            var shownCount = 0;
+            var otherCount = 0;
+            // A provider of its own, so that no comparison comes from the cache of an earlier call.
+            await using var pageProvider = CreateProvider(displayed, new ProofCatalogueSource(), connectors);
+            await using var scope = pageProvider.CreateAsyncScope();
+            var comparisonQuery = scope.ServiceProvider.GetRequiredService<IMarketplaceComparisonQuery>();
+            foreach (var name in ProofCatalogue.MarketHashNames)
+            {
+                var variantIdentifier = await CountAsync("SELECT identifier FROM item_variants WHERE market_hash_name = @name", name);
+                var comparison = await comparisonQuery.GetAsync((int)variantIdentifier, CancellationToken.None);
+                shownCount += comparison!.Rows.Count(row => row.MarketplaceConnectorName == Guarded);
+                otherCount += comparison.Rows.Count(row => row.MarketplaceConnectorName != Guarded);
+            }
+
+            Assert.Equal(expectedCount, shownCount);
+            Assert.Equal(21, otherCount);
+        }
+    }
+
+    /// <summary>
     /// The configuration of the proof: the job fragments of the Worker project as they are published, the connection
     /// string, and complete <c>Connectors</c>, <c>Marketplaces</c> and polling schedule sections for the three connectors
     /// (connector procedure C4). The kill switch is on, as an operator sets it.
     /// </summary>
-    private IConfiguration CreateConfiguration()
+    private IConfiguration CreateConfiguration(IReadOnlyDictionary<string, string?>? changes = null)
     {
         var builder = new ConfigurationBuilder();
         foreach (var fragmentName in WorkerFragmentNames)
@@ -209,7 +309,7 @@ public sealed class PricesFlowingTests : IClassFixture<PricesFlowingTests.ResetO
             values[$"Jobs:ConnectorPollingJob:{name}:IntervalSeconds"] = "300";
         }
 
-        return builder.AddInMemoryCollection(values).Build();
+        return builder.AddInMemoryCollection(values).AddInMemoryCollection(changes ?? new Dictionary<string, string?>()).Build();
     }
 
     private ServiceProvider CreateProvider(IConfiguration configuration, ProofCatalogueSource catalogueSource, IEnumerable<ProofConnector> connectors)
@@ -243,6 +343,8 @@ public sealed class PricesFlowingTests : IClassFixture<PricesFlowingTests.ResetO
             services.AddHourlyRollupJob(configuration);
             services.AddDailyRollupJob(configuration);
             services.AddDataRetentionJob(configuration);
+            services.AddReferencePriceJob(configuration);
+            services.AddMarketplaceComparisonQuery(configuration);
         });
     }
 

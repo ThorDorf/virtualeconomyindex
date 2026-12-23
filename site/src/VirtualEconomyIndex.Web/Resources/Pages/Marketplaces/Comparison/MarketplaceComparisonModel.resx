@@ -11,24 +11,12 @@
   <data name="DescriptionWithoutPrices" xml:space="preserve"><value>{0} and {1} side by side: seller fees, buyer fees and the number of items priced on each marketplace, from neutral data that is updated daily.</value><comment>{0} and {1} the marketplaces</comment></data>
   <data name="CheaperNote" xml:space="preserve"><value>of shared items cost less here: {0} of {1}</value><comment>{0} the items cheaper here, {1} all items priced on both</comment></data>
   <data name="NoOverlap" xml:space="preserve"><value>No item has a current price on both right now</value></data>
-  <data name="VerdictHeading" xml:space="preserve"><value>In short</value></data>
-  <data name="Verdict.LowerPrice" xml:space="preserve"><value>The median item costs {0} less on {1} than on {2}.</value><comment>{0} a percentage, {1} the cheaper marketplace, {2} the other</comment></data>
-  <data name="Verdict.LowerSellerFee" xml:space="preserve"><value>{0} takes {1} from the seller, {2} takes {3}.</value><comment>{0} and {2} marketplaces, {1} and {3} their seller fees</comment></data>
-  <data name="Verdict.LargerCoverage" xml:space="preserve"><value>We track {1} prices on {0} and {3} on {2}.</value><comment>{0} and {2} marketplaces, {1} and {3} price counts</comment></data>
   <data name="PricesHeading" xml:space="preserve"><value>The largest price gaps</value></data>
   <data name="PricesText" xml:space="preserve"><value>Items that trade often and cost at least a dollar. Prices far from the reference price are left out.</value></data>
   <data name="CheaperOn" xml:space="preserve"><value>Cheaper on {0}</value><comment>{0} the marketplace</comment></data>
   <data name="AllGaps" xml:space="preserve"><value>Both prices of all {0}</value><comment>{0} the number of items in the folded table</comment></data>
   <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>
-  <data name="ColumnFee" xml:space="preserve"><value>Fee</value></data>
-  <data name="FeesHeading" xml:space="preserve"><value>Fees</value></data>
   <data name="FeesUnknown" xml:space="preserve"><value>We have not confirmed the fees of both marketplaces yet.</value></data>
-  <data name="SellerFee" xml:space="preserve"><value>Seller fee</value></data>
-  <data name="BuyerFee" xml:space="preserve"><value>Buyer fee</value></data>
-  <data name="DepositFee" xml:space="preserve"><value>Deposit fee</value></data>
-  <data name="WithdrawalFee" xml:space="preserve"><value>Withdrawal fee</value></data>
-  <data name="LiquidityHeading" xml:space="preserve"><value>Prices we track</value></data>
-  <data name="OnBoth" xml:space="preserve"><value>Priced on both</value></data>
   <data name="MethodHeading" xml:space="preserve"><value>How we compare</value></data>
   <data name="Method" xml:space="preserve"><value>We take the lowest asking price of the same item, in the same condition, on both marketplaces, and count which one is lower. Only prices we have seen recently count. The prices are asking prices before any buyer fee. We do not rank marketplaces, and what a marketplace pays us never changes these numbers.</value></data>
   <data name="FeeMethodology" xml:space="preserve"><value>How we record marketplace fees</value></data>
@@ -40,4 +28,18 @@
   <data name="Equal" xml:space="preserve"><value>{0} cost the same on both.</value></data>
   <data name="Description" xml:space="preserve"><value>{0} is cheaper on {1} of {2} items shared with {3}. See the largest price gaps, the fees and how many items each one has.</value></data>
   <data name="Gap" xml:space="preserve"><value>{0} below {1}</value></data>
+  <data name="Versus" xml:space="preserve"><value>vs</value></data>
+  <data name="RoundsHeading" xml:space="preserve"><value>Round by round</value></data>
+  <data name="Better" xml:space="preserve"><value>Better number</value></data>
+  <data name="Round.Price" xml:space="preserve"><value>What costs $100 on the dearer one</value></data>
+  <data name="Round.SellerFee" xml:space="preserve"><value>Seller fee</value></data>
+  <data name="Round.BuyerFee" xml:space="preserve"><value>Buyer fee</value></data>
+  <data name="Round.DepositFee" xml:space="preserve"><value>Deposit fee</value></data>
+  <data name="Round.WithdrawalFee" xml:space="preserve"><value>Withdrawal fee</value></data>
+  <data name="Round.Coverage" xml:space="preserve"><value>Prices we track</value></data>
+  <data name="PriceText" xml:space="preserve"><value>The median item costs {0} less on {1} than on {2}.</value><comment>{0} a percentage, {1} the cheaper marketplace, {2} the other</comment></data>
+  <data name="PriceTextEqual" xml:space="preserve"><value>The median item costs the same on both.</value></data>
+  <data name="CoverageText" xml:space="preserve"><value>{0} items have a price on both.</value><comment>{0} the number of items</comment></data>
+  <data name="FeeNote" xml:space="preserve"><value>{0}: {1}.</value><comment>{0} the marketplace, {1} its fee in words</comment></data>
+  <data name="FeeInWords" xml:space="preserve"><value>{0}. {1}: {2}. {3}: {4}.</value><comment>{0} the fee, {1} and {3} the marketplaces, {2} and {4} their fees</comment></data>
 </root>

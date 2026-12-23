@@ -19,6 +19,7 @@ public static class TradeUpCalculator
     /// <summary>
     /// Calculates the contract. Each candidate of a collection with <c>n</c> inputs and <c>m</c> candidates has probability
     /// <c>(n ÷ 10) × (1 ÷ m)</c>; its output float is <c>minimum + mean × (maximum − minimum)</c>.
+    /// A candidate without a known float range keeps its probability and counts as not priced, so that the others are not overstated.
     /// Expected value and chance of profit are computed over one common denominator, so they are exact before the final rounding.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">
@@ -67,9 +68,11 @@ public static class TradeUpCalculator
 
             foreach (TradeUpOutcomeCandidate candidate in collectionCandidates)
             {
-                decimal outputFloat = FloatRangeCalculator.MapToRange(meanFloat, candidate.MinimumFloat, candidate.MaximumFloat);
-                WearBand wearBand = FloatRangeCalculator.GetWearBand(Math.Round(outputFloat, WearBandLookupDecimals));
-                long? priceCents = OutcomePriceCents(candidate, wearBand, options);
+                decimal? outputFloat = candidate is { MinimumFloat: { } minimumFloat, MaximumFloat: { } maximumFloat }
+                    ? FloatRangeCalculator.MapToRange(meanFloat, minimumFloat, maximumFloat)
+                    : null;
+                WearBand? wearBand = outputFloat is { } knownFloat ? FloatRangeCalculator.GetWearBand(Math.Round(knownFloat, WearBandLookupDecimals)) : null;
+                long? priceCents = wearBand is { } knownWearBand ? OutcomePriceCents(candidate, knownWearBand, options) : null;
 
                 weightedOutcomes.Add((
                     new TradeUpOutcome(

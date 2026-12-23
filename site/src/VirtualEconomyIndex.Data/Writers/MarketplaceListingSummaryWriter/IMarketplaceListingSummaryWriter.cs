@@ -7,8 +7,8 @@ namespace VirtualEconomyIndex.Data.Writers;
 /// </summary>
 public interface IMarketplaceListingSummaryWriter
 {
-    /// <summary>The current price and quantity of every variant stored for the marketplace, in one <c>SELECT</c>.</summary>
-    Task<IReadOnlyDictionary<int, ListingSummaryState>> GetCurrentStatesAsync(short marketplaceIdentifier, CancellationToken cancellationToken);
+    /// <summary>The current price and quantity of every variant of the game stored for the marketplace, in one <c>SELECT</c>.</summary>
+    Task<IReadOnlyDictionary<int, ListingSummaryState>> GetCurrentStatesAsync(short marketplaceIdentifier, short gameIdentifier, CancellationToken cancellationToken);
 
     /// <summary>
     /// Upserts the rows in multi-row statements of at most <c>Data:BulkInsertRowsPerStatement</c> rows inside one transaction.

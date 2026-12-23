@@ -10,4 +10,11 @@ public sealed record ItemPriceListReadModel(
     short GameIdentifier,
     string GameName,
     DateOnly LastDate,
-    IReadOnlyList<ItemPriceListRowReadModel> Rows);
+    IReadOnlyList<ItemPriceListRowReadModel> Rows)
+{
+    /// <summary>The value traded per day in all regularly traded items of the game, on average over the window; null for a list of named items.</summary>
+    public decimal? TotalDailyValue { get; init; }
+
+    /// <summary>The number of items in <see cref="TotalDailyValue"/>.</summary>
+    public int TotalItemCount { get; init; }
+}

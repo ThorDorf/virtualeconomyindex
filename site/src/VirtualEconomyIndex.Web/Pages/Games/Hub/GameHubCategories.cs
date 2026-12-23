@@ -17,7 +17,7 @@ public static class GameHubCategories
         ArgumentNullException.ThrowIfNull(indexStates);
 
         var linkable = new List<GameHubCategoryReadModel>();
-        foreach (var category in hub.Categories.Where(category => category.Depth == TopLevelDepth && category.ItemCount > 0))
+        foreach (var category in hub.Categories.Where(category => category.Depth == TopLevelDepth && category.ItemCount > 0 && !string.IsNullOrWhiteSpace(category.Name)))
         {
             // A Hidden list answers 404, so nothing may link to it.
             if (await indexStates.ResolveAsync(GameHubPaths.Category(hub.Game.Slug, category.Path), cancellationToken) != IndexState.Hidden)

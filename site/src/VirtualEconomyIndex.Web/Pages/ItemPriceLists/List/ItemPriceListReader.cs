@@ -48,6 +48,7 @@ public sealed class ItemPriceListReader(IItemPriceListQuery query, IOptions<Item
                 settings.VolumeWindowDays,
                 settings.MinimumTradedDays,
                 settings.ChangeToleranceDays,
+                game.ChangeWindowDays,
                 settings.ChartItemCount),
             cancellationToken);
     }

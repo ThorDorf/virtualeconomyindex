@@ -4,12 +4,12 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
-using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
@@ -61,10 +61,11 @@ public sealed class ItemPageBodyBuilder(
 
         // Prices in a game's own currency come from the exchange inside the game: there is nothing to compare and no shop to send anyone to.
         var isOnlyOnOwnExchange = !formatter.PricesAreConvertible;
+        var itemWithGame = $"{item.Game.Slug}/{item.Item.Slug}";
         OutboundMarketplaceLink? cheapestLink = null;
         if (!isOnlyOnOwnExchange && hasCurrentPrice && lowest!.MarketplaceSlug is not null && variant is not null)
         {
-            cheapestLink = linkBuilder.Build(lowest.MarketplaceSlug, item.Item.Slug, variant.Slug, AffiliatePlacement.ItemSummary);
+            cheapestLink = linkBuilder.Build(lowest.MarketplaceSlug, itemWithGame, variant.Slug, AffiliatePlacement.ItemSummary);
         }
 
         string? lastKnownText = null;
@@ -76,7 +77,7 @@ public sealed class ItemPageBodyBuilder(
         var offers = new List<MarketplaceOffer>();
         foreach (var row in isOnlyOnOwnExchange ? [] : context.Comparison?.Rows ?? [])
         {
-            var link = linkBuilder.Build(row.MarketplaceSlug, item.Item.Slug, variant?.Slug, AffiliatePlacement.ComparisonTable);
+            var link = linkBuilder.Build(row.MarketplaceSlug, itemWithGame, variant?.Slug, AffiliatePlacement.ComparisonTable);
             offers.Add(new MarketplaceOffer(
                 Name: row.MarketplaceName,
                 // Marketplace profile pages are not built yet; the name stays plain text until they are (convention W3).
@@ -123,19 +124,29 @@ public sealed class ItemPageBodyBuilder(
             ShownVariantLabel: item.Variants.Count > 1 ? variant?.Label : null,
             PriceListLink: sections.Select(section => section.Model).OfType<PriceListsSectionModel>().FirstOrDefault()?.StageLink,
             PriceSourceUrl: options.Value.PriceSourceUrls.GetValueOrDefault(item.Game.Slug),
+            SeasonDay: SeasonDay(item.Game.Slug, dataUpdated),
             Offers: offers,
             HasMarketplaceComparison: !hasOnePriceSource,
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
             Tint: ItemTintColour.AttributeValue(card is null ? pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug) : card.Look.Hue),
-            HistoryFormat: formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
+            HistoryFormat: formatter.PageNumberFormat,
             History: history?.Series ?? [],
             Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : [],
             Qualities: BuildQualityChoices(context, cells),
             Exteriors: BuildExteriorChoices(context, cells),
             Versions: cells.Count == 0 ? BuildVersionChoices(context) : [],
             IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)),
-            Card: card);
+            Card: card,
+            Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)));
     }
+
+    /// <summary>The day of the season the price is from, the first day being 1; null without a season or before it.</summary>
+    private int? SeasonDay(string gameSlug, DateTime? pricedAtUtc) =>
+        pricedAtUtc is { } pricedAt
+        && options.Value.SeasonStarts.TryGetValue(gameSlug, out var firstDay)
+        && DateOnly.FromDateTime(pricedAt).DayNumber - firstDay.DayNumber + 1 is > 0 and var day
+            ? day
+            : null;
 
     /// <summary>Takes the items of the price list tiles out of the related items, so no item is offered twice.</summary>
     private static List<RenderedPageSection> WithoutRepeatedItems(IReadOnlyList<RenderedPageSection> sections)

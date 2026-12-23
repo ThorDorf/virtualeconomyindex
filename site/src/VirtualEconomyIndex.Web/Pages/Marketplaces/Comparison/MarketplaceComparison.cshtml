@@ -16,7 +16,6 @@
   var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
   var firstButton = await Html.PartialAsync("~/Pages/Marketplaces/Profile/_VisitButton.cshtml", Model.FirstVisit);
   var secondButton = await Html.PartialAsync("~/Pages/Marketplaces/Profile/_VisitButton.cshtml", Model.SecondVisit);
-  IHtmlContent Cell(string value) => new HtmlContentBuilder().Append(value);
 }
 @section Rail {
   <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
@@ -33,25 +32,15 @@
     <p class="text-data text-ink-secondary"><time relative-prefix="@Text["UpdatedPrefix"].Value" relative-to="@(new DateTimeOffset(DateTime.SpecifyKind(updatedAtUtc, DateTimeKind.Utc)))"></time></p>
   }
 </div>
-<div class="stage-pair">
+<div class="stage-pair marketplace-duel">
   <vc:stage content="@(Model.FirstStage with { Extra = firstButton })" heading-level="2" />
   <vc:stage content="@(Model.SecondStage with { Extra = secondButton })" heading-level="2" />
+  <span class="marketplace-duel__seam" aria-hidden="true">@Text["Versus"]</span>
 </div>
+<partial name="_Rounds" model="Model" />
 @if (Model.FirstVisit.Link.IsAffiliate || Model.SecondVisit.Link.IsAffiliate)
 {
   <affiliate-disclosure />
-}
-@if (Model.Verdict.Count > 0)
-{
-  <section class="page-section" aria-labelledby="comparison-verdict-heading">
-    <h2 id="comparison-verdict-heading">@Text["VerdictHeading"]</h2>
-    <ul class="m-0 grid max-w-3xl list-none gap-4 p-0 text-heading-3" data-verdict>
-      @foreach (var sentence in Model.Verdict)
-      {
-        <li>@sentence</li>
-      }
-    </ul>
-  </section>
 }
 @if (Model.Comparison.SampleItems.Count > 0)
 {
@@ -89,42 +78,6 @@
   </section>
 }
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
-<section class="page-section" aria-labelledby="comparison-fees-heading">
-  <h2 id="comparison-fees-heading">@Text["FeesHeading"]</h2>
-  @if (Model.FeeRows.Count == 0)
-  {
-    <p>@Text["FeesUnknown"]</p>
-  }
-  else
-  {
-    var feeColumns = new List<ColumnDefinition>
-    {
-      new("fee", Text["ColumnFee"].Value),
-      new("first", first.Name, Numeric: true),
-      new("second", second.Name, Numeric: true),
-    };
-    var feeRows = Model.FeeRows
-      .Select(row => new DataTableRow(new Dictionary<string, IHtmlContent>
-      {
-        ["fee"] = Cell(row.Name),
-        ["first"] = Cell(row.First),
-        ["second"] = Cell(row.Second),
-      }))
-      .ToList();
-    <vc:data-table caption="@Text["FeesHeading"].Value" columns="@feeColumns" rows="@feeRows" caption-hidden="true" />
-  }
-</section>
-@if (Model.FirstCoverage is not null && Model.SecondCoverage is not null)
-{
-  <section class="page-section" aria-labelledby="comparison-liquidity-heading">
-    <h2 id="comparison-liquidity-heading">@Text["LiquidityHeading"]</h2>
-    <dl class="statistic-grid">
-      <vc:statistic-tile label="@first.Name" value="@Formatter.FormatCount(Model.FirstCoverage.Value, CountContext.Table)" />
-      <vc:statistic-tile label="@second.Name" value="@Formatter.FormatCount(Model.SecondCoverage.Value, CountContext.Table)" />
-      <vc:statistic-tile label="@Text["OnBoth"].Value" value="@Formatter.FormatCount(Model.Comparison.OverlapCount, CountContext.Table)" />
-    </dl>
-  </section>
-}
 <section class="page-section" aria-labelledby="comparison-method-heading">
   <h2 id="comparison-method-heading">@Text["MethodHeading"]</h2>
   <div class="prose">

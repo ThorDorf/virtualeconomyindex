@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Pricing;
 
 namespace VirtualEconomyIndex.Data.Queries.Catalogue;
@@ -21,6 +22,7 @@ internal sealed class ItemListQuery(
 {
     internal const int SparklineDays = 30;
 
+    private const string NameSeparator = " | ";
     private const string CacheKeyPrefix = "ItemList";
 
     /// <summary>Only the attributes of a sealed product have this field (<see cref="SealedTradingCardProduct"/>).</summary>
@@ -54,15 +56,17 @@ internal sealed class ItemListQuery(
             return null;
         }
 
-        // Visitors can type any price, so those lists are not cached: each would be an entry of its own.
-        if (!filter.IsFixed && (filter.MinimumPrice is not null || filter.MaximumPrice is not null))
+        // Visitors can type any price and combine the name filters in thousands of ways, so those lists are not cached.
+        var nameFilterCount = new[] { filter.NameSubject, filter.NameFinish, filter.NameEnding }.Count(value => value is not null);
+        if (!filter.IsFixed
+            && (filter.MinimumPrice is not null || filter.MaximumPrice is not null || filter.OnlyWeeklyGainers || nameFilterCount > 1))
         {
             return await ReadAsync(scope, filter, sort, page, cancellationToken);
         }
 
         var cacheKey = string.Create(
             CultureInfo.InvariantCulture,
-            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{(filter.IsFixed ? filter : filter.RarityKey)}:{sort}:{page.PageNumber}:{page.PageSize}");
+            $"{CacheKeyPrefix}:{gameSlug}:{categoryPath}:{filter}:{sort}:{page.PageNumber}:{page.PageSize}");
 
         return await cachedQuery.GetOrCreateAsync(
             cacheKey,
@@ -155,6 +159,27 @@ internal sealed class ItemListQuery(
             items = items.Where(row => row.Item!.Rarity!.RarityKey == rarityKey);
         }
 
+        if (filter.NameSubject is { } subject)
+        {
+            var beforeFinish = NameSeparator + subject + " (";
+            var beforeEnding = NameSeparator + subject + NameSeparator;
+            items = items.Where(row => row.Item!.Name.Contains(beforeFinish) || row.Item.Name.Contains(beforeEnding));
+        }
+
+        if (filter.NameFinish is { } finish)
+        {
+            // A finish can be followed by more, as in "(Holo, Champion)".
+            var onlyFinish = "(" + finish + ")";
+            var finishAndMore = "(" + finish + ",";
+            items = items.Where(row => row.Item!.Name.Contains(onlyFinish) || row.Item.Name.Contains(finishAndMore));
+        }
+
+        if (filter.NameEnding is { } ending)
+        {
+            var lastPart = NameSeparator + ending;
+            items = items.Where(row => row.Item!.Name.EndsWith(lastPart));
+        }
+
         if (filter.MinimumPrice is { } minimumPrice)
         {
             items = items.Where(row => row.ReferencePrice!.Price >= minimumPrice);
@@ -176,6 +201,15 @@ internal sealed class ItemListQuery(
             items = items.Where(row => !candidates.Any(other => other.Item!.CategoryIdentifier == row.Item!.CategoryIdentifier
                 && (other.ReferencePrice!.Price > row.ReferencePrice!.Price
                     || (other.ReferencePrice.Price == row.ReferencePrice.Price && other.Item.Identifier < row.Item.Identifier))));
+        }
+
+        if (filter.OnlyWeeklyGainers)
+        {
+            items = items.Where(row => context.Set<MoversSnapshot>().Any(mover =>
+                mover.GameIdentifier == gameIdentifier
+                && mover.WindowKey == MoversWindowKeys.Days7
+                && mover.Direction == MoversDirection.Gainers
+                && mover.VariantIdentifier == row.Item!.DefaultVariantIdentifier));
         }
 
         return items;

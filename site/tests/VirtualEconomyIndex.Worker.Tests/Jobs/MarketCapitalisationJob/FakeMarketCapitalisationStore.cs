@@ -26,7 +26,7 @@ internal sealed class FakeMarketCapitalisationStore : IMarketCapitalisationStore
 
     public List<MarketCapitalisationSnapshot> DailyCloseRows { get; } = [];
 
-    public Task<IReadOnlyList<short>> ReadGameIdentifiersAsync(CancellationToken cancellationToken)
+    public Task<IReadOnlyList<short>> ReadGameIdentifiersAsync(int minimumMarketplaces, CancellationToken cancellationToken)
     {
         return Task.FromResult<IReadOnlyList<short>>([.. Catalogues.Keys.Order()]);
     }

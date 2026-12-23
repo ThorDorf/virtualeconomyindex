@@ -77,8 +77,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var highest = facts?.DearestItemPrice is { } dearest ? services.Formatter.FormatPrice(dearest) : null;
         var count = services.Formatter.FormatCount(list.TotalCount, CountContext.Table);
 
-        var wording = GameText.WordingOf(list.Game.ShortName, list.Items.Count == 0 ? null : list.Items[0].AttributesJson);
         var names = ItemListNames.For(text, list.Category.Path, list.Category.Name);
+        var wording = GameText.WordingOf(list.Game.ShortName, list.Items.Count == 0 ? null : list.Items[0].AttributesJson);
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["wording"] = wording,
@@ -174,7 +174,8 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             summary,
             await services.Links.BuildRelatedGroupsAsync(list, barePath, cancellationToken),
             services.Links.BuildTools(list.Game.Slug, barePath),
-            parentListPath)
+            parentListPath,
+            request.IsFiltered || request.PageNumber > 1 ? null : await services.ColourWalls.ReadForCategoryAsync(list.Game.Slug, list.Category.Path, cancellationToken))
         {
             GameSlug = list.Game.Slug,
             CategoryPath = list.Category.Path,
@@ -247,7 +248,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             ChangeWindow = text["StageWindow"].Value,
             Note = text[isWholeList && mover == movers[0] ? "StageNoteLargest" : "StageNote", mover.Name].Value,
             Points = mover.Sparkline.Select(point => new ChartPoint(point.Date, point.Value)).ToList(),
-            PointFormat = services.Formatter.PricesAreConvertible ? StageNumberFormat.Dollars : StageNumberFormat.Gold,
+            PointFormat = services.Formatter.PageNumberFormat,
             ActionText = text.ForGame("StageAction", GameText.WordingOf(list.Game.ShortName, mover.AttributesJson)),
             ActionUrl = ItemPath(list.Game.Slug, mover.Slug),
         };

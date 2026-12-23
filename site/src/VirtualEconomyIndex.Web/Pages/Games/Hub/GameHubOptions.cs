@@ -39,7 +39,16 @@ public sealed class GameHubOptions
     public int RisingItemCount { get; set; } = 9;
 
     /// <summary>The lowest price of those items in the currency of the game, by game slug, so that a move of one coin is not the news of the week. 1 for a game not named.</summary>
-    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000, ["pokemon"] = 10, ["yu-gi-oh"] = 10 };
+    public Dictionary<string, int> RisingItemMinimumPrices { get; } = new(StringComparer.Ordinal) { ["osrs"] = 1000, ["rs3"] = 1000, ["pokemon"] = 10, ["yu-gi-oh"] = 10 };
+
+    /// <summary>The games whose items come from the calculated list of gainers, because their offers for rarely traded items jump without any news in it.</summary>
+    public IReadOnlyList<string> RisingItemsFromMovers { get; set; } = ["ffxiv", "eve"];
+
+    /// <summary>
+    /// The games whose category cards name the dearest item of the category, with the days with trades that item needs in the
+    /// last 30 (<see cref="VirtualEconomyIndex.Data.Queries.Catalogue.ICategoryShowpieceQuery"/>).
+    /// </summary>
+    public Dictionary<string, int> ShowpieceMinimumTradedDays { get; } = new(StringComparer.Ordinal);
 
     /// <summary>A larger rise in a week comes from a single odd sale of a thinly traded item, not from the market, so it is not shown among them.</summary>
     [Range(1, 10000)]
@@ -88,6 +97,13 @@ public sealed class GameHubOptions
     /// <summary>The slider starts at the item nearest to this price in US dollars.</summary>
     [Range(1, 10000)]
     public decimal BudgetStartPrice { get; set; } = 50m;
+
+    /// <summary>
+    /// The quick choices of the budget row in the currency of the game, by game slug; the slider starts at the middle one. In a
+    /// game named here items without a picture stand in the row too, and the row climbs in even steps from the cheapest to the
+    /// most expensive. For Guild Wars 2 in copper: 1, 100 and 2,000 gold.
+    /// </summary>
+    public Dictionary<string, IReadOnlyList<decimal>> BudgetQuickPrices { get; } = new(StringComparer.Ordinal) { ["gw2"] = [10_000m, 1_000_000m, 20_000_000m] };
 
     /// <summary>The number of cards of the risers, the fallers and the newest cases.</summary>
     [Range(1, 10)]

@@ -54,4 +54,8 @@ public sealed record StageContent(
     IHtmlContent? Extra = null,
     string? Identifier = null,
     IReadOnlyList<BreadcrumbItem>? Trail = null,
-    IReadOnlyList<TradingCardContent>? Cards = null);
+    IReadOnlyList<TradingCardContent>? Cards = null)
+{
+    /// <summary>False when the change over the line says nothing, such as that of a small difference between two large amounts; the stage then prints none.</summary>
+    public bool HasMeaningfulChange { get; init; } = true;
+}

@@ -35,6 +35,13 @@
     "category": "necessary"
   },
   {
+    "name": "watchlist (browser storage, not a cookie)",
+    "purpose": "Keeps the addresses of the items you starred and when you starred them, so your watchlist works without an account. Set only when you press a star.",
+    "duration": "Until you clear your browser data",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
     "name": "cookie-choice",
     "purpose": "Records whether you accepted or declined statistics, the version of the text and the date, so the site does not ask on every page.",
     "duration": "12 months",

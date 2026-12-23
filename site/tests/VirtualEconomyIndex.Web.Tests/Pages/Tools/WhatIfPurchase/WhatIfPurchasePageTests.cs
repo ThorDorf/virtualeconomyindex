@@ -207,7 +207,7 @@ public sealed class WhatIfPurchasePageTests : IDisposable
                 Row(4, isGainers ? 11 : 12, isGainers ? "Riser" : "Faller"),
             ];
             return Task.FromResult<MoversReadModel?>(new MoversReadModel(
-                new MoversGameReadModel(1, "cs2", "Counter-Strike 2"),
+                new MoversGameReadModel(1, "cs2", "Counter-Strike 2", "CS2"),
                 windowKey,
                 direction,
                 hasRows ? new DateTime(2026, 12, 22, 13, 0, 0, DateTimeKind.Utc) : null,

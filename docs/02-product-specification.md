@@ -124,7 +124,7 @@ Each entry lists: purpose and target queries; sections top to bottom; title, met
 - **Links out:** every variant, weapon list, category, collection, each containing case, up to 3 indexes, 3 tools, 8 related items, every marketplace profile in the table.
 - **Call to action:** `View on {CheapestMarketplace}`; second: watchlist.
 - **Structured data:** `WebPage` and `BreadcrumbList` only. The item page lists several variants, and Google does not allow one `AggregateOffer` across variants, so this page carries no `Product` markup (SEO-4); `Product` is on variant pages only (section 3.5).
-- **Gate:** default variant has at least 3 marketplaces with a current price, at least 30 days of history, an image, and a known weapon and rarity.
+- **Gate:** default variant has at least 3 marketplaces with a current price, at least 30 days of history, an image, and a known weapon and rarity (the rarity only in a game whose catalogue has rarities).
 - **Advertising:** A1, A2, A3 between sections 6 and 7, A5.
 
 ### 3.5 Variant page `/cs2/items/{item}/{variant}/` (Phase 1, `noindex, follow` at release, URL-2)
@@ -162,6 +162,8 @@ These reuse the item list and item page templates. Differences: no variant selec
 - **Purpose:** "cs2 skins rising", daily return visits.
 - **Sections:** (1) H1 and "as of" time; (2) window links 24 hours (default), 7 days, 30 days (`?window=7-days`, canonical to the bare URL); (3) filter form: minimum price, category; (4) table, top 50: rank, image, variant name, reference price, change in the window, price at window start, 24 hour volume, liquidity score, sparkline; (5) link to the opposite page; (6) one paragraph on the eligibility rule. Eligible variants: reference price at least 1.00 dollar, at least 3 marketplaces, liquidity score at least 40, not low confidence. Recalculated hourly.
 - **Title:** `CS2 Skin Price Gainers Today: Top 50 Rising Skins` (losers: `CS2 Skin Price Losers Today: Top 50 Falling Skins`). **Meta:** `The 50 Counter-Strike 2 skins that {rose|fell} most in the last 24 hours, filtered for real liquidity. Updated hourly.` **H1:** `Biggest Counter-Strike 2 price {gainers|losers}`.
+- **Every game:** the pages exist at `/{gameSlug}/movers/gainers/` and `/{gameSlug}/movers/losers/`. A game may have eligibility rules of its own in `Movers:Games:{gameSlug}`. A game whose prices come from its own exchange has one marketplace, prices in its own currency (URL-3), a lowest value traded in 24 hours, and the rule that a move counts only when the prices in force during the last 3 hours and those around the start of the window do not overlap (`SteadyPrices`), because one careless trade can set such a price.
+- **What moved today, `/movers/`:** the largest rises and falls of the last 24 hours in every released game, read from the stored lists, each item once and only with a served page. A game with enough moves shows them as the market map: the largest rises and falls in turn, the most money first. A game with fewer shows cards. Each game has links to the lists and the hub of each game. The largest rise opens the page. It is in the sitemap once a game has a move.
 - **Links out:** 50 items, opposite page, indexes list. **Call to action:** open an item; from Phase 2 "Get daily movers" (conditional: only if the daily digest of section 6.5 is built). **Gate:** at least 20 eligible rows. **Advertising:** A1, A3 after the table.
 
 ### 3.10 Update or release page `/cs2/updates/{slug}/` (Phase 1)
@@ -187,7 +189,7 @@ These reuse the item list and item page templates. Differences: no variant selec
 ### 3.13 Marketplace comparison `/marketplaces/{a}-vs-{b}/` (Phase 1)
 
 - **Purpose:** "{a} vs {b}". Alphabetical order is canonical; the reverse order redirects with status 301.
-- **Sections:** (1) H1 and verdict, 3 bullets generated from data (lower fees, lower median price, larger coverage); (2) side-by-side fee table; (3) basket comparison: total lowest ask of the VEI CS2 100 constituents available on both, and the difference; (4) payment and cash-out methods; (5) item table, 50 rows with the largest absolute price difference among items with liquidity score at least 50: item, price on each, difference; (6) editorial paragraph, 100 to 200 words; (7) links to both profiles.
+- **Sections:** (1) H1, both marketplaces as two halves, and below them one round per measure (median price, each fee, number of prices) with both numbers and a mark at the better one. No total and no winner of the page: the site does not rank marketplaces; (2) a fee that one number cannot state, in words; (3) basket comparison: total lowest ask of the VEI CS2 100 constituents available on both, and the difference; (4) payment and cash-out methods; (5) item table, 50 rows with the largest absolute price difference among items with liquidity score at least 50: item, price on each, difference; (6) editorial paragraph, 100 to 200 words; (7) links to both profiles.
 - **Title:** `{A} vs {B}: Fees and Prices Compared ({Year})`. **Meta:** `{A} or {B}? Seller fee {FeeA} against {FeeB}; on {CommonItemCount} shared items {CheaperMarketplace} is cheaper by a median {MedianDifference}.` **H1:** `{A} vs {B}`.
 - **Links out:** both profiles, 50 items, profit calculator prefilled with both. **Call to action:** `Calculate profit between {A} and {B}`. **Gate:** both profiles `Indexable`; at least 100 items with a current price on both (search playbook section 2.2); one of the chosen pairs (search playbook section 7.3). **Advertising:** A1, A3.
 
@@ -377,6 +379,7 @@ Methods (TECH-11): email magic link first, in Phase 2; Steam OpenID when the fea
 ### 6.2 Watchlist
 
 - **Stories:** "As Kasper I press Watch on an item page and see it on my watchlist with the change since I added it." "As Marta I see my watched items sorted by 24 hour change on my dashboard."
+- **Without an account (built 2026-12-22):** the star works before accounts exist. The list is kept in the browser (local storage key `watchlist`: `{"version":1,"entries":[{"path":"/cs2/items/ak-47-redline/","addedAt":"..."}]}`, up to the free limit of 200 entries) and `/account/watchlist/` shows it with prices, the 24 hour change and the change since the day each entry was added. The server stores nothing. Entries are items, one version of an item, or cases. The list needs JavaScript, because only the browser knows it; without it the page says so. ACC-017 and ACC-018 import this list into the account and extend this page instead of building a second one.
 - **States:** not watching, watching (`aria-pressed`), limit reached (inline message with the limit, and from Phase 3 an upgrade link).
 - **Limits:** Free: 1 watchlist, 200 entries (MON-1). Plus and Pro: 10 named watchlists, 500 entries each. Entries are variants, cases or indexes.
 
