@@ -210,7 +210,7 @@ public sealed class ItemComparisonSection(
     }
 
     /// <summary>Both lines over the days they have in common, as the change since the first of them; null when that is no line.</summary>
-    private static PairedLines? Pair(IReadOnlyList<ChartPoint> own, IReadOnlyList<ChartPoint> other)
+    private static PairedLines? Pair(List<ChartPoint> own, List<ChartPoint> other)
     {
         if (own.Count == 0 || other.Count == 0)
         {
