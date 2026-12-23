@@ -45,23 +45,19 @@ public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetail
     /// <summary>The words about a sealed product: what its kind is, its set and the way to the cards that can be inside.</summary>
     private async Task<TradingCardDetailsModel> CreateSealedModelAsync(ItemPageReadModel item, SealedTradingCardProduct product, CancellationToken cancellationToken)
     {
-        var facts = new List<string>();
+        var facts = new List<TradingCardFact>();
         string? setPath = null;
         if (product.SetName is { } setName)
         {
-            facts.Add(text["Set", setName].Value);
+            facts.Add(new TradingCardFact(text["Set"].Value, setName));
             if (product.SetReleasedOn is { } releasedOn)
             {
-                facts.Add(text["SetReleased", formatter.FormatDate(new DateTimeOffset(releasedOn.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))].Value);
+                facts.Add(new TradingCardFact(text["SetReleased"].Value, formatter.FormatDate(new DateTimeOffset(releasedOn.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero))));
             }
 
             // A set without a page of its own, or with an address that was already taken, gets no link.
             var path = $"/{item.Game.Slug}/{SlugGenerator.Generate(setName, nameof(ItemCategory), product.SetIdentifier).Value}/";
             setPath = await indexStates.ResolveAsync(path, cancellationToken) == IndexState.Hidden ? null : path;
-        }
-        else
-        {
-            facts.Add(text["SealedNoSet"].Value);
         }
 
         var about = text["About." + SlugGenerator.Generate(product.SealedKind!, nameof(ItemCategory), product.ProductIdentifier).Value];
@@ -77,20 +73,23 @@ public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetail
 
     private TradingCardDetailsModel CreateModel(string gameSlug, string setName, string number, string? rarity, string? cardType)
     {
-        var facts = new List<string> { text["Set", setName].Value, text.ForGame("Number", gameSlug, number) };
+        var facts = new List<TradingCardFact> { new(text["Set"].Value, setName), new(text.ForGame("Number", gameSlug), number) };
         if (rarity is not null)
         {
-            facts.Add(text["Rarity", rarity].Value);
+            facts.Add(new TradingCardFact(text["Rarity"].Value, rarity));
         }
 
         if (cardType is not null)
         {
-            facts.Add(text["CardType", cardType].Value);
+            facts.Add(new TradingCardFact(text["CardType"].Value, cardType));
         }
 
-        return new TradingCardDetailsModel(text["Heading"].Value, text.ForGame("Price", gameSlug), facts, text["SourceNotice"].Value);
+        return new TradingCardDetailsModel(text["Heading"].Value, text["Price"].Value, facts, text["SourceNotice"].Value);
     }
 }
 
+/// <summary>One fact about a card, such as its rarity.</summary>
+public sealed record TradingCardFact(string Label, string Value);
+
 /// <summary>The model of <c>_TradingCardDetails.cshtml</c>.</summary>
-public sealed record TradingCardDetailsModel(string Heading, string PriceText, IReadOnlyList<string> Facts, string SourceNotice, string? About = null, string? SetPath = null, string? SetLinkText = null);
+public sealed record TradingCardDetailsModel(string Heading, string PriceText, IReadOnlyList<TradingCardFact> Facts, string SourceNotice, string? About = null, string? SetPath = null, string? SetLinkText = null);

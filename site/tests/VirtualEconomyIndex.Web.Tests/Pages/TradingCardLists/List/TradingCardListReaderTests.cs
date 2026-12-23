@@ -80,7 +80,7 @@ public sealed class TradingCardListReaderTests
         Assert.NotEmpty(configured.Games);
         Assert.All(configured.Games.Values.SelectMany(lists => lists.Keys).Distinct(), listSlug =>
             Assert.All(
-                ["Choice", "TileNote", "Heading", "Introduction", "PageTitle", "PageDescription", "Note"],
+                ["Choice", "Heading", "Introduction", "PageTitle", "PageDescription", "Note"],
                 part => Assert.False(string.IsNullOrEmpty(texts.GetString($"{listSlug}.{part}", CultureInfo.InvariantCulture)), $"{listSlug}.{part} has no text.")));
     }
 

@@ -2,42 +2,47 @@
 title: "Liquidity"
 working-title: ""
 slug: "liquidity"
-description: "Liquidity is how easily an item can be bought or sold close to its current price. The site measures it with a liquidity score from 0 to 100."
+description: "Liquidity is how easily you can buy or sell an item close to the price you see. Learn what makes an item liquid and what our score of 0 to 100 means."
 type: glossary
 status: published
-game: cs2
+game: all
+author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-23
 machine-assisted: true
 term: "Liquidity"
-short-definition: "Liquidity is how easily an item can be bought or sold close to its current price, measured on this site by a liquidity score from 0 to 100."
+short-definition: "Liquidity is how easily you can buy or sell an item close to the price you see."
 related-tools: []
 related-items: []
-related-terms: ["spread", "lowest-ask", "buy-order"]
+related-terms:
+  - spread
+  - buy-order
+  - lowest-ask
+disclosure: none
 ---
 
-Liquidity is how easily an item can be bought or sold close to its current price, measured on this site by a liquidity score from 0 to 100.
+Liquidity is how easily you can buy or sell an item close to the price you see.
 
 ## Explanation
 
-The liquidity score combines four measures: the average daily volume over seven days, the number of listings, the number of marketplaces that sell the item, and the spread between the lowest ask and the highest bid. Each measure is capped, so one very large number cannot dominate the score. Volume carries the largest weight when it is available. Without volume data, its weight moves to listings. When no buyer order exists, the spread measure counts as zero.
+Some things sell within a minute, whatever the hour. Others wait for the one collector who wants them. The first kind is liquid, the second is not.
 
-The result is a whole number from 0 to 100 with four labels. 0 to 24 is "Very low", 25 to 49 is "Low", 50 to 74 is "Medium" and 75 to 100 is "High". A high score means that a trade is likely to happen quickly at a price close to the one shown. A low score means that a single sale can move the price a long way.
+Three signs show it. Many are traded every day. Many are offered at almost the same price. And buyers bid close to what sellers ask, so the spread is small.
 
-The full formula and its inputs are on the [liquidity score methodology page](/methodology/liquidity-score/).
+A price of an item that hardly ever sells is weak evidence. It may be what one hopeful seller asks. If you had to sell the item today, you might get much less.
+
+Where we have enough data, we sum this up in a liquidity score from 0 to 100. Below 25 is very low, and from 75 it is high. Use it before you compare two prices: a cheap item that nobody buys is not a bargain if you plan to sell it again.
 
 ## Example
 
-The table below lists five variants with the tightest spreads on the site, with their liquidity scores. It is a live table, so its values change with the market.
-
-{{table:spread-and-liquidity:5}}
+Two items both show $20. The first is traded 400 times a day, and the best bid is $19.50. The second was last sold nine days ago, and the best bid is $11. Selling the first today costs you 50 cents, the second $9.
 
 ## Related terms
 
 - [Spread](/glossary/spread/)
+- [Buy order (bid)](/glossary/buy-order/)
 - [Lowest ask](/glossary/lowest-ask/)
-- [Buy order](/glossary/buy-order/)
 
-See it on the site: [AK-47 | Redline](/cs2/items/ak-47-redline/) and [liquidity score methodology](/methodology/liquidity-score/).
+See it on the site: [how the score is calculated](/methodology/liquidity-score/).

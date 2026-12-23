@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 using VirtualEconomyIndex.Web.Pages.Company.Authors;
 using VirtualEconomyIndex.Web.Tests.Pages.Home.Shell;
+using VirtualEconomyIndex.Web.Tests.Pages.Learn.Articles;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.ProfilePage;
@@ -104,7 +105,7 @@ public sealed class AuthorModelTests
 
         await model.OnGetAsync(AuthorSlug, CancellationToken.None);
 
-        Assert.Equal(["Pricing basics", "Fees explained"], model.ArticleSummaries.Select(article => article.Title));
+        Assert.Equal(["Pricing basics", "Fees explained"], model.ArticleLinks.Select(article => article.Text));
         Assert.Equal("Articles by Editorial Team", model.ArticlesHeading);
     }
 
@@ -115,7 +116,7 @@ public sealed class AuthorModelTests
 
         await model.OnGetAsync(AuthorSlug, CancellationToken.None);
 
-        Assert.Empty(model.ArticleSummaries);
+        Assert.Empty(model.ArticleLinks);
     }
 
     [Fact]
@@ -137,11 +138,11 @@ public sealed class AuthorModelTests
 
         await model.OnGetAsync(AuthorSlug, CancellationToken.None);
 
-        Assert.Empty(model.ArticleSummaries);
+        Assert.Empty(model.ArticleLinks);
     }
 
     private static AuthorModel CreateModel(IContentDocumentService service, IProfilePageNodeBuilder? profilePageNodeBuilder = null, bool articlesServed = true) =>
-        new(service, new SuffixPatternBuilder(), profilePageNodeBuilder ?? new RecordingProfilePageNodeBuilder(), new FakeNavigationService(articlesServed ? [new FakeArticleHubNavigationEntryProvider()] : []), new FakeLocalizer());
+        new(service, new SuffixPatternBuilder(), profilePageNodeBuilder ?? new RecordingProfilePageNodeBuilder(), new FakeNavigationService(articlesServed ? [new FakeArticleHubNavigationEntryProvider()] : []), ArticleTestSupport.ReleasedGames, new ArticleTestSupport.FakeShowcaseBuilder(), new FakeLocalizer());
 
     private static ContentSummary Summary(string title, string urlPath, string? authorSlug) =>
         new(title, "A description.", urlPath, authorSlug, null, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 2));

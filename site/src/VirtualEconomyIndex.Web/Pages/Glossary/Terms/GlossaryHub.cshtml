@@ -7,35 +7,23 @@
 @using VirtualEconomyIndex.Web.Pages.Glossary.Terms
 @inject IStringLocalizer<GlossaryHubModel> Text
 @{
-    static string LetterIdentifier(string letter) => "glossary-letter-" + letter.ToLowerInvariant();
-
     var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
     var stage = EditorialShowcase.Empty.ToStage(Text["Heading"].Value, Text["Introduction"].Value, trail) with
     {
-        Choices = Model.Groups.Select(group => new ChoiceItem(group.Letter, "#" + LetterIdentifier(group.Letter))).ToList(),
-        ChoicesLabel = Text["LettersLabel"].Value,
+        Choices = Model.Groups.Count < 2 ? null : Model.Groups.Select(group => new ChoiceItem(group.Game?.ShortName ?? Text["AllGames"].Value, "#" + group.Identifier)).ToList(),
+        ChoicesLabel = Text["GamesLabel"].Value,
     };
 }
+<require-style name="reading" />
 <vc:stage content="@stage" />
 @if (Model.Groups.Count == 0)
 {
     <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="/" />
 }
-else
+@foreach (var group in Model.Groups)
 {
-    @foreach (var group in Model.Groups)
-    {
-        <section class="letter-group" aria-labelledby="@LetterIdentifier(group.Letter)">
-            <h2 class="letter-group__letter" id="@LetterIdentifier(group.Letter)">@group.Letter</h2>
-            <dl class="letter-group__terms">
-                @foreach (var term in group.Terms)
-                {
-                    <div>
-                        <dt><a class="letter-group__link" href="@term.UrlPath">@term.Title</a></dt>
-                        <dd>@term.Description</dd>
-                    </div>
-                }
-            </dl>
-        </section>
-    }
+    <section class="page-section text-group" aria-labelledby="@group.Identifier">
+        <h2 id="@group.Identifier">@(group.Game?.Name ?? Text["AllGames"].Value)</h2>
+        <partial name="_GlossaryLinks" model="group.Entries" />
+    </section>
 }

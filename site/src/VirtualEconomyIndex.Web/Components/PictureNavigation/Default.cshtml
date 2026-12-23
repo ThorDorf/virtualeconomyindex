@@ -10,6 +10,10 @@
               {
                   <item-image image-key="@item.ImageKey" alt="" size="128" class="picture-navigation__image" />
               }
+              else if (item.Line is not null)
+              {
+                  <vc:sparkline points="@item.Line" width="64" height="32" />
+              }
             </span>
             <span>@item.Text</span>
           </a>

@@ -6,6 +6,5 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbGlossary" xml:space="preserve"><value>Glossary</value></data>
-  <data name="GameTag" xml:space="preserve"><value>CS2</value></data>
   <data name="NextHeading" xml:space="preserve"><value>Read next</value></data>
 </root>

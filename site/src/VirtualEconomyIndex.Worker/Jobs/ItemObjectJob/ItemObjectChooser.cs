@@ -12,6 +12,7 @@ public sealed class ItemObjectChooser
     private readonly ItemObjectJobOptions options;
     private readonly Dictionary<string, string> objectByWord;
     private readonly Dictionary<string, string> colourByWord;
+    private readonly Dictionary<ItemObjectGame, Dictionary<string, string>> objectByWordOfGame = [];
 
     public ItemObjectChooser(ItemObjectJobOptions options)
     {
@@ -29,7 +30,8 @@ public sealed class ItemObjectChooser
 
         var words = Words(itemName);
         var drawing = (categorySlug is null ? null : game.CategoryObjects.GetValueOrDefault(categorySlug))
-            ?? Find(objectByWord, NounsFirst(words))
+            ?? Find(ObjectByWord(game), NounsFirst(words))
+            ?? (categorySlug is null ? null : game.CategoryUsualObjects.GetValueOrDefault(categorySlug))
             ?? game.UsualObject;
         var colour = Find(colourByWord, words)
             ?? options.UsualColours.GetValueOrDefault(drawing)
@@ -40,6 +42,28 @@ public sealed class ItemObjectChooser
         }
 
         return ItemDrawing.KeyOf(drawing, colour);
+    }
+
+    /// <summary>The words of every game, with those of <paramref name="game"/> in place of the same words.</summary>
+    private Dictionary<string, string> ObjectByWord(ItemObjectGame game)
+    {
+        if (game.ObjectWords.Count == 0)
+        {
+            return objectByWord;
+        }
+
+        if (!objectByWordOfGame.TryGetValue(game, out var words))
+        {
+            words = new Dictionary<string, string>(objectByWord, StringComparer.Ordinal);
+            foreach (var (word, drawing) in Invert(game.ObjectWords))
+            {
+                words[word] = drawing;
+            }
+
+            objectByWordOfGame.Add(game, words);
+        }
+
+        return words;
     }
 
     /// <summary>What a thing is stands last ("Adamant med helm"), or last before "of" ("Essence of Hatred").</summary>

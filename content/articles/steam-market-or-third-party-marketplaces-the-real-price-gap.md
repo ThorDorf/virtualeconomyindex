@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-19
-updated: 2026-12-22
+updated: 2026-12-23
 machine-assisted: true
 takeaways:
   - "Most third-party marketplaces list Counter-Strike 2 skins below the Steam Community Market, because Steam sales pay into the Steam Wallet, which cannot be withdrawn, and buyers on other sites pay for the ability to cash out."
@@ -18,7 +18,7 @@ takeaways:
   - "The size of the gap changes with the marketplace, the item and the day, so every figure here is a dated live table and not a typed number."
 related-tools:
   - profit-calculator
-related-items: [awp-dragon-lore, ak-47-redline, karambit-doppler]
+related-items: [ak-47-redline, awp-dragon-lore, karambit-doppler]
 related-terms:
   - steam-wallet
   - reference-price
@@ -35,88 +35,35 @@ sources:
 disclosure: none
 ---
 
-Most third-party marketplaces list Counter-Strike 2 (CS2) skins below the Steam Community Market. Steam pays sellers in Steam Wallet balance, which cannot be withdrawn as money, so skins that can be cashed out elsewhere are priced against that difference. The tables below show how often each marketplace is cheapest, and what one item costs on each.
-
-## How large is the price difference today?
-
-The gap depends on which marketplace you look at and which item you ask about. A single average would hide that, so we show two views.
-
-The first view compares marketplaces as a whole. For every item we find the marketplace with the lowest ask, and then count how often each marketplace comes out cheapest. A marketplace with a high share is often the cheapest place to buy. A marketplace with a low share is usually undercut by another one.
-
-{{table:marketplace-price-levels}}
-
-The table above shows how many items we price on each marketplace and how often it has the lowest ask, as of {{as-of}}.
-
-A share has limits. It mixes cheap items with expensive ones, common items with rare ones and busy listings with thin ones. It tells you how often a marketplace is cheapest, and it does not tell you what your own item costs there.
-
-The second view takes one item. The table below puts the listings for the AK-47 | Redline side by side and orders them by the total a buyer pays, lowest first.
+Skins are usually cheaper outside Steam. Money from a sale on Steam can never be taken out, so sellers elsewhere accept less to be paid in real money. Here is one rifle on every marketplace right now:
 
 {{table:marketplace-comparison:ak-47-redline}}
 
-The table above shows what the [AK-47 | Redline](/cs2/items/ak-47-redline/) costs a buyer on each marketplace that lists it, as of {{as-of}}.
+The order follows what a buyer pays in total. On another day, or for [another skin](/cs2/rifles/), it can be different.
 
-Read the order of that table as a statement about one item at one moment. On another day, or for another item, the order can differ. The [marketplaces overview](/marketplaces/) lets you open every tracked marketplace and see its fees and price level next to the others.
+## Who is cheapest most often?
 
-## Why are prices lower outside Steam?
+{{table:marketplace-price-levels}}
 
-There is no single cause. Several things push in the same direction.
+This is the share of all items for which a marketplace has the lowest price. It shows where to look first, not what your skin costs there.
 
-**The Steam Wallet cannot be cashed out.** When an item sells on the [Steam Community Market](/marketplaces/steam-community-market/), the seller is paid in [Steam Wallet](/glossary/steam-wallet/) balance. That balance can be spent on Steam, but Steam does not pay it out to a bank account or card. The Steam Support Community Market FAQ and the Steam Subscriber Agreement describe how wallet funds work.
+## Why is Steam dearer?
 
-**A seller who wants money must go elsewhere.** If you want real money, you list the item on a marketplace that pays out. Sellers compete there for buyers, and that competition can lower asking prices.
+- **The money is locked in.** A sale on the [Steam Market](/marketplaces/steam-community-market/) pays into the [Steam Wallet](/glossary/steam-wallet/), which can only be spent on Steam.
+- **The fee is on top.** The buyer's price includes [Steam's fee](/learn/steam-market-fees-explained-what-sellers-really-receive/).
+- **It is easy.** No new account, no trade to accept.
 
-**The listings differ.** A third-party listing may be a peer-to-peer sale that needs a Steam trade, a sale from a site's own stock or a bid in an order book. Each has its own speed, and a faster sale is often priced lower. Steam's listings are simple to buy, and that convenience can show up in the price.
+## Which one suits you?
 
-**The fees differ.** Each marketplace takes its fee from a different side of the sale, and some add a withdrawal fee. A seller who knows they will pay a withdrawal fee may ask for a price that covers it, or may accept a lower one to sell sooner. The next section looks at that.
+| You want | Better |
+|---|---|
+| To spend Steam Wallet money | Steam |
+| To sell and buy a game or another skin | Steam |
+| Real money for your skin | A [marketplace that pays out](/learn/where-to-sell-cs2-skins-for-real-money-fees-compared/) |
+| The lowest price as a buyer | Usually another marketplace |
 
-None of this makes one side right and the other wrong. It explains why the same skin can have different prices on the same day.
+Always compare the same skin, in the same exterior, on the same day. As a buyer, count the buyer fee in. As a seller, take off the seller fee and the fee for taking the money out. The [profit calculator](/cs2/tools/profit-calculator/) does both.
 
-## What do fees do to the comparison?
-
-Fees change the answer more than most people expect, because the buyer and the seller see different numbers.
-
-On the Steam Community Market, the price a buyer pays includes Steam's fee and the game's fee. The seller receives less than the buyer pays, and what they receive is wallet balance. The [Steam Market fee](/glossary/steam-market-fee/) is calculated by a fixed rule, and our article on Steam Market fees explains how it works for sellers.
-
-On a third-party marketplace, the fee structure belongs to that marketplace. It can charge the seller, the buyer or both, and it can add a fee for depositing money or for withdrawing it. You can see the configured fee of each marketplace and the date it was last checked in the fee table on the [marketplaces overview](/marketplaces/).
-
-Three questions help you compare fairly:
-
-1. **What does the buyer pay in total?** This includes any fee added on top of the listed price. It is the number that decides whether a buyer chooses one marketplace over another.
-2. **What does the seller receive?** This is the sale price after the seller fee. It is the number that decides whether a seller lists there.
-3. **What does the seller keep after cashing out?** If the proceeds are a balance, a withdrawal fee may apply before the money reaches a bank account. If the proceeds are Steam Wallet balance, they cannot be withdrawn at all.
-
-A third-party price that looks lower for the buyer can still pay the seller as much, because the fee structure is different. That is why a headline price comparison can mislead. Compare the total the buyer pays with the amount the seller receives, and do it for the same item on the same date.
-
-The [profit calculator](/cs2/tools/profit-calculator/) does this arithmetic for a sale you choose. It takes the price, applies the configured fee of the marketplace and shows the result, with the withdrawal fee included if you switch it on.
-
-## When does the Steam Market make sense?
-
-The Steam Community Market is not the wrong choice. It suits some situations better than a third-party marketplace.
-
-- **You want to spend the money on Steam.** If your goal is a game, another skin or any other Steam purchase, wallet balance is exactly what you need, and nothing is lost to a withdrawal step.
-- **You value simplicity.** The item stays in your Steam inventory until it sells, and you do not need an account on another site.
-- **You hold wallet balance.** The Steam Market lets you use it directly.
-
-A third-party marketplace tends to suit the opposite case. If you want to turn skins into money you can spend anywhere, you need a marketplace that pays out, and the lower prices on the buyer's side are the cost of that option. Our guide to where to sell skins for real money sets out the types of marketplace.
-
-Neither choice is financial advice. The right one depends on your item, your country, your payment method and what you want to do with the money.
-
-## How is the comparison calculated?
-
-Every figure in this article comes from the site's own data at the time the page is built, and each block carries its observation time.
-
-For the first table, the steps are these:
-
-1. For each item, we take the lowest ask on every marketplace that lists it.
-2. We note which marketplace has the lowest of those asks. The same asks go into our [reference price](/methodology/reference-price/).
-3. We count the items each marketplace has cheapest and divide by the number of items we price.
-
-The single item table lists the lowest ask on each marketplace, ordered by the total a buyer pays. A marketplace appears only when we hold a current price for the item there.
-
-Some limits apply:
-
-- **Prices are observations, not offers.** An item can sell, or a listing can change, before you reach the marketplace.
-- **Fees change.** We store each fee as configuration and show when it was last checked. Check the marketplace's own page before you sell.
-- **We describe, we do not predict.** Nothing in this article says where prices are going.
+Prices come from {{as-of}}, and an offer can be gone when you get there. [How we measure prices](/methodology/reference-price/).
 
 This is information, not financial advice.
