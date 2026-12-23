@@ -15,6 +15,14 @@ public sealed class GameHubOptions
     [Range(1, 200)]
     public int CategoryCardCount { get; set; } = 24;
 
+    /// <summary>The number of drawn cards under "Up most this week".</summary>
+    [Range(1, 24)]
+    public int RisingCardCount { get; set; } = 5;
+
+    /// <summary>The number of cards in the small fan of a category, in games whose cards are drawn.</summary>
+    [Range(1, 5)]
+    public int CategoryFanCardCount { get; set; } = 3;
+
     /// <summary>The games that have cases and collections, whose hubs link to those two lists.</summary>
     [Required]
     public IReadOnlyList<string> GamesWithCases { get; set; } = ["cs2"];
@@ -41,10 +49,6 @@ public sealed class GameHubOptions
     /// last 30 (<see cref="VirtualEconomyIndex.Data.Queries.Catalogue.ICategoryShowpieceQuery"/>).
     /// </summary>
     public Dictionary<string, int> ShowpieceMinimumTradedDays { get; } = new(StringComparer.Ordinal);
-
-    /// <summary>The cards of a hub whose categories name their dearest item: the dearest categories; the others stand folded below.</summary>
-    [Range(1, 60)]
-    public int ShowpieceCategoryCount { get; set; } = 12;
 
     /// <summary>A larger rise in a week comes from a single odd sale of a thinly traded item, not from the market, so it is not shown among them.</summary>
     [Range(1, 10000)]

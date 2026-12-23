@@ -11,8 +11,8 @@
   <data name="DailyCloseNote" xml:space="preserve"><value>Only items on offer, not the whole market. {0}</value><comment>{0} the date of the close</comment></data>
   <data name="SincePreviousClose" xml:space="preserve"><value>Change since the previous close</value></data>
   <data name="BaseStatement" xml:space="preserve"><value>Base {0} on {1}.</value><comment>{0} the base value, {1} the base date</comment></data>
+  <data name="SealedHeading" xml:space="preserve"><value>Sealed products</value></data>
   <data name="CategoriesHeading" xml:space="preserve"><value>Categories</value></data>
-  <data name="PriceListsHeading" xml:space="preserve"><value>Price lists</value></data>
   <data name="ItemCount" xml:space="preserve"><value>{0} items</value><comment>{0} the number of items of the category, more than one</comment></data>
   <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value><comment>{0} is 1</comment></data>
   <data name="CasesCard" xml:space="preserve"><value>Cases</value></data>
@@ -50,12 +50,12 @@ Everyone starts from nothing in a new league. Early prices swing widely, and the
 Virtual Economy Index sells no items and no currency, and it links to nobody who does. Nothing here is advice to buy or sell.</value></data>
   <data name="Introduction.SkyBlock" xml:space="preserve"><value>All {0} prices on this site start here. The {1} links above lead to the price lists, and every item has a page of its own.
 
-Prices are in coins and come from the Bazaar, the market where SkyBlock players trade materials, enchanted books and shards in bulk. Each price is the cheapest offer at that moment, so it is what you pay if you buy at once. If you place a buy order instead, you usually pay less and wait. We read the public data of the server several times an hour. An item that nobody bought instantly in the last seven days has no price, because a single offer says little about it.
+Prices are in coins and come from the Bazaar, the market where SkyBlock players trade materials, enchanted books and shards in bulk. Each price is the cheapest offer at that moment, so it is what you pay if you buy at once. If you place a buy order instead, you usually pay less and wait. We read the public data of the server several times an hour. An item that players bought instantly fewer than 20 times in the last seven days has no price, because a single offer says little about it.
 
 Weapons, armour and pets are sold in the Auction House, where every piece can be different. They are not listed here.
 
 Virtual Economy Index sells no items and no coins, and it links to nobody who does.</value></data>
-  <data name="Introduction.OSRS" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The {1} links above lead to the price lists.
+  <data name="Introduction.OSRS" xml:space="preserve"><value>This page is the starting point for {0} prices on Virtual Economy Index. The links above lead to the price lists.
 
 Prices are in game gold, as items trade on the Grand Exchange. They come from the real-time prices of the RuneScape Wiki, and we keep the time of each one. Every day closes with one price per item, and those closes draw the graphs and the changes over a week, a month and a year.
 
@@ -138,6 +138,9 @@ The history before we started is the average price of the trades that players re
   <data name="StageLead" xml:space="preserve"><value>{0} items, priced every day.</value></data>
   <data name="StageLead.Magic" xml:space="preserve"><value>{0} of the most played cards, priced every day.</value></data>
   <data name="StageWindow" xml:space="preserve"><value>in 7 days</value></data>
+  <data name="StageWindow30Days" xml:space="preserve"><value>in 30 days</value></data>
+  <data name="StageNoteMostValuable" xml:space="preserve"><value>{0}, one of the most valuable</value></data>
+  <data name="CategoryTopPrice" xml:space="preserve"><value>Up to {0}</value></data>
   <data name="StageNote" xml:space="preserve"><value>{0}, up most this week</value></data>
   <data name="StageAction" xml:space="preserve"><value>See this item</value></data>
   <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
@@ -161,12 +164,12 @@ The history before we started is the average price of the trades that players re
   <data name="CategoriesHeading.Pokémon" xml:space="preserve"><value>The most valuable cards of every set</value></data>
   <data name="ItemCount.Pokémon" xml:space="preserve"><value>{0} cards</value></data>
   <data name="ItemCountOne.Pokémon" xml:space="preserve"><value>{0} card</value></data>
-  <data name="ItemsTrackedLabel.Pokémon" xml:space="preserve"><value>Cards tracked</value></data>
-  <data name="AllItemsLink.Pokémon" xml:space="preserve"><value>All cards, listed alphabetically</value></data>
-  <data name="StageLead.Pokémon" xml:space="preserve"><value>{0} of the most valuable cards, priced every day.</value></data>
+  <data name="ItemsTrackedLabel.Pokémon" xml:space="preserve"><value>Cards and products tracked</value></data>
+  <data name="AllItemsLink.Pokémon" xml:space="preserve"><value>All cards and sealed products, listed alphabetically</value></data>
+  <data name="StageLead.Pokémon" xml:space="preserve"><value>{0} cards and sealed products, priced every day.</value></data>
   <data name="StageAction.Pokémon" xml:space="preserve"><value>See this card</value></data>
   <data name="SurpriseLead.Pokémon" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
-  <data name="Introduction.Pokémon" xml:space="preserve"><value>This page is the starting point for Pokémon card prices on Virtual Economy Index. We follow the most valuable cards of the English sets, from the first Base Set of 1999 to the newest release, and each set above leads to its price list.
+  <data name="Introduction.Pokémon" xml:space="preserve"><value>This page is the starting point for Pokémon card prices on Virtual Economy Index. We follow the most valuable cards of the English sets, from the first Base Set of 1999 to the newest release, and the sealed products: booster boxes, Elite Trainer Boxes, tins and collections. Each set and each kind of product above leads to its price list.
 
 Every price is the TCGplayer market price in United States dollars for an ungraded card. It follows what buyers paid lately, not what sellers ask. A card printed in several finishes, such as holofoil and reverse holofoil, has a price for each.
 

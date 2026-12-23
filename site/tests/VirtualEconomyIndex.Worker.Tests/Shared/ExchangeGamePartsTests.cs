@@ -116,6 +116,15 @@ public sealed class ExchangeGamePartsTests(DatabaseFixture fixture) : IAsyncLife
         clock.Advance(TimeSpan.FromDays(5));
         await importer.RunStepAsync(options, Read, Step(null), CancellationToken.None);
         Assert.Equal("1 from " + Yesterday.AddDays(6).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), requests[0]);
+
+        // The best-known items come first in a run, and a run that goes on does not read them again.
+        requests.Clear();
+        options.FirstItemIdentifiers = ["2:5", "unknown"];
+        await importer.RunStepAsync(options, Read, Step(null), CancellationToken.None);
+        Assert.StartsWith("2:5 from ", requests[0], StringComparison.Ordinal);
+        requests.Clear();
+        await importer.RunStepAsync(options, Read, Step("1"), CancellationToken.None);
+        Assert.StartsWith("2:0 from ", requests[0], StringComparison.Ordinal);
     }
 
     private async Task CheckPollAsync(IServiceProvider services)

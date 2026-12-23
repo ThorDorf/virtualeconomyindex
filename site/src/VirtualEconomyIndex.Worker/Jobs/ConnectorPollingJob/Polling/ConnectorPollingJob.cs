@@ -186,7 +186,8 @@ public sealed partial class ConnectorPollingJob(
                 pollName,
                 tally.Matched,
                 IsCompleteSnapshot: capabilities.ReturnsCompleteSnapshot && enumerationSucceeded && !enumeration.StoppedByStepBudget,
-                pollStartedAtUtc);
+                pollStartedAtUtc,
+                options.RequiresReferencePrice);
             writeResult = await observationChangeWriter.WriteAsync(batch, cancellationToken).ConfigureAwait(false);
         }
 
@@ -499,7 +500,7 @@ public sealed partial class ConnectorPollingJob(
             CultureInfo.InvariantCulture,
             $"fetched={tally.FetchedCount} matched={tally.Matched.Count} unmatched={tally.Unmatched.Count} invalid={tally.InvalidCount} "
             + $"changed={writeResult.Changed} rejected={writeResult.Rejected} unconvertible={writeResult.Unconvertible} "
-            + $"delisted={writeResult.Delisted}{(stoppedByStepBudget ? " stopped at the step deadline" : string.Empty)}");
+            + $"delisted={writeResult.Delisted} withheld={writeResult.Withheld}{(stoppedByStepBudget ? " stopped at the step deadline" : string.Empty)}");
     }
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Connector {ConnectorName} is switched off; nothing is polled.")]

@@ -1,0 +1,43 @@
+{
+ "totalItems": 4,
+ "success": true,
+ "errors": [],
+ "results": [
+  {
+   "productId": 51001,
+   "lowPrice": 1.0,
+   "midPrice": 2.0,
+   "highPrice": 99.0,
+   "marketPrice": 12.5,
+   "directLowPrice": null,
+   "subTypeName": "Normal"
+  },
+  {
+   "productId": 51002,
+   "lowPrice": 1.0,
+   "midPrice": 2.0,
+   "highPrice": 99.0,
+   "marketPrice": 0.2,
+   "directLowPrice": null,
+   "subTypeName": "Normal"
+  },
+  {
+   "productId": 51003,
+   "lowPrice": 1.0,
+   "midPrice": 2.0,
+   "highPrice": 99.0,
+   "marketPrice": 9.0,
+   "directLowPrice": null,
+   "subTypeName": "Normal"
+  },
+  {
+   "productId": 51004,
+   "lowPrice": 1.0,
+   "midPrice": 2.0,
+   "highPrice": 99.0,
+   "marketPrice": 8.0,
+   "directLowPrice": null,
+   "subTypeName": "Normal"
+  }
+ ]
+}

@@ -10,4 +10,8 @@ public sealed record ContentBody(
     IReadOnlyList<ContentSegment> Segments,
     IReadOnlyList<ContentHeading> Headings,
     int WordCount,
-    IReadOnlyList<string> UnresolvedCodes);
+    IReadOnlyList<string> UnresolvedCodes)
+{
+    /// <summary>The game the text is about, whose currency its prices are in; null for a text about no single game.</summary>
+    public string? GameSlug { get; init; }
+}

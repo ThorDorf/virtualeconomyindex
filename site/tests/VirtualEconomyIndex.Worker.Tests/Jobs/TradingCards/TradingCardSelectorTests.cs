@@ -20,6 +20,48 @@ public sealed class TradingCardSelectorTests
     }
 
     [Fact]
+    public void FurtherCardsOfASetAreFollowedWhenTheyAreValuableAndComeAfterTheFirstOnesOfEverySet()
+    {
+        var options = CreateOptions();
+        options.MaximumValuableCardsPerSet = 3;
+        options.ValuableCardPriceUnitedStatesDollars = 10m;
+
+        var items = Select([.. CreateSet(1, "Old", 1999, 50, 40, 9), .. CreateSet(2, "New", 2025, 40, 30, 20, 15)], Nothing, Today, options);
+
+        Assert.Equal(["20", "21", "10", "11", "22"], items.Select(item => item.SourceKey));
+    }
+
+    [Fact]
+    public void ASealedProductTakesTheFirstKindThatFitsAndKeepsItsName()
+    {
+        var box = CreateSealed(1, "Evolving Skies Booster Box", 900);
+        var items = SelectSealed(
+            [box, CreateSealed(2, "Evolving Skies Booster Box Case", 5000), CreateSealed(3, "Base Set booster box", 15000), CreateSealed(4, "Playmat", 40), CreateSealed(5, "Jungle Booster Box", 4)],
+            Nothing);
+
+        Assert.Equal(["Base Set booster box", "Evolving Skies Booster Box", "Evolving Skies Booster Box Case"], items.Select(item => item.Name));
+        Assert.Equal(["Booster Boxes", "Booster Boxes", "Cases"], items.Select(item => item.CategoryName));
+        Assert.Equal(new SealedTradingCardProduct("Booster Boxes", 1, 7, "Set", new DateOnly(2020, 1, 1)), SealedTradingCardProduct.TryRead(items[1].AttributesJson));
+    }
+
+    [Fact]
+    public void ASealedProductWaitsForItsReleaseUnlessItsGroupIsNoSetAndStaysOnceFollowed()
+    {
+        var fresh = CreateSealed(1, "Fresh Booster Box", 200) with { SetReleasedOn = Today };
+
+        Assert.Empty(SelectSealed([fresh], Nothing));
+        Assert.Single(SelectSealed([fresh with { Prices = [new TcgCsvPrice(1, "Normal", 1m)] }], new HashSet<string> { "1" }));
+        var withoutSet = Assert.Single(SelectSealed([fresh with { SetName = "Miscellaneous" }], Nothing));
+        var facts = SealedTradingCardProduct.TryRead(withoutSet.AttributesJson)!;
+        Assert.Null(facts.SetName);
+        Assert.Null(facts.SetReleasedOn);
+    }
+
+    [Fact]
+    public void ACardIsNoSealedProduct() =>
+        Assert.Null(SealedTradingCardProduct.TryRead(Select(CreateSet(1, "Old", 1999, 50, 40), Nothing, Today, CreateOptions())[0].AttributesJson));
+
+    [Fact]
     public void ASetWithTooFewValuableCardsOrJustReleasedWaits()
     {
         TcgCsvCard[] cards = [.. CreateSet(1, "Cheap", 1999, 5, 1, 1), .. CreateSet(2, "Fresh", 2026, 50, 40).Select(card => card with { SetReleasedOn = Today.AddDays(-6) })];
@@ -105,6 +147,22 @@ public sealed class TradingCardSelectorTests
 
     private static IReadOnlyList<ExchangeCatalogueItem> Select(IReadOnlyCollection<TcgCsvCard> cards, IReadOnlySet<string> followedSourceKeys, DateOnly today, TradingCardsCatalogueImportJobOptions options) =>
         TradingCardSelector.Select(cards, followedSourceKeys, today, options, PokemonCardsCatalogueImportJob.CreateCardNames, PokemonCardsCatalogueImportJob.CreateCardAttributes);
+
+    private static IReadOnlyList<ExchangeCatalogueItem> SelectSealed(IReadOnlyCollection<TcgCsvCard> products, IReadOnlySet<string> followedSourceKeys)
+    {
+        var options = CreateOptions();
+        options.SealedProductMinimumPriceUnitedStatesDollars = 5m;
+        options.GroupsThatAreNoSet = ["Miscellaneous"];
+        options.SealedProductKinds =
+        [
+            new SealedProductKindOptions { Name = "Cases", IsShownLast = true, NamePattern = @"\bCase\b" },
+            new SealedProductKindOptions { Name = "Booster Boxes", NamePattern = @"\bBooster Box\b" },
+        ];
+        return TradingCardSelector.SelectSealedProducts(products, followedSourceKeys, Today, options);
+    }
+
+    private static TcgCsvCard CreateSealed(int identifier, string name, int price) =>
+        new(identifier, 7, "Set", new DateOnly(2020, 1, 1), name, string.Empty, null, null, [new TcgCsvPrice(identifier, "Normal", price)], IsSealed: true);
 
     private static TradingCardsCatalogueImportJobOptions CreateOptions() => new()
     {

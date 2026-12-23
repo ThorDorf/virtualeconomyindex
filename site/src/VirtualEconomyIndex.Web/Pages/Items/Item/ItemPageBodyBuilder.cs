@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.RarityBadge;
+using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
@@ -31,7 +32,8 @@ public sealed class ItemPageBodyBuilder(
     IDisplayFormatter formatter,
     IStringLocalizer<ItemModel> text,
     IOptions<ItemPageOptions> options,
-    IItemPictureColour pictureColour)
+    IItemPictureColour pictureColour,
+    TradingCardFactory tradingCards)
 {
     /// <summary>The label of the only variant of an item without versions, which tells a visitor nothing.</summary>
     private const string StandardVariantLabel = "Standard";
@@ -98,6 +100,9 @@ public sealed class ItemPageBodyBuilder(
 
         var hasOnePriceSource = options.Value.GamesWithOnePriceSource.Contains(item.Game.Slug, StringComparer.Ordinal);
         var marketplaceCount = variant?.MarketplaceCount ?? 0;
+        var card = string.IsNullOrWhiteSpace(item.Item.ImageSourceUrl)
+            ? tradingCards.Create(item.Game.Slug, item.Item.AttributesJson, history?.Series.Select(point => point.Value).ToList() ?? [])
+            : null;
         var cells = BuildVariantCells(item, variant?.Identifier);
         return new ItemPageBodyModel(
             Context: context,
@@ -124,10 +129,11 @@ public sealed class ItemPageBodyBuilder(
             ShownVariantLabel: item.Variants.Count > 1 || (isOnlyOnOwnExchange && variant?.Label != StandardVariantLabel) ? variant?.Label : null,
             PriceListLink: sections.Select(section => section.Model).OfType<PriceListsSectionModel>().FirstOrDefault()?.StageLink,
             PriceSourceUrl: options.Value.PriceSourceUrls.GetValueOrDefault(item.Game.Slug),
+            SeasonDay: SeasonDay(item.Game.Slug, dataUpdated),
             Offers: offers,
             HasMarketplaceComparison: !hasOnePriceSource,
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath,
-            Tint: ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug)),
+            Tint: ItemTintColour.AttributeValue(card is null ? pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug) : card.Look.Hue),
             HistoryFormat: formatter.PageNumberFormat,
             History: history?.Series ?? [],
             Ranges: history is { Series.Count: >= SvgChartRenderer.MinimumPoints } ? BuildRanges(context) : [],
@@ -135,8 +141,17 @@ public sealed class ItemPageBodyBuilder(
             Exteriors: BuildExteriorChoices(context, cells),
             Versions: cells.Count == 0 ? BuildVersionChoices(context) : [],
             IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)),
+            Card: card,
             Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)));
     }
+
+    /// <summary>The day of the season the price is from, the first day being 1; null without a season or before it.</summary>
+    private int? SeasonDay(string gameSlug, DateTime? pricedAtUtc) =>
+        pricedAtUtc is { } pricedAt
+        && options.Value.SeasonStarts.TryGetValue(gameSlug, out var firstDay)
+        && DateOnly.FromDateTime(pricedAt).DayNumber - firstDay.DayNumber + 1 is > 0 and var day
+            ? day
+            : null;
 
     /// <summary>Takes the items of the price list tiles out of the related items, so no item is offered twice.</summary>
     private static List<RenderedPageSection> WithoutRepeatedItems(IReadOnlyList<RenderedPageSection> sections)

@@ -34,6 +34,9 @@ public sealed class DailySeriesImportOptions
     [Range(0, 60)]
     public int RereadDays { get; set; }
 
+    /// <summary>Identifiers at the exchange of the best-known items, which a run reads first. The first import of a whole game takes hours.</summary>
+    public IReadOnlyList<string> FirstItemIdentifiers { get; set; } = [];
+
     [Range(1, 200)]
     public int ItemsPerRequest { get; set; }
 

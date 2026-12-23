@@ -2,6 +2,7 @@
 @model VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.ItemTint
 @using VirtualEconomyIndex.Web.Components.PictureNavigation
 @using VirtualEconomyIndex.Web.Components.Stage
 @using VirtualEconomyIndex.Web.Pages.Games.Hub
@@ -35,6 +36,7 @@ else
     }
   </div>
 }
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 400)" />
 @if (Model.Categories.Any(category => category.ImageKey is not null))
 {
   <vc:picture-navigation label="@Model.CategoriesHeading" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
@@ -47,20 +49,44 @@ else
 {
   <vc:colour-wall content="@Model.ColourWall" />
 }
-@if (Model.RisingItems.Count > 0)
+@if (Model.RisingItems.Count > 0 || Model.RisingCards.Count > 0)
 {
   <section class="page-section" aria-labelledby="rising-items-heading">
     <h2 id="rising-items-heading">@Text["RisingItemsHeading"]</h2>
     <p class="item-grid-period">@Model.RisingItemsPeriod</p>
+    @if (Model.RisingCards.Count > 0)
+    {
+      <vc:trading-card-binder pockets="@Model.RisingCards" is-row="true" />
+    }
+    else
+    {
+      <ul class="item-grid item-grid--four-columns">
+        @foreach (var item in Model.RisingItems)
+        {
+          <li><vc:item-graph-tile content="@item" /></li>
+        }
+      </ul>
+    }
+  </section>
+}
+@if (Model.SealedProductKinds.Count > 0)
+{
+  <section class="page-section" aria-labelledby="sealed-heading">
+    <h2 id="sealed-heading">@Text["SealedHeading"]</h2>
     <ul class="item-grid item-grid--four-columns">
-      @foreach (var item in Model.RisingItems)
+      @foreach (var kind in Model.SealedProductKinds)
       {
-        <li><vc:item-graph-tile content="@item" /></li>
+        <li>
+          <a class="trading-card-set" href="@kind.Path" data-item-tint="@Model.Tint">
+            <span class="trading-card-set__name">@kind.Name</span>
+            <span class="trading-card-set__note numeric">@Model.CategoryFans[kind.Path].TopPriceText</span>
+          </a>
+        </li>
       }
     </ul>
   </section>
 }
-@if (Model.Categories.All(category => category.ImageKey is null))
+@if (Model.Categories.Count > 0 && Model.Categories.All(category => category.ImageKey is null))
 {
   <section class="page-section" aria-labelledby="categories-heading">
     <h2 id="categories-heading">@Model.CategoriesHeading</h2>
@@ -68,6 +94,15 @@ else
       @foreach (var category in Model.Categories.Take(Model.CategoryCardCount))
       {
         <li>
+          @if (Model.CategoryFans.TryGetValue(category.Path, out var fan))
+          {
+            <a class="trading-card-set" href="@category.Path" data-item-tint="@ItemTintColour.AttributeValue(fan.Cards[0].Look.Hue)">
+              <vc:trading-card-fan cards="@fan.Cards" />
+              <span class="trading-card-set__name">@category.Name</span>
+              <span class="trading-card-set__note numeric">@fan.TopPriceText</span>
+            </a>
+            continue;
+          }
           <article class="item-card" data-item-tint="@Model.Tint">
             <p class="item-card__name"><a class="item-card__link" href="@category.Path">@category.Name</a></p>
             @if (category.TopItemPriceText is not null)
@@ -178,4 +213,5 @@ else
   </div>
 </section>
 <vc:validation-slot name="hub-footer" />
+<vc:related-articles />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

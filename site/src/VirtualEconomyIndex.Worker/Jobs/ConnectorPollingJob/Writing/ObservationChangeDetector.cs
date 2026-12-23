@@ -40,6 +40,7 @@ internal static class ObservationChangeDetector
         var changed = 0;
         var unconvertible = 0;
         var delisted = 0;
+        var withheld = 0;
 
         foreach (var matched in batch.Observations)
         {
@@ -54,12 +55,37 @@ internal static class ObservationChangeDetector
                 continue;
             }
 
-            // Rule d: ingestion outlier rule of PROD-4. A variant without a reference price accepts every price.
-            if (prices.LowestPrice is { } price
-                && referencePrices.TryGetValue(variantIdentifier, out var referencePrice)
-                && IsOutlier(price, referencePrice, outlierRejectionFactor))
+            // Rule d: ingestion outlier rule of PROD-4. A variant without a reference price accepts every price, unless the source
+            // requires one: then a price that is missing, rejected or not comparable also takes the stored price away.
+            var hasReferencePrice = referencePrices.TryGetValue(variantIdentifier, out var referencePrice);
+            var quantity = observation.Quantity;
+            var listingUrl = observation.ListingUrl;
+            var salesCountLast24Hours = observation.SalesCountLast24Hours;
+            var isRejected = prices.LowestPrice is { } price && hasReferencePrice && IsOutlier(price, referencePrice, outlierRejectionFactor);
+            if (isRejected)
             {
-                rejectedObservations.Add(new RejectedObservation(observation.MarketHashName, price, referencePrice));
+                rejectedObservations.Add(new RejectedObservation(observation.MarketHashName, prices.LowestPrice!.Value, referencePrice));
+            }
+
+            if (batch.RequiresReferencePrice && (isRejected || !hasReferencePrice || prices.LowestPrice is null))
+            {
+                if (!hasReferencePrice && prices.LowestPrice is not null)
+                {
+                    withheld++;
+                }
+
+                if (!currentStates.TryGetValue(variantIdentifier, out var stored) || !IsListed(stored))
+                {
+                    continue;
+                }
+
+                prices = default;
+                quantity = 0;
+                listingUrl = null;
+                salesCountLast24Hours = null;
+            }
+            else if (isRejected)
+            {
                 continue;
             }
 
@@ -67,13 +93,13 @@ internal static class ObservationChangeDetector
             var observedAtUtc = ToWholeSeconds(observation.ObservedAtUtc);
             var isChanged = !currentStates.TryGetValue(variantIdentifier, out var state)
                 || state.LowestPrice != prices.LowestPrice
-                || state.Quantity != observation.Quantity;
+                || state.Quantity != quantity;
 
             // Rule f: changed rows become observations; every accepted row updates the summary.
             if (isChanged)
             {
-                observationRows.Add(new PriceObservationRow(variantIdentifier, batch.MarketplaceIdentifier, observedAtUtc, prices.LowestPrice, observation.Quantity));
-                currentStates[variantIdentifier] = new ListingSummaryState(prices.LowestPrice, observation.Quantity);
+                observationRows.Add(new PriceObservationRow(variantIdentifier, batch.MarketplaceIdentifier, observedAtUtc, prices.LowestPrice, quantity));
+                currentStates[variantIdentifier] = new ListingSummaryState(prices.LowestPrice, quantity);
                 changed++;
             }
 
@@ -83,11 +109,11 @@ internal static class ObservationChangeDetector
                 new ListingSummaryRow(
                     variantIdentifier,
                     prices.LowestPrice,
-                    observation.Quantity,
+                    quantity,
                     prices.MedianPrice,
                     prices.HighestBuyOrderPrice,
-                    observation.SalesCountLast24Hours,
-                    observation.ListingUrl,
+                    salesCountLast24Hours,
+                    listingUrl,
                     hasChangedInBatch,
                     observation.ReportedAtUtc is { } reportedAtUtc ? ToWholeSeconds(reportedAtUtc) : null),
                 observedAtUtc);
@@ -122,7 +148,7 @@ internal static class ObservationChangeDetector
             observationRows,
             summaryGroups,
             rejectedObservations,
-            new PollWriteResult(batch.Observations.Count, changed, rejectedObservations.Count, unconvertible, delisted));
+            new PollWriteResult(batch.Observations.Count, changed, rejectedObservations.Count, unconvertible, delisted, withheld));
     }
 
     /// <summary>True when the price is above reference × factor or below reference ÷ factor; exactly the factor is accepted.</summary>

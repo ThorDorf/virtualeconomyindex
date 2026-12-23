@@ -33,6 +33,7 @@ public sealed partial class ContentBodyBuilder(
         ArgumentNullException.ThrowIfNull(bodyMarkdown);
         ArgumentNullException.ThrowIfNull(context);
 
+        PageCurrency.UseGameOfText(context.GameSlug);
         var invocations = ShortCodeScanner.Scan(bodyMarkdown);
         var results = new ShortCodeResult?[invocations.Count];
         for (var index = 0; index < invocations.Count; index++)
@@ -80,7 +81,7 @@ public sealed partial class ContentBodyBuilder(
             LogUnresolved(logger, codeText, context.UrlPath);
         }
 
-        return new ContentBody(segments, headings, rendering.WordCount, unresolvedCodes);
+        return new ContentBody(segments, headings, rendering.WordCount, unresolvedCodes) { GameSlug = context.GameSlug };
     }
 
     private async ValueTask<ShortCodeResult?> ResolveAsync(ShortCodeInvocation invocation, ShortCodeContext context, CancellationToken cancellationToken)

@@ -6,6 +6,7 @@ using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Pagination;
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Components.TradingCardBinder;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
@@ -21,6 +22,7 @@ public sealed record ItemListBodyModel(
     IReadOnlyList<ItemListItemReadModel> Rows,
     IReadOnlyList<ItemGridEntry> Cards,
     IReadOnlyList<ItemGraphTileContent> GraphTiles,
+    IReadOnlyList<TradingCardPocket> Pockets,
     string CardPeriod,
     IReadOnlyList<ColumnDefinition> Columns,
     PaginationModel Pagination,
