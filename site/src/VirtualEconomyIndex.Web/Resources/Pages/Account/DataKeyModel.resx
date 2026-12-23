@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Your free data key | Virtual Economy Index</value></data>
+  <data name="HeadingEmpty" xml:space="preserve"><value>Get your free key</value></data>
+  <data name="LeadEmpty" xml:space="preserve"><value>{0} requests a day, free. What you build may make money.</value></data>
+  <data name="NameLabel" xml:space="preserve"><value>What are you building?</value></data>
+  <data name="NameHint" xml:space="preserve"><value>A Discord bot, a tracker, a browser extension</value></data>
+  <data name="NameMissing" xml:space="preserve"><value>Tell us in a few words what you are building.</value></data>
+  <data name="Create" xml:space="preserve"><value>Create my key</value></data>
+  <data name="Launch" xml:space="preserve"><value>This is our launch offer. Before the limit gets smaller, we email you at least {0} days ahead.</value></data>
+  <data name="Heading" xml:space="preserve"><value>Your key</value></data>
+  <data name="NewLead" xml:space="preserve"><value>Copy it now. In {0} minutes we can no longer show it.</value></data>
+  <data name="Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="Try" xml:space="preserve"><value>Try it</value></data>
+  <data name="Used" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="UsedNote" xml:space="preserve"><value>requests used today, new at 00:00 UTC</value></data>
+  <data name="Documentation" xml:space="preserve"><value>See what you can ask for</value></data>
+  <data name="Replace" xml:space="preserve"><value>Make a new key</value></data>
+  <data name="ReplaceNote" xml:space="preserve"><value>This key stops working at once.</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete the key</value></data>
+  <data name="Change" xml:space="preserve"><value>Replace or delete this key</value></data>
+</root>

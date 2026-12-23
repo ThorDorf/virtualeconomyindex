@@ -19,6 +19,7 @@ public sealed record ItemListPageServices(
     IEnumerable<IItemListFilterDefinition> Filters,
     IPageIndexStateResolver IndexStates,
     IPagePatternBuilder Patterns,
+    LeagueNames Leagues,
     ICanonicalPathBuilder CanonicalPaths,
     IItemListNodeBuilder StructuredData,
     ItemListFilterBarBuilder FilterBars,

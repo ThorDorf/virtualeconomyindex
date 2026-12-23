@@ -38,6 +38,14 @@ public sealed class MoversGameOptions
     public int? MaximumChangePercent { get; set; }
 
     /// <summary>
+    /// For a game with several marketplaces: a larger move, in percent, counts only when the cheapest offer has come at least half of the
+    /// way up as well, and when it does not merely lead back to the price of the longer window. One marketplace with an odd offer moves
+    /// the typical price and nothing else. Null for no such filter.
+    /// </summary>
+    [Range(1, 1000)]
+    public int? ConfirmedByOffersAbovePercent { get; set; }
+
+    /// <summary>
     /// For a price that one trade can set: how long a move must hold at both ends of its window (<see cref="MoverPriceRanges"/>).
     /// Null for no such filter.
     /// </summary>

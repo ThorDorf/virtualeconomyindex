@@ -8,6 +8,7 @@ public static class PatternsServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(configuration);
 
         services.AddLocalization();
+        services.AddSingleton<LeagueNames>();
         services.AddSingleton<IPagePatternBuilder, PagePatternBuilder>();
         services.AddSingleton<IImageAlternativeTextBuilder, ImageAlternativeTextBuilder>();
         return services;

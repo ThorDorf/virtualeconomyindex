@@ -30,16 +30,17 @@ public sealed class MoversListOptions
     /// <summary><c>Movers:Games</c>: the games with filters of their own, by slug.</summary>
     public Dictionary<string, MoversGameOptions> Games { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>The cards per game and direction on <c>/movers/</c>: a full row of the grid.</summary>
+    /// <summary>The largest rises, and the largest falls, that are read per game for the home page.</summary>
     [Range(1, 50)]
     public int OverviewItemsPerDirection { get; set; } = 4;
 
-    /// <summary>
-    /// The tiles of the wall of a game on <c>/movers/</c>: the 5 large and the 6 wide tiles of the market map fill its rows.
-    /// A game with fewer moves shows its cards instead.
-    /// </summary>
+    /// <summary>The moves of a game that are read, rises and falls in turn; those with the most money in them are shown first.</summary>
     [Range(1, 27)]
     public int OverviewWallItemCount { get; set; } = 11;
+
+    /// <summary>The items of a game on <c>/movers/</c>: two large ones and six small ones fill its rows.</summary>
+    [Range(2, 27)]
+    public int OverviewItemsPerGame { get; set; } = 8;
 
     /// <summary>The methodology page of the movers lists.</summary>
     [Required]

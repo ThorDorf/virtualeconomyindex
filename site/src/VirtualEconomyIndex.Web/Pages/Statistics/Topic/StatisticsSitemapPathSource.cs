@@ -13,7 +13,7 @@ public sealed class StatisticsSitemapPathSource(IContentDocumentService contentD
         var urls = new List<SitemapUrl>();
         foreach (var topic in StatisticsTopicDescriptor.All)
         {
-            var document = await contentDocumentService.GetByUrlPathAsync(StatisticsPaths.Topic(topic.Slug), cancellationToken);
+            var document = await contentDocumentService.GetOutlineAsync(StatisticsPaths.Topic(topic.Slug), cancellationToken);
             if (document is { FrontMatter.Status: ContentStatus.Published })
             {
                 urls.Add(new SitemapUrl(document.UrlPath, document.ModifiedAtUtc));

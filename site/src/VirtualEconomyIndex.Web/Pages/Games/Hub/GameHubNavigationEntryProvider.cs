@@ -34,7 +34,7 @@ public sealed partial class GameHubNavigationEntryProvider(
                 entries.Add(new NavigationEntry(NavigationArea.Game, GameHubNavigation.OverviewKey, typeof(GameHubNavigation), hubPath, OverviewOrder, hubPath));
 
                 // The list is empty until the first item page of the game is released.
-                if ((await allItemsPageQuery.GetAsync(game.Slug, 1, cancellationToken))?.TotalCount > 0)
+                if ((await allItemsPageQuery.GetAsync(game.Slug, AllItemsSort.PriceDescending, 1, cancellationToken))?.TotalCount > 0)
                 {
                     entries.Add(new NavigationEntry(
                         NavigationArea.Game,

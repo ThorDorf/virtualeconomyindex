@@ -30,6 +30,9 @@ internal sealed class FakeOwnerStatusReader(OwnerStatusReport report) : IOwnerSt
         [new PageViewRow(DateOnly.FromDateTime(readAtUtc), 7)],
         [new VisitPageTypeRow(VisitPageType.Item, 4, 8, 2)],
         [new OutboundClickRow("Fake Marketplace", 12, 3)],
+        [new DataKeyRow("Fake bot", readAtUtc.AddDays(-3), DateOnly.FromDateTime(readAtUtc), 40, 2, 0)],
+        5,
+        1,
         [new TableSizeRow("fake_table", 5, 16384, 16384)],
         new DatabaseFacts("8.4.0-fake", true, 151, 100, 1.5),
         new ProcessFacts(readAtUtc.AddHours(-1), 100L * 1024 * 1024));
