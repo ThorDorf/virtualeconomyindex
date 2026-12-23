@@ -318,6 +318,16 @@
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
+/* "Email me at my price" stands below the buttons, which keep their width. */
+.item-front__actions > .item-stage__more {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+}
+
 .item-front__button > strong {
   font-size: var(--text-body);
   font-weight: 600;
