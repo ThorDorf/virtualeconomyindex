@@ -1,6 +1,7 @@
 {
   "HeroOutfits": {
     "MaximumOutfits": 6,
-    "MinimumParts": 3
+    "MinimumParts": 3,
+    "MaximumTotalToWholeSet": 3
   }
 }

@@ -2,7 +2,7 @@
 title: "Strange, Unusual and Australium: Team Fortress 2 prices"
 working-title: ""
 slug: "strange-unusual-australium-team-fortress-2-items"
-description: "The same Scattergun can cost a dollar or eighty. Learn what Strange, Unusual, Vintage, Australium and killstreak mean, and what each word does to a price."
+description: "The same Scattergun can cost small change or as much as a new game. Learn what Strange, Unusual, Australium and killstreak do to a price."
 type: article
 status: published
 game: tf2

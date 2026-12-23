@@ -47,6 +47,7 @@ public sealed class HeroOutfitQueryTests(DatabaseFixture fixture) : IAsyncLifeti
         Assert.Equal(items[2].Name, outfit.WholeSet?.Name);
         Assert.All(outfit.Parts, part => Assert.NotEmpty(part.MarketplaceName));
         Assert.Empty(await GetAsync("cs2", 3));
+        Assert.Empty(await GetAsync("cs2", 2, outfit.TotalPrice / outfit.WholeSet!.LowestPrice / 2m));
         Assert.Empty(await GetAsync("unknown-game", 2));
     }
 
@@ -57,9 +58,9 @@ public sealed class HeroOutfitQueryTests(DatabaseFixture fixture) : IAsyncLifeti
         await context.Set<Item>().Where(candidate => candidate.Identifier == item.Identifier).ExecuteUpdateAsync(update => update.SetProperty(candidate => candidate.AttributesJson, json));
     }
 
-    private async Task<IReadOnlyList<HeroOutfitReadModel>> GetAsync(string gameSlug, int minimumParts)
+    private async Task<IReadOnlyList<HeroOutfitReadModel>> GetAsync(string gameSlug, int minimumParts, decimal maximumTotalToWholeSet = 100_000m)
     {
         await using var provider = fixture.CreateServiceProvider(services => services.AddHeroOutfitQuery(fixture.SampleConfiguration));
-        return await provider.GetRequiredService<IHeroOutfitQuery>().GetAsync(gameSlug, minimumParts, CancellationToken.None);
+        return await provider.GetRequiredService<IHeroOutfitQuery>().GetAsync(gameSlug, minimumParts, maximumTotalToWholeSet, CancellationToken.None);
     }
 }

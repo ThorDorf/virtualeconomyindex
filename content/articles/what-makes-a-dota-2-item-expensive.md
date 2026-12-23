@@ -36,6 +36,8 @@ sources:
     url: "https://dotesports.com/dota-2/guides/rarest-dota-2-skins"
   - title: "Esports.gg, How to get Arcanas in Dota 2"
     url: "https://esports.gg/guides/dota-2/how-to-get-arcanas-dota-2"
+  - title: "Ensigame, The rarest couriers in Dota 2"
+    url: "https://ensigame.com/faq/dota-2/the-rarest-couriers-in-dota2"
 disclosure: none
 ---
 
@@ -65,9 +67,9 @@ Arcanas from a Battle Pass are different. They were a reward for one season and 
 
 A [courier](/glossary/dota-2-courier/) carries items from the shop to your hero. Everybody on the team sees it, in every match, whichever hero you play. A sword for one hero is useful to the people who play that hero. A courier is useful to everyone.
 
-Many of the dearest ones are versions of Baby Roshan, a tiny copy of the monster on the map. Some were given to players for their progress in a seasonal event, and when the event ended, that was it. [Platinum Baby Roshan](/dota2/items/platinum-baby-roshan/) is offered at {{price:platinum-baby-roshan}}.
+Many of the dearest ones are versions of Baby Roshan, a tiny copy of the monster on the map. Several were rewards of a seasonal event, and when the event ended, that was it. [Platinum Baby Roshan](/dota2/items/platinum-baby-roshan/) is offered at {{price:platinum-baby-roshan}}.
 
-Take such figures with care. There are few of these for sale at any time, and the lowest offer is what one owner asks, not what the last buyer paid. In 2013 somebody famously paid $38,000 for a pink dog with flames. That tells you about one buyer on one day.
+Take such figures with care. There are few of these for sale at any time, and the lowest offer is what one owner asks, not what the last buyer paid. In 2013 somebody famously paid $38,000 for a dog with a rare combination of colour and flames. That tells you about one buyer on one day.
 
 ## Does a signature or a counter add value?
 
@@ -81,7 +83,9 @@ If you only want the look, check all versions of the name and take the cheapest.
 
 Dragonclaw Hook answers that. It sold for more than $1,000 at its best, and for about $800 between 2018 and early 2020. By February 2021 some were offered below $150.
 
-No new hooks had appeared. What changed was the number of people willing to pay: fewer players, and a row of newer items for Pudge that look at least as good. A fixed supply protects a price only as long as the demand is there.
+WIN.gg looked for the reasons at the time and named several: fewer players, a row of newer items for Pudge, and collectors who thought that Counter-Strike skins would keep their value better. All of them are about demand. In December 2026 the hook was back at about $300, twice the low point and less than a third of the peak.
+
+A fixed supply does not protect a price. It only means that every change in demand goes straight into it.
 
 ## What should you look at first?
 
@@ -90,6 +94,6 @@ No new hooks had appeared. What changed was the number of people willing to pay:
 3. **How many are offered?** The item page shows it. A price with two sellers behind it is a rough guess.
 4. **What do you lose on the way out?** Fees come off every sale. The [marketplace overview](/marketplaces/) lists them.
 
-All items with a price are on the [Dota 2 page](/dota2/), with the dearest first if you like to look at things you will never buy.
+All items with a price are on the [Dota 2 page](/dota2/). The list of [couriers](/dota2/couriers/) starts with the dearest, if you like to look at things you will never buy.
 
 This is information, not financial advice.

@@ -2,7 +2,7 @@
 title: "The most expensive Rust skins and why they cost so much"
 working-title: ""
 slug: "most-expensive-rust-skins-and-why-they-cost-so-much"
-description: "Alien Relic SMG, Big Grin, Tempered MP5: see what the dearest Rust skins cost today, how old they are, and why so few of them are ever for sale."
+description: "Alien Relic SMG, Big Grin, Tempered MP5: see what the dearest Rust skins cost today, how old they are, and what decides whether such a price is real."
 type: article
 status: published
 game: rust
@@ -14,8 +14,8 @@ updated: 2026-12-22
 machine-assisted: true
 takeaways:
   - "The dearest Rust skins are old. Most of them left the item store in the first years, when far fewer people played and bought."
-  - "A glow helps. Several of the most expensive weapon skins light up or have a glowing sight, which newer skins rarely copy in the same way."
-  - "With only a handful of sellers, the price on the page is one person's wish. Look at how many are offered before you believe it."
+  - "A glow seems to help. Several of the most expensive weapon skins light up or have a glowing sight."
+  - "An asking price is a wish until somebody pays it. Look at how many are offered, and on how many marketplaces, before you believe it."
 related-tools: []
 related-items:
   - alien-relic-smg
@@ -23,7 +23,7 @@ related-items:
   - tempered-mp5
   - creepy-clown-bandana
   - glory-ak47
-  - neon-dragon-garage-door
+  - horror-bag
 related-terms:
   - rust-item-store
   - lowest-ask
@@ -41,16 +41,17 @@ The most expensive Rust skins are old ones that few people bought while they wer
 
 ## Which Rust skins cost the most?
 
-These six have been near the top for years. The prices are today's, taken from several marketplaces.
+These seven are among the dearest we follow. The prices are today's, taken from several marketplaces.
 
 - **[Alien Relic SMG](/rust/items/alien-relic-smg/)** is a submachine gun with a blue glow and a glowing sight. It costs {{price:alien-relic-smg}}.
-- **[Big Grin](/rust/items/big-grin/)** is a metal facemask with a wide, unfriendly smile, and one of the first skins the game had. It costs {{price:big-grin}}.
+- **[Big Grin](/rust/items/big-grin/)** is a metal facemask with a wide, unfriendly smile, from the early years of Rust skins. It costs {{price:big-grin}}.
+- **[Horror Bag](/rust/items/horror-bag/)** is a sleeping bag with a row of jack-o'-lanterns on it. It costs {{price:horror-bag}}.
 - **[Creepy Clown Bandana](/rust/items/creepy-clown-bandana/)** was sold for Halloween in 2015 and is a piece of cloth. It costs {{price:creepy-clown-bandana}}.
 - **[Tempered MP5](/rust/items/tempered-mp5/)** came out in late 2016, in purple and gold. It costs {{price:tempered-mp5}}.
 - **[Neon Dragon Garage Door](/rust/items/neon-dragon-garage-door/)** makes a base visible from a long way off. It costs {{price:neon-dragon-garage-door}}.
 - **[Glory AK47](/rust/items/glory-ak47/)** has a glowing sight and dates from March 2017. It costs {{price:glory-ak47}}.
 
-You can see every skin sorted by price on the [Rust page](/rust/).
+The lists of [weapons](/rust/weapons/) and the other kinds on the [Rust page](/rust/) show all skins, the dearest first.
 
 ## Why are the old ones so dear?
 
@@ -68,15 +69,15 @@ There is a cost to it. Other players can see you better too. Whether that is wor
 
 ## Have these prices gone up?
 
-Not all of them, and not in a straight line. In September 2022 Corrosion Hour listed the Tempered MP5 at a little over $500, the Glory AK47 at just over $230 and the Alien Relic SMG at almost $1,800. Compare that with the figures above, and you will see that being rare for years did not lift every one of them.
+Some have, some have not. In September 2022 Corrosion Hour listed the Halloween Bat, a pistol skin from the Halloween of 2015, at just over $60. By December 2026 it cost more than $200.
 
-Going the other way, the same list had the Halloween Bat at just over $60. It is a pistol skin from the very first Halloween collection. Today it costs {{price:halloween-bat}}.
+The same list had the Tempered MP5 at a little over $500 and the Alien Relic SMG at almost $1,800. In December 2026 both were cheaper than that. The Glory AK47 stood at about $230 both times.
 
-So age is not a promise. A skin can be rare, wanted and still fall, because the few people who can afford it have moved on to something else.
+So age is not a promise. All four were old and no longer sold in 2022, and four years later one had more than tripled, one had not moved and two had lost a fifth.
 
-## Can you trust a price when so few are for sale?
+## Can you trust such a price?
 
-Less than you would like. If one person in the world offers a skin on a marketplace, that offer is what they hope to get. It becomes a price when somebody pays it.
+It depends on how many are for sale. Of some dear skins, such as Big Grin, dozens are offered at any time, and the sellers have to undercut each other. Of the Alien Relic SMG there are only a few. If one person offers a skin, that offer is what they hope to get. It becomes a price when somebody pays it.
 
 Three checks help:
 

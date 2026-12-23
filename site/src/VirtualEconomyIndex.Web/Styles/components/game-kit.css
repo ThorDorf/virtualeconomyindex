@@ -120,7 +120,7 @@
   display: none;
 }
 
-.game-kit__steps button:disabled {
+.game-kit__steps button[aria-disabled="true"] {
   opacity: 0.3;
 }
 

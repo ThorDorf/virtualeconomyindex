@@ -14,4 +14,8 @@ public sealed class HeroOutfitOptions
     /// <summary>A set with fewer parts does not dress a hero.</summary>
     [Range(2, 10)]
     public int MinimumParts { get; set; } = 3;
+
+    /// <summary>A set whose parts cost more than this many times the same set sold as one item is left out: one of the offers is a joke.</summary>
+    [Range(typeof(decimal), "1", "100")]
+    public decimal MaximumTotalToWholeSet { get; set; } = 3;
 }

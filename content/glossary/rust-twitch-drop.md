@@ -35,7 +35,7 @@ If a site offers to sell you such a skin, it is offering an account or nothing a
 
 ## Example
 
-The round that began on 17 December 2026 asked for between one and six hours of watching, depending on the skin. It ends on 7 January 2027.
+The round from 17 December 2026 to 7 January 2027 asked for between one and six hours of watching, depending on the skin.
 
 Source: [Rust Front, Twitch drops](https://rustfront.com/skins/twitch-drops).
 

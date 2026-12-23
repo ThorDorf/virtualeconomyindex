@@ -48,7 +48,7 @@ public sealed class HeroOutfitTests
 
     private sealed class FixedOutfitQuery(HeroOutfitReadModel[] outfits) : IHeroOutfitQuery
     {
-        public Task<IReadOnlyList<HeroOutfitReadModel>> GetAsync(string gameSlug, int minimumParts, CancellationToken cancellationToken) =>
+        public Task<IReadOnlyList<HeroOutfitReadModel>> GetAsync(string gameSlug, int minimumParts, decimal maximumTotalToWholeSet, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<HeroOutfitReadModel>>(outfits);
     }
 }

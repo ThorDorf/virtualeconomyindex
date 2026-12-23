@@ -14,7 +14,7 @@ internal sealed class HeroOutfitQuery(VirtualEconomyIndexDbContext context, ICac
     /// <summary>The attribute that only items of a set have. The provider translates no JSON column, so it is looked for as text.</summary>
     private const string SetPartsAttribute = "\"setParts\"";
 
-    public async Task<IReadOnlyList<HeroOutfitReadModel>> GetAsync(string gameSlug, int minimumParts, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<HeroOutfitReadModel>> GetAsync(string gameSlug, int minimumParts, decimal maximumTotalToWholeSet, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(gameSlug);
 
@@ -34,11 +34,11 @@ internal sealed class HeroOutfitQuery(VirtualEconomyIndexDbContext context, ICac
                 $"{CacheKeyPrefix}:{gameSlug}:{minimumParts}",
                 QueryCachePolicyNames.ItemList,
                 [CacheTags.Prices(game.Identifier), CacheTags.Catalogue(game.Identifier)],
-                token => ReadAsync(game.Identifier, minimumParts, token),
+                token => ReadAsync(game.Identifier, minimumParts, maximumTotalToWholeSet, token),
                 cancellationToken) ?? [];
     }
 
-    private async Task<IReadOnlyList<HeroOutfitReadModel>?> ReadAsync(short gameIdentifier, int minimumParts, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<HeroOutfitReadModel>?> ReadAsync(short gameIdentifier, int minimumParts, decimal maximumTotalToWholeSet, CancellationToken cancellationToken)
     {
         var attributes = await context.Set<Item>()
             .AsNoTracking()
@@ -82,7 +82,9 @@ internal sealed class HeroOutfitQuery(VirtualEconomyIndexDbContext context, ICac
                 set.SetName,
                 [.. set.Parts.Select(part => offers[part])],
                 set.Parts.Contains(set.SetName) ? null : offers.GetValueOrDefault(set.SetName)))
-            .OrderByDescending(outfit => outfit.TotalPrice)
+            .Where(outfit => outfit.WholeSet is null || outfit.TotalPrice <= outfit.WholeSet.LowestPrice * maximumTotalToWholeSet)
+            .OrderBy(outfit => outfit.WholeSet is null)
+            .ThenByDescending(outfit => outfit.TotalPrice)
             .ThenBy(outfit => outfit.SetName, StringComparer.Ordinal)
             .ToList();
     }

@@ -161,7 +161,10 @@ public sealed partial class ConnectorPollingJob(
         var matchIndex = await variantMatcher.LoadAsync(game.Identifier, marketplaceIdentifier, cancellationToken).ConfigureAwait(false);
 
         // (d) Enumerate, validate and match until the connector ends or the step budget is used up.
-        var tally = new ConnectorPollTally(matchIndex, polling.UnmatchedNamesLogged);
+        var tally = new ConnectorPollTally(
+            matchIndex,
+            polling.UnmatchedNamesLogged,
+            polling.MaximumPrices.TryGetValue(game.Slug, out var maximumPrice) ? maximumPrice : null);
         var enumeration = await EnumerateAsync(fetchContext, tally, context.DeadlineUtc, cancellationToken).ConfigureAwait(false);
 
         Exception? failure = enumeration.Failure;

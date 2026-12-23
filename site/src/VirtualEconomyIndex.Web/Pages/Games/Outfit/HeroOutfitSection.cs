@@ -25,7 +25,7 @@ public sealed class HeroOutfitSection(
         ArgumentNullException.ThrowIfNull(context);
 
         var gameSlug = context.Hub.Game.Slug;
-        var outfits = (await outfitQuery.GetAsync(gameSlug, options.Value.MinimumParts, cancellationToken))
+        var outfits = (await outfitQuery.GetAsync(gameSlug, options.Value.MinimumParts, options.Value.MaximumTotalToWholeSet, cancellationToken))
             .DistinctBy(outfit => outfit.Hero)
             .Take(options.Value.MaximumOutfits)
             .Select(outfit => new HeroOutfitModel(

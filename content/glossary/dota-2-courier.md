@@ -36,9 +36,9 @@ Some couriers were given out for progress in a seasonal event, and never again. 
 
 ## Example
 
-Platinum Baby Roshan is one of the rare versions of Baby Roshan. The current price is {{price:platinum-baby-roshan}}. Only a few are offered at any time, so the figure can jump when one is sold.
+Platinum Baby Roshan is one of the rare versions of Baby Roshan. It was the reward for the best players of the Diretide event in 2013. The current price is {{price:platinum-baby-roshan}}. Only a few are offered at any time, so the figure can jump when one is sold.
 
-Source: [Dot Esports, Rarest Dota 2 skins](https://dotesports.com/dota-2/guides/rarest-dota-2-skins).
+Source: [Ensigame, The rarest couriers in Dota 2](https://ensigame.com/faq/dota-2/the-rarest-couriers-in-dota2).
 
 ## Related terms
 
