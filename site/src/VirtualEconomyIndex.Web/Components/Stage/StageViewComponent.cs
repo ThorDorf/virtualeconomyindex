@@ -42,7 +42,7 @@ public sealed class StageViewComponent(IDisplayFormatter formatter, IStringLocal
             string.Join(' ', new[] { hasPicture || content.Cards is { Count: > 0 } ? "item-stage" : "item-stage item-stage--without-picture", LongNumberClass(content.Number) }.OfType<string>()),
             content.Name.Length + (content.HasSmallKind ? 0 : content.Kind?.Length ?? 0) > LongNameLength ? "item-stage__long-name" : null,
             ItemTintColour.AttributeValue(content.Tint),
-            formatter.GetChangeDirection(content.ChangePercent) is ChangeDirection.Missing ? null : formatter.FormatChangePercent(content.ChangePercent),
+            formatter.GetChangeDirection(content.ChangePercent) is ChangeDirection.Missing or ChangeDirection.Neutral ? null : formatter.FormatChangePercent(content.ChangePercent),
             formatter.GetChangeDirection(content.ChangePercent) switch
             {
                 ChangeDirection.Gain => IconNames.ArrowUp,

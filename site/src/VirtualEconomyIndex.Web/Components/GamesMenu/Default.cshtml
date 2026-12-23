@@ -9,11 +9,11 @@
 <details class="games-menu" data-enhance="menu">
   @if (Model.CurrentGame is { } current)
   {
-      <summary class="games-menu__trigger games-menu__trigger--game" data-item-tint="@current.Tint">@if (current.PictureUrl is not null){<img src="@current.PictureUrl" alt="" width="32" height="32">}<span class="games-menu__name">@current.Name</span><icon name="@IconNames.ChevronDown" size="16" /></summary>
+      <summary class="games-menu__trigger games-menu__trigger--game" data-item-tint="@current.Tint">@if (current.PictureUrl is not null){<img src="@current.PictureUrl" alt="" width="32" height="32">}<span class="games-menu__name">@current.Name</span><span class="games-menu__short-name" aria-hidden="true">@current.ShortName</span><icon name="@IconNames.ChevronDown" size="16" /></summary>
   }
   else
   {
-      <summary class="games-menu__trigger"><span class="games-menu__menu-icon"><icon name="@IconNames.Menu" size="20" /></span><span class="games-menu__name">@Model.GamesLabel</span><icon name="@IconNames.ChevronDown" size="16" /></summary>
+      <summary class="games-menu__trigger"><span>@Model.GamesLabel</span><icon name="@IconNames.ChevronDown" size="16" /></summary>
   }
   <div class="games-menu__panel">
     @if (Model.CurrentGame is not null && Model.GameLinks.Count > 0)

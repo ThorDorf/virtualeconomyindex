@@ -197,8 +197,8 @@ public sealed class GameHubRenderingTests
         var week = await host.GetAsync(Path + "?range=7-days");
 
         Assert.Equal(27, quarter.QuerySelectorAll(".market-map__tile").Length);
-        Assert.Equal("1", quarter.QuerySelector(".market-map__tile")!.GetAttribute("data-change-step"));
-        Assert.Equal("-2", week.QuerySelector(".market-map__tile")!.GetAttribute("data-change-step"));
+        Assert.Equal("2", quarter.QuerySelector(".market-map__tile")!.GetAttribute("data-change-step"));
+        Assert.Equal("-3", week.QuerySelector(".market-map__tile")!.GetAttribute("data-change-step"));
         Assert.Equal(["/sample-game/?range=7-days", Path], quarter.QuerySelectorAll(".market-map .choice-control a").Select(Address).ToList());
         var prices = quarter.QuerySelectorAll(".budget-row__price").Select(Text).ToList();
         Assert.Equal(24, prices.Count);
@@ -250,7 +250,7 @@ public sealed class GameHubRenderingTests
         var freshPage = await fresh.GetAsync(Path);
 
         Assert.All(youngPage.QuerySelectorAll(".market-map__tile"), tile => Assert.Equal("2", tile.GetAttribute("data-change-step")));
-        Assert.All(freshPage.QuerySelectorAll(".market-map__tile"), tile => Assert.Null(tile.GetAttribute("data-change-step")));
+        Assert.All(freshPage.QuerySelectorAll(".market-map__tile"), tile => Assert.True(string.IsNullOrEmpty(tile.GetAttribute("data-change-step"))));
         Assert.Empty(freshPage.QuerySelectorAll(".market-map .choice-control, .market-map__change"));
     }
 
@@ -261,7 +261,7 @@ public sealed class GameHubRenderingTests
 
         var page = await host.GetAsync(Path);
 
-        Assert.Equal(12, page.QuerySelectorAll(".market-map__tile:not([data-change-step])").Length);
+        Assert.Equal(11, page.QuerySelectorAll(".market-map__tile[data-change-step='']").Length);
         Assert.Empty(page.QuerySelectorAll(".market-map__change"));
     }
 

@@ -90,7 +90,7 @@ internal static class HomePageSamples
     public static HomePageReadModel Overview(IReadOnlyList<HomePageTopItemReadModel> topItems) =>
         new(
             [new HomePageGameReadModel(7, "cs2", "Counter-Strike 2", 1200, 4_210_000_000m, -0.7m)],
-            [Index(1000, 1020, 1010)],
+            [Index(1000, 1020, 1010, 1005, 1015, 1030, 1042)],
             [Mover(1, "item-1", 3.5m)],
             [Mover(1, "unknown-item", -4.5m)],
             topItems,

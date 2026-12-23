@@ -91,7 +91,7 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
     {
         var (document, _) = await LoadAsync(host.WithProvider);
 
-        Assert.Equal("Games", document.QuerySelector("summary.games-menu__trigger .games-menu__name")!.TextContent);
+        Assert.Equal("Games", document.QuerySelector("summary.games-menu__trigger")!.TextContent.Trim());
         Assert.Equal(
             document.QuerySelectorAll(".site-header__list a").Select(link => link.GetAttribute("href")),
             document.QuerySelectorAll(".games-menu__site-links--in-header a").Select(link => link.GetAttribute("href")));
@@ -105,9 +105,10 @@ public sealed class SiteHeaderMarkupTests : IClassFixture<SiteHeaderMarkupTests.
         var (document, _) = await LoadAsync(host.WithProvider, gameSlug: "cs2");
 
         var trigger = document.QuerySelector("summary.games-menu__trigger--game")!;
-        Assert.Equal("1", trigger.GetAttribute("data-item-tint"));
+        Assert.Equal("3", trigger.GetAttribute("data-item-tint"));
         Assert.Equal("/images/objects/crate-orange-256.webp", trigger.QuerySelector("img")!.GetAttribute("src"));
-        Assert.Equal("Privacy", trigger.TextContent.Trim());
+        Assert.Equal("Privacy", trigger.QuerySelector(".games-menu__name")!.TextContent);
+        Assert.Equal("CS2", trigger.QuerySelector(".games-menu__short-name")!.TextContent);
         string[] pages = ["/cs2/", "/cs2/cases/"];
         Assert.Equal(pages, document.QuerySelectorAll(".site-header__list a").Select(link => link.GetAttribute("href")));
         Assert.Equal(pages, document.QuerySelectorAll(".games-menu__game-links a").Select(link => link.GetAttribute("href")));

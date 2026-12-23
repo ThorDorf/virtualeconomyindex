@@ -51,8 +51,10 @@ public sealed class GamesMenuViewComponent(
     private GamesMenuGame CreateGame(NavigationEntry entry)
     {
         var picture = options.Value.Games.GetValueOrDefault(entry.Path.Trim('/'));
+        var name = NavigationLabel.Resolve(entry, localizerFactory);
         return new GamesMenuGame(
-            NavigationLabel.Resolve(entry, localizerFactory),
+            name,
+            picture?.ShortName ?? name,
             entry.Path,
             picture?.Url,
             ItemTintColour.AttributeValue(picture?.Tint));

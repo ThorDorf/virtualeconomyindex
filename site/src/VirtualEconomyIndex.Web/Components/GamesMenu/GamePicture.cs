@@ -14,6 +14,10 @@ public sealed class GamePicture
     /// <summary>The drawing as the picture of an item, for parts that show items.</summary>
     public string ImageKey => ItemDrawing.Prefix + Drawing;
 
+    /// <summary>What players call the game, for the closed menu on a phone, such as <c>OSRS</c>.</summary>
+    [Required]
+    public string ShortName { get; set; } = string.Empty;
+
     /// <summary>The hue step of the design system.</summary>
     [Range(0, ItemTintColour.HueCount - 1)]
     public int Tint { get; set; }
