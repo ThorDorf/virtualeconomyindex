@@ -1,0 +1,25 @@
+{
+  "PriceEvidence": {
+    "JumpPercent": 50,
+    "JumpMinimumPrice": 1,
+    "ConfirmAfterMinutes": 30,
+    "EvidenceFactor": 3,
+    "SalesDays": 90,
+    "Games": {
+      "cs2": {
+        "EvidenceNeededAbove": 5000,
+        "BelievedNames": [
+          "Sticker | Titan (Holo) | Katowice 2014",
+          "Sticker | iBUYPOWER (Holo) | Katowice 2014",
+          "Sticker | Natus Vincere (Holo) | Katowice 2014",
+          "Souvenir AWP | Dragon Lore (Well-Worn)"
+        ]
+      },
+      "rust": { "EvidenceNeededAbove": 300 },
+      "dota2": { "EvidenceNeededAbove": 500 },
+      "tf2": { "EvidenceNeededAbove": 300 },
+      "ffxiv": { "EvidenceNeededAbove": 10000, "MarketplacesAreEvidence": false },
+      "eve": { "EvidenceNeededAbove": 1000000000, "MarketplacesAreEvidence": false }
+    }
+  }
+}
