@@ -33,7 +33,7 @@ public static class DatabaseServiceCollectionExtensions
             TimeSpan.FromSeconds(serviceProvider.GetRequiredService<IOptions<DatabaseOptions>>().Value.MaximumIdleSeconds),
             serviceProvider.GetService<TimeProvider>() ?? TimeProvider.System));
 
-        services.TryAddSingleton(serviceProvider => new QueryTimeLimitInterceptor(
+        services.TryAddSingleton(serviceProvider => new QueryHintInterceptor(
             serviceProvider.GetRequiredService<IOptions<DatabaseOptions>>().Value.CommandTimeoutSeconds));
 
         services.TryAddSingleton<DatabaseTimesInterceptor>();
@@ -47,7 +47,7 @@ public static class DatabaseServiceCollectionExtensions
                 mySqlOptions => mySqlOptions.CommandTimeout(databaseOptions.CommandTimeoutSeconds));
             options.AddInterceptors(
                 serviceProvider.GetRequiredService<KeepConnectionOpenInterceptor>(),
-                serviceProvider.GetRequiredService<QueryTimeLimitInterceptor>(),
+                serviceProvider.GetRequiredService<QueryHintInterceptor>(),
                 serviceProvider.GetRequiredService<DatabaseTimesInterceptor>());
         });
 

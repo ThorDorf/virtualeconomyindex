@@ -6,6 +6,7 @@ using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.ColourWalls;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.QueryParameters;
@@ -20,6 +21,7 @@ public sealed record ItemListPageServices(
     IPageIndexStateResolver IndexStates,
     IPagePatternBuilder Patterns,
     LeagueNames Leagues,
+    ComparedCurrencyReader ComparedCurrencies,
     ICanonicalPathBuilder CanonicalPaths,
     IItemListNodeBuilder StructuredData,
     ItemListFilterBarBuilder FilterBars,
