@@ -32,6 +32,11 @@
       "SecondsPerStep": 60
     }
   },
+  "ReferencePrice": {
+    "ChangeRules": {
+      "ffxiv": { "MinimumTradedDays": 15, "MinimumMarketplaces": 3, "MaximumChangePercent": 300 }
+    }
+  },
   "Movers": {
     "Games": {
       "ffxiv": {

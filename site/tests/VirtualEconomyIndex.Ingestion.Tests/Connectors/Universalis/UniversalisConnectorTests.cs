@@ -31,6 +31,41 @@ public sealed class UniversalisConnectorTests
         Assert.Equal("https://universalis.app/market/5057", observations[1].ListingUrl);
     }
 
+    /// <summary>In the response, 2 costs 55 and is sold for 58; 5057 costs 1500 and 44162 costs 13500, both without a known sale price.</summary>
+    [Theory]
+    [InlineData(1000, 5, new[] { "2" })]
+    [InlineData(13500, 5, new[] { "2", "5057-hq" })]
+    [InlineData(13501, 5, new[] { "2", "5057-hq", "44162-hq" })]
+    [InlineData(50, 1, new[] { "2" })]
+    public async Task AHighOfferWithoutSalesNearItIsNoPrice(int highFrom, int maximumTimes, string[] priced)
+    {
+        using var harness = CreateHarness(new()
+        {
+            ["Universalis:HighOfferMinimumPrice"] = highFrom.ToString(CultureInfo.InvariantCulture),
+            ["Universalis:HighOfferMaximumTimesSalePrice"] = maximumTimes.ToString(CultureInfo.InvariantCulture),
+        });
+        harness.Handler.Map(HttpMethod.Get, MarketablePath, Fixture("marketable-constructed.json"));
+        harness.Handler.Map(HttpMethod.Get, PricesPath, Fixture("aggregated-constructed.json"));
+
+        var observations = await harness.FetchAllAsync();
+
+        Assert.Equal(5, observations.Count);
+        Assert.Equal(priced, observations.Where(observation => observation.LowestPrice is not null).Select(observation => observation.ExternalItemIdentifier));
+    }
+
+    /// <summary>In the response, 2 costs 55 and is sold for 58.4, which is 94 percent.</summary>
+    [Theory]
+    [InlineData(94, 3)]
+    [InlineData(95, 2)]
+    public async Task AnOfferFarBelowTheSalesIsNoPrice(int minimumPercent, int priced)
+    {
+        using var harness = CreateHarness(new() { ["Universalis:LowOfferMinimumPercentOfSalePrice"] = minimumPercent.ToString(CultureInfo.InvariantCulture) });
+        harness.Handler.Map(HttpMethod.Get, MarketablePath, Fixture("marketable-constructed.json"));
+        harness.Handler.Map(HttpMethod.Get, PricesPath, Fixture("aggregated-constructed.json"));
+
+        Assert.Equal(priced, (await harness.FetchAllAsync()).Count(observation => observation.LowestPrice is not null));
+    }
+
     [Fact]
     public async Task APollThatIsCutShortGoesOnWhereItStopped()
     {

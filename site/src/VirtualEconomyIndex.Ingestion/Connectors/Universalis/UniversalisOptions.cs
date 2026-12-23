@@ -48,6 +48,23 @@ public sealed class UniversalisOptions
     [Range(1, 8760)]
     public int MaximumPriceAgeHours { get; set; }
 
+    /// <summary>
+    /// An offer from this price on, in gil, must be backed by sales. Players ask 999,999,999 gil for things nobody buys, to show them or as a joke.
+    /// </summary>
+    [Range(typeof(decimal), "1", "1000000000", ParseLimitsInInvariantCulture = true, ConvertValueInInvariantCulture = true)]
+    public decimal HighOfferMinimumPrice { get; set; }
+
+    /// <summary>A high offer above this many times what players paid, or without any known sale, is no price.</summary>
+    [Range(1, 1000)]
+    public int HighOfferMaximumTimesSalePrice { get; set; }
+
+    /// <summary>
+    /// An offer below this share of what players paid, in percent, is no price: one thing put up for 1 gil by mistake is gone at once,
+    /// but stays in the last upload.
+    /// </summary>
+    [Range(0, 100)]
+    public int LowOfferMinimumPercentOfSalePrice { get; set; }
+
     /// <summary>How long an item list is reused, because an import of several steps asks for it in each step.</summary>
     [Range(0, 24)]
     public int ItemListLifetimeHours { get; set; }

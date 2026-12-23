@@ -22,20 +22,24 @@ public sealed class EveItemClient(
     /// <summary>The source answers at most this many names per request.</summary>
     private const int NamesPerRequest = 1000;
 
-    public async Task<IReadOnlyList<EveItem>> GetItemsAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<EveItem>?> GetItemsAsync(DateTime stopAtUtc, CancellationToken cancellationToken)
     {
         if (lastList is { } last && timeProvider.GetUtcNow() - last.ReadAt < TimeSpan.FromHours(interfaceOptions.CurrentValue.ItemListLifetimeHours))
         {
             return last.Items;
         }
 
-        IReadOnlyList<EveItem> items = await ReadItemsAsync(cancellationToken);
+        if (await ReadItemsAsync(stopAtUtc, cancellationToken) is not { } items)
+        {
+            return null;
+        }
+
         lastList = (items, timeProvider.GetUtcNow());
         readGroups.Clear();
         return items;
     }
 
-    private async Task<IReadOnlyList<EveItem>> ReadItemsAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<EveItem>?> ReadItemsAsync(DateTime stopAtUtc, CancellationToken cancellationToken)
     {
         EveSwaggerInterfaceOptions options = interfaceOptions.CurrentValue;
         using HttpClient client = httpClientFactory.CreateClient(options.TradeHubs.Keys.Order(StringComparer.Ordinal).First());
@@ -45,12 +49,22 @@ public sealed class EveItemClient(
             new ParallelOptions { MaxDegreeOfParallelism = options.ParallelRequests, CancellationToken = cancellationToken },
             async (identifier, token) =>
             {
+                if (timeProvider.GetUtcNow().UtcDateTime >= stopAtUtc)
+                {
+                    return;
+                }
+
                 string path = string.Format(CultureInfo.InvariantCulture, options.MarketGroupPath, identifier);
                 MarketGroup group = await client.GetFromJsonAsync<MarketGroup>(new Uri(path, UriKind.Relative), token)
                     ?? throw new HttpRequestException($"Market group {identifier} is empty.");
                 string? configuredName = options.MarketGroupNames.GetValueOrDefault(identifier.ToString(CultureInfo.InvariantCulture));
                 readGroups[identifier] = string.IsNullOrWhiteSpace(group.Name) && configuredName is not null ? group with { Name = configuredName } : group;
             });
+
+        if (groupIdentifiers.Any(identifier => !readGroups.ContainsKey(identifier)))
+        {
+            return null;
+        }
 
         Dictionary<int, string> names = [];
         foreach (int[] batch in readGroups.Values.SelectMany(group => group.Types).Distinct().Order().Chunk(NamesPerRequest))

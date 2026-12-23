@@ -25,6 +25,7 @@
     ],
     "MinimumItems": 10000,
     "BatchSize": 200,
+    "SecondsKeptForWriting": 40,
     "HistoryConnectorName": "EveJita",
     "SecondsPerHistoryBatch": 5
   },
@@ -37,6 +38,11 @@
       "FirstItemIdentifiers": ["44992", "34", "35", "36", "37", "38", "39", "40", "11399", "40519", "40520", "45635", "587", "621", "638", "17715", "24698", "32880"],
       "ItemsPerRequest": 20,
       "SecondsPerStep": 60
+    }
+  },
+  "ReferencePrice": {
+    "ChangeRules": {
+      "eve": { "MinimumTradedDays": 20, "MinimumMarketplaces": 1, "MaximumChangePercent": 300 }
     }
   },
   "Movers": {
