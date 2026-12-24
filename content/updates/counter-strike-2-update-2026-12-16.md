@@ -55,7 +55,7 @@ Valve writes that the Armory Collections "have been marked as last chance in-gam
 
 Check the Armory in your own game before you rely on that list.
 
-When a collection leaves the Armory, players can no longer turn Armory Credits into its items. The items that already exist stay in inventories and can still be traded and sold, but no new ones come from that source. Trade-up contracts still turn several skins of a lower grade into one of the next, and Fever Cases that already exist can still be opened. How far prices react is another question, because many players collect items ahead of an announced removal.
+When a collection leaves the Armory, players can no longer turn Armory Credits into its items. The items that already exist stay in inventories and can still be traded and sold, but no new ones come from that source. Trade-up contracts still turn several skins of a lower grade into one of the next, and Fever Cases that already exist can still be opened. What happened to the price of everything that left before is on one page: [items that left the Armory](/cs2/left-the-armory/).
 
 The Fever Case shows how such an item trades. The case itself costs {{case-price:fever-case}} at the moment.
 

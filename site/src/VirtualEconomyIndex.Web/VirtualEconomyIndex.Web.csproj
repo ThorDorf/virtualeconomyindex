@@ -131,6 +131,7 @@
     <EmbeddedResource Include="Features/Images/item-picture-colours.txt" LogicalName="VirtualEconomyIndex.Web.Features.Images.item-picture-colours.txt" />
     <EmbeddedResource Include="Features/Images/item-picture-edges.txt" LogicalName="VirtualEconomyIndex.Web.Features.Images.item-picture-edges.txt" />
     <EmbeddedResource Include="Pages/PokemonYear/pokemon-year-2026.json" LogicalName="VirtualEconomyIndex.Web.Pages.PokemonYear.pokemon-year-2026.json" />
+    <EmbeddedResource Include="Pages/LeftTheArmory/left-the-armory.json" LogicalName="VirtualEconomyIndex.Web.Pages.LeftTheArmory.left-the-armory.json" />
     <EmbeddedResource Include="Features/Embeds/embed.css" LogicalName="VirtualEconomyIndex.Web.Features.Embeds.embed.css" />
   </ItemGroup>
 
