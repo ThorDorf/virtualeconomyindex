@@ -39,6 +39,10 @@
     <h2 class="data-key__heading">@Text["Try"]</h2>
     <pre class="data-key__command" tabindex="0"><code>@Model.Command</code></pre>
     <p><a href="@FreeDataModel.PagePath">@Text["Documentation"]</a></p>
+    @foreach (var program in FreeDataExamples.Programs(Model.BaseAddress, key.NewKey ?? FreeDataExamples.KeyPlaceholder))
+    {
+      <partial name="/Pages/Company/FreeData/_CodeExample.cshtml" model="program" />
+    }
     <details class="data-key__change">
       <summary>@Text["Change"]</summary>
       <p>@Text["ReplaceNote"]</p>
