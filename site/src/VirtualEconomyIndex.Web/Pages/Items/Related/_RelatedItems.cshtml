@@ -1,6 +1,7 @@
 @model VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsSection> Text
 @inject VirtualEconomyIndex.Web.Features.Images.IItemPictureColour PictureColour
+@inject VirtualEconomyIndex.Web.Features.Images.IItemImageUrlProvider ImageUrls
 @using VirtualEconomyIndex.Web.Components.ItemTint
 @{
   // Where every step is an AK-47, the heading says so.
@@ -15,7 +16,7 @@
       @foreach (var step in Model.Ladder.Steps)
       {
         <li><a class="price-ladder__step" href="@step.Url" aria-current="@(step.IsCurrent ? "page" : null)">
-          @if (!string.IsNullOrEmpty(step.ImageKey))
+          @if (ImageUrls.HasPicture(step.ImageKey))
           {
             <span class="price-ladder__picture" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(step.ImageKey, Model.GameSlug))"><item-image image-key="@step.ImageKey" alt="" size="128" /></span>
           }

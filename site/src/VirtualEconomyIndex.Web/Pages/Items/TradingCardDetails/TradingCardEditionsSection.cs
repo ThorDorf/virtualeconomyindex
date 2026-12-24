@@ -38,7 +38,7 @@ public sealed class TradingCardEditionsSection(
         var priced = item.Variants.Where(variant => variant.ReferencePrice is { Amount: > 0m }).ToList();
         if (priced.Count < 2
             || !ItemHistoryRanges.TryGetDays(context.Range, historyOptions.Value.MaximumDays, out var days)
-            || tradingCards.Create(item.Game.Slug, item.Item.AttributesJson, [], itemName: item.Item.Name, imageSourceUrl: item.Item.ImageSourceUrl) is not { } card)
+            || tradingCards.Create(item.Game.Slug, item.Item.AttributesJson, [], itemName: item.Item.Name, imageSourceUrl: item.Item.ImageSourceUrl) is not { Picture: null } card)
         {
             return null;
         }

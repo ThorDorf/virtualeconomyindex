@@ -600,6 +600,15 @@
     z-index: 2;
   }
 
+  /* A card stands as high as the path: the path ends before it, and the name is below the card. */
+  .item-front:has(.item-front__card) .breadcrumb {
+    max-width: calc(50% - 9rem);
+  }
+
+  .item-front:has(.item-front__card) .breadcrumb__item[aria-current="page"] {
+    display: none;
+  }
+
   .item-shelf {
     --shelf-place: 32%;
   }

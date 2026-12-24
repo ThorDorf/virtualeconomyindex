@@ -36,6 +36,7 @@ public sealed class ItemPageBodyBuilder(
     IStringLocalizer<ItemModel> text,
     IOptions<ItemPageOptions> options,
     IItemPictureColour pictureColour,
+    IItemImageUrlProvider imageUrls,
     TradingCardFactory tradingCards)
 {
     /// <summary>The label of the only variant of an item without versions, which tells a visitor nothing.</summary>
@@ -164,7 +165,10 @@ public sealed class ItemPageBodyBuilder(
             IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)),
             Card: card,
             Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)),
-            WearRange: WearRangeModel.From(item.Item.AttributesJson, cells.FirstOrDefault(cell => cell.Shown) is { } shownCell ? (Exterior)(int)shownCell.Exterior : null));
+            WearRange: WearRangeModel.From(item.Item.AttributesJson, cells.FirstOrDefault(cell => cell.Shown) is { } shownCell ? (Exterior)(int)shownCell.Exterior : null))
+        {
+            HasPicture = imageUrls.HasPicture(item.Item.ImageSourceUrl),
+        };
     }
 
     /// <summary>The day of the season the price is from, the first day being 1; null without a season or before it.</summary>
@@ -208,10 +212,10 @@ public sealed class ItemPageBodyBuilder(
     private string? CompactPrice(decimal? amount) => amount is { } known ? formatter.FormatCompactPrice(known) : null;
 
     /// <summary>The items beside this one that can be shown as it is: as a picture, or as a card beside a card.</summary>
-    private static List<ItemShelfEntry> BuildShelf(IReadOnlyList<RenderedPageSection> sections, bool hasCard)
+    private List<ItemShelfEntry> BuildShelf(IReadOnlyList<RenderedPageSection> sections, bool hasCard)
     {
         var shelf = sections.Select(section => section.Model).OfType<RelatedItemsModel>().FirstOrDefault()?.Shelf ?? [];
-        return shelf.Where(entry => entry.IsCurrent || (hasCard ? entry.Card is not null : ItemDrawing.RealPicture(entry.ImageKey) is { Length: > 0 })).ToList();
+        return shelf.Where(entry => entry.IsCurrent || (hasCard ? entry.Card is not null : imageUrls.HasPicture(ItemDrawing.RealPicture(entry.ImageKey)))).ToList();
     }
 
     /// <summary>The page of a variant where it is served, else the item page showing that variant, with the chosen range kept.</summary>
