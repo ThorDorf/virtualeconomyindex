@@ -12,6 +12,11 @@ public sealed class BlueskyChannelOptions
 
     public string ApplicationPassword { get; set; } = string.Empty;
 
-    /// <summary>The words under the picture, which opens the page.</summary>
+    /// <summary>The words on the link in our reply below the post.</summary>
     public string LinkTitle { get; set; } = "See the live price";
+
+    /// <summary>
+    /// Hashtags that search and feeds read and nobody sees, by the visible one, such as the long name of a game beside its short one.
+    /// </summary>
+    public Dictionary<string, List<string>> HiddenHashtags { get; set; } = new(StringComparer.Ordinal);
 }
