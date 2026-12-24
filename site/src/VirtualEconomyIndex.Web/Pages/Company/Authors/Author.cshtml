@@ -1,10 +1,7 @@
 @page "/authors/{authorSlug}/"
 @model VirtualEconomyIndex.Web.Pages.Company.Authors.AuthorModel
 <require-style name="reading" />
-@await Component.InvokeAsync("Breadcrumb", new { trail = Model.BreadcrumbTrail })
-<header class="page-header">
-    <h1>@Model.Name</h1>
-</header>
+<partial name="~/Pages/EditorialSupport/_ReadingStage.cshtml" model="@(new VirtualEconomyIndex.Web.Pages.EditorialSupport.ReadingStageModel(Model.Document, Model.Name, null, Model.BreadcrumbTrail))" />
 <div class="prose">
     <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyView" />
 </div>

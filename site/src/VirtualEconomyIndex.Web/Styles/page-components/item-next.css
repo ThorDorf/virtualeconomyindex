@@ -196,3 +196,17 @@
 .item-next__more {
   margin-block-start: calc(var(--spacing) * 6);
 }
+
+/* These links lead to other pages, so they stand side by side on several lines instead of in a row that is cut. */
+.item-next__more .choice-control__list {
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  padding: 0;
+  overflow: visible;
+  background: none;
+}
+
+.item-next__more .choice-control__link {
+  background: color-mix(in oklch, var(--color-ink) 9%, transparent);
+  color: var(--color-ink);
+}

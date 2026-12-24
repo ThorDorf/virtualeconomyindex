@@ -33,7 +33,9 @@ The last daily close is {{index-value:poe-currency}}, and the base date is {{ind
 
 Between two rebalances the value of the index is:
 
-`Index(t) = Index(r) × Σ w_i × ( P_i(t) ÷ P_i(r) )`
+```
+Index(t) = Index(r) × Σ w_i × ( P_i(t) ÷ P_i(r) )
+```
 
 - `Index(t)` is the value of the index at time t.
 - `r` is the last rebalance.

@@ -27,10 +27,14 @@
   .trading-card-fan > a.trading-card:nth-child(5):hover { transform: rotate(22deg) translateY(-6%); }
 }
 
-/* A stage with a card and a choice below the price: the line stays above the taller block of words. */
+/* On a phone the line has a strip of its own between the cards and the price. */
 @media (width < 48rem) {
-  .item-stage:has(.trading-card):has(.choice-control) {
-    --stage-graph-foot: 19rem;
+  .item-stage:has(.trading-card) {
+    --stage-graph-height: 4.5rem;
+  }
+
+  .item-stage:has(.stage-graph) .item-stage__cards {
+    margin-block-end: calc(var(--stage-graph-height) + var(--spacing) * 6);
   }
 }
 

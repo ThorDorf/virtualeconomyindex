@@ -87,7 +87,7 @@
 }
 
 /* Everything that is looked at instead of read is wider than the text. */
-.prose > :is(table, figure, div, section, aside, .prose__table-scroll) {
+.prose > :is(table, pre, figure, div, section, aside, .prose__table-scroll) {
   max-width: var(--reading-wide);
   margin-block: calc(var(--spacing) * 10);
 }
@@ -436,4 +436,13 @@
 /* A term: the definition is on the stage, the text stands in the reading column. */
 .glossary-term.glossary-term > section {
   max-width: var(--container-prose);
+}
+
+/* On a phone a wide table scrolls: a shade at the edge says that there is more, and goes when the end is reached. */
+@media (width < 48rem) {
+  .prose table:not(.data-table):has(th:nth-child(4)) {
+    background:
+      linear-gradient(to left, var(--color-canvas) 40%, transparent) right / 3rem 100% no-repeat local,
+      linear-gradient(to left, color-mix(in oklch, var(--color-ink) 30%, transparent), transparent) right / 1.25rem 100% no-repeat scroll;
+  }
 }

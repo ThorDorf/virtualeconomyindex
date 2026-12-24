@@ -2,6 +2,8 @@
 @model VirtualEconomyIndex.Web.Pages.Company.Pricing.PricingModel
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.Stage
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Options.IOptions<PlacePictureOptions> Pictures
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Company.Pricing.PricingModel> Text
 @functions {
   private const int PageTint = 5;
@@ -22,6 +24,7 @@ else
   var stage = new StageContent(
     Text["Heading"].Value,
     Lead: Text["IntroductionBeforeBilling"].Value,
+    ImageKey: Pictures.Value.Find("Pricing"),
     Tint: PageTint,
     Number: Text["PriceToday"].Value,
     Note: Text["PriceNote"].Value,
@@ -40,4 +43,5 @@ else
 {
   <partial name="@pageSection.PartialPath" model="pageSection.Model" />
 }
-<p><a href="/legal/terms/">@Text["TermsLink"]</a></p>
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Movers, WhereNextPlace.Marketplaces, WhereNextPlace.Game })" />
+<p class="page-section"><a href="/legal/terms/">@Text["TermsLink"]</a></p>

@@ -25,7 +25,9 @@ The highest bid is the most a buyer offers for an item right now.
 
 ## Formula
 
-`Highest bid = largest current buy order across marketplaces that publish them`
+```
+Highest bid = largest current buy order across marketplaces that publish them
+```
 
 ## Inputs and sources
 
