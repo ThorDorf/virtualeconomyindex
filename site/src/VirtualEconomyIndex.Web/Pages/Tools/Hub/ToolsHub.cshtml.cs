@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Pages.Tools.Discovery;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -15,7 +16,7 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.Hub;
 
 /// <summary>
 /// <c>/{gameSlug}/tools/</c>: lists every registered tool of the game (task TLS-005). The list comes from
-/// <see cref="ToolCatalogue"/>, so a new tool appears here without an edit to this page.
+/// <see cref="ToolCatalogue"/>, so a new tool appears here without an edit to this page. A game with one tool has no list: its address leads to that tool.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Tool)]
 public sealed class ToolsHubModel(ToolPageContext context, AnsweredToolCards answeredCards, IStringLocalizer<ToolsHubModel> text) : PublicPageModel
@@ -44,6 +45,12 @@ public sealed class ToolsHubModel(ToolPageContext context, AnsweredToolCards ans
         if (game is null)
         {
             return NotFound();
+        }
+
+        // A page to choose from one tool is an empty step, so the visitor goes straight to the tool.
+        if (descriptors.Count == 1)
+        {
+            return Redirect(ToolsDiscoveryPaths.ToolPagePath(descriptors[0]));
         }
 
         this.SetGame(GameSlug, game.GameIdentifier);

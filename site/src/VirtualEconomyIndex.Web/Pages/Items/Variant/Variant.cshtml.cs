@@ -85,9 +85,10 @@ public sealed class VariantModel(
         Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.Variant, values);
         Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.Variant, values);
 
-        // The canonical is the variant's own path (playbook 3.6, decision URL-2). The page of an only version repeats the item
-        // page, so it names that page, and says index like it: noindex beside the address of another page would contradict it.
-        var repeatsItemPage = item.Variants.Count == 1 && item.IndexState == IndexState.Indexable
+        // The canonical is the variant's own path (playbook 3.6, decision URL-2). The page of an only version, and
+        // of the version the item page shows in a game with its own currency, repeats the item page. So it names that page, and says index like it: noindex beside the address of another page would contradict it.
+        var isShownOnItemPage = !formatter.PricesAreConvertible && variant.Identifier == item.DefaultVariantIdentifier;
+        var repeatsItemPage = (item.Variants.Count == 1 || isShownOnItemPage) && item.IndexState == IndexState.Indexable
             && compare is null && variantPage.IndexState != IndexState.Hidden;
         Metadata.CanonicalPath = repeatsItemPage ? ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug) : path;
         Metadata.IndexState = repeatsItemPage ? IndexState.Indexable
