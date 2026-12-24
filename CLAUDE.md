@@ -1,9 +1,9 @@
 # Rules for every agent working in this repository
 
-This repository holds two things: the public site virtualeconomyindex.com (`site/`, `content/`, `infrastructure/`, `extension/`, planned in `docs/`) and the private CS Arbitrage application (`arbitrage/`, with its own plan in `arbitrage/docs/`). These rules are for work on the public site.
+This repository holds the public site virtualeconomyindex.com: `site/`, `content/`, `infrastructure/` and `extension/`, planned in `docs/`. These rules are for work on that site.
 
 1. **Work from a task.** Tasks are in `docs/tasks/`. Read `docs/01-decisions.md`, `docs/tasks/README.md`, your task and its "Read first" sections before writing anything. Do not start a task whose dependencies are not done (`python3 docs/tasks/tools/task_index.py ready`).
-2. **Edit only your task's owned paths**, plus `docs/tasks/done/<TASK-ID>.md`. Never read or edit `arbitrage/`.
+2. **Edit only your task's owned paths**, plus `docs/tasks/done/<TASK-ID>.md`. Never read or edit a top-level folder that belongs to another plan.
 3. **Make no design decisions.** They are in `docs/01-decisions.md` and the specification documents. If something is missing, contradictory or impossible, stop and report it in your pull request or reply. Do not improvise.
 4. **`docs/01-decisions.md` wins** over every other document.
 5. **No abbreviated names** in code, file names, database objects or prose: `marketplaceIdentifier`, not `mktId`. Standard technical acronyms (URL, HTML, CSS, API, JSON, SQL, HTTP, DNS, TLS, SVG, CSV) are fine.

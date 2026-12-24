@@ -24,7 +24,7 @@ REQUIRED_ENVIRONMENT_VARIABLES = ("DATABASE_USER", "DATABASE_PASSWORD", "OWNER_K
 REQUIRED_ENVIRONMENT_FILE_NAMES = ("DATABASE_HOST", "DATABASE_NAME")
 CONNECTION_STRING_NAME = "ConnectionStrings__VirtualEconomyIndex"
 OWNER_KEY_NAME = "Owner__Key"
-# Secrets whose names start with this prefix belong to the CS Arbitrage plan (decision REPO-1).
+# Secrets whose names start with this prefix belong to another plan (decision REPO-1).
 RESERVED_SECRET_PREFIX = "ARBITRAGE_"
 # When the environment variable STDOUT_LOG is "true", the application's console output (including a startup exception)
 # is written to this folder; App_Data is the folder the suite lets the application write to.

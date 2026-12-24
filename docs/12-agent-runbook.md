@@ -61,7 +61,7 @@ An orchestrating agent (senior tier) follows these steps for each batch.
 5. Merge passing pull requests (squash). Each merge publishes to simply.com by FTP (HOST-5); if production breaks, revert the merge first and fix after. Then `git pull` and run the check script again.
 6. Report: merged tasks, failed tasks with the reason, owner actions now ready, and the next batch.
 
-Rules for the orchestrator: never resolve a merge conflict by hand (see the parallel work plan, section 5); never skip or disable a test to get a green build; never start a task whose dependencies are not on `main`; never edit `arbitrage/`; never merge a task that deviates from `01-decisions.md` without the owner.
+Rules for the orchestrator: never resolve a merge conflict by hand (see the parallel work plan, section 5); never skip or disable a test to get a green build; never start a task whose dependencies are not on `main`; never edit the folder of another plan; never merge a task that deviates from `01-decisions.md` without the owner.
 
 ## 5. The first two weeks, step by step
 

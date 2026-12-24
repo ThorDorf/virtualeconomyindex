@@ -131,7 +131,7 @@ Yes, .NET 11 has shipped. Both versions end support on the same day. **Recommend
 | Pure HTML output | Yes, zero JavaScript unless added | Yes, zero JavaScript by default | Yes, but ships the React runtime and hydration payload |
 | Core Web Vitals | Excellent if we keep scripts small; server time hidden by edge cache | Excellent | Good, needs discipline |
 | 500,000 pages on demand | Native: render per request, `OutputCache` plus Cloudflare | Needs server mode with Node adapter; static build is not viable at this size | Incremental static regeneration works; best on Vercel |
-| Build and deploy | `dotnet publish` to a container; same toolchain as the workers and CS Arbitrage | Separate Node toolchain and container | Separate Node toolchain; self-hosting has caching quirks |
+| Build and deploy | `dotnet publish` to a container; same toolchain as the workers | Separate Node toolchain and container | Separate Node toolchain; self-hosting has caching quirks |
 | Shared code with ingestion | Same domain model, same database access code, same tests | None; needs an HTTP API in between | None; needs an HTTP API in between |
 | Internationalisation | Built in: `RequestLocalization`, resource files, culture in route (`/da/...`), `hreflang` by hand | Built-in routing helpers | Built-in routing, libraries for strings |
 | Command-line testability | `dotnet test`, `WebApplicationFactory` integration tests, Playwright for .NET | Vitest, Playwright | Jest/Vitest, Playwright |
@@ -225,20 +225,20 @@ virtualeconomyindex/
 │  ├─ Vei.ServiceDefaults/    OpenTelemetry, health checks, resilience defaults
 │  └─ Vei.AppHost/            Aspire host for local development
 ├─ apps/
-│  └─ cs-arbitrage/           separately deployed subdomain application
+│  └─ other-application/      separately deployed subdomain application
 │     ├─ src/  tests/  docs/  own .slnx
 ├─ tests/                     Vei.*.Tests (xUnit), Vei.Web.E2E (Playwright)
 ├─ deploy/
 │  ├─ compose.yml  compose.staging.yml  Caddyfile
 │  └─ scripts/                backup.sh, restore.sh, bootstrap-server.sh
-└─ .github/workflows/         ci-web.yml  ci-ingestion.yml  ci-cs-arbitrage.yml  deploy.yml
+└─ .github/workflows/         ci-web.yml  ci-ingestion.yml  ci-other-application.yml  deploy.yml
 ```
 
-CS Arbitrage may reference shared libraries under `src/` but nothing in `src/` may reference `apps/cs-arbitrage`. Central package management keeps versions aligned.
+The other application may reference shared libraries under `src/` but nothing in `src/` may reference `apps/other-application`. Central package management keeps versions aligned.
 
 **GitHub Actions.** One workflow per deployable with `on.push.paths` / `on.pull_request.paths` filters (for example `src/Vei.Web/**`, `src/Vei.Domain/**`, `Directory.Packages.props`). If branch protection requires a check that a path filter skips, use one always-running workflow with `dorny/paths-filter` to gate jobs instead. Steps: restore → build → test (PostgreSQL via Testcontainers or a service container) → `dotnet publish /t:PublishContainer` → push to GitHub Container Registry → SSH to the server → `docker compose pull && docker compose up -d` → smoke-test `/healthz`. Free minutes: 2,000/month for private repositories, unlimited for public [U].
 
-**Reverse proxy.** Caddy over Traefik: a ten-line `Caddyfile`, automatic Let's Encrypt, and easy for agents to reason about. Hosts: `virtualeconomyindex.com`, `www` (redirect), `api.`, `staging.`, and the CS Arbitrage subdomain. With Cloudflare proxying, use Cloudflare origin certificates or Caddy's Cloudflare DNS plugin (DNS-01), and firewall the origin to Cloudflare address ranges. If CS Arbitrage is private, put Cloudflare Access (free for up to 50 users [U]) in front of it.
+**Reverse proxy.** Caddy over Traefik: a ten-line `Caddyfile`, automatic Let's Encrypt, and easy for agents to reason about. Hosts: `virtualeconomyindex.com`, `www` (redirect), `api.`, `staging.`, and the subdomain of the other application. With Cloudflare proxying, use Cloudflare origin certificates or Caddy's Cloudflare DNS plugin (DNS-01), and firewall the origin to Cloudflare address ranges. If that application is private, put Cloudflare Access (free for up to 50 users [U]) in front of it.
 
 **Preview environments.** Start with one permanent `staging` stack on the same server with its own database. Per-pull-request previews (`pr-123.preview.…` via a wildcard certificate and a Compose project name per pull request) are a later nicety.
 
@@ -295,7 +295,7 @@ Recommendation: Stripe Checkout + Billing + Tax under a Danish CVR-registered bu
    │  ┌────────┐                                                   │
    │  │ Caddy  │─► vei-web        ASP.NET Core 10 Razor Pages +    │
    │  │        │                  Minimal APIs, output cache       │
-   │  │        │─► cs-arbitrage   own subdomain, own database      │
+   │  │        │─► other app      own subdomain, own database      │
    │  │        │─► uptime-kuma    status (behind access control)   │
    │  └────────┘                                                   │
    │   vei-ingestion   Worker Service: per-market pollers,         │

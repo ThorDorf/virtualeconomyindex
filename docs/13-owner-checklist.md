@@ -4,7 +4,7 @@ This is the only page you need to follow. It goes in stages. Each stage says wha
 
 **How it works in one paragraph.** Everything runs on your simply.com Standard Suite. Agents write the code in GitHub. Every time a pull request is merged into `main`, GitHub publishes the site to simply.com by FTP, exactly like "Publish" in Visual Studio, only automatic. Shared hosting cannot keep a program running in the background, so simply.com's cron opens one secret web address every 5 minutes, and the site does a short piece of background work each time (fetching prices, the daily index, the sitemap). That means prices are 5 to 15 minutes fresh, not live to the second, which is fine for this site. If that ever becomes too slow, the upgrade is a small separate server, and only then.
 
-The CS Arbitrage application lives in the same suite, on its own subdomain, with its own guide: `arbitrage/docs/00-owner-guide.md`. Both guides use the same passwords step (stage 1).
+The suite's other application, on its own subdomain, has its own guide. Both guides use the same passwords step (stage 1).
 
 Details for each owner step are in `docs/tasks/OWN-owner-actions.md`.
 

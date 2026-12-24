@@ -148,7 +148,7 @@ The rows for 250,000 sessions and above in the revenue table describe a site tha
 
 | Item | Cost per month | Status |
 |---|---|---|
-| Server (decision HOST-1, shared with the CS Arbitrage application) | 5 to 10 euro if the site has to create it; the totals below keep the earlier 24 euro as a conservative upper bound | Verify when ordering |
+| Server (decision HOST-1, shared with another application) | 5 to 10 euro if the site has to create it; the totals below keep the earlier 24 euro as a conservative upper bound | Verify when ordering |
 | simply.com domain and mailboxes | about 0.70 euro in year one, about 17.40 euro from year two | Verify |
 | GitHub (repository and Actions) | 0 on the free tier. Cloudflare, error tracking and uptime monitoring are not used at launch; they are upgrades switched on only for a measured problem (decisions MIN-6, HOST-7) | Verify limits yearly |
 | Consent management platform | 0 (section 4); only from phase 3, together with advertising, not needed before launch | Verify |

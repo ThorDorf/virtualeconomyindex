@@ -121,7 +121,7 @@ Harder targets: EA FC (two sites above 30M), Pokemon and other TCG (tcgplayer, p
 - One table ranking virtual economies and their top assets by market cap and volume across CS2, Rust, Dota 2, TF2, OSRS, WoW, EVE, PoE, Roblox and EA FC.
 - A game-currency "FX board" in USD and EUR with history.
 - Named, citable indexes (for example a "VEI CS2 100", a case index, a cross-game composite) that journalists and creators can quote. pricempire's `/indexes` and ge-tracker's market indexes prove the idea inside one game.
-- Cross-market spread data (lowest ask versus highest buy order per item across marketplaces) as a public, neutral dataset. This also fits the existing CS arbitrage work.
+- Cross-market spread data (lowest ask versus highest buy order per item across marketplaces) as a public, neutral dataset.
 
 CoinGecko extending its template to stocks and commodities shows the "index of everything" structure generalizes. The name virtualeconomyindex.com matches this position exactly.
 

@@ -649,9 +649,9 @@ There is no API host. `VirtualEconomyIndex.Api` is a class library; the one web 
 - Depends on: API-004, contract:IHostCommand, milestone:accounts
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Api/Shared/KeyCommands/`, `site/tests/VirtualEconomyIndex.Api.Tests/Shared/KeyCommands/`
-- Read first: `docs/04-traffic-growth-and-retention-playbook.md` section 9 ("Free API tier"); `docs/06-architecture.md` section 6 ("Arbitrage export (REPO-1)"); `docs/tasks/FND-foundation.md` task FND-009 step 4 (`IHostCommand`)
+- Read first: `docs/04-traffic-growth-and-retention-playbook.md` section 9 ("Free API tier"); `docs/06-architecture.md` section 6 ("Internal export (REPO-1)"); `docs/tasks/FND-foundation.md` task FND-009 step 4 (`IHostCommand`)
 
-**Goal.** The owner can issue the internal key for the arbitrage application and suspend a key that is used publicly without attribution. Production on simply.com has no command line (HOST-1): the commands run on a development machine with the production connection string, which works only if simply.com accepts remote connections to the production database. Verify that first and record it; if it does not, build and test the commands anyway and report that the owner needs another way to run them in production (a decision for the architecture document).
+**Goal.** The owner can issue the internal key for the suite's other application and suspend a key that is used publicly without attribution. Production on simply.com has no command line (HOST-1): the commands run on a development machine with the production connection string, which works only if simply.com accepts remote connections to the production database. Verify that first and record it; if it does not, build and test the commands anyway and report that the owner needs another way to run them in production (a decision for the architecture document).
 
 **Steps.**
 1. `CreateInternalApiKeyHostCommand` (`Name` `create-internal-api-key`): arguments user identifier and key name; creates a key with tier `Internal` through `IApiKeyStore`; prints the plain key once to standard output; exit code 0, or 1 with a message for a missing user or the key limit.

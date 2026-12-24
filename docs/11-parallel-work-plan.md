@@ -24,7 +24,7 @@ How many agents work on this repository at the same time without colliding. The 
 | Package versions | Central package management with the full initial list created in the foundation chain; later additions hold the `packages` lock. |
 | Two agents on one page | One page area (one folder) per task; large pages are split into tasks with disjoint files. |
 | Content | One Markdown file or one named batch per task. |
-| The other plan | `arbitrage/` is never read or edited by these tasks (decision REPO-1). |
+| The other plan | The folder of the other plan is never read or edited by these tasks (decision REPO-1). |
 
 `python3 docs/tasks/tools/task_index.py check` verifies the backlog: every dependency resolves, there are no cycles, and no two tasks that could run at the same time own the same path. It passes on the backlog as committed (712 tasks). Run it again after any edit to a task file.
 

@@ -204,7 +204,7 @@ Launch set: fee calculator, case return, wear ranges, profit calculator, then in
 /legal/{privacy|terms|cookies|accessibility|affiliate-disclosure}/
 /account/...                              noindex: dashboard, watchlist, alerts, portfolio, settings
 /api/  /api/docs/
-cs2-arbitrage on its own subdomain, linked from /cs2/tools/
+another application on its own subdomain, linked from /cs2/tools/
 ```
 
 Rules: lowercase hyphenated slugs with a trailing slash; one canonical per variant; sort, filter and currency parameters canonicalise to the bare URL; range and pagination parameters self-canonicalise only for `page`; breadcrumbs mirror the path; every item page is reachable within three clicks of the game hub; new games reuse the same templates under `/{game}/`.

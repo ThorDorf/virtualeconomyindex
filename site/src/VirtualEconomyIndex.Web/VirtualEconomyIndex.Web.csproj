@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <!-- Decision HOST-1: the site runs inside the IIS worker process; the arbitrage application is the suite's out-of-process one. -->
+    <!-- Decision HOST-1: the site runs inside the IIS worker process; the suite's other application is the out-of-process one. -->
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
   </PropertyGroup>
 
