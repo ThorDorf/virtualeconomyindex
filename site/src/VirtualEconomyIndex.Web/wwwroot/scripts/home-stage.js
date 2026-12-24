@@ -1,6 +1,6 @@
 /* size-budget-bytes: 3072 */
-// The stage of the home page, and that of one game, which only follows the pointer. When it opens, the line draws itself, the price runs through its days, and the item and the games
-// rise as the line passes them. Then every game takes its turn; pointing at one shows it at once, and pointing at the line shows
+// The stage of the home page, and that of one game, which only follows the pointer. When it opens, the line draws itself and the item
+// rises as the line passes it. The games and the price stand still, so that a quick tap opens the right game and the first number read is today's. Then every game takes its turn; pointing at one shows it at once, and pointing at the line shows
 // the price of that day.
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const openingTime = 1900;
@@ -35,6 +35,10 @@ const enhance = (stage) => {
   };
 
   const tag = () => starOf(current).querySelector(".home-star__tag");
+  const moveDot = (share) => {
+    dot.setAttribute("cx", (share * width) / 10 + "%");
+    dot.setAttribute("cy", at(heights, share) + "%");
+  };
   const show = (share) => {
     if (days.length < 2) return;
     const price = tag().querySelector("[data-price]");
@@ -46,8 +50,7 @@ const enhance = (stage) => {
     price.textContent = ago ? days[day] : price.now;
     if (ago) note.textContent = (ago > 1 ? tag().dataset.daysAgo : tag().dataset.dayAgo).replace("{0}", ago);
     else note.innerHTML = note.now;
-    dot.setAttribute("cx", (share * width) / 10 + "%");
-    dot.setAttribute("cy", at(heights, share) + "%");
+    moveDot(share);
   };
 
   const animate = (time, step, done) => {
@@ -136,18 +139,17 @@ const enhance = (stage) => {
   isOpening = true;
   stage.dataset.opening = "";
   const item = starOf(current).querySelector(".home-star__item");
-  const middle = (part, share) => (part.offsetLeft + part.offsetWidth * share) / stage.offsetWidth;
-  const rising = [[item, middle(item, 0.3)], ...links.map((link) => [link, middle(link, 0.5)])];
+  const place = (item.offsetLeft + item.offsetWidth * 0.3) / stage.offsetWidth;
   animate(
     openingTime,
     (share) => {
       const drawn = share < 0.5 ? 2 * share * share : 1 - (2 - 2 * share) ** 2 / 2;
       line.style.setProperty("--drawn", (drawn * width) / 10 + "%");
-      show(drawn);
-      rising.forEach(([part, place]) => drawn >= Math.min(place, 0.98) && (part.dataset.risen = ""));
+      moveDot(drawn);
+      if (drawn >= Math.min(place, 0.98)) item.dataset.risen = "";
     },
     () => {
-      // The last ones finish rising first.
+      // The item finishes rising first.
       setTimeout(endOpening, 800);
       turn();
     },

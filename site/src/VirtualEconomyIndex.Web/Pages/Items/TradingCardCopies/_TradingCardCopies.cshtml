@@ -1,0 +1,10 @@
+@model VirtualEconomyIndex.Web.Pages.Items.TradingCardCopies.TradingCardCopiesModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.TradingCardCopies.TradingCardCopiesSection> Text
+<require-style name="item-next" />
+<div class="page-section card-copies">
+  <vc:item-grid items="@Model.Cards" heading="@Model.Heading" maximum-columns="4" />
+  @if (Model.GuidePath is not null)
+  {
+    <p><a class="item-stage__more" href="@Model.GuidePath">@Text["Guide"]</a></p>
+  }
+</div>

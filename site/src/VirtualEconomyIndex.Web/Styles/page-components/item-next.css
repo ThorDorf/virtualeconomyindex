@@ -210,3 +210,13 @@
   background: color-mix(in oklch, var(--color-ink) 9%, transparent);
   color: var(--color-ink);
 }
+
+/* "Which 4/102 do you have?" is a question like the headings of the other parts, not the quiet line above a row of cards. */
+.item-page .card-copies .item-grid-section__heading {
+  margin-block-start: 0;
+  color: var(--color-ink);
+  font-size: clamp(1.75rem, 3vw, 2.625rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
