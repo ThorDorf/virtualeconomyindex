@@ -1,18 +1,32 @@
 /*
-  ItemFront: the first screen of an item page. The picture is by far the largest thing, on one flat colour; under it, centred, the
-  name, one price and two equal buttons; the graph runs from edge to edge along the bottom. In a wide place the picture stands
-  left and the words right. It answers to its own width, so it has its narrow form in the panel beside the market map too.
+  The item page. First screen (ItemFront): the item between its neighbours, its name, one large price, the prices of its conditions, the
+  graph and one button, all inside one phone screen. It answers to its own width, so it has its narrow form in the panel beside the
+  market map too. The colours are in tokens/item-page.css.
 */
+
+/* The room runs from edge to edge of the window; clipped at the sides only, so that it makes nothing scroll. */
+.item-page {
+  box-shadow: 0 0 0 100vmax var(--color-canvas);
+  clip-path: inset(0 -100vmax);
+  padding-block-end: calc(var(--spacing) * 16);
+}
+
+.page:has(.item-page) {
+  padding-block-end: 0;
+}
 
 .item-front {
   --front-bleed: calc(50% - 50vw);
+  --shelf-height: 9.5rem;
+  /* The question about cookies stands at the foot of the window on a first visit. The button ends above it, whether it is open or not, so nothing moves. */
+  --front-foot: 6.25rem;
 
   position: relative;
   isolation: isolate;
   container: item-front / inline-size;
   display: flex;
   flex-direction: column;
-  min-height: calc(100svh - 10.25rem);
+  min-height: min(calc(100svh - 3.75rem - var(--front-foot)), 50rem);
 }
 
 .item-front__ground {
@@ -20,7 +34,12 @@
   inset-block: 0;
   inset-inline: var(--front-bleed);
   z-index: -1;
-  background: var(--color-tint-stage);
+  background: radial-gradient(
+    ellipse 90% 46% at 50% 17%,
+    oklch(0.72 calc(0.12 * var(--item-chroma)) var(--tint-hue)),
+    oklch(0.5 calc(0.13 * var(--item-chroma)) var(--tint-hue)) 48%,
+    transparent 100%
+  );
 }
 
 .item-front__colour {
@@ -36,10 +55,12 @@
 
 .item-front > .watch-button {
   position: absolute;
-  inset-block-start: calc(var(--spacing) * 3);
-  inset-inline-end: 0;
-  z-index: 1;
-  width: 48px;
+  inset-block-start: calc(var(--spacing) * 1.5);
+  inset-inline-end: calc(var(--spacing) * -2);
+  z-index: 2;
+  width: 44px;
+  min-height: 44px;
+  background: transparent;
 }
 
 .item-front > .watch-button .watch-button__label {
@@ -50,25 +71,111 @@
   clip-path: inset(50%);
 }
 
-.item-front__main {
+/* The shelf: this item in the middle, the cheaper one looks in from the left and the dearer one from the right. */
+.item-shelf {
+  --shelf-place: 50%;
+
+  position: relative;
+  flex: 2 1 var(--shelf-height);
+  height: var(--shelf-height);
+  max-height: 22rem;
+  margin-inline: var(--front-bleed);
+  overflow: hidden;
+  scrollbar-width: none;
+}
+
+.item-shelf::-webkit-scrollbar {
+  display: none;
+}
+
+.item-shelf__place {
+  --near: 0;
+
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc((100% - var(--shelf-place)) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--shelf-place);
+}
+
+.item-shelf__place[data-place="current"] {
+  --near: 1;
+}
+
+.item-shelf__place[data-place="before"] {
+  translate: -100%;
+}
+
+.item-shelf__place[data-place="after"] {
+  translate: 100%;
+}
+
+.item-shelf__place[data-place="far"] {
+  display: none;
+}
+
+/* item-shelf.js turns the same picture into a row to swipe through. */
+.item-shelf[data-live] {
   display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  align-items: center;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+
+.item-shelf[data-live] .item-shelf__place {
+  position: relative;
+  inset: auto;
+  display: grid;
+  flex: 0 0 var(--shelf-place);
+  translate: none;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+/* Room beside the ends, so that the first and the last can stand in the middle too. */
+.item-shelf[data-live] .item-shelf__place:first-child {
+  margin-inline-start: calc((100% - var(--shelf-place)) / 2);
+}
+
+.item-shelf[data-live] .item-shelf__place:last-child {
+  margin-inline-end: calc((100% - var(--shelf-place)) / 2);
+}
+
+.item-shelf[data-live] .item-shelf__place:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -6px;
+  border-radius: var(--radius-large);
+}
+
+.item-shelf__place > :is(.item-front__picture, .item-front__card) {
+  scale: calc(0.58 + 0.42 * var(--near));
+  opacity: calc(0.5 + 0.5 * var(--near));
+}
+
+.item-shelf[data-nudge] .item-shelf__place {
+  animation: item-shelf-nudge 1s 0.8s ease-in-out;
+}
+
+@keyframes item-shelf-nudge {
+  40% {
+    translate: -34px;
+  }
 }
 
 .item-front .item-front__picture {
-  flex: 1 1 0;
-  width: 100%;
-  height: 0;
-  min-height: 11rem;
-  max-height: 24rem;
-  margin-block: calc(var(--spacing) * 5) calc(var(--spacing) * 3);
+  position: absolute;
+  inset-block: calc(var(--spacing) * 2) 0;
+  inset-inline-start: -18%;
+  width: 136%;
+  max-width: none;
+  height: calc(100% - var(--spacing) * 2);
+  max-height: none;
   border-radius: 0;
   background: transparent;
   object-fit: contain;
   overflow: visible;
-  filter: drop-shadow(0 20px 18px rgb(0 0 0 / 0.24));
+  filter: drop-shadow(0 16px 16px rgb(0 0 0 / 0.4));
 }
 
 .item-front picture.item-front__picture > img {
@@ -77,101 +184,83 @@
   object-fit: contain;
 }
 
-/* A photograph with its own background runs from edge to edge above the name; its thin grey frame is cut off. */
+/* A small picture of a game with coarse pixels stands free in the middle, its pixels sharp. */
+.item-front .item-front__picture[class]:is(.item-image--pixels, .item-image--small) {
+  position: static;
+  width: auto;
+  height: min(100%, 9rem);
+  max-width: 100%;
+}
+
+/* A photograph with its own background is a card. Its thin grey frame is cut off. */
 .item-front .item-front__picture.item-image--framed[class] {
-  flex: 1 1 16rem;
-  align-self: stretch;
-  width: calc(100% + var(--spacing) * 10);
-  max-width: none;
-  max-height: 22rem;
+  inset-inline-start: 0;
+  width: 100%;
   aspect-ratio: auto;
-  margin: 0 calc(var(--spacing) * -5);
+  margin: 0;
   object-fit: cover;
-  translate: 0 -5%;
-  clip-path: inset(5% 0);
+  translate: none;
+  clip-path: inset(5% round var(--radius-large));
   filter: none;
 }
 
-/* Like a card in the corner of the photograph, so that the star can be seen on any of them. */
-.item-front:has(.item-image--framed) > .watch-button {
-  border-radius: var(--radius-full);
-  background: var(--color-canvas);
+.item-front__card {
+  height: calc(100% - var(--spacing) * 5);
+  aspect-ratio: 5 / 7;
+}
+
+.item-front:has(.item-front__card) {
+  --shelf-height: 13.5rem;
 }
 
 /* The picture that was tapped grows into this one (picture-morph.js). */
-.item-front__picture:not(dialog *),
-.item-front__card {
+[data-place="current"] > :is(.item-front__picture, .item-front__card):not(dialog *) {
   view-transition-name: item-picture;
 }
 
-/* Around a small picture the words come together in the middle, and the graph takes the room. */
-.item-front:has(.item-image--sharp:is(.item-image--pixels, .item-image--small)) .item-front__main {
-  justify-content: center;
-}
-
-.item-front:has(.item-image--sharp:is(.item-image--pixels, .item-image--small)) .stage-graph {
-  height: 11rem;
-}
-
-.item-front__card {
-  width: min(12rem, 48%);
-  margin-block: calc(var(--spacing) * 6) calc(var(--spacing) * 5);
-}
-
 /* Without a picture the name takes its place. */
-.item-front--without-picture .item-front__main {
+.item-front--without-picture {
+  --front-name: 2.25rem;
   justify-content: center;
-  min-height: 21rem;
-}
-
-.item-front--without-picture .item-front__words > h1 {
-  font-size: 2.75rem;
-}
-
-.item-front--without-picture .item-front__words > .item-front__long-name {
-  font-size: 2rem;
+  padding-block-start: calc(var(--spacing) * 10);
 }
 
 .item-front__words {
   display: flex;
+  flex: 0 0 auto;
   flex-direction: column;
   align-items: center;
   width: 100%;
   text-align: center;
 }
 
-/* The name first, what it is below it; read aloud and in a search result the other way round, as players say it. */
 .item-front h1 {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: 0.4em;
   margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.1;
-  font-weight: 650;
-  letter-spacing: -0.03em;
+  font-size: var(--front-name, 1.625rem);
+  line-height: 1.12;
+  font-weight: 680;
+  letter-spacing: -0.035em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
-.item-front__name {
-  flex-basis: 100%;
+.item-front .item-front__long-name {
+  font-size: min(var(--front-name, 1.4375rem), 1.75rem);
 }
 
-.item-front .item-front__long-name {
-  font-size: 1.5rem;
+.item-front__name {
+  display: block;
 }
 
 .item-front__kind {
-  order: 1;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: calc(var(--spacing) * 2);
-  margin-block-start: calc(var(--spacing) * 1);
-  font-size: var(--text-body);
-  line-height: 1.4;
-  font-weight: 400;
+  color: var(--color-ink-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  font-weight: 500;
   letter-spacing: 0;
 }
 
@@ -183,7 +272,8 @@
 
 .item-front__lead {
   max-width: 28rem;
-  margin: calc(var(--spacing) * 2) 0 0;
+  margin: calc(var(--spacing) * 1) 0 0;
+  font-size: var(--text-data);
 }
 
 .item-front__price {
@@ -191,35 +281,36 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-block-start: calc(var(--spacing) * 2);
 }
 
 .item-front .price-display {
   justify-content: center;
-  gap: calc(var(--spacing) * 1);
+  gap: 0;
 }
 
 .item-front .price-display--large {
-  font-size: 3rem;
-  line-height: 1;
+  font-size: min(3.625rem, 15cqi);
+  line-height: 1.08;
   font-weight: 700;
 }
 
 /* "1,388,878,296 gp" stays in one row. */
 .item-front--long-number .price-display--large {
-  font-size: min(3rem, 9.4cqi);
+  font-size: min(3.25rem, 10cqi);
 }
 
 .item-front .price-display[class] .price-display__value {
   color: var(--color-ink);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
 }
 
 .item-front .price-display__change {
   flex-basis: 100%;
   justify-content: center;
-  min-height: 1.625rem;
+  min-height: 1.375rem;
+  font-size: 0.9375rem;
   font-weight: 600;
+  line-height: 1.375rem;
 }
 
 .item-front .price-display__change .visually-hidden {
@@ -228,24 +319,12 @@
   height: auto;
   overflow: visible;
   clip-path: none;
-}
-
-/* A little darker than elsewhere, or red could not be read on a pink ground. */
-.item-front .price-display__change--gain {
-  color: color-mix(in oklch, var(--color-gain) 85%, var(--color-ink));
-}
-
-.item-front .price-display__change--loss {
-  color: color-mix(in oklch, var(--color-loss) 85%, var(--color-ink));
+  color: var(--color-ink);
 }
 
 /* On the exact colour of an item, such as a dye, only ink can be read. */
 .item-front:is([data-colour-ink="light"], [data-colour-ink="dark"]) :is(.price-display__change, .price-display[class] .price-display__value) {
   color: var(--color-ink);
-}
-
-.item-front__price > .badge {
-  margin-block-start: calc(var(--spacing) * 2);
 }
 
 .item-front .freshness-badge {
@@ -257,115 +336,106 @@
   position: absolute;
   inset-block-end: 0;
   display: none;
+  font-size: 0.9375rem;
   font-weight: 600;
+  line-height: 1.375rem;
+  white-space: nowrap;
 }
 
 .item-front[data-reading] .item-front__day {
   display: block;
 }
 
-.item-front[data-reading] .price-display__change {
+.item-front:is([data-reading], [data-leaving]) .price-display__change {
   display: flex;
   visibility: hidden;
 }
 
+/* On the way to the next item nothing of this one is left standing beside the new name. */
+.item-front[data-leaving] :is(.item-front__cells, .item-front__graph, .item-front__ranges, .item-front__action) {
+  opacity: 0.25;
+}
+
 .item-front__empty {
-  margin: 0;
+  margin: calc(var(--spacing) * 3) 0 0;
   font-size: var(--text-heading-2);
   line-height: 1.2;
   font-weight: 600;
 }
 
-.item-front__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: calc(var(--spacing) * 2.5);
-  width: 100%;
-  max-width: 28rem;
-  margin-block-start: calc(var(--spacing) * 4);
-}
-
-.item-front__button {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 60px;
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 1.5);
-  border-radius: var(--radius-full);
-  background: var(--color-ink);
-  color: var(--color-canvas);
-  font-size: var(--text-data);
-  line-height: 1.3;
-  text-align: center;
-  text-decoration: none;
-  text-wrap: balance;
-  transition: transform var(--duration-base) var(--ease-standard);
-}
-
-/* "Email me at my price" stands below the buttons, which keep their width. */
-.item-front__actions > .item-stage__more {
-  display: flex;
-  flex: 0 0 100%;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
+.item-front__note {
   margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
 }
 
-/* Two amounts that are too long to stand side by side with room around them take a row each. */
-.item-front__button > strong {
-  padding-inline: calc(var(--spacing) * 2);
-  font-size: var(--text-body);
-  font-weight: 600;
+/* The conditions with their prices, or the facts a trader asks for. More than fit run on to the side. */
+.item-front__cells {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(min-content, 1fr);
+  flex: 0 0 auto;
+  margin: calc(var(--spacing) * 2) calc(var(--spacing) * -4) 0;
+  padding-inline: calc(var(--spacing) * 1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  text-align: center;
+}
+
+.item-front__cells > * {
+  display: grid;
+  align-content: space-between;
+  justify-items: center;
+  gap: 3px;
+  max-width: 10rem;
+  min-height: 52px;
+  padding: 6px 4px 7px;
+  border-radius: 12px;
+  color: var(--color-ink-secondary);
+  font-size: 0.75rem;
+  line-height: 1.15;
   letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.item-front__cells :is(strong, dd) {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 0.90625rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
   white-space: nowrap;
 }
 
-.item-front__button .affiliate-label {
-  color: inherit;
+.item-front__cells > a:hover {
+  background: var(--color-raised);
 }
 
-.item-front__button:active {
-  transform: scale(0.97);
+.item-front__cells > [aria-current],
+.item-front__cells > [aria-current]:hover {
+  background: var(--color-ink);
+  color: color-mix(in oklch, var(--color-canvas) 85%, var(--color-ink));
 }
 
-.item-front__button:focus-visible {
+.item-front__cells > [aria-current] strong {
+  color: var(--color-canvas);
+}
+
+.item-front__cells > a:focus-visible {
   outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-/* A row that does not fit runs to the edges of the screen. */
-.item-front__variants {
-  align-self: stretch;
-  margin-inline: calc(var(--spacing) * -5);
-  margin-block-start: calc(var(--spacing) * 2);
-}
-
-.item-front__variants .choice-control__list {
-  width: max-content;
-  margin-inline: auto;
-}
-
-.item-front .choice-control__link {
-  color: var(--color-ink);
-}
-
-/* Quieter than elsewhere: the two buttons are the only solid shapes. */
-.item-front .choice-control__link[aria-current] {
-  color: var(--color-ink);
-  font-weight: 700;
-}
-
-.item-front .choice-control__link[aria-current]::before {
-  background: color-mix(in oklch, var(--color-ink) 12%, transparent);
+  outline-offset: -2px;
 }
 
 .item-front__graph {
   position: relative;
+  flex: 1 1 6.5rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 6.5rem;
+  max-height: 15rem;
   margin-inline: var(--front-bleed);
+  padding-block-start: calc(var(--spacing) * 6);
   cursor: crosshair;
   touch-action: pan-y;
 }
@@ -374,255 +444,295 @@
   display: none;
 }
 
+/* Room at the right for the dot of today. */
 .item-front .stage-graph {
   position: relative;
   inset: auto;
-  height: 6.5rem;
-  margin-block-start: calc(var(--spacing) * 9);
+  flex: 1 1 auto;
+  width: 96%;
+  height: auto;
 }
 
 .item-front .stage-graph::after {
   display: none;
 }
 
-/* The ground of the graph goes on to the end of the first screen. */
-.item-front__foot {
-  position: relative;
+.item-front .stage-graph__ground {
+  fill: var(--color-item-ground);
+}
+
+.item-front .stage-graph__line {
+  stroke: var(--color-item-line);
+}
+
+.item-front:is([data-colour-ink="light"], [data-colour-ink="dark"]) .stage-graph__line {
+  stroke: var(--color-ink);
+}
+
+.item-front:is([data-colour-ink="light"], [data-colour-ink="dark"]) {
+  --color-item-ground: var(--color-tint-ground);
+}
+
+.item-front .stage-graph__marker {
+  opacity: 1;
+}
+
+.item-front:not([data-reading]) .stage-graph__rule {
+  opacity: 0;
+}
+
+.item-front .stage-graph__dot {
+  stroke: rgb(255 255 255 / 0.25);
+  stroke-width: 10;
+}
+
+.item-front .stage-graph__mark {
+  fill: var(--color-ink-secondary);
+}
+
+.item-front__ranges {
+  margin-inline: var(--front-bleed);
+  background: linear-gradient(var(--color-item-ground), transparent) no-repeat;
+  background-size: 96% 100%;
+}
+
+/* The lowest price stands between the line and the ranges. */
+.item-front__graph:has(.stage-graph__mark--lowest) + .item-front__ranges {
+  padding-block-start: calc(var(--spacing) * 5);
+}
+
+.item-front__ranges .choice-control__list {
+  width: max-content;
+  margin-inline: auto;
+}
+
+.item-front .choice-control__link {
+  min-height: 36px;
+  color: var(--color-ink-secondary);
+}
+
+.item-front .choice-control__link[aria-current] {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.item-front .choice-control__link[aria-current]::before {
+  background: color-mix(in oklch, var(--color-ink) 14%, transparent);
+}
+
+.item-front__action {
   display: flex;
-  flex-direction: column-reverse;
+  flex: 0 0 auto;
+  flex-direction: column;
   align-items: center;
-  padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 4);
+  gap: calc(var(--spacing) * 1);
+  padding-block: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+}
+
+.item-front__button,
+.item-front__action > .item-stage__more:only-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.5em;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  min-height: 52px;
+  margin: 0;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 5);
+  border-radius: 26px;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  font-weight: 650;
   text-align: center;
+  text-decoration: none;
+  transition: transform var(--duration-base) var(--ease-standard);
 }
 
-.item-front__graph:has(.stage-graph) + .item-front__foot {
-  padding-block-start: calc(var(--spacing) * 7);
+.item-front__action > .item-stage__more:not(:only-child) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  color: var(--color-ink-secondary);
 }
 
-.item-front__graph:has(.stage-graph) + .item-front__foot::before {
-  content: "";
-  position: absolute;
-  inset: -1px var(--front-bleed) 0;
-  z-index: -1;
-  background: var(--color-tint-ground);
+.item-front__button .affiliate-label {
+  color: inherit;
+  opacity: 0.75;
 }
 
-.item-front__note {
+.item-front__button:active {
+  transform: scale(0.98);
+}
+
+.item-front__button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.item-page__basis {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0 calc(var(--spacing) * 3);
-  margin: 0;
+  gap: 0 calc(var(--spacing) * 4);
+  margin: calc(var(--spacing) * 4) 0 0;
+  color: var(--color-ink-secondary);
   font-size: var(--text-data);
+  text-align: center;
 }
 
-.item-front__note a {
+.item-page__basis a {
   color: inherit;
   text-decoration: underline;
 }
 
-/* Side by side, from the width of a tablet held sideways. */
+/* From the width of a tablet held sideways: the same picture, larger. */
 @container item-front (width >= 44rem) {
   .item-front .breadcrumb {
     display: block;
-    margin-block: calc(var(--spacing) * 5) 0;
+    position: absolute;
+    inset: calc(var(--spacing) * 5) auto auto 0;
+    z-index: 2;
   }
 
-  .item-front__main {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: calc(var(--spacing) * 12);
-  }
-
-  .item-front--without-picture .item-front__main {
-    display: flex;
-    justify-content: center;
-  }
-
-  .item-front .item-front__picture {
-    height: 100%;
-    min-height: 20rem;
-    max-height: 34rem;
-    margin: 0;
-  }
-
-  .item-front:has(.item-image--sharp:is(.item-image--pixels, .item-image--small)) .item-front__main {
-    display: flex;
-    gap: calc(var(--spacing) * 5);
-  }
-
-  .item-front:has(.item-image--sharp:is(.item-image--pixels, .item-image--small)) .item-front__price {
-    margin-block-start: calc(var(--spacing) * 3);
-  }
-
-  .item-front:has(.item-image--sharp:is(.item-image--pixels, .item-image--small)) .item-front__actions {
-    margin-block-start: calc(var(--spacing) * 5);
-  }
-
-  .item-front .item-front__picture.item-image--framed[class] {
-    align-self: center;
-    width: 100%;
-    height: auto;
-    max-height: 26rem;
-    aspect-ratio: 3 / 2;
-    margin: calc(var(--spacing) * 6) 0;
-    translate: none;
-    clip-path: inset(2% round var(--radius-large));
-  }
-
-  .item-front__card {
-    justify-self: center;
-    width: min(19rem, 70%);
-    margin-block: calc(var(--spacing) * 4);
+  .item-shelf {
+    --shelf-place: 32%;
   }
 
   .item-front h1 {
-    font-size: 3.25rem;
-    line-height: 1.05;
-  }
-
-  .item-front .item-front__long-name {
-    font-size: 2.5rem;
-  }
-
-  .item-front--without-picture .item-front__words > h1 {
-    font-size: 4.5rem;
-  }
-
-  .item-front--without-picture .item-front__words > .item-front__long-name {
-    font-size: 3.25rem;
+    font-size: var(--front-name, 2.25rem);
   }
 
   .item-front__kind {
-    margin-block-start: calc(var(--spacing) * 2);
-    font-size: 1.1875rem;
-  }
-
-  .item-front__price {
-    margin-block-start: calc(var(--spacing) * 5);
+    font-size: 1.0625rem;
   }
 
   .item-front .price-display--large {
-    font-size: 4.5rem;
+    font-size: 4.75rem;
   }
 
   .item-front--long-number .price-display--large {
-    font-size: min(4.5rem, 4.4cqi);
+    font-size: min(4.25rem, 6cqi);
   }
 
-  .item-front__actions {
-    margin-block-start: calc(var(--spacing) * 7);
+  .item-front :is(.price-display__change, .item-front__day) {
+    font-size: 1.0625rem;
   }
 
-  .item-front__variants {
+  .item-front__cells {
+    align-self: center;
+    grid-auto-columns: minmax(7rem, 1fr);
+    gap: calc(var(--spacing) * 1);
+    max-width: 100%;
     margin-inline: 0;
-    margin-block-start: calc(var(--spacing) * 4);
   }
 
-  .item-front .stage-graph {
-    height: clamp(5rem, 14svh, 9rem);
+  .item-front__cells > * {
+    min-height: 58px;
+    font-size: 0.8125rem;
   }
 
-  .item-front__foot {
-    flex-direction: row;
-    justify-content: space-between;
-    padding-block-end: calc(var(--spacing) * 5);
+  .item-front__cells :is(strong, dd) {
+    font-size: 1.125rem;
   }
 
-  .item-front__note {
-    justify-content: start;
+  .item-front__button,
+  .item-front__action > .item-stage__more:only-child {
+    width: auto;
+    padding-inline: calc(var(--spacing) * 9);
   }
+}
+
+@media (48rem <= width < 64rem) {
+  .item-front {
+    --front-foot: 14rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .item-front {
+    --shelf-height: 14rem;
+    --front-name: 2.25rem;
+    --front-foot: 5rem;
+    min-height: clamp(38rem, calc(100svh - 3.75rem - var(--front-foot)), 58rem);
+  }
+
+  .item-front--without-picture {
+    --front-name: 3.5rem;
+  }
+
+  .item-front:has(.item-front__card) {
+    --shelf-height: 17rem;
+  }
+}
+
+/* A phone with the bars of its browser: picture and graph give way, so that the button still fits. */
+@media (width < 64rem) and (height < 46rem) {
+  .item-front {
+    --shelf-height: 6rem;
+  }
+
+  .item-front:has(.item-front__card) {
+    --shelf-height: 10rem;
+  }
+
+  .item-front__graph {
+    flex-basis: 4.25rem;
+    min-height: 4.25rem;
+    padding-block-start: calc(var(--spacing) * 5);
+  }
+
+  .item-front__action {
+    padding-block-start: calc(var(--spacing) * 1);
+  }
+}
+
+/* A low window on a laptop. */
+@media (width >= 64rem) and (height < 52rem) {
+  .item-front {
+    --shelf-height: 8.5rem;
+    min-height: 34rem;
+  }
+
+  /* Above the picture of the neighbour, which stands higher here. */
+  .item-front .breadcrumb {
+    margin-block-start: calc(var(--spacing) * -4);
+  }
+
+  .item-front:has(.item-front__card) {
+    --shelf-height: 12rem;
+  }
+
+  .item-front__graph {
+    flex-basis: 5rem;
+    min-height: 5rem;
+  }
+}
+
+.item-page > .page-section {
+  margin-block-start: calc(var(--spacing) * 12);
+}
+
+.item-page > .page-section > h2 {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  font-weight: 690;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 @media (width >= 48rem) {
-  .item-front {
-    min-height: clamp(36rem, calc(100svh - 6.75rem), 52rem);
+  .item-page > .page-section {
+    margin-block-start: calc(var(--spacing) * 20);
   }
 
-  .item-front ~ .page-section {
-    margin-block-start: calc(var(--spacing) * 26);
-  }
-
-  .item-front ~ .page-section > h2 {
-    font-size: 2.75rem;
-  }
-}
-
-@media (width < 48rem) {
-  .item-front ~ .page-section {
-    margin-block-start: calc(var(--spacing) * 16);
-  }
-
-  .item-front ~ .page-section > h2 {
-    font-size: 2rem;
-  }
-}
-
-.item-front ~ .page-section > h2 {
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
-/* The next items follow the prices. Their headings carry the section; on a phone every group is one row to swipe through. */
-.item-next .item-grid-section__heading {
-  margin-block: calc(var(--spacing) * 12) calc(var(--spacing) * 5);
-  color: var(--color-ink);
-  font-size: var(--text-heading-2);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-}
-
-.item-next > h2.visually-hidden + * .item-grid-section__heading,
-.item-next > h2.visually-hidden + .item-grid-section__heading {
-  margin-block-start: 0;
-}
-
-.item-next__end {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-block-start: calc(var(--spacing) * 6);
-}
-
-.item-next__end > p {
-  margin: 0;
-}
-
-@media (width < 48rem) {
-  :is(.item-next .item-grid, .item-front ~ .page-section .feature-cards, .item-front ~ .page-section .editorial-tiles) {
-    display: flex;
-    gap: calc(var(--spacing) * 3);
-    margin-inline: calc(var(--spacing) * -5);
-    padding-inline: calc(var(--spacing) * 5);
-    overflow-x: auto;
-    scroll-padding-inline: calc(var(--spacing) * 5);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
-  /* The next card looks around the edge, so the row shows that it goes on. */
-  .item-next .item-grid > li {
-    flex: 0 0 41%;
-    scroll-snap-align: start;
-  }
-
-  .item-front ~ .page-section :is(.feature-cards, .editorial-tiles) > li {
-    flex: 0 0 72%;
-    scroll-snap-align: start;
-  }
-
-  .item-front ~ .page-section .feature-card {
-    min-height: 13rem;
-    padding: calc(var(--spacing) * 5);
-  }
-
-  .item-front ~ .page-section .feature-card .feature-card__title {
-    font-size: var(--text-heading-3);
-  }
-
-  .item-front ~ .page-section .item-graph-tile {
-    height: 18rem;
-    padding: calc(var(--spacing) * 5);
+  .item-page > .page-section > h2 {
+    font-size: 2.625rem;
   }
 }
 
@@ -633,13 +743,23 @@
   }
 
   .page--with-rail:has(.page__rail > *):has(.item-front) .page__rail {
-    margin-block-start: 56rem;
+    margin-block-start: 60rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .item-front .price-display[class] .price-display__value,
+  .item-shelf[data-nudge] .item-shelf__place {
+    animation: none;
+  }
+
   .item-front__button {
     transition: none;
+  }
+}
+
+/* On a tablet held upright the path would run across the picture. */
+@media (width < 64rem) {
+  .item-front .breadcrumb {
+    display: none;
   }
 }

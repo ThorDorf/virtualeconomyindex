@@ -1,0 +1,17 @@
+@model VirtualEconomyIndex.Web.Pages.Company.FreeData.HomeFreeData
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Company.FreeData.FreeDataModel> Text
+<require-style name="home-more" />
+<section class="home-data" aria-labelledby="data-heading">
+  <div>
+    <h2 id="data-heading">@Text["HomeHeading"]</h2>
+    <p>@Text["HomeText", Model.RequestsPerDay]</p>
+    <a class="home-more__button" href="@VirtualEconomyIndex.Web.Pages.Company.FreeData.FreeDataModel.PagePath">@Text["HomeAction"]</a>
+  </div>
+  <pre tabindex="0"><code><span>GET @Model.Request</span>
+
+{ "data": {
+  "name": "@Model.ItemName",
+  "variants": [ … {
+    "referencePrice": {
+      "amount": <b>@Model.Amount</b> } } … ] } }</code></pre>
+</section>

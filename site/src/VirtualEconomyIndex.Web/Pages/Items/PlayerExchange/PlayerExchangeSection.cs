@@ -38,20 +38,16 @@ public sealed class PlayerExchangeSection(
         var saleNote = tax.On(bid) > 0m
             ? text.ForGame("SellNote", item.Game.Slug, formatter.FormatPrice(bid), formatter.FormatPrice(tax.On(bid))).ToString()
             : text.ForGame("SellNoteWithoutTax", item.Game.Slug, formatter.FormatPrice(bid));
-        var afterTax = text[tax.On(bid) > 0m ? "AfterTax" : "WithoutTax"].Value;
         var lines = new List<PieceReckonerLine>
         {
             new(text["Sell"].Value, kept, formatter.FormatPrice(kept), saleNote, format),
             new(text["Buy"].Value, ask, formatter.FormatPrice(ask), text.ForGame("BuyNote", item.Game.Slug), format),
         };
-        var actions = new List<ItemFrontAction> { new(text["SellAction", Short(kept)].Value, afterTax, PieceReckonerModel.HeadingIdentifier) };
 
         if (Math.Abs(ask - bid) <= ask * options.Value.MaximumFlipSharePercent / 100m)
         {
             var profit = tax.FlipProfit(bid, ask);
-            var profitText = formatter.FormatSignedAmount(profit);
-            lines.Add(new(text["Flip"].Value, profit, profitText, text.ForGame("FlipNote", item.Game.Slug, formatter.FormatPrice(bid), formatter.FormatPrice(ask)), format, IsProfit: true));
-            actions.Add(new(text["FlipAction", Math.Abs(profit) < ShortAmountStart ? profitText : (profit > 0m ? "+" : string.Empty) + Short(profit)].Value, text["FlipActionNote"].Value, PieceReckonerModel.HeadingIdentifier));
+            lines.Add(new(text["Flip"].Value, profit, formatter.FormatSignedAmount(profit), text.ForGame("FlipNote", item.Game.Slug, formatter.FormatPrice(bid), formatter.FormatPrice(ask)), format, IsProfit: true));
         }
 
         var attributes = GameAttributeSerializer.Deserialize<PlayerExchangeItemAttributes>(item.Item.AttributesJson);
@@ -62,15 +58,31 @@ public sealed class PlayerExchangeSection(
 
         // One piece in four hours leaves nothing to choose.
         var limit = attributes?.BuyLimit;
+        var facts = new List<ItemFrontFact> { new(text["SellFact"].Value, Short(bid)) };
+        if (context.Comparison.Rows[0].SalesCountLast24Hours is > 0 and var traded)
+        {
+            facts.Add(new(text["TradedFact"].Value, formatter.FormatCount(traded, CountContext.Tile)));
+        }
+
+        if (limit is not null)
+        {
+            facts.Add(new(text["BuyLimitFact"].Value, formatter.FormatCount(limit.Value, CountContext.Table)));
+        }
+
+        if (attributes?.HighAlchemyValue is > 0 and var gives)
+        {
+            facts.Add(new(text["AlchemyFact"].Value, Short(gives)));
+        }
+
         return ValueTask.FromResult<object?>(new PieceReckonerModel(
             text["Heading"].Value,
             limit ?? game.MaximumPieces ?? options.Value.MaximumPieces,
             limit is null ? null : text["BuyLimit", formatter.FormatCount(limit.Value, CountContext.Table)].Value,
             lines,
-            actions));
+            facts));
     }
 
-    /// <summary>Ten figures do not fit in a button.</summary>
+    /// <summary>Ten figures do not fit in a cell.</summary>
     private string Short(decimal amount) => Math.Abs(amount) < ShortAmountStart ? formatter.FormatPrice(amount) : formatter.FormatMarketValue(amount);
 }
 

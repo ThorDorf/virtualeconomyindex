@@ -56,7 +56,7 @@ public sealed partial class GuideViewComponent(
             }
 
             Add("Switch", guidedHub, ".games-menu__trigger");
-            Add("Database", pages.FirstOrDefault(entry => entry.Path == GameHubPaths.AllItems(gameSlug))?.Path, ".jump-row|.page-opening");
+            Add("Database", pages.FirstOrDefault(entry => entry.Path == GameHubPaths.AllItems(gameSlug))?.Path, ".database__head");
             var itemPath = star is null ? null : HomeModel.ItemPath(gameSlug, star.ItemSlug);
             if (InPlaceOf(MarketsPaths.Section) is { } markets)
             {

@@ -55,22 +55,19 @@ public sealed class ExchangePricesSection(IDisplayFormatter formatter, IStringLo
 
         columns.Add(new("updated", text["ColumnUpdated"].Value, Numeric: true, Priority: 2));
         var map = routeMaps.Build(gameSlug, comparison.Rows, context.SelectedVariant?.ReferencePrice?.Amount);
-        var actions = new List<ItemFrontAction> { new(text["BuyAction", map?.From?.AskText ?? rows[0].LowestPrice].Value, Place(text["BuyActionNote", map?.From?.Name ?? rows[0].Market].Value, map?.From), HeadingIdentifier) };
+        var facts = new List<ItemFrontFact> { new(text["CheapestFact", map?.From?.Name ?? rows[0].Market].Value, map?.From?.AskText ?? rows[0].LowestPrice) };
         // A price that players saw long ago promises nothing; the map below still shows the trip.
         if (map is { From.IsFaint: false, To: { IsFaint: false } target, ProfitText: { } profit })
         {
-            actions.Add(new(text["TripAction", profit].Value, Place(text.ForGame("TripActionNote", gameSlug, target.Name), target), HeadingIdentifier));
+            facts.Add(new(text["TripFact", target.Name].Value, profit));
         }
 
-        return ValueTask.FromResult<object?>(new ExchangePricesSectionModel(text["Heading." + gameSlug].Value, text["Note." + gameSlug].Value, columns, rows, actions, map));
+        return ValueTask.FromResult<object?>(new ExchangePricesSectionModel(text["Heading." + gameSlug].Value, text["Note." + gameSlug].Value, columns, rows, facts, map));
     }
-
-    /// <summary>The place, and how long ago a player saw its price where players report them.</summary>
-    private static string Place(string place, RouteMapHub? hub) => hub?.AgeText is { } age ? place + ", " + age : place;
 }
 
 /// <summary>The model of <c>_ExchangePrices.cshtml</c>.</summary>
-public sealed record ExchangePricesSectionModel(string Heading, string Note, IReadOnlyList<ColumnDefinition> Columns, IReadOnlyList<ExchangePriceRow> Rows, IReadOnlyList<ItemFrontAction> FrontActions, RouteMapContent? Map = null) : IItemFrontActions;
+public sealed record ExchangePricesSectionModel(string Heading, string Note, IReadOnlyList<ColumnDefinition> Columns, IReadOnlyList<ExchangePriceRow> Rows, IReadOnlyList<ItemFrontFact> FrontFacts, RouteMapContent? Map = null) : IItemFrontFacts;
 
 /// <summary>One market: its name, its lowest price, its highest buy order when it has them, and when a player or the source last saw that.</summary>
 public sealed record ExchangePriceRow(string Market, string LowestPrice, string? HighestBuyOrder, DateTimeOffset ObservedAt);
