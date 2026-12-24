@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
+using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Seo;
 
 namespace VirtualEconomyIndex.Web.Pages.Play.MandarinPeel;
