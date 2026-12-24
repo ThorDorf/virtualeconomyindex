@@ -50,6 +50,85 @@ public static class PriceCardSvg
         return End(svg);
     }
 
+    /// <summary>One item, as large as the card allows, and its price.</summary>
+    public static string OneItem(CardItem item, IReadOnlyList<string> grounds)
+    {
+        const int WordsCentre = 860;
+        var svg = Start(grounds[0]);
+        var ink = InkOn(grounds[0]);
+        AppendPicture(svg, item.Picture, 310, Height / 2);
+        AppendText(svg, WordsCentre, 370, Fit(item.Statement, 560, 210), 700, ink, item.Statement, "middle");
+        AppendText(svg, WordsCentre, 440, 38, 600, ink, item.Label, "middle");
+        return End(svg);
+    }
+
+    /// <summary>Several small things with one price on the left, one thing on the right.</summary>
+    public static string Basket(string name, string total, IReadOnlyList<ItemPicture> pictures, CardItem item, IReadOnlyList<string> grounds)
+    {
+        const int Columns = 2;
+        const int CellWidth = 210;
+        const int CellHeight = 165;
+        var svg = Start(grounds[0]);
+        var ink = InkOn(grounds[0]);
+        AppendText(svg, Half / 2, 84, 38, 600, ink, name, "middle");
+        for (var index = 0; index < pictures.Count; index++)
+        {
+            AppendPicture(svg, pictures[index], Half / 2 + (index % Columns * 2 - 1) * CellWidth / 2, 190 + index / Columns * CellHeight);
+        }
+
+        AppendText(svg, Half / 2, 540, Fit(total, Half - 60, 124), 700, ink, total, "middle");
+        Append(svg, $"<rect x=\"{Half}\" width=\"{Half}\" height=\"{Height}\" fill=\"{grounds[^1]}\"/>");
+        AppendHalf(svg, item, Half + Half / 2, InkOn(grounds[^1]));
+        return End(svg);
+    }
+
+    /// <summary>One thing on the left and all that its price buys on the right.</summary>
+    public static string Heap(CardItem item, CardItem piece, int count, IReadOnlyList<string> grounds)
+    {
+        const int Left = 430;
+        const int Margin = 24;
+        const int Top = 100;
+        var svg = Start(grounds[0]);
+        var ink = InkOn(grounds[0]);
+        AppendText(svg, Left / 2, 84, 38, 600, ink, item.Label, "middle");
+        AppendPicture(svg, item.Picture, Left / 2, 280);
+        AppendText(svg, Left / 2, 540, Fit(item.Statement, Left - 60, 124), 700, ink, item.Statement, "middle");
+        Append(svg, $"<rect x=\"{Left}\" width=\"{Width - Left}\" height=\"{Height}\" fill=\"{grounds[^1]}\"/>");
+        AppendText(svg, (Left + Width) / 2, 64, 38, 600, InkOn(grounds[^1]), $"{count.ToString(CultureInfo.InvariantCulture)} × {piece.Label}", "middle");
+
+        // The number of columns that leaves the pieces largest.
+        var (width, height) = (Width - Left - 2 * Margin, Height - Top - Margin);
+        var (columns, scale) = Enumerable.Range(1, count)
+            .Select(columns => (columns, Scale: Math.Min((double)width / columns / piece.Picture.Width, (double)height / RowsOf(count, columns) / piece.Picture.Height)))
+            .MaxBy(choice => choice.Scale);
+        var small = piece.Picture with { Width = (int)(piece.Picture.Width * scale * 0.92), Height = (int)(piece.Picture.Height * scale * 0.92) };
+        var (cellWidth, cellHeight) = (width / columns, height / RowsOf(count, columns));
+        for (var index = 0; index < count; index++)
+        {
+            AppendPicture(svg, small, Left + Margin + index % columns * cellWidth + cellWidth / 2, Top + index / columns * cellHeight + cellHeight / 2);
+        }
+
+        return End(svg);
+    }
+
+    /// <summary>Three things with a number each, on one ground.</summary>
+    public static string Counted(IReadOnlyList<CardItem> items, string caption, IReadOnlyList<string> grounds)
+    {
+        var svg = Start(grounds[0]);
+        var ink = InkOn(grounds[0]);
+        var column = Width / items.Count;
+        for (var index = 0; index < items.Count; index++)
+        {
+            var centre = index * column + column / 2;
+            AppendPicture(svg, items[index].Picture, centre, 200);
+            AppendText(svg, centre, 420, Fit(items[index].Statement, column - 40, 124), 700, ink, items[index].Statement, "middle");
+            AppendText(svg, centre, 480, 38, 600, ink, items[index].Label, "middle");
+        }
+
+        AppendText(svg, Half, 585, 28, 500, ink, caption, "middle");
+        return End(svg);
+    }
+
     /// <summary>Two lines that start at the same point.</summary>
     public static string YearRace(CardItem winner, IReadOnlyList<decimal> winnerPrices, CardItem loser, IReadOnlyList<decimal> loserPrices, string period, IReadOnlyList<string> grounds)
     {
@@ -150,6 +229,8 @@ public static class PriceCardSvg
 
     private static void AppendPicture(StringBuilder svg, ItemPicture picture, int centre, int middle) =>
         Append(svg, $"<image xlink:href=\"{picture.Address}\" x=\"{centre - picture.Width / 2}\" y=\"{middle - picture.Height / 2}\" width=\"{picture.Width}\" height=\"{picture.Height}\"/>");
+
+    private static int RowsOf(int count, int columns) => (count + columns - 1) / columns;
 
     private static int Fit(string text, int width, int largest) => (int)Math.Min(largest, width / (LetterWidth * Math.Max(1, text.Length)));
 

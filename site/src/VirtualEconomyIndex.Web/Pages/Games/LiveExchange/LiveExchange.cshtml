@@ -18,6 +18,7 @@ else
 {
     <require-style name="live-exchange" />
     <require-script name="live-exchange" />
+    <require-script name="in-frame" />
     <section class="live-exchange" id="live" aria-labelledby="live-heading" data-item-tint="@Model.Settings.Tint" data-enhance="live-exchange" data-large="@LiveExchangeModel.PlainNumberOf(Model.Settings.LargeSalePrice)" data-start="@(new DateTimeOffset(snapshot.StartUtc, TimeSpan.Zero).ToUnixTimeSeconds())">
         <div class="live-exchange__bar">
             <h1 class="live-exchange__heading" id="live-heading">@text["Name"]</h1>
