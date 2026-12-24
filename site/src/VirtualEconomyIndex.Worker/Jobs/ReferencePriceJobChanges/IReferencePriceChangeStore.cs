@@ -50,6 +50,18 @@ public interface IReferencePriceChangeStore
         DateOnly tradedSince,
         CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Since when the prices of the game are chosen by this version of the method. A version that is not the recorded one is recorded
+    /// with <paramref name="sinceUtc"/>.
+    /// </summary>
+    Task<DateTime> RecordPriceMethodAsync(string gameSlug, int version, DateTime sinceUtc, CancellationToken cancellationToken);
+
+    /// <summary>Those of the variants that belong to one of the games.</summary>
+    Task<IReadOnlySet<int>> ReadVariantsOfGamesAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        IReadOnlyCollection<string> gameSlugs,
+        CancellationToken cancellationToken);
+
     /// <summary>One statement that sets the change columns and the liquidity score of every row.</summary>
     Task UpdateAsync(IReadOnlyList<ReferencePriceChangeRow> rows, CancellationToken cancellationToken);
 
