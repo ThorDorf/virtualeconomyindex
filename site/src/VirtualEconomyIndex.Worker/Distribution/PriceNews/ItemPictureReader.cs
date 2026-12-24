@@ -9,10 +9,9 @@ internal sealed class ItemPictureReader(IHttpClientFactory clients) : IItemPictu
 
     /// <summary>Steam gives a small picture unless a size stands behind the address.</summary>
     private const string SteamPicturePart = "/economy/image/";
-    private const int LargestPixelStep = 2;
     private const string SteamPictureSize = "/512fx512f";
 
-    public async Task<ItemPicture?> ReadAsync(string? address, int side, bool hasPixels, CancellationToken cancellationToken)
+    public async Task<ItemPicture?> ReadAsync(string? address, int side, int largestPixelStep, CancellationToken cancellationToken)
     {
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
         {
@@ -36,11 +35,12 @@ internal sealed class ItemPictureReader(IHttpClientFactory clients) : IItemPictu
         }
 
         using var picture = SKBitmap.Decode(bytes);
-        return picture is null ? null : CutOut(picture, side, hasPixels);
+        return picture is null ? null : CutOut(picture, side, largestPixelStep);
     }
 
-    private static ItemPicture? CutOut(SKBitmap picture, int side, bool hasPixels)
+    private static ItemPicture? CutOut(SKBitmap picture, int side, int largestPixelStep)
     {
+        var hasPixels = largestPixelStep > 0;
         var (left, top, right, bottom) = (picture.Width, picture.Height, -1, -1);
         for (var y = 0; y < picture.Height; y++)
         {
@@ -61,7 +61,7 @@ internal sealed class ItemPictureReader(IHttpClientFactory clients) : IItemPictu
         using var part = new SKBitmap();
         picture.ExtractSubset(part, new SKRectI(left, top, right + 1, bottom + 1));
         var scale = (double)side / Math.Max(part.Width, part.Height);
-        scale = hasPixels ? Math.Clamp(Math.Floor(scale), 1, LargestPixelStep) : scale;
+        scale = hasPixels ? Math.Clamp(Math.Floor(scale), 1, largestPixelStep) : scale;
         var size = new SKImageInfo((int)(part.Width * scale), (int)(part.Height * scale));
         using var enlarged = part.Resize(size, hasPixels ? new SKSamplingOptions(SKFilterMode.Nearest) : new SKSamplingOptions(SKCubicResampler.Mitchell));
         using var encoded = enlarged.Encode(SKEncodedImageFormat.Png, 100);

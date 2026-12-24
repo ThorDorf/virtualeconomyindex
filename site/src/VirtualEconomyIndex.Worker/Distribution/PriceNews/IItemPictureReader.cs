@@ -8,9 +8,9 @@ public interface IItemPictureReader
     /// </summary>
     /// <param name="address">Where the source keeps it.</param>
     /// <param name="side">The longest side in the card.</param>
-    /// <param name="hasPixels">True for pixel art, which is enlarged by whole steps so that it stays sharp.</param>
+    /// <param name="largestPixelStep">How many times larger pixel art may become, in whole steps so that it stays sharp; 0 for other pictures.</param>
     /// <param name="cancellationToken">Stops the reading.</param>
-    Task<ItemPicture?> ReadAsync(string? address, int side, bool hasPixels, CancellationToken cancellationToken);
+    Task<ItemPicture?> ReadAsync(string? address, int side, int largestPixelStep, CancellationToken cancellationToken);
 }
 
 /// <param name="Address">The picture itself as a data address for an SVG.</param>
