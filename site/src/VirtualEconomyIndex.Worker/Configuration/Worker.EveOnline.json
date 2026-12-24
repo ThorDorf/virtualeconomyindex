@@ -43,6 +43,9 @@
     }
   },
   "ReferencePrice": {
+    "PriceMethods": {
+      "eve": { "Version": 1 }
+    },
     "SalePrices": {
       "eve": { "OffersCountUpToTimesSales": 1.5, "SaleDays": 8 }
     },

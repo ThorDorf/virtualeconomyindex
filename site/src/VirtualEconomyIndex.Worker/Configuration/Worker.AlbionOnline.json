@@ -56,6 +56,9 @@
     }
   },
   "ReferencePrice": {
+    "PriceMethods": {
+      "albion": { "Version": 1 }
+    },
     "SalePrices": {
       "albion": { "OffersCountUpToTimesSales": 1.5, "SaleDays": 14 }
     },

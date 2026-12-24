@@ -35,6 +35,9 @@
     }
   },
   "ReferencePrice": {
+    "PriceMethods": {
+      "ffxiv": { "Version": 1 }
+    },
     "SalePrices": {
       "ffxiv": { "SaleDays": 30 }
     },
