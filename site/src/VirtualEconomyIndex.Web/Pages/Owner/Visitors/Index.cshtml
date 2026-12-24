@@ -1,0 +1,67 @@
+@page "/owner/visitors/"
+@model VirtualEconomyIndex.Web.Pages.Owner.Visitors.IndexModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Owner.Visitors.IndexModel> Text
+@using VirtualEconomyIndex.Web.Features.Analytics
+<require-style name="account-page" />
+<require-style name="owner-visitors" />
+<div class="owner-visitors">
+  @if (Model.Report is null)
+  {
+    <h1>@Text["Title"]</h1>
+    <p><a button-variant="Primary" button-size="Large" href="/owner/status/">@Text["SignIn"]</a></p>
+    return;
+  }
+  <nav class="owner-visitors__periods" aria-label="@Text["Title"]">
+    @foreach (var period in new[] { VisitorPeriod.Today, VisitorPeriod.Yesterday, VisitorPeriod.Week })
+    {
+      <a href="/owner/visitors/?period=@period" aria-current="@(period == Model.Period ? "page" : null)">@Text["Period." + period]</a>
+    }
+  </nav>
+  <h1><span class="owner-visitors__number">@Model.Report.Number</span> @Model.Report.Heading</h1>
+  <p>@Model.Report.Lead</p>
+  <div class="owner-visitors__lists">
+    @foreach (var list in Model.Report.Sections)
+    {
+      <section>
+        <h2>@list.Title</h2>
+        <ul>
+          @foreach (var row in list.Rows)
+          {
+            <li>
+              <span>
+                @if (row.Url is null)
+                {
+                  @row.Name
+                }
+                else
+                {
+                  <a href="@row.Url">@row.Name</a>
+                }
+                @if (row.Note is not null)
+                {
+                  <small>@row.Note</small>
+                }
+              </span>
+              <strong>@row.Value</strong>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+  <p class="owner-visitors__note">@Model.Report.Footer</p>
+  <h2>@Text["EmailHeading"]</h2>
+  @if (Model.NoticeName is not null)
+  {
+    <p role="status">@Text[Model.NoticeName]</p>
+  }
+  <form class="account-form" method="post" asp-antiforgery="true" action="/owner/visitors/">
+    <label for="morning-address">@Text["AddressLabel"]</label>
+    <input id="morning-address" name="address" type="email" autocomplete="email" maxlength="254" value="@Model.Address">
+    <button type="submit" name="action" value="save" button-variant="Primary" button-size="Large">@Text["Save"]</button>
+    @if (Model.Address is not null)
+    {
+      <button type="submit" name="action" value="stop" button-variant="Secondary" button-size="Large">@Text["Stop"]</button>
+    }
+  </form>
+</div>

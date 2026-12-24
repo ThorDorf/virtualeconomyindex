@@ -56,7 +56,8 @@ public sealed class OwnerStatusReader(
         + "FROM information_schema.tables WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME";
 
     private const string PageViewStatement =
-        "SELECT visit_date, source_key, visit_count FROM visit_counters WHERE visit_date >= @sinceDate";
+        "SELECT visit_date, source_key, visit_count FROM visit_counters WHERE visit_date >= @sinceDate "
+        + "AND source_key NOT LIKE 'VisitLanded:%' AND source_key NOT LIKE 'VisitNext:%'";
 
     private const string OutboundClickStatement =
         "SELECT m.name, COUNT(*), COALESCE(SUM(c.is_affiliate_link), 0) FROM affiliate_clicks c "

@@ -11,6 +11,57 @@
         "/health",
         "/style-guide/"
       ]
+    },
+    "Visitors": {
+      "ProgramTokens": [
+        "HeadlessChrome",
+        "PhantomJS",
+        "Lighthouse",
+        "bot/",
+        "bot;",
+        "crawler",
+        "spider"
+      ],
+      "NoAddressSource": "Typed, bookmarked or from an app",
+      "HiddenAddressSource": "A site that hides its address",
+      "Sources": [
+        { "Name": "Google", "Hosts": ["google.*", "www.google.*", "com.google.android.googlequicksearchbox"], "Campaigns": ["google"] },
+        { "Name": "Bing", "Hosts": ["bing.com", "*.bing.com"], "Campaigns": ["bing"] },
+        { "Name": "DuckDuckGo", "Hosts": ["duckduckgo.com", "*.duckduckgo.com"] },
+        { "Name": "Yahoo", "Hosts": ["*.yahoo.com", "search.yahoo.*"] },
+        { "Name": "Ecosia", "Hosts": ["ecosia.org", "*.ecosia.org"] },
+        { "Name": "Brave Search", "Hosts": ["search.brave.com"] },
+        { "Name": "Yandex", "Hosts": ["yandex.*", "*.yandex.*", "ya.ru"] },
+        { "Name": "ChatGPT", "Hosts": ["chatgpt.com", "chat.openai.com"], "Campaigns": ["chatgpt.com"] },
+        { "Name": "Perplexity", "Hosts": ["perplexity.ai", "*.perplexity.ai"], "Campaigns": ["perplexity"] },
+        { "Name": "Claude", "Hosts": ["claude.ai"] },
+        { "Name": "Bluesky", "Hosts": ["bsky.app", "*.bsky.app"], "Campaigns": ["bluesky"] },
+        { "Name": "Telegram", "Hosts": ["t.me", "web.telegram.org", "org.telegram.messenger"], "Campaigns": ["telegram", "telegram-bot"] },
+        { "Name": "Discord", "Hosts": ["discord.com", "*.discord.com"], "Campaigns": ["discord", "discord-bot"] },
+        { "Name": "Reddit", "Hosts": ["reddit.com", "*.reddit.com", "com.reddit.frontpage"], "Campaigns": ["reddit"] },
+        { "Name": "X", "Hosts": ["t.co", "x.com", "twitter.com"], "Campaigns": ["x"] },
+        { "Name": "TikTok", "Hosts": ["tiktok.com", "*.tiktok.com"], "Campaigns": ["tiktok"] },
+        { "Name": "YouTube", "Hosts": ["youtube.com", "*.youtube.com"], "Campaigns": ["youtube"] },
+        { "Name": "Facebook", "Hosts": ["facebook.com", "*.facebook.com"], "Campaigns": ["facebook"] },
+        { "Name": "Instagram", "Hosts": ["instagram.com", "*.instagram.com"], "Campaigns": ["instagram"] },
+        { "Name": "Steam", "Hosts": ["steamcommunity.com", "*.steampowered.com"] },
+        { "Name": "GitHub", "Hosts": ["github.com"], "Campaigns": ["github"] },
+        { "Name": "Hacker News", "Hosts": ["news.ycombinator.com"] },
+        { "Name": "Our price alerts", "Campaigns": ["alert"] },
+        { "Name": "Our weekly email", "Campaigns": ["weekly"] },
+        { "Name": "Result shared by a player", "Campaigns": ["shared-result"] }
+      ]
+    },
+    "MorningEmail": {
+      "SendAtUtc": "05:30",
+      "Rows": 8,
+      "AddressFile": "App_Data/morning-email.json"
+    }
+  },
+  "Jobs": {
+    "MorningEmailJob": {
+      "Enabled": true,
+      "IntervalSeconds": 600
     }
   }
 }

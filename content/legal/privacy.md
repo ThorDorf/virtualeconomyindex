@@ -47,6 +47,7 @@ We collect only what is in this table. We do not collect your date of birth, you
 | Subscription status and the payment provider's customer identifier | Give access to paid features | Contract | Bookkeeping records: 5 years after the end of the financial year |
 | Server and security logs with IP address | Security, abuse prevention, debugging | Legitimate interest (article 6(1)(f)) | 30 days |
 | Affiliate click log (`/go/` redirect): time, marketplace, item, and a hash of your address made with a salt that changes daily and is never stored. No visitor identifier | Measure partnerships | Legitimate interest. Built this way it holds no personal data | 24 months |
+| Daily totals of visits: how many came from which site, and how often each page was opened. What your browser says about itself is looked at once, to leave out programs, and not kept. No visitor identifier | See what brings people here and what they read | Legitimate interest. The totals hold no personal data | No limit |
 | Your cookie choice: accepted or declined, the date and the version of the text. It is kept in your own browser, not on our server | Remember and prove your choice | Legal obligation and legitimate interest | 12 months |
 | Google Analytics: a random number for your browser, the address and title of the pages you open, what you click or scroll, the site you came from, your browser, device type and language, and your rough location | Count visits and see which pages people read | Consent only | Cookies: 12 months. Google keeps the data for each visitor for 14 months at most |
 
@@ -56,7 +57,7 @@ No analytics cookie is set before you consent. We show no advertising from other
 
 ## Which legitimate interests do we rely on?
 
-We rely on legitimate interest, article 6(1)(f), for two things. The first is server and security logs, to keep the site running and to stop abuse. The second is the affiliate click log, to measure our partnerships, which holds no personal data as built. We also keep consent records partly on this basis. You can object to any of these (see your rights below).
+We rely on legitimate interest, article 6(1)(f), for three things. The first is server and security logs, to keep the site running and to stop abuse. The second is the affiliate click log, to measure our partnerships, which holds no personal data as built. The third is the daily totals of visits, to see what brings people here. We also keep consent records partly on this basis. You can object to any of these (see your rights below).
 
 ## Who receives your data, and does it leave the European Economic Area?
 
