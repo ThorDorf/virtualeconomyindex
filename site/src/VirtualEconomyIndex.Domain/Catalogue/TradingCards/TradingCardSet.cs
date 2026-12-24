@@ -18,6 +18,15 @@ public sealed class TradingCardSet
     /// <summary>The number of versions with a price.</summary>
     public int VersionCount { get; set; }
 
+    /// <summary>The number of cards in <see cref="Cards"/>.</summary>
+    public int CardCount { get; set; }
+
+    /// <summary>What the cards cost together, each in its plain version, in United States dollars.</summary>
+    public decimal TotalPrice { get; set; }
+
+    /// <summary>The product identifier at TCGplayer of the most valuable card, or 0 when no card has a price.</summary>
+    public int TopProductIdentifier { get; set; }
+
     /// <summary>When the prices were read from the source.</summary>
     public DateTime PricedAtUtc { get; set; }
 }

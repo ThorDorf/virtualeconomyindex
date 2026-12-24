@@ -22,4 +22,14 @@ public sealed class TradingCardSetOptions
     /// <summary>The most valuable cards at the top of the page.</summary>
     [Range(1, 5)]
     public int FirstPictureCount { get; set; }
+
+    /// <summary>The other sets at the end of the page.</summary>
+    [Range(1, 24)]
+    public int OtherSetCount { get; set; }
+
+    /// <summary>Complete sets of reprints, whose cards carry the numbers of the sets they first stood in.</summary>
+    public IList<string> CompleteSetsWithOldNumbers { get; } = [];
+
+    /// <summary>The products whose picture the source does not have, as found by asking for each on 24 December 2026.</summary>
+    public HashSet<int> ProductsWithoutPicture { get; } = [];
 }

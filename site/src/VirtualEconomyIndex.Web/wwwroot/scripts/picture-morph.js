@@ -1,6 +1,6 @@
 /* size-budget-bytes: 800 */
 // The picture that is tapped grows into the large picture of the page it leads to. Browsers without page transitions just open the page.
-const parts = ".item-shelf__place, .item-card, .item-graph-tile, .game-start li, .item-wall__tile, .mover, .price-ladder__step, .item-worth__match";
+const parts = ".item-shelf__place, .item-card, .item-graph-tile, .game-start li, .database__rows li, .mover, .price-ladder__step, .item-worth__match";
 let tapped = [];
 
 const release = () => {
