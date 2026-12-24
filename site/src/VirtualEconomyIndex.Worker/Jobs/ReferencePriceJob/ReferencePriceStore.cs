@@ -459,7 +459,8 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
             rows.Add((reader.GetInt32(0), reader.GetString(1), reader.GetDecimal(2)));
         }
 
-        foreach (var variant in rows.GroupBy(row => (row.Variant, row.GameSlug)))
+        // One marketplace alone, perhaps the dearest region, does not speak louder than the imported sales.
+        foreach (var variant in rows.GroupBy(row => (row.Variant, row.GameSlug)).Where(variant => variant.Skip(1).Any() || !sales.ContainsKey(variant.Key.Variant)))
         {
             sales[variant.Key.Variant] = new SalePrice(variant.Key.GameSlug, SalePrice.Median(variant.Select(row => row.Price)));
         }

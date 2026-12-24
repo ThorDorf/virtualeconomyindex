@@ -40,8 +40,8 @@ public interface IReferencePriceStore
     Task RemoveOwnPricesAsync(IReadOnlyDictionary<int, decimal> highestPrices, DateTime nowUtc, CancellationToken cancellationToken);
 
     /// <summary>
-    /// What players lately paid for the variants of the range, in the games of <c>ReferencePrice:SalePrices</c>: the middle of the medians that the
-    /// marketplaces report, or else of the imported daily sales.
+    /// What players lately paid for the variants of the range, in the games of <c>ReferencePrice:SalePrices</c>: the middle of the medians that at
+    /// least two marketplaces report, or else of the imported daily sales, or else the only median.
     /// </summary>
     Task<IReadOnlyDictionary<int, SalePrice>> ReadSalePricesAsync(
         int firstVariantIdentifier,

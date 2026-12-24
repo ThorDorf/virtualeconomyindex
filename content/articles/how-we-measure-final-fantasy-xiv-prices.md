@@ -30,7 +30,7 @@ sources:
 disclosure: none
 ---
 
-Every Final Fantasy XIV price here is what players lately paid on the market board, in gil. We take the middle of the latest sales in four data centers, one for each region, and show the middle of them. The lowest offer in each data center stands below it. We read them every two hours.
+Every Final Fantasy XIV price here is what players lately paid on the market board, in gil. We take the middle of the latest sales in four data centers, one for each region, and show the middle of them. The lowest offer in each data center stands below it. We read them every three hours.
 
 {{items:most-expensive:dyes:3}}
 
