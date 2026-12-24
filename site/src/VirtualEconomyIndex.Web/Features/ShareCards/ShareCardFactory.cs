@@ -190,16 +190,21 @@ public sealed class ShareCardFactory(
         ArgumentNullException.ThrowIfNull(card);
         var panels = new List<ShareCardPanel>(card.TileCount);
 
-        // One after the other: a server with little memory holds one unpacked picture at a time.
-        foreach (var tile in card.Tiles)
+        // As many at once as are shown, because the one who asks waits a few seconds at most; the spare ones only when a picture is missing.
+        foreach (var tiles in card.Tiles.Chunk(card.TileCount))
         {
-            if (await pictureReader.ReadAsync(tile.ImageKey, ItemShareCardSvgRenderer.PictureSide, cancellationToken) is not { } picture)
+            var pictures = await Task.WhenAll(tiles.Select(tile => pictureReader.ReadAsync(tile.ImageKey, cancellationToken)));
+            foreach (var (tile, picture) in tiles.Zip(pictures))
             {
-                continue;
+                if (picture is null || panels.Count == card.TileCount)
+                {
+                    continue;
+                }
+
+                var hue = pictureColour.GetHueStep(tile.ImageKey) ?? 0;
+                panels.Add(new ShareCardPanel(picture, tile.Caption, tile.HasRisen, panels.Count == 0 ? hue : ApartFrom(panels[^1].HueStep, hue)));
             }
 
-            var hue = pictureColour.GetHueStep(tile.ImageKey) ?? 0;
-            panels.Add(new ShareCardPanel(picture, tile.Caption, tile.HasRisen, panels.Count == 0 ? hue : ApartFrom(panels[^1].HueStep, hue)));
             if (panels.Count == card.TileCount)
             {
                 break;
@@ -240,7 +245,7 @@ public sealed class ShareCardFactory(
             observedAtUtc,
             string.IsNullOrWhiteSpace(label) ? text["PriceNote"].Value : text["PriceNoteWithLabel", label].Value,
             pictureColour.GetHueStep(imageSourceUrl));
-        return card with { Picture = await pictureReader.ReadAsync(imageSourceUrl, ItemShareCardSvgRenderer.PictureSide, cancellationToken) };
+        return card with { Picture = await pictureReader.ReadAsync(imageSourceUrl, cancellationToken) };
     }
 
     private ShareCardModel Create(

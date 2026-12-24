@@ -11,6 +11,7 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Embeds;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -118,9 +119,16 @@ public sealed class StatisticsTopicModel(
             Metadata.StructuredData.Add(node);
         }
 
-        Metadata.OpenGraph.Card = new PageShareCard(frontMatter.Title, [new PageShareCardTile(Stage.ImageKey, Stage.Number)]);
+        Metadata.OpenGraph.Card = new PageShareCard(frontMatter.Title, await ShareCardTilesAsync(cancellationToken));
         return Page();
     }
+
+    /// <summary>The items on the page with their prices; a page about marketplaces has none and shows well-known items without a price.</summary>
+    private async Task<IEnumerable<PageShareCardTile>> ShareCardTilesAsync(CancellationToken cancellationToken) =>
+        Pictures.Rows is [var first, ..]
+            ? formatter.Priced(first.Items)
+            : (await statisticsQuery.GetMostExpensiveSkinsAsync(PageShareCard.DefaultTileCount, cancellationToken))
+                .Select(item => new PageShareCardTile(item.ImageSourceUrl));
 
     private async Task<EmbedOfferModel?> BuildChartOfferAsync(string? indexSlug, CancellationToken cancellationToken)
     {

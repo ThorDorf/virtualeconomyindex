@@ -8,6 +8,8 @@ namespace VirtualEconomyIndex.Web.Features.ShareCards;
 /// <summary>Turns what a page shows into the items of its share card.</summary>
 public static class ShareCardTiles
 {
+    private const decimal WholeAmountsFrom = 1000m;
+
     /// <summary>An item with its price.</summary>
     public static PageShareCardTile Priced(this IDisplayFormatter formatter, string? imageKey, decimal? price, string? currencyCode = null)
     {
@@ -19,7 +21,10 @@ public static class ShareCardTiles
     public static string FormatCardPrice(this IDisplayFormatter formatter, decimal price, string? currencyCode = null)
     {
         ArgumentNullException.ThrowIfNull(formatter);
-        return formatter.FormatCompactPrice(price >= 1000m ? decimal.Round(price) : price, currencyCode);
+        var text = formatter.FormatCompactPrice(price >= WholeAmountsFrom ? decimal.Round(price) : price, currencyCode);
+
+        // "$5,472" and "800M gp" instead of "$5,472.00" and "800.0M gp".
+        return price < WholeAmountsFrom ? text : text.Replace(".00", string.Empty, StringComparison.Ordinal).Replace(".0", string.Empty, StringComparison.Ordinal);
     }
 
     /// <summary>An item with its change in whole percent and an arrow.</summary>

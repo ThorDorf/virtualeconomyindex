@@ -32,10 +32,6 @@ public sealed class ShareCardSvgRenderer(IWebHostEnvironment environment) : ISha
     public string Render(ShareCardModel model)
     {
         ArgumentNullException.ThrowIfNull(model);
-        if (model.Picture is { } picture)
-        {
-            return ItemShareCardSvgRenderer.RenderItem(model, picture);
-        }
 
         var titleLines = BreakTitle(model.Title);
         var valueBaseline = titleLines.Count == 1 ? 306 : 356;

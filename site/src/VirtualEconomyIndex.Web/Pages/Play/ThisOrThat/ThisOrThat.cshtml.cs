@@ -154,7 +154,7 @@ public sealed class ThisOrThatModel(
         }
 
         Metadata.OpenGraph.Card = Questions.Count == 0 ? null : new PageShareCard(
-            text["Name"].Value,
+            text["ShareCardTitle"].Value,
             [new PageShareCardTile(Questions[0].First.Item.ImageSourceUrl), new PageShareCardTile(Questions[0].Second.Item.ImageSourceUrl)],
             2);
         FillMetadata(isStart);

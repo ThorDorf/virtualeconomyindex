@@ -71,8 +71,10 @@ public sealed partial class ShareCardModule : IFeatureModule, IEndpointModule
 
         return await DrawAsync(context, "image/png", async () =>
         {
-            var svg = context.RequestServices.GetRequiredService<IShareCardSvgRenderer>().Render(card);
-            return await Rasteriser(context).RenderPngAsync(svg, ShareCardSvgRenderer.Width, ShareCardSvgRenderer.Height, context.RequestAborted);
+            var drawing = card.Picture is { } picture
+                ? ItemShareCardRenderer.RenderItem(card, picture)
+                : new ShareCardDrawing(context.RequestServices.GetRequiredService<IShareCardSvgRenderer>().Render(card), []);
+            return await RasteriseAsync(context, drawing, asJpeg: false);
         });
     }
 
@@ -94,8 +96,7 @@ public sealed partial class ShareCardModule : IFeatureModule, IEndpointModule
                 return null;
             }
 
-            var svg = ItemShareCardSvgRenderer.RenderPage(card.Title, panels);
-            return await Rasteriser(context).RenderJpegAsync(svg, ShareCardSvgRenderer.Width, ShareCardSvgRenderer.Height, context.RequestAborted);
+            return await RasteriseAsync(context, ItemShareCardRenderer.RenderPage(card.Title, panels), asJpeg: true);
         });
     }
 
@@ -118,7 +119,9 @@ public sealed partial class ShareCardModule : IFeatureModule, IEndpointModule
         return cards.Find(pagePath);
     }
 
-    private static ISvgRasteriser Rasteriser(HttpContext context) => context.RequestServices.GetRequiredService<ISvgRasteriser>();
+    private static Task<byte[]> RasteriseAsync(HttpContext context, ShareCardDrawing drawing, bool asJpeg) => context.RequestServices
+        .GetRequiredService<ISvgRasteriser>()
+        .RenderAsync(drawing.Svg, ShareCardSvgRenderer.Width, ShareCardSvgRenderer.Height, drawing.Pictures, asJpeg, context.RequestAborted);
 
     /// <param name="context">The request.</param>
     /// <param name="contentType">The type of the picture.</param>

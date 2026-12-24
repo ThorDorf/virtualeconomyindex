@@ -1,27 +1,33 @@
 using System.Globalization;
 using System.Security;
 using System.Text;
+using VirtualEconomyIndex.Data.Imaging;
 using VirtualEconomyIndex.Web.Components.SparklineRendering;
-using VirtualEconomyIndex.Worker.Distribution.PriceNews;
 
 namespace VirtualEconomyIndex.Web.Components.ShareCard;
 
-/// <summary>One item of <see cref="ItemShareCardSvgRenderer.RenderPage"/>.</summary>
+/// <summary>The picture of an item as its source gave it.</summary>
+public sealed record ShareCardPicture(byte[] File, bool IsPixelArt);
+
+/// <summary>A share card before it is drawn: the document and the pictures over it.</summary>
+public sealed record ShareCardDrawing(string Svg, IReadOnlyList<RasterPicture> Pictures);
+
+/// <summary>One item of <see cref="ItemShareCardRenderer.RenderPage"/>.</summary>
 /// <param name="Picture">Its picture.</param>
 /// <param name="Caption">The price or the change; null leaves it out.</param>
 /// <param name="HasRisen">The arrow before the caption; null draws none.</param>
 /// <param name="HueStep">The colour of its panel.</param>
-public sealed record ShareCardPanel(ItemPicture Picture, string? Caption, bool? HasRisen, int HueStep);
+public sealed record ShareCardPanel(ShareCardPicture Picture, string? Caption, bool? HasRisen, int HueStep);
 
 /// <summary>
 /// The share cards with item pictures, in the look of the playable games: each item large on one flat bright colour. They are seen
 /// about 350 pixels wide between other messages, so nothing is smaller than a tenth of the height except the date.
 /// Sizes and colours are literal, because the output is a picture and not a page.
 /// </summary>
-public static class ItemShareCardSvgRenderer
+public static class ItemShareCardRenderer
 {
-    /// <summary>The longest side a picture is read at.</summary>
-    public const int PictureSide = 480;
+    /// <summary>A unit in words stands smaller behind its number, so that a price in the billions is still large.</summary>
+    private const double UnitShare = 0.56;
 
     private const int Width = ShareCardSvgRenderer.Width;
     private const int Height = ShareCardSvgRenderer.Height;
@@ -40,7 +46,7 @@ public static class ItemShareCardSvgRenderer
     private const string Logo = "<rect width=\"32\" height=\"32\" rx=\"7\" fill=\"#0071e3\"/><polyline points=\"7,22 13,15 19,19 25,9\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>";
 
     /// <summary>One to four items side by side and the name of the page below them.</summary>
-    public static string RenderPage(string title, IReadOnlyList<ShareCardPanel> panels)
+    public static ShareCardDrawing RenderPage(string title, IReadOnlyList<ShareCardPanel> panels)
     {
         ArgumentNullException.ThrowIfNull(title);
         ArgumentNullException.ThrowIfNull(panels);
@@ -53,13 +59,12 @@ public static class ItemShareCardSvgRenderer
 
         // The pictures of one card stand on one line, so the room for the captions is the same for all.
         var captionRoom = panels.Any(panel => panel.Caption is not null) ? CaptionRoom : 0;
-        svg.Append("<g filter=\"url(#shadow)\">");
+        var pictures = new List<RasterPicture>(panels.Count);
         for (var index = 0; index < panels.Count; index++)
         {
-            AppendPicture(svg, panels[index].Picture, index * panelWidth + PanelPadding, PanelPadding, panelWidth - 2 * PanelPadding, FootTop - 2 * PanelPadding - captionRoom);
+            pictures.Add(Place(panels[index].Picture, index * panelWidth + PanelPadding, PanelPadding, panelWidth - 2 * PanelPadding, FootTop - 2 * PanelPadding - captionRoom));
         }
 
-        svg.Append("</g>");
         for (var index = 0; index < panels.Count; index++)
         {
             if (panels[index].Caption is { } caption)
@@ -69,11 +74,11 @@ public static class ItemShareCardSvgRenderer
         }
 
         AppendFoot(svg, title, null);
-        return svg.Append("</svg>").ToString();
+        return new ShareCardDrawing(svg.Append("</svg>").ToString(), pictures);
     }
 
     /// <summary>One item: its picture on the left, the name, the price, the change and the line of the price on the right.</summary>
-    public static string RenderItem(ShareCardModel model, ItemPicture picture)
+    public static ShareCardDrawing RenderItem(ShareCardModel model, ShareCardPicture picture)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(picture);
@@ -81,23 +86,16 @@ public static class ItemShareCardSvgRenderer
         const int TextWidth = Width - Margin - TextLeft;
         const int LineTop = 350;
         const int LineHeight = 120;
-        const double UnitShare = 0.5;
 
         var svg = Start();
-        Append(svg, $"<rect width=\"{Width}\" height=\"{FootTop}\" fill=\"{ShareCardPalette.Bright(model.HueStep)}\"/><g filter=\"url(#shadow)\">");
-        AppendPicture(svg, picture, 40, 34, TextLeft - 40 - 44, FootTop - 68);
-        svg.Append("</g>");
+        Append(svg, $"<rect width=\"{Width}\" height=\"{FootTop}\" fill=\"{ShareCardPalette.Bright(model.HueStep)}\"/>");
 
         // A price that never moved draws no line, because it says nothing.
         var line = SparklineRenderer.Render(model.Closes.Distinct().Count() > 1 ? model.Closes : [], TextWidth, LineHeight);
 
-        // The unit in words stands smaller behind the number, so that a price in the billions is still large.
-        var space = model.ValueText.IndexOf(' ', StringComparison.Ordinal);
-        var (number, unit) = space < 0 ? (model.ValueText, string.Empty) : (model.ValueText[..space], model.ValueText[(space + 1)..]);
-        var size = Math.Min(116, (int)(TextWidth / (WidthOf(number) + (unit.Length == 0 ? 0 : (WidthOf(unit) + 0.3) * UnitShare))));
+        var size = FitPrice(model.ValueText, TextWidth, 116);
         var valueBaseline = (line.IsEmpty ? 260 : 150) + size / 3;
-        var unitMarkup = unit.Length == 0 ? string.Empty : string.Create(CultureInfo.InvariantCulture, $"<tspan font-size=\"{size * UnitShare:0.#}\" dx=\"{size * 0.16:0.#}\">{SecurityElement.Escape(unit)}</tspan>");
-        Append(svg, $"<text x=\"{TextLeft}\" y=\"{valueBaseline}\" font-size=\"{size}\" font-weight=\"600\">{SecurityElement.Escape(number)}{unitMarkup}</text>");
+        AppendPrice(svg, TextLeft, valueBaseline, size, model.ValueText);
         if (model is { ChangeText: { } change, ChangePercent: { } percent })
         {
             var baseline = valueBaseline + 78;
@@ -117,14 +115,13 @@ public static class ItemShareCardSvgRenderer
         }
 
         AppendFoot(svg, model.Title, model.DateText);
-        return svg.Append("</svg>").ToString();
+        return new ShareCardDrawing(svg.Append("</svg>").ToString(), [Place(picture, 40, 34, TextLeft - 40 - 44, FootTop - 68)]);
     }
 
     private static StringBuilder Start()
     {
-        var svg = new StringBuilder(512 * 1024);
-        Append(svg, $"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"{Width}\" height=\"{Height}\" viewBox=\"0 0 {Width} {Height}\" font-family=\"Inter\" fill=\"{ShareCardPalette.BrightInk}\">");
-        Append(svg, $"<defs><filter id=\"shadow\" filterUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"{Width}\" height=\"{Height}\"><feDropShadow dx=\"0\" dy=\"10\" stdDeviation=\"9\" flood-color=\"#000\" flood-opacity=\"0.28\"/></filter></defs>");
+        var svg = new StringBuilder(8192);
+        Append(svg, $"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{Width}\" height=\"{Height}\" viewBox=\"0 0 {Width} {Height}\" font-family=\"Inter\" fill=\"{ShareCardPalette.BrightInk}\">");
         return svg;
     }
 
@@ -136,7 +133,7 @@ public static class ItemShareCardSvgRenderer
         var right = Width - Margin - LogoSide - 28;
         if (note is not null)
         {
-            AppendText(svg, right, FootTop + 69, 30, 500, note, "end");
+            AppendText(svg, right, FootTop + 69, 30, 500, note, isRightAligned: true);
             right -= 210;
         }
 
@@ -160,17 +157,35 @@ public static class ItemShareCardSvgRenderer
     {
         const int ArrowRoom = 62;
         var baseline = FootTop - PanelPadding - 8;
-        var size = FitSize(caption, (int)width - (hasRisen is null ? 0 : ArrowRoom), CaptionSize);
-        if (hasRisen is not { } rises)
+        var arrowRoom = hasRisen is null ? 0 : ArrowRoom;
+        var size = FitPrice(caption, (int)width - arrowRoom, CaptionSize);
+        var left = centre - (arrowRoom + PriceWidthOf(caption) * size) / 2;
+        if (hasRisen is { } rises)
         {
-            AppendText(svg, centre, baseline, size, 600, caption, "middle");
-            return;
+            AppendArrow(svg, rises, left, baseline, 48);
         }
 
-        var left = centre - (ArrowRoom + WidthOf(caption) * size) / 2;
-        AppendArrow(svg, rises, left, baseline, 48);
-        AppendText(svg, left + ArrowRoom, baseline, size, 600, caption);
+        AppendPrice(svg, left + arrowRoom, baseline, size, caption);
     }
+
+    /// <summary>A price: the number, and behind it a unit such as "exalted" smaller.</summary>
+    private static void AppendPrice(StringBuilder svg, double left, double baseline, int size, string value)
+    {
+        var (number, unit) = SplitPrice(value);
+        AppendText(svg, left, baseline, size, 600, number, unit.Length == 0 ? string.Empty : string.Create(
+            CultureInfo.InvariantCulture, $"<tspan font-size=\"{size * UnitShare:0.#}\" dx=\"{size * 0.18:0.#}\">{SecurityElement.Escape(unit)}</tspan>"));
+    }
+
+    private static (string Number, string Unit) SplitPrice(string value) =>
+        value.IndexOf(' ', StringComparison.Ordinal) is var space and > 0 ? (value[..space], value[(space + 1)..]) : (value, string.Empty);
+
+    private static double PriceWidthOf(string value)
+    {
+        var (number, unit) = SplitPrice(value);
+        return WidthOf(number) + (unit.Length == 0 ? 0 : WidthOf(unit) * UnitShare + 0.18);
+    }
+
+    private static int FitPrice(string value, int width, int largest) => Math.Min(largest, (int)(width / PriceWidthOf(value)));
 
     private static void AppendArrow(StringBuilder svg, bool rises, double left, double baseline, int width)
     {
@@ -191,15 +206,19 @@ public static class ItemShareCardSvgRenderer
         _ => 0.66,
     });
 
-    private static void AppendPicture(StringBuilder svg, ItemPicture picture, double left, double top, double width, double height)
-    {
-        var scale = Math.Min(width / picture.Width, height / picture.Height);
-        var (shownWidth, shownHeight) = (picture.Width * scale, picture.Height * scale);
-        Append(svg, $"<image x=\"{left + (width - shownWidth) / 2:0.#}\" y=\"{top + (height - shownHeight) / 2:0.#}\" width=\"{shownWidth:0.#}\" height=\"{shownHeight:0.#}\" xlink:href=\"{picture.Address}\"/>");
-    }
+    private static RasterPicture Place(ShareCardPicture picture, double left, double top, double width, double height) =>
+        new(picture.File, left, top, width, height, picture.IsPixelArt);
 
-    private static void AppendText(StringBuilder svg, double x, double y, int size, int weight, string value, string anchor = "start") =>
-        Append(svg, $"<text x=\"{x:0.#}\" y=\"{y:0.#}\" font-size=\"{size}\" font-weight=\"{weight}\" text-anchor=\"{anchor}\">{SecurityElement.Escape(value)}</text>");
+    /// <param name="svg">The document.</param>
+    /// <param name="x">Where the text starts, or ends with <paramref name="isRightAligned"/>.</param>
+    /// <param name="y">The line it stands on.</param>
+    /// <param name="size">The size of the letters.</param>
+    /// <param name="weight">Their weight.</param>
+    /// <param name="value">The text.</param>
+    /// <param name="ending">Markup behind the text, inside the same element.</param>
+    /// <param name="isRightAligned">Whether it ends at <paramref name="x"/>.</param>
+    private static void AppendText(StringBuilder svg, double x, double y, int size, int weight, string value, string ending = "", bool isRightAligned = false) =>
+        Append(svg, $"<text x=\"{x:0.#}\" y=\"{y:0.#}\" font-size=\"{size}\" font-weight=\"{weight}\" text-anchor=\"{(isRightAligned ? "end" : "start")}\">{SecurityElement.Escape(value)}{ending}</text>");
 
     private static void Append(StringBuilder svg, FormattableString value) => svg.Append(value.ToString(CultureInfo.InvariantCulture));
 }

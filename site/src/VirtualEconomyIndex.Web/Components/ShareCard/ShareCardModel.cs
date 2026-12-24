@@ -1,5 +1,3 @@
-using VirtualEconomyIndex.Worker.Distribution.PriceNews;
-
 namespace VirtualEconomyIndex.Web.Components.ShareCard;
 
 /// <summary>What a share card shows. It has no field for a person or an account.</summary>
@@ -25,4 +23,4 @@ public sealed record ShareCardModel(
     string SourceNote,
     int? HueStep,
     IReadOnlyList<bool>? Marks = null,
-    ItemPicture? Picture = null);
+    ShareCardPicture? Picture = null);

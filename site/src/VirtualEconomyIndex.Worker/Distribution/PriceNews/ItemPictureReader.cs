@@ -14,6 +14,12 @@ internal sealed class ItemPictureReader(IHttpClientFactory clients) : IItemPictu
 
     public async Task<ItemPicture?> ReadAsync(string? address, int side, bool hasPixels, CancellationToken cancellationToken)
     {
+        using var picture = await DownloadAsync(address, cancellationToken).ConfigureAwait(false) is { } bytes ? SKBitmap.Decode(bytes) : null;
+        return picture is null ? null : CutOut(picture, side, hasPixels);
+    }
+
+    public async Task<byte[]?> DownloadAsync(string? address, CancellationToken cancellationToken)
+    {
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
         {
             return null;
@@ -25,26 +31,18 @@ internal sealed class ItemPictureReader(IHttpClientFactory clients) : IItemPictu
         }
 
         using var client = clients.CreateClient(HttpClientName);
-        byte[] bytes;
         try
         {
-            bytes = await client.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
+            var bytes = await client.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
+            return SKBitmap.DecodeBounds(bytes).IsEmpty ? null : bytes;
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
             return null;
         }
-
-        return Read(bytes, side, hasPixels ? LargestPixelStep : null);
     }
 
-    public ItemPicture? Read(byte[] picture, int side, int? largestPixelStep)
-    {
-        using var bitmap = SKBitmap.Decode(picture);
-        return bitmap is null ? null : CutOut(bitmap, side, largestPixelStep);
-    }
-
-    private static ItemPicture? CutOut(SKBitmap picture, int side, int? largestPixelStep)
+    private static ItemPicture? CutOut(SKBitmap picture, int side, bool hasPixels)
     {
         var (left, top, right, bottom) = (picture.Width, picture.Height, -1, -1);
         for (var y = 0; y < picture.Height; y++)
@@ -66,9 +64,9 @@ internal sealed class ItemPictureReader(IHttpClientFactory clients) : IItemPictu
         using var part = new SKBitmap();
         picture.ExtractSubset(part, new SKRectI(left, top, right + 1, bottom + 1));
         var scale = (double)side / Math.Max(part.Width, part.Height);
-        scale = largestPixelStep is { } largest ? Math.Clamp(Math.Floor(scale), 1, largest) : scale;
+        scale = hasPixels ? Math.Clamp(Math.Floor(scale), 1, LargestPixelStep) : scale;
         var size = new SKImageInfo((int)(part.Width * scale), (int)(part.Height * scale));
-        using var enlarged = part.Resize(size, largestPixelStep is not null ? new SKSamplingOptions(SKFilterMode.Nearest) : new SKSamplingOptions(SKCubicResampler.Mitchell));
+        using var enlarged = part.Resize(size, hasPixels ? new SKSamplingOptions(SKFilterMode.Nearest) : new SKSamplingOptions(SKCubicResampler.Mitchell));
         using var encoded = enlarged.Encode(SKEncodedImageFormat.Png, 100);
         return new ItemPicture("data:image/png;base64," + Convert.ToBase64String(encoded.AsSpan()), size.Width, size.Height);
     }

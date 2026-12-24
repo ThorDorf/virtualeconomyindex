@@ -12,11 +12,8 @@ public interface IItemPictureReader
     /// <param name="cancellationToken">Stops the reading.</param>
     Task<ItemPicture?> ReadAsync(string? address, int side, bool hasPixels, CancellationToken cancellationToken);
 
-    /// <summary>The same for a picture that is already here; null when it cannot be read or is empty.</summary>
-    /// <param name="picture">The file as the source gave it.</param>
-    /// <param name="side">The longest side in the card.</param>
-    /// <param name="largestPixelStep">For pixel art, the most whole steps it is enlarged by; null for every other picture.</param>
-    ItemPicture? Read(byte[] picture, int side, int? largestPixelStep);
+    /// <summary>The file as the source gives it; null when there is none or it is no picture.</summary>
+    Task<byte[]?> DownloadAsync(string? address, CancellationToken cancellationToken);
 }
 
 /// <param name="Address">The picture itself as a data address for an SVG.</param>
