@@ -327,6 +327,11 @@
   color: var(--color-ink);
 }
 
+/* An unchanged price has no colour of its own that can be read on the coloured ground. */
+.item-front .price-display__change--neutral {
+  color: var(--color-ink);
+}
+
 .item-front .freshness-badge {
   display: none;
 }
