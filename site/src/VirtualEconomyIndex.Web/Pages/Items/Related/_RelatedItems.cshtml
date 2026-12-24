@@ -1,7 +1,35 @@
 @model VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsSection> Text
+@inject VirtualEconomyIndex.Web.Features.Images.IItemPictureColour PictureColour
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@{
+  // Where every step is an AK-47, the heading says so.
+  var hasKinds = Model.Shelf.Select(step => step.Kind).Distinct().Count() > 1;
+}
+<require-style name="item-next" />
 <section class="page-section item-next" aria-labelledby="related-items-heading">
-  <h2 class="@(Model.Groups.Count > 0 ? "visually-hidden" : null)" id="related-items-heading">@Model.Heading</h2>
+  <h2 id="related-items-heading">@(Model.Ladder?.Heading ?? Model.Heading)</h2>
+  @if (Model.Ladder is not null)
+  {
+    <ol class="price-ladder">
+      @foreach (var step in Model.Ladder.Steps)
+      {
+        <li><a class="price-ladder__step" href="@step.Url" aria-current="@(step.IsCurrent ? "page" : null)">
+          @if (!string.IsNullOrEmpty(step.ImageKey))
+          {
+            <span class="price-ladder__picture" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(step.ImageKey, Model.GameSlug))"><item-image image-key="@step.ImageKey" alt="" size="128" /></span>
+          }
+          <span class="price-ladder__name">@if (step.Kind is not null)
+            {<span class="@(hasKinds ? "price-ladder__kind" : "visually-hidden")">@step.Kind </span>}@step.Name</span>
+          <strong class="numeric">@step.PriceText</strong>
+        </a></li>
+      }
+    </ol>
+    @if (Model.Ladder.All is not null)
+    {
+      <a class="price-ladder__all" href="@Model.Ladder.All.Path">@Model.Ladder.All.Text</a>
+    }
+  }
   @foreach (var group in Model.Groups)
   {
     @if (group.Cards.Count > 0)
@@ -14,11 +42,9 @@
       <vc:item-grid items="@group.Items" heading="@group.Heading" heading-level="3" maximum-columns="4" />
     }
   }
-  <div class="item-next__end">
-    <partial name="~/Pages/Items/Surprise/_SurpriseMeLink.cshtml" model="Model.GameSlug" />
-    @if (Model.Groups.Any(group => group.Items.Any(item => item.ChangePercent is not null)))
-    {
-      <p class="item-grid-period">@Text["ChangePeriod"]</p>
-    }
-  </div>
+  @if (Model.More.Count > 0)
+  {
+    <div class="item-next__more"><vc:choice-control label="@Text["More"].Value" items="@Model.More" /></div>
+  }
+  <partial name="~/Pages/Items/Surprise/_SurpriseMeLink.cshtml" model="Model.GameSlug" />
 </section>
