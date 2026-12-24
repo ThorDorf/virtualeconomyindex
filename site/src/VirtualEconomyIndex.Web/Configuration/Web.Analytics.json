@@ -22,6 +22,8 @@
         "crawler",
         "spider"
       ],
+      "ComparableFrom": "2026-12-25",
+      "GraphDays": 14,
       "NoAddressSource": "Typed, bookmarked or from an app",
       "HiddenAddressSource": "A site that hides its address",
       "Sources": [

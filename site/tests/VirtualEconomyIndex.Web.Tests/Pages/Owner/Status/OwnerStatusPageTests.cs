@@ -78,7 +78,7 @@ public sealed class OwnerStatusPageTests
         var document = await OwnerStatusTestHost.ParseAsync(pageResponse);
 
         Assert.Equal(HttpStatusCode.SeeOther, signInResponse.StatusCode);
-        Assert.Equal(OwnerStatusTestHost.Path, signInResponse.Headers.Location?.OriginalString);
+        Assert.Equal("/owner/visitors/", signInResponse.Headers.Location?.OriginalString);
         Assert.StartsWith("owner-key=" + OwnerKeyCookie.CreateValue(OwnerStatusTestHost.OwnerKey), cookie, StringComparison.Ordinal);
         Assert.DoesNotContain(OwnerStatusTestHost.OwnerKey, cookie, StringComparison.Ordinal);
         Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);

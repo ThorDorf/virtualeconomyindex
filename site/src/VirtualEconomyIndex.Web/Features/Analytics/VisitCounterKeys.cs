@@ -27,6 +27,9 @@ public static class VisitCounterKeys
     /// <summary>Visits by ourselves (<see cref="OwnVisitCookie"/>). They are in no other number of the estimate.</summary>
     public const string LeftOutOwn = "VisitLeftOut:Own";
 
+    /// <summary><see cref="LeftOutPrograms"/> by what gave the program away.</summary>
+    public static string LeftOutProgramsBy(ProgramReason reason) => LeftOutPrograms + ":" + reason;
+
     /// <summary>The start of every <see cref="LandedOn"/> key.</summary>
     public const string LandedPrefix = "VisitLanded:";
 
