@@ -18,6 +18,7 @@
       "MinimumCardsPerSet": 5,
       "MinimumPriceUnitedStatesDollars": 3.00,
       "DaysAfterRelease": 7,
+      "CompleteSetsReleasedFrom": "2026-01-30",
       "FinishOrder": [ "Normal", "Holofoil", "Unlimited", "Unlimited Holofoil", "Reverse Holofoil", "1st Edition", "1st Edition Holofoil" ],
       "SealedProductMinimumPriceUnitedStatesDollars": 5.00,
       "GroupsThatAreNoSet": [ "Miscellaneous Cards & Products", "Prize Pack Series Cards" ],

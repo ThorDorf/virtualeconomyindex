@@ -1,0 +1,53 @@
+@model VirtualEconomyIndex.Web.Pages.TradingCardSets.TradingCardSetPage
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Pages.TradingCardSets
+@inject Microsoft.Extensions.Localization.IStringLocalizer<TradingCardSetPage> Text
+<require-style name="trading-card-set-page" />
+<vc:stage content="@Model.Stage" />
+<dl class="card-set-figures">
+  @foreach (var figure in Model.Figures)
+  {
+    <div><dt>@figure.Label</dt><dd class="numeric">@figure.Price</dd></div>
+  }
+</dl>
+<section class="page-section" aria-labelledby="card-set-heading">
+  <div class="card-set-head">
+    <h2 id="card-set-heading">@Text["AllCards", Model.Cards.Count]</h2>
+    <vc:choice-control label="@Text["OrderLabel"].Value" items="@Model.Orders" />
+  </div>
+  <ul class="card-set">
+    @foreach (var card in Model.Cards)
+    {
+      <li>
+        <img src="@card.Picture.Url" srcset="@card.Picture.SourceSet" sizes="auto, (width >= 64rem) 9rem, (width >= 40rem) 18vw, 29vw" width="287" height="400" loading="lazy" decoding="async" alt="">
+        <span class="card-set__price numeric">@card.Price</span>
+        <span class="card-set__name">@if (card.Url is null)
+          {@card.Name}
+          else
+          {<a href="@card.Url">@card.Name</a>}</span>
+        <span class="card-set__number numeric">@card.Number</span>
+      </li>
+    }
+  </ul>
+</section>
+<vc:trading-card-set-worth game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" category-name="@Model.Name" heading="@Text["PastDays"].Value" />
+@if (Model.OtherSets.Count > 0)
+{
+  <section class="page-section" aria-labelledby="card-set-others-heading">
+    <h2 id="card-set-others-heading">@Text["OtherSets"]</h2>
+    <ul class="card-set-others">
+      @foreach (var other in Model.OtherSets)
+      {
+        <li>
+          <a href="@other.Url" data-item-tint="@ItemTintColour.AttributeValue(other.Hue)">
+            <img src="@other.Picture.Url" srcset="@other.Picture.SourceSet" sizes="auto, 9rem" width="287" height="400" loading="lazy" decoding="async" alt="">
+            <span class="card-set-others__name">@other.Name</span>
+            <span class="card-set-others__price numeric">@other.Price</span>
+            <span class="numeric">@other.CardCount</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
+<p class="card-set-source">@Text["SourceNotice"]</p>
