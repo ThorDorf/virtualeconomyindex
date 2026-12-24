@@ -44,9 +44,13 @@
             }
             <ol class="my-items__steps">
                 <li>
-                    @text["BringOpen"]
+                    @text[bringing.SteamIdentifier is null ? "BringNumber" : "BringOpen"]
                     <span class="my-items__games">
-                        @foreach (var game in Model.MissingGames)
+                        @if (bringing.SteamIdentifier is null)
+                        {
+                            <a class="my-items__button" href="@Model.NumberAddress" rel="noopener noreferrer" target="_blank">@text["BringNumberLink"]</a>
+                        }
+                        else foreach (var game in Model.MissingGames)
                         {
                             <a class="my-items__button" href="@Model.AddressOf(game)" rel="noopener noreferrer" target="_blank">@text["Game." + game]</a>
                         }
@@ -57,7 +61,7 @@
             </ol>
             <form class="my-items__form" method="post" action="@MySteamItemsPaths.Page?result=@bringing.Token&amp;own=1" data-enhance="bring-items">
                 <textarea class="my-items__field my-items__field--text" id="my-items-text" name="@MySteamItemsModel.TextField" autocomplete="off" spellcheck="false" required></textarea>
-                <button class="my-items__button" type="submit">@text["Submit"]</button>
+                <button class="my-items__button" type="submit">@text[bringing.SteamIdentifier is null ? "Next" : "Submit"]</button>
             </form>
             <p class="my-items__note">@text["BringPrivacy"]</p>
         </div>
@@ -69,7 +73,7 @@
         <div class="my-items__line" data-enhance="steam-line" data-place-url="@MySteamItemsPaths.Place(read.Token)" data-result-url="@(MySteamItemsPaths.Page)?result=@read.Token" data-ask-seconds="@Model.AskSeconds" data-game-from-seconds="@Model.GameFromSeconds" data-game-url="@HigherOrLowerPaths.Default" data-next="@text["PlaceNext"]" data-nth="@text["PlaceNth"]" data-soon="@text["WaitSoon"]" data-minute="@text["WaitMinute"]" data-minutes="@text["WaitMinutes"]" data-own-from-seconds="@Model.OwnItemsFromSeconds">
             <h1 class="my-items__heading" data-place>@(Model.Place == 1 ? text["PlaceNext"] : text["PlaceNth", Model.Place])</h1>
             <p class="my-items__lead" data-wait role="status">@(Model.Seconds < 45 ? text["WaitSoon"] : Model.Seconds < 90 ? text["WaitMinute"] : text["WaitMinutes", (int)Math.Ceiling(Model.Seconds / 60.0)])</p>
-            <p data-own hidden="@(read.SteamIdentifier is null || Model.Seconds < Model.OwnItemsFromSeconds)"><a class="my-items__link" href="?result=@read.Token&amp;own=1" rel="nofollow">@text["Bring"]</a></p>
+            <p data-own hidden="@(Model.Seconds < Model.OwnItemsFromSeconds)"><a class="my-items__link" href="?result=@read.Token&amp;own=1" rel="nofollow">@text["Bring"]</a></p>
             <noscript><p><a class="my-items__link" href="@HigherOrLowerPaths.Default" target="_blank">@text["PlayMeanwhile"]</a></p></noscript>
         </div>
         <div class="my-items__game" data-game hidden></div>

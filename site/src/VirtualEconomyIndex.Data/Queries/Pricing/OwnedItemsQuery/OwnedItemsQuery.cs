@@ -44,6 +44,7 @@ internal sealed class OwnedItemsQuery(
                         item.ImageSourceUrl,
                         CategoryPath = item.Category!.Path,
                         Price = price.Price!.Value,
+                        CheapestPrice = price.LowestPrice ?? price.Price!.Value,
                         variant.Slug,
                         IsDefault = item.DefaultVariantIdentifier == variant.Identifier,
                         PagePath = context.Set<PageIndexState>()
@@ -75,6 +76,7 @@ internal sealed class OwnedItemsQuery(
                     row.PagePath,
                     row.PagePath is null || row.IsDefault || string.IsNullOrEmpty(row.Slug) ? row.PagePath : $"{row.PagePath}{row.Slug}/",
                     row.Price,
+                    row.CheapestPrice,
                     startPrices.TryGetValue(row.Identifier, out var startPrice) ? startPrice : null,
                     [.. offers[row.Identifier]]));
             }

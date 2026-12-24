@@ -55,17 +55,20 @@
   <data name="BringOpen" xml:space="preserve"><value>Open your items on Steam.</value></data>
   <data name="BringCopy" xml:space="preserve"><value>Select all of the text and copy it.</value></data>
   <data name="BringPaste" xml:space="preserve"><value>Paste it here.</value></data>
-  <data name="BringPrivacy" xml:space="preserve"><value>The text lists your items, nothing else. Easiest on a computer.</value></data>
+  <data name="BringPrivacy" xml:space="preserve"><value>We only look for your Steam number and your items. Easiest on a computer.</value></data>
   <data name="Game.cs2" xml:space="preserve"><value>Counter-Strike 2</value></data>
   <data name="Game.rust" xml:space="preserve"><value>Rust</value></data>
   <data name="Game.dota2" xml:space="preserve"><value>Dota 2</value></data>
   <data name="Game.tf2" xml:space="preserve"><value>Team Fortress 2</value></data>
   <data name="Problem.TextInvalid" xml:space="preserve"><value>That is not the whole text. Select everything on the page Steam opened, copy it and paste it again.</value></data>
   <data name="Problem.NoItems" xml:space="preserve"><value>There is nothing from Counter-Strike 2, Rust, Dota 2 or Team Fortress 2 in this inventory.</value></data>
-  <data name="Basis" xml:space="preserve"><value>Each piece sold at today’s price, after the fee of the marketplace that leaves you the most: {0}. Paying the money out can cost more, and many copies at once sell for less.</value></data>
+  <data name="Basis" xml:space="preserve"><value>Each piece sold at today’s cheapest offer, after the fee of the marketplace that leaves you the most: {0}. Paying the money out can cost more, and many copies at once sell for less.</value></data>
   <data name="Unsold" xml:space="preserve"><value>{0} more pieces have a price but no marketplace whose fee we know, so they are not counted.</value></data>
   <data name="UnsoldOne" xml:space="preserve"><value>One more piece has a price but no marketplace whose fee we know, so it is not counted.</value></data>
   <data name="NoCash" xml:space="preserve"><value>not counted</value></data>
   <data name="At" xml:space="preserve"><value>at {0}</value></data>
   <data name="PiecesAt" xml:space="preserve"><value>{0} pieces, {1} at {2}</value></data>
+  <data name="BringNumber" xml:space="preserve"><value>First we need your Steam number. Open this page.</value></data>
+  <data name="BringNumberLink" xml:space="preserve"><value>My Steam number</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
 </root>

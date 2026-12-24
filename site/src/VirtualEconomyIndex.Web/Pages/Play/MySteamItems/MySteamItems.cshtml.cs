@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
@@ -23,7 +24,7 @@ namespace VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
 [IgnoreAntiforgeryToken]
 [RequestFormLimits(ValueLengthLimit = MaximumTextLength, KeyLengthLimit = 1024)]
 [RequestSizeLimit(2 * MaximumTextLength)]
-public sealed class MySteamItemsModel(
+public sealed partial class MySteamItemsModel(
     MySteamItemsStore store,
     MySteamItemsLine line,
     MySteamItemsPrices prices,
@@ -74,11 +75,14 @@ public sealed class MySteamItemsModel(
         .Select(fee => string.Create(CultureInfo.InvariantCulture, $"{fee.Name} {fee.Percent:0.##}%")));
 
     /// <summary>The games that are not in the picture yet: all of a player who brings the items, none of one who was read whole.</summary>
-    public IReadOnlyList<string> MissingGames => Read is null || Read.SteamIdentifier is null
+    public IReadOnlyList<string> MissingGames => Read is null
         ? []
         : [.. (Read.GameSlugs ?? [.. options.Value.GameSlugs]).Except(Read.Games.Select(game => game.GameSlug))];
 
     public int OwnItemsFromSeconds => options.Value.OwnItemsFromSeconds;
+
+    /// <summary>Where the 17 digits of a profile with a name of its own stand; without them there is no address of the inventory.</summary>
+    public string NumberAddress => $"https://steamcommunity.com/id/{Read!.Profile!.ProfileName}?xml=1";
 
     /// <summary>Where the player sees the own inventory as text.</summary>
     public string AddressOf(string gameSlug) => inventoryText.Address(Read!.SteamIdentifier!, gameSlug);
@@ -202,9 +206,9 @@ public sealed class MySteamItemsModel(
 
         if (line.IsFull)
         {
-            // Who gave the 17 digits can still bring the items along.
+            // The visitor can still bring the items along.
             Problem = "LineFull";
-            Read = profile.SteamIdentifier is null ? null : store.Add(profile, MySteamItemsState.LineFull);
+            Read = store.Add(profile, MySteamItemsState.LineFull);
             return Page();
         }
 
@@ -230,6 +234,18 @@ public sealed class MySteamItemsModel(
             return Page();
         }
 
+        if (Read.SteamIdentifier is null)
+        {
+            if (NumberPattern().Match(InventoryText!) is not { Success: true } number)
+            {
+                Problem = "TextInvalid";
+                return Page();
+            }
+
+            Read.SteamIdentifier = number.Value;
+            return SeeOther($"{MySteamItemsPaths.Page}?result={Read.Token}&own=1");
+        }
+
         if (inventoryText.Read(InventoryText) is not { } brought)
         {
             Problem = "TextInvalid";
@@ -245,6 +261,9 @@ public sealed class MySteamItemsModel(
         reader.Finish(added);
         return SeeOther($"{MySteamItemsPaths.Page}?result={added.Token}");
     }
+
+    [GeneratedRegex("7656[0-9]{13}", RegexOptions.CultureInvariant)]
+    private static partial Regex NumberPattern();
 
     private bool IsEnabled => configuration.GetValue<bool>(MySteamItemsOptions.EnabledKey);
 

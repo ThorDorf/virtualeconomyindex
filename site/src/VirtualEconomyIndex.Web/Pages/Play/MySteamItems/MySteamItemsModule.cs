@@ -56,7 +56,7 @@ public sealed class MySteamItemsModule : IFeatureModule, IEndpointModule
             }
 
             var (place, seconds) = line.GetPlace(read);
-            return Results.Json(new { isReady = false, place, seconds, isKnown = read.GameSlugs is not null });
+            return Results.Json(new { isReady = false, place, seconds });
         }).AllowAnonymous().WithDisplayName("My Steam items: place in the line");
 
         void MapPicture(string route, bool isWide, Func<HttpContext, Task<MySteamItemsCard?>> read) => endpoints

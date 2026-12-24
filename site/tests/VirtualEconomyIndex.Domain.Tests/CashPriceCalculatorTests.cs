@@ -7,13 +7,13 @@ public sealed class CashPriceCalculatorTests
     [Fact]
     public void TakesTheMarketplaceThatLeavesTheMost()
     {
-        var best = CashPriceCalculator.Best(10m, [new("Low fee", 9.8m, 2m), new("High fee", 10m, 8m), new("Unknown fee", 11m, null)]);
+        var best = CashPriceCalculator.Best(10m, [new("Low fee", 10.5m, 2m), new("High fee", 10m, 8m), new("Unknown fee", 10m, null)]);
 
-        Assert.Equal(new CashPriceResult("Low fee", 9.60m), best);
+        Assert.Equal(new CashPriceResult("Low fee", 9.80m), best);
     }
 
     [Fact]
-    public void AnOfferFarAboveOurPriceCountsOnlyUpToIt() =>
+    public void ADearOfferCountsOnlyUpToTheCheapest() =>
         Assert.Equal(9.80m, CashPriceCalculator.Best(10m, [new("Joke", 5000m, 2m)])?.Amount);
 
     [Theory]

@@ -5,17 +5,17 @@ public static class CashPriceCalculator
 {
     /// <summary>
     /// The best marketplace for the seller and what is left there after its fee; null when no fee is known. An offer above
-    /// <paramref name="referencePrice"/> counts only up to it: the highest of several offers is often one that nobody buys. The fee
-    /// is rounded up to the cent, as marketplaces do, so a piece that costs a cent brings nothing.
+    /// <paramref name="cheapestPrice"/> counts only up to it: nobody pays more where the same item is cheaper elsewhere.
+    /// The fee is rounded up to the cent, as marketplaces do, so a piece that costs a cent brings nothing.
     /// </summary>
-    /// <param name="referencePrice">Our own price of the item.</param>
+    /// <param name="cheapestPrice">The cheapest offer of the item on any marketplace.</param>
     /// <param name="offers">The cheapest offer of each marketplace with the highest fee it takes from a seller, or null when that is not known.</param>
-    public static CashPriceResult? Best(decimal referencePrice, IEnumerable<CashPriceOffer> offers)
+    public static CashPriceResult? Best(decimal cheapestPrice, IEnumerable<CashPriceOffer> offers)
     {
         ArgumentNullException.ThrowIfNull(offers);
         return offers
             .Where(offer => offer.SellerFeePercent is not null)
-            .Select(offer => new CashPriceResult(offer.MarketplaceName, Left(Math.Min(referencePrice, offer.Price), offer.SellerFeePercent!.Value)))
+            .Select(offer => new CashPriceResult(offer.MarketplaceName, Left(Math.Min(cheapestPrice, offer.Price), offer.SellerFeePercent!.Value)))
             .OrderByDescending(result => result.Amount)
             .ThenBy(result => result.MarketplaceName, StringComparer.Ordinal)
             .FirstOrDefault();

@@ -10,6 +10,7 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 /// <param name="PagePath">The address of its page, or null when it has none.</param>
 /// <param name="VariantPath">The address of this variant, or that of the item for its default variant; null when it has none.</param>
 /// <param name="Price">Today's reference price.</param>
+/// <param name="CheapestPrice">The cheapest offer behind that price: what a buyer has to pay today.</param>
 /// <param name="StartPrice">The middle one of the closes at the start of the period, so that one odd day does not count; null without a close.</param>
 /// <param name="Offers">The cheapest offer of each marketplace that is shown and up to date.</param>
 public sealed record OwnedItemReadModel(
@@ -21,6 +22,7 @@ public sealed record OwnedItemReadModel(
     string? PagePath,
     string? VariantPath,
     decimal Price,
+    decimal CheapestPrice,
     decimal? StartPrice,
     IReadOnlyList<OwnedItemOffer> Offers);
 

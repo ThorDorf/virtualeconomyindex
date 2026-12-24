@@ -33,7 +33,7 @@ public sealed class MySteamItemsPrices(
             {
                 var name = HigherOrLowerItemName.Of(item.ItemName, item.VariantLabel, item.CategoryPath);
                 var best = CashPriceCalculator.Best(
-                    item.Price,
+                    item.CheapestPrice,
                     item.Offers.Select(offer => new CashPriceOffer(offer.MarketplaceName, offer.Price, cashFees.GetValueOrDefault(offer.ConnectorName))));
                 items.Add(new MySteamItemsItem(
                     item.VariantIdentifier, name.Title, name.Kind, item.ImageSourceUrl, item.PagePath, quantity, item.Price, item.StartPrice, best?.Amount, best?.MarketplaceName, item.VariantPath));
