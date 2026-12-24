@@ -57,4 +57,11 @@
   <data name="OneLess" xml:space="preserve"><value>One less: {0}</value></data>
   <data name="SteamLead" xml:space="preserve"><value>Playing on Steam? Your items fill in by themselves.</value></data>
   <data name="Steam" xml:space="preserve"><value>Add my Steam items</value></data>
+  <data name="EmailsHeading" xml:space="preserve"><value>Email me when my items move</value></data>
+  <data name="EmailsLead" xml:space="preserve"><value>{0} or more in a day. At most one email a day.</value></data>
+  <data name="EmailsAddress" xml:space="preserve"><value>Email address</value></data>
+  <data name="EmailsStart" xml:space="preserve"><value>Turn on</value></data>
+  <data name="EmailsOn" xml:space="preserve"><value>Emails are on</value></data>
+  <data name="EmailsOnLead" xml:space="preserve"><value>When an item moves {0} or more in a day, one email goes to</value></data>
+  <data name="EmailsStop" xml:space="preserve"><value>Turn off</value></data>
 </root>

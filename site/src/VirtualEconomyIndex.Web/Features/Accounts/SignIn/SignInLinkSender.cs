@@ -1,11 +1,12 @@
 using VirtualEconomyIndex.Data.AccountServices.NotificationOutbox;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
+using VirtualEconomyIndex.Web.Features.Accounts.MoveEmails;
 
 namespace VirtualEconomyIndex.Web.Features.Accounts.SignIn;
 
 /// <summary>Sends a sign-in link with the alert it carries, and remembers it in this browser.</summary>
-public sealed class SignInLinkSender(IMagicLinkService magicLinkService, IAlertService alertService, AlertText alertText, SignInRequestCookie cookie)
+public sealed class SignInLinkSender(IMagicLinkService magicLinkService, IAlertService alertService, AlertText alertText, MoveEmailService moveEmailService, SignInRequestCookie cookie)
 {
     /// <summary>False when the address or the visitor asked too often.</summary>
     public async Task<bool> SendAsync(SignInRequest request, HttpContext httpContext)
@@ -21,6 +22,11 @@ public sealed class SignInLinkSender(IMagicLinkService magicLinkService, IAlertS
                 item.DisplayName,
                 alertText.Condition(choice, threshold, draft.PriceBasis, item.CurrencyCode),
                 ItemDrawing.RealPicture(item.ImageSourceUrl));
+        }
+
+        else if (await moveEmailService.FindAskAsync(request.ReturnPath, httpContext.RequestAborted) is { } ask)
+        {
+            alert = new MagicLinkAlert(ask.Names, ask.Condition, ItemDrawing.RealPicture(ask.FirstItem.ImageSourceUrl));
         }
 
         if (!await magicLinkService.RequestAsync(request.Address, request.ReturnPath, alert, httpContext))

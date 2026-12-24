@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Web.Features.Accounts;
+using VirtualEconomyIndex.Web.Features.Accounts.MoveEmails;
 using VirtualEconomyIndex.Web.Features.Accounts.Scene;
 using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
 
@@ -19,7 +20,8 @@ public sealed class SignInModel(SignInLinkSender linkSender, AccountSceneBuilder
 
     /// <summary>What the visitor came for, which the heading names.</summary>
     public string Purpose =>
-        ReturnPath.StartsWith(Watchlist.IndexModel.PagePath, StringComparison.Ordinal) ? "Watchlist"
+        MoveEmailRequest.FromReturnPath(ReturnPath) is not null ? "MoveEmails"
+        : ReturnPath.StartsWith(Watchlist.IndexModel.PagePath, StringComparison.Ordinal) ? "Watchlist"
         : ReturnPath.StartsWith(AccountPaths.DataKey, StringComparison.Ordinal) ? "DataKey"
         : "Account";
 
