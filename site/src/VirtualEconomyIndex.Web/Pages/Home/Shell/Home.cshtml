@@ -2,26 +2,12 @@
 @model VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel
 @using System.Globalization
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Pages.Home.Shell
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel> Text
-@inject IDisplayFormatter Format
 @inject IEnumerable<VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.DailyGame> DailyGames
-@functions {
-    /// <summary>"$12,345.67" fits beside the item in the large size; "34,621,369,062 gp" does not.</summary>
-    private const int LongPriceLength = 10;
-
-    /// <summary>The line of a star in a box of 1000 by 100; it ends short of the edge, where the dot stands.</summary>
-    private static string PointsOf(HomeStar star) => string.Join(' ', star.Line.Select((height, day) => string.Create(
-        CultureInfo.InvariantCulture,
-        $"{day * 978.0 / (star.Line.Count - 1):0.#},{94 - (height * 0.88):0.#}")));
-
-    private static double HeightAtEnd(HomeStar star) => 94 - (star.Line[^1] * 0.88);
-}
 @{
     var opening = Model.OpeningGame;
-    var hasLine = opening?.Star?.Line.Count > 1;
 }
 <require-style name="home" />
 <require-style name="home-return" />
@@ -45,37 +31,9 @@
         </div>
         @foreach (var game in Model.Games)
         {
-            if (game.Star is { } star)
-            {
-                var isShown = ReferenceEquals(game, opening);
-                <div class="home-star" data-star="@game.Slug" hidden="@(!isShown)">
-                    <a class="home-star__tag" href="@star.Path" data-days-ago="@Text["DaysAgo"]" data-day-ago="@Text["OneDayAgo"]">
-                        <span class="home-star__name">@star.Name</span>
-                        <strong class="numeric@(star.PriceText.Length > LongPriceLength ? " home-star__price--long" : null)" data-price>@star.PriceText</strong>
-                        <span data-note>@if (Format.GetChangeDirection(star.ChangePercent) is ChangeDirection.Gain or ChangeDirection.Loss)
-                        {<icon name="@(star.ChangePercent < 0 ? "arrow-down" : "arrow-up")" size="16" />@Format.FormatChangePercent(star.ChangePercent)@(" ")@Text["ThisWeek"]}</span>
-                    </a>
-                    <a class="home-star__item" href="@star.Path" tabindex="-1"><item-image image-key="@star.ImageKey" alt="@star.Name" size="512" priority="@isShown" /></a>
-                </div>
-            }
+            <partial name="_Star" model="(game, ReferenceEquals(game, opening))" />
         }
-        <div class="home-line@(hasLine ? null : " home-line--flat")" aria-hidden="true">
-            <svg class="home-line__drawing" viewBox="0 0 1000 100" preserveAspectRatio="none">
-                <defs><linearGradient id="home-line-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" /><stop offset="1" /></linearGradient></defs>
-                @if (hasLine)
-                {
-                    var points = PointsOf(opening!.Star!);
-                    <polygon fill="url(#home-line-ground)" points="0,101 @points 1000,@HeightAtEnd(opening.Star!).ToString("0.#", CultureInfo.InvariantCulture) 1000,101" />
-                    <polyline points="@points" />
-                }
-                else
-                {
-                    <polygon fill="url(#home-line-ground)" points="" />
-                    <polyline points="" />
-                }
-            </svg>
-            <svg><circle cx="97.8%" cy="@((hasLine ? HeightAtEnd(opening!.Star!) : 50).ToString("0.#", CultureInfo.InvariantCulture))%" r="8" /></svg>
-        </div>
+        <partial name="_PriceLine" model="opening?.Star" />
     </div>
     <nav class="home-games" aria-label="@Text["GamesLabel"]">
         @foreach (var game in Model.Games)

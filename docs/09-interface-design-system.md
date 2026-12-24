@@ -476,10 +476,6 @@ Every image address comes from `IItemImageUrlProvider` (`docs/08-data-sources-an
 
 **Stage** (`<vc:stage content="@stage">`, model `StageContent`). The opening of a page, or a second subject further down (`heading-level="2"`; two side by side in `.stage-pair`). Every part but the name is optional and left out when null: kind, lead, picture, colour (`Tint`, 0 to 11, null is neutral; `IItemPictureColour.GetHueStep` gives that of a picture), number and unit, change, note, update time, line, range choices, one button. The change printed beside a line covers the days the line draws: leave `ChangePercent` out and the stage works it out (`PeriodChange`). A dotted line marks the starting price; moving over the ground reads the price of a day. The scale of the line is that of its own lowest and highest value.
 
-**Market map** (`Pages/Games/Hub/_MarketMap.cshtml`). The items with the highest listed value as tiles; the place in the order gives the size (5 large, 6 wide, 16 small; a phone leaves the small ones out), the change over the chosen range gives one of three depths of green or red. A tile is a link to its item. With JavaScript it opens the **item panel** instead: the stage of the item's own page in a dialog, at the right edge from 48 rem and from the bottom on a phone, with the previous and the next tile and a link to the full page. A click with a modifier key or a failed request goes to the page.
-
-**Budget row** (`Pages/Games/Hub/_BudgetRow.cshtml`). Items from the cheapest to the most expensive in a row that swipes; the script adds a slider that starts at `GameHub:BudgetStartPrice`.
-
 **Picture navigation**, **item graph tile**, **choice control** and **sentence menu**: pictures as categories, an item with its line, links that change the view, and a choice inside a sentence for long lists. Examples: `/style-guide/{name}/`. A card whose price is that of one variant names it in `note`.
 
 **MoversList** (`<vc:movers-list>`). Parameters: `Direction*: Gainers|Losers`, `Window*: TwentyFourHours|SevenDays|ThirtyDays`, `Items*` (5 or 10), `FullListUrl*`. A card with heading ("Top gainers, 24 hours"), an `<ol>` of rows (ItemImage 64, name link, price, change), and a footer link "See all gainers". Row height 56 px. Window choice is a row of links, same style as range buttons. Empty: "No items passed the liquidity filter in this window."
@@ -942,6 +938,17 @@ One question, "which game?". In this order:
 3. "What does $100 get you?": a slider, and what the money buys in different games.
 
 The header holds only the name of the site, the search and the profile. Marketplaces, tools and articles are reached from a game and from the footer. A part without data is left out.
+
+#### Start page of a game (`/cs2/`)
+
+The same stage with one game: the prices of the game moving above it, its name, the search of its items, its best known item with price and price line, in the light of the game. Then, each left out when it has nothing to show:
+
+1. Best known: eight items players know (`GameHub:KnownItemSlugs`, filled up with the most valuable), and a button to all items.
+2. The categories as pictures.
+3. Play: the games that ask about items of this game, as large panels.
+4. Up and down this week, side by side.
+5. What only this game has (sections of features), the price lists, articles, and where the prices come from.
+6. "Choose another game": every released game as an icon, on the dark ground.
 
 ### 11.3 List page (`/cs2/rifles/ak-47/`)
 

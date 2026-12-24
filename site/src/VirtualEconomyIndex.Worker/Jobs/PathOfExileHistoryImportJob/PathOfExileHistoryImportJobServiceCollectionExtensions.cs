@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Ingestion.Connectors.PathOfExile;
+using VirtualEconomyIndex.Worker.Jobs.CollectedHistoryLoadJob;
 using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Worker.Jobs.PathOfExileHistoryImportJob;
@@ -30,6 +31,8 @@ public static class PathOfExileHistoryImportJobServiceCollectionExtensions
             .ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.AddSourceHistoryWriter(configuration);
+        services.TryAddScoped<CollectedHistoryStore>();
+        services.TryAddScoped<PathOfExileGraphs>();
         services.AddBackgroundJob<TJob>();
         return services;
     }

@@ -465,7 +465,8 @@ body:has(.consent-banner:not([hidden])) .home-games {
   text-decoration: none;
 }
 
-.home-budget li [hidden] {
+.home-budget li [hidden],
+.home-budget li:not(:has(> a:not([hidden]))) {
   display: none;
 }
 

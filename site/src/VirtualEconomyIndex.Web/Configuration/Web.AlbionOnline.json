@@ -1,9 +1,4 @@
 {
-  "GameHub": {
-    "ShowpieceMinimumTradedDays": {
-      "albion": 25
-    }
-  },
   "ItemPage": {
     "GameTints": {
       "albion": 3
