@@ -756,3 +756,10 @@
     transition: none;
   }
 }
+
+/* On a tablet held upright the path would run across the picture. */
+@media (width < 64rem) {
+  .item-front .breadcrumb {
+    display: none;
+  }
+}
