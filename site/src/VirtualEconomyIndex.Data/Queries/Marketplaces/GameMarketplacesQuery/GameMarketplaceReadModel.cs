@@ -9,6 +9,7 @@ namespace VirtualEconomyIndex.Data.Queries.Marketplaces;
 /// <param name="CheapestCount">The reference prices of the game whose lowest ask is there.</param>
 /// <param name="CheapestShare">The cheapest count divided by all reference prices of the game with a lowest ask, 4 decimals.</param>
 /// <param name="LastSeenAtUtc">The newest of these prices.</param>
+/// <param name="HasProfile">Whether it has a profile page; an in-game exchange and a price aggregator have none.</param>
 public sealed record GameMarketplaceReadModel(
     short MarketplaceIdentifier,
     string Name,
@@ -16,4 +17,5 @@ public sealed record GameMarketplaceReadModel(
     int PriceCount,
     int CheapestCount,
     decimal CheapestShare,
-    DateTime LastSeenAtUtc);
+    DateTime LastSeenAtUtc,
+    bool HasProfile);

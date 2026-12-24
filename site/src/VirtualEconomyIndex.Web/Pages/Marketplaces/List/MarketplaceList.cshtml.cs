@@ -203,7 +203,7 @@ public sealed class MarketplaceListModel(
                     place.Name,
                     formatter.FormatSharePercent(place.CheapestShare * Hundred),
                     place.CheapestShare / ranked[0].CheapestShare * Hundred,
-                    await indexStates.ResolveAsync(path, cancellationToken) == IndexState.Hidden ? null : path));
+                    place.HasProfile && await indexStates.ResolveAsync(path, cancellationToken) != IndexState.Hidden ? path : null));
             }
 
             var face = faces.GetValueOrDefault(game.GameSlug) ?? GameFace.None;
