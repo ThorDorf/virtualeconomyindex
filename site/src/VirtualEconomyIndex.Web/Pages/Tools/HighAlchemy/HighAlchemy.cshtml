@@ -30,18 +30,10 @@
   ColumnDefinition Number(string key, string header, int priority = 1) => new(key, header, Numeric: true, Sortable: true, Priority: priority, DescendingFirst: true);
   IHtmlContent Money(decimal? amount) => amount is { } value ? new StringHtmlContent(Formatter.FormatPrice(value)) : Formatter.MissingValueHtml();
   IHtmlContent Count(decimal? amount) => amount is { } value ? new StringHtmlContent(Formatter.FormatCount((long)Math.Round(value), CountContext.Table)) : Formatter.MissingValueHtml();
-  IHtmlContent Name(string name, string? path)
-  {
-    if (path is null)
-    {
-      return new StringHtmlContent(name);
-    }
-
-    var link = new Microsoft.AspNetCore.Mvc.Rendering.TagBuilder("a");
-    link.Attributes["href"] = path;
-    link.InnerHtml.Append(name);
-    return link;
-  }
+  Func<VirtualEconomyIndex.Data.Queries.Pricing.HighAlchemyItemReadModel, IHtmlContent> name = @<span class="picture-name">
+    <item-image image-key="@item.ImageSourceUrl" alt="" size="64" />
+    @if (item.ItemPagePath is null) {<span>@item.Name</span>} else {<a href="@item.ItemPagePath">@item.Name</a>}
+  </span>;
 
   IReadOnlyList<ColumnDefinition> columns =
   [
@@ -55,7 +47,7 @@
   ];
   IReadOnlyList<DataTableRow> rows = [.. Model.Rows.Select(row => new DataTableRow(new Dictionary<string, IHtmlContent>
   {
-    [HighAlchemyModel.NameColumn] = Name(row.Item.Name, row.Item.ItemPagePath),
+    [HighAlchemyModel.NameColumn] = name(row.Item),
     [HighAlchemyModel.ProfitColumn] = Money(row.Item.ProfitPerCast),
     [HighAlchemyModel.BuyLimitProfitColumn] = Money(row.ProfitPerBuyLimit),
     [HighAlchemyModel.PriceColumn] = Money(row.Item.Price),

@@ -160,7 +160,7 @@ public sealed class IndexModel : PublicPageModel
                 Path = options.Value.CookiePath,
                 MaxAge = options.Value.CookieLifetime,
             });
-        Response.Headers[HeaderNames.Location] = Path;
+        Response.Headers[HeaderNames.Location] = Visitors.IndexModel.PagePath;
         return new StatusCodeResult(StatusCodes.Status303SeeOther);
     }
 

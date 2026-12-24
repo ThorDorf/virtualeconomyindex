@@ -5,6 +5,8 @@
 
 .item-stage {
   --stage-bleed: calc(50% - 50vw);
+  --stage-graph-bleed: var(--stage-bleed);
+  --stage-graph-height: 7.5rem;
 
   position: relative;
   isolation: isolate;
@@ -24,6 +26,26 @@
   background: var(--color-tint-stage);
   cursor: crosshair;
   touch-action: pan-y;
+}
+
+/*
+  The line always stands right above the words at the foot, however many there are, and what is above it keeps its height free:
+  so it never runs through a text. The ground below it reaches the end of the stage.
+*/
+.item-stage__graph {
+  position: absolute;
+  inset: calc(var(--stage-graph-height) * -1 - var(--spacing) * 7) var(--stage-graph-bleed) -50vh;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.item-stage__graph .stage-graph {
+  inset-block: calc(var(--spacing) * 4) auto;
+}
+
+.item-stage:has(.stage-graph) {
+  clip-path: inset(0 -100vmax);
 }
 
 .item-stage .breadcrumb {
@@ -88,7 +110,7 @@
   height: 0;
   min-height: 11rem;
   max-width: 44rem;
-  margin-block: calc(var(--spacing) * 4) 8rem;
+  margin-block: calc(var(--spacing) * 4) calc(var(--stage-graph-height) + var(--spacing) * 2);
   background: transparent;
   border-radius: 0;
   overflow: visible;
@@ -107,6 +129,7 @@
 }
 
 .item-stage__foot {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 4);
@@ -272,7 +295,7 @@
 
 /* Without a picture the words push the line down instead of running into it. */
 .item-stage--without-picture:has(.stage-graph) .item-stage__heading {
-  margin-block-end: calc(var(--stage-graph-height, 7.5rem) + var(--spacing) * 20);
+  margin-block-end: calc(var(--stage-graph-height) + var(--spacing) * 10);
 }
 
 /* The page after the stage, or after the element that holds it: wide steps, large headings. */
@@ -296,7 +319,6 @@
   }
 
   .item-stage {
-    --stage-graph-foot: 11.5rem;
     --stage-graph-height: 9.5rem;
 
     min-height: clamp(36rem, calc(100vh - 5rem), 47rem);
@@ -314,6 +336,10 @@
     z-index: 1;
     max-width: 44%;
     margin-block-start: calc(var(--spacing) * 6);
+  }
+
+  .item-stage:has(.stage-graph) .item-stage__heading {
+    margin-block-end: calc(var(--stage-graph-height) + var(--spacing) * 8);
   }
 
   .item-stage :is(h1, h2) {
@@ -410,6 +436,7 @@
 
 .stage-pair .item-stage {
   --stage-bleed: 0px;
+  --stage-graph-bleed: calc(var(--page-gutter, 1.25rem) * -1);
 
   min-height: 26rem;
   padding-inline: var(--page-gutter, 1.25rem);
@@ -435,11 +462,14 @@
 
   .stage-pair .item-stage {
     min-height: clamp(34rem, calc(100vh - 9rem), 44rem);
+    --stage-graph-bleed: calc(var(--spacing) * -10);
+
     padding-inline: calc(var(--spacing) * 10);
   }
 
-  .stage-pair .item-stage__heading {
+  .stage-pair .item-stage .item-stage__heading {
     max-width: none;
+    margin-block-end: 0;
   }
 
   .stage-pair .item-stage :is(h1, h2) {
@@ -450,7 +480,7 @@
     position: static;
     width: 100%;
     height: 0;
-    margin-block: calc(var(--spacing) * 4) 7rem;
+    margin-block: calc(var(--spacing) * 4) calc(var(--stage-graph-height) + var(--spacing) * 2);
   }
 }
 
@@ -462,7 +492,6 @@
 /* Above a list the stage is a title: the first items stand on the first screen. */
 @media (width >= 48rem) {
   .item-stage:has(+ .item-list-region) {
-    --stage-graph-foot: 7.5rem;
     --stage-graph-height: 6rem;
 
     min-height: 25rem;
@@ -485,6 +514,8 @@
 
 @media (width < 48rem) {
   .item-stage:has(+ .item-list-region) {
+    --stage-graph-height: 5rem;
+
     min-height: 0;
   }
 
@@ -492,7 +523,7 @@
     flex: none;
     height: 10rem;
     min-height: 0;
-    margin-block: calc(var(--spacing) * 2) 5rem;
+    margin-block: calc(var(--spacing) * 2) calc(var(--stage-graph-height) + var(--spacing) * 2);
   }
 
   .item-stage:has(+ .item-list-region):not(:has(.stage-graph)) .item-stage__image {

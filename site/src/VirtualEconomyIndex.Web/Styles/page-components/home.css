@@ -257,21 +257,17 @@ body:has(.home-stage) {
   box-shadow: 0 0 0 3px var(--ground), 0 0 0 5.5px #fff;
 }
 
-/* The opening: the line draws itself, and the item and the games rise as it passes them. */
+/* The opening: the line draws itself, and the item rises as it passes. The games stand still: they are what people tap. */
 .home-stage[data-opening] .home-line__drawing {
   clip-path: inset(-200px calc(100% - var(--drawn, 0%)) -2px 0);
 }
 
-.home-stage[data-opening] :is(.home-star__item, .home-games a) {
-  opacity: 0;
-  transform: translateY(46px);
-}
-
 .home-stage[data-opening] .home-star__item {
+  opacity: 0;
   transform: translateY(90px) scale(0.55);
 }
 
-.home-stage[data-opening] [data-risen]:is(.home-star__item, .home-games a) {
+.home-stage[data-opening] .home-star__item[data-risen] {
   opacity: 1;
   transform: none;
   transition: opacity 0.3s, transform 0.8s cubic-bezier(0.16, 1.1, 0.3, 1);
@@ -385,9 +381,22 @@ body:has(.home-stage) {
   display: none;
 }
 
+/*
+  On a phone the games start at one fixed height, whatever stands over the foot of the window: most of them are seen at once, and none
+  jumps away under the thumb when the question about cookies is answered.
+*/
+@media (width < 50rem) {
+  .home-stage:has(.home-games) {
+    grid-template-rows: 40px minmax(262px, auto) auto;
+    min-height: 0;
+  }
+}
+
 /* The question about cookies stands over the foot of the window; the games stay above it. */
-body:has(.consent-banner:not([hidden])) .home-games {
-  padding-block-end: 92px;
+@media (width >= 50rem) {
+  body:has(.consent-banner:not([hidden])) .home-games {
+    padding-block-end: 92px;
+  }
 }
 
 /* What the money buys. */
@@ -395,11 +404,57 @@ body:has(.consent-banner:not([hidden])) .home-games {
   padding-inline: 18px;
 }
 
+/* The one thing to do without choosing a game: two items, one question. */
+.home-play {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding-block-start: 56px;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.home-play__items {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(100%, 860px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-play__items > span {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 10px;
+}
+
+.home-play__items .item-image {
+  width: 100%;
+  height: clamp(120px, 20vw, 240px);
+  background: transparent;
+  filter: drop-shadow(0 14px 14px rgb(26 29 43 / 0.18));
+}
+
+.home-play__button {
+  display: grid;
+  place-items: center;
+  min-width: 160px;
+  min-height: 52px;
+  border-radius: 26px;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-weight: 600;
+}
+
 .home-budget {
   padding-block-start: 64px;
   text-align: center;
 }
 
+.home-play h2,
 .home-budget h2 {
   margin: 0;
   font-size: clamp(1.875rem, 3.6vw, 3.25rem);
@@ -497,6 +552,7 @@ body:has(.consent-banner:not([hidden])) .home-games {
     padding-inline: 6vw;
   }
 
+  .home-play,
   .home-budget {
     padding-block-start: 104px;
   }

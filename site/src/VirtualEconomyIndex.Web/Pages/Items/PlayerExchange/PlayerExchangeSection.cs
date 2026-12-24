@@ -1,8 +1,10 @@
+using System.Globalization;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Items.LastingFlips;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.PlayerExchange;
@@ -14,7 +16,10 @@ namespace VirtualEconomyIndex.Web.Pages.Items.PlayerExchange;
 public sealed class PlayerExchangeSection(
     IDisplayFormatter formatter,
     IStringLocalizer<PlayerExchangeSection> text,
-    IOptions<PlayerExchangeOptions> options) : IPageSection<ItemPageContext>
+    IOptions<PlayerExchangeOptions> options,
+    IOptions<LastingFlipsOptions> flipOptions,
+    LastingFlipsFeed flipsFeed,
+    LastingFlipsBuilder flipsBuilder) : IPageSection<ItemPageContext>
 {
     private const decimal ShortAmountStart = 10_000_000m;
 
@@ -22,14 +27,14 @@ public sealed class PlayerExchangeSection(
 
     public string PartialPath => "~/Pages/Items/PlayerExchange/_PieceReckoner.cshtml";
 
-    public ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
+    public async ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         var item = context.Item;
         if (!options.Value.Games.TryGetValue(item.Game.Slug, out var game)
             || context.Comparison?.Rows is not [{ ListedAsk.Amount: > 0m and var ask, HighestBuyOrderPrice.Amount: > 0m and var bid }])
         {
-            return ValueTask.FromResult<object?>(null);
+            return null;
         }
 
         var tax = game.TaxOf(item.Item.Slug);
@@ -44,7 +49,25 @@ public sealed class PlayerExchangeSection(
             new(text["Buy"].Value, ask, formatter.FormatPrice(ask), text.ForGame("BuyNote", item.Game.Slug), format),
         };
 
-        if (Math.Abs(ask - bid) <= ask * options.Value.MaximumFlipSharePercent / 100m)
+        // Two single trades change the sign of a flip within minutes; where the hours are known, only they speak.
+        FlipRecordContent? flip = null;
+        if (item.Game.Slug == flipOptions.Value.GameSlug)
+        {
+            if (await flipsFeed.GetAsync(cancellationToken) is { } snapshot
+                && snapshot.ByPagePath.TryGetValue(ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug), out var record)
+                && record.TypicalProfit is { } typical)
+            {
+                lines.Add(new(text["Flip"].Value, typical, formatter.FormatSignedAmount(typical), text["FlipNoteTypical"].Value, format, IsProfit: true));
+                var withoutTrades = record.HourlyProfits.Count - record.PricedHours;
+                flip = new FlipRecordContent(
+                    text["FlipHeld", record.ProfitableHours, record.HourlyProfits.Count].Value,
+                    FlipHours.Of(record, snapshot.EndUtc, formatter),
+                    snapshot.EndUtc.ToString("HH:mm", CultureInfo.InvariantCulture) + " UTC",
+                    withoutTrades == 0 ? null : text[withoutTrades == 1 ? "FlipGap" : "FlipGaps", withoutTrades].Value,
+                    flipsBuilder.PathOf(item.Game.Slug));
+            }
+        }
+        else if (Math.Abs(ask - bid) <= ask * options.Value.MaximumFlipSharePercent / 100m)
         {
             var profit = tax.FlipProfit(bid, ask);
             lines.Add(new(text["Flip"].Value, profit, formatter.FormatSignedAmount(profit), text.ForGame("FlipNote", item.Game.Slug, formatter.FormatPrice(bid), formatter.FormatPrice(ask)), format, IsProfit: true));
@@ -74,12 +97,13 @@ public sealed class PlayerExchangeSection(
             facts.Add(new(text["AlchemyFact"].Value, Short(gives)));
         }
 
-        return ValueTask.FromResult<object?>(new PieceReckonerModel(
+        return new PieceReckonerModel(
             text["Heading"].Value,
             limit ?? game.MaximumPieces ?? options.Value.MaximumPieces,
             limit is null ? null : text["BuyLimit", formatter.FormatCount(limit.Value, CountContext.Table)].Value,
             lines,
-            facts));
+            facts,
+            flip);
     }
 
     /// <summary>Ten figures do not fit in a cell.</summary>

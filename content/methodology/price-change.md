@@ -26,9 +26,11 @@ The price change says how many percent an item rose or fell over 24 hours, 7 day
 
 ## Formula
 
-`24 hours = reference price now ÷ hourly price 24 hours ago − 1`
+```
+24 hours = reference price now ÷ hourly price 24 hours ago − 1
 
-`7 or 30 days = reference price now ÷ daily close 7 or 30 days ago − 1`
+7 or 30 days = reference price now ÷ daily close 7 or 30 days ago − 1
+```
 
 ## Inputs and sources
 

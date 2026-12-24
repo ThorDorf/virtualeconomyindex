@@ -21,6 +21,12 @@
   <data name="Flip" xml:space="preserve"><value>A flip leaves</value></data>
   <data name="FlipNote" xml:space="preserve"><value>Your offer buys at {0} and sells at {1}, after tax</value></data>
   <data name="FlipNote.eve" xml:space="preserve"><value>Your order buys at {0} and sells at {1}, after 7.5% tax and 3% broker fee on both orders, without skills</value></data>
+  <data name="FlipNoteTypical" xml:space="preserve"><value>In a typical hour, by average prices, after tax</value></data>
+  <data name="FlipHeld" xml:space="preserve"><value>Flips made a profit in {0} of the last {1} hours</value></data>
+  <data name="FlipDayBefore" xml:space="preserve"><value>Yesterday, {0}</value></data>
+  <data name="FlipGap" xml:space="preserve"><value>{0} hour had no trades to compare.</value></data>
+  <data name="FlipGaps" xml:space="preserve"><value>{0} hours had no trades to compare.</value></data>
+  <data name="FlipListLink" xml:space="preserve"><value>See flips that kept their profit</value></data>
   <data name="Alchemy" xml:space="preserve"><value>High alchemy gives</value></data>
   <data name="AlchemyNote" xml:space="preserve"><value>Before the nature rune</value></data>
   <data name="BuyLimit" xml:space="preserve"><value>The buy limit is {0} every four hours</value></data>

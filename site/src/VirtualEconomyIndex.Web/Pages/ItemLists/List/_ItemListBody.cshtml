@@ -10,6 +10,7 @@
 @using VirtualEconomyIndex.Web.Pages.Items.Item
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ItemListText> Text
 @inject IDisplayFormatter Formatter
+@inject VirtualEconomyIndex.Web.Features.Affiliates.EbaySearch.EbaySearchLinkBuilder EbayLinks
 @{
   var request = Model.Request;
   var rows = new List<DataTableRow>();
@@ -41,7 +42,20 @@
     rows.Add(new DataTableRow(cells));
   }
 }
-<vc:stage content="@Model.Stage" />
+@{
+  // A list of cards or boxes sold on eBay has that as its one button; its first item is one tap away in the picture.
+  var stage = Model.Stage;
+  if (Model.SetName is { } soldName && EbayLinks.IsSoldThere(Model.GameSlug))
+  {
+    stage = stage with
+    {
+      ActionText = null,
+      ActionUrl = null,
+      Extra = await Component.InvokeAsync("EbayListLink", new { gameSlug = Model.GameSlug, categoryPath = Model.CategoryPath, name = soldName }),
+    };
+  }
+}
+<vc:stage content="@stage" />
 @if (Model.ColourWall is not null)
 {
   <vc:colour-wall content="@Model.ColourWall" />

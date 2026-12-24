@@ -18,6 +18,7 @@
   <data name="EmptyTitle" xml:space="preserve"><value>No items listed</value></data>
   <data name="EmptyText" xml:space="preserve"><value>This collection has no items yet.</value></data>
   <data name="EmptyActionText" xml:space="preserve"><value>See all collections</value></data>
+  <data name="LeadOne" xml:space="preserve"><value>One item, {0}.</value></data>
   <data name="LeadRange" xml:space="preserve"><value>{0} items, from {1} to {2}.</value></data>
   <data name="LeadCount" xml:space="preserve"><value>{0} items.</value></data>
   <data name="LeadReleased" xml:space="preserve"><value>Released {0}.</value></data>

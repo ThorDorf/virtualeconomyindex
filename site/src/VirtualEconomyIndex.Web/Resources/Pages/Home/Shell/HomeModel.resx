@@ -12,6 +12,8 @@
   <data name="ThisWeek" xml:space="preserve"><value>this week</value></data>
   <data name="DaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
   <data name="OneDayAgo" xml:space="preserve"><value>1 day ago</value></data>
+  <data name="Play.Heading" xml:space="preserve"><value>Which costs more?</value></data>
+  <data name="Play.Button" xml:space="preserve"><value>Play</value></data>
   <data name="Budget.Heading" xml:space="preserve"><value>What does {0} get you?</value></data>
   <data name="Budget.Label" xml:space="preserve"><value>Amount in dollars</value></data>
   <data name="Return.Heading" xml:space="preserve"><value>Welcome back</value></data>

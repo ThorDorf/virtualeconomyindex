@@ -6,7 +6,7 @@
     {<span class="item-stage__kind@(content.HasSmallKind ? " item-stage__kind--small" : null)">@content.Kind<span class="visually-hidden"> | </span></span>}@content.Name</text>;
 }
 <div class="@Model.CssClass" id="@content.Identifier" data-stage data-item-tint="@Model.Tint">
-  <div class="item-stage__ground"><vc:stage-graph points="@(content.Points ?? [])" format="@content.PointFormat" /></div>
+  <div class="item-stage__ground"></div>
   @if (content.Trail is not null)
   {
     <vc:breadcrumb trail="@content.Trail" />
@@ -43,6 +43,7 @@
     </div>
   }
   <div class="item-stage__foot">
+    <div class="item-stage__graph"><vc:stage-graph points="@(content.Points ?? [])" format="@content.PointFormat" /></div>
     <div>
       @if (content.Number is not null)
       {

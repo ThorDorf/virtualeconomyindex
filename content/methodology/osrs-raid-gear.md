@@ -25,7 +25,9 @@ This index is the cost of a fixed set of gear: what a player pays on the Grand E
 
 ## Formula
 
-`Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date`
+```
+Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date
+```
 
 The set holds one of each:
 

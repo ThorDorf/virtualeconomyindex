@@ -130,7 +130,7 @@ public sealed class TomorrowPrices(
         item,
         priceDate,
         HigherOrLowerPaths.For(gameSlug, gameOptions.Value.GameSlug),
-        new HigherOrLowerPicture(item.ImageSourceUrl, pictureEdges.GetBox(item.ImageSourceUrl).ToViewBox(PictureSize), PictureSize),
+        new HigherOrLowerPicture(item.ImageSourceUrl, pictureEdges.GetBox(item.ImageSourceUrl).ToViewBox(PictureSize), PictureSize, gameOptions.Value.Games.GetValueOrDefault(gameSlug)?.PicturesHaveBackground ?? false),
         pictureColour.GetHueStep(item.ImageSourceUrl) ?? item.VariantIdentifier % ItemTintColour.HueCount,
         displayFormatter.FormatPrice(item.ClosePrice));
 

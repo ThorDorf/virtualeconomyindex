@@ -24,6 +24,9 @@
   --color-gain: #7ff0ad;
   --color-loss: #ffb0a6;
   --color-warning: #ffd479;
+  --color-gain-tint: rgb(127 240 173 / 0.16);
+  --color-loss-tint: rgb(255 176 166 / 0.16);
+  --color-warning-tint: rgb(255 212 121 / 0.16);
   --color-focus: #fff;
   --color-accent-tint: rgb(255 255 255 / 0.12);
   --color-item-line: oklch(0.9 calc(0.1 * var(--item-chroma)) var(--tint-hue));

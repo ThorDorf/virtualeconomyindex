@@ -45,6 +45,9 @@ public abstract class CompanyPageModel : EditorialPageModel
         this.localizer = localizer;
     }
 
+    /// <summary>How the lists of the page look: large figures, unless a page shows cards.</summary>
+    public virtual string ListStyle => "prose--figures";
+
     /// <summary>The visible breadcrumb trail: Home, then the page title.</summary>
     public IReadOnlyList<BreadcrumbItem> Trail { get; private set; } = [];
 

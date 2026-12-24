@@ -1,14 +1,175 @@
 /*
-  DailyGame: after a daily round the days in a row and the question about tomorrow, which looks and answers as the game does; at
+  The result: the score and the pictures of the round. DailyGame: after a daily round the days in a row and the question about tomorrow, which looks and answers as the game does; at
   the start of the next round the answer. Belongs to price-game.css.
 */
+.price-game__score {
+  text-align: center;
+}
+
+.price-game__score h2 {
+  margin: 0;
+  font-size: clamp(6.5rem, 17vw, 15.5rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+  outline: none;
+}
+
+.price-game__score small {
+  /* The space before it has the size of the score. */
+  margin-inline-start: -0.5em;
+  color: var(--color-ink-secondary);
+  font-size: 0.24em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.price-game__score p {
+  margin: 16px 0 20px;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.price-game__actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.price-game__actions form {
+  margin: 0;
+}
+
+.price-game__actions .price-game__button {
+  min-width: 108px;
+  padding-inline: 28px;
+}
+
+.price-game__actions .price-game__button--quiet {
+  --game-button: #3a3f55;
+  --game-button-edge: #1f2233;
+  --game-button-ink: #fff;
+}
+
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .price-game__result {
+    padding-block-start: 48px;
+  }
+
+  .price-game__score h2 {
+    font-size: 4.5rem;
+  }
+
+  .price-game__score p {
+    margin-block: 6px 10px;
+  }
+}
+
+.price-game__played {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px 8px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.price-game__played li {
+  animation: price-game-arrive 350ms ease-out backwards;
+}
+
+.price-game__played li:nth-child(n + 4) { animation-delay: 120ms; }
+.price-game__played li:nth-child(n + 7) { animation-delay: 240ms; }
+
+.price-game__tile {
+  display: block;
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+
+.price-game__tile-ground {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  aspect-ratio: 1;
+  margin-block-end: 6px;
+  padding: 8%;
+  border-radius: 14px;
+  background: var(--game-light), oklch(0.3 0.09 var(--game-hue));
+  transition: transform 160ms;
+}
+
+.price-game__tile .price-game__picture {
+  filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.25));
+}
+
+.price-game__tile .price-game__mark {
+  position: absolute;
+  inset: -4px -4px auto auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px var(--color-canvas);
+}
+
+.price-game__tile .price-game__sign {
+  width: 13px;
+  height: 13px;
+}
+
+@media (hover: hover) {
+  .price-game__tile:hover {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .price-game__tile:hover .price-game__tile-ground {
+    transform: scale(1.04);
+  }
+}
+
+.price-game__date {
+  margin: 16px 0 0;
+  color: var(--color-ink-secondary);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .price-game__played {
+    gap: 24px 14px;
+    max-width: 720px;
+  }
+
+  .price-game__tile {
+    font-size: 0.9375rem;
+  }
+
+  .price-game__tile-ground {
+    border-radius: 20px;
+  }
+}
+
+@keyframes price-game-arrive {
+  from { opacity: 0; transform: scale(0.7); }
+}
+
 .price-game__days {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   min-height: 24px;
-  margin-block: -6px 14px;
+  margin-block: -4px 12px;
   font-size: 1rem;
   font-weight: 600;
 }
@@ -84,11 +245,11 @@
 }
 
 .price-game__result--tomorrow .price-game__score p {
-  margin-block: 8px 14px;
+  margin-block: 6px 10px;
 }
 
 .price-game__result--tomorrow .price-game__tomorrow {
-  height: 25.5rem;
+  height: 24.5rem;
   margin-inline: -16px;
 }
 

@@ -20,6 +20,10 @@ public sealed class RuneScapeWikiOptions
     /// <summary>The average prices and the trades of every item in the newest five minutes the source has finished. Empty for a source without it.</summary>
     public string RecentTradesPath { get; set; } = string.Empty;
 
+    /// <summary>The average buy and sell price of every item in one hour; <c>{0}</c> is its first second. Empty for a source without it.</summary>
+    [RegularExpression(@".*\{0\}.*")]
+    public string HourTradesPath { get; set; } = string.Empty;
+
     /// <summary>The item list.</summary>
     [Required]
     public string MappingPath { get; set; } = string.Empty;

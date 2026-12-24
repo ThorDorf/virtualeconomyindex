@@ -59,9 +59,14 @@ public static class VisitEstimator
             return [];
         }
 
-        if (visitorCheck.IsProgram(request) || OwnVisitCookie.IsSet(request))
+        if (OwnVisitCookie.IsSet(request))
         {
-            return !isVisitStart ? [] : [OwnVisitCookie.IsSet(request) ? VisitCounterKeys.LeftOutOwn : VisitCounterKeys.LeftOutPrograms];
+            return isVisitStart ? [VisitCounterKeys.LeftOutOwn] : [];
+        }
+
+        if (visitorCheck.FindReason(request) is { } reason)
+        {
+            return isVisitStart ? [VisitCounterKeys.LeftOutPrograms, VisitCounterKeys.LeftOutProgramsBy(reason)] : [];
         }
 
         var keys = new List<string>();

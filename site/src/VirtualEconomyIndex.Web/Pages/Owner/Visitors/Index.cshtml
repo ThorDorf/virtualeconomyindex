@@ -1,67 +1,125 @@
 @page "/owner/visitors/"
 @model VirtualEconomyIndex.Web.Pages.Owner.Visitors.IndexModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Owner.Visitors.IndexModel> Text
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Features.Analytics.VisitorReportComposer> ReportText
 @using VirtualEconomyIndex.Web.Features.Analytics
 <require-style name="account-page" />
-<require-style name="owner-visitors" />
-<div class="owner-visitors">
-  @if (Model.Report is null)
-  {
-    <h1>@Text["Title"]</h1>
-    <p><a button-variant="Primary" button-size="Large" href="/owner/status/">@Text["SignIn"]</a></p>
-    return;
-  }
-  <nav class="owner-visitors__periods" aria-label="@Text["Title"]">
-    @foreach (var period in new[] { VisitorPeriod.Today, VisitorPeriod.Yesterday, VisitorPeriod.Week })
-    {
-      <a href="/owner/visitors/?period=@period" aria-current="@(period == Model.Period ? "page" : null)">@Text["Period." + period]</a>
-    }
-  </nav>
-  <h1><span class="owner-visitors__number">@Model.Report.Number</span> @Model.Report.Heading</h1>
-  <p>@Model.Report.Lead</p>
+<require-style name="owner-pages" />
+@{
+    var report = Model.Report!;
+    var composer = Model.Composer;
+    var sources = composer.Sources(report);
+    var opened = composer.Opened(report);
+    var clicks = composer.Clicks(report);
+    var most = Math.Max(1, Model.Days.Max(day => day.Visits));
+}
+<div class="owner-page">
+  <partial name="~/Pages/Owner/_OwnerNavigation.cshtml" model="@VirtualEconomyIndex.Web.Pages.Owner.Visitors.IndexModel.PagePath" />
+  <div class="owner-visitors__top">
+    <div>
+      <nav class="owner-visitors__periods" aria-label="@Text["Title"]">
+        @foreach (var period in new[] { VisitorPeriod.Today, VisitorPeriod.Yesterday, VisitorPeriod.Week })
+        {
+          <a href="/owner/visitors/?period=@period" aria-current="@(period == Model.Period ? "true" : null)">@Text["Period." + period]</a>
+        }
+      </nav>
+      <h1><span class="owner-visitors__number">@report.Visits.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span> @composer.Heading(report, Model.Period)</h1>
+      <p>@composer.Trend(report, Model.Period)</p>
+    </div>
+    <figure class="owner-days">
+      <ol aria-label="@Text["GraphLabel", Model.Days.Count]">
+        @foreach (var day in Model.Days)
+        {
+          var height = 100.0 * day.Visits / most;
+          <li class="@(day.Date < Model.ComparableFrom ? "owner-days__day--other" : null) @(Model.IsInPeriod(day.Date) ? "owner-days__day--shown" : null)">
+            <strong>@day.Visits.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</strong>
+            <svg viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><rect y="@FormattableString.Invariant($"{100 - height:0.#}")" width="10" height="@FormattableString.Invariant($"{height:0.#}")" /></svg>
+            <span>@day.Date.ToString("ddd", System.Globalization.CultureInfo.InvariantCulture)<br>@day.Date.Day</span>
+          </li>
+        }
+      </ol>
+      @if (Model.Days[0].Date < Model.ComparableFrom)
+      {
+        <figcaption>@Text["GraphNote"]</figcaption>
+      }
+    </figure>
+  </div>
   <div class="owner-visitors__lists">
-    @foreach (var list in Model.Report.Sections)
+    <section>
+      <h2>@ReportText["Section.Sources"]</h2>
+      @if (sources.Count > 0)
+      {
+        <partial name="_Lines" model="sources" />
+      }
+      else
+      {
+        <p>@Text[report.Visits == 0 ? "NoVisits" : "NoSources"]</p>
+      }
+    </section>
+    @if (opened.Count > 0)
     {
       <section>
-        <h2>@list.Title</h2>
-        <ul>
-          @foreach (var row in list.Rows)
+        <h2>@ReportText["Section.Opened"]</h2>
+        <partial name="_Lines" model="opened" />
+      </section>
+    }
+    <section>
+      <h2>@ReportText["Section.Clicks"]</h2>
+      @if (clicks.Count > 0)
+      {
+        <partial name="_Lines" model="clicks" />
+      }
+      else
+      {
+        <p>@Text["NoClicks"]</p>
+      }
+    </section>
+    @if (report.Visits > 0)
+    {
+      <section>
+        <h2>@ReportText["Section.Actions"]</h2>
+        <dl class="owner-numbers">
+          @foreach (var action in composer.Actions(report))
           {
-            <li>
-              <span>
-                @if (row.Url is null)
-                {
-                  @row.Name
-                }
-                else
-                {
-                  <a href="@row.Url">@row.Name</a>
-                }
-                @if (row.Note is not null)
-                {
-                  <small>@row.Note</small>
-                }
-              </span>
-              <strong>@row.Value</strong>
-            </li>
+            <div>
+              <dd>@action.Value</dd>
+              <dt>@action.Name @if (action.Note is not null) { <small>@action.Note</small> }</dt>
+            </div>
           }
-        </ul>
+        </dl>
       </section>
     }
   </div>
-  <p class="owner-visitors__note">@Model.Report.Footer</p>
-  <h2>@Text["EmailHeading"]</h2>
-  @if (Model.NoticeName is not null)
-  {
-    <p role="status">@Text[Model.NoticeName]</p>
-  }
-  <form class="account-form" method="post" asp-antiforgery="true" action="/owner/visitors/">
-    <label for="morning-address">@Text["AddressLabel"]</label>
-    <input id="morning-address" name="address" type="email" autocomplete="email" maxlength="254" value="@Model.Address">
-    <button type="submit" name="action" value="save" button-variant="Primary" button-size="Large">@Text["Save"]</button>
-    @if (Model.Address is not null)
-    {
-      <button type="submit" name="action" value="stop" button-variant="Secondary" button-size="Large">@Text["Stop"]</button>
-    }
-  </form>
+  <div class="owner-page__quiet">
+    <section>
+      <h2>@Text["EmailHeading"]</h2>
+      @if (Model.NoticeName is not null)
+      {
+        <p role="status">@Text[Model.NoticeName]</p>
+      }
+      <form class="account-form" method="post" asp-antiforgery="true" action="/owner/visitors/">
+        <label for="morning-address">@Text["AddressLabel"]</label>
+        <input id="morning-address" name="address" type="email" autocomplete="email" maxlength="254" value="@Model.Address">
+        <button type="submit" name="action" value="save" button-variant="Secondary" button-size="Large">@Text["Save"]</button>
+        @if (Model.Address is not null)
+        {
+          <button type="submit" name="action" value="stop" button-variant="Tertiary" button-size="Large">@Text["Stop"]</button>
+        }
+      </form>
+    </section>
+    <section>
+      <h2>@Text["CountingHeading"]</h2>
+      <p>@composer.LeftOut(report)</p>
+      @if (report.ProgramReasons.Count > 0)
+      {
+        <ul>
+          @foreach (var reason in report.ProgramReasons.OrderByDescending(reason => reason.Value))
+          {
+            <li>@reason.Value.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) @Text["Reason." + reason.Key]</li>
+          }
+        </ul>
+      }
+      <p>@ReportText["Footer"]</p>
+    </section>
+  </div>
 </div>

@@ -17,6 +17,9 @@ public interface IRuneScapeWikiItemClient
     /// <summary>What was traded in the newest five minutes the source has finished, in a single request; null for a game without it.</summary>
     Task<RuneScapeWikiRecentTrades?> GetRecentTradesAsync(string connectorName, CancellationToken cancellationToken);
 
+    /// <summary>The average price of buyers and of sellers for every item in one finished hour, in a single request; empty while the source does not have that hour yet.</summary>
+    Task<IReadOnlyDictionary<int, RuneScapeWikiHourPrices>> GetHourPricesAsync(string connectorName, DateTime hourStartUtc, CancellationToken cancellationToken);
+
     /// <summary>
     /// The published average price of each day of one item, oldest first. The source asks not to loop over items, so a
     /// caller requests each item once and spreads the requests out (<c>docs/expansion/sources/runescape-wiki.md</c>).
