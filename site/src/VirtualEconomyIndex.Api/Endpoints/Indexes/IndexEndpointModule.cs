@@ -17,7 +17,7 @@ namespace VirtualEconomyIndex.Api.Endpoints.Indexes;
 /// <summary>Index values and their daily closes, as JSON and as a file (tasks API-013 and API-014, without keys and hourly values).</summary>
 public sealed class IndexEndpointModule : IEndpointModule
 {
-    private const string UnknownIndex = "There is no such index. GET /api/v1/indexes lists them.";
+    private const string UnknownIndex = "There is no such index. GET " + ApiRouteGroups.VersionOnePrefix + "/indexes lists them.";
     private const string ValueFormat = "0.00";
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

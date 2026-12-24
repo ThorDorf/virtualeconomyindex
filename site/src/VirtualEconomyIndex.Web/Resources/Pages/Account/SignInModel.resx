@@ -13,4 +13,5 @@
   <data name="Submit" xml:space="preserve"><value>Email me a sign-in link</value></data>
   <data name="NoPassword" xml:space="preserve"><value>No password. New here? This makes your account.</value></data>
   <data name="TooManyLinks" xml:space="preserve"><value>Too many links were sent. Use the newest one in your inbox, or try again in an hour.</value></data>
+  <data name="Heading.MoveEmails" xml:space="preserve"><value>Email me when my items move</value></data>
 </root>

@@ -3,7 +3,7 @@
 @model VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderViewModel
 @* The pages that have no word of their own in the bar. *@
 <details class="more-links" data-enhance="menu">
-  <summary class="site-header__link"><icon name="@IconNames.Menu" size="24" />@Model.MoreLabel</summary>
+  <summary class="site-header__link"><icon class="more-links__sign" name="@IconNames.Menu" size="24" />@Model.MoreLabel<icon class="more-links__arrow" name="@IconNames.ChevronDown" size="20" /></summary>
   <ul class="more-links__panel">
     @foreach (var link in Model.MoreLinks)
     {

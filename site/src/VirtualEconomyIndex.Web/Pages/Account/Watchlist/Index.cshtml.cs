@@ -10,7 +10,9 @@ using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Features.Accounts;
+using VirtualEconomyIndex.Web.Features.Accounts.MoveEmails;
 using VirtualEconomyIndex.Web.Features.Accounts.SavedWatchlist;
+using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
 using VirtualEconomyIndex.Web.Pages.Home.Shell;
 using VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
@@ -37,6 +39,8 @@ public sealed class IndexModel(
     IStringLocalizer<IndexModel> text,
     IOptions<WatchlistOptions> options,
     ISavedWatchlistService savedWatchlistService,
+    SignInLinkSender linkSender,
+    MoveEmailService moveEmailService,
     IConfiguration configuration,
     TimeProvider timeProvider) : PublicPageModel
 {
@@ -45,8 +49,19 @@ public sealed class IndexModel(
     /// <summary>Where <c>watchlist-account.js</c> sends the list.</summary>
     public const string AccountAddress = PagePath + "?handler=Account";
 
+    /// <summary>Where the button of the emails about the list posts to.</summary>
+    public const string EmailsAddress = PagePath + "?handler=Emails";
+
+    /// <summary>The addresses of the list, separated by spaces. <c>watchlist.js</c> fills it in, because only the browser knows them.</summary>
+    public const string PathsField = "paths";
+
+    /// <summary>Whether a signed-in visitor wants the emails.</summary>
+    public const string WishField = "wish";
+
     /// <summary>Where <c>daily-game.js</c> sends the list to show on the front page what changed since the last visit.</summary>
     public const string SinceAddress = PagePath + "?handler=Since";
+
+    public const string LeaveValue = "off";
 
     /// <summary>Room for a full list of the longest addresses.</summary>
     private const int MaximumRequestBytes = 1024 * 1024;
@@ -121,7 +136,7 @@ public sealed class IndexModel(
         var entries = Clean(list.Entries);
         var requests = entries.Select(entry => new WatchedItemRequest(entry.Path, Earlier(DateOnly.FromDateTime(entry.AddedAt.UtcDateTime), today))).ToList();
         var items = await watchedItemsQuery.GetAsync(requests, options.Value.HistoryDays, cancellationToken);
-        return Partial("_WatchedItems", viewBuilder.Build(items, entries));
+        return Partial("_WatchedItems", viewBuilder.Build(items, entries) with { MoveEmails = await moveEmailService.FindStateAsync(AccountIdentifier, cancellationToken) });
     }
 
     /// <summary>
@@ -142,6 +157,42 @@ public sealed class IndexModel(
         return viewBuilder.BuildSince(items, lastVisit, options.Value.FrontPageItemCount) is { Items.Count: > 0 } view
             ? Partial("_SinceLastVisit", view)
             : new NoContentResult();
+    }
+
+    /// <summary>
+    /// One press for emails about the whole list, and one to end them. Without an account it sends the link that signs in and switches
+    /// them on. Another site cannot press it for a signed-in visitor, because the session cookie is not sent along with its form.
+    /// </summary>
+    public async Task<IActionResult> OnPostEmailsAsync(
+        [FromForm(Name = PathsField)] string? paths,
+        [FromForm(Name = WishField)] string? wish,
+        [FromForm(Name = SignInModel.EmailField)] string? email,
+        CancellationToken cancellationToken)
+    {
+        if (!MoveEmailOptions.IsOn(configuration))
+        {
+            return NotFound();
+        }
+
+        if (AccountIdentifier is { } leaving && wish == LeaveValue)
+        {
+            await moveEmailService.LeaveAsync(leaving, cancellationToken);
+            return AccountPageAttribute.SeeOther(Response, PagePath + "?" + MoveEmailRequest.Parameter + "=" + LeaveValue);
+        }
+
+        // The newest stars come last and matter most when not all of them fit into the link.
+        var watched = (paths ?? string.Empty).Split(' ').Where(WatchedAddress.IsValid).Reverse().Distinct(StringComparer.Ordinal).Take(options.Value.MaximumEntries + options.Value.MaximumOwnedItems).ToList();
+        var request = await moveEmailService.CreateRequestAsync(watched, cancellationToken);
+        if (AccountIdentifier is { } account)
+        {
+            await moveEmailService.JoinAsync(account, request, cancellationToken);
+            return AccountPageAttribute.SeeOther(Response, MoveEmailRequest.DonePath);
+        }
+
+        // The sign-in page asks again for an address that cannot be right, and says so when too many links were sent.
+        return EmailAddressText.TryRead(email, out var address) && await linkSender.SendAsync(new SignInRequest(address, request.ToPath(), ShowsAddress: true), HttpContext)
+            ? AccountPageAttribute.SeeOther(Response, AccountPaths.SignInSent)
+            : AccountPageAttribute.SeeOther(Response, AccountPaths.SignInWithReturn(request.ToPath()));
     }
 
     public async Task<IActionResult> OnPostAccountAsync([FromBody] AccountWatchlistRequest? list, CancellationToken cancellationToken)

@@ -26,6 +26,7 @@ public static class EmailLayout
     /// <param name="links">Quiet links below the button.</param>
     /// <param name="footer">Why the reader gets this email.</param>
     /// <param name="item">The item the email is about, or null.</param>
+    /// <param name="otherItems">Smaller items below it.</param>
     public static (string Text, string Html) Build(
         string siteName,
         string heading,
@@ -33,22 +34,28 @@ public static class EmailLayout
         EmailLink? action,
         IReadOnlyList<EmailLink> links,
         string footer,
-        EmailItem? item = null)
+        EmailItem? item = null,
+        IReadOnlyList<EmailItem>? otherItems = null)
     {
         ArgumentNullException.ThrowIfNull(paragraphs);
         ArgumentNullException.ThrowIfNull(links);
 
         return (
-            BuildText(siteName, heading, paragraphs, action, links, footer, item),
-            BuildHtml(siteName, heading, paragraphs, action, links, footer, item));
+            BuildText(siteName, heading, paragraphs, action, links, footer, item, otherItems ?? []),
+            BuildHtml(siteName, heading, paragraphs, action, links, footer, item, otherItems ?? []));
     }
 
-    private static string BuildText(string siteName, string heading, IReadOnlyList<string> paragraphs, EmailLink? action, IReadOnlyList<EmailLink> links, string footer, EmailItem? item)
+    private static string BuildText(string siteName, string heading, IReadOnlyList<string> paragraphs, EmailLink? action, IReadOnlyList<EmailLink> links, string footer, EmailItem? item, IReadOnlyList<EmailItem> otherItems)
     {
         var text = new StringBuilder().Append(heading).Append("\n\n");
         if (item is not null)
         {
             text.Append(item.Name).Append('\n').Append(item.Number).Append('\n').Append(item.Note).Append(item.Note is null ? string.Empty : "\n").Append('\n');
+        }
+
+        foreach (var other in otherItems)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"{other.Name}: {other.Number} {other.Note}\n{other.Url}\n\n");
         }
 
         foreach (var paragraph in paragraphs)
@@ -64,12 +71,17 @@ public static class EmailLayout
         return text.Append("-- \n").Append(siteName).Append('\n').Append(footer).Append('\n').ToString();
     }
 
-    private static string BuildHtml(string siteName, string heading, IReadOnlyList<string> paragraphs, EmailLink? action, IReadOnlyList<EmailLink> links, string footer, EmailItem? item)
+    private static string BuildHtml(string siteName, string heading, IReadOnlyList<string> paragraphs, EmailLink? action, IReadOnlyList<EmailLink> links, string footer, EmailItem? item, IReadOnlyList<EmailItem> otherItems)
     {
         var body = new StringBuilder($"<h1 style=\"margin:0 0 24px;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-0.02em;color:{Ink}\">{Encode(heading)}</h1>");
         if (item is not null)
         {
             body.Append(ItemHtml(item));
+        }
+
+        foreach (var other in otherItems)
+        {
+            body.Append(OtherItemHtml(other));
         }
 
         if (action is not null)
@@ -122,6 +134,22 @@ public static class EmailLayout
             </td></tr></table>
             """;
         return item.Url is null ? card : $"<a href=\"{Encode(item.Url)}\" style=\"display:block;text-decoration:none\">{card}</a>";
+    }
+
+    /// <summary>One line: a small picture on its colour, the name, and at the end the number above its note.</summary>
+    private static string OtherItemHtml(EmailItem item)
+    {
+        var picture = item.PictureUrl is null
+            ? string.Empty
+            : $"<img src=\"{Encode(item.PictureUrl)}\" alt=\"\" width=\"48\" style=\"display:block;width:48px;height:auto;max-height:48px;margin:0 auto;border:0\">";
+        var row = $"""
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px"><tr>
+            <td width="64" height="64" align="center" valign="middle" style="width:64px;height:64px;background:{item.Ground};border-radius:16px">{picture}</td>
+            <td align="left" style="padding:0 12px;font-size:16px;line-height:22px;font-weight:600;color:{Ink}">{Encode(item.Name)}</td>
+            <td align="right" style="font-size:16px;line-height:22px;color:{Ink};white-space:nowrap"><strong>{Encode(item.Number)}</strong><br>{Encode(item.Note ?? string.Empty)}</td>
+            </tr></table>
+            """;
+        return item.Url is null ? row : $"<a href=\"{Encode(item.Url)}\" style=\"display:block;text-decoration:none\">{row}</a>";
     }
 
     /// <summary>The ground of a photograph is the only dark one.</summary>

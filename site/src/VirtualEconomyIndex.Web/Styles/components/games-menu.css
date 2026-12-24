@@ -171,43 +171,31 @@
   }
 }
 
-/* The name of the game comes first, then the pictures of the others. */
 @media (width < 30rem) {
   .games-menu__trigger {
-    gap: 7px;
-    font-size: 1rem;
+    gap: 6px;
+    font-size: 0.9375rem;
   }
 
   .games-menu__trigger > .game-icon {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
   }
+}
 
-  /* A long name needs the room: the pictures that no longer fit fall into a second row that is not seen. */
-  .games-menu__current {
-    flex: none;
-    max-width: calc(100% - 72px);
-  }
+/* The word "More": lines at the foot of a phone, an arrow in the bar at the top. */
+.foot-bar .more-links__arrow,
+.site-header .more-links__sign {
+  display: none;
+}
 
-  .games-menu__others {
-    flex: 0 1 auto;
-    flex-wrap: wrap;
-    row-gap: 10px;
-    min-width: 0;
-    height: 30px;
-    padding: 3px;
-    margin-inline: -3px;
-    overflow: hidden;
-  }
+.more-links__arrow {
+  margin-inline-start: 4px;
+  transition: rotate var(--duration-fast) var(--ease-standard);
+}
 
-  .games-menu__others .game-icon {
-    width: 24px;
-    height: 24px;
-  }
-
-  .games-menu__others .game-icon:nth-child(n + 3) {
-    display: none;
-  }
+.more-links[open] .more-links__arrow {
+  rotate: 180deg;
 }
 
 @media (width >= 64rem) {
@@ -217,7 +205,7 @@
 
   .games-menu__panel {
     max-height: calc(100dvh - 64px);
-    padding-block: 26px 18px;
+    padding: 26px 4vw 18px;
   }
 
   .games-menu__all {
@@ -235,7 +223,8 @@
   }
 }
 
-@media (64rem <= width < 75rem) {
+/* The other games peek out only where there is room for all of them. */
+@media (width < 85rem) {
   .games-menu__others {
     display: none;
   }

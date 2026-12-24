@@ -17,11 +17,21 @@ public sealed partial class ApiKeyMiddleware(
     ApiKeyDirectory directory,
     ApiUsageCounters counters,
     IOptions<ApiKeyOptions> options,
+    ApiAnswers answers,
     IConfiguration configuration,
     TimeProvider timeProvider,
     ILogger<ApiKeyMiddleware> logger)
 {
     private const string Scheme = "Bearer ";
+
+    /// <summary>What stands in place of a key in the examples of the documentation.</summary>
+    private const string Placeholder = "YOUR_KEY";
+
+    private const string ReadMethods = "GET, HEAD, OPTIONS";
+    private const string PreflightSeconds = "86400";
+
+    /// <summary>The page with the key, which belongs to the web project.</summary>
+    private const string KeyPage = "/account/api-keys/";
 
     private static readonly object TicketItem = new();
 
@@ -41,6 +51,20 @@ public sealed partial class ApiKeyMiddleware(
             return;
         }
 
+        var method = httpContext.Request.Method;
+        if (HttpMethods.IsOptions(method))
+        {
+            AnswerPreflight(httpContext.Response);
+            return;
+        }
+
+        if (!HttpMethods.IsGet(method) && !HttpMethods.IsHead(method))
+        {
+            httpContext.Response.Headers.Allow = ReadMethods;
+            await ApiRefusal.WriteAsync(httpContext, StatusCodes.Status405MethodNotAllowed, "Everything here is read with GET.");
+            return;
+        }
+
         ApiUsageTicket ticket;
         try
         {
@@ -53,7 +77,7 @@ public sealed partial class ApiKeyMiddleware(
                     : null;
                 if (key is null)
                 {
-                    await ApiRefusal.WriteAsync(httpContext, StatusCodes.Status401Unauthorized, "This key does not work. Send it as Authorization: Bearer YOUR_KEY, or leave the header out to ask without a key.");
+                    await ApiRefusal.WriteAsync(httpContext, StatusCodes.Status401Unauthorized, KeyProblem(header));
                     return;
                 }
             }
@@ -91,6 +115,29 @@ public sealed partial class ApiKeyMiddleware(
 
         await next(httpContext);
         counters.WriteWhenDue();
+    }
+
+    /// <summary>A browser asks this first when a page of another site wants to send a key.</summary>
+    private static void AnswerPreflight(HttpResponse response)
+    {
+        response.StatusCode = StatusCodes.Status204NoContent;
+        response.Headers[HeaderNames.AccessControlAllowOrigin] = "*";
+        response.Headers[HeaderNames.AccessControlAllowMethods] = ReadMethods;
+        response.Headers[HeaderNames.AccessControlAllowHeaders] = HeaderNames.Authorization;
+        response.Headers[HeaderNames.AccessControlMaxAge] = PreflightSeconds;
+    }
+
+    /// <summary>What is wrong with a key that was not found, in the words its owner needs to put it right.</summary>
+    private string KeyProblem(string header)
+    {
+        if (header.Contains(Placeholder, StringComparison.OrdinalIgnoreCase))
+        {
+            return $"{Placeholder} is only a placeholder. Put your own key there. It is free: {answers.PageAddress(KeyPage)}";
+        }
+
+        return header.StartsWith(Scheme, StringComparison.OrdinalIgnoreCase)
+            ? $"This key does not exist, or it was replaced or deleted. See your key: {answers.PageAddress(KeyPage)}"
+            : $"The word Bearer and a space must stand before the key: Authorization: Bearer {Placeholder}";
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The key of a request could not be checked.")]
