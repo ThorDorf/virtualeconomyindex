@@ -31,11 +31,19 @@ internal sealed class PricedItemReader(VirtualEconomyIndexDbContext context) : I
                     entry.Name,
                     page.UrlPath,
                     price.VariantIdentifier,
+                    VariantSlug = variant.Slug,
                     price.Price,
                     CurrencyCode = context.Set<Currency>().Where(currency => currency.Identifier == game.NativeCurrencyIdentifier).Select(currency => currency.Code).FirstOrDefault(),
                     entry.ImageSourceUrl,
                 })
             .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-        return row is null ? null : new PricedItem(row.Name, row.UrlPath, row.VariantIdentifier, row.Price!.Value, row.CurrencyCode ?? Dollar, row.ImageSourceUrl);
+        if (row is null)
+        {
+            return null;
+        }
+
+        // The page of the item shows its main version; a post about another one leads to the price it names.
+        var path = label.Length == 0 ? row.UrlPath : $"{row.UrlPath}{row.VariantSlug}/";
+        return new PricedItem(row.Name, path, row.VariantIdentifier, row.Price!.Value, row.CurrencyCode ?? Dollar, row.ImageSourceUrl);
     }
 }
