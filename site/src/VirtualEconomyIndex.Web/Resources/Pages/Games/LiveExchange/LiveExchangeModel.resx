@@ -7,10 +7,10 @@
   <data name="Name" xml:space="preserve"><value>What RuneScape players are buying</value></data>
   <data name="LinkText" xml:space="preserve"><value>Live sales</value></data>
   <data name="PageTitle" xml:space="preserve"><value>OSRS Grand Exchange Live: What Is Selling Right Now</value></data>
-  <data name="PageDescription" xml:space="preserve"><value>Real sales from Old School RuneScape, minutes after they happen: every item, what players paid for it, and what those coins cost in dollars.</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>Real sales from Old School RuneScape, minutes after they happen: what players buy, how many, and what those coins cost in dollars.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="Sound" xml:space="preserve"><value>Sound</value></data>
-  <data name="SinceYouCame" xml:space="preserve"><value>of game items sold since you came</value></data>
+  <data name="SinceYouCame" xml:space="preserve"><value>in sales you have watched</value></data>
   <data name="InFiveMinutes" xml:space="preserve"><value>of game items sold in five minutes</value></data>
   <data name="Several" xml:space="preserve"><value>{0} × {1}</value></data>
   <data name="ListHeading" xml:space="preserve"><value>The most expensive just now</value></data>
@@ -21,8 +21,8 @@
   <data name="JustSold" xml:space="preserve"><value>{0} just sold for</value></data>
   <data name="Watch" xml:space="preserve"><value>Watch it live</value></data>
   <data name="ShareCardTitle" xml:space="preserve"><value>What RuneScape players just paid</value></data>
-  <data name="MinutesAgo" xml:space="preserve"><value>Real sales from {0} minutes ago.</value></data>
-  <data name="HoursAgo" xml:space="preserve"><value>Real sales from {0} hours ago.</value></data>
+  <data name="MinutesAgo" xml:space="preserve"><value>A replay of real sales, {0} minutes old.</value></data>
+  <data name="HoursAgo" xml:space="preserve"><value>A replay of real sales, {0} hours old.</value></data>
   <data name="Between" xml:space="preserve"><value>Real sales, {0} to {1} UTC.</value></data>
   <data name="HowLink" xml:space="preserve"><value>How it works</value></data>
   <data name="Coins" xml:space="preserve"><value>{0} coins</value></data>

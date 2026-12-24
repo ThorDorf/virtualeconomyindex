@@ -33,7 +33,7 @@ else
             @foreach (var sale in snapshot.Sales)
             {
                 var dollars = Model.DollarsOf(sale.Total);
-                <li data-price="@LiveExchangeModel.PlainNumberOf(sale.Price)" data-total="@LiveExchangeModel.PlainNumberOf(sale.Total)"><a href="@sale.PagePath"><item-image image-key="@sale.ImageSourceUrl" alt="" size="256" priority="@(sale == Model.Largest)" /><span>@Model.NameOf(sale)</span> @if (dollars is not null) {<strong>@dollars</strong> }<small>@text["Coins", LiveExchangeModel.NumberOf(sale.Total)]</small></a></li>
+                <li data-price="@LiveExchangeModel.PlainNumberOf(sale.Price)" data-total="@LiveExchangeModel.PlainNumberOf(sale.Total)" data-dollars="@Model.DollarNumberOf(sale.Total)?.ToString(CultureInfo.InvariantCulture)"><a href="@sale.PagePath"><item-image image-key="@sale.ImageSourceUrl" alt="" size="256" priority="@(sale == Model.Largest)" /><span>@Model.NameOf(sale)</span> @if (dollars is not null) {<strong>@dollars</strong> }<small>@text["Coins", LiveExchangeModel.NumberOf(sale.Total)]</small></a></li>
             }
         </ul>
         <p class="live-exchange__total"><strong>@(Model.DollarsOf(snapshot.CoinCount) ?? LiveExchangeModel.NumberOf(snapshot.CoinCount))</strong> <span data-since="@text["SinceYouCame"]">@text["InFiveMinutes"]</span></p>

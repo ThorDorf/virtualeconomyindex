@@ -56,6 +56,8 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
 
 .live-exchange__age a {
   color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   white-space: nowrap;
 }
 
@@ -231,6 +233,7 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
 
 .live-exchange[data-ready] li[data-leaving] {
   opacity: 0;
+  pointer-events: none;
   transition: opacity 400ms;
   animation: none;
 }
@@ -293,6 +296,7 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
 
 .live-list :is(h2 + p, p + p) {
   max-width: 38rem;
+  margin-block: 0 16px;
 }
 
 .live-list ol + h2 {

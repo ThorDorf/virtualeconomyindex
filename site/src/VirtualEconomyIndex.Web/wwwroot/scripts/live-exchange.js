@@ -12,10 +12,11 @@ const run = (stage) => {
   const sound = stage.querySelector(".live-exchange__sound");
   const largePrice = Number(stage.dataset.large);
   let start = stage.dataset.start;
-  let small, large, worth, spots, played, nextSmall, nextLarge, counts;
+  let small, large, spots, played, nextSmall, nextLarge, counts;
   let clock = 0;
   let fetchAt = 0;
   let counted = 0;
+  let told = 0;
   let last = performance.now();
   let audio;
 
@@ -41,7 +42,6 @@ const run = (stage) => {
     // The most expensive one opens the page.
     const first = large.reduce((best, sale) => (best && price(best) >= price(sale) ? best : sale), undefined);
     if (first) large = [first, ...large.filter((sale) => sale !== first)];
-    worth = Number(field.dataset.dollars || field.dataset.coins);
     spots = [];
     played = 0;
     nextSmall = 0;
@@ -76,7 +76,7 @@ const run = (stage) => {
 
   // The pictures of the next sales load ahead, so that none passes by without one.
   const prepare = () => {
-    for (const sale of [...small.slice(0, 6), ...large.slice(0, 2)]) sale.querySelector("img").loading = "eager";
+    for (const sale of [...small.slice(0, 14), ...large.slice(0, 2)]) sale.querySelector("img").loading = "eager";
   };
 
   const show = (sale, kind) => {
@@ -90,7 +90,7 @@ const run = (stage) => {
     } else {
       const size = Math.round(Math.min(120, Math.max(56, 56 + 36 * (Math.log10(total) - 6.5))) * (wide ? 1.7 : 1));
       const halfWidth = Math.max(size, wide ? 196 : 132) / 2 + 6;
-      const halfHeight = size / 2 + (wide ? 44 : 36);
+      const halfHeight = size / 2 + (wide ? 66 : 50);
       spots = spots.filter((spot) => spot.end > played);
       let place;
       for (let attempt = 0; attempt < 40 && !place; attempt++) {
@@ -106,6 +106,8 @@ const run = (stage) => {
     }
     sale.dataset.shown = kind;
     ring(total, kind === "large");
+    // The count is what has passed by, not a clock.
+    if (counts) counted += Number(sale.dataset.dollars || total);
     return true;
   };
 
@@ -115,7 +117,6 @@ const run = (stage) => {
   };
 
   field.addEventListener("animationend", (event) => hide(event.target));
-  field.addEventListener("transitionend", (event) => event.target.dataset.leaving === "" && hide(event.target));
 
   const refresh = async () => {
     try {
@@ -139,26 +140,27 @@ const run = (stage) => {
     last = now;
     played += passed;
     clock += passed;
+    if (told < counted) {
+      told = counted - told < 0.5 ? counted : told + (counted - told) * Math.min(1, passed / 200);
+      total.textContent = (field.dataset.dollars ? "$" : "") + Math.round(told).toLocaleString("en-US");
+    }
     if (played <= minutes) {
-      if (counts) {
-        counted += (worth * passed) / minutes;
-        total.textContent = (field.dataset.dollars ? "$" : "") + Math.round(counted).toLocaleString("en-US");
-      }
       if (large.length && played >= nextLarge && large[0].querySelector("img").complete) {
         const before = field.querySelectorAll("[data-shown]");
         for (const sale of before) sale.dataset.leaving = "";
+        setTimeout(() => before.forEach(hide), 420);
         spots = [];
         const sale = large.shift();
         setTimeout(() => show(sale, "large"), before.length ? 450 : 0);
         prepare();
         nextLarge = played + large.pause;
-        nextSmall = played + largeLife;
+        nextSmall = played + largeLife - 700;
       } else if (small.length && played >= nextSmall && (!large.length || (played > nextLarge ? played > nextLarge + 3000 : played < nextLarge - 1200))) {
         const sale = small.shift();
         if (!show(sale, "small")) small.push(sale);
         prepare();
         // An empty field fills quickly.
-        nextSmall = played + (spots.length < (field.clientWidth >= 800 ? 9 : 5) ? 160 : small.pause);
+        nextSmall = played + (spots.length < (field.clientWidth >= 800 ? 9 : 5) ? 110 : small.pause);
       }
     }
     if (clock >= fetchAt && (played > minutes || !counts || oldness() > stale)) {
