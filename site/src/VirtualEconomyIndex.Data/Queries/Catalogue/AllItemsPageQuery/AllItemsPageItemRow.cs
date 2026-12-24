@@ -11,4 +11,6 @@ internal sealed class AllItemsPageItemRow
     public required Item Item { get; init; }
 
     public decimal? Price { get; init; }
+
+    public decimal? ChangePercent7Days { get; init; }
 }

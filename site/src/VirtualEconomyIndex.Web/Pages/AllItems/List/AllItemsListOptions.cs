@@ -14,7 +14,15 @@ public sealed class AllItemsListOptions
     [Range(1, 1000)]
     public int PageSize { get; set; } = 500;
 
-    /// <summary>The highest price steps are joined until this many items stand under the first heading.</summary>
+    /// <summary>The highest price steps are joined until this many items stand behind the first price that can be chosen.</summary>
     [Range(1, 1000)]
-    public int MinimumOpeningItems { get; set; } = 24;
+    public int MinimumPriceChoiceItems { get; set; } = 24;
+
+    /// <summary>The most prices to choose from; the cheapest steps are joined.</summary>
+    [Range(2, 12)]
+    public int PriceChoiceCount { get; set; } = 6;
+
+    /// <summary>How many kinds are seen at once; the others stand behind "More".</summary>
+    [Range(1, 100)]
+    public int VisibleCategoryCount { get; set; } = 9;
 }
