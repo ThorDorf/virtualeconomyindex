@@ -41,7 +41,7 @@ public sealed class PriceNewsOptions
 
 public sealed class PriceNewsGameOptions
 {
-    /// <summary>The hashtag of the game, without the sign.</summary>
+    /// <summary>The hashtag of the game, without the sign: one that the feeds for this game collect.</summary>
     [Required(AllowEmptyStrings = false)]
     public string Hashtag { get; set; } = string.Empty;
 
@@ -78,6 +78,9 @@ public enum PriceIdeaKind
 
     /// <summary>Three items with a number each that was counted by hand and never changes.</summary>
     Counted,
+
+    /// <summary>What the game itself writes about an item, and its price; two items when their descriptions belong together.</summary>
+    Quote,
 }
 
 public sealed class PriceIdeaOptions
@@ -138,6 +141,9 @@ public sealed class PriceIdeaItemOptions
 
     /// <summary>The words above the picture; empty for the name of the item.</summary>
     public string Label { get; set; } = string.Empty;
+
+    /// <summary>What the game writes about the item, letter for letter.</summary>
+    public string Quote { get; set; } = string.Empty;
 
     /// <summary>Stands in the picture instead of the price: a counted number, or a question mark.</summary>
     public string Statement { get; set; } = string.Empty;
