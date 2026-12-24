@@ -12,7 +12,7 @@ public sealed class UnknownAddressEndpointModule : IEndpointModule
     {
         if (endpoints.TryMapVersionOneGroup(out var group))
         {
-            group.MapGet("/{**address}", () => ApiAnswers.NotFound("There is nothing at this address. /api/docs/ lists the addresses."));
+            group.MapGet("/{**address}", (ApiAnswers answers) => ApiAnswers.NotFound($"There is nothing at this address. Every address is listed here: {answers.PageAddress("/api/docs/")}"));
         }
     }
 }
