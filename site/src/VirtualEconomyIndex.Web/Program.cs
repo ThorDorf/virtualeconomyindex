@@ -26,7 +26,7 @@ if (commandExitCode is not null)
 
 await app.MigrateDatabaseAtStartAsync();
 
-app.UseStaticFiles();
+app.UsePrecompressedStaticFiles();
 app.UseRouting();
 app.UseRequestLocalization();
 app.UseRateLimiter();
