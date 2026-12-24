@@ -11,60 +11,35 @@ namespace VirtualEconomyIndex.Web.Features.Analytics;
 public sealed class VisitorReportComposer(
     IStringLocalizer<VisitorReportComposer> text,
     IOptions<MorningEmailOptions> options,
+    IOptions<VisitorOptions> visitorOptions,
     IOptions<NotificationsOptions> notificationsOptions)
 {
-    private const string HomePath = "/";
-    private const int SourcesInNote = 3;
-
+    /// <summary>The whole report as the morning email shows it.</summary>
     public VisitorReportPayload Compose(VisitorReport report, VisitorPeriod period)
     {
         ArgumentNullException.ThrowIfNull(report);
 
-        var sources = report.Landings
-            .GroupBy(landing => landing.Source, StringComparer.Ordinal)
-            .Select(source => (Name: source.Key, Count: source.Sum(landing => landing.Count), Pages: source.OrderByDescending(landing => landing.Count).ToList()))
-            .OrderByDescending(source => source.Count).ThenBy(source => source.Name, StringComparer.Ordinal)
-            .ToList();
-        var landings = report.Landings
-            .GroupBy(landing => landing.Path, StringComparer.Ordinal)
-            .Select(page => (Path: page.Key, Count: page.Sum(landing => landing.Count), Sources: page.OrderByDescending(landing => landing.Count).Take(SourcesInNote)))
-            .OrderByDescending(page => page.Count).ThenBy(page => page.Path, StringComparer.Ordinal)
-            .ToList();
+        var sources = Sources(report);
         var number = Number(report.Visits);
-        var heading = text[$"Heading.{period}.{(report.Visits == 1 ? "One" : "Many")}"].Value;
-        var rows = options.Value.Rows;
-
+        var heading = Heading(report, period);
         var sections = new List<VisitorReportSection>();
-        Add("Sources", sources.Take(rows).Select(source => new VisitorReportRow(source.Name, Number(source.Count), NoteOf(source.Pages))));
-        Add("Landings", landings.Take(rows).Select(page => new VisitorReportRow(
-            PageName(page.Path),
-            Number(page.Count),
-            string.Join(", ", page.Sources.Select(landing => landing.Source)),
-            UrlOf(page.Path))));
-        Add("Next", report.NextPages.Take(rows).Select(page => new VisitorReportRow(PageName(page.Path), Number(page.Count), null, UrlOf(page.Path))));
-        if (report.Visits > 0)
-        {
-            Add("Actions",
-            [
-                new VisitorReportRow(text["PagesPerVisit"].Value, ((double)report.Pages / report.Visits).ToString("0.0", CultureInfo.InvariantCulture)),
-                new VisitorReportRow(text["GamesStarted"].Value, Number(report.GamesStarted), report.QuestionsAnswered == 0 ? null : text["QuestionsAnswered", Number(report.QuestionsAnswered)].Value),
-                new VisitorReportRow(text["MarketplaceClicks"].Value, Number(report.MarketplaceClicks)),
-                new VisitorReportRow(text["NewAccounts"].Value, Number(report.NewAccounts)),
-            ]);
-        }
+        Add("Sources", sources.Select(source => new VisitorReportRow(source.Name, source.Value, source.Note)));
+        Add("Opened", Opened(report).Select(page => new VisitorReportRow(page.Name, page.Value, page.Note, UrlOf(page.Path!))));
+        Add("Clicks", Clicks(report).Select(shop => new VisitorReportRow(shop.Name, shop.Value, shop.Note)));
+        Add("Actions", Actions(report).Select(action => new VisitorReportRow(action.Name, action.Value, action.Note)));
 
         return new VisitorReportPayload(
-            sources.Count == 0 ? $"{number} {heading}" : text["SubjectWithSource", number, heading, sources[0].Name, Number(sources[0].Count)].Value,
+            sources.Count == 0 ? $"{number} {heading}" : text["SubjectWithSource", number, heading, sources[0].Name, sources[0].Value].Value,
             number,
             heading,
-            text["Lead." + period, Number(report.VisitsBefore), Number(report.ProgramVisits), Number(report.OwnVisits)].Value,
+            Trend(report, period),
             sections,
-            text["Footer"].Value,
+            LeftOut(report) + " " + text["Footer"].Value,
             UrlOf(VirtualEconomyIndex.Web.Pages.Owner.Visitors.IndexModel.PagePath));
 
-        void Add(string name, IEnumerable<VisitorReportRow> rowsOfSection)
+        void Add(string name, IEnumerable<VisitorReportRow> rows)
         {
-            var list = rowsOfSection.ToList();
+            var list = rows.ToList();
             if (list.Count > 0)
             {
                 sections.Add(new VisitorReportSection(text["Section." + name].Value, list));
@@ -72,14 +47,99 @@ public sealed class VisitorReportComposer(
         }
     }
 
-    /// <summary>The page most of them came to, or null when no page stands out.</summary>
-    private string? NoteOf(List<VisitorLanding> pages) => pages.Count == 1
-        ? text["AllTo", PageName(pages[0].Path)].Value
-        : pages[0].Count > pages[1].Count ? text["MostTo", PageName(pages[0].Path)].Value : null;
+    public string Heading(VisitorReport report, VisitorPeriod period)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return text[$"Heading.{period}.{(report.Visits == 1 ? "One" : "Many")}"].Value;
+    }
+
+    /// <summary>Whether it is going up: against as many days before, or why that cannot be said yet.</summary>
+    public string Trend(VisitorReport report, VisitorPeriod period)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        if (report.VisitsBefore is not { } before)
+        {
+            return text["NotComparable", visitorOptions.Value.ComparableFrom.ToString("d MMMM", CultureInfo.InvariantCulture)].Value;
+        }
+
+        if (period == VisitorPeriod.Today || before == 0)
+        {
+            return text["Before." + period, Number(before)].Value;
+        }
+
+        var percent = Math.Round(100.0 * (report.Visits - before) / before);
+        var direction = percent > 0 ? "Up" : percent < 0 ? "Down" : "Same";
+        return text[$"Trend.{direction}", Math.Abs(percent).ToString("N0", CultureInfo.InvariantCulture), text["Before." + period, Number(before)].Value].Value;
+    }
+
+    public IReadOnlyList<VisitorReportLine> Sources(VisitorReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return
+        [
+            .. report.Landings
+                .GroupBy(landing => landing.Source, StringComparer.Ordinal)
+                .Select(source => new VisitorReportLine(source.Key, source.Sum(landing => landing.Count), NoteOf(report, [.. source.OrderByDescending(landing => landing.Count)])))
+                .OrderByDescending(source => source.Count).ThenBy(source => source.Name, StringComparer.Ordinal)
+                .Take(options.Value.Rows),
+        ];
+    }
+
+    public IReadOnlyList<VisitorReportLine> Opened(VisitorReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return
+        [
+            .. report.OpenedPages.Take(options.Value.Rows).Select(page =>
+            {
+                var name = report.PageNames[page.Path];
+                return new VisitorReportLine(name.Name, page.Count, name.Note, page.Path, name.ImageKey);
+            }),
+        ];
+    }
+
+    public IReadOnlyList<VisitorReportLine> Clicks(VisitorReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return
+        [
+            .. report.MarketplaceClicks.Take(options.Value.Rows).Select(shop => new VisitorReportLine(
+                shop.MarketplaceName,
+                shop.Clicks,
+                shop.EarningClicks == 0 ? text["CannotEarn"].Value : shop.EarningClicks == shop.Clicks ? text["CanEarn"].Value : text["SomeCanEarn", Number(shop.EarningClicks)].Value)),
+        ];
+    }
+
+    public IReadOnlyList<VisitorReportLine> Actions(VisitorReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        if (report.Visits == 0)
+        {
+            return [];
+        }
+
+        return
+        [
+            new VisitorReportLine(text["PagesPerVisit"].Value, report.Pages) { Value = ((double)report.Pages / report.Visits).ToString("0.0", CultureInfo.InvariantCulture) },
+            new VisitorReportLine(text["GamesStarted"].Value, report.GamesStarted, report.QuestionsAnswered == 0 ? null : text["QuestionsAnswered", Number(report.QuestionsAnswered)].Value),
+            new VisitorReportLine(text["NewAccounts"].Value, report.NewAccounts),
+        ];
+    }
+
+    /// <summary>What is in no number: programs and ourselves.</summary>
+    public string LeftOut(VisitorReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return text["LeftOut", Number(report.ProgramVisits), Number(report.OwnVisits)].Value;
+    }
 
     private static string Number(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
 
-    private string PageName(string path) => path == HomePath ? text["FrontPage"].Value : path;
+    /// <summary>The page most of them came to, or null when no page stands out.</summary>
+    private string? NoteOf(VisitorReport report, List<VisitorLanding> pages) => pages.Count == 1
+        ? text["AllTo", report.PageNames[pages[0].Path].Name].Value
+        : pages[0].Count > pages[1].Count ? text["MostTo", report.PageNames[pages[0].Path].Name].Value : null;
 
     private string UrlOf(string path) => notificationsOptions.Value.SiteBaseUrl.TrimEnd('/') + path;
 }
