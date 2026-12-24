@@ -34,6 +34,14 @@ public sealed class LiveExchangeOptions
     [Range(1, double.MaxValue)]
     public decimal LargeSalePrice { get; set; } = 140_000_000m;
 
+    /// <summary>The identifier of the bond at the source: the item that the maker of the game sells for real money and players resell for coins.</summary>
+    [Required]
+    public string BondIdentifier { get; set; } = string.Empty;
+
+    /// <summary>What the maker of the game asks for one bond, in United States dollars.</summary>
+    [Range(0.01, 1000)]
+    public decimal BondDollars { get; set; }
+
     /// <summary>The number of items in the list below.</summary>
     [Range(1, 100)]
     public int ListedSaleCount { get; set; } = 10;
@@ -50,9 +58,9 @@ public sealed class LiveExchangeOptions
     [Range(1, 60)]
     public int FetchTimeoutSeconds { get; set; } = 5;
 
-    /// <summary>Older trades are not "right now" and are not shown.</summary>
+    /// <summary>While the source is silent the page keeps showing its last trades and says how old they are, up to this age.</summary>
     [Range(10, 1440)]
-    public int MaximumAgeMinutes { get; set; } = 60;
+    public int MaximumAgeMinutes { get; set; } = 1440;
 
     /// <summary>The hue step of the page, 0 to 11.</summary>
     [Range(0, 11)]

@@ -1,5 +1,6 @@
 @page "/{gameSlug:game}/live/"
 @model VirtualEconomyIndex.Web.Pages.Games.LiveExchange.LiveExchangeModel
+@using System.Globalization
 @using VirtualEconomyIndex.Web.Pages.Games.Hub
 @using VirtualEconomyIndex.Web.Pages.Games.LiveExchange
 @{
@@ -16,30 +17,40 @@
 }
 else
 {
+    var end = snapshot.StartUtc.AddMinutes(5);
     <require-style name="live-exchange" />
     <require-script name="live-exchange" />
     <require-script name="in-frame" />
-    <section class="live-exchange" id="live" aria-labelledby="live-heading" data-item-tint="@Model.Settings.Tint" data-enhance="live-exchange" data-large="@LiveExchangeModel.PlainNumberOf(Model.Settings.LargeSalePrice)" data-start="@(new DateTimeOffset(snapshot.StartUtc, TimeSpan.Zero).ToUnixTimeSeconds())">
+    <section class="live-exchange" id="live" aria-labelledby="live-heading" data-item-tint="@Model.Settings.Tint" data-enhance="live-exchange" data-consent-later data-large="@LiveExchangeModel.PlainNumberOf(Model.Settings.LargeSalePrice)" data-start="@(new DateTimeOffset(snapshot.StartUtc, TimeSpan.Zero).ToUnixTimeSeconds())">
         <div class="live-exchange__bar">
-            <h1 class="live-exchange__heading" id="live-heading">@text["Name"]</h1>
-            <button class="live-exchange__sound" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path class="live-exchange__waves" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" /><path class="live-exchange__silent" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>@text["Sound"]</button>
+            <div>
+                <h1 class="live-exchange__heading" id="live-heading">@text["Name"]</h1>
+                <p class="live-exchange__age"><span data-minutes="@text["MinutesAgo"]" data-hours="@text["HoursAgo"]">@text["Between", snapshot.StartUtc.ToString("HH:mm", CultureInfo.InvariantCulture), end.ToString("HH:mm", CultureInfo.InvariantCulture)]</span> <a href="#how">@text["HowLink"]</a></p>
+            </div>
+            <button class="live-exchange__sound" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path class="live-exchange__waves" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" /><path class="live-exchange__silent" d="M16 9.5l5 5M21 9.5l-5 5" /></svg><span>@text["Sound"]</span></button>
         </div>
-        <ul class="live-exchange__field" data-coins="@LiveExchangeModel.PlainNumberOf(snapshot.CoinCount)">
+        <ul class="live-exchange__field" data-coins="@LiveExchangeModel.PlainNumberOf(snapshot.CoinCount)" data-dollars="@Model.DollarNumberOf(snapshot.CoinCount)?.ToString(CultureInfo.InvariantCulture)">
             @foreach (var sale in snapshot.Sales)
             {
-                <li data-price="@LiveExchangeModel.PlainNumberOf(sale.Price)"><a href="@sale.PagePath"><item-image image-key="@sale.ImageSourceUrl" alt="" size="256" /><span>@Model.NameOf(sale)</span> <strong>@LiveExchangeModel.NumberOf(sale.Price)</strong></a></li>
+                var dollars = Model.DollarsOf(sale.Total);
+                <li data-price="@LiveExchangeModel.PlainNumberOf(sale.Price)" data-total="@LiveExchangeModel.PlainNumberOf(sale.Total)"><a href="@sale.PagePath"><item-image image-key="@sale.ImageSourceUrl" alt="" size="256" priority="@(sale == Model.Largest)" /><span>@Model.NameOf(sale)</span> @if (dollars is not null) {<strong>@dollars</strong> }<small>@text["Coins", LiveExchangeModel.NumberOf(sale.Total)]</small></a></li>
             }
         </ul>
-        <p class="live-exchange__total"><strong>@LiveExchangeModel.NumberOf(snapshot.CoinCount)</strong> <span data-since="@text["SinceYouCame"]">@text["InFiveMinutes"]</span></p>
+        <p class="live-exchange__total"><strong>@(Model.DollarsOf(snapshot.CoinCount) ?? LiveExchangeModel.NumberOf(snapshot.CoinCount))</strong> <span data-since="@text["SinceYouCame"]">@text["InFiveMinutes"]</span></p>
     </section>
     <section class="page-section live-list" aria-labelledby="live-list-heading">
         <h2 id="live-list-heading">@text["ListHeading"]</h2>
         <ol>
             @foreach (var sale in Model.Listed)
             {
-                <li><a href="@sale.PagePath"><item-image image-key="@sale.ImageSourceUrl" alt="" size="128" /><span>@Model.NameOf(sale)</span><strong class="numeric">@LiveExchangeModel.NumberOf(sale.Price)</strong></a></li>
+                <li><a href="@sale.PagePath"><item-image image-key="@sale.ImageSourceUrl" alt="" size="128" /><span>@sale.Name</span><span class="live-list__price"><strong class="numeric">@(Model.DollarsOf(sale.Price) ?? LiveExchangeModel.NumberOf(sale.Price))</strong> <small class="numeric">@text["Coins", LiveExchangeModel.NumberOf(sale.Price)]</small></span></a></li>
             }
         </ol>
-        <p>@text["Source"] <a href="@Model.Settings.SourceUrl" rel="nofollow noopener">@text["SourceLink"]</a></p>
+        <h2 id="how">@text["HowHeading"]</h2>
+        <p>@text["HowSales"] <a href="@Model.Settings.SourceUrl" rel="nofollow noopener">@text["SourceLink"]</a></p>
+        @if (snapshot.CoinsPerBond is { } coinsPerBond)
+        {
+            <p>@text["HowDollars", Model.Settings.BondDollars.ToString("0.00", CultureInfo.InvariantCulture), LiveExchangeModel.NumberOf(coinsPerBond)]</p>
+        }
     </section>
 }
