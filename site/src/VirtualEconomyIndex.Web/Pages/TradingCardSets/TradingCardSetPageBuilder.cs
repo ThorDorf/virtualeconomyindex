@@ -84,6 +84,8 @@ public sealed class TradingCardSetPageBuilder(
             [.. (isByNumber ? cards : byPrice).Select(entry => new TradingCardSetRow(entry.Card.Name, entry.Card.Number, formatter.FormatPrice(entry.Card.Price), entry.Url, PictureOf(entry.Card)))],
             [.. sets.Where(other => other != set).Select(other => TileOf(gameSlug, other)).OfType<TradingCardSetTile>()])
         {
+            GameSlug = gameSlug,
+            CategoryPath = categoryPath,
             Title = text["PageTitle", set.Name, cards.Count].Value,
             Description = text["PageDescription", set.Name, cards.Count, formatter.FormatPrice(total), byPrice[0].Card.Name, formatter.FormatPrice(prices[0])].Value,
         };

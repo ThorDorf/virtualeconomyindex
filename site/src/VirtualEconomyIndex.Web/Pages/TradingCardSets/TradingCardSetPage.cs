@@ -19,6 +19,10 @@ public sealed record TradingCardSetPage(
     IReadOnlyList<TradingCardSetRow> Cards,
     IReadOnlyList<TradingCardSetTile> OtherSets)
 {
+    public required string GameSlug { get; init; }
+
+    public required string CategoryPath { get; init; }
+
     public string Title { get; init; } = string.Empty;
 
     public string Description { get; init; } = string.Empty;

@@ -30,6 +30,7 @@
     }
   </ul>
 </section>
+<vc:trading-card-set-worth game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" category-name="@Model.Name" heading="@Text["PastDays"].Value" />
 @if (Model.OtherSets.Count > 0)
 {
   <section class="page-section" aria-labelledby="card-set-others-heading">

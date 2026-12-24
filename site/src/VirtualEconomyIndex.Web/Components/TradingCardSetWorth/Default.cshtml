@@ -1,7 +1,10 @@
 @model VirtualEconomyIndex.Web.Components.TradingCardSetWorth.TradingCardSetWorthViewModel
 <section class="page-section" aria-labelledby="set-worth-heading">
   <h2 id="set-worth-heading">@Model.Heading</h2>
-  <p class="item-grid-period">@Model.Period</p>
+  @if (Model.Period is not null)
+  {
+    <p class="item-grid-period">@Model.Period</p>
+  }
   <div class="grid gap-3 @(Model.Tiles.Count > 1 ? "medium:grid-cols-2" : null)">
     @foreach (var tile in Model.Tiles)
     {

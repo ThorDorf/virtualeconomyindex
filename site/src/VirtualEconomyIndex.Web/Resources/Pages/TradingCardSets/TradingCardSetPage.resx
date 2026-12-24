@@ -14,6 +14,7 @@
   <data name="OrderLabel" xml:space="preserve"><value>Order</value></data>
   <data name="OrderPrice" xml:space="preserve"><value>Price</value></data>
   <data name="OrderNumber" xml:space="preserve"><value>Number</value></data>
+  <data name="PastDays" xml:space="preserve"><value>Past 30 days</value></data>
   <data name="OtherSets" xml:space="preserve"><value>Other complete sets</value></data>
   <data name="CardCount" xml:space="preserve"><value>{0} cards</value></data>
   <data name="SourceNotice" xml:space="preserve"><value>TCGplayer market prices, collected by TCGCSV. Not endorsed or certified by TCGplayer.</value></data>
