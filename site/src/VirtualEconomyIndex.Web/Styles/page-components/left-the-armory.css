@@ -38,7 +38,7 @@
 }
 
 .left-the-armory .left-the-armory__picture {
-  width: min(100%, 20rem, 32svh);
+  width: min(100%, 20rem, 38svh);
   height: auto;
   background: transparent;
   object-fit: contain;
