@@ -42,32 +42,6 @@
   }
 }
 
-/* A large tile of the map has its photograph across the whole width; in a small one it is a rounded thumbnail. */
-.market-map .market-map__image.item-image.item-image--framed {
-  object-fit: cover;
-  overflow: clip;
-  height: auto;
-  clip-path: inset(1.5% round var(--radius-small));
-}
-
-.market-map__tiles > li:nth-child(-n + 5) .market-map__image.item-image.item-image--framed {
-  width: calc(100% + var(--spacing) * 6);
-  max-width: none;
-  height: 0;
-  aspect-ratio: auto;
-  margin: calc(var(--spacing) * -3) calc(var(--spacing) * -3) var(--spacing);
-  clip-path: none;
-  scale: 1.03;
-}
-
-@media (width >= 64rem) {
-  .market-map__tiles > li:nth-child(n + 12) .market-map__image.item-image.item-image--framed {
-    height: 0;
-    aspect-ratio: auto;
-  }
-}
-
-.budget-row .budget-row__image.item-image.item-image--framed,
 .game-kit .game-kit__image.item-image.item-image--framed {
   object-fit: cover;
   filter: none;

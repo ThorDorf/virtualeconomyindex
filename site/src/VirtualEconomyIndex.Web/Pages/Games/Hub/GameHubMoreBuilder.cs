@@ -2,8 +2,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
-using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Cards;
 using VirtualEconomyIndex.Web.Pages.Items.Surprise;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -16,14 +16,11 @@ namespace VirtualEconomyIndex.Web.Pages.Games.Hub;
 /// lists; their links move here, and the page keeps every link it had.
 /// </summary>
 public sealed class GameHubMoreBuilder(
-    IItemPictureColour pictureColour,
+    IDisplayFormatter formatter,
     UpdateTiles updateTiles,
     IStringLocalizer<GameHubModel> text,
     IOptions<GameHubOptions> options)
 {
-    private const int HueStepCount = 12;
-    private const int HueStepDistance = 5;
-
     /// <summary>Whether a section shows nothing but links to other pages.</summary>
     public static bool IsListOfPages(RenderedPageSection section)
     {
@@ -35,9 +32,8 @@ public sealed class GameHubMoreBuilder(
         GameHubReadModel hub,
         IReadOnlyList<RenderedPageSection> sections,
         string? moversPath,
-        GameHubIndexStage? index,
+        GameHubIndexReadModel? index,
         string? surpriseImageKey,
-        bool hasSurprise,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(hub);
@@ -51,9 +47,9 @@ public sealed class GameHubMoreBuilder(
             tiles.Add(Tile(text["MoreMovers"].Value, moversPath, mover?.ImageSourceUrl));
         }
 
-        if (index?.ValueText is not null)
+        if (index?.Value is { } value)
         {
-            tiles.Add(Tile(index.Title, index.Path, null, index.ValueText));
+            tiles.Add(Tile(index.Name, $"/indexes/{index.Slug}/", null, formatter.FormatIndexValue(value)));
         }
 
         if (options.Value.GamesWithCases.Contains(slug, StringComparer.Ordinal) && hub.NewestContainers.Count > 0)
@@ -81,7 +77,7 @@ public sealed class GameHubMoreBuilder(
         }
 
         // A row with nothing but a random item in it would look broken.
-        if (hasSurprise && tiles.Count > 0)
+        if (tiles.Count > 0)
         {
             tiles.Add(Tile(text["MoreSurprise"].Value, SurpriseMeEndpointModule.PathFor(slug), surpriseImageKey));
         }
@@ -91,20 +87,12 @@ public sealed class GameHubMoreBuilder(
             return [];
         }
 
-        // One flat colour for each tile: that of its picture, and never that of its neighbour.
-        for (var position = 0; position < tiles.Count; position++)
-        {
-            var before = position == 0 ? null : tiles[position - 1].TintHue;
-            var hue = tiles[position].TintHue ?? position * HueStepDistance % HueStepCount;
-            tiles[position] = tiles[position] with { TintHue = hue == before ? (hue + HueStepDistance) % HueStepCount : hue };
-        }
-
         return tiles;
     }
 
-    private GameHubMoreTile Tile(string name, string url, string? imageKey, string? figure = null)
+    private static GameHubMoreTile Tile(string name, string url, string? imageKey, string? figure = null)
     {
         var picture = string.IsNullOrWhiteSpace(imageKey) ? null : ItemDrawing.RealPicture(imageKey);
-        return new GameHubMoreTile(name, url, pictureColour.GetHueStep(picture), picture, figure);
+        return new GameHubMoreTile(name, url, picture, figure);
     }
 }

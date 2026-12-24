@@ -15,7 +15,6 @@ public sealed class MoversOverviewModule : IFeatureModule
     {
         services.AddMoversList(configuration);
         services.AddMoversOverviewQuery(configuration);
-        services.TryAddScoped<MarketMapBuilder>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<INavigationEntryProvider, MoversOverviewNavigationEntryProvider>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, MoversOverviewSitemapPathSource>());
     }

@@ -1,5 +1,5 @@
 /* size-budget-bytes: 3072 */
-// The stage of the home page. When it opens, the line draws itself, the price runs through its days, and the item and the games
+// The stage of the home page, and that of one game, which only follows the pointer. When it opens, the line draws itself, the price runs through its days, and the item and the games
 // rise as the line passes them. Then every game takes its turn; pointing at one shows it at once, and pointing at the line shows
 // the price of that day.
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -116,7 +116,8 @@ const enhance = (stage) => {
     link.addEventListener("pointerenter", (event) => event.pointerType === "mouse" && pick());
     link.addEventListener("focus", pick);
   });
-  stage.querySelector(".home-games").addEventListener("pointerleave", turn);
+  const choice = stage.querySelector(".home-games");
+  choice?.addEventListener("pointerleave", turn);
 
   const scene = stage.querySelector(".home-stage__scene");
   scene.addEventListener("pointermove", (event) => {
@@ -131,7 +132,7 @@ const enhance = (stage) => {
   });
 
   const hasOpened = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
-  if (calm || document.hidden || hasOpened || heights.length < 2) return turn();
+  if (!choice || calm || document.hidden || hasOpened || heights.length < 2) return turn();
   isOpening = true;
   stage.dataset.opening = "";
   const item = starOf(current).querySelector(".home-star__item");
