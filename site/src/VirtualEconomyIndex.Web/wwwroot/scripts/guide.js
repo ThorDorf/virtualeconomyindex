@@ -59,7 +59,8 @@ function step(walk) {
   document.body.append(ring);
   show(holder.firstElementChild);
   const box = target.getBoundingClientRect();
-  if (box.top < 60 || box.bottom > innerHeight - 220) scrollBy({ top: box.top - Math.max(100, Math.min(innerHeight * 0.55, innerHeight - box.height - 280)), behavior: "instant" });
+  if (target.closest(".site-header")) scrollTo({ top: 0, behavior: "instant" });
+  else if (box.top < 60 || box.bottom > innerHeight - 220) scrollBy({ top: box.top - Math.max(100, Math.min(innerHeight * 0.55, innerHeight - box.height - 280)), behavior: "instant" });
   place();
   card.querySelector(".guide__go").focus({ preventScroll: true });
 }
@@ -77,6 +78,7 @@ if (template) {
   addEventListener("keydown", (event) => { if (event.key === "Escape" && card) leave(); });
   addEventListener("scroll", place, { passive: true });
   addEventListener("resize", place);
+  addEventListener("transitionend", place); // The bar slides back in.
   for (const button of document.querySelectorAll("[data-guide-again]")) button.hidden = false;
 
   const walk = walking();

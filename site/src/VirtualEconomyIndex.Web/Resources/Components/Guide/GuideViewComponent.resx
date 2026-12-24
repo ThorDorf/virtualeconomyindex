@@ -18,8 +18,8 @@
   <data name="SwitchText" xml:space="preserve"><value>From any page, in one click.</value></data>
   <data name="Database" xml:space="preserve"><value>Find any item</value></data>
   <data name="DatabaseText" xml:space="preserve"><value>Every item with its price. Search, or choose a type and a price.</value></data>
-  <data name="Item" xml:space="preserve"><value>Point at the line</value></data>
-  <data name="ItemText" xml:space="preserve"><value>It shows the price on that day. Every item page has one.</value></data>
+  <data name="Item" xml:space="preserve"><value>See its price</value></data>
+  <data name="ItemText" xml:space="preserve"><value>What it costs now and how that changed. Every item has its own page.</value></data>
   <data name="Shops" xml:space="preserve"><value>Compare marketplaces</value></data>
   <data name="ShopsText" xml:space="preserve"><value>The cheapest is on top, with a link to buy.</value></data>
   <data name="Markets" xml:space="preserve"><value>Spot price gaps</value></data>
