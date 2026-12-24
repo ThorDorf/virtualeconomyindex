@@ -25,6 +25,29 @@ public sealed class PriceEvidenceFilterTests
         Assert.Equal(0m, row.ListedValue);
     }
 
+    [Theory]
+    [InlineData(2.25, null, 2, false)]
+    [InlineData(2.25, null, 3, true)]
+    [InlineData(0.45, null, 2, true)]
+    [InlineData(2.25, 1.10, 2, true)]
+    public async Task A_colour_far_above_the_other_colours_needs_sales_or_three_sellers(double price, double? medianSale, int sellers, bool hasPrice)
+    {
+        const string name = "Sealed Graffiti | Bock Bock (Monster Purple)";
+        store.CheapestAsks[name] = (decimal)price;
+        store.CheapestAsks["Sealed Graffiti | Bock Bock (Blood Red)"] = 0.22m;
+        store.CheapestAsks["Sealed Graffiti | Bock Bock (Frog Green)"] = 0.24m;
+        store.CheapestAsks["Sealed Graffiti | Bock Bock (Wire Blue)"] = 3m;
+        store.CheapestAsks["Sealed Graffiti | Kiss (Wire Blue)"] = 9m;
+        if (medianSale is { } median)
+        {
+            store.MedianSales[Variant] = (decimal)median;
+        }
+
+        var asks = Enumerable.Range(1, sellers).Select(marketplace => Ask((short)marketplace, (decimal)price, 4)).ToArray();
+
+        Assert.Equal(hasPrice, Assert.Single(await FilterAsync("cs2", stored: (decimal)price, name, asks)).Price is not null);
+    }
+
     [Fact]
     public async Task One_seller_with_the_same_offer_on_two_marketplaces_is_still_one_offer()
     {
@@ -171,7 +194,7 @@ public sealed class PriceEvidenceFilterTests
         {
             Games =
             {
-                ["cs2"] = new PriceEvidenceGameOptions { EvidenceNeededAbove = 5_000m, KnownSales = { ["Rare"] = new KnownSaleOptions { Price = 60_000m, Source = "Test" } } },
+                ["cs2"] = new PriceEvidenceGameOptions { EvidenceNeededAbove = 5_000m, KnownSales = { ["Rare"] = new KnownSaleOptions { Price = 60_000m, Source = "Test" } }, SimilarItems = { ["Sealed Graffiti | "] = new SimilarItemsOptions { MinimumPrice = 0.25m } } },
                 ["rust"] = new PriceEvidenceGameOptions { EvidenceNeededAbove = 300m, OnlySellerNeedsEvidence = true },
                 ["ffxiv"] = new PriceEvidenceGameOptions { EvidenceNeededAbove = 10_000m, MarketplacesAreEvidence = false },
             },
@@ -188,6 +211,6 @@ public sealed class PriceEvidenceFilterTests
             asks.Sum(ask => ask.Quantity ?? 1),
             asks.Sum(ask => ask.LowestPrice),
             Now);
-        return new PriceEvidenceFilter(store, Options.Create(options)).FilterAsync([row], asks.ToLookup(ask => ask.VariantIdentifier), previousCloses, CancellationToken.None);
+        return new PriceEvidenceFilter(store, Options.Create(options), Options.Create(new ReferencePriceJobOptions())).FilterAsync([row], asks.ToLookup(ask => ask.VariantIdentifier), previousCloses, CancellationToken.None);
     }
 }

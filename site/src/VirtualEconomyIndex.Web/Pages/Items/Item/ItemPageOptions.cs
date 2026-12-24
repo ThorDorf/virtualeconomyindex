@@ -11,6 +11,10 @@ public sealed class ItemPageOptions
     [Range(0, 100)]
     public int LowConfidenceMaximumMarketplaces { get; set; } = 2;
 
+    /// <summary>The page says how far the cheapest offer lies below the typical price from this many percent on.</summary>
+    [Range(1, 100)]
+    public int MinimumSavingPercent { get; set; } = 5;
+
     /// <summary>The categories whose items carry their own name before the bar and their group after it, such as "Sir Bloody Miami Darryl | The Professionals".</summary>
     public IList<string> NameFirstCategories { get; } = ["Agents"];
 

@@ -184,6 +184,18 @@ public sealed class ThisOrThatModel(
         return answers.Select((answer, position) => (answer == First) == IsFirstSoldMore(Questions[position]));
     }
 
+    /// <summary>How far the item that sold more is ahead, such as "10 times as many" and "40% more".</summary>
+    public string HowMuchMore(ThisOrThatQuestion question)
+    {
+        ArgumentNullException.ThrowIfNull(question);
+        var more = Math.Max(question.First.SaleCount, question.Second.SaleCount);
+        var less = Math.Max(1, Math.Min(question.First.SaleCount, question.Second.SaleCount));
+        var ratio = (decimal)more / less;
+        return ratio >= 2m
+            ? Text["TimesAsMany", Math.Floor(ratio).ToString("N0", CultureInfo.InvariantCulture)]
+            : Text["PercentMore", Math.Floor((ratio - 1m) * 100m).ToString("N0", CultureInfo.InvariantCulture)];
+    }
+
     public static bool IsFirstSoldMore(ThisOrThatQuestion question)
     {
         ArgumentNullException.ThrowIfNull(question);

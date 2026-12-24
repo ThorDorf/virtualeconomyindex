@@ -272,6 +272,11 @@ body:has(.consent-banner:not([hidden])) .price-game {
   clip-path: inset(7.5% 1.6% round 5%);
 }
 
+/* The shadow of an item never falls on the words. */
+.price-game__picture ~ * {
+  z-index: 1;
+}
+
 .price-game__name {
   margin: 8px 0 0;
   color: inherit;
@@ -382,17 +387,6 @@ body:has(.consent-banner:not([hidden])) .price-game {
 
 .price-game__result :focus-visible {
   outline-color: var(--color-focus);
-}
-
-.price-game-more {
-  box-sizing: border-box;
-  max-width: var(--container-page);
-  margin-inline: auto;
-  padding-inline: calc(var(--spacing) * 5);
-}
-
-.price-game-more > nav {
-  padding-block-start: calc(var(--spacing) * 12);
 }
 
 /* Wider than high: the halves stand side by side and the bar floats on their colours. */
@@ -509,8 +503,8 @@ body:has(.consent-banner:not([hidden])) .price-game {
   }
 }
 
-/* The cookie choice is one low line on a wide screen. */
 @media (min-width: 64rem) {
+  /* The cookie choice is one low line on a wide screen. */
   body:has(.consent-banner:not([hidden])) .price-game {
     height: calc(100svh - 6rem);
   }

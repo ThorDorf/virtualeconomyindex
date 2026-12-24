@@ -12,6 +12,9 @@
       "cs2": {
         "EvidenceNeededAbove": 1999,
         "OnlySellerNeedsEvidence": true,
+        "SimilarItems": {
+          "Sealed Graffiti | ": { "MaximumFactor": 2, "MinimumPrice": 0.25, "MinimumOthers": 3 }
+        },
         "KnownSales": {
           "MP7 | Olive Plaid (Well-Worn)": {
             "Price": 7.85,
