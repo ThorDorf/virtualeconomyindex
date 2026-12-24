@@ -22,7 +22,7 @@
     {
       <div class="piece-reckoner__line">
         <dt>@line.Label</dt>
-        <dd class="piece-reckoner__amount numeric" data-amount="@line.Amount.ToString(CultureInfo.InvariantCulture)" data-prefix="@line.Format.Prefix" data-suffix="@line.Format.Suffix" data-digits="@line.Format.Decimals" data-copper="@(line.Format.IsCopper ? "true" : "false")" data-sign="@(!line.IsProfit ? "none" : line.Amount < 0m ? "loss" : "gain")">@line.Text</dd>
+        <dd class="piece-reckoner__amount numeric" data-amount="@line.Amount.ToString(CultureInfo.InvariantCulture)" data-prefix="@line.Format.Prefix" data-suffix="@line.Format.Suffix" data-digits="@line.Format.Decimals" data-copper="@(line.Format.IsCopper ? "true" : "false")" data-sign="@(!line.IsProfit ? "none" : line.Amount < 0m ? "loss" : line.Amount > 0m ? "gain" : "none")">@line.Text</dd>
         @if (line.Note is not null)
         {
           <dd class="piece-reckoner__note">@line.Note</dd>
@@ -30,4 +30,21 @@
       </div>
     }
   </dl>
+  @if (Model.FlipRecord is { } record)
+  {
+    <require-style name="flip-hours" />
+    <div class="flip-record">
+      <h3>@record.Text</h3>
+      <partial name="~/Pages/Items/LastingFlips/_FlipHours.cshtml" model="record.Hours" />
+      <p class="flip-record__times numeric"><span>@Text["FlipDayBefore", record.EndText]</span><span>@record.EndText</span></p>
+      @if (record.GapText is not null)
+      {
+        <p class="piece-reckoner__note">@record.GapText</p>
+      }
+      @if (record.ListUrl is not null)
+      {
+        <a class="flip-record__link" href="@record.ListUrl">@Text["FlipListLink"]</a>
+      }
+    </div>
+  }
 </section>

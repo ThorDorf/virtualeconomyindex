@@ -24,6 +24,10 @@ else
     {
         <partial name="~/Pages/ItemPriceLists/Board/_ExchangeBoard.cshtml" model="Model.Board" />
     }
+    @if (Model.Flips is not null)
+    {
+        <partial name="~/Pages/Items/LastingFlips/_LastingFlips.cshtml" model="Model.Flips" />
+    }
     @if (Model.Methods is { } methods)
     {
         <require-script name="level-bar" />
