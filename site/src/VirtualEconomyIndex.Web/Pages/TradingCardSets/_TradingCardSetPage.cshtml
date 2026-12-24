@@ -3,7 +3,10 @@
 @using VirtualEconomyIndex.Web.Pages.TradingCardSets
 @inject Microsoft.Extensions.Localization.IStringLocalizer<TradingCardSetPage> Text
 <require-style name="trading-card-set-page" />
-<vc:stage content="@Model.Stage" />
+@{
+  var ebayLink = await Component.InvokeAsync("EbayListLink", new { gameSlug = Model.GameSlug, categoryPath = Model.CategoryPath, name = Model.Name });
+}
+<vc:stage content="@(Model.Stage with { Extra = ebayLink })" />
 <dl class="card-set-figures">
   @foreach (var figure in Model.Figures)
   {
