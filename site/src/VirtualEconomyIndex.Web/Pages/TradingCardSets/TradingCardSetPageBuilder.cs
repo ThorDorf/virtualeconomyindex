@@ -27,16 +27,16 @@ public sealed class TradingCardSetPageBuilder(
 {
     public const string OrderParameter = "order";
     public const string NumberOrder = "number";
+    private const string CardsEnding = " Cards";
     private const string NoFollow = "nofollow";
 
     private static readonly ItemListFilter NoFilter = new(null, null, null);
 
-    /// <summary>The page, or null when the category is no complete set.</summary>
+    /// <summary>The page, or null when the cards of the category are not stored.</summary>
     public async Task<TradingCardSetPage?> BuildAsync(
         string gameSlug, string categoryPath, bool isByNumber, IReadOnlyList<BreadcrumbItem> trail, CancellationToken cancellationToken)
     {
-        var sets = await store.GetAllAsync(gameSlug, cancellationToken);
-        if (sets.FirstOrDefault(set => set.Path == categoryPath) is not { } set || !set.Cards.Any(card => card.Price is not null))
+        if (await store.GetAsync(gameSlug, categoryPath, cancellationToken) is not { } set || !set.Cards.Any(card => card.Price is not null))
         {
             return null;
         }
@@ -59,18 +59,23 @@ public sealed class TradingCardSetPageBuilder(
         var total = prices.Sum();
         var barePath = $"/{gameSlug}/{categoryPath}/";
         var top = byPrice.Take(options.Value.FirstPictureCount).ToList();
-        var hue = HueOf(top[0].Card);
+        var hue = HueOf(top[0].Card.ProductIdentifier);
+        var isComplete = TradingCardSetNumbers.AreComplete(set.Cards) || options.Value.CompleteSetsWithOldNumbers.Contains(set.Name, StringComparer.Ordinal);
+        var hasAllPrices = isComplete && prices.Count == cards.Count;
+
+        // "Prize Pack Series card list" instead of "Prize Pack Series Cards card list".
+        var listName = set.Name.EndsWith(CardsEnding, StringComparison.Ordinal) ? set.Name[..^CardsEnding.Length] : set.Name;
         var stage = new StageContent(
-            text["Heading", set.Name].Value,
+            text["Heading", listName].Value,
             Tint: hue,
             Number: formatter.FormatPrice(total),
-            Note: prices.Count == cards.Count ? text["AllCardsTogether", cards.Count].Value : text["CardsWithPrice", prices.Count, cards.Count].Value,
+            Note: prices.Count == cards.Count ? text[isComplete ? "AllCardsTogether" : "CardsTogether", cards.Count].Value : text["CardsWithPrice", prices.Count, cards.Count].Value,
             UpdatedAt: new DateTimeOffset(DateTime.SpecifyKind(set.Facts.PricedAtUtc, DateTimeKind.Utc)),
             Trail: trail,
-            Cards: [.. top.Select(entry => new TradingCardContent(
+            Cards: [.. top.Where(entry => PictureOf(entry.Card.ProductIdentifier) is not null).Select(entry => new TradingCardContent(
                 entry.Card.Name, null, entry.Card.Number, set.Name, [], new TradingCardLook(hue, TradingCardTone.Rich, TradingCardFrame.Tinted, TradingCardFoil.None), entry.Url)
             {
-                Picture = PictureOf(entry.Card),
+                Picture = PictureOf(entry.Card.ProductIdentifier),
                 PriceText = formatter.FormatPrice(entry.Card.Price),
             })]);
         return new TradingCardSetPage(
@@ -81,13 +86,14 @@ public sealed class TradingCardSetPageBuilder(
                 new ChoiceItem(text["OrderPrice"].Value, barePath, !isByNumber, NoFollow),
                 new ChoiceItem(text["OrderNumber"].Value, $"{barePath}?{OrderParameter}={NumberOrder}", isByNumber, NoFollow),
             ],
-            [.. (isByNumber ? cards : byPrice).Select(entry => new TradingCardSetRow(entry.Card.Name, entry.Card.Number, formatter.FormatPrice(entry.Card.Price), entry.Url, PictureOf(entry.Card)))],
-            [.. sets.Where(other => other != set).Select(other => TileOf(gameSlug, other)).OfType<TradingCardSetTile>()])
+            [.. (isByNumber ? cards : byPrice).Select(entry => new TradingCardSetRow(entry.Card.Name, entry.Card.Number, formatter.FormatPrice(entry.Card.Price), entry.Url, PictureOf(entry.Card.ProductIdentifier)))],
+            [.. Beside(await store.GetSummariesAsync(gameSlug, cancellationToken), categoryPath).Select(other => TileOf(gameSlug, other))])
         {
             GameSlug = gameSlug,
             CategoryPath = categoryPath,
-            Title = text["PageTitle", set.Name, cards.Count].Value,
-            Description = text["PageDescription", set.Name, cards.Count, formatter.FormatPrice(total), byPrice[0].Card.Name, formatter.FormatPrice(prices[0])].Value,
+            ListHeading = text[isComplete ? "AllCards" : "CardCount", cards.Count].Value,
+            Title = text[hasAllPrices ? "PageTitle" : "PageTitleOfCollection", listName, prices.Count].Value,
+            Description = text[hasAllPrices ? "PageDescription" : "PageDescriptionOfCollection", set.Name, prices.Count, formatter.FormatPrice(total), byPrice[0].Card.Name, formatter.FormatPrice(prices[0])].Value,
         };
     }
 
@@ -116,27 +122,39 @@ public sealed class TradingCardSetPageBuilder(
         return figures;
     }
 
-    private TradingCardSetTile? TileOf(string gameSlug, TradingCardSetReadModel set) =>
-        set.Cards.Where(card => card.Price is not null).MaxBy(card => card.Price) is { } best
-            ? new TradingCardSetTile(
-                set.Name,
-                $"/{gameSlug}/{set.Path}/",
-                formatter.FormatPrice(set.Cards.Sum(card => card.Price ?? 0m)),
-                text["CardCount", set.Cards.Count].Value,
-                HueOf(best),
-                PictureOf(best))
-            : null;
-
-    private int? HueOf(TradingCardSetCard card) => pictureColour.GetHueStep(AddressOf(card, options.Value.PictureWidths.MaxBy(size => size.Value).Key));
-
-    private TradingCardPicture PictureOf(TradingCardSetCard card)
+    /// <summary>The sets that came out just before and after this one, the newest first.</summary>
+    private IEnumerable<TradingCardSetSummary> Beside(IReadOnlyList<TradingCardSetSummary> sets, string categoryPath)
     {
-        var sizes = options.Value.PictureWidths.OrderBy(size => size.Value).ToList();
-        return new TradingCardPicture(
-            AddressOf(card, sizes[sizes.Count / 2].Key),
-            string.Join(", ", sizes.Select(size => string.Create(CultureInfo.InvariantCulture, $"{AddressOf(card, size.Key)} {size.Value}w"))));
+        var position = sets.ToList().FindIndex(set => set.Path == categoryPath);
+        var others = sets.Where(set => set.Path != categoryPath).ToList();
+        var count = options.Value.OtherSetCount;
+        return others.Skip(Math.Clamp(position - (count / 2), 0, Math.Max(0, others.Count - count))).Take(count);
     }
 
-    private string AddressOf(TradingCardSetCard card, string sizeName) =>
-        string.Format(CultureInfo.InvariantCulture, options.Value.PictureAddress, card.ProductIdentifier, sizeName);
+    private TradingCardSetTile TileOf(string gameSlug, TradingCardSetSummary set) => new(
+        set.Name,
+        $"/{gameSlug}/{set.Path}/",
+        formatter.FormatPrice(set.TotalPrice),
+        text["CardCount", set.CardCount].Value,
+        HueOf(set.TopProductIdentifier),
+        PictureOf(set.TopProductIdentifier));
+
+    private int? HueOf(int productIdentifier) => pictureColour.GetHueStep(AddressOf(productIdentifier, options.Value.PictureWidths.MaxBy(size => size.Value).Key));
+
+    /// <summary>The picture, or null when the source has none.</summary>
+    private TradingCardPicture? PictureOf(int productIdentifier)
+    {
+        if (options.Value.ProductsWithoutPicture.Contains(productIdentifier))
+        {
+            return null;
+        }
+
+        var sizes = options.Value.PictureWidths.OrderBy(size => size.Value).ToList();
+        return new TradingCardPicture(
+            AddressOf(productIdentifier, sizes[sizes.Count / 2].Key),
+            string.Join(", ", sizes.Select(size => string.Create(CultureInfo.InvariantCulture, $"{AddressOf(productIdentifier, size.Key)} {size.Value}w"))));
+    }
+
+    private string AddressOf(int productIdentifier, string sizeName) =>
+        string.Format(CultureInfo.InvariantCulture, options.Value.PictureAddress, productIdentifier, sizeName);
 }
