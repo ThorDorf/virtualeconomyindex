@@ -19,12 +19,12 @@ public sealed class LastingFlipsBuilder(
 
     /// <summary>The address of the whole list, or null for a game without one.</summary>
     public string? PathOf(string gameSlug) =>
-        gameSlug == options.Value.GameSlug && boardBuilder.FindListSlug(gameSlug) is { } listSlug ? ItemPriceListReader.PathOf(gameSlug, listSlug) + "#" + Anchor : null;
+        options.Value.Games.ContainsKey(gameSlug) && boardBuilder.FindListSlug(gameSlug) is { } listSlug ? ItemPriceListReader.PathOf(gameSlug, listSlug) + "#" + Anchor : null;
 
     /// <summary>The list, or null for another game or while no profit held.</summary>
     public async Task<LastingFlipsContent?> BuildAsync(string gameSlug, bool isExcerpt, CancellationToken cancellationToken)
     {
-        if (PathOf(gameSlug) is not { } path || await feed.GetAsync(cancellationToken) is not { Listed.Count: > 0 } snapshot)
+        if (PathOf(gameSlug) is not { } path || await feed.GetAsync(gameSlug, cancellationToken) is not { Listed.Count: > 0 } snapshot)
         {
             return null;
         }

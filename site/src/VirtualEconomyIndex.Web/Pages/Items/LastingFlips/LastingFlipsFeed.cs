@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Globalization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
@@ -23,86 +24,84 @@ public sealed partial class LastingFlipsFeed(
     ILogger<LastingFlipsFeed> logger)
 {
     private const int HoursShown = 24;
-    private readonly Lock gate = new();
-    private readonly Dictionary<DateTime, IReadOnlyDictionary<int, RuneScapeWikiHourPrices>> hours = [];
-    private volatile LastingFlipsSnapshot? current;
-    private Task running = Task.CompletedTask;
-    private DateTime nextFetchUtc;
+    private readonly ConcurrentDictionary<string, Day> days = new(StringComparer.Ordinal);
 
     private DateTime NowUtc => timeProvider.GetUtcNow().UtcDateTime;
 
-    /// <summary>The flips of the last 24 hours, or null when the source gave none lately.</summary>
-    public async Task<LastingFlipsSnapshot?> GetAsync(CancellationToken cancellationToken)
+    /// <summary>The flips of the last 24 hours, or null for a game without hours and when the source gave none lately.</summary>
+    public async Task<LastingFlipsSnapshot?> GetAsync(string gameSlug, CancellationToken cancellationToken)
     {
         var settings = options.Value;
-        if (!connectorOptions.Get(settings.ConnectorName).Enabled)
+        if (!settings.Games.TryGetValue(gameSlug, out var game) || !connectorOptions.Get(game.ConnectorName).Enabled)
         {
             return null;
         }
 
+        var day = days.GetOrAdd(gameSlug, _ => new Day());
+
         Task refresh;
-        lock (gate)
+        lock (day.Gate)
         {
-            if (running.IsCompleted && NowUtc >= nextFetchUtc)
+            if (day.Running.IsCompleted && NowUtc >= day.NextFetchUtc)
             {
-                running = Task.Run(RefreshAsync, CancellationToken.None);
+                day.Running = Task.Run(() => RefreshAsync(gameSlug, game, day), CancellationToken.None);
             }
 
-            refresh = running;
+            refresh = day.Running;
         }
 
-        if (current is null)
+        if (day.Current is null)
         {
             await Task.WhenAny(refresh, Task.Delay(TimeSpan.FromSeconds(settings.FirstVisitWaitSeconds), cancellationToken));
         }
 
-        return current is { } snapshot && NowUtc - snapshot.EndUtc <= TimeSpan.FromHours(settings.MaximumAgeHours) ? snapshot : null;
+        return day.Current is { } snapshot && NowUtc - snapshot.EndUtc <= TimeSpan.FromHours(settings.MaximumAgeHours) ? snapshot : null;
     }
 
-    private async Task RefreshAsync()
+    private async Task RefreshAsync(string gameSlug, LastingFlipsGame game, Day day)
     {
         var settings = options.Value;
         var now = NowUtc.AddSeconds(-settings.PublishDelaySeconds);
         var endUtc = now.Date.AddHours(now.Hour);
         try
         {
-            foreach (var old in hours.Keys.Where(start => start < endUtc.AddHours(-HoursShown)).ToList())
+            foreach (var old in day.Hours.Keys.Where(start => start < endUtc.AddHours(-HoursShown)).ToList())
             {
-                hours.Remove(old);
+                day.Hours.Remove(old);
             }
 
             for (var start = endUtc.AddHours(-HoursShown); start < endUtc; start = start.AddHours(1))
             {
-                if (hours.ContainsKey(start))
+                if (day.Hours.ContainsKey(start))
                 {
                     continue;
                 }
 
-                var prices = await itemClient.GetHourPricesAsync(settings.ConnectorName, start, CancellationToken.None);
+                var prices = await itemClient.GetHourPricesAsync(game.ConnectorName, start, CancellationToken.None);
 
                 // The newest hour comes a little later. An older one without prices was an outage: nothing is known about it.
                 if (prices.Count == 0 && start == endUtc.AddHours(-1))
                 {
-                    nextFetchUtc = NowUtc.AddSeconds(settings.RetrySeconds);
+                    day.NextFetchUtc = NowUtc.AddSeconds(settings.RetrySeconds);
                     return;
                 }
 
-                hours[start] = prices;
+                day.Hours[start] = prices;
             }
 
-            current = await BuildAsync(endUtc);
-            nextFetchUtc = endUtc.AddHours(1).AddSeconds(settings.PublishDelaySeconds);
+            day.Current = await BuildAsync(gameSlug, game, day.Hours, endUtc);
+            day.NextFetchUtc = endUtc.AddHours(1).AddSeconds(settings.PublishDelaySeconds);
         }
 #pragma warning disable CA1031 // Nobody waits for this task; the pages go on without the newest hour and the next look tries again.
         catch (Exception exception)
 #pragma warning restore CA1031
         {
             LogRefreshFailed(exception);
-            nextFetchUtc = NowUtc.AddSeconds(settings.RetrySeconds);
+            day.NextFetchUtc = NowUtc.AddSeconds(settings.RetrySeconds);
         }
     }
 
-    private async Task<LastingFlipsSnapshot> BuildAsync(DateTime endUtc)
+    private async Task<LastingFlipsSnapshot> BuildAsync(string gameSlug, LastingFlipsGame game, Dictionary<DateTime, IReadOnlyDictionary<int, RuneScapeWikiHourPrices>> hours, DateTime endUtc)
     {
         var settings = options.Value;
         var exchange = exchangeOptions.Value;
@@ -114,19 +113,19 @@ public sealed partial class LastingFlipsFeed(
             .ToDictionary(entries => entries.Key.ToString(CultureInfo.InvariantCulture), entries => entries.Key);
         await using var scope = scopeFactory.CreateAsyncScope();
         var items = await scope.ServiceProvider.GetRequiredService<IMarketplaceItemsQuery>()
-            .GetAsync(settings.GameSlug, settings.MarketplaceSlug, candidates.Keys, CancellationToken.None);
+            .GetAsync(gameSlug, game.MarketplaceSlug, candidates.Keys, CancellationToken.None);
 
         var records = new Dictionary<string, FlipRecord>(StringComparer.Ordinal);
         var listed = new List<LastingFlip>();
         foreach (var (externalIdentifier, item) in items)
         {
-            if (settings.LeftOutItems.Contains(item.Slug))
+            if (game.LeftOutItems.Contains(item.Slug))
             {
                 continue;
             }
 
             var prices = day.Select(hour => hour.GetValueOrDefault(candidates[externalIdentifier])).ToList();
-            var record = FlipRecord.Of(prices.Select(hour => (hour.SellPrice, hour.BuyPrice)), exchange.Games[settings.GameSlug].TaxOf(item.Slug));
+            var record = FlipRecord.Of(prices.Select(hour => (hour.SellPrice, hour.BuyPrice)), exchange.Games[gameSlug].TaxOf(item.Slug));
             var highest = prices.Max(hour => hour.BuyPrice);
             if (record.TypicalProfit is not { } profit || Math.Abs(profit) > highest * exchange.MaximumFlipSharePercent / 100m)
             {
@@ -149,4 +148,18 @@ public sealed partial class LastingFlipsFeed(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The prices of the last 24 hours could not be completed; the flips are those of before or left out.")]
     private partial void LogRefreshFailed(Exception exception);
+
+    /// <summary>What is known about one game. Only its running task touches the hours.</summary>
+    private sealed class Day
+    {
+        public Lock Gate { get; } = new();
+
+        public Dictionary<DateTime, IReadOnlyDictionary<int, RuneScapeWikiHourPrices>> Hours { get; } = [];
+
+        public Task Running { get; set; } = Task.CompletedTask;
+
+        public DateTime NextFetchUtc { get; set; }
+
+        public volatile LastingFlipsSnapshot? Current;
+    }
 }
