@@ -1,0 +1,27 @@
+@* One press for an email when anything on the list moves a lot, and one press to end it. *@
+@model VirtualEconomyIndex.Web.Features.Accounts.MoveEmails.MoveEmailState
+@using VirtualEconomyIndex.Web.Features.Accounts.MoveEmails
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel> Text
+<form class="move-emails" method="post" asp-antiforgery="false" action="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.EmailsAddress" data-move-emails>
+  @if (Model.IsOn)
+  {
+    <h2><icon name="check" size="24" />@Text["EmailsOn"]</h2>
+    <p>@Text["EmailsOnLead", Model.SmallestMoveText] <strong>@Model.Address</strong></p>
+    <button type="submit" name="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.WishField" value="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.LeaveValue" button-variant="Secondary" button-size="Large">@Text["EmailsStop"]</button>
+  }
+  else
+  {
+    <h2>@Text["EmailsHeading"]</h2>
+    <p>@Text["EmailsLead", Model.SmallestMoveText]</p>
+    <input type="hidden" name="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.PathsField">
+    @if (Model.Address is null)
+    {
+      <input class="form-field__input" type="email" name="@VirtualEconomyIndex.Web.Pages.Account.SignInModel.EmailField" autocomplete="email" required placeholder="@Text["EmailsAddress"]" aria-label="@Text["EmailsAddress"]">
+    }
+    <button type="submit" name="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.WishField" value="@MoveEmailRequest.OnValue" button-variant="Primary" button-size="Large">@Text["EmailsStart"]</button>
+    @if (Model.Address is null)
+    {
+      <partial name="~/Pages/Account/_AccountTerms.cshtml" />
+    }
+  }
+</form>

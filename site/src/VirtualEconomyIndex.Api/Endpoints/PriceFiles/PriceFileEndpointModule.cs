@@ -27,18 +27,18 @@ public sealed class PriceFileEndpointModule : IEndpointModule
         }
     }
 
-    private static IResult Get(string gameSlug, HttpContext httpContext, PriceFileStore store, IOptions<ApiOptions> options)
+    private static IResult Get(string gameSlug, HttpContext httpContext, PriceFileStore store, ApiAnswers answers, IOptions<ApiOptions> options)
     {
         var headers = httpContext.Response.Headers;
         headers.CacheControl = "no-store";
         if (ApiKeyMiddleware.Ticket(httpContext)?.Key is null)
         {
-            return Results.Problem("This file needs a key, which is free: see /api/docs/. Send it as Authorization: Bearer YOUR_KEY.", statusCode: StatusCodes.Status401Unauthorized);
+            return Results.Problem($"This file needs a key, which is free: {answers.PageAddress("/account/api-keys/")} Send it as a header: Authorization: Bearer YOUR_KEY", statusCode: StatusCodes.Status401Unauthorized);
         }
 
         if (!options.Value.GameSlugs.Contains(gameSlug))
         {
-            return ApiAnswers.NotFound("There are no figures for this game. GET /api/v1/games lists the games.");
+            return answers.UnknownGame();
         }
 
         if (store.Find(gameSlug) is not { } file)

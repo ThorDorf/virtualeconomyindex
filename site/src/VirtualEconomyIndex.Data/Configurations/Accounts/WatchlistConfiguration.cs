@@ -18,6 +18,9 @@ internal sealed class WatchlistConfiguration : IEntityTypeConfiguration<Watchlis
         builder.Property(watchlist => watchlist.Name).HasMaxLength(60).IsRequired();
         builder.Property(watchlist => watchlist.IsDefault).HasColumnType(CatalogueColumnTypes.Boolean);
 
+        builder.Property(watchlist => watchlist.MoveEmailsSinceUtc).HasColumnType(CatalogueColumnTypes.DateTime);
+        builder.Property(watchlist => watchlist.LastMoveEmailAtUtc).HasColumnType(CatalogueColumnTypes.DateTime);
+
         builder.HasIndex(watchlist => watchlist.UserIdentifier).HasDatabaseName("ix_watchlists_user_identifier");
 
         builder.HasOne<ApplicationUser>()

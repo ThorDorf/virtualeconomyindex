@@ -83,6 +83,14 @@ internal sealed class SavedWatchlistService(
         foreach (var entry in entries)
         {
             var item = items.GetValueOrDefault(entry.Path);
+
+            // A link opened elsewhere may have saved the item before the browser that knows the day of its star.
+            if (item is not null && watchlist.Items.Find(existing => existing.VariantIdentifier == item.VariantIdentifier) is { } saved && entry.AddedAt.UtcDateTime < saved.AddedAtUtc)
+            {
+                saved.AddedAtUtc = entry.AddedAt.UtcDateTime;
+                saved.ValueWhenAdded = item.PriceWhenAdded ?? saved.ValueWhenAdded;
+            }
+
             if (item is not null && (knownVariants.Contains(item.VariantIdentifier) || watchlist.Items.Exists(existing => existing.VariantIdentifier == item.VariantIdentifier)))
             {
                 continue;

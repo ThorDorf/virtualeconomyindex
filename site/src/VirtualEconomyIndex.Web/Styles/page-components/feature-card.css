@@ -23,7 +23,6 @@
   background: var(--color-surface);
   color: var(--color-ink);
   text-decoration: none;
-  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 /* In the colour of its subject. The text stays ink: the quieter grey is not readable on every ground. */

@@ -14,6 +14,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Endpoints/Description/openapi.json" LogicalName="openapi.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="VirtualEconomyIndex.Api.Tests" />
   </ItemGroup>
 
