@@ -54,8 +54,8 @@ public sealed class HomeModel(
 
     public IReadOnlyList<HomeBudgetGame> Budget { get; private set; } = [];
 
-    /// <summary>The dearest items of the first two games, for the way to "Higher or lower": two things whose prices are hard to tell apart.</summary>
-    public IReadOnlyList<HomeBudgetItem> PlayItems => [.. Budget.Take(2).Select(game => game.Items[^1])];
+    /// <summary>The best known items of two games, for the way to "Higher or lower"; not the one whose price the page opens with.</summary>
+    public IReadOnlyList<HomeStar> PlayItems => [.. Games.Where(game => !game.FillsTile && game != OpeningGame).Select(game => game.Star).OfType<HomeStar>().Take(2)];
 
     /// <summary>The sum of money the page opens with.</summary>
     public int BudgetAmount { get; } = options.Value.BudgetStartAmount;
