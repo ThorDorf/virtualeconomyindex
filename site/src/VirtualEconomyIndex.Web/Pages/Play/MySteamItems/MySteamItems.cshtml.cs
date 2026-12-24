@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
@@ -5,6 +6,7 @@ using VirtualEconomyIndex.Data.AccountServices.InventoryRequests;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
+using VirtualEconomyIndex.Web.Pages.Account.Watchlist;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -23,6 +25,7 @@ public sealed class MySteamItemsModel(
     MySteamItemsPicture picture,
     IRateLimitGate rateLimitGate,
     IOptions<MySteamItemsOptions> options,
+    IOptions<WatchlistOptions> watchlistOptions,
     IConfiguration configuration,
     IStringLocalizer<MySteamItemsModel> text) : PublicPageModel
 {
@@ -63,6 +66,13 @@ public sealed class MySteamItemsModel(
     public string Hue { get; private set; } = ItemTintColour.AttributeValue(DefaultHue);
 
     public int Year => prices.Year;
+
+    /// <summary>What "Keep these items" puts on the watchlist: the address and the number of each, the most valuable first.</summary>
+    public string KeptItems => JsonSerializer.Serialize(Read!.Summary!.Items
+        .Where(item => WatchedAddress.IsValid(item.WatchPath))
+        .GroupBy(item => item.WatchPath!, item => item.Quantity)
+        .Take(watchlistOptions.Value.MaximumOwnedItems)
+        .Select(group => new object[] { group.Key, group.Sum() }));
 
     public int MaximumListedItems => options.Value.MaximumListedItems;
 

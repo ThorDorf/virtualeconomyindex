@@ -13,6 +13,8 @@ updated: 2026-12-23
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: reference-price  # metric key of the derived metric
 changelog:  # list of date and change
+  - date: 2026-12-23
+    change: "The cheapest offer leads, one seller on several marketplaces counts once, and a price without support is not shown"
   - date: 2026-12-22
     change: "Prices of Albion Online count for a day after a player saw them"
   - date: 2026-12-22
@@ -49,15 +51,18 @@ A marketplace counts when:
 
 ## Edge cases
 
-- **Three or more marketplaces.** An ask below half or above twice the median is left out.
-- **Two marketplaces.** If one ask is more than three times the other, only the lower one counts.
+- **Asks far apart.** Nothing costs more than its cheapest offer. An ask above twice the cheapest one is left out.
+- **A game's own exchanges.** Their markets are closed to each other, so there an ask below half or above twice the median is left out. Of two asks more than three times apart, the lower one counts.
+- **One seller on several marketplaces.** Bots offer the same item on Market.CSGO, Waxpeer and White.market. Together they count as one seller.
+- **Sales say otherwise.** A price above three times what the item recently sold for needs three sellers. Otherwise we show no price.
+- **A single copy.** In Counter-Strike 2 and Rust, one copy from the only seller is no price, unless sales support it. The page then names the offer.
 - **Fewer than three marketplaces.** An ask above twice the last daily close is left out, unless two marketplaces agree on it. On a game's own exchange every trade counts.
 - **One or two marketplaces.** Where a game has several marketplaces, the price then carries a low-confidence badge.
 - **None.** There is no reference price.
 
 ## Worked example
 
-Illustrative example: five marketplaces ask $30.10, $31.00, $31.20, $31.90 and $70.00. The median is $31.20, and $70.00 is more than twice that, so it is left out. The two middle asks of the other four are $31.00 and $31.20. The reference price is $31.10.
+Illustrative example: five marketplaces ask $30.10, $31.00, $31.20, $31.90 and $70.00. $70.00 is more than twice the cheapest ask, so it is left out. The two middle asks of the other four are $31.00 and $31.20. The reference price is $31.10.
 
 ## Related metrics
 

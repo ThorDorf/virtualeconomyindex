@@ -110,7 +110,10 @@ internal sealed class WatchedItemsQuery(VirtualEconomyIndexDbContext context, IO
                     price is null ? null : DateTime.SpecifyKind(price.CalculatedAtUtc, DateTimeKind.Utc),
                     price is { IsCurrent: true } ? price.ChangePercent24Hours : null,
                     entry.Request.AddedOn < today ? ownCloses.Find(close => close.Date == entry.Request.AddedOn)?.Value : null,
-                    ownCloses.Where(close => close.Date >= firstDay && close.Date < today).ToList());
+                    ownCloses.Where(close => close.Date >= firstDay && close.Date < today).ToList())
+                {
+                    GameName = entry.Page.GameName,
+                };
             })
             .ToList();
     }
@@ -145,6 +148,7 @@ internal sealed class WatchedItemsQuery(VirtualEconomyIndexDbContext context, IO
                 {
                     PagePath = state.UrlPath,
                     GameSlug = game.Slug,
+                    GameName = game.Name,
                     NativeCurrencyIdentifier = game.NativeCurrencyIdentifier,
                     ItemIdentifier = item.Identifier,
                     DefaultVariantIdentifier = item.DefaultVariantIdentifier,
@@ -162,6 +166,7 @@ internal sealed class WatchedItemsQuery(VirtualEconomyIndexDbContext context, IO
                 {
                     PagePath = state.UrlPath,
                     GameSlug = game.Slug,
+                    GameName = game.Name,
                     NativeCurrencyIdentifier = game.NativeCurrencyIdentifier,
                     ItemIdentifier = item.Identifier,
                     DefaultVariantIdentifier = item.DefaultVariantIdentifier,

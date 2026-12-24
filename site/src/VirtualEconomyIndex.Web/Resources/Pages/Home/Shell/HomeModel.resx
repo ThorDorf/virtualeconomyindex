@@ -5,31 +5,15 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>Virtual Economy Index: Virtual Item Prices and Indexes</value></data>
-  <data name="Description" xml:space="preserve"><value>Neutral prices, price history and indexes for items from many games, compared across marketplaces. See what moved today and what anything is worth.</value></data>
-  <data name="Heading" xml:space="preserve"><value>What is it worth?</value></data>
-  <data name="Lead" xml:space="preserve"><value>Live prices for {0} game items.</value></data>
-  <data name="LeadForGames" xml:space="preserve"><value>Live prices for {0} items in {1} games.</value></data>
-  <data name="ExamplesLabel" xml:space="preserve"><value>Try one of these</value></data>
-  <data name="Guess.Label" xml:space="preserve"><value>What is {0} worth?</value></data>
-  <data name="Guess.Right" xml:space="preserve"><value>Right!</value></data>
-  <data name="Guess.Wrong" xml:space="preserve"><value>Not quite.</value></data>
-  <data name="Guess.Next" xml:space="preserve"><value>Next item</value></data>
-  <data name="Guess.Score" xml:space="preserve"><value>right out of {0}</value></data>
-  <data name="Guess.PlayOn" xml:space="preserve"><value>Now: which sells more?</value></data>
-  <data name="GamesHeading" xml:space="preserve"><value>Pick a game</value></data>
-  <data name="OffersLabel" xml:space="preserve"><value>What you can do here</value></data>
-  <data name="Movers.Word" xml:space="preserve"><value>What moved</value></data>
-  <data name="Movers.Title.24-hours" xml:space="preserve"><value>What went up and down today?</value></data>
-  <data name="Movers.Title.mixed" xml:space="preserve"><value>What went up and down?</value></data>
-  <data name="Movers.Title.7-days" xml:space="preserve"><value>What went up and down this week?</value></data>
-  <data name="Movers.Title.30-days" xml:space="preserve"><value>What went up and down this month?</value></data>
-  <data name="Window.24-hours" xml:space="preserve"><value>24 hours</value></data>
-  <data name="Window.7-days" xml:space="preserve"><value>7 days</value></data>
-  <data name="Window.30-days" xml:space="preserve"><value>30 days</value></data>
-  <data name="Marketplaces.Word" xml:space="preserve"><value>Marketplaces</value></data>
-  <data name="Marketplaces.Title" xml:space="preserve"><value>Where is it cheapest?</value></data>
-  <data name="Tools.Word" xml:space="preserve"><value>Tools</value></data>
-  <data name="Tools.Title.case-expected-value" xml:space="preserve"><value>Is it worth opening?</value></data>
+  <data name="Description" xml:space="preserve"><value>Real prices for the items of {0} games: choose a game to see what its items cost today, what went up and down this week, and three months of prices.</value></data>
+  <data name="DescriptionWithoutCount" xml:space="preserve"><value>Real prices for the items of many games: choose a game to see what its items cost today, what went up and down this week, and three months of prices.</value></data>
+  <data name="Heading" xml:space="preserve"><value>Choose your game</value></data>
+  <data name="GamesLabel" xml:space="preserve"><value>Games</value></data>
+  <data name="ThisWeek" xml:space="preserve"><value>this week</value></data>
+  <data name="DaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="OneDayAgo" xml:space="preserve"><value>1 day ago</value></data>
+  <data name="Budget.Heading" xml:space="preserve"><value>What does {0} get you?</value></data>
+  <data name="Budget.Label" xml:space="preserve"><value>Amount in dollars</value></data>
   <data name="Return.Heading" xml:space="preserve"><value>Welcome back</value></data>
   <data name="Return.DaysInARow" xml:space="preserve"><value>{0} days in a row</value></data>
   <data name="Return.Play" xml:space="preserve"><value>Play</value></data>

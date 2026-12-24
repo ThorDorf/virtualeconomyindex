@@ -1,24 +1,28 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @addTagHelper *, VirtualEconomyIndex.Web
 @using VirtualEconomyIndex.Web.Components.TagHelpers
 @model VirtualEconomyIndex.Web.Components.GamesMenu.GamesMenuViewModel
 <require-script name="menu" />
 <details class="games-menu" data-enhance="menu">
-  <summary class="games-menu__trigger"><span>@Model.GamesLabel</span><icon name="@IconNames.ChevronDown" size="16" /></summary>
+  <summary class="games-menu__trigger">
+    @if (Model.CurrentGame is not null){<partial name="/Components/GamesMenu/_GameIcon.cshtml" model="Model.CurrentGame" />}
+    <span class="games-menu__current">@(Model.CurrentGame?.Name ?? Model.ChooseText)</span>
+    <span class="games-menu__others">@foreach (var game in Model.Peeking){<partial name="/Components/GamesMenu/_GameIcon.cshtml" model="game" />}</span>
+    @if (Model.CurrentGame is not null){<span class="games-menu__count">@Model.MoreText</span>}
+    <icon name="@IconNames.ChevronDown" size="20" />
+  </summary>
   <div class="games-menu__panel">
-    @if (Model.SignInPath is not null)
-    {
-        <span class="games-menu__account" data-account-region><a href="@Model.SignInPath" data-sign-in-link>@Model.SignInLabel</a></span>
-    }
     @if (Model.Games.Count > 0)
     {
         <nav aria-label="@Model.GamesLabel">
-          <ul class="games-menu__games">
+          <ul class="games-menu__all">
             @foreach (var game in Model.Games)
             {
-                <li><a class="games-menu__tile@(game.FillsTile ? " games-menu__tile--filled" : null)" href="@game.Path" data-item-tint="@game.Tint" aria-current="@(game == Model.CurrentGame ? "true" : null)">@if (game.ImageKey is not null){<item-image image-key="@game.ImageKey" alt="" size="128" />}<span>@game.Name</span></a></li>
+                <li><a href="@game.SamePagePath" aria-current="@(game == Model.CurrentGame ? "true" : null)"><partial name="/Components/GamesMenu/_GameIcon.cshtml" model="game" /><span>@game.Name</span></a></li>
             }
           </ul>
         </nav>
     }
+    <a class="games-menu__home" href="@Model.AllGamesPath">@Model.AllGamesText<icon name="@IconNames.ChevronRight" size="20" /></a>
   </div>
 </details>

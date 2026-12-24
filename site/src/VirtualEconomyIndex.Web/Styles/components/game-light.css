@@ -1,0 +1,43 @@
+/* The light of a game: the markup carries only the hue (GamesMenu:Games:<game>:LightHue), because a page may hold no style attributes. */
+@property --light-hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 260;
+}
+
+[data-light="0"] { --light-hue: 0; }
+[data-light="10"] { --light-hue: 10; }
+[data-light="20"] { --light-hue: 20; }
+[data-light="30"] { --light-hue: 30; }
+[data-light="40"] { --light-hue: 40; }
+[data-light="50"] { --light-hue: 50; }
+[data-light="60"] { --light-hue: 60; }
+[data-light="70"] { --light-hue: 70; }
+[data-light="80"] { --light-hue: 80; }
+[data-light="90"] { --light-hue: 90; }
+[data-light="100"] { --light-hue: 100; }
+[data-light="110"] { --light-hue: 110; }
+[data-light="120"] { --light-hue: 120; }
+[data-light="130"] { --light-hue: 130; }
+[data-light="140"] { --light-hue: 140; }
+[data-light="150"] { --light-hue: 150; }
+[data-light="160"] { --light-hue: 160; }
+[data-light="170"] { --light-hue: 170; }
+[data-light="180"] { --light-hue: 180; }
+[data-light="190"] { --light-hue: 190; }
+[data-light="200"] { --light-hue: 200; }
+[data-light="210"] { --light-hue: 210; }
+[data-light="220"] { --light-hue: 220; }
+[data-light="230"] { --light-hue: 230; }
+[data-light="240"] { --light-hue: 240; }
+[data-light="250"] { --light-hue: 250; }
+[data-light="260"] { --light-hue: 260; }
+[data-light="270"] { --light-hue: 270; }
+[data-light="280"] { --light-hue: 280; }
+[data-light="290"] { --light-hue: 290; }
+[data-light="300"] { --light-hue: 300; }
+[data-light="310"] { --light-hue: 310; }
+[data-light="320"] { --light-hue: 320; }
+[data-light="330"] { --light-hue: 330; }
+[data-light="340"] { --light-hue: 340; }
+[data-light="350"] { --light-hue: 350; }

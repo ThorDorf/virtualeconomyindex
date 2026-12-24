@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="KindsLabel" xml:space="preserve"><value>Kinds of box</value></data>
+  <data name="Note" xml:space="preserve"><value>{0} costs {1} today, {2} MSRP.</value></data>
+  <data name="ColumnSet" xml:space="preserve"><value>Newest</value></data>
+  <data name="ColumnLine" xml:space="preserve"><value>Price line</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Today</value></data>
+  <data name="ColumnYear" xml:space="preserve"><value>Past year</value></data>
+  <data name="ColumnDays" xml:space="preserve"><value>{0} days</value></data>
+  <data name="ColumnShopPrice" xml:space="preserve"><value>MSRP</value></data>
+  <data name="ColumnRatio" xml:space="preserve"><value>× MSRP</value></data>
+  <data name="OthersHeading" xml:space="preserve"><value>Sold as a set, and shop specials</value></data>
+  <data name="Prices" xml:space="preserve"><value>TCGplayer market prices for unopened boxes, collected by TCGCSV. Not endorsed or certified by TCGplayer.</value></data>
+  <data name="UpdatedPrefix" xml:space="preserve"><value>Updated</value></data>
+  <data name="ShopPrices" xml:space="preserve"><value>MSRP is the suggested price at release in the United States, from</value></data>
+  <data name="elite-trainer-boxes.Choice" xml:space="preserve"><value>ETBs</value></data>
+  <data name="elite-trainer-boxes.Heading" xml:space="preserve"><value>{0} Elite Trainer Box prices by set</value></data>
+  <data name="elite-trainer-boxes.PageTitle" xml:space="preserve"><value>{0} ETB Prices by Set: Every Elite Trainer Box</value></data>
+  <data name="elite-trainer-boxes.PageDescription" xml:space="preserve"><value>What every {0} Elite Trainer Box (ETB) costs today, set by set: {1} boxes from {2} to {3}, with MSRP and price history.</value></data>
+  <data name="booster-boxes.Choice" xml:space="preserve"><value>Booster boxes</value></data>
+  <data name="booster-boxes.Heading" xml:space="preserve"><value>{0} booster box prices by set</value></data>
+  <data name="booster-boxes.PageTitle" xml:space="preserve"><value>{0} Booster Box Prices by Set, With MSRP</value></data>
+  <data name="booster-boxes.PageDescription" xml:space="preserve"><value>What a {0} booster box costs today, set by set: {1} boxes from {2} to {3}, with MSRP and the price history of each.</value></data>
+  <data name="booster-bundles.Choice" xml:space="preserve"><value>Booster bundles</value></data>
+  <data name="booster-bundles.Heading" xml:space="preserve"><value>{0} booster bundle prices by set</value></data>
+  <data name="booster-bundles.PageTitle" xml:space="preserve"><value>{0} Booster Bundle Prices by Set, With MSRP</value></data>
+  <data name="booster-bundles.PageDescription" xml:space="preserve"><value>What a {0} booster bundle costs today, set by set: {1} bundles from {2} to {3}, with MSRP and price history.</value></data>
+</root>

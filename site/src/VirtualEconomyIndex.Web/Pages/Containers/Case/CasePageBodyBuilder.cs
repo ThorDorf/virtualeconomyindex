@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
-using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
@@ -108,8 +107,7 @@ public sealed class CasePageBodyBuilder(
             UpdatedAt: hasCurrentPrice ? AsUtc(reference!.ObservedAtUtc) : null,
             Points: hasLine ? history!.Series : null,
             PointFormat: StageNumberFormat.Dollars,
-            // Another range than the default always shows the choice, so that there is a way back.
-            Choices: hasLine || context.Range != ChartRangeLinks.Default ? BuildRanges(context) : null,
+            Choices: history is { Offered.Count: > 1 } ? BuildRanges(context, history) : null,
             ChoicesLabel: text["RangeLabel"].Value,
             Identifier: "chart",
             Trail:
@@ -144,14 +142,15 @@ public sealed class CasePageBodyBuilder(
     }
 
     /// <summary>The open ranges as plain links to the same page; the default range is the bare address.</summary>
-    private List<ChoiceItem> BuildRanges(CasePageContext context)
+    private List<ChoiceItem> BuildRanges(CasePageContext context, PriceHistoryModel history)
     {
         var path = CasePath(context.Container.Game.Slug, context.Container.Container.Slug);
-        return new[] { ChartRange.SevenDays, ChartRange.ThirtyDays, ChartRange.NinetyDays }
-            .Select(range => new ChoiceItem(
-                text["Range" + range].Value,
-                range == ChartRangeLinks.Default ? path : path + "?" + ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(range),
-                range == context.Range))
+        var shown = ItemHistoryRanges.Shown(history.Offered, context.Range);
+        return history.Offered
+            .Select(offered => new ChoiceItem(
+                offered.Months is { } months ? text["RangeMonths", months].Value : text["Range" + offered.Range].Value,
+                offered.Range == ChartRangeLinks.Default ? path : path + "?" + ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(offered.Range),
+                offered.Range == shown))
             .ToList();
     }
 

@@ -3,11 +3,11 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.TradingCardBinder;
 using VirtualEconomyIndex.Web.Features.PublicData.ChartSeries;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.TradingCardDetails;
@@ -21,7 +21,7 @@ public sealed class TradingCardEditionsSection(
     IPriceHistoryQuery priceHistoryQuery,
     IStringLocalizer<TradingCardEditionsSection> text,
     IDisplayFormatter formatter,
-    IOptions<ChartSeriesOptions> chartSeriesOptions,
+    IOptions<ItemPriceHistoryOptions> historyOptions,
     TimeProvider timeProvider) : IPageSection<ItemPageContext>
 {
     /// <summary>From here on the gap is also told as "times the price"; below it the difference says enough.</summary>
@@ -37,13 +37,13 @@ public sealed class TradingCardEditionsSection(
         var item = context.Item;
         var priced = item.Variants.Where(variant => variant.ReferencePrice is { Amount: > 0m }).ToList();
         if (priced.Count < 2
-            || !ChartSeriesRange.TryGetDays(ChartRangeLinks.Value(context.Range), out var days)
+            || !ItemHistoryRanges.TryGetDays(context.Range, historyOptions.Value.MaximumDays, out var days)
             || tradingCards.Create(item.Game.Slug, item.Item.AttributesJson, []) is not { } card)
         {
             return null;
         }
 
-        var window = ChartSeriesWindow.Create(timeProvider.GetUtcNow().UtcDateTime, Math.Min(days, chartSeriesOptions.Value.MaximumDays));
+        var window = ChartSeriesWindow.Create(timeProvider.GetUtcNow().UtcDateTime, days);
         var pockets = new List<TradingCardPocket>();
         foreach (var variant in priced)
         {

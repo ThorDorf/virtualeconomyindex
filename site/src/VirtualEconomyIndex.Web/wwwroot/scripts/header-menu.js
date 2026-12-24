@@ -7,6 +7,6 @@ let lastPosition = scrollY;
 addEventListener("scroll", () => {
   const position = scrollY;
   if (!narrow.matches || menu?.open) root.removeAttribute("data-header-hidden");
-  else if (Math.abs(position - lastPosition) > 4) root.toggleAttribute("data-header-hidden", position > lastPosition && position > 56);
+  else if (Math.abs(position - lastPosition) > 4) root.toggleAttribute("data-header-hidden", position > lastPosition && position > 60);
   lastPosition = position;
 }, { passive: true });
