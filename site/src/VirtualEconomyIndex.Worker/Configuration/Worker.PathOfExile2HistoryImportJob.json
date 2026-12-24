@@ -9,7 +9,8 @@
     "PathOfExile2": {
       "MarketplaceSlug": "path-of-exile-2-currency-exchange",
       "HourUtc": 19,
-      "DaysPerRun": 2
+      "DaysPerRun": 2,
+      "GraphsPerBatch": 50
     }
   }
 }
