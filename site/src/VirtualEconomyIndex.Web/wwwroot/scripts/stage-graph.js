@@ -1,4 +1,4 @@
-/* size-budget-bytes: 2304 */
+/* size-budget-bytes: 2432 */
 // When the page opens, the line draws itself; the price stands there from the start. Moving over the graph ends the drawing at once.
 // Moving over the graph shows the price of that day in place of the current price; leaving it brings the current price back.
 const enhance = (graph) => {
@@ -54,7 +54,9 @@ const enhance = (graph) => {
     show(
       index,
       textOf(values[index]),
-      new Date(firstDay + index * 864e5).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }),
+      graph.dataset.byHour === "True"
+        ? new Date(firstDay + index * 36e5).toISOString().slice(11, 16) + " UTC"
+        : new Date(firstDay + index * 864e5).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }),
     );
   });
 

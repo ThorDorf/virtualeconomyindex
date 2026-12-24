@@ -127,4 +127,12 @@ public sealed class HistoryBackcastSourceRule
     /// </summary>
     [Range(1.0, 100.0)]
     public decimal? MaximumOutlierFactor { get; set; }
+
+    /// <summary>
+    /// Takes the place of <see cref="HistoryBackcastJobOptions.OutlierNeighbourPrices"/>. While prices double within days, a day compared with
+    /// the week around it looks wrong though it is right; compared with the day before and after it, only a real slip does. Not part of
+    /// the calculation key either.
+    /// </summary>
+    [Range(1, 30)]
+    public int? OutlierNeighbourPrices { get; set; }
 }

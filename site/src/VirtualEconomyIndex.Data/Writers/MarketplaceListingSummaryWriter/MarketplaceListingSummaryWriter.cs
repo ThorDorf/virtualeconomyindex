@@ -40,7 +40,7 @@ internal sealed partial class MarketplaceListingSummaryWriter(
         + "quantity = IF(incoming.has_changed = 1, incoming.quantity, marketplace_listing_summaries.quantity), "
         + "median_price = IF(incoming.has_changed = 1, incoming.median_price, marketplace_listing_summaries.median_price), "
         + "highest_buy_order_price = incoming.highest_buy_order_price, "
-        + "sales_count_last_24_hours = IF(incoming.has_changed = 1, incoming.sales_count_last_24_hours, marketplace_listing_summaries.sales_count_last_24_hours), "
+        + "sales_count_last_24_hours = IF(incoming.has_changed = 1, incoming.sales_count_last_24_hours, COALESCE(marketplace_listing_summaries.sales_count_last_24_hours, incoming.sales_count_last_24_hours)), "
         + "listing_url = IF(incoming.has_changed = 1, incoming.listing_url, marketplace_listing_summaries.listing_url), "
         + "reported_at_utc = incoming.reported_at_utc, "
         + "last_changed_at_utc = IF(incoming.has_changed = 1, incoming.seen_at_utc, marketplace_listing_summaries.last_changed_at_utc), "
