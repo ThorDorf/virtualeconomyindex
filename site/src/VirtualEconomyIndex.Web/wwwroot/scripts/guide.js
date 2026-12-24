@@ -84,8 +84,10 @@ if (template) {
   if (walk && location.pathname === walk.stops[walk.at]?.path) step(walk);
   else if (walk) write(sessionStorage, walkKey, null); // The visitor went their own way.
   else if (asked !== "done" && Number(asked) < Number(template.dataset.offers)) {
-    setTimeout(() => {
+    setTimeout(function offer() {
       if (card) return;
+      // On a phone both questions stand at the foot of the window: first the cookies, then this one.
+      if (innerWidth < 800 && document.querySelector(".consent-banner:not([hidden])")) { setTimeout(offer, 900); return; }
       write(localStorage, offerKey, Number(asked) + 1);
       show(template.content.cloneNode(true).querySelector(".guide--offer"));
     }, location.pathname === "/" && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 3200 : 900);

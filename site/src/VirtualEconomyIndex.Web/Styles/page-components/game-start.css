@@ -11,6 +11,12 @@ body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
   display: none;
 }
 
+@media (width < 64rem) {
+  body:has(.game-start) .site-header .watchlist-link {
+    margin-inline-start: auto;
+  }
+}
+
 .game-start.home-stage {
   --light-x: 74%;
   --light-y: 68%;

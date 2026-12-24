@@ -8,7 +8,7 @@
   <data name="And" xml:space="preserve"><value>{0} and {1}</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BuyAt" xml:space="preserve"><value>Buy at {0}</value></data>
-  <data name="BuyerFeeNote" xml:space="preserve"><value>{0} may add a fee for buyers that we could not confirm.</value></data>
+  <data name="BuyerFeeNote" xml:space="preserve"><value>{0} may add a buyer fee.</value></data>
   <data name="CheapestHeading" xml:space="preserve"><value>Who is cheapest?</value></data>
   <data name="DifferencesHeading" xml:space="preserve"><value>Do not pay too much</value></data>
   <data name="EmptyAction" xml:space="preserve"><value>Back to the game</value></data>
@@ -21,8 +21,9 @@
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="PageDescription" xml:space="preserve"><value>The same {0} item costs less on one marketplace than on another. See the largest price gaps now, after known seller fees, and which marketplace is cheapest most often.</value></data>
   <data name="PageTitle" xml:space="preserve"><value>{0} marketplace price comparison: biggest price gaps today</value></data>
-  <data name="SellAt" xml:space="preserve"><value>Sell at {0}, keep</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="SellAt" xml:space="preserve"><value>{0} pays you</value></data>
   <data name="TradesHeading" xml:space="preserve"><value>Buy here, sell there</value></data>
-  <data name="TradesNote" xml:space="preserve"><value>After the seller fee, if it sells at today's lowest price. We know the seller fee of {0} only. Days before you can trade it on are not counted.</value></data>
+  <data name="TradesNote" xml:space="preserve"><value>After the seller fee, if it sells at today's lowest price. Trade locks are not counted.</value></data>
   <data name="YouSave" xml:space="preserve"><value>You save</value></data>
 </root>

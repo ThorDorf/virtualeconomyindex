@@ -40,7 +40,7 @@ else
       {
         <section aria-labelledby="trades-heading">
           <h2 id="trades-heading">@text["TradesHeading"]</h2>
-          <p class="markets__note">@text["TradesNote", Model.InWords(content.SellerFeeKnown)]@if (content.BuyerFeeUnknown.Count > 0){@(" ")@text["BuyerFeeNote", Model.InWords(content.BuyerFeeUnknown)]}</p>
+          <p class="markets__note">@text["TradesNote"]@if (content.BuyerFeeUnknown.Count > 0){@(" ")@text["BuyerFeeNote", Model.InWords(content.BuyerFeeUnknown)]}</p>
           <partial name="_Gaps" model="content.Trades" />
         </section>
       }
