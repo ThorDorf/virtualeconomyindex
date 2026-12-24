@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Data.Queries.Home;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Components.Layout;
@@ -129,6 +130,37 @@ public sealed class HomeModelTests
         Assert.Empty(loader.ReceivedContext!.Games);
     }
 
+    [Fact]
+    public async Task The_showcase_and_the_gallery_take_the_top_items_that_have_an_image()
+    {
+        var topItems = Enumerable.Range(1, 8).Select(rank => HomePageSamples.TopItem(rank, hasImage: rank != 2)).ToList();
+        var model = CreateModel(out _, overview: HomePageSamples.Overview(topItems), options: new HomeShellOptions { GalleryItemCount = 3 });
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Equal([1, 3, 4], model.ShowcaseItems.Select(item => item.Rank).ToList());
+        Assert.Equal([5, 6, 7], model.GalleryItems.Select(item => item.Rank).ToList());
+        Assert.Equal("image-key-1", model.ImageKeyFor(model.Gainers[0]));
+        Assert.Null(model.ImageKeyFor(model.Losers[0]));
+        Assert.Equal("/cs2/all-items/", model.AllItemsPath);
+        Assert.NotNull(model.FeaturedIndexChart);
+    }
+
+    [Fact]
+    public async Task Before_the_first_snapshot_the_market_parts_are_empty()
+    {
+        var model = CreateModel(out _);
+
+        await model.OnGetAsync(CancellationToken.None);
+
+        Assert.Empty(model.ShowcaseItems);
+        Assert.Empty(model.GalleryItems);
+        Assert.Null(model.MarketGame);
+        Assert.Null(model.FeaturedIndex);
+        Assert.Null(model.FeaturedIndexChart);
+        Assert.Null(model.AllItemsPath);
+    }
+
     private static ContentSummary Article(string slug, DateOnly publishedOn) =>
         new($"Title {slug}", $"Description {slug}", $"/learn/{slug}/", null, null, publishedOn, publishedOn);
 
@@ -138,11 +170,13 @@ public sealed class HomeModelTests
         IReadOnlyList<IToolDescriptor>? descriptors = null,
         FakeContentDocumentService? contentService = null,
         HomeShellOptions? options = null,
-        string[]? gameHubPaths = null)
+        string[]? gameHubPaths = null,
+        HomePageReadModel? overview = null)
     {
         loader = new FakeSectionLoader();
         var model = new HomeModel(
             new FakeGameListQuery((games ?? [CounterStrike]).ToArray()),
+            new FakeHomePageQuery(overview),
             new FakeNavigationService(new FakeGameHubNavigationEntryProvider(gameHubPaths ?? ["/cs2/"])),
             contentService ?? new FakeContentDocumentService(),
             new ToolCatalogue(descriptors ?? [new FakeToolDescriptor("cs2", "sample-tool")]),
