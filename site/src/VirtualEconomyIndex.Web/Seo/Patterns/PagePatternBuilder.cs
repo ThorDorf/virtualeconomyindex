@@ -149,6 +149,14 @@ public sealed partial class PagePatternBuilder : IPagePatternBuilder
 
     private static string Render(string pattern, IReadOnlyDictionary<string, string> values)
     {
+        // "Yu-Gi-Oh! Tokens" already starts with the name of its game, which the pattern would put in front once more.
+        if (values.TryGetValue("gameTag", out var gameTag)
+            && values.TryGetValue("weapon", out var name)
+            && name.StartsWith(gameTag + " ", StringComparison.Ordinal))
+        {
+            pattern = pattern.Replace("{gameTag} {weapon}", "{weapon}", StringComparison.Ordinal);
+        }
+
         return TokenExpression().Replace(pattern, match =>
         {
             var token = match.Groups[1].Value;

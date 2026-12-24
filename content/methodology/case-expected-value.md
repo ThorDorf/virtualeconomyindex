@@ -27,13 +27,15 @@ The expected value of a Counter-Strike 2 case is the average reference price of 
 
 ## Formula
 
-`ExpectedValue = Σ over tiers [ P(tier) × mean over items in the tier of ItemValue ]`
+```
+ExpectedValue = Σ over tiers [ P(tier) × mean over items in the tier of ItemValue ]
 
-`ItemValue = Σ over exteriors [ P(exterior) × ( P(StatTrak) × StatTrakPrice + (1 − P(StatTrak)) × NormalPrice ) ]`
+ItemValue = Σ over exteriors [ P(exterior) × ( P(StatTrak) × StatTrakPrice + (1 − P(StatTrak)) × NormalPrice ) ]
 
-`Cost = case reference price + key price`
+Cost = case reference price + key price
 
-`ReturnOnInvestment = (ExpectedValue − Cost) ÷ Cost`
+ReturnOnInvestment = (ExpectedValue − Cost) ÷ Cost
+```
 
 `ChanceOfProfit` is the total probability of the outcomes whose price exceeds Cost.
 

@@ -25,7 +25,9 @@ This index is the cost of the loadout many Counter-Strike 2 players dream of.
 
 ## Formula
 
-`Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date`
+```
+Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date
+```
 
 The set holds:
 
