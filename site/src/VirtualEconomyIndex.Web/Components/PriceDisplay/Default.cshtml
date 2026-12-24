@@ -1,6 +1,9 @@
 @addTagHelper *, VirtualEconomyIndex.Web
 @model VirtualEconomyIndex.Web.Components.PriceDisplay.PriceDisplayViewModel
 @functions {
+  /// <summary>"1,388,878,296 gp" is wider than a card on a phone in the usual size.</summary>
+  private const int LongPriceLength = 13;
+
   // Razor always prints data- attributes, even with a null value, so the start tag is written whole.
   private static Microsoft.AspNetCore.Html.IHtmlContent StartTag(VirtualEconomyIndex.Web.Components.PriceDisplay.PriceDisplayViewModel model) =>
       new Microsoft.AspNetCore.Html.HtmlString(model.State is null
@@ -14,7 +17,7 @@
 }
 else
 {
-  <data class="price-display__value numeric" value="@Model.InvariantAmount" @Model.ConversionAttribute title="@Model.Title"><coin-text>@Model.PriceText</coin-text></data>
+  <data class="price-display__value numeric@(Model.PriceText.Length > LongPriceLength ? " price-display__value--long" : null)" value="@Model.InvariantAmount" @Model.ConversionAttribute title="@Model.Title"><coin-text>@Model.PriceText</coin-text></data>
   if (Model.TradeUnitText is not null)
   {
     <span class="price-display__units numeric">@Model.TradeUnitText</span>

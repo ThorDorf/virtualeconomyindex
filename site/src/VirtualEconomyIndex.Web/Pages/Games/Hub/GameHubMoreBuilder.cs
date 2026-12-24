@@ -65,7 +65,9 @@ public sealed class GameHubMoreBuilder(
                     tiles.AddRange(brackets.Where(bracket => bracket.Url is not null).Select(bracket => Tile(bracket.Name, bracket.Url!, bracket.ImageKey)));
                     break;
                 case IReadOnlyList<PriceListCardGroup> groups:
-                    tiles.AddRange(groups.SelectMany(group => group.Cards).Select(card => Tile(card.Name, card.Url, null, card.Figure)));
+                    // What a goal costs says something beside its name; the move of one item in a list does not.
+                    tiles.AddRange(groups.SelectMany(group => group.Cards, (group, card) => Tile(
+                        card.Name, card.Url, card.ImageKey, group.Key == PriceListCardsSection.TrainingKey || card.ImageKey is null ? card.Figure : null)));
                     break;
             }
         }
@@ -73,7 +75,8 @@ public sealed class GameHubMoreBuilder(
         var updates = await updateTiles.ReadAsync(slug, cancellationToken);
         if (updates.Count > 0)
         {
-            tiles.Add(Tile(text["MoreUpdates"].Value, UpdatePaths.List(slug), null));
+            var pictures = await updateTiles.BuildAsync(updates, cancellationToken);
+            tiles.Add(Tile(text["MoreUpdates"].Value, UpdatePaths.List(slug), pictures.FirstOrDefault(update => !string.IsNullOrWhiteSpace(update.Content.ImageKey))?.Content.ImageKey));
         }
 
         // A row with nothing but a random item in it would look broken.

@@ -91,6 +91,12 @@
   font-weight: 650;
 }
 
+@media (width < 48rem) {
+  .item-card .price-display__value--long {
+    font-size: min(1em, 3.9vw);
+  }
+}
+
 /* Ink with an arrow: green and red are not readable on every ground. */
 .item-card .price-display__change {
   color: var(--color-ink);

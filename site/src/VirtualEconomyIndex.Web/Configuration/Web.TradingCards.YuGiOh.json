@@ -2,6 +2,7 @@
   "TradingCards": {
     "Games": {
       "yu-gi-oh": {
+        "ShowsPictures": true,
         "Colours": {
           "Normal Monster": { "Hue": 3, "Tone": "Light" },
           "Ritual Spell": { "Hue": 6 },

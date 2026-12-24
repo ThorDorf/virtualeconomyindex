@@ -309,10 +309,9 @@ body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
 
 .game-start__pages a {
   display: grid;
-  grid-template-rows: 84px auto;
   justify-items: center;
-  align-items: center;
-  gap: 8px;
+  align-content: start;
+  gap: 4px;
   color: inherit;
   text-align: center;
   text-decoration: none;
@@ -321,6 +320,7 @@ body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
 .game-start__pages .item-image {
   width: 100%;
   height: 84px;
+  margin-block-end: 6px;
 }
 
 .game-start__pages strong {
@@ -330,8 +330,8 @@ body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
   letter-spacing: -0.03em;
 }
 
-.game-start__pages a:not(:has(.item-image, strong)) {
-  grid-template-rows: 1fr;
+.game-start__pages a:not(:has(.item-image)) {
+  align-content: center;
   height: 100%;
 }
 
