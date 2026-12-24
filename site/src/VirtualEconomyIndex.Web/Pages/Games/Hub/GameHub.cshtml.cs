@@ -12,6 +12,7 @@ using VirtualEconomyIndex.Web.Pages.ColourWalls;
 using VirtualEconomyIndex.Web.Pages.Home.Shell;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 using VirtualEconomyIndex.Web.Pages.RouteMaps;
+using VirtualEconomyIndex.Web.Pages.Games.Markets;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
@@ -34,6 +35,7 @@ public sealed class GameHubModel(
     HomeStageBuilder stageBuilder,
     GameHubItemReader itemReader,
     GameHubPlayBuilder playBuilder,
+    MarketsReader marketsReader,
     GameHubMoreBuilder moreBuilder,
     ColourWallReader colourWalls,
     RouteMapBuilder routeMaps,
@@ -44,7 +46,8 @@ public sealed class GameHubModel(
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
     IStringLocalizer<GameHubModel> text,
-    IOptions<GameHubOptions> options) : PublicPageModel
+    IOptions<GameHubOptions> options,
+    IOptions<MarketsOptions> marketsOptions) : PublicPageModel
 {
     private const char NoBreakSpace = '\u00A0';
 
@@ -71,6 +74,9 @@ public sealed class GameHubModel(
     public string AllItemsPath => GameHubPaths.AllItems(GameSlug);
 
     public IReadOnlyList<GameHubItem> KnownItems { get; private set; } = [];
+
+    /// <summary>The largest price gaps between marketplaces; empty for a game with one place to trade.</summary>
+    public IReadOnlyList<MarketGap> Gaps { get; private set; } = [];
 
     /// <summary>The categories that are chosen by picture.</summary>
     public IReadOnlyList<GameHubCategoryCard> Categories { get; private set; } = [];
@@ -122,6 +128,9 @@ public sealed class GameHubModel(
         }
 
         KnownItems = await itemReader.ReadKnownAsync(GameSlug, Game?.Star?.Path, cancellationToken);
+        Gaps = await marketsReader.ReadAsync(GameSlug, cancellationToken) is { } markets
+            ? [.. (markets.Trades.Count > 0 ? markets.Trades : markets.Differences).Take(marketsOptions.Value.HubItemCount)]
+            : [];
         Moves = await itemReader.ReadMovesAsync(GameSlug, cancellationToken);
         MoversPath = await indexStates.ResolveAsync(MoversPaths.Gainers(GameSlug), cancellationToken) == IndexState.Hidden ? null : MoversPaths.Gainers(GameSlug);
         Tape = BuildTape();

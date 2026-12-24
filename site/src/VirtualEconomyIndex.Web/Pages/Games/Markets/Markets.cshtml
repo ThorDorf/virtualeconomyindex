@@ -1,0 +1,70 @@
+@page "/{gameSlug:game}/markets/"
+@model VirtualEconomyIndex.Web.Pages.Games.Markets.MarketsModel
+@{
+  var text = Model.Text;
+}
+<require-style name="markets" />
+@if (Model.Gaps is not { } content || Model.Lead is not { } lead)
+{
+  <div class="page-header"><h1>@text["Heading"]</h1></div>
+  <section class="page-section">
+    <vc:empty-state title="@text["EmptyTitle"].Value" text="@text["EmptyText"].Value" action-text="@text["EmptyAction"].Value" action-url="@Model.HubPath" />
+  </section>
+}
+else
+{
+  <div class="markets" data-light="@Model.LightHue">
+    <section class="markets__lead">
+      <div>
+        <h1>@text["Heading"]</h1>
+        <div class="markets__trade">
+          <p><span>@(lead.IsTrade ? text["BuyAt", lead.LowMarketplace].Value : lead.LowMarketplace)</span> <strong class="numeric">@lead.LowPrice</strong></p>
+          <p><span>@(lead.IsTrade ? text["SellAt", lead.HighMarketplace].Value : lead.HighMarketplace)</span> <strong class="numeric">@lead.HighPrice</strong></p>
+          <p class="markets__left"><span>@text[lead.IsTrade ? "LeftOver" : "YouSave"]</span> <strong class="numeric">@lead.Gap</strong></p>
+        </div>
+        @if (Model.LeadLink is { } link)
+        {
+          <p class="markets__buy">
+            <a href="@link.Url" rel="@link.Rel" target="_blank">@text["OpenAt", lead.LowMarketplace]<span class="visually-hidden">@text["OpensInNewTab"]</span></a>
+            @if (link.LabelText is not null)
+            {
+              <span class="affiliate-label">@link.LabelText</span>
+            }
+          </p>
+        }
+      </div>
+      <a class="markets__item" href="@lead.Path"><item-image image-key="@lead.ImageKey" alt="" size="512" priority="true" /><span>@lead.Name@(lead.Detail is null ? null : ", " + lead.Detail)</span></a>
+    </section>
+    <div class="markets__body">
+      @if (content.Trades.Count > 0)
+      {
+        <section aria-labelledby="trades-heading">
+          <h2 id="trades-heading">@text["TradesHeading"]</h2>
+          <p class="markets__note">@text["TradesNote", Model.InWords(content.SellerFeeKnown)]@if (content.BuyerFeeUnknown.Count > 0){@(" ")@text["BuyerFeeNote", Model.InWords(content.BuyerFeeUnknown)]}</p>
+          <partial name="_Gaps" model="content.Trades" />
+        </section>
+      }
+      @if (content.Differences.Count > 0)
+      {
+        <section aria-labelledby="differences-heading">
+          <h2 id="differences-heading">@text["DifferencesHeading"]</h2>
+          @if (content.Trades.Count == 0 && content.BuyerFeeUnknown.Count > 0)
+          {
+            <p class="markets__note">@text["BuyerFeeNote", Model.InWords(content.BuyerFeeUnknown)]</p>
+          }
+          <partial name="_Gaps" model="content.Differences" />
+        </section>
+      }
+      <section aria-labelledby="cheapest-heading">
+        <h2 id="cheapest-heading">@text["CheapestHeading"]</h2>
+        <ul class="markets__cheapest">
+          @foreach (var (name, percent) in content.Cheapest)
+          {
+            <li><span>@name</span><svg aria-hidden="true" height="16" width="100%"><rect height="16" rx="8" width="@percent%" /></svg><strong class="numeric">@percent%</strong></li>
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+  <vc:other-games />
+}
