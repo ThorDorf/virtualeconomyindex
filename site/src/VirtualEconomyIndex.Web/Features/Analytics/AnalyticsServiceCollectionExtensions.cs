@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using VirtualEconomyIndex.Web.Features.Analytics.MorningEmail;
 using VirtualEconomyIndex.Web.Seo.Pipeline;
+using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Web.Features.Analytics;
 
@@ -27,6 +29,23 @@ public static class AnalyticsServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<PageViewCounterStore>();
         services.AddSingleton(new PageViewCrawlerFilter(configuration));
+        services
+            .AddOptions<VisitorOptions>()
+            .Bind(configuration.GetSection(VisitorOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services
+            .AddOptions<MorningEmailOptions>()
+            .Bind(configuration.GetSection(MorningEmailOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<VisitorCheck>();
+        services.AddSingleton<VisitSourceReader>();
+        services.AddSingleton<MorningEmailAddressStore>();
+        services.AddScoped<VisitorReportReader>();
+        services.AddScoped<VisitorReportComposer>();
+        services.AddScoped<MorningEmailSender>();
+        services.AddBackgroundJob<MorningEmailJob>();
         services.AddSingleton<PageViewCounterFlusher>();
         services.AddSingleton<ISeoMiddlewareRegistration, PageViewCounterMiddlewareRegistration>();
         return services;

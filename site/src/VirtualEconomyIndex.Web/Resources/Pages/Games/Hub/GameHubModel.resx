@@ -5,22 +5,9 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
-  <data name="MarketHeading" xml:space="preserve"><value>Market today</value></data>
-  <data name="MarketCapitalisationLabel" xml:space="preserve"><value>Value listed for sale</value></data>
-  <data name="ItemsTrackedLabel" xml:space="preserve"><value>Items tracked</value></data>
-  <data name="DailyCloseNote" xml:space="preserve"><value>Only items on offer, not the whole market. {0}</value><comment>{0} the date of the close</comment></data>
-  <data name="SincePreviousClose" xml:space="preserve"><value>Change since the previous close</value></data>
-  <data name="BaseStatement" xml:space="preserve"><value>Base {0} on {1}.</value><comment>{0} the base value, {1} the base date</comment></data>
-  <data name="SealedHeading" xml:space="preserve"><value>Sealed products</value></data>
-  <data name="CategoriesHeading" xml:space="preserve"><value>Categories</value></data>
-  <data name="ItemCount" xml:space="preserve"><value>{0} items</value><comment>{0} the number of items of the category, more than one</comment></data>
-  <data name="ItemCountOne" xml:space="preserve"><value>{0} item</value><comment>{0} is 1</comment></data>
   <data name="CasesCard" xml:space="preserve"><value>Cases</value></data>
   <data name="CollectionsCard" xml:space="preserve"><value>Collections</value></data>
   <data name="MarketplaceCountInWords" xml:space="preserve"><value>several</value><comment>Takes the place of the number in "from {n} marketplaces" of the page description.</comment></data>
-  <data name="ItemCount.Magic" xml:space="preserve"><value>{0} cards</value></data>
-  <data name="ItemCountOne.Magic" xml:space="preserve"><value>{0} card</value></data>
-  <data name="ItemsTrackedLabel.Magic" xml:space="preserve"><value>Cards tracked</value></data>
   <data name="Source" xml:space="preserve"><value>Lowest asking prices from public marketplaces, read every half hour.</value></data>
   <data name="Source.Magic" xml:space="preserve"><value>The TCGplayer market price of one regular printing of each card, from Scryfall, updated once a day.</value></data>
   <data name="Source.PoE" xml:space="preserve"><value>Prices in Chaos Orbs from trades on the Currency Exchange, read every hour. Current challenge league, PC.</value></data>
@@ -48,51 +35,20 @@
   <data name="MoreCases" xml:space="preserve"><value>Every case</value></data>
   <data name="MoreUpdates" xml:space="preserve"><value>What updates did to prices</value></data>
   <data name="MoreSurprise" xml:space="preserve"><value>Surprise me</value></data>
-  <data name="DeckAction" xml:space="preserve"><value>All {0} items</value></data>
-  <data name="DeckWeek" xml:space="preserve"><value>this week</value></data>
-  <data name="DeckDay" xml:space="preserve"><value>today</value></data>
-  <data name="DeckRise" xml:space="preserve"><value>Biggest rise today</value></data>
-  <data name="DeckFall" xml:space="preserve"><value>Biggest fall today</value></data>
-  <data name="StageLead" xml:space="preserve"><value>{0} items, priced every day.</value></data>
-  <data name="StageLead.Albion" xml:space="preserve"><value>{0} items in seven cities.</value></data>
-  <data name="StageLead.Magic" xml:space="preserve"><value>{0} of the most played cards, priced every day.</value></data>
-  <data name="StageWindow" xml:space="preserve"><value>in 7 days</value></data>
-  <data name="StageWindow30Days" xml:space="preserve"><value>in 30 days</value></data>
-  <data name="CategoryTopPrice" xml:space="preserve"><value>Up to {0}</value></data>
-  <data name="StageNote" xml:space="preserve"><value>{0}, up most this week</value></data>
-  <data name="StageAction" xml:space="preserve"><value>See this item</value></data>
-  <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
-  <data name="RisingItemsHeading" xml:space="preserve"><value>Up most this week</value></data>
-  <data name="RisingItemsPeriod" xml:space="preserve"><value>Change in 7 days. Prices from {0}.</value></data>
-  <data name="GainersHeading" xml:space="preserve"><value>Rose most today</value></data>
-  <data name="LosersHeading" xml:space="preserve"><value>Fell most today</value></data>
-  <data name="CardWindow24Hours" xml:space="preserve"><value>24 hours</value><comment>The card reads "in {0}" to screen readers.</comment></data>
-  <data name="IndexNote" xml:space="preserve"><value>The whole market in one number, daily close</value></data>
-  <data name="IndexAction" xml:space="preserve"><value>See the index</value></data>
-  <data name="NewestHeading" xml:space="preserve"><value>Newest cases</value></data>
-  <data name="MoversLink" xml:space="preserve"><value>See everything that moved</value></data>
-  <data name="GameTitle" xml:space="preserve"><value>Higher or lower?</value></data>
-  <data name="GameLead" xml:space="preserve"><value>Two items, one price. Guess whether the other one costs more, ten times in a row.</value></data>
-  <data name="GameAction" xml:space="preserve"><value>Play today’s round</value></data>
-  <data name="SurpriseHeading" xml:space="preserve"><value>Not sure what to look for?</value></data>
-  <data name="SurpriseLead" xml:space="preserve"><value>Open a random item and see what it is worth.</value></data>
-  <data name="SurpriseAction" xml:space="preserve"><value>Surprise me</value></data>
-  <data name="SurpriseLead.Magic" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
   <data name="MoreCategoriesHeading" xml:space="preserve"><value>More categories</value></data>
   <data name="MoreCategoriesHeading.Pokémon" xml:space="preserve"><value>Older sets</value></data>
-  <data name="CategoriesHeading.Pokémon" xml:space="preserve"><value>The most valuable cards of every set</value></data>
-  <data name="ItemCount.Pokémon" xml:space="preserve"><value>{0} cards</value></data>
-  <data name="ItemCountOne.Pokémon" xml:space="preserve"><value>{0} card</value></data>
-  <data name="ItemsTrackedLabel.Pokémon" xml:space="preserve"><value>Cards and products tracked</value></data>
-  <data name="StageLead.Pokémon" xml:space="preserve"><value>{0} cards and sealed products, priced every day.</value></data>
-  <data name="StageAction.Pokémon" xml:space="preserve"><value>See this card</value></data>
-  <data name="SurpriseLead.Pokémon" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
   <data name="MoreCategoriesHeading.Yu-Gi-Oh!" xml:space="preserve"><value>Older sets</value></data>
-  <data name="CategoriesHeading.Yu-Gi-Oh!" xml:space="preserve"><value>The most valuable cards of every set</value></data>
-  <data name="ItemCount.Yu-Gi-Oh!" xml:space="preserve"><value>{0} cards</value></data>
-  <data name="ItemCountOne.Yu-Gi-Oh!" xml:space="preserve"><value>{0} card</value></data>
-  <data name="ItemsTrackedLabel.Yu-Gi-Oh!" xml:space="preserve"><value>Cards tracked</value></data>
-  <data name="StageLead.Yu-Gi-Oh!" xml:space="preserve"><value>{0} of the most valuable cards, priced every day.</value></data>
-  <data name="StageAction.Yu-Gi-Oh!" xml:space="preserve"><value>See this card</value></data>
-  <data name="SurpriseLead.Yu-Gi-Oh!" xml:space="preserve"><value>Open a random card and see what it is worth.</value></data>
+  <data name="Search" xml:space="preserve"><value>Search {0} items</value></data>
+  <data name="KnownHeading" xml:space="preserve"><value>Best known</value></data>
+  <data name="AllItems" xml:space="preserve"><value>See all {0} items</value></data>
+  <data name="CategoriesLabel" xml:space="preserve"><value>Categories</value></data>
+  <data name="PlayHeading" xml:space="preserve"><value>Play</value></data>
+  <data name="PlayMore" xml:space="preserve"><value>Which costs more?</value></data>
+  <data name="PlayLie" xml:space="preserve"><value>Which price is a lie?</value></data>
+  <data name="PlayTrade" xml:space="preserve"><value>Who wins the trade?</value></data>
+  <data name="UpWeek" xml:space="preserve"><value>Up this week</value></data>
+  <data name="DownWeek" xml:space="preserve"><value>Down this week</value></data>
+  <data name="UpDay" xml:space="preserve"><value>Up today</value></data>
+  <data name="DownDay" xml:space="preserve"><value>Down today</value></data>
+  <data name="MoversLink" xml:space="preserve"><value>See everything that moved</value></data>
 </root>

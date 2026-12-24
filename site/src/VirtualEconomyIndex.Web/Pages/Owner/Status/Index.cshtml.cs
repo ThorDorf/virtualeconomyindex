@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 using VirtualEconomyIndex.Api.Keys;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Head;
@@ -110,6 +111,7 @@ public sealed class IndexModel : PublicPageModel
             return Page();
         }
 
+        OwnVisitCookie.Set(Response);
         await LoadReportAsync(cancellationToken);
         return Page();
     }

@@ -112,4 +112,5 @@
   <data name="ColumnBusyDays" xml:space="preserve"><value>Busy days</value></data>
   <data name="ColumnLastUsed" xml:space="preserve"><value>Last used</value></data>
   <data name="ColumnSince" xml:space="preserve"><value>Key since</value></data>
+  <data name="Visitors" xml:space="preserve"><value>Who visits and what they do</value></data>
 </root>

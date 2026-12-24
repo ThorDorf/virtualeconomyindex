@@ -29,6 +29,7 @@
     var now = report.ReadAtUtc;
     var databaseBytes = report.TableSizes.Sum(table => table.TotalBytes);
 }
+<p><a button-variant="Primary" button-size="Large" href="/owner/visitors/">@Text["Visitors"]</a></p>
 <p>@Text["ReadAt", Model.FormatTime(now)]</p>
 
 <section class="page-section" aria-labelledby="job-run-call-heading">
