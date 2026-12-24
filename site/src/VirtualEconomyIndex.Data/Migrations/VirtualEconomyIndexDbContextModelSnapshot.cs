@@ -2508,6 +2508,10 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnType("int")
                         .HasColumnName("category_identifier");
 
+                    b.Property<int>("CardCount")
+                        .HasColumnType("int")
+                        .HasColumnName("card_count");
+
                     b.Property<string>("Cards")
                         .IsRequired()
                         .IsUnicode(true)
@@ -2526,6 +2530,15 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.Property<DateTime>("ReleasedOn")
                         .HasColumnType("date")
                         .HasColumnName("released_on");
+
+                    b.Property<int>("TopProductIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("top_product_identifier");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("total_price");
 
                     b.Property<int>("VersionCount")
                         .HasColumnType("int")

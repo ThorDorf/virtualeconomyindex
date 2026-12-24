@@ -57,9 +57,12 @@
   contain-intrinsic-size: auto 15rem;
 }
 
+/* The ground keeps the place of a picture that has not come yet. */
 .card-set img {
   width: 100%;
   height: auto;
+  aspect-ratio: 287 / 400;
+  background: var(--color-surface);
   border-radius: 4.75% / 3.4%;
 }
 
