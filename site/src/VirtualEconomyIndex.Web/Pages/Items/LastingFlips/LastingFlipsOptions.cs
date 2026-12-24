@@ -7,16 +7,8 @@ public sealed class LastingFlipsOptions
 {
     public const string SectionName = "LastingFlips";
 
-    /// <summary>The game whose source publishes both prices by the hour. Its item pages never show a flip from the last two trades.</summary>
-    [Required]
-    public string GameSlug { get; set; } = string.Empty;
-
-    [Required]
-    public string ConnectorName { get; set; } = string.Empty;
-
-    /// <summary>The marketplace whose identifiers the source uses.</summary>
-    [Required]
-    public string MarketplaceSlug { get; set; } = string.Empty;
+    /// <summary>By game slug, the games whose source publishes both prices by the hour. Their item pages never show a flip from the last two trades.</summary>
+    public Dictionary<string, LastingFlipsGame> Games { get; } = new(StringComparer.Ordinal);
 
     /// <summary>An item with trades on both sides in fewer of the 24 hours says nothing about a flip.</summary>
     [Range(1, 24)]
@@ -41,9 +33,6 @@ public sealed class LastingFlipsOptions
     [Range(1, 100)]
     public int ExcerptCount { get; set; } = 5;
 
-    /// <summary>The slugs of items that cannot be sold on as they were bought. A bond costs a tenth of its price to make tradeable again.</summary>
-    public IList<string> LeftOutItems { get; } = [];
-
     /// <summary>How long after the end of an hour the source has it.</summary>
     [Range(0, 3600)]
     public int PublishDelaySeconds { get; set; } = 90;
@@ -59,4 +48,18 @@ public sealed class LastingFlipsOptions
     /// <summary>When the newest hour ended longer ago than this, nothing is shown.</summary>
     [Range(1, 24)]
     public int MaximumAgeHours { get; set; } = 3;
+}
+
+/// <summary>Where the hours of one game come from.</summary>
+public sealed class LastingFlipsGame
+{
+    [Required]
+    public string ConnectorName { get; set; } = string.Empty;
+
+    /// <summary>The marketplace whose identifiers the source uses.</summary>
+    [Required]
+    public string MarketplaceSlug { get; set; } = string.Empty;
+
+    /// <summary>The slugs of items that cannot be sold on as they were bought. A bond costs a tenth of its price to make tradeable again.</summary>
+    public IList<string> LeftOutItems { get; } = [];
 }
