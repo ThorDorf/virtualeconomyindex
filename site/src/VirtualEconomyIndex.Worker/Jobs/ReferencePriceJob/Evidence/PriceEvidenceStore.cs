@@ -35,6 +35,19 @@ internal sealed class PriceEvidenceStore(MySqlDataSource dataSource) : IPriceEvi
         GROUP BY statistic.variant_identifier
         """;
 
+    private const string CheapestAsksStatement = """
+        SELECT variant.market_hash_name, MIN(summary.lowest_price)
+        FROM item_variants AS variant
+        INNER JOIN games AS game ON game.identifier = variant.game_identifier AND game.slug = @gameSlug
+        INNER JOIN marketplace_listing_summaries AS summary ON summary.variant_identifier = variant.identifier
+        INNER JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier AND marketplace.includes_in_reference_price = 1
+        WHERE variant.market_hash_name LIKE @namePattern
+            AND summary.lowest_price > 0
+            AND summary.last_seen_at_utc >= @sinceUtc
+            AND (summary.quantity IS NULL OR summary.quantity >= 1)
+        GROUP BY variant.market_hash_name
+        """;
+
     private const string AskAtStatement = """
         SELECT observation.price
         FROM price_observations AS observation
@@ -111,6 +124,25 @@ internal sealed class PriceEvidenceStore(MySqlDataSource dataSource) : IPriceEvi
         }
 
         return medians;
+    }
+
+    public async Task<IReadOnlyDictionary<string, decimal>> ReadCheapestAsksAsync(string gameSlug, string nameStart, DateTime sinceUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = CheapestAsksStatement;
+        command.Parameters.AddWithValue("@gameSlug", gameSlug);
+        command.Parameters.AddWithValue("@namePattern", nameStart.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%");
+        command.Parameters.AddWithValue("@sinceUtc", sinceUtc);
+
+        var asks = new Dictionary<string, decimal>(StringComparer.Ordinal);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            asks[reader.GetString(0)] = reader.GetDecimal(1);
+        }
+
+        return asks;
     }
 
     public async Task<decimal?> ReadAskAtAsync(int variantIdentifier, short marketplaceIdentifier, DateTime atUtc, CancellationToken cancellationToken)

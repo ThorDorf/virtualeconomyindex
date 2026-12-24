@@ -13,7 +13,8 @@
   <data name="ProductDescription" xml:space="preserve"><value>{0} is a tradable {1} container listing {2} weapon skins, priced on {3} marketplaces.</value></data>
   <data name="ProductCategory" xml:space="preserve"><value>Containers</value></data>
   <data name="NoPrice" xml:space="preserve"><value>No price yet. It appears as soon as a marketplace lists this case.</value></data>
-  <data name="PriceBasis" xml:space="preserve"><value>Median of the lowest asks</value></data>
+  <data name="PriceBasis" xml:space="preserve"><value>Typical price</value></data>
+  <data name="PriceBasisWithSaving" xml:space="preserve"><value>Typical price, cheapest offer {0}% lower</value><comment>{0} whole percent</comment></data>
   <data name="Window24Hours" xml:space="preserve"><value>in 24 hours</value></data>
   <data name="LeadValue" xml:space="preserve"><value>What is inside is worth {0} on average. Opening one costs {1}.</value></data>
   <data name="ViewOffer" xml:space="preserve"><value>View {0} offer on {1}</value></data>
