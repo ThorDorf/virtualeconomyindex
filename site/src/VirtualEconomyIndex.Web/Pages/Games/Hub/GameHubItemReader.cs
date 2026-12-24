@@ -110,5 +110,5 @@ public sealed class GameHubItemReader(
         change is { } value && Math.Abs(value) >= 0.05m && Math.Abs(value) <= options.Value.MoveMaximumChangePercent ? value : null;
 
     /// <summary>"★ Butterfly Knife | Fade" is read as "Butterfly Knife Fade".</summary>
-    private static string ShortName(string name) => name.TrimStart('★', ' ').Replace(" | ", " ", StringComparison.Ordinal);
+    public static string ShortName(string name) => name.TrimStart('★', ' ').Replace(" | ", " ", StringComparison.Ordinal);
 }

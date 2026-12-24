@@ -950,6 +950,16 @@ The same stage with one game: the prices of the game moving above it, its name, 
 5. What only this game has (sections of features), the price lists, articles, and where the prices come from.
 6. "Choose another game": every released game as an icon, on the dark ground.
 
+A game sold on several marketplaces also shows its four largest price gaps after the best known items.
+
+#### Markets page of a game (`/cs2/markets/`)
+
+For the games in `Markets:GameSlugs`. The largest gap opens the page with both prices, the difference and a link to the cheaper place. Then "Buy here, sell there" (only where the fee of the seller is confirmed, after that fee), "Do not pay too much" (plain differences) and "Who is cheapest?" (share of the items per marketplace). Order is the gap in money; an affiliate link never changes it. `Markets` in the configuration says which prices count: a gap above 50 percent is a wrong price and is never shown. The page names the fees we could not confirm.
+
+#### Guide
+
+`Components/Guide` and `guide.js`. The home page and the start page of a game ask "First time here? Show me around", on at most `Guide:OfferCount` pages, never again after a yes or a no. Seven stops on real pages (five in a game with one marketplace), each a ring and one card; Escape or "Skip" ends it, "Show me around" in the footer opens it again. Without JavaScript nothing shows.
+
 ### 11.3 List page (`/cs2/rifles/ak-47/`)
 
 ```

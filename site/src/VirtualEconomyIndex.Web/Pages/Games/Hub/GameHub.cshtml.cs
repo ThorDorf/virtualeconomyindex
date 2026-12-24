@@ -12,6 +12,7 @@ using VirtualEconomyIndex.Web.Pages.ColourWalls;
 using VirtualEconomyIndex.Web.Pages.Home.Shell;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 using VirtualEconomyIndex.Web.Pages.RouteMaps;
+using VirtualEconomyIndex.Web.Pages.Games.Markets;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.IndexStates;
@@ -34,6 +35,7 @@ public sealed class GameHubModel(
     HomeStageBuilder stageBuilder,
     GameHubItemReader itemReader,
     GameHubPlayBuilder playBuilder,
+    MarketsReader marketsReader,
     GameHubMoreBuilder moreBuilder,
     ColourWallReader colourWalls,
     RouteMapBuilder routeMaps,
@@ -44,7 +46,8 @@ public sealed class GameHubModel(
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
     IStringLocalizer<GameHubModel> text,
-    IOptions<GameHubOptions> options) : PublicPageModel
+    IOptions<GameHubOptions> options,
+    IOptions<MarketsOptions> marketsOptions) : PublicPageModel
 {
     private const char NoBreakSpace = '\u00A0';
 
@@ -71,6 +74,9 @@ public sealed class GameHubModel(
     public string AllItemsPath => GameHubPaths.AllItems(GameSlug);
 
     public IReadOnlyList<GameHubItem> KnownItems { get; private set; } = [];
+
+    /// <summary>The largest price gaps between marketplaces; empty for a game with one place to trade.</summary>
+    public IReadOnlyList<MarketGap> Gaps { get; private set; } = [];
 
     /// <summary>The categories that are chosen by picture.</summary>
     public IReadOnlyList<GameHubCategoryCard> Categories { get; private set; } = [];
@@ -122,6 +128,9 @@ public sealed class GameHubModel(
         }
 
         KnownItems = await itemReader.ReadKnownAsync(GameSlug, Game?.Star?.Path, cancellationToken);
+        Gaps = await marketsReader.ReadAsync(GameSlug, cancellationToken) is { } markets
+            ? [.. (markets.Trades.Count > 0 ? markets.Trades : markets.Differences).Take(marketsOptions.Value.HubItemCount)]
+            : [];
         Moves = await itemReader.ReadMovesAsync(GameSlug, cancellationToken);
         MoversPath = await indexStates.ResolveAsync(MoversPaths.Gainers(GameSlug), cancellationToken) == IndexState.Hidden ? null : MoversPaths.Gainers(GameSlug);
         Tape = BuildTape();
@@ -146,12 +155,12 @@ public sealed class GameHubModel(
             ? gameName[..space] + NoBreakSpace + gameName[(space + 1)..]
             : gameName;
 
-    /// <summary>The best known items, with the largest moves of the week between them.</summary>
-    private IReadOnlyList<PriceTapeEntry> BuildTape()
+    /// <summary>The best known items, with the largest moves of the week between them; empty when the same few would pass again and again.</summary>
+    private List<PriceTapeEntry> BuildTape()
     {
         var star = Game?.Star is { ChangePercent: not null } item ? new[] { new PriceTapeEntry(item.Name, item.Path, item.ImageKey, item.PriceText, item.ChangePercent) } : [];
         var moves = Moves is { IsWeek: true } week ? week.Up.Zip(week.Down, (up, down) => new[] { up, down }).SelectMany(pair => pair) : [];
-        return
+        List<PriceTapeEntry> tape =
         [
             .. star,
             .. KnownItems.Concat(moves)
@@ -159,6 +168,7 @@ public sealed class GameHubModel(
                 .DistinctBy(known => known.Path)
                 .Select(known => new PriceTapeEntry(known.Name, known.Path, known.ImageKey!, known.PriceText, known.ChangePercent)),
         ];
+        return tape.Count >= options.Value.TapeMinimumItemCount ? tape : [];
     }
 
     private void FillMetadata(GameHubReadModel hub, GameListEntryReadModel? listEntry)

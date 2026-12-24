@@ -1,0 +1,23 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Components.Guide.GuideViewModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.Guide.GuideViewComponent> Text
+<require-script name="guide" />
+<template id="guide" data-offers="@(Model.IsOffered ? Model.OfferCount : 0)" data-style-sheet="@Model.StyleSheetUrl">
+  <div class="guide guide--offer" role="region" aria-label="@Text["Name"]">
+    <strong>@Text["Question"]</strong>
+    <button class="guide__go" type="button" data-guide="start">@Text["Start"]</button>
+    <button type="button" data-guide="refuse" aria-label="@Text["Refuse"]"><icon name="x" size="20" /></button>
+  </div>
+  @foreach (var (stop, index) in Model.Stops.Select((stop, index) => (stop, index)))
+  {
+    <div class="guide" role="dialog" aria-label="@stop.Title" data-path="@stop.Path" data-target="@stop.Target">
+      <strong>@stop.Title</strong>
+      <p>@stop.Text</p>
+      <div>
+        <span class="numeric">@Text["Progress", index + 1, Model.Stops.Count]</span>
+        <button type="button" data-guide="leave">@Text["Skip"]</button>
+        <button class="guide__go" type="button" data-guide="next">@(index == Model.Stops.Count - 1 ? Text["Done"] : Text["Next"])</button>
+      </div>
+    </div>
+  }
+</template>

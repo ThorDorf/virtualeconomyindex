@@ -51,4 +51,6 @@
   <data name="UpDay" xml:space="preserve"><value>Up today</value></data>
   <data name="DownDay" xml:space="preserve"><value>Down today</value></data>
   <data name="MoversLink" xml:space="preserve"><value>See everything that moved</value></data>
+  <data name="GapsHeading" xml:space="preserve"><value>Same item, different price</value></data>
+  <data name="GapsLink" xml:space="preserve"><value>See every price gap</value></data>
 </root>

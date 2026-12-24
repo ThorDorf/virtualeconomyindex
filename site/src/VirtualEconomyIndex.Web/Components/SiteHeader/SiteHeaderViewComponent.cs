@@ -5,6 +5,7 @@ using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Components.TagHelpers;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
+using VirtualEconomyIndex.Web.Pages.Games.Markets;
 using VirtualEconomyIndex.Web.Pages.Movers.Overview;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 
@@ -122,6 +123,11 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
             links.Add(new SiteHeaderLink(localizer["Database"].Value, database.Path, IsInDatabase(hub, requestPath), IconNames.List));
         }
 
+        if (PageInPlaceOf(MarketsPaths.Section, gamePages) is { } markets)
+        {
+            links.Add(new SiteHeaderLink(localizer["Markets"].Value, markets.Path, IsInSectionOf(markets, requestPath), IconNames.Scale));
+        }
+
         if (PageInPlaceOf(MoversOverviewModel.PagePath, gamePages) is { } movers)
         {
             links.Add(new SiteHeaderLink(localizer["Movers"].Value, movers.Path, IsInSectionOf(movers, requestPath), IconNames.TrendingUp));
@@ -138,7 +144,7 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
     /// <summary>The other pages of the game, then what the site offers for every game.</summary>
     private List<SiteHeaderLink> BuildMoreLinks(string hub, IReadOnlyList<NavigationEntry> headerEntries, IReadOnlyList<NavigationEntry> gamePages, string requestPath)
     {
-        string[] inTheBar = [MoversOverviewModel.PagePath, HigherOrLowerPaths.Default];
+        string[] inTheBar = [MarketsPaths.Section, MoversOverviewModel.PagePath, HigherOrLowerPaths.Default];
         var database = DatabaseOf(hub, gamePages);
         var ofGame = gamePages.Where(entry => entry.Path != hub && entry != database && !inTheBar.Contains(entry.InPlaceOf, StringComparer.Ordinal));
         var ofSite = headerEntries.Where(entry => PageInPlaceOf(entry.Path, gamePages) is null);

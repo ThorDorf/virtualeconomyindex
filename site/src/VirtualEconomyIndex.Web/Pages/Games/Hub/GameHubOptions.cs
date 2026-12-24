@@ -25,6 +25,10 @@ public sealed class GameHubOptions
     [Range(1, 20)]
     public int MoveItemCount { get; set; } = 5;
 
+    /// <summary>With fewer items that moved, the bar of moving prices is left out.</summary>
+    [Range(1, 20)]
+    public int TapeMinimumItemCount { get; set; } = 4;
+
     /// <summary>With fewer rises or falls the two lists are left out.</summary>
     [Range(1, 20)]
     public int MoveMinimumItemCount { get; set; } = 3;
