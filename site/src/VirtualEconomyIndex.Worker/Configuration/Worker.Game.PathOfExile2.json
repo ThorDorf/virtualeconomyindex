@@ -4,6 +4,11 @@
       "poe2": { "MinimumHistoryDays": 7, "RequiresImage": false, "CohortNumber": 97 }
     }
   },
+  "HistoryBackcast": {
+    "SourceRules": {
+      "PathOfExile2": { "MinimumPriceDays": 5, "MaximumOutlierFactor": 5 }
+    }
+  },
   "GameRelease": {
     "Games": {
       "poe2": {

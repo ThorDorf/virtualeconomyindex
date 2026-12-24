@@ -113,4 +113,18 @@ public sealed class HistoryBackcastSourceRule
     /// <summary>Takes the place of <see cref="HistoryBackcastJobOptions.MaximumAnchorDistanceDays"/>.</summary>
     [Range(0, 60)]
     public int? MaximumAnchorDistanceDays { get; set; }
+
+    /// <summary>
+    /// Takes the place of <see cref="HistoryBackcastJobOptions.MinimumPriceDays"/>, for a game whose prices began a few days ago. It is not
+    /// part of the calculation key: the next import of the source calculates its variants again, and no other history has to be.
+    /// </summary>
+    [Range(1, 366)]
+    public int? MinimumPriceDays { get; set; }
+
+    /// <summary>
+    /// Takes the place of <see cref="HistoryBackcastJobOptions.MaximumOutlierFactor"/>, for a game whose prices really multiply within days,
+    /// as in the first weeks of a league. Not part of the calculation key either.
+    /// </summary>
+    [Range(1.0, 100.0)]
+    public decimal? MaximumOutlierFactor { get; set; }
 }

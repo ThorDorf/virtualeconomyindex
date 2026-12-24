@@ -10,7 +10,21 @@
   "CatalogueImport": {
     "Waxpeer": {
       "MinimumItems": 100,
-      "BatchSize": 200
+      "BatchSize": 200,
+      "KnownItems": {
+        "tf2": [
+          {
+            "MarketHashName": "Earbuds",
+            "Type": "Cosmetic",
+            "ImageUrl": "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEObRUTSB_xhzRCms_jQ_HaCeJSn99svMUMjm84kFUuYLWxMzZhdFCbUKZfCqVirVq5CHM0u58tRNmx2VWx5ls"
+          },
+          {
+            "MarketHashName": "Max's Severed Head",
+            "Type": "Cosmetic",
+            "ImageUrl": "https://community.akamai.steamstatic.com/economy/image/IzMF03bi9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdEH9myp0erksICfSNcaJNRZRnqWSMU5OD2I0HliZYkChXOjLx2Sk5MbUqMcbBnQz4ruyeU3nybD7HEDXNG2FlHPsxaTmbqWa75uuXSzvKQukpRwsEK_EFpzFJP5qKOBBp1YZd_TG9xEB7TUEtJsQQJ0GrxHPt1ds6Dg"
+          }
+        ]
+      }
     }
   }
 }
