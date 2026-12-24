@@ -54,6 +54,7 @@ public sealed class MarketsReader(
     }
 
     private MarketGap ToGap(PriceGapReadModel gap, bool isTrade) => new(
+        gap.VariantIdentifier,
         GameHubItemReader.ShortName(gap.ItemName),
         VariantLabels.Shown(gap.VariantLabel),
         gap.PagePath,

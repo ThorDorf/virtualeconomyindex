@@ -1,0 +1,139 @@
+/* Below the money on the home page: one item at every marketplace, and the free prices for those who build something. */
+.home-ladder {
+  padding-block-start: 80px;
+  text-align: center;
+}
+
+:is(.home-ladder, .home-data) h2 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.875rem, 3.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.home-ladder__body {
+  display: grid;
+  gap: 22px;
+  align-items: center;
+  max-width: 1000px;
+  margin: 26px auto;
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-ladder__item {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.home-ladder__item .item-image {
+  width: 100%;
+  height: 150px;
+  border-radius: 0;
+  background: transparent;
+  filter: drop-shadow(0 14px 14px rgb(26 29 43 / 0.18));
+}
+
+.home-ladder__steps {
+  display: grid;
+}
+
+.home-ladder__steps > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 4px;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.home-ladder__steps > span:first-child {
+  color: var(--color-gain);
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.home-more__button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 52px;
+  padding-inline: 26px;
+  border-radius: 26px;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-data {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+  margin: 80px -18px 0;
+  padding: 48px 18px;
+  background: oklch(0.27 0.09 260);
+  color: #fff;
+}
+
+.home-data > * {
+  min-width: 0;
+}
+
+.home-data p {
+  margin: 12px 0 22px;
+  color: rgb(255 255 255 / 0.76);
+  font-size: 1.1875rem;
+}
+
+.home-data .home-more__button {
+  background: #fff;
+  color: #111;
+}
+
+.home-data pre {
+  margin: 0;
+  padding: 18px;
+  overflow-x: auto;
+  border-radius: 24px;
+  background: oklch(0.17 0.06 260);
+  color: inherit;
+  font: 500 0.8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.home-data pre span {
+  color: rgb(255 255 255 / 0.72);
+}
+
+.home-data pre b {
+  color: oklch(0.87 0.16 152);
+}
+
+@media (width >= 50rem) {
+  .home-ladder {
+    padding-block-start: 120px;
+  }
+
+  .home-ladder__body {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 60px;
+  }
+
+  .home-ladder__item .item-image {
+    height: 260px;
+  }
+
+  .home-data {
+    grid-template-columns: 1fr 1.15fr;
+    margin: 120px -6vw 0;
+    padding: 80px 6vw;
+  }
+
+  .home-data pre {
+    padding: 34px;
+    font-size: 1.0625rem;
+  }
+}

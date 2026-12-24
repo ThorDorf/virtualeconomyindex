@@ -63,4 +63,7 @@
   <data name="FileCodeLabel" xml:space="preserve"><value>Look up one price in Node.js</value></data>
   <data name="FileAnswerLabel" xml:space="preserve"><value>What is in the file</value></data>
   <data name="FileNote" xml:space="preserve"><value>Only current prices from at least {0} marketplaces are in it, so expect some names to be missing. All phases of a Doppler knife share one name on Steam and have one price here.</value></data>
+  <data name="HomeHeading" xml:space="preserve"><value>Build with our prices</value></data>
+  <data name="HomeText" xml:space="preserve"><value>Free. {0} requests a day.</value></data>
+  <data name="HomeAction" xml:space="preserve"><value>See how it works</value></data>
 </root>
