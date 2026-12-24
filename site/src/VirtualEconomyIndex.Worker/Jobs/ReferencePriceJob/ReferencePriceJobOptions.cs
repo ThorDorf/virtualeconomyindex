@@ -33,8 +33,8 @@ public sealed class ReferencePriceJobOptions
     public IList<string> MarketplacesWithSharedOffers { get; } = [];
 
     /// <summary>
-    /// <c>ReferencePrice:RemoveOwnPricesAbovePercent</c>: when the price rule has changed, our own earlier prices of an item are removed once if the
-    /// new rule moves its price by more than this, so that the correction is no fall in a graph or a list. Empty: they stay.
+    /// <c>ReferencePrice:RemoveOwnPricesAbovePercent</c>: when the price rule has changed, our own earlier prices of an item that lie more than this
+    /// above its new price are removed once, so that the correction is no fall in a graph or a list. Empty: they stay.
     /// </summary>
     [Range(1, 1000)]
     public int? RemoveOwnPricesAbovePercent { get; set; }

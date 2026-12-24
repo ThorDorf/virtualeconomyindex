@@ -26,8 +26,8 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
     /// <summary>What the price columns hold. Some items cost less than a hundredth of a game's currency, and a price of 0.00 is none.</summary>
     private const int GameCurrencyPriceDecimals = 4;
 
-    /// <summary>Raise this when the rule gives other prices from the same offers (<see cref="ReferencePriceJobOptions.RemoveOwnPricesAbovePercent"/>).</summary>
-    private const int RuleVersion = 2;
+    /// <summary>Raise this when our own earlier prices have to be compared with the rule again (<see cref="ReferencePriceJobOptions.RemoveOwnPricesAbovePercent"/>).</summary>
+    private const int RuleVersion = 3;
 
     /// <summary>A run that is not full starts this long before the previous successful run's start (ING-030 step 2).</summary>
     private static readonly TimeSpan ChangedSinceOverlap = TimeSpan.FromSeconds(60);
@@ -183,15 +183,9 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
             calculatedAtUtc);
     }
 
-    /// <summary>
-    /// Whether the new rule, and not the market, moved the price since the last run a few minutes ago. A single offer that keeps its price was not touched by it.
-    /// </summary>
-    internal static bool IsCorrected(ReferencePriceRow row, IReadOnlyDictionary<int, decimal> storedPrices, IEnumerable<ReferencePriceAskRow> asks, int limitPercent) =>
-        storedPrices.TryGetValue(row.VariantIdentifier, out var stored)
-        && !asks.Any(ask => ask.IsInGameExchange)
-        && (row.Price is { } price
-            ? asks.Skip(1).Any() && PriceEvidenceFilter.IsJump(stored, price, limitPercent)
-            : asks.Any());
+    /// <summary>Only between several offers could the old rule choose wrongly: a single source, as for the trading cards, was never affected.</summary>
+    private static bool HasSeveralOffers(IEnumerable<ReferencePriceAskRow> asks) =>
+        asks.Any(ask => ask.IsSharedOffer) || (!asks.Any(ask => ask.IsInGameExchange) && asks.Skip(1).Any());
 
     private ReferencePriceJobState StartRun(JobStepContext context, ReferencePriceJobOptions settings, bool isFirstRunOfRule)
     {
@@ -225,12 +219,14 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
             rows.Add(Calculate(variant, [.. asksByVariant[variant]], rule, state.CalculatedAtUtc, close));
         }
 
-        var believable = await evidenceFilter.FilterAsync(rows, asksByVariant, closes, jumpsWait: !state.IsFirstRunOfRule, cancellationToken).ConfigureAwait(false);
+        var believable = await evidenceFilter.FilterAsync(rows, asksByVariant, closes, cancellationToken).ConfigureAwait(false);
         if (state.IsFirstRunOfRule && options.Value.RemoveOwnPricesAbovePercent is { } limit)
         {
-            var stored = await store.ReadStoredPricesAsync(first, last, cancellationToken).ConfigureAwait(false);
+            // What the old rule made of an item changed with the marketplaces that offered it, so its last price says nothing about the ones before.
             await store.RemoveOwnPricesAsync(
-                [.. believable.Where(row => IsCorrected(row, stored, asksByVariant[row.VariantIdentifier], limit))],
+                believable
+                    .Where(row => HasSeveralOffers(asksByVariant[row.VariantIdentifier]) && row.Price is not null)
+                    .ToDictionary(row => row.VariantIdentifier, row => row.Price!.Value * (100 + limit) / 100m),
                 state.CalculatedAtUtc,
                 cancellationToken).ConfigureAwait(false);
         }

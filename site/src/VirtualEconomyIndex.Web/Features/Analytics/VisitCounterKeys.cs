@@ -21,6 +21,29 @@ public static class VisitCounterKeys
     /// <summary>Visitors who guessed tomorrow's price and came back on a later day to see the answer, once per guess.</summary>
     public const string ReturnedForAnswer = "ReturnedForAnswer";
 
+    /// <summary>Visits by programs that pose as a browser. They are in no other number of the estimate.</summary>
+    public const string LeftOutPrograms = "VisitLeftOut:Program";
+
+    /// <summary>Visits by ourselves (<see cref="OwnVisitCookie"/>). They are in no other number of the estimate.</summary>
+    public const string LeftOutOwn = "VisitLeftOut:Own";
+
+    /// <summary>The start of every <see cref="LandedOn"/> key.</summary>
+    public const string LandedPrefix = "VisitLanded:";
+
+    /// <summary>The start of every <see cref="NextPage"/> key.</summary>
+    public const string NextPrefix = "VisitNext:";
+
+    /// <summary>Between the source and the path; neither holds it.</summary>
+    public const char SourceSeparator = '|';
+
+    private const int PathMaximumLength = 150;
+
+    /// <summary><see cref="Entries"/> by where the visitor came from and the first page. The path has no query, so nothing a visitor typed is in it.</summary>
+    public static string LandedOn(string source, string path) => LandedPrefix + source + SourceSeparator + Shorten(path);
+
+    /// <summary>Pages that were opened from another page of this site, one by one.</summary>
+    public static string NextPage(string path) => NextPrefix + Shorten(path);
+
     /// <summary><see cref="Pages"/> of one kind.</summary>
     public static string PagesOf(VisitPageType type) => Pages + ":" + type;
 
@@ -29,4 +52,6 @@ public static class VisitCounterKeys
 
     /// <summary>Pages opened from a page of one kind: how often such a page led on to another.</summary>
     public static string OpenedFrom(VisitPageType type) => "VisitOpenedFrom:" + type;
+
+    private static string Shorten(string path) => (path.Length > PathMaximumLength ? path[..PathMaximumLength] : path).ToLowerInvariant();
 }

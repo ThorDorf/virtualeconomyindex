@@ -28,15 +28,16 @@ public interface IReferencePriceStore
         DateOnly beforeDate,
         CancellationToken cancellationToken);
 
-    /// <summary>The prices of the range as they are stored now, before the new ones are written.</summary>
-    Task<IReadOnlyDictionary<int, decimal>> ReadStoredPricesAsync(int firstVariantIdentifier, int lastVariantIdentifier, CancellationToken cancellationToken);
-
     /// <summary>
-    /// Deletes the hourly prices and daily closes of the variants, which an earlier price rule made wrong, after copying them to the tables
-    /// <c>reference_price_hourly_before_rule_2</c> and <c>reference_price_daily_before_rule_2</c> in the same transaction. Without a complete copy
-    /// nothing is deleted. Call it before the new prices are written: a repeated run finds what to correct by comparing with the stored ones.
+    /// Removes what an earlier price rule made too high: the hourly prices and daily closes above the highest believable price of the item, and such a
+    /// price within a day whose close is right. The days scaled to a wrong first close go too. All rows are first copied to the tables
+    /// <c>reference_price_hourly_before_rule_2</c> and <c>reference_price_daily_before_rule_2</c> in the same transaction; without a complete copy
+    /// nothing changes.
     /// </summary>
-    Task RemoveOwnPricesAsync(IReadOnlyCollection<ReferencePriceRow> corrected, DateTime nowUtc, CancellationToken cancellationToken);
+    /// <param name="highestPrices">The highest price that is believable for the days before the rule, by variant.</param>
+    /// <param name="nowUtc">The moment of the calculation.</param>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    Task RemoveOwnPricesAsync(IReadOnlyDictionary<int, decimal> highestPrices, DateTime nowUtc, CancellationToken cancellationToken);
 
     /// <summary>The version of the price rule that the stored prices follow; 0 when none was written.</summary>
     Task<int> ReadRuleVersionAsync(CancellationToken cancellationToken);

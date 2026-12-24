@@ -20,13 +20,11 @@ public sealed class PriceEvidenceFilter(IPriceEvidenceStore store, IOptions<Pric
     /// <param name="rows">The new prices of a batch, in ascending order of the variant.</param>
     /// <param name="asksByVariant">The asks they were calculated from.</param>
     /// <param name="previousCloses">The last daily closes by variant.</param>
-    /// <param name="jumpsWait">False when the stored prices follow another rule: then the difference is no jump of the market, except on the exchange of a game, whose rule stayed.</param>
     /// <param name="cancellationToken">Stops the reads.</param>
     public async Task<IReadOnlyList<ReferencePriceRow>> FilterAsync(
         IReadOnlyList<ReferencePriceRow> rows,
         ILookup<int, ReferencePriceAskRow> asksByVariant,
         IReadOnlyDictionary<int, decimal> previousCloses,
-        bool jumpsWait,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(rows);
@@ -74,8 +72,7 @@ public sealed class PriceEvidenceFilter(IPriceEvidenceStore store, IOptions<Pric
             {
                 kept.Add(WithoutPrice(row));
             }
-            else if ((!jumpsWait && !asksByVariant[row.VariantIdentifier].Any(ask => ask.IsInGameExchange))
-                || !variants.TryGetValue(row.VariantIdentifier, out var variant)
+            else if (!variants.TryGetValue(row.VariantIdentifier, out var variant)
                 || !await IsUnconfirmedJumpAsync(row, variant, asksByVariant[row.VariantIdentifier], settings, cancellationToken).ConfigureAwait(false))
             {
                 kept.Add(row);

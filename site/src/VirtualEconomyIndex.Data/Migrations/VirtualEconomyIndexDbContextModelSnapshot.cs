@@ -2990,9 +2990,9 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnName("visit_date");
 
                     b.Property<string>("SourceKey")
-                        .HasMaxLength(32)
+                        .HasMaxLength(255)
                         .IsUnicode(true)
-                        .HasColumnType("varchar(32)")
+                        .HasColumnType("varchar(255)")
                         .HasColumnName("source_key")
                         .UseCollation("utf8mb4_0900_bin");
 

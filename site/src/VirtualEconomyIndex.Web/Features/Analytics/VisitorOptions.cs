@@ -1,0 +1,22 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace VirtualEconomyIndex.Web.Features.Analytics;
+
+/// <summary>The <c>Analytics:Visitors</c> section: what tells a program from a person, and the names of the sources.</summary>
+public sealed class VisitorOptions
+{
+    public const string SectionName = "Analytics:Visitors";
+
+    /// <summary>A browser name or brand that holds one of these is a program.</summary>
+    public List<string> ProgramTokens { get; set; } = [];
+
+    /// <summary>The source of a visit whose request names no page it came from.</summary>
+    [Required(AllowEmptyStrings = false)]
+    public string NoAddressSource { get; set; } = string.Empty;
+
+    /// <summary>The source of a visit that a link of another site started, when that site does not say which it is.</summary>
+    [Required(AllowEmptyStrings = false)]
+    public string HiddenAddressSource { get; set; } = string.Empty;
+
+    public List<VisitSourceOptions> Sources { get; set; } = [];
+}
