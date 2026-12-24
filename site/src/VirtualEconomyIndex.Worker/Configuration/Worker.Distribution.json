@@ -311,6 +311,41 @@
           ]
         },
         {
+          "Name": "dragon-helms-chin",
+          "Kind": "SideBySide",
+          "Text": "The difference is a chin.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Dragon full helm"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Dragon med helm"
+          },
+          "MinimumTimes": 100,
+          "Grounds": [
+            "#5b1520",
+            "#f0dcc8"
+          ]
+        },
+        {
+          "Name": "quote-tec-9-decimator",
+          "Kind": "Quote",
+          "Text": "Or one payment of {price}.",
+          "First": {
+            "Game": "cs2",
+            "Name": "Tec-9 | Decimator",
+            "Variant": "Field-Tested",
+            "Label": "Tec-9 Decimator, Field-Tested",
+            "Quote": "Available for 4 easy payments of $124.95!"
+          },
+          "MinimumTimes": 1,
+          "MaximumTimes": 60,
+          "Grounds": [
+            "#ffd84d"
+          ]
+        },
+        {
           "Name": "water-into-wine",
           "Kind": "SideBySide",
           "Text": "Turning water into wine loses money in Old School RuneScape.",
@@ -328,6 +363,50 @@
           "Grounds": [
             "#cfe3f7",
             "#f0cdd3"
+          ]
+        },
+        {
+          "Name": "quote-moto-gloves-eclipse",
+          "Kind": "Quote",
+          "Text": "{price}. We weren't going to say anything.",
+          "First": {
+            "Game": "cs2",
+            "Name": "★ Moto Gloves | Eclipse",
+            "Variant": "Field-Tested",
+            "Label": "Moto Gloves Eclipse, Field-Tested",
+            "Quote": "Don't call it a midlife crisis"
+          },
+          "MinimumTimes": 150,
+          "Grounds": [
+            "#dfe5ec"
+          ]
+        },
+        {
+          "Name": "gingerbread-baby-roshan",
+          "Kind": "OneItem",
+          "Text": "In Dota 2, this gingerbread monster carries your shopping. It costs {price}.",
+          "First": {
+            "Game": "dota2",
+            "Name": "Gingerbread Baby Roshan"
+          },
+          "MinimumTimes": 200,
+          "Grounds": [
+            "#12402f"
+          ],
+          "Until": "2027-01-06"
+        },
+        {
+          "Name": "quote-soaked-page",
+          "Kind": "Quote",
+          "Text": "{price} each in Old School RuneScape. Second-hand.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Soaked page",
+            "Quote": "It feels clammy, like second-hand toilet paper."
+          },
+          "MinimumTimes": 500,
+          "Grounds": [
+            "#f2ead9"
           ]
         },
         {
@@ -354,17 +433,17 @@
           ]
         },
         {
-          "Name": "quote-soaked-page",
+          "Name": "quote-monkey-tail",
           "Kind": "Quote",
-          "Text": "{price} each in Old School RuneScape. Second-hand.",
+          "Text": "Old School RuneScape charges {price} for this.",
           "First": {
             "Game": "osrs",
-            "Name": "Soaked page",
-            "Quote": "It feels clammy, like second-hand toilet paper."
+            "Name": "Monkey tail",
+            "Quote": "Smells like the south end of a northbound monkey, because it is."
           },
-          "MinimumTimes": 500,
+          "MinimumTimes": 50000,
           "Grounds": [
-            "#f2ead9"
+            "#f3e2b3"
           ]
         },
         {
@@ -386,6 +465,50 @@
           ]
         },
         {
+          "Name": "quote-blue-partyhat",
+          "Kind": "Quote",
+          "Text": "The dearest hat in RuneScape.",
+          "First": {
+            "Game": "rs3",
+            "Name": "Blue partyhat",
+            "Quote": "A nice hat from a cracker."
+          },
+          "MinimumTimes": 1000000000,
+          "Grounds": [
+            "#f4e3b8"
+          ]
+        },
+        {
+          "Name": "stew-year",
+          "Kind": "YearChange",
+          "Text": "Stew inflation in Old School RuneScape. {start} a year ago, {price} now.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Stew"
+          },
+          "MinimumTimes": 3,
+          "Grounds": [
+            "#ffe3c2"
+          ]
+        },
+        {
+          "Name": "quote-swag-7",
+          "Kind": "Quote",
+          "Text": "You can have it for {price}.",
+          "First": {
+            "Game": "cs2",
+            "Name": "MAG-7 | SWAG-7",
+            "Variant": "Field-Tested",
+            "Label": "MAG-7 SWAG-7, Field-Tested",
+            "Quote": "You either have it or you don't"
+          },
+          "MinimumTimes": 0.01,
+          "MaximumTimes": 2,
+          "Grounds": [
+            "#ffd6e7"
+          ]
+        },
+        {
           "Name": "bucket-abyssal-whip",
           "Kind": "YearRace",
           "Text": "An empty bucket beat the abyssal whip this year.",
@@ -403,64 +526,44 @@
           ]
         },
         {
-          "Name": "quote-blue-partyhat",
+          "Name": "quote-top-hat",
           "Kind": "Quote",
-          "Text": "The dearest hat in RuneScape.",
+          "Text": "The rabbit is free. The hat is {price}.",
           "First": {
             "Game": "rs3",
-            "Name": "Blue partyhat",
-            "Quote": "A nice hat from a cracker."
+            "Name": "Top hat",
+            "Quote": "Comes with a free rabbit!"
           },
-          "MinimumTimes": 1000000000,
+          "MinimumTimes": 100000,
           "Grounds": [
-            "#f4e3b8"
+            "#e9dff5"
           ]
         },
         {
-          "Name": "unicorn-horn-year",
-          "Kind": "YearChange",
-          "Text": "{start} a year ago. {price} now. It's a unicorn horn.",
+          "Name": "rust-grave",
+          "Kind": "OneItem",
+          "Text": "In Rust you can sleep in a grave. It costs {price}.",
           "First": {
-            "Game": "osrs",
-            "Name": "Unicorn horn"
+            "Game": "rust",
+            "Name": "Freshly Dug Grave"
           },
-          "MinimumTimes": 5,
+          "MinimumTimes": 100,
           "Grounds": [
-            "#d9ccff"
+            "#2a3326"
           ]
         },
         {
-          "Name": "quote-dust",
+          "Name": "quote-sagacious-spectacles",
           "Kind": "Quote",
-          "Text": "Old School RuneScape, on an item that sells for {price}.",
+          "Text": "Yes. And they cost {price}.",
           "First": {
             "Game": "osrs",
-            "Name": "Dust",
-            "Quote": "What you have here is some totally worthless dust. Excellent stuff!"
+            "Name": "Sagacious spectacles",
+            "Quote": "Do they make me look... old?"
           },
-          "MinimumTimes": 500,
+          "MinimumTimes": 300000,
           "Grounds": [
-            "#4b3a78"
-          ]
-        },
-        {
-          "Name": "quote-two-chefs-hats",
-          "Kind": "Quote",
-          "Text": "Gold makes a hat perfectly reasonable. That's {price} in Old School RuneScape.",
-          "First": {
-            "Game": "osrs",
-            "Name": "Golden chef's hat",
-            "Quote": "What a perfectly reasonable hat."
-          },
-          "Second": {
-            "Game": "osrs",
-            "Name": "Chef's hat",
-            "Quote": "What a silly hat."
-          },
-          "MinimumTimes": 20,
-          "Grounds": [
-            "#3b2a1a",
-            "#d5e4ea"
+            "#dbe7e2"
           ]
         },
         {
@@ -486,6 +589,20 @@
           ]
         },
         {
+          "Name": "quote-dust",
+          "Kind": "Quote",
+          "Text": "Old School RuneScape, on an item that sells for {price}.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Dust",
+            "Quote": "What you have here is some totally worthless dust. Excellent stuff!"
+          },
+          "MinimumTimes": 500,
+          "Grounds": [
+            "#4b3a78"
+          ]
+        },
+        {
           "Name": "cabbage-two-games",
           "Kind": "SideBySide",
           "Text": "One RuneScape 3 cabbage buys {times} Old School cabbages.",
@@ -506,6 +623,44 @@
           ]
         },
         {
+          "Name": "quote-two-chefs-hats",
+          "Kind": "Quote",
+          "Text": "Gold makes a hat perfectly reasonable. That's {price} in Old School RuneScape.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Golden chef's hat",
+            "Quote": "What a perfectly reasonable hat."
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Chef's hat",
+            "Quote": "What a silly hat."
+          },
+          "MinimumTimes": 20,
+          "Grounds": [
+            "#3b2a1a",
+            "#d5e4ea"
+          ]
+        },
+        {
+          "Name": "smile-dearer-than-gold",
+          "Kind": "SideBySide",
+          "Text": "In Rust, the smile costs more than the gold.",
+          "First": {
+            "Game": "rust",
+            "Name": "Big Grin"
+          },
+          "Second": {
+            "Game": "rust",
+            "Name": "Legendary Gold Facemask"
+          },
+          "MinimumTimes": 3,
+          "Grounds": [
+            "#6b1f2b",
+            "#efe2bd"
+          ]
+        },
+        {
           "Name": "quote-mp9-stained-glass",
           "Kind": "Quote",
           "Text": "That would be {price}.",
@@ -522,17 +677,64 @@
           ]
         },
         {
-          "Name": "quote-horn-of-bran",
-          "Kind": "Quote",
-          "Text": "This sells for {price}, and it's all Old School RuneScape says about it.",
+          "Name": "unicorn-horn-year",
+          "Kind": "YearChange",
+          "Text": "{start} a year ago. {price} now. It's a unicorn horn.",
           "First": {
             "Game": "osrs",
-            "Name": "Horn of Bran",
-            "Quote": "Based on text inscribed upon it, it presumably belonged to someone called Bran."
+            "Name": "Unicorn horn"
           },
-          "MinimumTimes": 1000000,
+          "MinimumTimes": 5,
           "Grounds": [
-            "#dfe8d8"
+            "#d9ccff"
+          ]
+        },
+        {
+          "Name": "quote-sawed-off-serenity",
+          "Kind": "Quote",
+          "Text": "It's {price}.",
+          "First": {
+            "Game": "cs2",
+            "Name": "Sawed-Off | Serenity",
+            "Variant": "Field-Tested",
+            "Label": "Sawed-Off Serenity, Field-Tested",
+            "Quote": "Serenity is a luxury few can afford - Valeria Jenner, Revolutionary"
+          },
+          "MinimumTimes": 0.05,
+          "MaximumTimes": 5,
+          "Grounds": [
+            "#cfe6ee"
+          ]
+        },
+        {
+          "Name": "oranges-dragon-claws",
+          "Kind": "YearRace",
+          "Text": "Everyone says you can't compare oranges and dragon claws.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Orange"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Dragon claws"
+          },
+          "MinimumTimes": 1.5,
+          "Grounds": [
+            "#7a2f12"
+          ]
+        },
+        {
+          "Name": "quote-sarachnis-cudgel",
+          "Kind": "Quote",
+          "Text": "The cudgel is {price}. The cuddle isn't for sale.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Sarachnis cudgel",
+            "Quote": "Not to be confused with a Sarachnis cuddle."
+          },
+          "MinimumTimes": 20000,
+          "Grounds": [
+            "#e8d6e6"
           ]
         },
         {
@@ -557,34 +759,47 @@
           ]
         },
         {
-          "Name": "dragon-bones-torva",
-          "Kind": "YearRace",
-          "Text": "Dragon bones beat Torva this year.",
+          "Name": "quote-horn-of-bran",
+          "Kind": "Quote",
+          "Text": "This sells for {price}, and it's all Old School RuneScape says about it.",
           "First": {
             "Game": "osrs",
-            "Name": "Dragon bones"
+            "Name": "Horn of Bran",
+            "Quote": "Based on text inscribed upon it, it presumably belonged to someone called Bran."
           },
-          "Second": {
-            "Game": "osrs",
-            "Name": "Torva platebody"
-          },
-          "MinimumTimes": 1.3,
+          "MinimumTimes": 1000000,
           "Grounds": [
-            "#4a1a1a"
+            "#dfe8d8"
           ]
         },
         {
-          "Name": "quote-giant-boot",
-          "Kind": "Quote",
-          "Text": "A helmet, technically.",
+          "Name": "cake-ingredients",
+          "Kind": "Basket",
+          "Text": "In Old School RuneScape, the cake is cheaper than its ingredients.",
           "First": {
             "Game": "osrs",
-            "Name": "Giant boot",
-            "Quote": "Worn on head. Warning: Smelly."
+            "Name": "Cake"
           },
-          "MinimumTimes": 20000,
+          "Others": [
+            {
+              "Game": "osrs",
+              "Name": "Pot of flour"
+            },
+            {
+              "Game": "osrs",
+              "Name": "Egg"
+            },
+            {
+              "Game": "osrs",
+              "Name": "Bucket of milk"
+            }
+          ],
+          "Caption": "Ingredients",
+          "MinimumTimes": 0.01,
+          "MaximumTimes": 0.8,
           "Grounds": [
-            "#dbe6c9"
+            "#8a4b2a",
+            "#fbe9d0"
           ]
         },
         {
@@ -602,6 +817,73 @@
           "MinimumTimes": 400,
           "Grounds": [
             "#f3dfa6"
+          ]
+        },
+        {
+          "Name": "dragon-bones-torva",
+          "Kind": "YearRace",
+          "Text": "Dragon bones beat Torva this year.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Dragon bones"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Torva platebody"
+          },
+          "MinimumTimes": 1.3,
+          "Grounds": [
+            "#4a1a1a"
+          ]
+        },
+        {
+          "Name": "quote-dual-berettas-duelist",
+          "Kind": "Quote",
+          "Text": "For {price}, it could have been.",
+          "First": {
+            "Game": "cs2",
+            "Name": "Dual Berettas | Duelist",
+            "Variant": "Field-Tested",
+            "Label": "Berettas Duelist, Field-Tested",
+            "Quote": "Square gum not included"
+          },
+          "MinimumTimes": 60,
+          "Grounds": [
+            "#f4d7a8"
+          ]
+        },
+        {
+          "Name": "hammer-ghrazi-rapier",
+          "Kind": "YearRace",
+          "Text": "The hammer won.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Hammer"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Ghrazi rapier"
+          },
+          "MinimumTimes": 3,
+          "Grounds": [
+            "#34416b"
+          ]
+        },
+        {
+          "Name": "quote-mac-10-calf-skin",
+          "Kind": "Quote",
+          "Text": "A MAC-10 is $1,050 in the buy menu. This skin is {price}.",
+          "First": {
+            "Game": "cs2",
+            "Name": "MAC-10 | Calf Skin",
+            "Variant": "Field-Tested",
+            "Label": "MAC-10 Calf Skin, Field-Tested",
+            "Quote": "Included with the $1,050 Premium Package"
+          },
+          "MinimumTimes": 0.0001,
+          "MaximumTimes": 1,
+          "Grounds": [
+            "#d8e6d0"
           ]
         },
         {
@@ -625,48 +907,101 @@
           ]
         },
         {
-          "Name": "quote-golden-apron",
+          "Name": "quote-galil-grey-smoke",
           "Kind": "Quote",
-          "Text": "Nobody has ever been this impressed by an apron.",
+          "Text": "{price}, in black and white.",
+          "First": {
+            "Game": "cs2",
+            "Name": "Galil AR | Grey Smoke",
+            "Variant": "Field-Tested",
+            "Label": "Galil AR Grey Smoke, Field-Tested",
+            "Quote": "Do you know how much color cartridges cost?!"
+          },
+          "MinimumTimes": 0.001,
+          "MaximumTimes": 0.5,
+          "Grounds": [
+            "#e4e4e4"
+          ]
+        },
+        {
+          "Name": "empty-sack-two-games",
+          "Kind": "SideBySide",
+          "Text": "There is nothing in either sack.",
+          "First": {
+            "Game": "rs3",
+            "Name": "Empty sack",
+            "Label": "RuneScape 3"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Empty sack",
+            "Label": "Old School"
+          },
+          "MinimumTimes": 100,
+          "Grounds": [
+            "#d8c49a",
+            "#e6e9ee"
+          ]
+        },
+        {
+          "Name": "quote-pirates-hook",
+          "Kind": "Quote",
+          "Text": "{price} in Old School RuneScape. One careful owner.",
           "First": {
             "Game": "osrs",
-            "Name": "Golden apron",
-            "Quote": "An astonishingly gold apron."
+            "Name": "Pirate's hook",
+            "Quote": "You should see the shark..."
+          },
+          "MinimumTimes": 100000,
+          "Grounds": [
+            "#1d3b53"
+          ]
+        },
+        {
+          "Name": "banana-that-shoots",
+          "Kind": "OneItem",
+          "Text": "This banana is a gun. In Rust it costs {price}.",
+          "First": {
+            "Game": "rust",
+            "Name": "Banana Eoka"
+          },
+          "MinimumTimes": 30,
+          "Grounds": [
+            "#2456a6"
+          ]
+        },
+        {
+          "Name": "quote-giant-boot",
+          "Kind": "Quote",
+          "Text": "A helmet, technically.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Giant boot",
+            "Quote": "Worn on head. Warning: Smelly."
           },
           "MinimumTimes": 20000,
           "Grounds": [
-            "#26364a"
+            "#dbe6c9"
           ]
         },
         {
-          "Name": "quote-mac-10-calf-skin",
-          "Kind": "Quote",
-          "Text": "A MAC-10 is $1,050 in the buy menu. This skin is {price}.",
-          "First": {
-            "Game": "cs2",
-            "Name": "MAC-10 | Calf Skin",
-            "Variant": "Field-Tested",
-            "Label": "MAC-10 Calf Skin, Field-Tested",
-            "Quote": "Included with the $1,050 Premium Package"
-          },
-          "MinimumTimes": 0.0001,
-          "MaximumTimes": 1,
-          "Grounds": [
-            "#d8e6d0"
-          ]
-        },
-        {
-          "Name": "quote-aquanite-tendon",
-          "Kind": "Quote",
-          "Text": "{price} in Old School RuneScape.",
+          "Name": "raw-fish-pie",
+          "Kind": "SideBySide",
+          "Text": "Cooking this pie makes it {times} times cheaper.",
           "First": {
             "Game": "osrs",
-            "Name": "Aquanite tendon",
-            "Quote": "A tendon. How nice."
+            "Name": "Raw fish pie",
+            "Label": "Raw"
           },
-          "MinimumTimes": 50000,
+          "Second": {
+            "Game": "osrs",
+            "Name": "Fish pie",
+            "Label": "Cooked"
+          },
+          "MinimumTimes": 3,
           "Grounds": [
-            "#d4e6e3"
+            "#cfe0c6",
+            "#e9c79a"
           ]
         },
         {
@@ -687,6 +1022,62 @@
           ]
         },
         {
+          "Name": "quote-golden-apron",
+          "Kind": "Quote",
+          "Text": "Nobody has ever been this impressed by an apron.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Golden apron",
+            "Quote": "An astonishingly gold apron."
+          },
+          "MinimumTimes": 20000,
+          "Grounds": [
+            "#26364a"
+          ]
+        },
+        {
+          "Name": "quote-nunchaku",
+          "Kind": "Quote",
+          "Text": "Old School RuneScape knows exactly who had these first.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Nunchaku",
+            "Quote": "A pair of Nunchaku, smells of pizza."
+          },
+          "MinimumTimes": 500,
+          "Grounds": [
+            "#bfe0b4"
+          ]
+        },
+        {
+          "Name": "quote-aquanite-tendon",
+          "Kind": "Quote",
+          "Text": "{price} in Old School RuneScape.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Aquanite tendon",
+            "Quote": "A tendon. How nice."
+          },
+          "MinimumTimes": 50000,
+          "Grounds": [
+            "#d4e6e3"
+          ]
+        },
+        {
+          "Name": "quote-royal-crown",
+          "Kind": "Quote",
+          "Text": "{price} in Old School RuneScape. Cheaper than marrying into it.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Royal crown",
+            "Quote": "Who said I'd never be royal?"
+          },
+          "MinimumTimes": 20000,
+          "Grounds": [
+            "#4a2566"
+          ]
+        },
+        {
           "Name": "quote-gilded-spade",
           "Kind": "Quote",
           "Text": "{price} for a spade. So, yes.",
@@ -698,6 +1089,60 @@
           "MinimumTimes": 300000,
           "Grounds": [
             "#223b34"
+          ]
+        },
+        {
+          "Name": "quote-two-puns",
+          "Kind": "Quote",
+          "Text": "Someone at Old School RuneScape gets paid to write these.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Hallowfell",
+            "Quote": "This really fells my hallow."
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Granite gloves",
+            "Quote": "Never take these for granite."
+          },
+          "MinimumTimes": 1,
+          "Grounds": [
+            "#2f4a3a",
+            "#dcd8d0"
+          ]
+        },
+        {
+          "Name": "quote-partyhat-specs",
+          "Kind": "Quote",
+          "Text": "A {price} disguise in Old School RuneScape.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Partyhat & specs",
+            "Quote": "I have the sudden urge to rob the bank..."
+          },
+          "MinimumTimes": 300000,
+          "Grounds": [
+            "#cfe4f7"
+          ]
+        },
+        {
+          "Name": "quote-bobs-shirts",
+          "Kind": "Quote",
+          "Text": "Old School RuneScape's safety training is printed on shirts.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Bob's red shirt",
+            "Quote": "Bob says: Never give your password out to anyone."
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Bob's green shirt",
+            "Quote": "Bob says: Never trade in the wilderness!"
+          },
+          "MinimumTimes": 0.1,
+          "Grounds": [
+            "#f3d0cb",
+            "#cfe6c9"
           ]
         }
       ]
