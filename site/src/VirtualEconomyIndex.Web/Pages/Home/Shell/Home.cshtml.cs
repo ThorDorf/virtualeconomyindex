@@ -39,6 +39,9 @@ public sealed class HomeModel(
 
     public const string HomeCacheTag = "home";
 
+    /// <summary>A section of this order stands right below the opening of the page.</summary>
+    public const int FirstSectionOrder = -100;
+
     public const string AllPricesCacheTag = "prices:all";
 
     /// <summary>The hour from which the daily games have new prices.</summary>
