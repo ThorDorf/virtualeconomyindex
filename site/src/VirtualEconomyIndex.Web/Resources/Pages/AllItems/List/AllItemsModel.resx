@@ -18,11 +18,28 @@
   <data name="EmptyActionText" xml:space="preserve"><value>{0} prices</value></data>
   <data name="JumpsLabel" xml:space="preserve"><value>Jump to</value></data>
   <data name="OrderLabel" xml:space="preserve"><value>Order</value></data>
-  <data name="OrderPrice" xml:space="preserve"><value>Most valuable</value></data>
+  <data name="OrderPrice" xml:space="preserve"><value>Highest price</value></data>
   <data name="OrderName" xml:space="preserve"><value>A to Z</value></data>
+  <data name="OrderPriceLow" xml:space="preserve"><value>Lowest price</value></data>
+  <data name="Database" xml:space="preserve"><value>Database</value></data>
+  <data name="CountOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Search" xml:space="preserve"><value>Search {0}</value></data>
+  <data name="Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="FilterOn" xml:space="preserve"><value>, something is chosen</value></data>
+  <data name="Type" xml:space="preserve"><value>Type</value></data>
+  <data name="TypeAll" xml:space="preserve"><value>Everything</value></data>
+  <data name="More" xml:space="preserve"><value>More</value></data>
+  <data name="Price" xml:space="preserve"><value>Price</value></data>
+  <data name="PriceAll" xml:space="preserve"><value>Any price</value></data>
+  <data name="PriceBetween" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="Week" xml:space="preserve"><value>This week</value></data>
+  <data name="WeekAll" xml:space="preserve"><value>Up or down</value></data>
+  <data name="WeekUp" xml:space="preserve"><value>Went up</value></data>
+  <data name="WeekDown" xml:space="preserve"><value>Went down</value></data>
+  <data name="NothingFits" xml:space="preserve"><value>Nothing fits all of that.</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Show everything</value></data>
   <data name="PriceOver" xml:space="preserve"><value>Over {0}</value></data>
   <data name="PriceUnder" xml:space="preserve"><value>Under {0}</value></data>
-  <data name="WithoutPrice" xml:space="preserve"><value>No price now</value></data>
   <data name="BreadcrumbAllItems.mtg" xml:space="preserve"><value>All cards</value></data>
   <data name="EmptyTitle.mtg" xml:space="preserve"><value>No cards are listed yet</value></data>
   <data name="EmptyText.mtg" xml:space="preserve"><value>Cards appear here once their price pages are released. The game hub shows the prices that are available now.</value></data>

@@ -17,7 +17,7 @@
   <data name="Switch" xml:space="preserve"><value>Change game here</value></data>
   <data name="SwitchText" xml:space="preserve"><value>From any page, in one click.</value></data>
   <data name="Database" xml:space="preserve"><value>Find any item</value></data>
-  <data name="DatabaseText" xml:space="preserve"><value>Every item with its price. Jump to a price, or search at the top.</value></data>
+  <data name="DatabaseText" xml:space="preserve"><value>Every item with its price. Search, or choose a type and a price.</value></data>
   <data name="Item" xml:space="preserve"><value>Point at the line</value></data>
   <data name="ItemText" xml:space="preserve"><value>It shows the price on that day. Every item page has one.</value></data>
   <data name="Shops" xml:space="preserve"><value>Compare marketplaces</value></data>
