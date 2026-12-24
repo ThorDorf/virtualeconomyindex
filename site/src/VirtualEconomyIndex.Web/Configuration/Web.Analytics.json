@@ -47,6 +47,10 @@
         { "Name": "Steam", "Hosts": ["steamcommunity.com", "*.steampowered.com"] },
         { "Name": "GitHub", "Hosts": ["github.com"], "Campaigns": ["github"] },
         { "Name": "Hacker News", "Hosts": ["news.ycombinator.com"] },
+        { "Name": "Bored Button", "Hosts": ["boredbutton.com", "*.boredbutton.com"], "Campaigns": ["boredbutton"] },
+        { "Name": "Viralwalk", "Hosts": ["viralwalk.com", "*.viralwalk.com"], "Campaigns": ["viralwalk"] },
+        { "Name": "Cloudhiker", "Hosts": ["cloudhiker.net", "*.cloudhiker.net"], "Campaigns": ["cloudhiker"] },
+        { "Name": "Random Daily URLs", "Hosts": ["randomdailyurls.com", "*.randomdailyurls.com"], "Campaigns": ["randomdailyurls"] },
         { "Name": "Our price alerts", "Campaigns": ["alert"] },
         { "Name": "Our weekly email", "Campaigns": ["weekly"] },
         { "Name": "Result shared by a player", "Campaigns": ["shared-result"] }
