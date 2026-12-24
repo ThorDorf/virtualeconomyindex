@@ -101,6 +101,199 @@
           "Until": "2026-12-26"
         },
         {
+          "Name": "christmas-dinner-paper-hat",
+          "Kind": "Basket",
+          "Text": "Christmas dinner in RuneScape. The paper hat is extra.",
+          "First": {
+            "Game": "rs3",
+            "Name": "Red partyhat",
+            "Label": "Paper hat"
+          },
+          "Others": [
+            {
+              "Game": "rs3",
+              "Name": "Cooked chicken"
+            },
+            {
+              "Game": "rs3",
+              "Name": "Cabbage"
+            },
+            {
+              "Game": "rs3",
+              "Name": "Cake"
+            },
+            {
+              "Game": "rs3",
+              "Name": "Jug of wine"
+            }
+          ],
+          "Caption": "Dinner",
+          "MinimumTimes": 100000,
+          "Grounds": [
+            "#1f5c3a",
+            "#f3e3c3"
+          ],
+          "Until": "2026-12-26"
+        },
+        {
+          "Name": "deluxe-christmas-lights",
+          "Kind": "SideBySide",
+          "Text": "The deluxe Christmas lights cost {other}. The normal ones cost {price}.",
+          "First": {
+            "Game": "rust",
+            "Name": "Christmas Lights"
+          },
+          "Second": {
+            "Game": "rust",
+            "Name": "Deluxe Christmas Lights"
+          },
+          "MinimumTimes": 8,
+          "Grounds": [
+            "#10263f",
+            "#e4ddd2"
+          ],
+          "Until": "2026-12-28"
+        },
+        {
+          "Name": "water-into-wine",
+          "Kind": "SideBySide",
+          "Text": "Turning water into wine loses money in Old School RuneScape.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Jug of water",
+            "Label": "Water"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Jug of wine",
+            "Label": "Wine"
+          },
+          "MinimumTimes": 2,
+          "Grounds": [
+            "#cfe3f7",
+            "#f0cdd3"
+          ]
+        },
+        {
+          "Name": "last-christmas-dragon-hook",
+          "Kind": "YearChange",
+          "Text": "Last Christmas I gave you a dragon hook. It was worth {start}. Now it's {price}.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Broken dragon hook"
+          },
+          "MinimumTimes": 0.001,
+          "MaximumTimes": 0.1,
+          "Grounds": [
+            "#f6c9c4"
+          ],
+          "Until": "2026-12-28"
+        },
+        {
+          "Name": "christmas-day-dinner-2025",
+          "Kind": "Counted",
+          "Text": "What Old School RuneScape players bought for dinner last Christmas Day.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Lobster",
+            "Label": "Lobsters",
+            "Statement": "1,936,981"
+          },
+          "Others": [
+            {
+              "Game": "osrs",
+              "Name": "Jug of wine",
+              "Label": "Jugs of wine",
+              "Statement": "3,176,321"
+            },
+            {
+              "Game": "osrs",
+              "Name": "Roast bird meat",
+              "Label": "Roast birds",
+              "Statement": "11"
+            }
+          ],
+          "Caption": "Traded on the Grand Exchange, 25 December 2025",
+          "Grounds": [
+            "#7a1f1c"
+          ],
+          "Until": "2026-12-26"
+        },
+        {
+          "Name": "mp9-or-asiimovs",
+          "Kind": "Heap",
+          "Text": "One MP9. Or {count} AWP Asiimovs.",
+          "First": {
+            "Game": "cs2",
+            "Name": "MP9 | Wild Lily",
+            "Variant": "Factory New",
+            "Label": "MP9 Wild Lily"
+          },
+          "Second": {
+            "Game": "cs2",
+            "Name": "AWP | Asiimov",
+            "Variant": "Field-Tested",
+            "Label": "AWP Asiimov"
+          },
+          "MinimumTimes": 15,
+          "MaximumTimes": 40,
+          "Grounds": [
+            "#ffd9e4",
+            "#e4ddd2"
+          ]
+        },
+        {
+          "Name": "knife-or-glock",
+          "Kind": "SideBySide",
+          "Text": "Which one costs more, the knife or the Glock?",
+          "First": {
+            "Game": "cs2",
+            "Name": "Glock-18 | Water Elemental",
+            "Variant": "Factory New",
+            "Label": "Glock-18 Water Elemental",
+            "Statement": "?"
+          },
+          "Second": {
+            "Game": "cs2",
+            "Name": "★ Navaja Knife | Marble Fade",
+            "Variant": "Factory New",
+            "Label": "Navaja Knife Marble Fade",
+            "Statement": "?"
+          },
+          "MinimumTimes": 1.25,
+          "Grounds": [
+            "#cdeaf2",
+            "#ffe08a"
+          ]
+        },
+        {
+          "Name": "bag-in-copies-of-gta",
+          "Kind": "OneItem",
+          "Text": "This bag in Rust costs more than {count} copies of GTA 6.",
+          "First": {
+            "Game": "rust",
+            "Name": "Horror Bag"
+          },
+          "ComparedWith": 79.99,
+          "MinimumTimes": 5,
+          "Grounds": [
+            "#e8d3c8"
+          ]
+        },
+        {
+          "Name": "gold-rock",
+          "Kind": "OneItem",
+          "Text": "You start Rust with a free rock. This one costs {price}.",
+          "First": {
+            "Game": "rust",
+            "Name": "Gold Rock"
+          },
+          "MinimumTimes": 50,
+          "Grounds": [
+            "#24303d"
+          ]
+        },
+        {
           "Name": "banana-twisted-bow",
           "Kind": "YearRace",
           "Text": "Bananas beat the Twisted bow this year.",

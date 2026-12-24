@@ -13,8 +13,8 @@ public static partial class ShortPrice
         var number = decimal.Parse(match.Value, NumberStyles.Number, CultureInfo.InvariantCulture);
         return number switch
         {
-            >= 1_000_000_000 => Three(number / 1_000_000_000) + "b",
-            >= 1_000_000 => Three(number / 1_000_000) + "m",
+            >= 999_500_000 => Three(number / 1_000_000_000) + "b",
+            >= 999_500 => Three(number / 1_000_000) + "m",
             >= 10_000 => Three(number / 1000) + "k",
             >= CentsUntil => number.ToString("#,0", CultureInfo.InvariantCulture),
             _ => match.Value,
