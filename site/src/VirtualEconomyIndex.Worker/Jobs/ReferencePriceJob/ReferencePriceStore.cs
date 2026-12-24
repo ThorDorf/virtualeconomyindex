@@ -92,7 +92,7 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
     private const string RuleVersionName = "ReferencePriceRule";
 
     /// <summary>Always read first: with old statistics MySQL would otherwise read every price there is, for each batch.</summary>
-    private const string CorrectedVariants = "JSON_TABLE(@corrected, '$[*]' COLUMNS (identifier INT PATH '$[0]', highest_price DECIMAL(18,4) PATH '$[1]', last_wrong_day DATE PATH '$[2]')) AS corrected";
+    private const string CorrectedVariants = "JSON_TABLE(@corrected, '$[*]' COLUMNS (identifier INT PATH '$[0]', highest_price DECIMAL(18,4) PATH '$[1]', starts_wrong INT PATH '$[2]')) AS corrected";
 
     /// <summary>
     /// When the rule that made the wrong prices was replaced: the last completed first run of a rule. Later prices are the market's and stay, however much
@@ -101,18 +101,15 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
     private const string WrongRuleEndedAt = "COALESCE((SELECT updated_at_utc FROM job_state WHERE job_name = '" + RuleVersionName + "'), @nowUtc)";
 
     /// <summary>
-    /// The last own day on which an item stood above its highest believable price. Own days are at most a week old wherever a price rule was wrong, and
-    /// the high of a day also holds the close of the day before.
+    /// The items whose first own close is wrong. Every earlier day is an imported price that was scaled to that close, so it is wrong by as much.
     /// </summary>
-    private const string LastWrongDayStatement = "SELECT corrected.identifier, MAX(daily.price_date) FROM " + CorrectedVariants + """
+    private const string StartsWrongStatement = "SELECT corrected.identifier FROM " + CorrectedVariants + """
 
         STRAIGHT_JOIN reference_price_daily AS daily FORCE INDEX (PRIMARY) ON daily.variant_identifier = corrected.identifier
-            AND daily.price_date >= @nowUtc - INTERVAL 7 DAY AND daily.price_date <= 
-        """ + WrongRuleEndedAt + """
-         + INTERVAL 1 DAY
-            AND daily.history_basis = 'Archive' AND daily.high_price > corrected.highest_price
-        GROUP BY corrected.identifier
-        """;
+            AND daily.price_date = (SELECT MIN(own.price_date) FROM reference_price_daily AS own
+                WHERE own.variant_identifier = corrected.identifier AND own.history_basis = 'Archive')
+            AND daily.close_price > corrected.highest_price AND daily.price_date <= 
+        """ + WrongRuleEndedAt;
 
     private const string HourlyToRemove = CorrectedVariants + """
 
@@ -120,31 +117,48 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
             AND hourly.price > corrected.highest_price AND hourly.bucket_start_utc <= 
         """ + WrongRuleEndedAt;
 
-    /// <summary>
-    /// Our own days up to the last wrong one, and the days that were scaled to them: HistoryBackcastJob writes those again from the imported prices as
-    /// soon as the first own close is right. An item without a wrong day keeps every day.
-    /// </summary>
-    private const string DailyToRemove = CorrectedVariants + """
+    /// <summary>Our own days until the rule was replaced.</summary>
+    private const string OwnDays = CorrectedVariants + """
 
         STRAIGHT_JOIN reference_price_daily AS daily FORCE INDEX (PRIMARY) ON daily.variant_identifier = corrected.identifier
-            AND corrected.last_wrong_day IS NOT NULL AND (daily.history_basis <> 'Archive' OR daily.price_date <= corrected.last_wrong_day)
+            AND (daily.history_basis = 'Archive' AND daily.price_date <= 
+        """ + WrongRuleEndedAt;
+
+    /// <summary>The own days with a wrong close, and the days that were scaled to one: HistoryBackcastJob writes those again to the first right close.</summary>
+    private const string DailyToRemove = OwnDays + """
+         AND daily.close_price > corrected.highest_price OR daily.history_basis <> 'Archive' AND corrected.starts_wrong = 1)
         """;
 
-    /// <summary>Each copy and the delete it belongs to.</summary>
-    private static readonly (string Copy, string Delete)[] RemovalStatements =
+    /// <summary>The own days with a right close that also saw a wrong price: they stay, without that price.</summary>
+    private const string DailyToTrim = OwnDays + """
+         AND daily.close_price <= corrected.highest_price AND (daily.high_price > corrected.highest_price OR daily.open_price > corrected.highest_price))
+        """;
+
+    private const string TrimStatement = "UPDATE " + DailyToTrim + """
+
+        SET daily.high_price = IF(daily.high_price > corrected.highest_price,
+                GREATEST(daily.close_price, IF(daily.open_price > corrected.highest_price, daily.close_price, COALESCE(daily.open_price, daily.close_price))), daily.high_price),
+            daily.open_price = IF(daily.open_price > corrected.highest_price, daily.close_price, daily.open_price)
+        """;
+
+    private const string CopyDaily = """
+        INSERT INTO reference_price_daily_before_rule_2 (removed_at_utc, variant_identifier, price_date, open_price, high_price, low_price, close_price,
+            marketplace_count, total_quantity, listed_value, history_basis)
+        SELECT @nowUtc, daily.variant_identifier, daily.price_date, daily.open_price, daily.high_price, daily.low_price, daily.close_price,
+            daily.marketplace_count, daily.total_quantity, daily.listed_value, daily.history_basis
+        FROM 
+        """;
+
+    /// <summary>Each copy and the change it belongs to.</summary>
+    private static readonly (string Copy, string Change)[] RemovalStatements =
     [
         ("""
         INSERT INTO reference_price_hourly_before_rule_2 (removed_at_utc, variant_identifier, bucket_start_utc, price, marketplace_count, total_quantity)
         SELECT @nowUtc, hourly.variant_identifier, hourly.bucket_start_utc, hourly.price, hourly.marketplace_count, hourly.total_quantity
         FROM 
         """ + HourlyToRemove, "DELETE hourly FROM " + HourlyToRemove),
-        ("""
-        INSERT INTO reference_price_daily_before_rule_2 (removed_at_utc, variant_identifier, price_date, open_price, high_price, low_price, close_price,
-            marketplace_count, total_quantity, listed_value, history_basis)
-        SELECT @nowUtc, daily.variant_identifier, daily.price_date, daily.open_price, daily.high_price, daily.low_price, daily.close_price,
-            daily.marketplace_count, daily.total_quantity, daily.listed_value, daily.history_basis
-        FROM 
-        """ + DailyToRemove, "DELETE daily FROM " + DailyToRemove),
+        (CopyDaily + DailyToRemove, "DELETE daily FROM " + DailyToRemove),
+        (CopyDaily + DailyToTrim, TrimStatement),
     ];
 
     private const string WriteRuleVersionStatement = """
@@ -306,41 +320,41 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
             return;
         }
 
-        var lastWrongDays = new Dictionary<int, DateTime>();
+        var startsWrong = new HashSet<int>();
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using (var command = connection.CreateCommand())
         {
-            command.CommandText = LastWrongDayStatement;
+            command.CommandText = StartsWrongStatement;
             command.Parameters.AddWithValue("@corrected", Serialize());
             command.Parameters.AddWithValue("@nowUtc", nowUtc);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
             {
-                lastWrongDays[reader.GetInt32(0)] = reader.GetDateTime(1);
+                startsWrong.Add(reader.GetInt32(0));
             }
         }
 
         var variants = Serialize();
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-        foreach (var (copy, delete) in RemovalStatements)
+        foreach (var (copy, change) in RemovalStatements)
         {
             var copiedCount = await ExecuteAsync(copy).ConfigureAwait(false);
-            var deletedCount = await ExecuteAsync(delete).ConfigureAwait(false);
-            if (copiedCount != deletedCount)
+            var changedCount = await ExecuteAsync(change).ConfigureAwait(false);
+            if (copiedCount != changedCount)
             {
-                // The transaction is not committed, so nothing is deleted.
+                // The transaction is not committed, so nothing is changed.
                 throw new InvalidOperationException(string.Create(
-                    CultureInfo.InvariantCulture, $"Copied {copiedCount} earlier prices but would delete {deletedCount}: nothing was deleted."));
+                    CultureInfo.InvariantCulture, $"Copied {copiedCount} earlier prices but would change {changedCount}: nothing was changed."));
             }
         }
 
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
 
-        string Serialize() => JsonSerializer.Serialize(highestPrices.Select(pair => new object?[]
+        string Serialize() => JsonSerializer.Serialize(highestPrices.Select(pair => new object[]
         {
             pair.Key,
             pair.Value,
-            lastWrongDays.TryGetValue(pair.Key, out var day) ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : null,
+            startsWrong.Contains(pair.Key) ? 1 : 0,
         }));
 
         async Task<int> ExecuteAsync(string statement)

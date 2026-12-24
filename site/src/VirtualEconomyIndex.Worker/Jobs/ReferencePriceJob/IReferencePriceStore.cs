@@ -29,9 +29,10 @@ public interface IReferencePriceStore
         CancellationToken cancellationToken);
 
     /// <summary>
-    /// Deletes what an earlier price rule made too high: the hourly prices above the highest believable price of the item, and its own days up to the
-    /// last wrong one. They are first copied to the tables <c>reference_price_hourly_before_rule_2</c> and <c>reference_price_daily_before_rule_2</c>
-    /// in the same transaction; without a complete copy nothing is deleted.
+    /// Removes what an earlier price rule made too high: the hourly prices and daily closes above the highest believable price of the item, and such a
+    /// price within a day whose close is right. The days scaled to a wrong first close go too. All rows are first copied to the tables
+    /// <c>reference_price_hourly_before_rule_2</c> and <c>reference_price_daily_before_rule_2</c> in the same transaction; without a complete copy
+    /// nothing changes.
     /// </summary>
     /// <param name="highestPrices">The highest price that is believable for the days before the rule, by variant.</param>
     /// <param name="nowUtc">The moment of the calculation.</param>
