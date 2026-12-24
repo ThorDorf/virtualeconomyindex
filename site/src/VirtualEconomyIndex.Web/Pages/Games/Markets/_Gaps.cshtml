@@ -1,0 +1,18 @@
+@* Items that cost less in one place than in another, one line each. *@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Games.Markets.MarketGap>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Markets.MarketsModel> Text
+<require-style name="markets" />
+<ul class="price-gaps">
+  @foreach (var gap in Model)
+  {
+    <li>
+      <a href="@gap.Path">
+        <item-image image-key="@gap.ImageKey" alt="" size="128" />
+        <span class="price-gaps__name">@gap.Name@if (gap.Detail is not null){<small>@gap.Detail</small>}</span>
+        <span class="price-gaps__from numeric"><small>@gap.LowMarketplace</small> @gap.LowPrice</span>
+        <span class="price-gaps__to numeric"><small>@(gap.IsTrade ? Text["AfterFee", gap.HighMarketplace].Value : gap.HighMarketplace)</small> @gap.HighPrice</span>
+        <strong class="numeric">@gap.Gap</strong>
+      </a>
+    </li>
+  }
+</ul>

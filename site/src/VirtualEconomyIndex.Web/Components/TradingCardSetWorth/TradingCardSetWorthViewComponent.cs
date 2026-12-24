@@ -26,7 +26,11 @@ public sealed class TradingCardSetWorthViewComponent(
 {
     private static readonly ItemListFilter NoFilter = new(null, null, null);
 
-    public async Task<IViewComponentResult> InvokeAsync(string gameSlug, string categoryPath, string categoryName)
+    /// <param name="gameSlug">The game.</param>
+    /// <param name="categoryPath">The path of the set.</param>
+    /// <param name="categoryName">The name of the set.</param>
+    /// <param name="heading">A heading that also says the period, for a page that already tells what the whole set costs.</param>
+    public async Task<IViewComponentResult> InvokeAsync(string gameSlug, string categoryPath, string categoryName, string? heading = null)
     {
         ArgumentNullException.ThrowIfNull(gameSlug);
         ArgumentNullException.ThrowIfNull(categoryPath);
@@ -58,7 +62,7 @@ public sealed class TradingCardSetWorthViewComponent(
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View(
             "/Components/TradingCardSetWorth/Default.cshtml",
-            new TradingCardSetWorthViewModel(text["Heading", categoryName].Value, text["Period"].Value, tiles));
+            new TradingCardSetWorthViewModel(heading ?? text["Heading", categoryName].Value, heading is null ? text["Period"].Value : null, tiles));
     }
 
     /// <summary>The booster box of the set. Of several, such as a half box beside the whole one, the one with the shortest name is the plain box.</summary>
@@ -80,4 +84,4 @@ public sealed class TradingCardSetWorthViewComponent(
 }
 
 /// <summary>The data the view prints: the total of the set and, when there is one, its booster box.</summary>
-public sealed record TradingCardSetWorthViewModel(string Heading, string Period, IReadOnlyList<ItemGraphTileContent> Tiles);
+public sealed record TradingCardSetWorthViewModel(string Heading, string? Period, IReadOnlyList<ItemGraphTileContent> Tiles);

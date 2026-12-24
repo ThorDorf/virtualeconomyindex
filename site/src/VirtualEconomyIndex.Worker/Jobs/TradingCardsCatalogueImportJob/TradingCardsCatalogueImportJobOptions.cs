@@ -56,6 +56,9 @@ public sealed class TradingCardsCatalogueImportJobOptions : IValidatableObject
     [Range(0, 365)]
     public int DaysAfterRelease { get; set; }
 
+    /// <summary>Of every set released on this day or later all cards are listed on its page, also the cheap ones without a page of their own. Null for none.</summary>
+    public DateOnly? CompleteSetsReleasedFrom { get; set; }
+
     /// <summary>The finishes in the order in which one is the main price of a card. A finish not named comes last.</summary>
     [Required]
     [MinLength(1)]

@@ -1,0 +1,12 @@
+{
+  "TradingCardSets": {
+    "PictureAddress": "https://tcgplayer-cdn.tcgplayer.com/product/{0}_in_{1}.jpg",
+    "PictureWidths": {
+      "200x200": 143,
+      "400x400": 287,
+      "1000x1000": 660
+    },
+    "CheapCardMaximumPrice": 1,
+    "FirstPictureCount": 5
+  }
+}

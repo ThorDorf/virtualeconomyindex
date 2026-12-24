@@ -24,6 +24,8 @@ public sealed class PriceIdeaWriter(
     private const int ChangeSide = 330;
     private const int HalfSide = 290;
     private const int SmallSide = 210;
+    private const int BasketSide = 192;
+    private const int LargestHeap = 60;
     private const decimal TimesFrom = 3m;
 
     /// <summary>Null while the idea is not true, or when a price, a page or a real picture is missing.</summary>
@@ -38,6 +40,10 @@ public sealed class PriceIdeaWriter(
         var second = idea.Second is null ? null : await FindAsync(idea.Second, cancellationToken).ConfigureAwait(false);
         var card = (idea.Kind, second) switch
         {
+            (PriceIdeaKind.OneItem, _) => await OneItemAsync(idea, first, cancellationToken).ConfigureAwait(false),
+            (PriceIdeaKind.Basket, _) => await BasketAsync(idea, first, cancellationToken).ConfigureAwait(false),
+            (PriceIdeaKind.Counted, _) => await CountedAsync(idea, first, cancellationToken).ConfigureAwait(false),
+            (PriceIdeaKind.Heap, { } other) => await HeapAsync(idea, first, other, cancellationToken).ConfigureAwait(false),
             (PriceIdeaKind.YearChange, _) => await YearChangeAsync(idea, first, cancellationToken).ConfigureAwait(false),
             (PriceIdeaKind.YearRace, { } other) => await YearRaceAsync(idea, first, other, cancellationToken).ConfigureAwait(false),
             (_, { } other) => await CompareAsync(idea, first, other, cancellationToken).ConfigureAwait(false),
@@ -78,6 +84,71 @@ public sealed class PriceIdeaWriter(
             isOneItem ? PriceCardSvg.TwoStates(firstCard, secondCard, idea.Grounds) : PriceCardSvg.SideBySide(firstCard, secondCard, idea.Grounds),
             Fill(idea.Text, firstCard.Statement, string.Empty, secondCard.Statement, times),
             $"{firstCard.Label}: {firstCard.Statement}. {secondCard.Label}: {secondCard.Statement}.");
+    }
+
+    private async Task<Card?> OneItemAsync(PriceIdeaOptions idea, PricedItem item, CancellationToken cancellationToken) =>
+        PriceIdeaCheck.Times(idea, item.Price, idea.ComparedWith) is { } times
+        && await CardItemAsync(idea.First, item, PriceOf(item, item.Price), LargeSide, cancellationToken).ConfigureAwait(false) is { } card
+            ? new Card(PriceCardSvg.OneItem(card, idea.Grounds), Fill(idea.Text, card.Statement, string.Empty, string.Empty, times), $"{card.Label}: {card.Statement}.")
+            : null;
+
+    private async Task<Card?> BasketAsync(PriceIdeaOptions idea, PricedItem first, CancellationToken cancellationToken)
+    {
+        if (await OthersAsync(idea, BasketSide, cancellationToken).ConfigureAwait(false) is not { } others
+            || PriceIdeaCheck.Times(idea, first.Price, others.Sum(other => other.Item.Price)) is not { } times
+            || await CardItemAsync(idea.First, first, PriceOf(first, first.Price), HalfSide, cancellationToken).ConfigureAwait(false) is not { } card)
+        {
+            return null;
+        }
+
+        var total = PriceOf(others[0].Item, others.Sum(other => other.Item.Price));
+        return new Card(
+            PriceCardSvg.Basket(idea.Caption, total, [.. others.Select(other => other.Card.Picture)], card, idea.Grounds),
+            Fill(idea.Text, card.Statement, string.Empty, total, times),
+            $"{idea.Caption} ({string.Join(", ", others.Select(other => other.Card.Label))}): {total}. {card.Label}: {card.Statement}.");
+    }
+
+    private async Task<Card?> CountedAsync(PriceIdeaOptions idea, PricedItem first, CancellationToken cancellationToken) =>
+        await CardItemAsync(idea.First, first, string.Empty, SmallSide, cancellationToken).ConfigureAwait(false) is { } card
+        && await OthersAsync(idea, SmallSide, cancellationToken).ConfigureAwait(false) is { } others
+            ? new Card(
+                PriceCardSvg.Counted([card, .. others.Select(other => other.Card)], idea.Caption, idea.Grounds),
+                idea.Text,
+                $"{idea.Caption}. {string.Join(", ", others.Select(other => other.Card).Prepend(card).Select(item => $"{item.Label}: {item.Statement}"))}.")
+            : null;
+
+    private async Task<Card?> HeapAsync(PriceIdeaOptions idea, PricedItem first, PricedItem second, CancellationToken cancellationToken)
+    {
+        if (PriceIdeaCheck.Times(idea, first.Price, second.Price) is not { } times
+            || times is < 2 or > LargestHeap
+            || await CardItemAsync(idea.First, first, PriceOf(first, first.Price), HalfSide, cancellationToken).ConfigureAwait(false) is not { } firstCard
+            || await CardItemAsync(idea.Second!, second, PriceOf(second, second.Price), HalfSide, cancellationToken).ConfigureAwait(false) is not { } secondCard)
+        {
+            return null;
+        }
+
+        return new Card(
+            PriceCardSvg.Heap(firstCard, secondCard, (int)times, idea.Grounds),
+            Fill(idea.Text, firstCard.Statement, string.Empty, secondCard.Statement, times),
+            $"One {firstCard.Label} for {firstCard.Statement}, or {(int)times} times {secondCard.Label} for {secondCard.Statement} each.");
+    }
+
+    /// <summary>Null when one of them is missing.</summary>
+    private async Task<IReadOnlyList<(PricedItem Item, CardItem Card)>?> OthersAsync(PriceIdeaOptions idea, int side, CancellationToken cancellationToken)
+    {
+        var others = new List<(PricedItem Item, CardItem Card)>();
+        foreach (var other in idea.Others)
+        {
+            if (await FindAsync(other, cancellationToken).ConfigureAwait(false) is not { } item
+                || await CardItemAsync(other, item, string.Empty, side, cancellationToken).ConfigureAwait(false) is not { } card)
+            {
+                return null;
+            }
+
+            others.Add((item, card));
+        }
+
+        return others.Count > 0 ? others : null;
     }
 
     private async Task<Card?> YearRaceAsync(PriceIdeaOptions idea, PricedItem first, PricedItem second, CancellationToken cancellationToken)
@@ -132,7 +203,7 @@ public sealed class PriceIdeaWriter(
 
     private async Task<CardItem?> CardItemAsync(PriceIdeaItemOptions idea, PricedItem item, string statement, int side, CancellationToken cancellationToken) =>
         await pictures.ReadAsync(item.ImageSourceUrl, side, options.Value.Games[idea.Game].HasPixelPictures, cancellationToken).ConfigureAwait(false) is { } picture
-            ? new CardItem(PriceCardSvg.Shorten(idea.Label.Length > 0 ? idea.Label : item.Name), statement, picture)
+            ? new CardItem(PriceCardSvg.Shorten(idea.Label.Length > 0 ? idea.Label : item.Name), idea.Statement.Length > 0 ? idea.Statement : statement, picture)
             : null;
 
     private string PriceOf(PricedItem item, decimal price) => ShortPrice.Of(prices.FormatPrice(price, item.CurrencyCode));
@@ -147,7 +218,8 @@ public sealed class PriceIdeaWriter(
         .Replace("{price}", price, StringComparison.Ordinal)
         .Replace("{start}", start, StringComparison.Ordinal)
         .Replace("{other}", other, StringComparison.Ordinal)
-        .Replace("{times}", TimesOf(times), StringComparison.Ordinal);
+        .Replace("{times}", TimesOf(times), StringComparison.Ordinal)
+        .Replace("{count}", Math.Floor(times).ToString("#,0", CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     private static string TimesOf(decimal times) => times >= 1_000_000
         ? (times / 1_000_000).ToString("0.#", CultureInfo.InvariantCulture) + " million"

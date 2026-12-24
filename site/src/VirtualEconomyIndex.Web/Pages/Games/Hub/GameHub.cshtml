@@ -4,6 +4,7 @@
 @using VirtualEconomyIndex.Web.Components.GamesMenu
 @using VirtualEconomyIndex.Web.Components.PictureNavigation
 @using VirtualEconomyIndex.Web.Pages.Games.Hub
+@using VirtualEconomyIndex.Web.Pages.Games.Markets
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel> Text
 @{
@@ -59,6 +60,16 @@
           </li>
         }
       </ul>
+    </section>
+  }
+  @if (Model.Gaps.Count > 0)
+  {
+    <section aria-labelledby="gaps-heading">
+      <div class="game-start__head">
+        <h2 id="gaps-heading">@Text["GapsHeading"]</h2>
+        <a class="game-start__button" href="@MarketsPaths.Of(Model.GameSlug)">@Text["GapsLink"]</a>
+      </div>
+      <partial name="~/Pages/Games/Markets/_Gaps.cshtml" model="Model.Gaps" />
     </section>
   }
   @if (Model.Categories.Count > 0)

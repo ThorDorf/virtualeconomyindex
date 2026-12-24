@@ -8,6 +8,7 @@ public sealed class PriceIdeaTests
     [InlineData("81,750,000,000 gp", "81.8b gp")]
     [InlineData("13,820 gp", "13.8k gp")]
     [InlineData("1,804 gp", "1,804 gp")]
+    [InlineData("999,999 gp", "1m gp")]
     [InlineData("$186.89", "$187")]
     [InlineData("$3.41", "$3.41")]
     public void APriceIsShortenedWithoutChangingIt(string price, string expected) => Assert.Equal(expected, ShortPrice.Of(price));

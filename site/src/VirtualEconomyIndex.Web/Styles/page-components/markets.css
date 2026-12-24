@@ -1,0 +1,255 @@
+/* The same item at different prices: the Markets page of a game, and its lines on the start page. */
+.page:has(> .page__main > .markets) {
+  max-width: none;
+  padding: 0;
+}
+
+.price-gaps,
+.markets__cheapest {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.price-gaps a {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: center;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--color-border);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.price-gaps .item-image {
+  grid-row: 1 / 3;
+  width: 66px;
+  height: 52px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.price-gaps__name {
+  grid-column: 2 / 4;
+  overflow-wrap: anywhere;
+}
+
+.price-gaps small {
+  color: var(--color-ink-secondary);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.price-gaps__name small {
+  display: block;
+}
+
+.price-gaps__to {
+  display: none;
+}
+
+.price-gaps strong {
+  color: var(--color-gain);
+  font-size: 1.1875rem;
+  letter-spacing: -0.03em;
+  text-align: end;
+}
+
+.markets__lead {
+  --ground: oklch(0.27 0.09 var(--light-hue));
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  padding: 34px 18px 30px;
+  background: radial-gradient(ellipse 80% 40% at 50% 80%, oklch(0.72 0.14 var(--light-hue)), transparent), var(--ground);
+  color: #fff;
+}
+
+.markets h1 {
+  margin: 0;
+  color: inherit;
+  font-size: min(11.6vw, 3rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+
+.markets__trade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-block-start: 22px;
+}
+
+.markets__trade p {
+  display: grid;
+  margin: 0;
+}
+
+.markets__trade span {
+  color: rgb(255 255 255 / 0.76);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.markets__trade strong {
+  font-size: clamp(1.625rem, 3vw, 2.625rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.markets__trade .markets__left {
+  grid-column: 1 / -1;
+}
+
+.markets__left strong {
+  color: oklch(0.87 0.16 152);
+  font-size: 2.75rem;
+}
+
+.markets__buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 0;
+}
+
+.markets__buy a {
+  display: inline-grid;
+  place-items: center;
+  min-height: 52px;
+  padding-inline: 26px;
+  border-radius: 26px;
+  background: #fff;
+  color: #111;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.markets__buy .affiliate-label {
+  color: rgb(255 255 255 / 0.76);
+}
+
+.markets__item {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.markets__item .item-image {
+  width: 100%;
+  height: min(26vh, 260px);
+  border-radius: 0;
+  background: transparent;
+  filter: drop-shadow(0 22px 20px rgb(0 0 0 / 0.5));
+}
+
+.markets__lead a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.markets__body {
+  display: grid;
+  gap: 64px;
+  padding: 60px 18px 64px;
+}
+
+.markets__body h2 {
+  margin: 0;
+  font-size: clamp(1.875rem, 3.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.markets__note {
+  max-width: 44rem;
+  margin: 12px 0 0;
+  color: var(--color-ink-secondary);
+}
+
+.markets__cheapest li {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 56px;
+  gap: 16px;
+  align-items: center;
+  padding-block: 9px;
+  font-weight: 600;
+}
+
+.markets__cheapest rect {
+  fill: oklch(0.66 0.15 var(--light-hue));
+}
+
+.markets__cheapest strong {
+  text-align: end;
+}
+
+@media (hover: hover) {
+  .price-gaps a:hover {
+    background: var(--color-raised);
+  }
+}
+
+@media (width >= 50rem) {
+  .price-gaps a {
+    grid-template-columns: 92px 1.4fr 1fr 1fr 130px;
+    gap: 18px;
+  }
+
+  .price-gaps .item-image {
+    grid-row: auto;
+    width: 92px;
+    height: 64px;
+  }
+
+  .price-gaps__name {
+    grid-column: auto;
+  }
+
+  .price-gaps :is(.price-gaps__from, .price-gaps__to) {
+    display: block;
+  }
+
+  .price-gaps small {
+    display: block;
+  }
+
+  .markets__lead {
+    grid-template-columns: 1.1fr 1fr;
+    padding: 56px 4vw;
+    background: radial-gradient(ellipse 40% 70% at 74% 48%, oklch(0.74 0.14 var(--light-hue)), oklch(0.5 0.15 var(--light-hue)) 45%, transparent), var(--ground);
+  }
+
+  .markets h1 {
+    max-width: 9ch;
+    font-size: clamp(2.875rem, 6.4vw, 6.5rem);
+  }
+
+  .markets__trade {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 34px;
+  }
+
+  .markets__left strong {
+    font-size: clamp(1.625rem, 3vw, 2.625rem);
+  }
+
+  .markets__item .item-image {
+    height: min(44vh, 380px);
+  }
+
+  .markets__body {
+    gap: 100px;
+    padding: 96px 6vw;
+  }
+}

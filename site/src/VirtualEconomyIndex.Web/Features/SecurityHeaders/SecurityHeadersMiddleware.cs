@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 using VirtualEconomyIndex.Web.Features.Advertising.SlotPolicy;
 
@@ -8,7 +9,7 @@ namespace VirtualEconomyIndex.Web.Features.SecurityHeaders;
 /// and responses of re-executed error pages. <c>Strict-Transport-Security</c> only over HTTPS.
 /// A page that can never show advertising keeps the strict content security policy when advertising is on.
 /// </summary>
-public sealed class SecurityHeadersMiddleware(RequestDelegate next, SecurityHeaderValues values)
+public sealed class SecurityHeadersMiddleware(RequestDelegate next, SecurityHeaderValues values, IOptions<SecurityHeadersOptions> options)
 {
     public const string ReferrerPolicyHeaderName = "Referrer-Policy";
 
@@ -19,7 +20,10 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next, SecurityHead
         ArgumentNullException.ThrowIfNull(context);
 
         // Read before the pipeline runs: an error page is served under a path of its own.
-        var policy = ForbiddenAdvertisingPaths.Contains(context.Request.Path) ? values.ContentSecurityPolicy : values.AdvertisingContentSecurityPolicy;
+        var path = context.Request.Path;
+        var policy = options.Value.Frames.Allows(path) ? values.FramedContentSecurityPolicy
+            : ForbiddenAdvertisingPaths.Contains(path) ? values.ContentSecurityPolicy
+            : values.AdvertisingContentSecurityPolicy;
         context.Response.OnStarting(
             static state =>
             {

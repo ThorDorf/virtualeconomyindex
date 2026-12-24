@@ -1,4 +1,5 @@
 using Microsoft.Net.Http.Headers;
+using VirtualEconomyIndex.Web.Features.SecurityHeaders;
 
 namespace VirtualEconomyIndex.Web.Features.Analytics;
 
@@ -32,11 +33,12 @@ public static class VisitEstimator
     }
 
     /// <summary>The counters a counted page view adds one to; empty when the request does not come from a person opening a page.</summary>
-    public static IReadOnlyList<string> KeysOf(HttpContext context, VisitorCheck visitorCheck, VisitSourceReader sourceReader)
+    public static IReadOnlyList<string> KeysOf(HttpContext context, VisitorCheck visitorCheck, VisitSourceReader sourceReader, FrameOptions frames)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(visitorCheck);
         ArgumentNullException.ThrowIfNull(sourceReader);
+        ArgumentNullException.ThrowIfNull(frames);
 
         var request = context.Request;
         if (IsShownByScript(request))
@@ -44,7 +46,7 @@ public static class VisitEstimator
             return context.Items[EventItemsKey] is List<string> shown && !visitorCheck.IsProgram(request) && !OwnVisitCookie.IsSet(request) ? shown : [];
         }
 
-        if (!IsOpenedInBrowser(request) || IsReloadOfUnchangedPage(context))
+        if (!IsOpenedInBrowser(request, frames) || IsReloadOfUnchangedPage(context))
         {
             return [];
         }
@@ -88,17 +90,21 @@ public static class VisitEstimator
 
     /// <summary>
     /// Every current browser marks the opening of a page with <c>Sec-Fetch-Mode: navigate</c>; most crawlers and scripts do not
-    /// send it. A page that is only fetched ahead carries a purpose, and a page inside a frame has another destination.
+    /// send it. A page that is only fetched ahead carries a purpose, and a page inside a frame has another
+    /// destination: it counts only where another site may show it, because everywhere else the browser shows nothing.
     /// </summary>
-    private static bool IsOpenedInBrowser(HttpRequest request) =>
+    private static bool IsOpenedInBrowser(HttpRequest request, FrameOptions frames) =>
         string.Equals(request.Headers["Sec-Fetch-Mode"].ToString(), "navigate", StringComparison.OrdinalIgnoreCase)
-        && string.Equals(request.Headers["Sec-Fetch-Dest"].ToString(), "document", StringComparison.OrdinalIgnoreCase)
+        && (IsFetchDestination(request, "document") || (IsFetchDestination(request, "iframe") && frames.Allows(request.Path)))
         && string.IsNullOrEmpty(request.Headers["Sec-Purpose"].ToString());
 
     /// <summary>Browsers do not let a page set the <c>Sec-Fetch</c> headers, so another site cannot send this.</summary>
     private static bool IsShownByScript(HttpRequest request) =>
         request.Headers.ContainsKey(ShownByScriptHeader)
         && IsFetchSite(request, "same-origin");
+
+    private static bool IsFetchDestination(HttpRequest request, string destination) =>
+        string.Equals(request.Headers["Sec-Fetch-Dest"].ToString(), destination, StringComparison.OrdinalIgnoreCase);
 
     private static bool IsFetchSite(HttpRequest request, string site) =>
         string.Equals(request.Headers["Sec-Fetch-Site"].ToString(), site, StringComparison.OrdinalIgnoreCase);

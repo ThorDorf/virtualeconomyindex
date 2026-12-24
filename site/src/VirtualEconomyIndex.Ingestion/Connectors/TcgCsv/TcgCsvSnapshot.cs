@@ -20,6 +20,9 @@ public sealed class TcgCsvSnapshot(string connectorName, IConnectorDataDirectory
 
     public bool Exists => File.Exists(SnapshotPath);
 
+    /// <summary>When the newest complete snapshot was finished.</summary>
+    public DateTime ReadAtUtc => File.GetLastWriteTimeUtc(SnapshotPath);
+
     public async IAsyncEnumerable<TcgCsvCard> ReadCardsAsync([EnumeratorCancellation] CancellationToken cancellationToken)
     {
         using StreamReader reader = new(SnapshotPath);

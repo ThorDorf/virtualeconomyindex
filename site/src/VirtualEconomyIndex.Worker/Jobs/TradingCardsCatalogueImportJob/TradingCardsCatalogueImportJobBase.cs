@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
 using VirtualEconomyIndex.Ingestion.Shared;
@@ -20,6 +21,7 @@ public abstract class TradingCardsCatalogueImportJobBase(
     VirtualEconomyIndexDbContext database,
     TcgCsvSnapshot snapshot,
     ExchangeCatalogueWriter writer,
+    ITradingCardSetStore setStore,
     IOptionsMonitor<ConnectorOptions> connectorOptions,
     IOptionsMonitor<TradingCardsCatalogueImportJobOptions> options,
     TimeProvider timeProvider) : IBackgroundJob
@@ -70,6 +72,11 @@ public abstract class TradingCardsCatalogueImportJobBase(
         // Rows written by an earlier step are followed now, so the list keeps its order only while the snapshot stays the same.
         var position = state is not null && state.ItemCount == items.Count ? state.Position : null;
         var result = await writer.WriteAsync(target, items, context with { SavedState = position }, cancellationToken);
+        if (result.IsComplete && settings.CompleteSetsReleasedFrom is { } releasedFrom)
+        {
+            await setStore.SaveAsync(settings.GameSlug, TradingCardSetBuilder.Build(cards, releasedFrom, settings.FinishOrder, snapshot.ReadAtUtc), cancellationToken);
+        }
+
         return result.IsComplete
             ? result
             : result with { SavedState = JsonSerializer.Serialize(new State(result.SavedState!, items.Count)) };
