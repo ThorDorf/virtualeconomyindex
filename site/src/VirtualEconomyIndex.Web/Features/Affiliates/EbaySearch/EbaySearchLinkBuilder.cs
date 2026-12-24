@@ -28,7 +28,7 @@ public sealed partial class EbaySearchLinkBuilder(IOptions<EbaySearchOptions> op
     /// A card is found by its name and the number printed on it. eBay wants every word in the title of an offer, so the words sellers leave
     /// out, such as the set or our own remarks in brackets, would hide most offers.
     /// </summary>
-    private static string SearchWords(string itemName, string? attributesJson)
+    internal static string SearchWords(string itemName, string? attributesJson)
     {
         var isSealed = SealedTradingCardProduct.TryRead(attributesJson) is not null;
         var card = isSealed ? null : GameAttributeSerializer.Deserialize<PokemonCard>(attributesJson);

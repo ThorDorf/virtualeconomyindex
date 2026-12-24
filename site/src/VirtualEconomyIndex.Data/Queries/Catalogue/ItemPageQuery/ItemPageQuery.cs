@@ -30,10 +30,10 @@ internal sealed class ItemPageQuery(
     IOptions<RelatedItemsOptions> relatedItemsOptions) : IItemPageQuery
 {
     internal const int SameCollectionCount = 8;
-    internal const int SimilarNameCount = 6;
-    internal const int SameCategoryCount = 6;
-    internal const int NearestPriceCount = 6;
-    internal const int RelationCount = 6;
+    internal const int SimilarNameCount = 8;
+    internal const int SameCategoryCount = 8;
+    internal const int NearestPriceCount = 8;
+    internal const int RelationCount = 8;
     internal const int RelatedItemCount = RelationCount + RelationCount + SameCollectionCount + SimilarNameCount + SameCategoryCount + NearestPriceCount;
 
     private const int DropProbabilityDecimals = 10;

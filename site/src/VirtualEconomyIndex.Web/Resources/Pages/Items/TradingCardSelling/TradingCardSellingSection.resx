@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>Where can I sell this card?</value></data>
+  <data name="Ebay" xml:space="preserve"><value>Yourself, on eBay</value></data>
+  <data name="EbayNote" xml:space="preserve"><value>After eBay’s fee, before postage.</value></data>
+  <data name="Shop" xml:space="preserve"><value>To a card shop</value></data>
+  <data name="ShopNote" xml:space="preserve"><value>What most shops pay. You are paid on the spot.</value></data>
+  <data name="About" xml:space="preserve"><value>about {0}</value></data>
+  <data name="Between" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="Worn" xml:space="preserve"><value>Bent or scratched cards bring much less. In Europe many sell on Cardmarket, in the United States on TCGplayer.</value></data>
+  <data name="TooCheap" xml:space="preserve"><value>On its own it hardly pays for the stamp. Sell it together with others, on eBay or to a card shop.</value></data>
+  <data name="Sold" xml:space="preserve"><value>What it sold for on eBay</value></data>
+  <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
+</root>

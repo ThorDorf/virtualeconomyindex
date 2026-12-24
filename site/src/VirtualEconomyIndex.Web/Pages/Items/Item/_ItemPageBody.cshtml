@@ -72,7 +72,7 @@
         {
           <a class="item-shelf__place" href="@entry.Url" data-place="@(place == Model.ShelfPlace - 1 ? "before" : place == Model.ShelfPlace + 1 ? "after" : "far")" data-kind="@entry.Kind" data-name="@entry.Name" data-price="@entry.PriceText" draggable="false"><span class="visually-hidden">@entry.Kind @entry.Name, @entry.PriceText</span>@if (entry.Card is not null)
             {<div class="item-front__card" aria-hidden="true"><vc:trading-card content="@entry.Card" /></div>}else
-            {<item-image class="item-front__picture item-image--sharp" image-key="@entry.ImageKey" alt="" size="512" />}</a>
+            {<item-image class="item-front__picture item-image--sharp" image-key="@entry.ImageKey" alt="" size="512" />}<span class="item-shelf__label" aria-hidden="true"><span>@entry.Name</span><b class="numeric">@entry.PriceText</b></span></a>
         }
       }
     </div>
@@ -170,7 +170,12 @@
     }
   </p>
 }
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 345)" />
+@if (Model.Sections.Select(section => section.Model).OfType<VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsModel>().FirstOrDefault() is { } related)
+{
+  <partial name="~/Pages/Items/Related/_PriceLadder.cshtml" model="related" />
+}
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 345, 400)" />
 @if (Model.HasMarketplaceComparison && Model.Offers.Count > 0)
 {
   <section class="page-section" aria-labelledby="item-marketplaces-heading">

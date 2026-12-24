@@ -1,0 +1,14 @@
+{
+  "TradingCardSelling": {
+    // ebay.com/help/selling/fees-credits-invoices/selling-fees, collectible card games, seller without a store. Read 24 December 2026.
+    "EbayFeePercent": 13.25,
+    "EbayFeeLimit": 7500,
+    "EbayFeePercentAboveLimit": 2.35,
+    "EbayOrderFee": 0.40,
+    // si.com/collectibles/why-dealers-rarely-pay-full-price-when-buying-cards. Read 24 December 2026.
+    "ShopLowestPercent": 60,
+    "ShopHighestPercent": 70,
+    "MinimumPrice": 5,
+    "EbaySoldUrlTemplate": "https://www.ebay.com/sch/i.html?_nkw={query}&LH_Sold=1&LH_Complete=1"
+  }
+}

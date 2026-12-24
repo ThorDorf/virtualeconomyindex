@@ -1,0 +1,21 @@
+@model VirtualEconomyIndex.Web.Pages.Items.TradingCardSelling.TradingCardSellingModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.TradingCardSelling.TradingCardSellingSection> Text
+<require-style name="item-next" />
+<section class="page-section card-selling" aria-labelledby="card-selling-heading">
+  <h2 id="card-selling-heading">@Text["Heading"]</h2>
+  @if (Model.Ways.Count > 0)
+  {
+    <dl>
+      @foreach (var way in Model.Ways)
+      {
+        <div><dt>@way.Name</dt><dd class="numeric">@way.Amount</dd><dd class="card-selling__note">@way.Note</dd></div>
+      }
+    </dl>
+    <p>@Text["Worn"]</p>
+  }
+  else
+  {
+    <p>@Text["TooCheap"]</p>
+  }
+  <a class="price-ladder__all" href="@Model.SoldUrl" rel="noopener nofollow" target="_blank">@Text["Sold"]<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
+</section>

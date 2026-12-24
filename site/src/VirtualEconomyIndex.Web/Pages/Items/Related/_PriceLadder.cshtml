@@ -1,0 +1,35 @@
+@model VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsModel
+@inject VirtualEconomyIndex.Web.Features.Images.IItemPictureColour PictureColour
+@inject VirtualEconomyIndex.Web.Features.Images.IItemImageUrlProvider ImageUrls
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@{
+  // Where every step is an AK-47, the heading says so.
+  var hasKinds = Model.Shelf.Select(step => step.Kind).Distinct().Count() > 1;
+}
+@* The first thing below the price: whoever only wanted to see the price sees other items here before the shops and calculators. *@
+@if (Model.Ladder is not null)
+{
+  <require-style name="item-next" />
+  <section class="page-section item-next" aria-labelledby="price-ladder-heading">
+    <h2 id="price-ladder-heading">@Model.Ladder.Heading</h2>
+    <ol class="price-ladder">
+      @foreach (var step in Model.Ladder.Steps)
+      {
+        <li><a class="price-ladder__step" href="@step.Url" aria-current="@(step.IsCurrent ? "page" : null)">
+          <span class="price-ladder__picture" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(step.ImageKey, Model.GameSlug))">@if (ImageUrls.HasPicture(step.ImageKey))
+            {<item-image image-key="@step.ImageKey" alt="" size="256" />}</span>
+          <span class="price-ladder__name">@if (step.Kind is not null)
+            {<span class="@(hasKinds ? "price-ladder__kind" : "visually-hidden")">@step.Kind </span>}@step.Name</span>
+          <strong class="numeric">@step.PriceText</strong>
+        </a></li>
+      }
+    </ol>
+    <div class="price-ladder__on">
+      @if (Model.Ladder.All is not null)
+      {
+        <a class="price-ladder__all" href="@Model.Ladder.All.Path">@Model.Ladder.All.Text</a>
+      }
+      <partial name="~/Pages/Items/Surprise/_SurpriseMeLink.cshtml" model="Model.GameSlug" />
+    </div>
+  </section>
+}
