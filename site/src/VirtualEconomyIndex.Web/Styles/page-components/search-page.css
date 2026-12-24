@@ -241,7 +241,7 @@ body:has(.search-page) :is(.site-header__search, .site-header__search-link) {
   font-weight: 650;
   letter-spacing: -0.01em;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 4;
 }
 
 .search-tile__kind {
