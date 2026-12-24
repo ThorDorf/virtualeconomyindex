@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbGame" xml:space="preserve"><value>CS2</value></data>
+  <data name="BreadcrumbPage" xml:space="preserve"><value>Left the Armory</value></data>
+  <data name="Count" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Sentence" xml:space="preserve"><value>items cost less now than when they left the CS2 Armory</value></data>
+  <data name="SinceItLeft" xml:space="preserve"><value>since it left the Armory on {0}</value></data>
+  <data name="SinceItLeftInMonth" xml:space="preserve"><value>since it left the Armory in {0}</value></data>
+  <data name="ItemPage" xml:space="preserve"><value>See the item</value></data>
+  <data name="GraphLabel" xml:space="preserve"><value>{0}: {1} when it left the Armory, {2} now</value></data>
+  <data name="Left" xml:space="preserve"><value>Left the Armory</value></data>
+  <data name="WeekItLeft" xml:space="preserve"><value>The week it left</value></data>
+  <data name="DaysLater" xml:space="preserve"><value>{0} days later</value></data>
+  <data name="Now" xml:space="preserve"><value>Now</value></data>
+  <data name="DepartureHeading" xml:space="preserve"><value>Left {0}</value></data>
+  <data name="DepartureCount" xml:space="preserve"><value>{0} of {1} cost less now.</value></data>
+  <data name="SinglesHeading" xml:space="preserve"><value>Limited edition guns</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>CS2 Armory: What Happened to the Price of Everything That Left</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>{0} of {1} items cost less now than when they left the CS2 Armory. One of each: $1,438 then, $665 now. See every skin and sticker with its graph.</value></data>
+  <data name="ShareCardTitle" xml:space="preserve"><value>{0} of {1} cost less since they left the Armory</value></data>
+  <data name="ShareCardItem" xml:space="preserve"><value>{0} since it left the Armory</value></data>
+  <data name="Method" xml:space="preserve"><value>Steam Community Market sale prices up to {0}: the middle sale of a week, or of up to four weeks where few were sold. Skins are Field-Tested; the M4A1-S | Fade is Factory New. Overpass 2024 from sales on CSFloat.</value></data>
+  <data name="SourceLink" xml:space="preserve"><value>Valve's update notes</value></data>
+  <data name="Stayed" xml:space="preserve"><value>The middle one: {0}. Overpass 2024 skins, which stayed in the Armory: {1}.</value></data>
+  <data name="Group.The Graphic Design Collection" xml:space="preserve"><value>Graphic Design Collection</value></data>
+  <data name="Group.Character Craft Sticker Pack" xml:space="preserve"><value>Character Craft stickers</value></data>
+  <data name="Group.Gallery Case" xml:space="preserve"><value>Gallery Case</value></data>
+  <data name="Group.The Train 2025 Collection" xml:space="preserve"><value>Train 2025 Collection</value></data>
+  <data name="Group.The Sport &amp; Field Collection" xml:space="preserve"><value>Sport &amp; Field Collection</value></data>
+  <data name="Group.Sugarface 2 Sticker Collection" xml:space="preserve"><value>Sugarface 2 stickers</value></data>
+  <data name="Group.Elemental Craft Sticker Pack" xml:space="preserve"><value>Elemental Craft stickers</value></data>
+</root>

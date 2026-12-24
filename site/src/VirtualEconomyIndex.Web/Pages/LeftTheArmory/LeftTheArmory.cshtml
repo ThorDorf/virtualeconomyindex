@@ -1,0 +1,102 @@
+@page "/cs2/left-the-armory/"
+@model VirtualEconomyIndex.Web.Pages.LeftTheArmory.LeftTheArmoryModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Pages.LeftTheArmory
+<require-style name="left-the-armory" />
+@{
+    var text = Model.Text;
+    var item = Model.Item;
+    var graph = Model.Graph;
+    // Razor keeps the element "text" for itself, so the labels of the graph are built here.
+    Microsoft.AspNetCore.Html.IHtmlContent Label(string left, string top, int right, int down, string words, string? style = null)
+    {
+        var label = new Microsoft.AspNetCore.Mvc.Rendering.TagBuilder("text");
+        label.MergeAttribute("x", left);
+        label.MergeAttribute("y", top);
+        label.MergeAttribute("dx", right.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        label.MergeAttribute("dy", down.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        label.MergeAttribute("class", style);
+        label.InnerHtml.Append(words);
+        return label;
+    }
+    var singles = Model.List.Departures.Where(departure => departure.Items.Count == 1).ToList();
+}
+<div class="left-the-armory" data-colour-ink="dark" data-item-tint="@ItemTintColour.AttributeValue(Model.TintOf(item))">
+    <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
+    <item-image class="left-the-armory__picture" image-key="@item.Picture" alt="@item.Name" size="512" priority="true" />
+    <div class="left-the-armory__words">
+        @if (Model.IsChosen)
+        {
+            <h1 class="left-the-armory__name">@item.Name</h1>
+            <p class="left-the-armory__number numeric">@LeftTheArmoryModel.Change(item)</p>
+            <p class="left-the-armory__sentence">@text[Model.Departure.IsCertain ? "SinceItLeft" : "SinceItLeftInMonth", LeftTheArmoryModel.DayOf(Model.Departure)]</p>
+        }
+        else
+        {
+            <h1><span class="left-the-armory__number numeric">@text["Count", Model.List.CheaperCount, Model.List.ItemCount]</span> <span class="left-the-armory__sentence">@text["Sentence"]</span></h1>
+            <p class="left-the-armory__example">@item.Name</p>
+        }
+    </div>
+    <div class="left-the-armory__graph">
+        <svg class="left-the-armory__plot" viewBox="0 0 @ArmoryGraph.Width @ArmoryGraph.Height" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <polygon points="@graph.Points @ArmoryGraph.Width,@ArmoryGraph.Height 0,@ArmoryGraph.Height" />
+            <polyline points="@graph.Points" />
+        </svg>
+        <svg class="left-the-armory__marks numeric" role="img" aria-label="@text["GraphLabel", item.Name, Model.Price(item.Leaving), Model.Price(item.Now)]" focusable="false">
+            <line x1="@graph.Leaving.Left" x2="@graph.Leaving.Left" y1="0" y2="100%" />
+            <circle r="7" cx="@graph.Leaving.Left" cy="@graph.Leaving.Top" />
+            @Label(graph.Leaving.Left, "0", 0, -36, text["Left"].Value, graph.IsLeavingLate ? "left-the-armory__end" : null)
+            @Label(graph.Leaving.Left, "0", 0, -12, Model.Price(item.Leaving), "left-the-armory__price" + (graph.IsLeavingLate ? " left-the-armory__end" : null))
+            @if (graph.Peak is { } peak)
+            {
+                <circle r="7" cx="@peak.Left" cy="@peak.Top" />
+                @Label(peak.Left, peak.Top, 14, 8, Model.Price(peak.Price), "left-the-armory__price")
+            }
+            <circle r="7" cx="@graph.Now.Left" cy="@graph.Now.Top" />
+            @Label("100%", graph.NowLabelTop, -14, -14, Model.Price(item.Now), "left-the-armory__price left-the-armory__end")
+        </svg>
+    </div>
+</div>
+@if (Model.IsChosen)
+{
+    <dl class="left-the-armory-steps numeric">
+        <div><dt>@text["WeekItLeft"]</dt><dd>@Model.Price(item.Leaving)</dd></div>
+        @if (item.After30Days is { } month)
+        {
+            <div><dt>@text["DaysLater", 30]</dt><dd>@Model.Price(month)</dd></div>
+        }
+        @if (item.After90Days is { } quarter)
+        {
+            <div><dt>@text["DaysLater", 90]</dt><dd>@Model.Price(quarter)</dd></div>
+        }
+        <div><dt>@text["Now"]</dt><dd>@Model.Price(item.Now)</dd></div>
+    </dl>
+    <p class="left-the-armory__links"><a class="item-stage__button" href="/cs2/items/@item.Slug/">@text["ItemPage"]</a></p>
+}
+@foreach (var departure in Model.List.Departures.Where(departure => departure.Items.Count > 1))
+{
+    <section class="page-section">
+        <h2>@text["DepartureHeading", LeftTheArmoryModel.DayOf(departure)]</h2>
+        <p>@string.Join(", ", departure.Groups.Select(group => text["Group." + group].Value))</p>
+        <p>@text["DepartureCount", departure.Items.Count(one => one.CostsLess), departure.Items.Count] @text["Stayed", LeftTheArmoryModel.Change(departure.MiddleChange), LeftTheArmoryModel.Change(departure.StayedChange)]</p>
+        <ul class="left-the-armory-wall">
+            @foreach (var one in departure.Items)
+            {
+                <partial name="_ArmoryTile" model="(Model, departure, one, false)" />
+            }
+        </ul>
+    </section>
+}
+<section class="page-section">
+    <h2>@text["SinglesHeading"]</h2>
+    <ul class="left-the-armory-wall">
+        @foreach (var departure in singles)
+        {
+            <partial name="_ArmoryTile" model="(Model, departure, departure.Items[0], true)" />
+        }
+    </ul>
+    <p class="left-the-armory-source">@text["Method", Model.LastDay] <a href="https://store.steampowered.com/news/app/730">@text["SourceLink"]</a></p>
+</section>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
