@@ -9,6 +9,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Identity;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
+using VirtualEconomyIndex.Web.Features.Accounts.MoveEmails;
 using VirtualEconomyIndex.Web.Features.Accounts.Scene;
 using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
 
@@ -27,6 +28,7 @@ public sealed class SignInConfirmModel(
     SignInManager<ApplicationUser> signInManager,
     IAlertService alertService,
     AlertText alertText,
+    MoveEmailService moveEmailService,
     AccountSceneBuilder sceneBuilder,
     IOptions<AccountsOptions> options,
     IConfiguration configuration,
@@ -125,7 +127,13 @@ public sealed class SignInConfirmModel(
         await signInManager.SignInWithClaimsAsync(user, new AuthenticationProperties { IsPersistent = true }, [new Claim(SignedInAtClaim, signedInAt)]);
         if (ReadDraft() is not { } draft)
         {
-            return SeeOther(ReturnPath);
+            if (MoveEmailRequest.FromReturnPath(ReturnPath) is not { } wish || !MoveEmailOptions.IsOn(configuration))
+            {
+                return SeeOther(ReturnPath);
+            }
+
+            await moveEmailService.JoinAsync(user.Id, wish, CancellationToken.None);
+            return SeeOther(MoveEmailRequest.DonePath);
         }
 
         // When it can no longer be saved, the form opens with the alert filled in and says why.
@@ -142,6 +150,10 @@ public sealed class SignInConfirmModel(
         if (ReadDraft() is { Choice: { } choice } draft && draft.TryReadThreshold(out var threshold) && await alertService.FindItemAsync(draft.ItemPath, cancellationToken) is { } item)
         {
             AlertCondition = alertText.Condition(choice, threshold, draft.PriceBasis, item.CurrencyCode);
+        }
+        else if (await moveEmailService.FindAskAsync(ReturnPath, cancellationToken) is { } ask)
+        {
+            AlertCondition = ask.Condition;
         }
         else
         {
