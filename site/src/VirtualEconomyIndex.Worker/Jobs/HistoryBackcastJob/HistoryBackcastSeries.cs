@@ -58,7 +58,7 @@ internal static class HistoryBackcastSeries
             // The averages of a game's own exchange are its real prices: neither smoothed nor scaled. A rule for the source says that they are not.
             var rule = options.SourceRules.TryGetValue(sourceName, out var ruleOfSource) ? ruleOfSource : null;
             var isUsedAsIs = isOwnExchange && rule?.WindowDays is null && rule?.MaximumAnchorDistanceDays is null;
-            pricesBySource.Add((isUsedAsIs ? AfterLastGap(WithoutOutliers(prices, rule?.MaximumOutlierFactor ?? options.MaximumOutlierFactor, options.OutlierNeighbourPrices), firstOwnClose?.Day ?? today, options.MaximumGapDays) : Smooth(prices, rule?.WindowDays ?? windowDays, options.MinimumNeighbourPrices), isUsedAsIs ? null : rule?.MaximumAnchorDistanceDays ?? options.MaximumAnchorDistanceDays, rule?.MinimumPriceDays ?? options.MinimumPriceDays));
+            pricesBySource.Add((isUsedAsIs ? AfterLastGap(WithoutOutliers(prices, rule?.MaximumOutlierFactor ?? options.MaximumOutlierFactor, options.OutlierNeighbourPrices), firstOwnClose?.Day ?? today, options.MaximumGapDays) : SmoothToOwnLevel(prices, rule?.WindowDays ?? windowDays, rule?.MaximumAnchorDistanceDays ?? options.MaximumAnchorDistanceDays, rule?.MaximumOutlierFactor, firstOwnClose, options), isUsedAsIs ? null : rule?.MaximumAnchorDistanceDays ?? options.MaximumAnchorDistanceDays, rule?.MinimumPriceDays ?? options.MinimumPriceDays));
         }
 
         var mostDays = pricesBySource.Max(source => source.Prices.Count);
@@ -163,6 +163,32 @@ internal static class HistoryBackcastSeries
         }
 
         return smoothed;
+    }
+
+    /// <summary>
+    /// The smoothed prices. Of an item that is sold once in a few days, two dear sales (a copy with rare gems) just before our first own close would
+    /// lower its whole history by as much. So when its last level without the outliers lies nearer to that close, the outliers are left out: a real
+    /// rise is in our own close too, and then they stay. Only for a source whose rule has a <see cref="HistoryBackcastSourceRule.MaximumOutlierFactor"/>.
+    /// </summary>
+    private static List<(DateOnly Date, decimal Price, int Volume)> SmoothToOwnLevel(
+        List<(DateOnly Date, decimal Price, int Volume)> prices,
+        int windowDays,
+        int maximumAnchorDistanceDays,
+        decimal? maximumOutlierFactor,
+        FirstOwnClose? firstOwnClose,
+        HistoryBackcastJobOptions options)
+    {
+        var all = Smooth(prices, windowDays, options.MinimumNeighbourPrices);
+        if (maximumOutlierFactor is null)
+        {
+            return all;
+        }
+
+        var withoutOutliers = Smooth(WithoutOutliers(prices, maximumOutlierFactor, options.OutlierNeighbourPrices), windowDays, options.MinimumNeighbourPrices);
+        return withoutOutliers.Count >= options.MinimumPriceDays && Distance(withoutOutliers) < Distance(all) ? withoutOutliers : all;
+
+        decimal Distance(List<(DateOnly Date, decimal Price, int Volume)> candidate) =>
+            ScaleFactor(candidate, firstOwnClose, maximumAnchorDistanceDays, decimal.MaxValue) is { } factor and > 0m ? Math.Max(factor, 1m / factor) : decimal.MaxValue;
     }
 
     /// <summary>
