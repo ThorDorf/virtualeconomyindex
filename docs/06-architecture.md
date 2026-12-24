@@ -27,7 +27,7 @@ Conventions used here:
 |    |      /jobs/run: bounded job steps (Worker class library, TECH-4)          |
 |    |      in-process output cache                                              |
 |    |                                                                           |
-|    +--> arbitrage.virtualeconomyindex.com, owned by the CS Arbitrage plan      |
+|    +--> another application on its own subdomain, with its own plan            |
 |                                                                                |
 |  simply.com backups of web space and databases (HOST-6)                        |
 +-------+------------------------------------+-----------------------------------+
@@ -250,7 +250,7 @@ Each page type has one query interface in `Data/Queries/<Area>/` returning one r
 
 ### 3.3 Output caching
 
-Policies are named constants in `Seo/OutputCachePolicyNames.cs`, configured from `Caching:Policies:<Name>`, and applied with `[OutputCache(PolicyName = …)]`. The output cache is in-memory, size limit `Caching:OutputCacheSizeLimitMegabytes` (64, because the suite has 1 GB of memory shared with the CS Arbitrage application, HOST-1), maximum body 1 MB.
+Policies are named constants in `Seo/OutputCachePolicyNames.cs`, configured from `Caching:Policies:<Name>`, and applied with `[OutputCache(PolicyName = …)]`. The output cache is in-memory, size limit `Caching:OutputCacheSizeLimitMegabytes` (64, because the suite has 1 GB of memory shared with another application, HOST-1), maximum body 1 MB.
 
 | Policy | Pages | Output-cache duration | `Cache-Control` | Tags |
 |---|---|---|---|---|
@@ -425,7 +425,7 @@ The job runner reads and writes both tables with parameterised SQL through `MySq
 - **Every write is idempotent.** Rows are written with natural keys and `INSERT ... ON DUPLICATE KEY UPDATE` or `INSERT IGNORE`, deletes are by key or age, and a step that is repeated with the same saved state leaves the same rows. A job's state is saved by the runner only after the step returns, so a step must never depend on the runner having saved anything it did not return.
 - **Outside effects are claimed in the database.** A job that sends something (notifications, IndexNow, distribution posts) claims the row first and marks it sent right after the send, each in its own short transaction. A crash between the send and the mark can cause one duplicate send; this is accepted, and receivers that support it get a deduplication key.
 
-**Chunked backfills.** Work that does not fit in one step (a first catalogue import, a history backfill, the retention delete, the link graph crawl, the sitemap assignment) is cut into batches. The job walks its rows in key order, keeps the last processed key (or page number, or file position) in `SavedState`, checks `DeadlineUtc` between batches, and returns `Continue` when time is short. A batch must finish in a few seconds: no single statement may approach `Database:CommandTimeoutSeconds`, and inserts are at most 1,000 rows (TECH-3). A job whose result must appear all at once (for example the link graph) writes its partial results under the run's identifier during the run and makes them visible in its final step in one short transaction. Memory is small too: the suite has 1 GB shared with the CS Arbitrage application, so a step streams rows instead of loading whole tables.
+**Chunked backfills.** Work that does not fit in one step (a first catalogue import, a history backfill, the retention delete, the link graph crawl, the sitemap assignment) is cut into batches. The job walks its rows in key order, keeps the last processed key (or page number, or file position) in `SavedState`, checks `DeadlineUtc` between batches, and returns `Continue` when time is short. A batch must finish in a few seconds: no single statement may approach `Database:CommandTimeoutSeconds`, and inserts are at most 1,000 rows (TECH-3). A job whose result must appear all at once (for example the link graph) writes its partial results under the run's identifier during the run and makes them visible in its final step in one short transaction. Memory is small too: the suite has 1 GB shared with another application, so a step streams rows instead of loading whole tables.
 
 **Other rules.**
 
@@ -625,7 +625,7 @@ Errors use `application/problem+json` (RFC 9457) with `type`, `title`, `status`,
 
 A plan may hold at most `Api:Tiers:<TierName>:MaximumKeys` active keys (Free 1, Pro 1, metered plans 2, 5 and 20; monetisation plan section 8). API limits are counted per day (PROD-8).
 
-**Arbitrage export (REPO-1).** The arbitrage application may call this API at its public address (`https://virtualeconomyindex.com/api/v1/…`) with a key of the internal tier `Internal` (no limits). It gets no access to the site's database (HOST-8).
+**Internal export (REPO-1).** The suite's other application may call this API at its public address (`https://virtualeconomyindex.com/api/v1/…`) with a key of the internal tier `Internal` (no limits). It gets no access to the site's database (HOST-8).
 
 ## 7. Accounts, notifications and billing
 
@@ -817,7 +817,7 @@ Docker is used only here and in continuous integration (Testcontainers), never i
 | Item | At launch |
 |---|---|
 | Host | simply.com Standard Suite, ASP variant: Windows Server, IIS 10, 2 cores, 1 GB memory shared by every site of the suite, 20 GB web space, one application pool |
-| Application | `VirtualEconomyIndex.Web`, published self-contained for `win-x86` with the default in-process hosting model (`<AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>`, written explicitly; the arbitrage application is the suite's out-of-process one, HOST-1): the site runs inside the IIS worker process of the suite's one application pool; the CS Arbitrage application runs out of process beside it |
+| Application | `VirtualEconomyIndex.Web`, published self-contained for `win-x86` with the default in-process hosting model (`<AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>`, written explicitly; the suite's other application is the out-of-process one, HOST-1): the site runs inside the IIS worker process of the suite's one application pool; the other application runs out of process beside it |
 | Site root | the suite's web space for `virtualeconomyindex.com` (verify the folder name in the control panel); `www` is redirected by a rewrite rule in `web.config` (HOST-4) |
 | `web.config` | generated by the publish, then completed by the publish workflow: `hostingModel="inprocess"`, the `www` rewrite rule, and the environment variables `ASPNETCORE_ENVIRONMENT=Production`, `ConnectionStrings__VirtualEconomyIndex`, `Owner__Key` (section 9.5). IIS never serves `web.config` |
 | Database | `virtualeconomyindex_com_db` on `mysql46.unoeuro.com` (TECH-3, HOST-8) |
@@ -841,7 +841,7 @@ Nothing of our own sits in front of the application; IIS and the control panel c
 | Client address | IIS gives it directly to the in-process application (`HttpContext.Connection.RemoteIpAddress`); forwarded headers are not trusted (section 3.8) |
 | Access logs | the suite's IIS logs, which only the owner can view or download, in the simply.com control panel; the application cannot read them (decision SEO-8). Crawler statistics come from the crawler hit recorder (section 9.7) |
 
-`/api/` and `/embed/` need no configuration of their own: they are routes of the one application (HOST-4). The CS Arbitrage application runs on its own subdomain of the same suite and is configured by its own plan (REPO-1).
+`/api/` and `/embed/` need no configuration of their own: they are routes of the one application (HOST-4). The suite's other application runs on its own subdomain of the same suite and is configured by its own plan (REPO-1).
 
 ### 9.4 GitHub Actions and publishing (HOST-5)
 

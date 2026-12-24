@@ -56,7 +56,7 @@ You need no server, no SSH and no command line. Everything runs on the simply.co
 1. Log in at simply.com and open the control panel for `virtualeconomyindex.com`.
 2. Check the hosting type. It must say **ASP** (Windows, .NET). If it says PHP, write to simply.com support: "Please switch my Standard Suite for virtualeconomyindex.com to ASP (.NET) hosting." Wait for their answer before you go on; the site cannot run on PHP hosting.
 3. Turn on HTTPS: find SSL or Let's Encrypt for the domain and switch it on for both `virtualeconomyindex.com` and `www.virtualeconomyindex.com`.
-4. Change two passwords, because the old ones were in the repository history on 2026-12-16: the FTP password and the MySQL password. simply.com has one MySQL user for all databases in the suite, so the arbitrage application uses the same new password.
+4. Change two passwords, because the old ones were in the repository history on 2026-12-16: the FTP password and the MySQL password. simply.com has one MySQL user for all databases in the suite, so the suite's other application uses the same new password.
 5. Write these down in your password manager, not in a chat: the FTP host, FTP user name and FTP password (control panel, Administration, Login details), and the MySQL user name and new password. The database itself already exists: `virtualeconomyindex_com_db` on `mysql46.unoeuro.com`. Do not create tables; the site does that itself.
 
 **Acceptance.**
@@ -95,7 +95,7 @@ You need no server, no SSH and no command line. Everything runs on the simply.co
 **Acceptance.**
 - [ ] The six secrets are listed on that GitHub page.
 
-**Out of scope.** Names starting with `ARBITRAGE_`; those belong to the arbitrage plan.
+**Out of scope.** Names starting with `ARBITRAGE_`; those belong to another plan.
 
 ## When the site answers (week 1)
 

@@ -12,7 +12,7 @@ A publish takes about 3 minutes. Every merge to `main` publishes to the real sit
 
 ## Roll back
 
-In GitHub, open the pull request that broke the site, press "Revert", and merge the revert. That publishes the old code again. Do not delete files on the suite by hand. Never delete `App_Data/` (the application keeps its keys there) or the arbitrage subdomain folder.
+In GitHub, open the pull request that broke the site, press "Revert", and merge the revert. That publishes the old code again. Do not delete files on the suite by hand. Never delete `App_Data/` (the application keeps its keys there) or the subdomain folder of the other application.
 
 ## Publish by hand from Visual Studio
 

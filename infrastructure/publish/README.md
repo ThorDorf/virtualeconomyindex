@@ -25,7 +25,7 @@ DATABASE_USER=... DATABASE_PASSWORD=... OWNER_KEY=... ALL_SECRETS='{}' \
 4. Complete `web.config` with the environment variables and the redirect rule, either way:
    - publish to a local folder first, run the script above on its `web.config`, then upload the folder by FTP; or
    - publish directly, then edit `web.config` on the suite and add the variables by hand.
-5. Never delete or overwrite `App_Data/` or the arbitrage subdomain folder on the suite.
+5. Never delete or overwrite `App_Data/` or the subdomain folder of the other application on the suite.
 6. Open `https://virtualeconomyindex.com/health` and check that it answers.
 
 Never commit a `web.config` with secrets in it.

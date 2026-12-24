@@ -4,7 +4,7 @@ Date: 2026-12-16. This is the entry point. It says what we are building, why, wh
 
 ## 1. The goal
 
-Make virtualeconomyindex.com the neutral index of virtual economies: prices, price history, marketplace comparison, named indexes and tools for virtual items and game currencies, across marketplaces and across games. Revenue comes from advertising, marketplace partnerships and data subscriptions. The CS Arbitrage application lives in the same repository under `arbitrage/` and on its own subdomain; it has its own plan and nothing here touches it.
+Make virtualeconomyindex.com the neutral index of virtual economies: prices, price history, marketplace comparison, named indexes and tools for virtual items and game currencies, across marketplaces and across games. Revenue comes from advertising, marketplace partnerships and data subscriptions.
 
 ## 2. What the evidence says, before anything else
 
@@ -59,7 +59,7 @@ The dated roadmap with exit conditions is `10-roadmap.md`.
 
 ## 6. Technology in one paragraph
 
-Minimal by the owner's instruction (decisions section 0): everything runs on the owner's simply.com Standard Suite (ASP variant, Windows and IIS), next to the CS Arbitrage application. One ASP.NET Core application on .NET 10 serves the pages and the `/api/` endpoints; one MySQL database in the same suite. Every merge to `main` is published by a GitHub Actions workflow over FTP, the automatic version of "Publish" in Visual Studio, and a revert undoes it. Shared hosting cannot keep a background program running, so simply.com's URL cron calls `/jobs/run` every 5 minutes and the site does its background work in short steps (prices are 5 to 15 minutes fresh). No server of our own, Docker, SSH, Cloudflare, staging or monitoring services until a measured problem calls for one; the upgrade paths are written down in `06-architecture.md` section 13. Running cost: only the simply.com plan you already have.
+Minimal by the owner's instruction (decisions section 0): everything runs on the owner's simply.com Standard Suite (ASP variant, Windows and IIS), which also runs another application. One ASP.NET Core application on .NET 10 serves the pages and the `/api/` endpoints; one MySQL database in the same suite. Every merge to `main` is published by a GitHub Actions workflow over FTP, the automatic version of "Publish" in Visual Studio, and a revert undoes it. Shared hosting cannot keep a background program running, so simply.com's URL cron calls `/jobs/run` every 5 minutes and the site does its background work in short steps (prices are 5 to 15 minutes fresh). No server of our own, Docker, SSH, Cloudflare, staging or monitoring services until a measured problem calls for one; the upgrade paths are written down in `06-architecture.md` section 13. Running cost: only the simply.com plan you already have.
 
 ## 7. The documents
 

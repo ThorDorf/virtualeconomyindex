@@ -18,15 +18,15 @@ Task numbers are kept from the first version of this file, so they have gaps; fo
 - `.github/workflows/deploy.yml`
 - `site/src/VirtualEconomyIndex.Web/Features/HostingProbe/` and its tests (OPS-021 only)
 
-Reserved for the CS Arbitrage plan (decision REPO-1) and never touched by this plan: `.github/workflows/arbitrage-*.yml`, the subdomain folder on the suite, and every GitHub secret whose name starts with `ARBITRAGE_`.
+Reserved for another plan (decision REPO-1) and never touched by this plan: its own workflow files, the subdomain folder on the suite, and every GitHub secret whose name starts with `ARBITRAGE_`.
 
 ## Fixed names used by every OPS task
 
 | Thing | Value |
 |---|---|
-| Host | simply.com Standard Suite, ASP variant (Windows, IIS 10), one application pool; the site runs in process, the arbitrage application out of process (HOST-1) |
+| Host | simply.com Standard Suite, ASP variant (Windows, IIS 10), one application pool; the site runs in process, the other application out of process (HOST-1) |
 | Site folder on the suite | the folder FTP opens for `virtualeconomyindex.com` (OPS-022 records the exact path; verify it in the FTP listing, usually `/public_html/` or the domain's own folder) |
-| Folders never deleted by a publish | `App_Data/` (data protection keys and other files the application writes, architecture section 9.2) and the arbitrage subdomain folder |
+| Folders never deleted by a publish | `App_Data/` (data protection keys and other files the application writes, architecture section 9.2) and the subdomain folder of the other application |
 | Publish command | `dotnet publish site/src/VirtualEconomyIndex.Web -c Release -r win-x86 --self-contained true -o publish/` |
 | GitHub secrets (set by the owner in OWN-036) | `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `DATABASE_USER`, `DATABASE_PASSWORD`, `OWNER_KEY` |
 | Values that are not secret (in `infrastructure/publish/production.environment`) | database host `mysql46.unoeuro.com`, database name `virtualeconomyindex_com_db`, `ASPNETCORE_ENVIRONMENT=Production` |
