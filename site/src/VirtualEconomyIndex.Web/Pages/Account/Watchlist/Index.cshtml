@@ -32,7 +32,7 @@
     <ul class="item-grid item-grid--four-columns">
       @foreach (var item in Model.Suggestions)
       {
-        <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" /></li>
+        <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" currency-code="@item.CurrencyCode" /></li>
       }
     </ul>
   </section>

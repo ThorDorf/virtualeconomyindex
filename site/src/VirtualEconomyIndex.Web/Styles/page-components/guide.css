@@ -62,7 +62,7 @@
 }
 
 .guide--offer {
-  inset: 64px 12px auto;
+  inset: auto 12px calc(12px + var(--foot-inset, 0px));
   display: flex;
   align-items: center;
   gap: 8px;
@@ -101,7 +101,7 @@
 @keyframes guide-arrives {
   from {
     opacity: 0;
-    translate: 0 -24px;
+    translate: 0 24px;
   }
 }
 

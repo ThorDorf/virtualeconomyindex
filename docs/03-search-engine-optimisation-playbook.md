@@ -791,7 +791,7 @@ Every page except the home page shows a breadcrumb that mirrors the URL hierarch
 
 ### 6.5 HTML sitemap pages
 
-`/cs2/all-items/` (section 5 of the decisions file) lists every served item with its picture and price, the most valuable first (`?sort=name` gives A to Z), 500 links per page, self-canonical per page, linked from the game hub and footer. One such page set exists per game. It guarantees a crawl path independent of the modules.
+`/cs2/all-items/` (section 5 of the decisions file) lists every served item with its picture and price, the most valuable first (`?sort=price-low` and `?sort=name` change the order; `type`, `from`, `below` and `week` narrow it down and are `noindex`), 500 links per page, self-canonical per page, linked from the game hub and footer. One such page set exists per game. It guarantees a crawl path independent of the modules.
 
 ### 6.6 New pages and orphan detection
 

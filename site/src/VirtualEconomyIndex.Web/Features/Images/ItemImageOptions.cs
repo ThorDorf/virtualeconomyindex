@@ -32,6 +32,20 @@ public sealed class ItemImageOptions
     [Required]
     public string ScryfallExtension { get; set; } = string.Empty;
 
+    /// <summary>The host of the pictures of Pokémon and Yu-Gi-Oh! products, which makes each of them in several sizes.</summary>
+    [Required(AllowEmptyStrings = false)]
+    public string TcgPlayerBaseUrl { get; set; } = string.Empty;
+
+    /// <summary>How the address in the catalogue ends: that of the largest size.</summary>
+    [Required(AllowEmptyStrings = false)]
+    public string TcgPlayerStoredEnding { get; set; } = string.Empty;
+
+    /// <summary>The ending of the address there by width of the 4 to 3 box.</summary>
+    public Dictionary<int, string> TcgPlayerEndings { get; } = [];
+
+    /// <summary>The width in pixels of a card in the picture with each ending.</summary>
+    public Dictionary<string, int> TcgPlayerWidths { get; } = [];
+
     /// <summary>The beginnings of picture addresses that are shown as they are stored, in one file for every size. Their hosts are in <c>Security:ImageSources</c> too.</summary>
     public List<string> WholePictureBaseUrls { get; } = [];
 

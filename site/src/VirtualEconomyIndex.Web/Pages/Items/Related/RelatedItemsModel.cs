@@ -1,26 +1,25 @@
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.TradingCardBinder;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Seo.LinkModules;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.Related;
 
-/// <summary>The model of <c>_RelatedItems.cshtml</c>.</summary>
-public sealed record RelatedItemsModel(string GameSlug, string HeadingWithItems, string HeadingWithoutItems, IReadOnlyList<RelatedItemsGroup> Groups)
+/// <summary>The model of <c>_RelatedItems.cshtml</c>. <c>More</c> holds the related items that stand in no other part of the page, so that each stays linked.</summary>
+public sealed record RelatedItemsModel(string GameSlug, string HeadingWithItems, string HeadingWithoutItems, IReadOnlyList<RelatedItemsGroup> Groups, RelatedItemsLadder? Ladder, IReadOnlyList<ChoiceItem> More)
 {
-    public string Heading => Groups.Count == 0 ? HeadingWithoutItems : HeadingWithItems;
+    public string Heading => Ladder is null && Groups.Count == 0 ? HeadingWithoutItems : HeadingWithItems;
 
-    /// <summary>The same model without the items at the given addresses; a group that becomes empty is left out.</summary>
-    public RelatedItemsModel Without(IReadOnlySet<string> urls) => this with
-    {
-        Groups = Groups
-            .Select(group => group with
-            {
-                Items = group.Items.Where(item => item.Url is null || !urls.Contains(item.Url)).ToList(),
-                Cards = group.Cards.Where(pocket => pocket.Card.Url is null || !urls.Contains(pocket.Card.Url)).ToList(),
-            })
-            .Where(group => group.Items.Count > 0)
-            .ToList(),
-    };
+    /// <summary>The items that stand beside this one at the top of the page: those of the ladder.</summary>
+    public IReadOnlyList<ItemShelfEntry> Shelf => Ladder?.Steps ?? [];
 }
+
+/// <summary>The item among its likes, from cheap to expensive.</summary>
+/// <param name="Heading">The heading.</param>
+/// <param name="Steps">The items by price, this one included.</param>
+/// <param name="All">The page with all of them, or null when there is none.</param>
+public sealed record RelatedItemsLadder(string Heading, IReadOnlyList<ItemShelfEntry> Steps, LinkModuleEntry? All);
 
 /// <summary>One group of related items under its own heading.</summary>
 /// <param name="Heading">The heading.</param>

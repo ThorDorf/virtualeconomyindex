@@ -50,11 +50,11 @@ public sealed class MarketsReader(
             [.. gaps.Trades.Select(gap => ToGap(gap, isTrade: true))],
             [.. gaps.Differences.Where(gap => !traded.Contains(gap.ItemSlug)).Select(gap => ToGap(gap, isTrade: false))],
             [.. gaps.Cheapest.Select(place => (place.Name, (int)Math.Round(place.CheapestCount * 100m / gaps.ComparedCount))).Where(place => place.Item2 > 0)],
-            [.. gaps.Cheapest.Where(place => !place.IsBuyerFeeKnown).Select(place => place.Name)],
-            [.. gaps.Cheapest.Where(place => place.IsSellerFeeKnown).Select(place => place.Name)]);
+            [.. gaps.Cheapest.Where(place => !place.IsBuyerFeeKnown).Select(place => place.Name)]);
     }
 
     private MarketGap ToGap(PriceGapReadModel gap, bool isTrade) => new(
+        gap.VariantIdentifier,
         GameHubItemReader.ShortName(gap.ItemName),
         VariantLabels.Shown(gap.VariantLabel),
         gap.PagePath,

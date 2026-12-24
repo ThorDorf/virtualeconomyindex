@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Components.PriceTape;
 using VirtualEconomyIndex.Web.Features.ShareCards;
+using VirtualEconomyIndex.Web.Pages.Items.Worth;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 
 namespace VirtualEconomyIndex.Web.Pages.Home.Shell;
@@ -46,7 +47,7 @@ public sealed class HomeStageBuilder(
             .Where(move => ItemDrawing.RealPicture(move.Item.ImageSourceUrl) is { Length: > 0 } && move.Item.ItemName.Length <= options.Value.TapeNameMaximumLength)
             .OrderBy(move => move.Rank)
             .Select(move => new PriceTapeEntry(
-                ShortName(move.Item.ItemName),
+                KnownItemName.Of(move.Item.ItemName),
                 move.Item.ContainerPagePath ?? HomeModel.ItemPath(move.Game.Slug, move.Item.ItemSlug),
                 move.Item.ImageSourceUrl!,
                 formatter.FormatShortPrice(move.Item.Price, move.Game.NativeCurrencyCode),
@@ -70,7 +71,7 @@ public sealed class HomeStageBuilder(
         {
             var items = (await marketMapQuery.GetAsync(game.Slug, options.Value.BudgetCandidateCount, cancellationToken))
                 .Where(item => ItemDrawing.RealPicture(item.ImageSourceUrl) is { Length: > 0 }
-                    && ShortName(item.Name).Length <= options.Value.BudgetNameMaximumLength
+                    && KnownItemName.Of(item.Name).Length <= options.Value.BudgetNameMaximumLength
                     && item.Price.Amount >= options.Value.BudgetMinimumPrice)
                 .ToList();
             var chosen = SpreadOverPrices(items);
@@ -81,7 +82,7 @@ public sealed class HomeStageBuilder(
 
             var shown = chosen.LastOrDefault(item => item.Price.Amount <= options.Value.BudgetStartAmount);
             result.Add(new HomeBudgetGame(game.Name, [.. chosen.Select(item => new HomeBudgetItem(
-                ShortName(item.Name),
+                KnownItemName.Of(item.Name),
                 item.PagePath,
                 item.ImageSourceUrl!,
                 item.Price.Amount,
@@ -112,7 +113,7 @@ public sealed class HomeStageBuilder(
         var moved = days.Count > DaysInWeek && lowest > 0m && highest / lowest >= options.Value.LineMinimumRatio;
         var weekAgo = days.Count > DaysInWeek ? days[^(DaysInWeek + 1)] : 0m;
         return new HomeStar(
-            ShortName(showpiece.ItemName),
+            KnownItemName.Of(showpiece.ItemName),
             showpiece.IsItemPageServed ? HomeModel.ItemPath(showpiece.GameSlug, showpiece.ItemSlug) : HomeModel.GameHubPath(showpiece.GameSlug),
             picture,
             formatter.FormatPrice(showpiece.Price, showpiece.CurrencyCode),
@@ -136,8 +137,4 @@ public sealed class HomeStageBuilder(
 
         return days;
     }
-
-    /// <summary>"Latias &amp; Latios GX (Alternate Full Art) 170/181" is known as "Latias &amp; Latios GX", and "AWP | Dragon Lore" as "AWP Dragon Lore".</summary>
-    private static string ShortName(string name) =>
-        (name.IndexOf(" (", StringComparison.Ordinal) is > 0 and var end ? name[..end] : name).Replace(" | ", " ", StringComparison.Ordinal);
 }

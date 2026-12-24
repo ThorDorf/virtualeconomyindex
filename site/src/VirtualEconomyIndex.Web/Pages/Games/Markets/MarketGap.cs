@@ -1,6 +1,7 @@
 namespace VirtualEconomyIndex.Web.Pages.Games.Markets;
 
 /// <summary>One item that costs less on one marketplace than on another, as it is printed.</summary>
+/// <param name="VariantIdentifier">The variant whose prices are compared.</param>
 /// <param name="Name">Its name, in words.</param>
 /// <param name="Detail">Its condition, or null.</param>
 /// <param name="Path">Its page.</param>
@@ -15,6 +16,7 @@ namespace VirtualEconomyIndex.Web.Pages.Games.Markets;
 /// <param name="Gap">The difference.</param>
 /// <param name="IsTrade">Whether the difference is what is left after the fee of the seller.</param>
 public sealed record MarketGap(
+    int VariantIdentifier,
     string Name,
     string? Detail,
     string Path,
