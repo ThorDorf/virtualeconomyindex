@@ -16,6 +16,7 @@ else
 {
     <require-style name="price-game" />
     <require-style name="daily-game" />
+    <require-style name="play-overview" />
     <require-script name="copy-link" />
     <require-script name="daily-game" />
     <require-script name="price-game" />
@@ -112,8 +113,14 @@ else
             </div>
         </div>
     </section>
-    <div id="play-more" class="price-game-more">
-        <partial name="~/Pages/Play/MySteamItems/_MySteamItemsInvite.cshtml" />
-        <partial name="_HigherOrLowerOtherGames" model="Model" />
+    <div id="play-more">
+        @if (Model.OtherEconomies.Count > 0)
+        {
+            <nav class="play-more" aria-labelledby="other-games-heading">
+                <h2 id="other-games-heading">@text["OtherGamesHeading"]</h2>
+                <partial name="~/Pages/Play/Overview/_PlayEconomies.cshtml" model="Model.OtherEconomies" />
+                <a class="price-game__button" href="@VirtualEconomyIndex.Web.Pages.Play.Overview.PlayOverviewModel.PagePath">@text["AllGames"]</a>
+            </nav>
+        }
     </div>
 }

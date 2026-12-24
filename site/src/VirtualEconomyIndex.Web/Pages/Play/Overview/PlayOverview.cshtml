@@ -1,0 +1,45 @@
+@page "/play/"
+@model VirtualEconomyIndex.Web.Pages.Play.Overview.PlayOverviewModel
+@{
+    var text = Model.Text;
+}
+<require-style name="price-game" />
+<require-style name="play-overview" />
+<section class="play-overview" aria-labelledby="play-heading">
+    <header class="play-overview__head">
+        <h1 id="play-heading">@text["Name"]</h1>
+        <p>@text["Lead"]</p>
+    </header>
+    <ul class="play-overview__games">
+        @foreach (var tile in Model.Tiles)
+        {
+            <li>
+                <a class="play-tile" href="@tile.Path">
+                    <span class="play-tile__sides play-tile__sides--@tile.Sides.Count">
+                        @foreach (var side in tile.Sides)
+                        {
+                            <span class="price-game__panel play-tile__side" data-item-tint="@side.Hue">
+                                @foreach (var picture in side.Pictures)
+                                {
+                                    <partial name="~/Pages/Play/HigherOrLower/_HigherOrLowerPicture.cshtml" model="picture" />
+                                }
+                            </span>
+                        }
+                    </span>
+                    <span class="play-tile__text">
+                        <strong>@text[tile.Key + "Name"]</strong>
+                        <span>@text[tile.Key + "Question"]</span>
+                    </span>
+                    <span class="price-game__button">@text[tile.Key == "LiveExchange" ? "Watch" : "Play"]</span>
+                </a>
+            </li>
+        }
+    </ul>
+    @if (Model.Economies.Count > 1)
+    {
+        <nav class="play-more" aria-labelledby="economies-heading">
+            <h2 id="economies-heading">@text["Economies"]</h2>
+            <partial name="_PlayEconomies" model="Model.Economies" />
+        </nav>
+    }
+</section>

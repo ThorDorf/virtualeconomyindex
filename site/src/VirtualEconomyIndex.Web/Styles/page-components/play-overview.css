@@ -1,0 +1,273 @@
+/*
+  PlayOverview: every game to play as a stage of its own, with the items of its first question of today in their light
+  (price-game.css). The whole stage is the link; the white button says so.
+*/
+.page:has(.play-overview, .play-more) {
+  max-width: none;
+  padding: 0;
+}
+
+.play-overview,
+.play-more {
+  --game-ink: #fff;
+  --game-button: #fff;
+  --game-button-edge: #b9bcc9;
+  --game-button-ink: #111318;
+
+  background: #0c0e16;
+  color: #fff;
+}
+
+.play-overview ul,
+.play-more ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.play-overview__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 20px;
+  padding: 18px 16px;
+}
+
+.play-overview__head h1 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(2.5rem, 4.4vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+
+.play-overview__head p {
+  margin: 0;
+  color: rgb(255 255 255 / 0.74);
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.play-overview__games {
+  display: grid;
+  gap: 4px;
+}
+
+.play-tile {
+  position: relative;
+  display: grid;
+  height: 264px;
+  overflow: hidden;
+  color: #fff;
+  text-decoration: none;
+}
+
+.play-tile__sides {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+/* The words stand on a floor of shade, the same under every colour. */
+.play-tile::after {
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.62) 62%);
+  content: "";
+}
+
+.play-tile__side.price-game__panel {
+  --game-light-height: 36%;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 18px 14px 104px;
+}
+
+.play-tile__sides--4 .play-tile__side {
+  padding-inline: 8px;
+}
+
+.play-tile .price-game__picture {
+  transition: scale 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.play-tile__text {
+  z-index: 1;
+  align-self: end;
+  display: grid;
+  gap: 3px;
+  padding: 0 130px 22px 18px;
+}
+
+.play-tile__text strong {
+  font-size: clamp(1.625rem, 2.5vw, 2.375rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.play-tile__text span {
+  font-size: clamp(1rem, 1.3vw, 1.1875rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.play-tile .price-game__button {
+  position: absolute;
+  inset: auto 18px 24px auto;
+  z-index: 1;
+  height: 52px;
+  padding-inline: 28px;
+}
+
+.play-tile:active .price-game__button {
+  translate: 0 4px;
+  box-shadow: 0 0 0 var(--game-button-edge);
+}
+
+.play-tile:focus-visible,
+.play-economies a:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: -6px;
+}
+
+.play-more {
+  padding: 48px 16px 64px;
+}
+
+.play-more .price-game__button {
+  margin-block-start: 36px;
+  padding-inline: 32px;
+}
+
+.play-more h2 {
+  margin: 0 0 24px;
+  color: inherit;
+  font-size: clamp(1.625rem, 3vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.play-more .play-economies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 22px 12px;
+}
+
+.play-economies a {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.play-economies__face {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  padding: 10px;
+  overflow: hidden;
+  border-radius: 23%;
+  background: radial-gradient(circle at 50% 40%, oklch(0.8 0.12 var(--tint-hue)), oklch(0.5 0.13 var(--tint-hue)));
+  transition: scale 200ms;
+}
+
+.play-economies .play-economies__face .item-image {
+  width: 100%;
+  height: 100%;
+  background: none;
+  object-fit: contain;
+}
+
+.play-economies__face--filled {
+  padding: 0;
+}
+
+.play-economies .play-economies__face--filled .item-image {
+  object-fit: cover;
+}
+
+@media (hover: hover) {
+  .play-tile:hover,
+  .play-economies a:hover {
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .play-tile:hover .price-game__picture,
+  .play-economies a:hover .play-economies__face {
+    scale: 1.07;
+  }
+}
+
+/* Two large stages, then three: all games on one screen. */
+@media (min-width: 50rem) {
+  .play-overview__head {
+    padding: 22px 32px;
+  }
+
+  .play-overview__games {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .play-overview__games li {
+    grid-column: span 2;
+  }
+
+  .play-overview__games li:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+
+  .play-tile {
+    height: clamp(300px, calc(50svh - 92px), 460px);
+  }
+
+  .play-tile__side.price-game__panel {
+    padding: 28px 24px 112px;
+  }
+
+  .play-tile__text {
+    padding: 0 160px 28px 32px;
+  }
+
+  .play-tile .price-game__button {
+    inset: auto 32px 32px auto;
+    height: 56px;
+  }
+
+  .play-more {
+    padding: 72px 32px 96px;
+  }
+
+  .play-economies {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  .play-economies__face {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-overview *,
+  .play-more * {
+    transition: none;
+  }
+}

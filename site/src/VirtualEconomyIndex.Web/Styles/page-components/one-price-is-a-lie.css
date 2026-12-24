@@ -124,7 +124,7 @@
 }
 
 .one-price-is-a-lie .this-or-that__pair--taken .this-or-that__tags {
-  inset: 10px auto auto 10px;
+  inset: 10px 10px auto;
 }
 
 .one-price-is-a-lie__shown {
@@ -149,8 +149,8 @@
     padding-block-start: 64px;
   }
 
-  .one-price-is-a-lie .this-or-that__pair--taken .price-game__panel:first-of-type .this-or-that__tags {
-    inset-block-start: 60px;
+  .one-price-is-a-lie .this-or-that__pair--taken .this-or-that__tags {
+    inset-block-start: 20px;
   }
 }
 

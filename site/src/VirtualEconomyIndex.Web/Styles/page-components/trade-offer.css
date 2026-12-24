@@ -213,6 +213,21 @@
   background: var(--game-mark-right);
 }
 
+@media (max-aspect-ratio: 1/1) {
+  .price-game__result:has(.trade-offer__winnings) h2 {
+    font-size: 4rem;
+  }
+
+  .price-game__result .trade-offer__winnings {
+    margin-block: -2px 14px;
+    padding-block: 5px;
+  }
+
+  .price-game__result:has(.trade-offer__winnings) .price-game__tomorrow {
+    height: 22.75rem;
+  }
+}
+
 .price-game__score .trade-offer__winnings--lost {
   background: var(--game-mark-wrong);
 }
