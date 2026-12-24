@@ -353,8 +353,13 @@ body:has(.home-stage) {
 */
 @media (width < 50rem) {
   .home-stage:has(.home-games) {
-    grid-template-rows: 40px minmax(290px, auto) auto;
+    grid-template-rows: 40px minmax(316px, auto) auto;
     min-height: 0;
+  }
+
+  /* The line stays below the change of the price. */
+  .home-stage:has(.home-games) .home-line {
+    height: 24%;
   }
 }
 
