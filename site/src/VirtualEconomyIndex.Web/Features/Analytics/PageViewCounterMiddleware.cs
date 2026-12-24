@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
+using VirtualEconomyIndex.Web.Features.SecurityHeaders;
 using VirtualEconomyIndex.Web.Features.WarmUp;
 
 namespace VirtualEconomyIndex.Web.Features.Analytics;
@@ -16,6 +17,7 @@ public sealed class PageViewCounterMiddleware(
     VisitSourceReader sourceReader,
     PageViewCounterFlusher flusher,
     IOptions<PageViewCounterOptions> options,
+    IOptions<SecurityHeadersOptions> securityOptions,
     TimeProvider timeProvider)
 {
     public const string HtmlContentTypePrefix = "text/html";
@@ -42,7 +44,7 @@ public sealed class PageViewCounterMiddleware(
             store.Add(today, PageViewCounterFlusher.SourceKey, 1);
         }
 
-        foreach (var key in VisitEstimator.KeysOf(context, visitorCheck, sourceReader))
+        foreach (var key in VisitEstimator.KeysOf(context, visitorCheck, sourceReader, securityOptions.Value.Frames))
         {
             store.Add(today, key, 1);
         }

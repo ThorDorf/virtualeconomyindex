@@ -7,7 +7,8 @@ public sealed record SecurityHeaderValues(
     string ReferrerPolicy,
     string PermissionsPolicy,
     string ContentSecurityPolicy,
-    string AdvertisingContentSecurityPolicy)
+    string AdvertisingContentSecurityPolicy,
+    string FramedContentSecurityPolicy)
 {
     public static SecurityHeaderValues Create(SecurityHeadersOptions options, bool advertisingEnabled, bool analyticsEnabled = false)
     {
@@ -19,6 +20,7 @@ public sealed record SecurityHeaderValues(
             options.ReferrerPolicy,
             options.PermissionsPolicy,
             ContentSecurityPolicyBuilder.Build(options, advertisingEnabled: false, analyticsEnabled),
-            ContentSecurityPolicyBuilder.Build(options, advertisingEnabled, analyticsEnabled));
+            ContentSecurityPolicyBuilder.Build(options, advertisingEnabled, analyticsEnabled),
+            ContentSecurityPolicyBuilder.Build(options, advertisingEnabled, analyticsEnabled, mayBeFramed: true));
     }
 }
