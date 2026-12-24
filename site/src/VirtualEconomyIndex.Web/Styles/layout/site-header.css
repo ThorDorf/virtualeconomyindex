@@ -8,7 +8,10 @@
 .foot-bar {
   --color-canvas: oklch(0.155 0.035 var(--light-hue));
   --color-raised: rgb(255 255 255 / 0.13);
+  --color-surface: oklch(0.21 0.04 var(--light-hue));
   --color-overlay: oklch(0.25 0.05 var(--light-hue));
+  --color-gain: #7ff0ad;
+  --color-loss: #ffaaa0;
   --color-ink: #fff;
   --color-ink-secondary: rgb(255 255 255 / 0.76);
   --color-ink-muted: rgb(255 255 255 / 0.7);
