@@ -8,7 +8,7 @@ using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Games.Markets;
 using VirtualEconomyIndex.Web.Pages.Marketplaces.Profile;
 using VirtualEconomyIndex.Web.Pages.Movers.Overview;
-using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
+using VirtualEconomyIndex.Web.Pages.Play.Overview;
 
 namespace VirtualEconomyIndex.Web.Components.SiteHeader;
 
@@ -143,7 +143,7 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
         var markets = PageInPlaceOf(MarketsPaths.Section, gamePages) is { } ofGame
             ? new SiteHeaderLink(localizer["Markets"].Value, ofGame.Path, IsInSectionOf(ofGame, requestPath), IconNames.Scale)
             : LinkTo("Markets", MarketplaceProfileModel.MarketplaceListPath, IconNames.Scale);
-        var play = LinkTo("Play", HigherOrLowerPaths.Default, IconNames.Gamepad);
+        var play = LinkTo("Play", PlayOverviewModel.PagePath, IconNames.Gamepad);
         if (hub is null || database is null)
         {
             return [.. new[] { movers, hub is null ? markets : null, play }.OfType<SiteHeaderLink>()];
@@ -182,7 +182,7 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
 
         bool IsInTheBar(string? sitePath) => sitePath switch
         {
-            MarketsPaths.Section or HigherOrLowerPaths.Default => true,
+            MarketsPaths.Section or PlayOverviewModel.PagePath => true,
             MoversOverviewModel.PagePath => !hasMarkets,
             _ => false,
         };

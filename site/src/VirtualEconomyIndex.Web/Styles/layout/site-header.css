@@ -16,7 +16,7 @@
 }
 
 /* A page that opens with a stage: the bar stands on it. The stages leave this much room at their top. */
-body:has(:is(.home-stage, .database__head, .markets__lead, .item-front, .price-game)) {
+body:has(:is(.home-stage, .database__head, .markets__lead, .item-front, .price-game, .play-overview)) {
   --header-room: var(--header-height);
 
   & :is(.site-header, .foot-bar) {
@@ -79,7 +79,7 @@ body:has(.price-tape) {
   background: rgb(0 0 0 / 0.5);
 }
 
-body:has(:is(.home-stage, .database__head, .markets__lead, .item-front, .price-game)) .site-header::before {
+body:has(:is(.home-stage, .database__head, .markets__lead, .item-front, .price-game, .play-overview)) .site-header::before {
   opacity: 0;
   transition: opacity var(--duration-base) var(--ease-standard);
 }

@@ -11,10 +11,11 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob.Evidence;
 /// <item>Sales that several people paid outweigh fewer than three sellers who ask a multiple of them, at any price.</item>
 /// <item>Where the game says so, the only copy of the only seller is no price, and neither is what the only seller left asks after a
 /// cheaper offer was sold. Marketplaces on which bots offer the same item count as one seller.</item>
+/// <item>Items that differ only in colour cost about the same. What one or two sellers ask far above the other colours is no price.</item>
 /// <item>A jump that only one marketplace shows waits for a second reading. Until then the last good price stays.</item>
 /// </list>
 /// </summary>
-public sealed class PriceEvidenceFilter(IPriceEvidenceStore store, IOptions<PriceEvidenceOptions> options)
+public sealed class PriceEvidenceFilter(IPriceEvidenceStore store, IOptions<PriceEvidenceOptions> options, IOptions<ReferencePriceJobOptions> jobOptions)
 {
     /// <summary>The rows of <paramref name="rows"/> to write; a row that is left out keeps what is stored.</summary>
     /// <param name="rows">The new prices of a batch, in ascending order of the variant.</param>
@@ -64,6 +65,7 @@ public sealed class PriceEvidenceFilter(IPriceEvidenceStore store, IOptions<Pric
                 && IsContradicted(row, variant, asksByVariant[row.VariantIdentifier], MedianSale(row), settings)))
             .Select(row => row.VariantIdentifier)
             .ToHashSet();
+        withoutEvidence.UnionWith(await FarAboveSimilarItemsAsync(rows, variants, asksByVariant, MedianSale, settings, cancellationToken).ConfigureAwait(false));
 
         var kept = new List<ReferencePriceRow>(rows.Count);
         foreach (var row in rows)
@@ -166,6 +168,59 @@ public sealed class PriceEvidenceFilter(IPriceEvidenceStore store, IOptions<Pric
             ? row.Price <= soldFor * settings.EvidenceFactor
             : offerCount > 1;
     }
+
+    /// <summary>
+    /// The variants priced far above the others of their group. The group is compared by its cheapest asks, not by our prices, so that a price
+    /// taken away here does not change the comparison of the next run.
+    /// </summary>
+    private async Task<IReadOnlyCollection<int>> FarAboveSimilarItemsAsync(
+        IReadOnlyList<ReferencePriceRow> rows,
+        IReadOnlyDictionary<int, PriceEvidenceVariant> variants,
+        ILookup<int, ReferencePriceAskRow> asksByVariant,
+        Func<ReferencePriceRow, decimal?> medianSale,
+        PriceEvidenceOptions settings,
+        CancellationToken cancellationToken)
+    {
+        var found = new List<int>();
+        foreach (var (gameSlug, game) in settings.Games)
+        {
+            foreach (var (nameStart, similar) in game.SimilarItems)
+            {
+                var candidates = rows
+                    .Where(row => row.Price >= similar.MinimumPrice
+                        && variants.TryGetValue(row.VariantIdentifier, out var variant)
+                        && variant.GameSlug == gameSlug
+                        && variant.MarketHashName?.StartsWith(nameStart, StringComparison.Ordinal) == true
+                        && CountOffers(row, asksByVariant[row.VariantIdentifier]) < settings.OffersOutweighSales
+                        && !HasBuyOrderNear(row, asksByVariant[row.VariantIdentifier], settings)
+                        && !((medianSale(row) ?? KnownSale(variant, game)) * settings.EvidenceFactor >= row.Price))
+                    .ToList();
+                if (candidates.Count == 0)
+                {
+                    continue;
+                }
+
+                var oldestSeenAtUtc = candidates[0].CalculatedAtUtc.AddMinutes(-jobOptions.Value.MaximumAgeMinutes);
+                var groups = (await store.ReadCheapestAsksAsync(gameSlug, nameStart, oldestSeenAtUtc, cancellationToken).ConfigureAwait(false))
+                    .ToLookup(ask => GroupName(ask.Key));
+                foreach (var row in candidates)
+                {
+                    var name = variants[row.VariantIdentifier].MarketHashName!;
+                    var others = groups[GroupName(name)].Where(ask => ask.Key != name).Select(ask => ask.Value).Order().ToList();
+                    if (others.Count >= similar.MinimumOthers && row.Price > others[others.Count / 2] * similar.MaximumFactor)
+                    {
+                        found.Add(row.VariantIdentifier);
+                    }
+                }
+            }
+        }
+
+        return found;
+    }
+
+    /// <summary>The name without the words between the last brackets: "Sealed Graffiti | Rly (Blood Red)" and "(Princess Pink)" are one group.</summary>
+    private static string GroupName(string marketHashName) =>
+        marketHashName.LastIndexOf(" (", StringComparison.Ordinal) is > 0 and var end ? marketHashName[..end] : marketHashName;
 
     private static ReferencePriceRow WithoutPrice(ReferencePriceRow row) => row with
     {

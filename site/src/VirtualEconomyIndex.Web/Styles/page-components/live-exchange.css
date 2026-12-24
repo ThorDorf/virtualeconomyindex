@@ -1,31 +1,29 @@
 /*
-  LiveExchange: what players sell right now passes by over one flat colour, larger the more it costs. Without the script, and for
+  LiveExchange: what players sell right now passes by through the light of gold, larger the more it costs. Without the script, and for
   someone who wants less motion, the same sales stand still in a grid that scrolls.
 */
 
-.live-exchange {
-  --live-ink: #17171a;
-  --live-ground: #ffcf5c;
+.live-exchange,
+.live-band {
+  /* The gold of the coins, the same in the light and the dark theme. */
+  --live-hue: 78;
+  --live-ground:
+    radial-gradient(ellipse 60% 62% at 50% 42%, oklch(0.8 0.15 var(--live-hue)), oklch(0.56 0.128 var(--live-hue)) 46%, transparent),
+    oklch(0.28 0.07 var(--live-hue));
+}
 
+.live-exchange {
+  /* The height of the bar of the site. */
+  --bar: var(--header-height);
+
+  position: relative;
   display: grid;
-  grid-template-rows: 52px minmax(0, 1fr) auto;
-  height: calc(100vh - 109px - var(--foot-inset, 0px));
-  height: calc(100svh - 109px - var(--foot-inset, 0px)); /* the header and the pages of the game */
+  grid-template-rows: 64px minmax(0, 1fr) auto;
+  height: calc(100vh - var(--bar) - var(--foot-inset, 0px));
+  height: calc(100svh - var(--bar) - var(--foot-inset, 0px));
   min-height: 26rem;
   background: var(--live-ground);
-  color: var(--live-ink);
-}
-
-[data-theme="dark"] .live-exchange,
-[data-theme="dark"] .live-band {
-  --live-ground: #e3b03a;
-}
-
-@media (prefers-color-scheme: dark) {
-  [data-theme="system"] .live-exchange,
-  [data-theme="system"] .live-band {
-    --live-ground: #e3b03a;
-  }
+  color: #fff;
 }
 
 .page:has(.live-exchange) {
@@ -39,7 +37,7 @@
 }
 
 body:has(.consent-banner:not([hidden])) .live-exchange {
-  height: calc(100svh - 109px - 9.5rem);
+  height: calc(100svh - var(--bar) - 9.5rem);
 }
 
 .live-exchange__bar {
@@ -53,31 +51,53 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
 .live-exchange__heading {
   margin: 0;
   color: inherit;
-  font-size: 1rem;
-  font-weight: 650;
+  font-size: clamp(1.0625rem, 1.7vw, 1.5rem);
+  font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.03em;
 }
 
 .live-exchange__sound {
-  min-height: 44px;
-  padding-inline: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding-inline: 22px;
   border: 0;
   border-radius: 99px;
-  box-shadow: inset 0 0 0 1.5px var(--live-ink);
-  background: none;
-  color: inherit;
-  font-weight: 600;
+  background: #fff;
+  box-shadow: 0 4px 0 #d8c9a3, 0 12px 24px rgb(0 0 0 / 0.3);
+  color: #111318;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   cursor: pointer;
+  transition: translate 120ms, box-shadow 120ms;
+}
+
+.live-exchange__sound:active {
+  translate: 0 4px;
+  box-shadow: 0 0 0 #d8c9a3;
 }
 
 .live-exchange__sound[hidden] {
   display: none;
 }
 
-.live-exchange__sound[aria-pressed="true"] {
-  background: var(--live-ink);
-  color: #fff;
+.live-exchange__sound svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.live-exchange__sound[aria-pressed="false"] .live-exchange__waves,
+.live-exchange__sound[aria-pressed="true"] .live-exchange__silent {
+  display: none;
 }
 
 .live-exchange__field {
@@ -114,7 +134,7 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   height: var(--live-size, 80px);
   margin-block-end: 6px;
   object-fit: contain;
-  filter: drop-shadow(0 8px 10px rgb(122 82 0 / 25%));
+  filter: drop-shadow(0 12px 10px rgb(0 0 0 / 45%));
 }
 
 .live-exchange__field strong {
@@ -126,9 +146,9 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
 
 .live-exchange__total {
   margin: 0;
-  padding: 12px 16px 14px;
-  background: var(--live-ink);
-  color: #fff;
+  padding: 14px 16px 18px;
+  background: rgb(0 0 0 / 0.42);
+  font-weight: 600;
   text-align: center;
 }
 
@@ -157,7 +177,7 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   display: block;
   width: 8.25rem;
   translate: -50% -50%;
-  animation: live-exchange-pass 5.6s both;
+  animation: live-exchange-pass 8s both;
 }
 
 .live-exchange[data-ready] li[data-shown="large"] {
@@ -188,14 +208,20 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   100% { opacity: 0; scale: 0.96; }
 }
 
+@media (min-width: 64rem) {
+  .live-exchange {
+    --bar: var(--header-height);
+  }
+}
+
 @media (min-width: 50rem) {
   .live-exchange[data-ready] li[data-shown]:not([data-shown="large"]) {
     width: 12.25rem;
-    animation-duration: 9s;
+    animation-duration: 13s;
   }
 
   .live-exchange__field a {
-    font-size: 1.125rem;
+    font-size: 1.25rem;
   }
 }
 
@@ -224,8 +250,6 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
 
 /* The band on the start page of the game. */
 .live-band {
-  --live-ground: #ffcf5c;
-
   display: grid;
   grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
   align-items: center;
@@ -233,7 +257,7 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   padding: 24px;
   border-radius: 28px;
   background: var(--live-ground);
-  color: #17171a;
+  color: #fff;
   text-decoration: none;
 }
 
@@ -256,7 +280,7 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   justify-self: start;
   padding: 12px 24px;
   border-radius: 99px;
-  background: #17171a;
-  color: #fff;
-  font-weight: 600;
+  background: #fff;
+  color: #111318;
+  font-weight: 700;
 }

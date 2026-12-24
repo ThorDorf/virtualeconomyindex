@@ -12,7 +12,7 @@
   <data name="AddressLabel" xml:space="preserve"><value>Your email address</value></data>
   <data name="Save" xml:space="preserve"><value>Save and send one now</value></data>
   <data name="Stop" xml:space="preserve"><value>Stop the emails</value></data>
-  <data name="Saved" xml:space="preserve"><value>Saved. The first email is on its way.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved. One email is on its way.</value></data>
   <data name="Stopped" xml:space="preserve"><value>No more morning emails.</value></data>
   <data name="NotAnAddress" xml:space="preserve"><value>That is not an email address.</value></data>
   <data name="GraphLabel" xml:space="preserve"><value>Visits of the last {0} days</value></data>

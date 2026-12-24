@@ -18,6 +18,12 @@
   margin-block: calc(var(--spacing) * 2) 0;
 }
 
+.code-example__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 6);
+}
+
 .code-example pre,
 .code-answer {
   max-width: 100%;

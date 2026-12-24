@@ -48,7 +48,60 @@ public static class FreeDataExamples
             row.innerHTML = `<span>${data.name}</span><b>${price ? "$" + price.amount.toFixed(2) : "No price"}</b>`;
           }
         </script>
-        """);
+        """, FreeDataExampleFiles.BoardPath, OpensInBrowser: true);
+
+    /// <summary>
+    /// A Discord message with a few prices and how far each moved since the last run. Without a webhook it prints the message,
+    /// so it can be tried at once. It names itself because Discord refuses the name Python sends by default.
+    /// </summary>
+    public static CodeExample DiscordMessage(string baseAddress, string publicOrigin) => new("discord-message", "discord.py", "DiscordNote", $$"""
+        import json
+        from pathlib import Path
+        from urllib.error import HTTPError
+        from urllib.request import Request, urlopen
+
+        WEBHOOK = ""  # Discord: channel settings, Integrations, Webhooks, Copy Webhook URL
+        ITEMS = [
+            ("ak-47-redline", "field-tested"),
+            ("awp-asiimov", "battle-scarred"),
+            ("kilowatt-case", "standard"),
+        ]
+
+
+        def call(address, message=None):
+            headers = {"Content-Type": "application/json", "User-Agent": "price-message/1.0"}
+            body = json.dumps(message).encode() if message else None
+            try:
+                return urlopen(Request(address, body, headers)).read()
+            except HTTPError as problem:
+                raise SystemExit(problem.read().decode())
+
+
+        memory = Path(__file__).with_name("last-prices.json")
+        last = json.loads(memory.read_text()) if memory.exists() else {}
+        lines = []
+        for item, variant in ITEMS:
+            data = json.loads(call(f"{{baseAddress}}/games/cs2/items/{item}"))["data"]
+            version = next((each for each in data["variants"] if each["slug"] == variant), None)
+            if not version or not version["referencePrice"]:
+                lines.append(f"{data['name']}: no price for {variant}")
+                continue
+
+            price = version["referencePrice"]["amount"]
+            name = data["name"] if variant == "standard" else f"{data['name']} ({version['name']})"
+            line = f"[{name}]({data['pageAddress']}) **${price:,.2f}**"
+            change = round(price - last.get(f"{item}/{variant}", price), 2)
+            lines.append(f"{line} ({change:+,.2f})" if change else line)
+            last[f"{item}/{variant}"] = price
+
+        text = "\n".join(lines)
+        if WEBHOOK:
+            footer = {"text": "Prices: {{new Uri(publicOrigin).Host}}"}
+            call(WEBHOOK, {"embeds": [{"title": "CS2 prices", "description": text, "footer": footer}]})
+        else:
+            print(text)
+        memory.write_text(json.dumps(last))
+        """, FreeDataExampleFiles.DiscordPath);
 
     private static string Python(string baseAddress, string key) => $$"""
         import json

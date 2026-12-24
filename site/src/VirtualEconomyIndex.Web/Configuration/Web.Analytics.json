@@ -60,6 +60,7 @@
     },
     "MorningEmail": {
       "SendAtUtc": "05:30",
+      "RepeatAfterMinutes": 5,
       "Rows": 8,
       "AddressFile": "App_Data/morning-email.json"
     }

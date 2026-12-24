@@ -12,6 +12,7 @@ using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Containers.Case;
@@ -26,6 +27,7 @@ public sealed class CasePageBodyBuilder(
     IDisplayFormatter formatter,
     IStringLocalizer<CaseModel> text,
     IOptions<CasePageOptions> options,
+    IOptions<ItemPageOptions> itemOptions,
     IItemPictureColour pictureColour)
 {
     /// <summary>The path of the case page.</summary>
@@ -79,6 +81,11 @@ public sealed class CasePageBodyBuilder(
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath);
     }
 
+    private string PriceNote(decimal price, decimal? cheapestPrice) =>
+        Saving.Percent(price, cheapestPrice, itemOptions.Value.MinimumSavingPercent) is { } saving
+            ? text["PriceBasisWithSaving", saving].Value
+            : text["PriceBasis"].Value;
+
     private StageContent BuildStage(
         CasePageContext context,
         IReadOnlyList<RenderedPageSection> sections,
@@ -92,7 +99,7 @@ public sealed class CasePageBodyBuilder(
         var hasLine = PeriodChange.IsLine(history?.Series);
         var note = reference is null
             ? text["NoPrice"].Value
-            : hasCurrentPrice ? text["PriceBasis"].Value : text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
+            : hasCurrentPrice ? PriceNote(reference.Amount, context.Comparison?.Rows.Min(row => (decimal?)row.ListedAsk.Amount)) : text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
 
         return new StageContent(
             Name: heading,

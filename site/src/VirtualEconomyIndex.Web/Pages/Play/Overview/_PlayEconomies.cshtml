@@ -1,0 +1,12 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Play.Overview.PlayEconomy>
+<ul class="play-economies">
+    @foreach (var economy in Model)
+    {
+        <li>
+            <a href="@economy.Path">
+                <span class="play-economies__face@(economy.Face.FillsTile ? " play-economies__face--filled" : null)" data-item-tint="@economy.Face.Tint"><item-image image-key="@economy.Face.ImageKey" alt="" size="256" /></span>
+                @economy.Name
+            </a>
+        </li>
+    }
+</ul>
