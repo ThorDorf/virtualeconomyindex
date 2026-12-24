@@ -4,13 +4,21 @@
 */
 
 .price-game {
-  --game-ink: #17171a;
-  --game-lightness: 0.85;
-  --game-right: oklch(0.82 0.19 150);
-  --game-wrong: oklch(0.7 0.19 25);
-  --game-mark-right: #0b7a3b;
-  --game-mark-wrong: #c8232c;
-  --game-bar: 52px;
+  /* The same in the light and the dark theme: the items stand in the light of their own colour, words and buttons are white. */
+  --color-ink: #fff;
+  --color-ink-secondary: rgb(255 255 255 / 0.74);
+  --color-canvas: #0c0e16;
+  --color-surface: rgb(255 255 255 / 0.16);
+  --color-focus: #fff;
+  --game-ink: #fff;
+  --game-button: #fff;
+  --game-button-edge: #b9bcc9;
+  --game-button-ink: #111318;
+  --game-right: 150;
+  --game-wrong: 22;
+  --game-mark-right: #0b8f45;
+  --game-mark-wrong: #d92f38;
+  --game-bar: 68px;
 
   position: relative;
   display: grid;
@@ -18,27 +26,15 @@
   height: calc(100vh - 56px - var(--foot-inset, 0px));
   height: calc(100svh - 56px - var(--foot-inset, 0px));
   min-height: 19rem;
-}
-
-[data-theme="dark"] .price-game {
-  --game-lightness: 0.74;
-  --game-right: oklch(0.74 0.19 150);
-  --game-wrong: oklch(0.65 0.2 25);
-}
-
-@media (prefers-color-scheme: dark) {
-  [data-theme="system"] .price-game {
-    --game-lightness: 0.74;
-    --game-right: oklch(0.74 0.19 150);
-    --game-wrong: oklch(0.65 0.2 25);
-  }
+  background: var(--color-canvas);
+  color: #fff;
 }
 
 [data-change-palette="blue-orange"] .price-game {
-  --game-right: #56b4e9;
-  --game-wrong: #f0883e;
-  --game-mark-right: #005f99;
-  --game-mark-wrong: #a84300;
+  --game-right: 240;
+  --game-wrong: 55;
+  --game-mark-right: #0072b8;
+  --game-mark-wrong: #b84a00;
 }
 
 /* Without the script every question is a page: it answers taps at once, without fading over from the last one. */
@@ -58,10 +54,11 @@ body:has(.consent-banner:not([hidden])) .price-game {
 }
 
 .price-game__bar {
-  display: flex;
+  display: grid;
+  grid-template: auto auto / minmax(0, 1fr) auto;
+  align-content: center;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   padding-inline: 16px;
 }
 
@@ -87,6 +84,7 @@ body:has(.consent-banner:not([hidden])) .price-game {
 }
 
 .price-game__marks {
+  grid-column: 1 / -1;
   display: flex;
   gap: 4px;
   margin: 0;
@@ -99,35 +97,59 @@ body:has(.consent-banner:not([hidden])) .price-game {
   place-items: center;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px currentcolor;
-  opacity: 0.4;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.24);
+  color: #fff;
 }
 
 .price-game__mark--now {
-  box-shadow: inset 0 0 0 2.5px currentcolor;
-  opacity: 1;
+  background: #fff;
 }
 
 .price-game__mark--right,
 .price-game__mark--wrong {
   background: var(--game-mark-right);
-  box-shadow: none;
-  color: #fff;
-  opacity: 1;
 }
 
 .price-game__mark--wrong {
   background: var(--game-mark-wrong);
 }
 
-.price-game__mark svg * {
-  stroke-width: 3.5;
+.price-game__marks .price-game__mark {
+  flex: 1;
 }
 
-.price-game__mark svg {
+.price-game__mark:not(.price-game__mark--right) .price-game__sign--right,
+.price-game__mark:not(.price-game__mark--wrong) .price-game__sign--wrong {
+  display: none;
+}
+
+/* What the round has brought so far. */
+.price-game__purse {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.price-game__sign,
+.price-game__button .price-game__sign {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.price-game__mark .price-game__sign {
   width: 11px;
   height: 11px;
+  stroke-width: 5;
 }
 
 .price-game__mark--newest {
@@ -170,22 +192,54 @@ body:has(.consent-banner:not([hidden])) .price-game {
   min-height: 0;
   padding: 12px 16px 14px;
   overflow: hidden;
-  background: oklch(var(--game-lightness) 0.105 var(--tint-hue));
+  position: relative;
+  isolation: isolate;
+  background: var(--game-light), oklch(0.25 0.085 var(--game-hue));
   color: var(--game-ink);
   text-align: center;
-  transition: background-color 200ms;
 }
 
-.price-game__track--moving .price-game__panel {
-  transition-duration: 500ms;
+/* The light in which an item stands, and over it the light of the answer. */
+.price-game__panel,
+.price-game__panel::before,
+.price-game__panel::after,
+.price-game__tile-ground {
+  --game-hue: var(--tint-hue);
+  --game-light: radial-gradient(ellipse 62% 56% at 50% var(--game-light-height, 42%), oklch(0.77 0.125 var(--game-hue)), oklch(0.53 0.145 var(--game-hue)) 46%, transparent 100%);
 }
 
-.price-game__panel--right {
-  background: var(--game-right);
+.price-game__panel::before,
+.price-game__panel::after {
+  --game-hue: var(--game-right);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--game-light), oklch(0.33 0.12 var(--game-hue));
+  content: "";
+  opacity: 0;
+  transition: opacity 250ms;
 }
 
-.price-game__panel--wrong {
-  background: var(--game-wrong);
+.price-game__panel::after {
+  --game-hue: var(--game-wrong);
+}
+
+.price-game__panel--right::before,
+.price-game__panel--wrong::after {
+  opacity: 1;
+}
+
+/* The answer stands on green or red, also on an item whose own light is green or red. */
+.price-game__panel:is(.price-game__panel--right, .price-game__panel--wrong) .price-game__answer .price-game__price {
+  font-size: clamp(2rem, 4.2vw, 3.75rem);
+  padding: 0.14em 0.42em 0.17em;
+  border-radius: var(--radius-full);
+  background: var(--game-mark-right);
+  animation: price-game-pop 300ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.price-game__panel.price-game__panel--wrong .price-game__answer .price-game__price {
+  background: var(--game-mark-wrong);
 }
 
 .price-game__panel--right .price-game__picture {
@@ -197,12 +251,9 @@ body:has(.consent-banner:not([hidden])) .price-game {
 }
 
 /* Without the script the next page says it: the half that was asked starts in green or red and takes its own colour again. */
-.price-game__panel--was-right {
-  animation: price-game-was-right 1.6s ease-in;
-}
-
-.price-game__panel--was-wrong {
-  animation: price-game-was-wrong 1.6s ease-in;
+.price-game__panel--was-right::before,
+.price-game__panel--was-wrong::after {
+  animation: price-game-was-answered 1.6s ease-in;
 }
 
 .price-game__picture {
@@ -211,7 +262,7 @@ body:has(.consent-banner:not([hidden])) .price-game {
   max-width: 760px;
   height: 100%;
   min-height: 0;
-  filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.26));
+  filter: drop-shadow(0 18px 18px rgb(0 0 0 / 0.42));
 }
 
 .price-game__name {
@@ -256,7 +307,7 @@ body:has(.consent-banner:not([hidden])) .price-game {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  width: min(100%, 440px);
+  width: min(100%, 480px);
   margin: 0;
 }
 
@@ -264,23 +315,24 @@ body:has(.consent-banner:not([hidden])) .price-game {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 10px;
   box-sizing: border-box;
-  height: 52px;
+  height: 56px;
   padding-inline: 16px;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--game-ink);
-  color: #fff;
+  background: var(--game-button);
+  box-shadow: 0 4px 0 var(--game-button-edge), 0 12px 24px rgb(0 0 0 / 0.35);
+  color: var(--game-button-ink);
   font: inherit;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 160ms, background-color 160ms;
+  transition: translate 120ms, box-shadow 120ms;
 }
 
 .price-game__button svg {
@@ -289,8 +341,10 @@ body:has(.consent-banner:not([hidden])) .price-game {
   fill: currentcolor;
 }
 
+/* A press pushes the button down onto its edge. */
 .price-game__button:active {
-  transform: scale(0.96);
+  translate: 0 4px;
+  box-shadow: 0 0 0 var(--game-button-edge), 0 4px 10px rgb(0 0 0 / 0.35);
 }
 
 .price-game__button:focus-visible {
@@ -299,8 +353,11 @@ body:has(.consent-banner:not([hidden])) .price-game {
 }
 
 @media (hover: hover) {
-  .price-game__choices .price-game__button:hover {
-    background: #3a3a41;
+  .price-game__button:hover:not(:active) {
+    translate: 0 -2px;
+    box-shadow: 0 6px 0 var(--game-button-edge), 0 16px 28px rgb(0 0 0 / 0.4);
+    color: var(--game-button-ink);
+    text-decoration: none;
   }
 }
 
@@ -313,7 +370,7 @@ body:has(.consent-banner:not([hidden])) .price-game {
   min-width: 0;
   padding: 12px 16px 20px;
   overflow: auto;
-  background: var(--color-canvas);
+  background: radial-gradient(ellipse 60% 70% at 50% 20%, oklch(0.44 0.13 264), transparent), var(--color-canvas);
 }
 
 .price-game__score {
@@ -358,14 +415,13 @@ body:has(.consent-banner:not([hidden])) .price-game {
 
 .price-game__actions .price-game__button {
   min-width: 108px;
-  padding-inline: 26px;
-  background: var(--color-ink);
-  color: var(--color-canvas);
+  padding-inline: 28px;
 }
 
 .price-game__actions .price-game__button--quiet {
-  background: var(--color-surface);
-  color: var(--color-ink);
+  --game-button: #3a3f55;
+  --game-button-edge: #1f2233;
+  --game-button-ink: #fff;
 }
 
 .price-game__result :focus-visible {
@@ -409,7 +465,7 @@ body:has(.consent-banner:not([hidden])) .price-game {
   margin-block-end: 6px;
   padding: 8%;
   border-radius: 14px;
-  background: oklch(var(--game-lightness) 0.105 var(--tint-hue));
+  background: var(--game-light), oklch(0.3 0.09 var(--game-hue));
   transition: transform 160ms;
 }
 
@@ -422,10 +478,11 @@ body:has(.consent-banner:not([hidden])) .price-game {
   inset: -4px -4px auto auto;
   width: 22px;
   height: 22px;
+  border-radius: 50%;
   box-shadow: 0 0 0 2.5px var(--color-canvas);
 }
 
-.price-game__tile .price-game__mark svg {
+.price-game__tile .price-game__sign {
   width: 13px;
   height: 13px;
 }
@@ -469,19 +526,22 @@ body:has(.consent-banner:not([hidden])) .price-game {
     position: absolute;
     inset: 0 0 auto;
     z-index: 1;
-    height: 72px;
+    grid-template: auto / 1fr auto 1fr;
+    height: 76px;
     padding-inline: 32px;
-    color: var(--game-ink);
     pointer-events: none;
   }
 
-  .price-game__bar--result {
-    color: var(--color-ink);
+  .price-game__purse {
+    grid-area: 1 / 3;
+    justify-self: end;
+    font-size: 1.5rem;
   }
 
   .price-game__heading,
   .price-game__rival {
-    font-size: 1.1875rem;
+    grid-area: 1 / 1;
+    font-size: 1.375rem;
   }
 
   .price-game__of {
@@ -490,17 +550,14 @@ body:has(.consent-banner:not([hidden])) .price-game {
   }
 
   .price-game__marks {
-    gap: 7px;
+    grid-area: 1 / 2;
+    gap: 6px;
   }
 
   .price-game__marks .price-game__mark {
-    width: 22px;
-    height: 22px;
-  }
-
-  .price-game__marks .price-game__mark svg {
-    width: 14px;
-    height: 14px;
+    width: 34px;
+    height: 18px;
+    border-radius: 9px;
   }
 
   .price-game__track {
@@ -521,12 +578,12 @@ body:has(.consent-banner:not([hidden])) .price-game {
   }
 
   .price-game__answer {
-    height: 60px;
+    height: 64px;
   }
 
   .price-game__choices .price-game__button {
-    height: 60px;
-    font-size: 1.1875rem;
+    height: 64px;
+    font-size: 1.375rem;
   }
 
   .price-game__result {
@@ -613,12 +670,8 @@ body:has(.consent-banner:not([hidden])) .price-game {
   from { opacity: 0; transform: scale(0.7); }
 }
 
-@keyframes price-game-was-right {
-  0%, 50% { background: var(--game-right); }
-}
-
-@keyframes price-game-was-wrong {
-  0%, 50% { background: var(--game-wrong); }
+@keyframes price-game-was-answered {
+  0%, 50% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,27 +1,37 @@
 /*
-  TradeOffer: what you give and what you get on the two halves of the stage of "Higher or lower", accept and decline below.
-  After the answer every item shows its price, and the outcome takes the place of the buttons.
+  TradeOffer: what you give and what you get in the light of "Higher or lower", accept and decline on the line between them.
+  After the answer the prices appear one after the other, then the two sums, and the outcome takes the place of the buttons.
 */
 
 .trade-offer .price-game__track:has(> .trade-offer__side) {
+  --choices: 88px;
+  position: relative;
   display: grid;
-  grid-template: repeat(2, minmax(0, 1fr)) auto / minmax(0, 1fr);
+  /* The lower side also carries the buttons. */
+  grid-template: minmax(0, 1fr) minmax(0, 1.28fr) / minmax(0, 1fr);
   margin: 0;
 }
 
-.trade-offer__side {
+.trade-offer__side.price-game__panel {
+  grid-area: 1 / 1;
+  --game-light-height: 56%;
   grid-template-rows: auto minmax(0, 1fr);
-  padding: 12px 10px 10px;
+  padding: 14px 10px 26px;
+}
+
+.trade-offer__side + .trade-offer__side.price-game__panel {
+  grid-area: 2 / 1;
+  padding-block: 28px var(--choices);
 }
 
 .trade-offer__title {
   margin: 0;
   color: inherit;
-  font-size: clamp(1.25rem, 2.4vw, 2.25rem);
+  font-size: clamp(1.375rem, 3vw, 2.75rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
 }
 
 .trade-offer__items {
@@ -30,33 +40,47 @@
   grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
   width: 100%;
-  max-width: 900px;
+  max-width: 980px;
   min-height: 0;
   margin: 0;
   padding: 0;
   list-style: none;
-  animation: this-or-that-arrive 380ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+  animation: this-or-that-arrive 420ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+}
+
+.trade-offer__side + .trade-offer__side .trade-offer__items {
+  animation-delay: 90ms;
 }
 
 .trade-offer__items li {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   justify-items: center;
   min-height: 0;
 }
 
+/* The items stand on one floor, right above their names. */
+.trade-offer__items .price-game__picture {
+  align-self: end;
+  height: auto;
+  max-height: 100%;
+}
+
 .trade-offer__name {
-  margin-block-start: 6px;
-  font-size: clamp(0.9375rem, 1.5vw, 1.375rem);
-  font-weight: 650;
+  margin-block-start: 14px;
+  font-size: clamp(1rem, 2vw, 2rem);
+  font-weight: 700;
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
-.trade-offer__kind {
-  font-size: clamp(0.75rem, 1vw, 1rem);
-  line-height: 1.3;
+/* The price takes the place of the kind, so that nothing moves. */
+.trade-offer__kind,
+.trade-offer__price {
+  height: 2rem;
+  font-size: clamp(0.8125rem, 1.2vw, 1.1875rem);
+  line-height: 2rem;
 }
 
 .trade-offer__title span,
@@ -68,54 +92,105 @@
   display: none;
 }
 
+/* The two arrows where the sides meet. */
+.trade-offer__swap {
+  position: relative;
+  grid-area: 2 / 1;
+  place-self: start center;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
+  color: var(--game-button-ink);
+  translate: 0 -50%;
+  transition: rotate 500ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.trade-offer__swap svg {
+  width: 56%;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.this-or-that__pair--taken .trade-offer__swap {
+  rotate: 180deg;
+}
+
 .trade-offer__choices {
+  position: absolute;
+  inset: auto 0 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 12px 16px;
+  gap: 12px;
+  height: var(--choices);
+  padding: 0 16px 8px;
+  box-sizing: border-box;
 }
 
 .trade-offer__choices .price-game__button {
-  flex: 0 1 220px;
-}
-
-.this-or-that__pair--taken .trade-offer__title span {
-  display: inline;
+  flex: 0 1 250px;
 }
 
 .this-or-that__pair--taken .trade-offer__price {
   display: block;
-  font-size: clamp(1.0625rem, 1.8vw, 1.75rem);
+  font-size: clamp(1.25rem, 2vw, 1.875rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
-  animation: price-game-pop 300ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  letter-spacing: -0.035em;
+  animation: price-game-pop 320ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 }
 
-/* The side that is worth less steps back. */
-.this-or-that__pair--taken .trade-offer__side:not(.trade-offer__side--more) .price-game__picture {
-  opacity: 0.35;
+/* First what you give, then what you get, item by item; then both sums; then the outcome. */
+.this-or-that__pair--taken .trade-offer__items li:nth-child(2) .trade-offer__price { animation-delay: 140ms; }
+.this-or-that__pair--taken .trade-offer__items li:nth-child(3) .trade-offer__price { animation-delay: 280ms; }
+
+.this-or-that__pair--taken .trade-offer__title span {
+  display: inline-block;
+  animation: price-game-pop 360ms 480ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+/* The side that is worth less loses its light. */
+.trade-offer__side.price-game__panel::after {
+  background: #0c0e16;
+  transition: opacity 400ms 800ms;
+}
+
+.trade-offer__side .trade-offer__items {
+  transition: opacity 400ms 800ms;
+}
+
+.this-or-that__pair--taken .trade-offer__side:not(.trade-offer__side--more)::after {
+  opacity: 0.62;
+}
+
+.this-or-that__pair--taken .trade-offer__side:not(.trade-offer__side--more) .trade-offer__items {
+  opacity: 0.6;
 }
 
 .this-or-that__panel--yours + .trade-offer__outcome {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  min-height: 52px;
+  gap: 12px;
   box-sizing: border-box;
-  padding-inline: 24px;
+  height: 60px;
+  padding-inline: 28px;
   border-radius: var(--radius-full);
   background: var(--game-mark-right);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.4);
   color: #fff;
-  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
   white-space: nowrap;
-  animation: price-game-pop 380ms cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: price-game-pop 420ms 800ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
 }
 
 .this-or-that__panel--yours + .trade-offer__outcome--wrong {
@@ -125,35 +200,80 @@
 .trade-offer__outcome small,
 .this-or-that__pair--taken .trade-offer__friend {
   display: block;
-  font-size: 0.875rem;
-  font-weight: 550;
+  font-size: 0.9375rem;
+  font-weight: 600;
   letter-spacing: 0;
 }
 
 .price-game__score .trade-offer__winnings {
-  margin-block: -12px 20px;
-  color: var(--game-mark-right);
+  width: max-content;
+  margin: -6px auto 22px;
+  padding: 8px 20px;
+  border-radius: var(--radius-full);
+  background: var(--game-mark-right);
 }
 
 .price-game__score .trade-offer__winnings--lost {
-  color: var(--game-mark-wrong);
+  background: var(--game-mark-wrong);
 }
 
 @media (min-aspect-ratio: 1/1) {
   .trade-offer .price-game__track:has(> .trade-offer__side) {
-    grid-template: minmax(0, 1fr) auto / repeat(2, minmax(0, 1fr));
+    --choices: clamp(92px, 14vh, 132px);
+    grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
   }
 
-  .trade-offer__side {
-    padding: 72px 28px 28px;
+  .trade-offer__side.price-game__panel,
+  .trade-offer__side + .trade-offer__side.price-game__panel {
+    padding: 84px 56px var(--choices);
+  }
+
+  .trade-offer__items {
+    gap: 24px;
+    padding-block-end: 12px;
+  }
+
+  .trade-offer__side + .trade-offer__side.price-game__panel {
+    grid-area: 1 / 2;
+  }
+
+  .trade-offer__swap {
+    grid-area: 1 / 1 / 2 / 3;
+    place-self: center;
+    translate: none;
+    width: 68px;
+    height: 68px;
   }
 
   .trade-offer__choices {
-    grid-column: 1 / -1;
+    padding-block-end: 20px;
   }
 
-  .trade-offer .trade-offer__side .price-game__picture {
-    max-height: 46vh;
-    align-self: center;
+  .trade-offer__choices .price-game__button {
+    height: 64px;
+    font-size: 1.375rem;
+  }
+
+  .this-or-that__panel--yours + .trade-offer__outcome {
+    height: 72px;
+    padding-inline: 36px;
+  }
+}
+
+/* A short phone: one line for each name leaves the room to the items. */
+@media (max-aspect-ratio: 1/1) and (max-height: 760px) {
+  .trade-offer__name {
+    max-width: 100%;
+    margin-block-start: 6px;
+    overflow: hidden;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .trade-offer__kind,
+  .trade-offer__price {
+    height: 1.5rem;
+    line-height: 1.5rem;
   }
 }

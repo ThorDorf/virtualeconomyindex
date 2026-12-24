@@ -28,26 +28,14 @@ else
     <section class="price-game this-or-that" id="play" aria-labelledby="play-heading" data-new-round-hour="@Model.NewRoundHourUtc">
         <div class="price-game__bar@(Model.IsFinished ? " price-game__bar--result" : null)">
             <h1 class="price-game__heading" id="play-heading">@text["Name"]</h1>
-            <ol class="price-game__marks" aria-label="@text["TrackLabel"]">
-                @for (var question = 0; question < Model.Questions.Count; question++)
-                {
-                    if (question >= outcomes.Count)
-                    {
-                        <li class="price-game__mark@(question == outcomes.Count ? " price-game__mark--now" : null)"><span class="visually-hidden">@text["TrackOpen"]</span></li>
-                    }
-                    else
-                    {
-                        <li class="price-game__mark price-game__mark--@(outcomes[question] ? "right" : "wrong")"><icon name="@(outcomes[question] ? "check" : "x")" size="16" /><span class="visually-hidden">@text[outcomes[question] ? "Right" : "Wrong"]</span></li>
-                    }
-                }
-            </ol>
+            <partial name="~/Pages/Play/_GameMarks.cshtml" model="@(new VirtualEconomyIndex.Web.Pages.Play.GameMarks(outcomes, Model.Questions.Count, text))" />
         </div>
         <div class="price-game__stage">
             @if (!Model.IsFinished)
             {
                 var question = Model.Questions[Model.Position];
                 var hues = Model.HuesOf(question);
-                <form class="price-game__track@(Model.IsShown ? " this-or-that__pair--taken" : null)" method="post" asp-antiforgery="false" action="@Model.AddressOf(Model.Answers)" aria-label="@text["Question"]" data-answer="@ThisOrThatModel.AnswerOf(question)">
+                <form class="price-game__track@(Model.IsShown ? " this-or-that__pair--taken" : null)" method="post" asp-antiforgery="false" action="@Model.AddressOf(Model.Answers)" aria-label="@text["Question"]" data-answer="@ThisOrThatModel.AnswerOf(question)" data-right="@(ThisOrThatModel.IsFirstSoldMore(question) ? ThisOrThatModel.First : ThisOrThatModel.Second)">
                     @foreach (var (side, letter, hue) in new[] { (question.First, ThisOrThatModel.First, hues.First), (question.Second, ThisOrThatModel.Second, hues.Second) })
                     {
                         var name = HigherOrLowerItemName.Of(side.Item);
@@ -57,6 +45,7 @@ else
                             <span class="price-game__name">@name.Title</span>
                             <span class="price-game__kind">@side.GameName@(name.Kind.Length == 0 ? null : ", " + name.Kind)</span>
                             <span class="price-game__price this-or-that__price">@Model.PriceOf(side)</span>
+                            <span class="price-game__button this-or-that__choice" aria-hidden="true">@text[letter == ThisOrThatModel.First ? "This" : "That"]</span>
                             <span class="this-or-that__answer">
                                 <span class="price-game__price" data-count>@side.SaleCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
                                 <span class="this-or-that__unit">@text["SoldInDays", Model.SaleDayCount]</span>
@@ -66,7 +55,7 @@ else
                                 }
                             </span>
                             <span class="this-or-that__tags">
-                                <span class="this-or-that__tag this-or-that__tag--@(isMore ? "right" : "wrong")" data-you><icon name="@(isMore ? "check" : "x")" size="16" />@text["You"]</span>
+                                <span class="this-or-that__tag this-or-that__tag--@(isMore ? "right" : "wrong")" data-you><partial name="~/Pages/Play/_GameSign.cshtml" model="@(isMore)" />@text["You"]</span>
                                 @if (Model.Friend?[Model.Position] == letter)
                                 {
                                     <span class="this-or-that__tag">@text["YourFriend"]</span>
@@ -130,7 +119,7 @@ else
                                         <a class="price-game__tile" href="@side.Item.ItemPagePath" title="@name.Full">
                                             <span class="price-game__tile-ground" data-item-tint="@(isFirst ? hues.First : hues.Second)">
                                                 <partial name="../HigherOrLower/_HigherOrLowerPicture" model="@Model.PictureOf(side, 256)" />
-                                                <span class="price-game__mark price-game__mark--@(outcomes[position] ? "right" : "wrong")"><icon name="@(outcomes[position] ? "check" : "x")" size="16" /><span class="visually-hidden">@text[outcomes[position] ? "Right" : "Wrong"]</span></span>
+                                                <span class="price-game__mark price-game__mark--@(outcomes[position] ? "right" : "wrong")"><partial name="~/Pages/Play/_GameSign.cshtml" model="@(outcomes[position])" /><span class="visually-hidden">@text[outcomes[position] ? "Right" : "Wrong"]</span></span>
                                             </span>
                                             <span class="visually-hidden">@name.Full</span>
                                             @Model.PriceOf(side)

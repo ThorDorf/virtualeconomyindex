@@ -10,7 +10,7 @@
 }
 <section class="price-game__panel price-game__reveal" data-outcome="@Model.Outcome" data-next-price="@Model.NextPriceText" data-item-tint="@Model.Question.Hue" tabindex="-1">
     <h2 class="price-game__ask"><span>@Text[Model.SaidMore ? "SaidMore" : "SaidLess"]</span> <span class="price-game__verdict">@if (Model.IsRight is { } isRight)
-        {<icon name="@(isRight ? "check" : "x")" size="16" />}@Text[Model.Outcome]</span></h2>
+        {<partial name="~/Pages/Play/_GameSign.cshtml" model="@(isRight)" />}@Text[Model.Outcome]</span></h2>
     <partial name="~/Pages/Play/HigherOrLower/_HigherOrLowerPicture.cshtml" model="Model.Question.Picture" />
     <p class="price-game__name">@name.Title</p>
     <p class="price-game__kind">@name.Kind</p>

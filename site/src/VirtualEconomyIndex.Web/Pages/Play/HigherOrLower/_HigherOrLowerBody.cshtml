@@ -97,7 +97,7 @@ else
                                         <a class="price-game__tile" href="@item.ItemPagePath" title="@name.Full">
                                             <span class="price-game__tile-ground" data-item-tint="@Model.Hues[position]">
                                                 <partial name="_HigherOrLowerPicture" model="@Model.CreatePicture(position, 256)" />
-                                                <span class="price-game__mark price-game__mark--@(wasRight ? "right" : "wrong")"><icon name="@(wasRight ? "check" : "x")" size="16" /><span class="visually-hidden">@text[wasRight ? "Right" : "Wrong"]</span></span>
+                                                <span class="price-game__mark price-game__mark--@(wasRight ? "right" : "wrong")"><partial name="~/Pages/Play/_GameSign.cshtml" model="@(wasRight)" /><span class="visually-hidden">@text[wasRight ? "Right" : "Wrong"]</span></span>
                                             </span>
                                             <span class="visually-hidden">@name.Full</span>
                                             @Model.TilePriceOf(item)
