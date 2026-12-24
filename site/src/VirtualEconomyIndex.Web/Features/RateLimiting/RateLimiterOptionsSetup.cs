@@ -4,22 +4,27 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
+using VirtualEconomyIndex.Api.Composition;
+using VirtualEconomyIndex.Worker.Jobs.LinkGraphJob;
 
 namespace VirtualEconomyIndex.Web.Features.RateLimiting;
 
 /// <summary>
 /// Fills the host's rate limiter (architecture section 3.8): the global limiter <see cref="RateLimitingPolicyNames.Pages"/>
-/// per address on every request except <see cref="ExemptPaths"/> and re-executed error pages, a named policy for every
+/// per address on every request except <see cref="ExemptPaths"/>, re-executed error pages and our own link graph crawl, a named policy for every
 /// other limiter, and rejections as 429 with <c>Retry-After</c> and <c>Cache-Control: no-store</c>, never re-executed as an error page.
 /// </summary>
-public sealed class RateLimiterOptionsSetup(IOptions<RateLimitingOptions> rateLimitingOptions) : IConfigureOptions<RateLimiterOptions>
+public sealed class RateLimiterOptionsSetup(
+    IOptions<RateLimitingOptions> rateLimitingOptions,
+    LinkGraphCrawlerCredential crawlerCredential) : IConfigureOptions<RateLimiterOptions>
 {
     /// <summary>
     /// Never limited by <see cref="RateLimitingPolicyNames.Pages"/>: the health probe of the publish workflow, and the
     /// URL cron, which always comes from the same simply.com address (<c>/jobs/run</c> limits itself with
-    /// <see cref="RateLimitingPolicyNames.SignIn"/>).
+    /// <see cref="RateLimitingPolicyNames.SignIn"/>), and the commands of the Discord bot, which all come from the addresses
+    /// of Discord, are signed and are limited per server. The data interface counts by itself, per key or per address.
     /// </summary>
-    public static IReadOnlyList<PathString> ExemptPaths { get; } = [new("/health"), new("/jobs/run")];
+    public static IReadOnlyList<PathString> ExemptPaths { get; } = [new("/health"), new("/jobs/run"), new("/webhooks/discord"), new("/webhooks/telegram"), new("/images/games"), new(ApiRouteGroups.VersionOnePrefix)];
 
     private const string ExemptPartitionKey = "exempt";
 
@@ -84,10 +89,11 @@ public sealed class RateLimiterOptionsSetup(IOptions<RateLimitingOptions> rateLi
         }
     }
 
-    private static bool IsExempt(HttpContext context)
+    private bool IsExempt(HttpContext context)
     {
         if (context.Features.Get<IStatusCodeReExecuteFeature>() is not null
-            || context.Features.Get<IExceptionHandlerFeature>() is not null)
+            || context.Features.Get<IExceptionHandlerFeature>() is not null
+            || crawlerCredential.IsMatch(context.Request.Headers[LinkGraphCrawlerCredential.HeaderName]))
         {
             return true;
         }

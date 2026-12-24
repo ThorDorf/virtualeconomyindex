@@ -1,0 +1,124 @@
+@model VirtualEconomyIndex.Web.Pages.Tools.InventoryValue.InventoryValueModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Domain.Calculators.InventoryValue
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.ItemGrid
+@using VirtualEconomyIndex.Web.Components.ShareBars
+@using VirtualEconomyIndex.Web.Components.Stage
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.Items.Item
+@using VirtualEconomyIndex.Web.Pages.Tools.InventoryValue
+@inject IDisplayFormatter Formatter
+@inject IItemPictureColour PictureColour
+@inject Microsoft.Extensions.Localization.IStringLocalizer<InventoryValueModel> Text
+@functions {
+    private const int CardColumns = 4;
+
+    private static HtmlString Encoded(string value) => new(System.Net.WebUtility.HtmlEncode(value));
+}
+@{
+    var valuation = Model.Valuation!;
+    var top = valuation.TopHoldings.Count > 0 ? Model.Holdings[valuation.TopHoldings[0].Holding.Key] : null;
+    var tint = top is null ? Model.Descriptor!.Tint : PictureColour.GetHueStep(top.ImageSourceUrl, Model.GameSlug);
+    string Count(decimal count) => Formatter.FormatCount((long)count, CountContext.Table);
+    string? Address(InventoryValuedHolding entry) =>
+        Model.Holdings[entry.Holding.Key].ItemSlug is { } slug ? ItemPageBodyBuilder.ItemPath(Model.GameSlug, slug) : null;
+
+    var stage = new StageContent(
+        Text["ResultHeading"].Value,
+        Lead: valuation.ItemCount == 0
+            ? Text["ResultEmpty"].Value
+            : valuation.UnpricedCount == 0
+                ? Text["ResultAllPriced", Count(valuation.ItemCount)].Value
+                : Text["ResultSomePriced", Count(valuation.ItemCount), Count(valuation.PricedCount), Count(valuation.UnpricedCount)].Value,
+        ImageKey: top?.ImageSourceUrl,
+        ImageAlternativeText: top?.MarketHashName ?? string.Empty,
+        Tint: tint,
+        Number: Formatter.FormatPrice(valuation.TotalValueCents / 100m),
+        ChangePercent: valuation.Change7DaysRatio * 100m,
+        ChangeWindow: Text["ChangeWindow"].Value,
+        Note: Text["ResultNote"].Value,
+        UpdatedAt: Model.ReadAt,
+        ActionText: Text["ValueAnother"].Value,
+        ActionUrl: $"/{Model.GameSlug}/tools/{InventoryValueModel.Slug}/",
+        Trail: Model.Trail);
+    var cards = valuation.TopHoldings
+        .Take(Model.TopItemCount)
+        .Select(entry =>
+        {
+            var item = Model.Holdings[entry.Holding.Key];
+            return new ItemGridEntry(
+                item.MarketHashName,
+                Address(entry),
+                item.ImageSourceUrl,
+                item.ReferencePrice,
+                item.ChangePercent7Days,
+                Text["ChangeWindow"].Value,
+                ItemPageBodyBuilder.ParseRarity(item.RarityName),
+                item.Quantity > 1 ? Text["QuantityNote", Count(item.Quantity), Formatter.FormatPrice(entry.TotalCents / 100m)].Value : null);
+        })
+        .ToList();
+    var bars = valuation.ValueByCategory
+        .Select(category => new ShareBar(
+            category.CategoryName,
+            category.SharePercent,
+            Text["CategoryValue", Formatter.FormatPrice(category.TotalCents / 100m), Formatter.FormatSharePercent(category.SharePercent)].Value))
+        .ToList();
+    IReadOnlyList<ColumnDefinition> columns =
+    [
+        new("item", Text["ColumnItem"].Value),
+        new("quantity", Text["ColumnQuantity"].Value, Numeric: true),
+        new("price", Text["ColumnPrice"].Value, Numeric: true),
+        new("total", Text["ColumnTotal"].Value, Numeric: true),
+        new("change", Text["ColumnChange"].Value, Numeric: true),
+    ];
+    var rows = new List<DataTableRow>();
+    foreach (var entry in valuation.Holdings.Take(Model.MaximumTableRows))
+    {
+        var item = Model.Holdings[entry.Holding.Key];
+        IHtmlContent name = Encoded(item.MarketHashName);
+        if (Address(entry) is { } address)
+        {
+            name = new HtmlContentBuilder().AppendHtml("<a href=\"").Append(address).AppendHtml("\">").AppendHtml(name).AppendHtml("</a>");
+        }
+
+        rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+        {
+            ["item"] = name,
+            ["quantity"] = Encoded(Count(item.Quantity)),
+            ["price"] = item.ReferencePrice is null ? Encoded(Text["NotPriced"].Value) : Encoded(Formatter.FormatPrice(item.ReferencePrice)),
+            ["total"] = entry.TotalCents is { } cents ? Encoded(Formatter.FormatPrice(cents / 100m)) : Formatter.MissingValueHtml(),
+            ["change"] = await Html.PartialAsync("~/Pages/ItemLists/List/_ItemListChangeCell.cshtml", item.ChangePercent7Days),
+        }));
+    }
+}
+<require-script name="copy-link" />
+<vc:stage content="@stage" />
+@if (valuation.ValueByCategory.Count > 1)
+{
+    <vc:share-bars label="@Text["BarsLabel"].Value" tint="@tint" bars="@bars" />
+}
+<div class="page-section inventory-value__share">
+    <button type="button" button-variant="Secondary" data-enhance="copy-link" data-copied-text="@Text["LinkCopied"]" hidden>@Text["CopyLinkButton"]</button>
+    <p class="inventory-value__text">@Text["ResultLinkText", Model.ResultHours]</p>
+</div>
+@if (cards.Count > 0)
+{
+    <div class="page-section">
+        <vc:item-grid items="cards" heading="@Text["TopHeading"].Value" maximum-columns="CardColumns" />
+    </div>
+}
+@if (rows.Count > 0)
+{
+    <div class="page-section">
+        <h2>@Text["HoldingsHeading"]</h2>
+        <vc:data-table caption="@Text["HoldingsHeading"].Value" columns="@columns" rows="@rows" caption-hidden="true" />
+        @if (valuation.Holdings.Count > rows.Count)
+        {
+            <p>@Text["RowsLeftOut", Count(rows.Count), Count(valuation.Holdings.Count - rows.Count)]</p>
+        }
+        <p class="inventory-value__text">@Text["StorageUnits"]</p>
+    </div>
+}
+<partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />

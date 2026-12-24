@@ -1,0 +1,39 @@
+{
+  "ItemPage": {
+    "GameTints": {
+      "poe": 9
+    },
+    "PriceSourceUrls": {
+      "poe": "https://www.pathofexile.com/developer/docs/reference#currencyexchange"
+    },
+    "SeasonStarts": {
+      "poe": "2026-11-13"
+    }
+  },
+  "CurrencyLadder": {
+    "Games": {
+      "poe": {
+        "Unit": "Chaos Orb",
+        "ComparedWith": "Divine Orb",
+        "Plurals": {
+          "Mirror of Kalandra": "Mirrors of Kalandra",
+          "Hinekora's Lock": "Hinekora's Locks",
+          "Mirror Shard": "Mirror Shards",
+          "Fracturing Orb": "Fracturing Orbs",
+          "Awakener's Orb": "Awakener's Orbs",
+          "Divine Orb": "Divine Orbs",
+          "Fracturing Shard": "Fracturing Shards",
+          "Sacred Orb": "Sacred Orbs",
+          "Orb of Annulment": "Orbs of Annulment",
+          "Stacked Deck": "Stacked Decks",
+          "Exalted Orb": "Exalted Orbs",
+          "Chaos Orb": "Chaos Orbs",
+          "Vaal Orb": "Vaal Orbs",
+          "Orb of Fusing": "Orbs of Fusing",
+          "Orb of Alchemy": "Orbs of Alchemy",
+          "Scroll of Wisdom": "Scrolls of Wisdom"
+        }
+      }
+    }
+  }
+}

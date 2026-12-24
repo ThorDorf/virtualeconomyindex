@@ -1,0 +1,20 @@
+{
+  "IndexationGate": {
+    "OpenFirstCohort": true,
+    "Cohorts": {
+      "RequireIndexationThreshold": false
+    },
+    "MaximumReleaseDayPages": 60,
+    "ReleaseDayWindowDays": 30,
+    "FirstVariantCohort": 4,
+    "FirstInboundLinkCohort": 1000,
+    "MinimumAgreeingMarketplaces": 3,
+    "FirstPilotCohort": 90,
+    "VariantMinimumMedianPrice": 500,
+    "VariantMedianPriceDays": 30,
+    "CohortFillBatchSize": 500,
+    "CohortQuotas": {
+      "1": { "Container": 40, "Collection": 20, "Marketplace": 8, "MarketplaceComparison": 0 }
+    }
+  }
+}

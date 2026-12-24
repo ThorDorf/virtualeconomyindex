@@ -1,0 +1,21 @@
+{
+  "Jobs": {
+    "OldSchoolRuneScapeHistoryImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 240,
+      "TimeoutSeconds": 60
+    }
+  },
+  "HistoryImport": {
+    "OldSchoolRuneScape": {
+      "ConnectorName": "RuneScapeWiki",
+      "MarketplaceSlug": "grand-exchange",
+      "MaximumItems": 5000,
+      "ListedItemsSection": "ItemPriceLists:Games:osrs:Lists",
+      "MaximumDays": 365,
+      "DaysPerRun": 30,
+      "ItemsPerRun": 10,
+      "SecondsBetweenItems": 1
+    }
+  }
+}

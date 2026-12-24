@@ -18,6 +18,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexDailyCloseJob;
 /// status <c>Live</c>.</item>
 /// <item>A <c>Live</c> index gets its <c>Daily</c> row for <c>day</c> (00:00): the value at each constituent's close of <c>day</c>
 /// through <see cref="IndexValueCalculator"/>, open, high and low from that day's hourly values, final when the quality gate passes.
+/// A larger move becomes final once the closes of the following days confirm it (<see cref="IndexDailyCloseRules.IsConfirmedMove"/>).
 /// A final row is never changed; a final close sets <c>previous_close_value</c> and writes the index tag with <c>purgesEdge</c> true.
 /// A <c>DirectValue</c> index takes its close from its provider at 00:00 of the next day.</item>
 /// <item>Constituents without a close for more than <c>Indexes:MaximumCarryForwardDays</c> end on <c>day</c>, and the remaining units are
@@ -95,6 +96,22 @@ public sealed partial class IndexDailyCloseCalculator(
         return true;
     }
 
+    /// <summary>True when every <c>Live</c> index has a <c>Daily</c> row of <paramref name="day"/>, final or not. An index that became live after that day needs none.</summary>
+    public async Task<bool> HasEveryCloseAsync(DateOnly day, CancellationToken cancellationToken)
+    {
+        foreach (var index in await store.ReadIndexesAsync(cancellationToken).ConfigureAwait(false))
+        {
+            if (index.Status == nameof(IndexStatus.Live)
+                && index.BaseDate <= day
+                && await store.ReadDailyCloseAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false) is null)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Closes one index for <paramref name="day"/>.</summary>
     public async Task<IndexCloseResult> CloseDayAsync(CloseIndexRow index, DateOnly day, CancellationToken cancellationToken)
     {
@@ -126,7 +143,7 @@ public sealed partial class IndexDailyCloseCalculator(
 
         var settings = indexOptions.Value;
         var rule = new IndexValueRule(settings.MinimumCoveragePercent, settings.DecimalPlaces, settings.MaximumCarryForwardDays);
-        var prices = rows.Select(row => IndexDailyCloseRules.ToConstituentPrice(row, day)).ToList();
+        var prices = rows.Select(row => IndexDailyCloseRules.ToConstituentPrice(row, day, settings.MaximumUnconfirmedChangePercent)).ToList();
         var value = IndexValueCalculator.Calculate(prices, index.Divisor, rule);
         var result = await WriteCloseAsync(index, day, value.Value, value.CoveragePercent, value.ConstituentCount, cancellationToken).ConfigureAwait(false);
 
@@ -202,9 +219,20 @@ public sealed partial class IndexDailyCloseCalculator(
         var hourly = await store.ReadHourlyValuesAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false);
         var (open, high, low) = IndexValueCalculator.DailySummary([.. hourly, value]);
         var staleAfterMinutes = configuration.GetValue("Freshness:StaleAfterMinutes", 360);
-        var liveMarketplaces = await store.CountLiveMarketplacesAsync(timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-staleAfterMinutes), cancellationToken).ConfigureAwait(false);
+        var liveMarketplaces = await store.CountLiveMarketplacesAsync(timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-staleAfterMinutes), index.IsInGameExchange, cancellationToken).ConfigureAwait(false);
         var previousFinal = await store.ReadPreviousFinalCloseAsync(index.Identifier, day, cancellationToken).ConfigureAwait(false);
-        var (passed, change) = IndexDailyCloseRules.EvaluateGate(value, coveragePercent, liveMarketplaces, previousFinal, gateOptions.Value);
+        var (passed, change) = IndexDailyCloseRules.EvaluateGate(value, coveragePercent, liveMarketplaces, previousFinal, gateOptions.Value, index.IsInGameExchange);
+        if (!passed)
+        {
+            var confirmedFrom = day.AddDays(-gateOptions.Value.ConfirmingCloses);
+            var provisional = await store.ReadProvisionalClosesAsync(index.Identifier, confirmedFrom, day, cancellationToken).ConfigureAwait(false);
+            if (IndexDailyCloseRules.IsConfirmedMove(value, day, coveragePercent, liveMarketplaces, provisional, gateOptions.Value, index.IsInGameExchange))
+            {
+                await store.ConfirmClosesAsync(index.Identifier, confirmedFrom, day, cancellationToken).ConfigureAwait(false);
+                LogConfirmed(logger, index.Slug, confirmedFrom);
+                passed = true;
+            }
+        }
 
         await store.UpsertDailyCloseAsync(
             new DailyCloseRow(index.Identifier, day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), value, open, high, low, coveragePercent, constituentCount, passed),
@@ -216,6 +244,21 @@ public sealed partial class IndexDailyCloseCalculator(
 
         LogClosed(logger, index.Slug, day, value, change, passed);
         return new IndexCloseResult(index.Slug, passed ? "Final" : "Provisional", value, change, passed);
+    }
+
+    /// <summary>The closes of <paramref name="day"/> as the value of the index counts them (<see cref="SteadyPrice"/>), so that a price that is wrong on the day of a rebalance sets no weight.</summary>
+    private async Task<Dictionary<int, decimal>> ReadSteadyClosesAsync(IReadOnlyCollection<int> variantIdentifiers, DateOnly day, CancellationToken cancellationToken)
+    {
+        var closes = await store.ReadClosesAsync(variantIdentifiers, day, cancellationToken).ConfigureAwait(false);
+        var previous = await store.ReadClosesAsync(variantIdentifiers, day.AddDays(-1), cancellationToken).ConfigureAwait(false);
+        var earlier = await store.ReadClosesAsync(variantIdentifiers, day.AddDays(-2), cancellationToken).ConfigureAwait(false);
+        return closes.ToDictionary(
+            close => close.Key,
+            close => SteadyPrice.Of(
+                close.Value,
+                previous.TryGetValue(close.Key, out var before) ? before : null,
+                earlier.TryGetValue(close.Key, out var beforeThat) ? beforeThat : null,
+                indexOptions.Value.MaximumUnconfirmedChangePercent));
     }
 
     /// <summary>Replaces the constituents from the day after <paramref name="day"/> so the value at the prices of <paramref name="day"/> is <paramref name="valueAtRebalance"/>.</summary>
@@ -236,20 +279,22 @@ public sealed partial class IndexDailyCloseCalculator(
         }
 
         var candidates = await rule.SelectAsync(definition, index.Identifier, day, cancellationToken).ConfigureAwait(false);
-        var closes = await store.ReadClosesAsync([.. candidates.Select(candidate => candidate.VariantIdentifier)], day, cancellationToken).ConfigureAwait(false);
+        var closes = await ReadSteadyClosesAsync([.. candidates.Select(candidate => candidate.VariantIdentifier)], day, cancellationToken).ConfigureAwait(false);
         var priced = candidates
             .Where(candidate => closes.ContainsKey(candidate.VariantIdentifier) && candidate.WeightingValue > 0m)
             .GroupBy(candidate => candidate.VariantIdentifier)
             .Select(group => group.First())
             .ToList();
-        if (priced.Count == 0)
+        // The same minimum at every rebalance: after a marketplace outage the index keeps its constituents instead of shrinking to a few.
+        var minimum = Math.Max(1, definition.MinimumConstituents > 0 ? definition.MinimumConstituents : definition.ConstituentCount);
+        if (priced.Count < minimum)
         {
-            LogNoCandidates(logger, index.Slug, day);
+            LogNoCandidates(logger, index.Slug, priced.Count, minimum, day);
             return false;
         }
 
         var maximumWeightPercent = configuration.GetValue<decimal?>($"{IndexDefinitionOptions.SectionPath(definition.Slug)}:Rule:MaximumWeightPercent");
-        var weights = IndexDailyCloseRules.Weights(definition.Weighting, [.. priced.Select(candidate => candidate.WeightingValue)], maximumWeightPercent);
+        var weights = IndexDailyCloseRules.Weights(definition.Weighting, [.. priced.Select(candidate => definition.IsBasketCost ? candidate.WeightingValue * closes[candidate.VariantIdentifier] : candidate.WeightingValue)], maximumWeightPercent);
         var rebalance = IndexWeightingCalculator.Rebalance(
             [.. priced.Select(candidate => new WeightingCandidate(candidate.VariantIdentifier, candidate.WeightingValue, closes[candidate.VariantIdentifier]))],
             weights,
@@ -285,11 +330,14 @@ public sealed partial class IndexDailyCloseCalculator(
     [LoggerMessage(EventId = 5, Level = LogLevel.Warning, Message = "Index {IndexSlug}: no selection rule '{SelectionRule}' is registered; no rebalance.")]
     private static partial void LogNoSelectionRule(ILogger logger, string indexSlug, string? selectionRule);
 
-    [LoggerMessage(EventId = 6, Level = LogLevel.Warning, Message = "Index {IndexSlug}: no candidate with a close on {Day:yyyy-MM-dd}; no rebalance.")]
-    private static partial void LogNoCandidates(ILogger logger, string indexSlug, DateOnly day);
+    [LoggerMessage(EventId = 6, Level = LogLevel.Warning, Message = "Index {IndexSlug}: {CandidateCount} candidates with a close on {Day:yyyy-MM-dd}, {MinimumCount} needed; no rebalance.")]
+    private static partial void LogNoCandidates(ILogger logger, string indexSlug, int candidateCount, int minimumCount, DateOnly day);
 
     [LoggerMessage(EventId = 7, Level = LogLevel.Warning, Message = "Index {IndexSlug}: no close of {Day:yyyy-MM-dd} to rebalance at.")]
     private static partial void LogNoCloseForRebalance(ILogger logger, string indexSlug, DateOnly day);
+
+    [LoggerMessage(EventId = 9, Level = LogLevel.Information, Message = "Index {IndexSlug}: the larger move of {Day:yyyy-MM-dd} is confirmed by the closes after it; its provisional closes are final.")]
+    private static partial void LogConfirmed(ILogger logger, string indexSlug, DateOnly day);
 
     [LoggerMessage(EventId = 8, Level = LogLevel.Critical, Message = "Index {IndexSlug}: the daily close of {Day:yyyy-MM-dd} failed.")]
     private static partial void LogFailed(ILogger logger, Exception exception, string indexSlug, DateOnly day);

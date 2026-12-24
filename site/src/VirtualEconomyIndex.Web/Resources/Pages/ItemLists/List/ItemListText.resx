@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Introduction" xml:space="preserve"><value>{0} {4} with reference prices.</value></data>
+  <data name="IntroductionInGameCurrency" xml:space="preserve"><value>{0} items with a price in the game's own currency.</value></data>
+  <data name="IntroductionWithRange" xml:space="preserve"><value>{0} {4}, priced from {2} to {3}.</value></data>
+  <data name="IntroductionWithRangeInGameCurrency" xml:space="preserve"><value>{0} items, priced from {2} to {3}.</value></data>
+  <data name="ClearFilters" xml:space="preserve"><value>Clear all</value></data>
+  <data name="RarityLabel" xml:space="preserve"><value>Rarity</value></data>
+  <data name="Rarity.rarity_common_weapon" xml:space="preserve"><value>Consumer Grade</value></data>
+  <data name="Rarity.rarity_uncommon_weapon" xml:space="preserve"><value>Industrial Grade</value></data>
+  <data name="Rarity.rarity_rare_weapon" xml:space="preserve"><value>Mil-Spec</value></data>
+  <data name="Rarity.rarity_mythical_weapon" xml:space="preserve"><value>Restricted</value></data>
+  <data name="Rarity.rarity_legendary_weapon" xml:space="preserve"><value>Classified</value></data>
+  <data name="Rarity.rarity_ancient_weapon" xml:space="preserve"><value>Covert</value></data>
+  <data name="Rarity.rarity_contraband_weapon" xml:space="preserve"><value>Contraband</value></data>
+  <data name="ItemsHeading" xml:space="preserve"><value>Items</value></data>
+  <data name="NeighboursHeading" xml:space="preserve"><value>More from {0}</value></data>
+  <data name="NeighbourTopPrice" xml:space="preserve"><value>Up to {0}</value></data>
+  <data name="SortLabel" xml:space="preserve"><value>Sort by</value></data>
+  <data name="SortMarketCapitalisation" xml:space="preserve"><value>Market value</value></data>
+  <data name="SortPriceAscending" xml:space="preserve"><value>Price: low to high</value></data>
+  <data name="SortPriceDescending" xml:space="preserve"><value>Price: high to low</value></data>
+  <data name="SortChange7Days" xml:space="preserve"><value>7 day change</value></data>
+  <data name="SortName" xml:space="preserve"><value>Name</value></data>
+  <data name="ColumnName" xml:space="preserve"><value>Name</value></data>
+  <data name="ColumnRarity" xml:space="preserve"><value>Rarity</value></data>
+  <data name="ColumnSecondPrice" xml:space="preserve"><value>In {0}</value></data>
+  <data name="WorthInCurrency" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="PiecesForOne" xml:space="preserve"><value>{0} for 1 {1}</value></data>
+  <data name="IntroductionSecondCurrency" xml:space="preserve"><value>1 {0} is {1}.</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="ColumnChange24Hours" xml:space="preserve"><value>24 hour</value></data>
+  <data name="ColumnChange7Days" xml:space="preserve"><value>7 day</value></data>
+  <data name="ColumnChange30Days" xml:space="preserve"><value>30 day</value></data>
+  <data name="ColumnListings" xml:space="preserve"><value>Listings</value></data>
+  <data name="ColumnTrend" xml:space="preserve"><value>30 day trend</value></data>
+  <data name="PriceSource" xml:space="preserve"><value>Reference price</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No items yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>This list has no items yet.</value></data>
+  <data name="EmptyActionText" xml:space="preserve"><value>Go up one level</value></data>
+  <data name="Introduction.Magic" xml:space="preserve"><value>{1}: {0} cards with prices.</value></data>
+  <data name="IntroductionWithRange.Magic" xml:space="preserve"><value>{1}: {0} cards, priced from {2} to {3}.</value></data>
+  <data name="Introduction.Rust" xml:space="preserve"><value>{1}: {0} skins with prices.</value></data>
+  <data name="IntroductionWithRange.Rust" xml:space="preserve"><value>{1}: {0} skins, priced from {2} to {3}.</value></data>
+  <data name="Introduction.Dota 2" xml:space="preserve"><value>{1}: {0} items with prices.</value></data>
+  <data name="IntroductionWithRange.Dota 2" xml:space="preserve"><value>{1}: {0} items, priced from {2} to {3}.</value></data>
+  <data name="Introduction.TF2" xml:space="preserve"><value>{1}: {0} items with prices.</value></data>
+  <data name="IntroductionWithRange.TF2" xml:space="preserve"><value>{1}: {0} items, priced from {2} to {3}.</value></data>
+  <data name="ViewLabel" xml:space="preserve"><value>View</value></data>
+  <data name="ViewPictures" xml:space="preserve"><value>Pictures</value></data>
+  <data name="ViewTable" xml:space="preserve"><value>Table</value></data>
+  <data name="StageWindow" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="StageNote" xml:space="preserve"><value>{0}</value></data>
+  <data name="StageNoteLargest" xml:space="preserve"><value>{0}, the largest move of this list today</value></data>
+  <data name="StageAction" xml:space="preserve"><value>See this item</value></data>
+  <data name="CardWindow24Hours" xml:space="preserve"><value>24 hours</value></data>
+  <data name="CardWindow7Days" xml:space="preserve"><value>7 days</value></data>
+  <data name="CardPeriod24Hours" xml:space="preserve"><value>Change in 24 hours</value></data>
+  <data name="CardPeriod7Days" xml:space="preserve"><value>Change in 7 days</value></data>
+  <data name="StageWindow30Days" xml:space="preserve"><value>in 30 days</value></data>
+  <data name="ViewCards" xml:space="preserve"><value>Cards</value></data>
+  <data name="ViewLines" xml:space="preserve"><value>Price lines</value></data>
+  <data name="CardPeriod30Days" xml:space="preserve"><value>Change in 30 days</value></data>
+  <data name="StageAction.Magic" xml:space="preserve"><value>See this card</value></data>
+  <data name="ListName" xml:space="preserve"><value>{0} Skins</value></data>
+  <data name="UnitName" xml:space="preserve"><value>Skins</value></data>
+  <data name="ListPhrase" xml:space="preserve"><value>{0} skins</value></data>
+  <data name="ListName.rifles" xml:space="preserve"><value>Rifle Skins</value></data>
+  <data name="ListPhrase.rifles" xml:space="preserve"><value>rifle skins</value></data>
+  <data name="ListName.pistols" xml:space="preserve"><value>Pistol Skins</value></data>
+  <data name="ListPhrase.pistols" xml:space="preserve"><value>pistol skins</value></data>
+  <data name="ListName.smgs" xml:space="preserve"><value>SMG Skins</value></data>
+  <data name="ListPhrase.smgs" xml:space="preserve"><value>SMG skins</value></data>
+  <data name="ListName.heavy" xml:space="preserve"><value>Heavy Weapon Skins</value></data>
+  <data name="ListPhrase.heavy" xml:space="preserve"><value>heavy weapon skins</value></data>
+  <data name="ListName.knives" xml:space="preserve"><value>Knife Skins</value></data>
+  <data name="ListPhrase.knives" xml:space="preserve"><value>knife skins</value></data>
+  <data name="ListName.gloves" xml:space="preserve"><value>Glove Skins</value></data>
+  <data name="ListPhrase.gloves" xml:space="preserve"><value>glove skins</value></data>
+  <data name="ListName.stickers" xml:space="preserve"><value>Stickers</value></data>
+  <data name="UnitName.stickers" xml:space="preserve"><value>Stickers</value></data>
+  <data name="ListPhrase.stickers" xml:space="preserve"><value>stickers</value></data>
+  <data name="ListName.agents" xml:space="preserve"><value>Agents</value></data>
+  <data name="UnitName.agents" xml:space="preserve"><value>Agents</value></data>
+  <data name="ListPhrase.agents" xml:space="preserve"><value>agents</value></data>
+  <data name="ListName.charms" xml:space="preserve"><value>Charms</value></data>
+  <data name="UnitName.charms" xml:space="preserve"><value>Charms</value></data>
+  <data name="ListPhrase.charms" xml:space="preserve"><value>charms</value></data>
+  <data name="ListName.patches" xml:space="preserve"><value>Patches</value></data>
+  <data name="UnitName.patches" xml:space="preserve"><value>Patches</value></data>
+  <data name="ListPhrase.patches" xml:space="preserve"><value>patches</value></data>
+  <data name="ListName.music-kits" xml:space="preserve"><value>Music Kits</value></data>
+  <data name="UnitName.music-kits" xml:space="preserve"><value>Music Kits</value></data>
+  <data name="ListPhrase.music-kits" xml:space="preserve"><value>music kits</value></data>
+  <data name="ListName.graffiti" xml:space="preserve"><value>Graffiti</value></data>
+  <data name="UnitName.graffiti" xml:space="preserve"><value>Graffiti</value></data>
+  <data name="ListPhrase.graffiti" xml:space="preserve"><value>graffiti</value></data>
+  <data name="ListName.keys" xml:space="preserve"><value>Keys</value></data>
+  <data name="UnitName.keys" xml:space="preserve"><value>Keys</value></data>
+  <data name="ListPhrase.keys" xml:space="preserve"><value>keys</value></data>
+  <data name="DescriptionWithoutRange" xml:space="preserve"><value>Prices of all {0} {1}, with the change of each over a day, a week and a month and the number of listings on the marketplaces.</value></data>
+  <data name="DescriptionWithoutRangeInGameCurrency" xml:space="preserve"><value>{2} in {3}: the current price of all {0}, with a chart and the change over a day, a week and a month for each.</value></data>
+  <data name="DescriptionWithoutRange.Magic" xml:space="preserve"><value>Prices of {0} Magic: The Gathering cards of this group, with the change of each card over a day, a week and a month.</value></data>
+  <data name="Introduction.Pokémon" xml:space="preserve"><value>The top {0} cards</value></data>
+  <data name="IntroductionWithRange.Pokémon" xml:space="preserve"><value>The top {0} cards, {2} to {3}</value></data>
+  <data name="StageAction.Pokémon" xml:space="preserve"><value>See this card</value></data>
+  <data name="Introduction.Yu-Gi-Oh!" xml:space="preserve"><value>The top {0} cards</value></data>
+  <data name="IntroductionWithRange.Yu-Gi-Oh!" xml:space="preserve"><value>The top {0} cards, {2} to {3}</value></data>
+  <data name="StageAction.Yu-Gi-Oh!" xml:space="preserve"><value>See this card</value></data>
+  <data name="DescriptionWithoutRange.Pokémon" xml:space="preserve"><value>Prices of {0} Pokémon cards of this set, with the change of each card over a day, a week and a month.</value></data>
+  <data name="DescriptionWithoutRange.Yu-Gi-Oh!" xml:space="preserve"><value>Prices of {0} Yu-Gi-Oh! cards of this set, with the change of each card over a day, a week and a month.</value></data>
+  <data name="Introduction.Pokémon.Sealed" xml:space="preserve"><value>{0} sealed products</value></data>
+  <data name="IntroductionWithRange.Pokémon.Sealed" xml:space="preserve"><value>{0} sealed products, {2} to {3}</value></data>
+  <data name="StageAction.Pokémon.Sealed" xml:space="preserve"><value>See this product</value></data>
+  <data name="ExteriorLabel" xml:space="preserve"><value>Wear</value></data>
+  <data name="Exterior.factory-new" xml:space="preserve"><value>Factory New</value></data>
+  <data name="Exterior.minimal-wear" xml:space="preserve"><value>Minimal Wear</value></data>
+  <data name="Exterior.field-tested" xml:space="preserve"><value>Field-Tested</value></data>
+  <data name="Exterior.well-worn" xml:space="preserve"><value>Well-Worn</value></data>
+  <data name="Exterior.battle-scarred" xml:space="preserve"><value>Battle-Scarred</value></data>
+  <data name="PriceLabel" xml:space="preserve"><value>Price</value></data>
+  <data name="PriceFromLabel" xml:space="preserve"><value>Lowest price</value></data>
+  <data name="PriceToLabel" xml:space="preserve"><value>Highest price</value></data>
+  <data name="PriceAny" xml:space="preserve"><value>Any price</value></data>
+  <data name="PriceUnder" xml:space="preserve"><value>Under {0}</value></data>
+  <data name="PriceOver" xml:space="preserve"><value>{0} and over</value></data>
+  <data name="PriceBetween" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="GroupsLabel" xml:space="preserve"><value>Groups</value></data>
+  <data name="AllOfGroup" xml:space="preserve"><value>All</value></data>
+  <data name="ResultCountOne" xml:space="preserve"><value>{0} result</value></data>
+  <data name="ResultCount" xml:space="preserve"><value>{0} results</value></data>
+  <data name="DescriptionWithoutRange.Pokémon.Sealed" xml:space="preserve"><value>Prices of {0} sealed Pokémon products, with the change of each over a day, a week and a month.</value></data>
+  <data name="IntroductionWithRangeInGameCurrency.PoE" xml:space="preserve"><value>{0} items in the {5} league, priced from {2} to {3}.</value></data>
+  <data name="IntroductionWithRangeInGameCurrency.PoE 2" xml:space="preserve"><value>{0} items in the {5} league, priced from {2} to {3}.</value></data>
+</root>

@@ -1,10 +1,11 @@
 using System.Globalization;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Configuration;
+using VirtualEconomyIndex.Data.Composition.MemoryLimit;
 
 namespace VirtualEconomyIndex.Data.Queries;
 
-internal sealed class CachedQuery(HybridCache hybridCache, IConfiguration configuration) : ICachedQuery
+internal sealed class CachedQuery(HybridCache hybridCache, IConfiguration configuration, MemoryLimiter memoryLimiter) : ICachedQuery
 {
     public async Task<T?> GetOrCreateAsync<T>(
         string cacheKey,
@@ -25,13 +26,23 @@ internal sealed class CachedQuery(HybridCache hybridCache, IConfiguration config
             Flags = HybridCacheEntryFlags.DisableDistributedCache,
         };
 
+        var isNew = false;
         var envelope = await hybridCache.GetOrCreateAsync(
             cacheKey,
             factory,
-            async (factoryState, token) => new CachedQueryEnvelope<T>(await factoryState(token)),
+            async (factoryState, token) =>
+            {
+                isNew = true;
+                return new CachedQueryEnvelope<T>(await factoryState(token));
+            },
             options,
             tags,
             cancellationToken);
+
+        if (isNew)
+        {
+            memoryLimiter.ClearUpWhenNeeded();
+        }
 
         return envelope.Value;
     }

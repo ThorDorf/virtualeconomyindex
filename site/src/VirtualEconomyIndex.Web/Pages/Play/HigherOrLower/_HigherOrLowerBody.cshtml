@@ -1,0 +1,119 @@
+@model VirtualEconomyIndex.Web.Pages.Play.HigherOrLower.HigherOrLowerModel
+@using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
+@{
+    var text = Model.Text;
+}
+@if (Model.Progress is not { } progress)
+{
+    <div class="page-header">
+        <h1>@text["BreadcrumbGame"]</h1>
+    </div>
+    <section class="page-section">
+        <vc:empty-state title="@text["EmptyTitle"].Value" text="@text["EmptyText"].Value" action-text="@text["EmptyActionText"].Value" action-url="/" />
+    </section>
+}
+else
+{
+    <require-style name="price-game" />
+    <require-style name="daily-game" />
+    <require-script name="copy-link" />
+    <require-script name="daily-game" />
+    <require-script name="price-game" />
+    var outcome = progress.AnswerCount == 0 ? null : progress.Outcomes[^1] ? "right" : "wrong";
+    <p class="visually-hidden" id="play-status" role="status"></p>
+    <section class="price-game" id="play" aria-labelledby="play-heading" data-new-round-hour="@Model.NewRoundHourUtc" data-outcome="@outcome" data-price="@(outcome is null ? null : Model.PriceOf(progress.KnownItem))">
+        <div class="price-game__bar@(progress.IsFinished ? " price-game__bar--result" : null)">
+            <h1 class="price-game__heading" id="play-heading">@text["BreadcrumbGame"]@if (Model.GameName is not null)
+                {<span class="price-game__of">: @Model.GameName</span>}</h1>
+            @if (!progress.IsFinished && Model.FriendResult is { } friend)
+            {
+                <p class="price-game__rival">@text["FriendChallenge", friend.Count(right => right), friend.Count]</p>
+            }
+            <partial name="_HigherOrLowerTrack" model="Model" />
+        </div>
+        <div class="price-game__stage">
+            <div class="price-game__track">
+                @if (!progress.IsFinished)
+                {
+                    @for (var position = progress.AnswerCount; position <= progress.AnswerCount + 1; position++)
+                    {
+                        var name = HigherOrLowerItemName.Of(progress.Items[position]);
+                        var isKnown = position == progress.AnswerCount;
+                        <div class="price-game__panel@(isKnown && outcome is not null ? " price-game__panel--was-" + outcome : null)" data-item-tint="@Model.Hues[position]">
+                            <partial name="_HigherOrLowerPicture" model="@Model.CreatePicture(position, 512)" />
+                            <h2 class="price-game__name">@name.Title</h2>
+                            <p class="price-game__kind">@name.Kind</p>
+                            <div class="price-game__answer">
+                                @if (isKnown)
+                                {
+                                    var price = Model.PriceOf(progress.KnownItem);
+                                    <p class="price-game__price@(price.Length > HigherOrLowerModel.LongPriceLength ? " price-game__price--long" : null)">@price</p>
+                                }
+                                else
+                                {
+                                    <form class="price-game__choices" method="get" action="@Model.PagePath" aria-label="@text["Question", name.Full]">
+                                        <partial name="_HigherOrLowerRoundFields" model="Model" />
+                                        @if (Model.FriendResult is { } friendResult)
+                                        {
+                                            <input type="hidden" name="@HigherOrLowerModel.FriendParameter" value="@HigherOrLowerResult.Write(friendResult)" />
+                                        }
+                                        <button class="price-game__button" type="submit" name="@HigherOrLowerModel.AnswersParameter" value="@(progress.Answers + HigherOrLowerProgress.HigherAnswer)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l7 12H1z" /></svg>@text["Higher"]</button>
+                                        <button class="price-game__button" type="submit" name="@HigherOrLowerModel.AnswersParameter" value="@(progress.Answers + HigherOrLowerProgress.LowerAnswer)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14L1 2h14z" /></svg>@text["Lower"]</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="price-game__result" data-result="@progress.CorrectCount" data-daily="@Model.Daily?.Game" data-day="@Model.Daily?.Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" data-next="@Model.Daily?.NextRoundAtUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture)">
+                        <div class="price-game__score">
+                            <h2 tabindex="-1"><span data-score>@progress.CorrectCount</span> <small>@text["ScoreOf", progress.QuestionCount]</small></h2>
+                            <p>@Model.Verdict</p>
+                            <partial name="~/Pages/Play/TomorrowPrice/_DaysInARow.cshtml" />
+                            <div class="price-game__actions">
+                                <a class="price-game__button" href="@Model.FreeGamePath" rel="nofollow">@text["PlayAgain"]</a>
+                                <form method="get" action="@Model.PagePath">
+                                    <input type="hidden" name="@HigherOrLowerModel.SourceParameter" value="@HigherOrLowerModel.SharedResultSource" />
+                                    <partial name="_HigherOrLowerRoundFields" model="Model" />
+                                    <input type="hidden" name="@HigherOrLowerModel.FriendParameter" value="@Model.SharedResult" />
+                                    <button type="button" class="price-game__button price-game__button--quiet" data-enhance="copy-link" data-share-text="@Model.ShareText" data-copied-text="@text["LinkCopied"]" hidden>@text["ShareButton"]</button>
+                                </form>
+                            </div>
+                        </div>
+                        @if (Model.Daily is not null)
+                        {
+                            <partial name="~/Pages/Play/TomorrowPrice/_TomorrowPrice.cshtml" model="Model.Daily" />
+                        }
+                        <div>
+                            <ol class="price-game__played">
+                                @for (var position = 1; position <= progress.QuestionCount; position++)
+                                {
+                                    var item = progress.Items[position];
+                                    var name = HigherOrLowerItemName.Of(item);
+                                    var wasRight = progress.Outcomes[position - 1];
+                                    <li>
+                                        <a class="price-game__tile" href="@item.ItemPagePath" title="@name.Full">
+                                            <span class="price-game__tile-ground" data-item-tint="@Model.Hues[position]">
+                                                <partial name="_HigherOrLowerPicture" model="@Model.CreatePicture(position, 256)" />
+                                                <span class="price-game__mark price-game__mark--@(wasRight ? "right" : "wrong")"><icon name="@(wasRight ? "check" : "x")" size="16" /><span class="visually-hidden">@text[wasRight ? "Right" : "Wrong"]</span></span>
+                                            </span>
+                                            <span class="visually-hidden">@name.Full</span>
+                                            @Model.TilePriceOf(item)
+                                        </a>
+                                    </li>
+                                }
+                            </ol>
+                            <p class="price-game__date">@text["PricesOf", Model.PriceDateText]</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+    <div id="play-more" class="price-game-more">
+        <partial name="~/Pages/Play/MySteamItems/_MySteamItemsInvite.cshtml" />
+        <partial name="_HigherOrLowerOtherGames" model="Model" />
+    </div>
+}

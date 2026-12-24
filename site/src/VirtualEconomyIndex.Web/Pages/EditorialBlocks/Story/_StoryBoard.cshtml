@@ -1,0 +1,20 @@
+@using VirtualEconomyIndex.Web.Features.Content.StoryShortCodes
+@model StoryBoardViewModel
+@addTagHelper *, VirtualEconomyIndex.Web
+<require-style name="story" />
+<div class="story-board">
+  <ul class="story-board__list">
+    @foreach (var entry in Model.Entries)
+    {
+        <li><a class="story-board__entry" href="@entry.Url" data-item-tint="@(entry.Tint?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "none")">
+          <item-image class="story-board__picture" image-key="@entry.ImageKey" alt="" size="256" />
+          <strong class="story-board__number numeric">@entry.Number</strong>
+          <span class="story-board__name">@entry.Name</span>
+        </a></li>
+    }
+  </ul>
+  @if (Model.Note is not null)
+  {
+      <p class="case-wall__note"><small>@Model.Note</small></p>
+  }
+</div>

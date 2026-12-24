@@ -29,6 +29,7 @@
     var now = report.ReadAtUtc;
     var databaseBytes = report.TableSizes.Sum(table => table.TotalBytes);
 }
+<p><a button-variant="Primary" button-size="Large" href="/owner/visitors/">@Text["Visitors"]</a></p>
 <p>@Text["ReadAt", Model.FormatTime(now)]</p>
 
 <section class="page-section" aria-labelledby="job-run-call-heading">
@@ -279,6 +280,11 @@
                     <tr>
                         <th scope="col">@Text["ColumnDate"]</th>
                         <th scope="col">@Text["ColumnPageViews"]</th>
+                        <th scope="col">@Text["ColumnVisits"]</th>
+                        <th scope="col">@Text["ColumnPagesPerVisit"]</th>
+                        <th scope="col">@Text["ColumnGamesStarted"]</th>
+                        <th scope="col">@Text["ColumnQuestionsAnswered"]</th>
+                        <th scope="col">@Text["ColumnReturnedForAnswer"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -287,6 +293,113 @@
                         <tr>
                             <th scope="row">@Model.FormatDate(day.Date)</th>
                             <td>@Model.FormatNumber(day.Count)</td>
+                            <td>@Model.FormatNumber(day.VisitEntries)</td>
+                            <td>@Model.FormatRatio(day.PagesPerVisit)</td>
+                            <td>@Model.FormatNumber(day.GamesStarted)</td>
+                            <td>@Model.FormatNumber(day.QuestionsAnswered)</td>
+                            <td>@Model.FormatNumber(day.ReturnedForAnswer)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p>@Text["VisitEstimateNote"]</p>
+    }
+</section>
+
+<section class="page-section" aria-labelledby="visit-page-types-heading">
+    <h2 id="visit-page-types-heading">@Text["VisitPageTypesHeading", report.PageViews?.Count ?? 0]</h2>
+    <div class="prose__table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">@Text["ColumnPageType"]</th>
+                    <th scope="col">@Text["ColumnVisitsStartedHere"]</th>
+                    <th scope="col">@Text["ColumnPagesOpened"]</th>
+                    <th scope="col">@Text["ColumnLedOn"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in report.VisitPageTypes)
+                {
+                    <tr>
+                        <th scope="row">@Text["VisitPageType" + row.Type]</th>
+                        <td>@Model.FormatNumber(row.Entries)</td>
+                        <td>@Model.FormatNumber(row.Pages)</td>
+                        <td>@Model.FormatRatio(row.LedOnPerPage)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="page-section" aria-labelledby="outbound-clicks-heading">
+    <h2 id="outbound-clicks-heading">@Text["OutboundClicksHeading", Model.PageViewDays]</h2>
+    @if (report.OutboundClicks.Count == 0)
+    {
+        <p>@Text["NoRows"]</p>
+    }
+    else
+    {
+        <div class="prose__table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@Text["ColumnMarketplace"]</th>
+                        <th scope="col">@Text["ColumnClicks"]</th>
+                        <th scope="col">@Text["ColumnAffiliateClicks"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in report.OutboundClicks)
+                    {
+                        <tr>
+                            <th scope="row">@row.MarketplaceName</th>
+                            <td>@Model.FormatNumber(row.ClickCount)</td>
+                            <td>@Model.FormatNumber(row.AffiliateClickCount)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@{
+    var keyLimits = Model.KeyLimits;
+    var activeSince = DateOnly.FromDateTime(now).AddDays(-6);
+    var busyKeys = report.DataKeys.Count(key => key.BusyDays >= keyLimits.BusyDays);
+}
+<section class="page-section" aria-labelledby="data-keys-heading">
+    <h2 id="data-keys-heading">@Text["DataKeysHeading"]</h2>
+    <p>@Text["DataKeysTotal", Model.FormatNumber(report.DataKeys.Count), Model.FormatNumber(report.DataKeys.Count(key => key.LastUsedOn >= activeSince))]</p>
+    <p>@Text["DataKeysBusy", Model.FormatNumber(busyKeys), keyLimits.PaidPlanBusyKeys, keyLimits.BusyRequestsPerDay, keyLimits.BusyDays, keyLimits.BusyWindowDays]</p>
+    <p>@Text["DataWithoutKey", Model.FormatNumber(report.DataRequestsWithoutKey), Model.FormatNumber(report.DataRequestsWithoutKeyRefused), Model.PageViewDays]</p>
+    @if (report.DataKeys.Count > 0)
+    {
+        <div class="prose__table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">@Text["ColumnProject"]</th>
+                        <th scope="col">@Text["ColumnRequests", keyLimits.BusyWindowDays]</th>
+                        <th scope="col">@Text["ColumnRefused"]</th>
+                        <th scope="col">@Text["ColumnBusyDays"]</th>
+                        <th scope="col">@Text["ColumnLastUsed"]</th>
+                        <th scope="col">@Text["ColumnSince"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var key in report.DataKeys.Take(keyLimits.OwnerListRows))
+                    {
+                        <tr>
+                            <th scope="row">@key.Name</th>
+                            <td>@Model.FormatNumber(key.RequestCount)</td>
+                            <td>@Model.FormatNumber(key.RefusedCount)</td>
+                            <td>@key.BusyDays</td>
+                            <td>@(key.LastUsedOn?.ToString("yyyy-MM-dd") ?? Text["NotAvailable"].Value)</td>
+                            <td>@Model.FormatTime(key.CreatedAtUtc)</td>
                         </tr>
                     }
                 </tbody>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>What If You Had Bought It? {1} Item Calculator</value></data>
+  <data name="Description" xml:space="preserve"><value>Pick any {0} item, a day and an amount, and see what that money would be worth now, with the graph. Losses are shown as clearly as gains.</value></data>
+  <data name="Heading" xml:space="preserve"><value>What if you had bought it?</value></data>
+  <data name="SinceDate" xml:space="preserve"><value>the time since {0}</value><comment>The card reads "in {0}" to screen readers.</comment></data>
+  <data name="ExamplesHeading" xml:space="preserve"><value>{0} a month ago</value></data>
+  <data name="RisenHeading" xml:space="preserve"><value>Worth more now</value></data>
+  <data name="FallenHeading" xml:space="preserve"><value>Worth less now</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Pick an item, a day and an amount.</value></data>
+  <data name="ItemUnknown" xml:space="preserve"><value>We do not know this item. Pick one below.</value></data>
+  <data name="ItemWithoutHistory" xml:space="preserve"><value>We have no price history for {0} yet. Pick another item below.</value></data>
+  <data name="AnswerLabelShort" xml:space="preserve"><value>Now worth</value></data>
+  <data name="AnswerLabel" xml:space="preserve"><value>{0} spent on {1} is now</value></data>
+  <data name="ChangeLabel" xml:space="preserve"><value>Change</value></data>
+  <data name="PriceThenLabel" xml:space="preserve"><value>Price then</value></data>
+  <data name="PriceNowLabel" xml:space="preserve"><value>Price now</value></data>
+  <data name="FeesNotIncluded" xml:space="preserve"><value>Before any selling fee.</value></data>
+  <data name="FeesNotIncludedEstimates" xml:space="preserve"><value>Before any selling fee. Past prices are estimates from sales.</value></data>
+  <data name="FeesNotIncludedEstimatesBefore" xml:space="preserve"><value>Before any selling fee. Prices before {0} are estimates from sales.</value></data>
+  <data name="AmountHeading" xml:space="preserve"><value>How much</value></data>
+  <data name="PeriodHeading" xml:space="preserve"><value>When</value></data>
+  <data name="Period30" xml:space="preserve"><value>1 month ago</value></data>
+  <data name="Period90" xml:space="preserve"><value>3 months ago</value></data>
+  <data name="Period180" xml:space="preserve"><value>6 months ago</value></data>
+  <data name="Period365" xml:space="preserve"><value>1 year ago</value></data>
+  <data name="PeriodFirst" xml:space="preserve"><value>Our first day</value></data>
+  <data name="DateLabel" xml:space="preserve"><value>Or on this day</value></data>
+  <data name="VariantsHeading" xml:space="preserve"><value>Which version</value></data>
+  <data name="Show" xml:space="preserve"><value>Show</value></data>
+  <data name="CardAnswer" xml:space="preserve"><value>{0} of {1} on {2} is now</value></data>
+</root>

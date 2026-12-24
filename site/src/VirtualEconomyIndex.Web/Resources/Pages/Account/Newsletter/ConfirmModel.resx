@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Confirm the weekly email | Virtual Economy Index</value></data>
+  <data name="Heading" xml:space="preserve"><value>Get the weekly email?</value></data>
+  <data name="Lead" xml:space="preserve"><value>The week's biggest price moves, every Sunday.</value></data>
+  <data name="Submit" xml:space="preserve"><value>Yes, send it</value></data>
+  <data name="DoneHeading" xml:space="preserve"><value>See you on Sunday</value></data>
+  <data name="DoneLead" xml:space="preserve"><value>The week's biggest price moves will be in your inbox.</value></data>
+  <data name="DoneLink" xml:space="preserve"><value>See what moved</value></data>
+  <data name="ExpiredHeading" xml:space="preserve"><value>This link no longer works</value></data>
+  <data name="ExpiredLead" xml:space="preserve"><value>Links work once, for {0} days.</value></data>
+  <data name="NewLink" xml:space="preserve"><value>Get a new link</value></data>
+</root>

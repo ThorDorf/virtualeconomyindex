@@ -1,0 +1,23 @@
+@model VirtualEconomyIndex.Web.Components.ShareBars.ShareBarsViewModel
+<require-style name="share-bars" />
+@functions {
+  // Widths are SVG attributes: the content security policy (style-src 'self') blocks style attributes.
+  private static string Width(decimal percent) => Math.Clamp(percent, 0m, 100m).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+}
+<ol class="share-bars" aria-label="@Model.Label" data-item-tint="@Model.Tint">
+  @foreach (var bar in Model.Bars)
+  {
+    <li class="share-bars__row">
+      <svg class="share-bars__plot" aria-hidden="true" focusable="false"><rect width="@Width(bar.Percent)" height="100%" /></svg>
+      @if (bar.Url is null)
+      {
+        <span class="share-bars__name">@bar.Name</span>
+      }
+      else
+      {
+        <a class="share-bars__name share-bars__link" href="@bar.Url">@bar.Name@if (bar.LinkText is not null) {<span class="share-bars__action">@bar.LinkText</span>}</a>
+      }
+      <span class="share-bars__value numeric">@bar.ValueText</span>
+    </li>
+  }
+</ol>

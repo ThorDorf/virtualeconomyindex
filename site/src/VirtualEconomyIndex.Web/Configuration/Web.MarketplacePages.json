@@ -1,0 +1,19 @@
+{
+  "MarketplaceProfilePage": {
+    "StageHues": {
+      "bitskins": 2,
+      "csfloat": 9,
+      "dmarket": 6,
+      "market-csgo": 3,
+      "skinport": 7,
+      "steam-community-market": 8,
+      "tradeit": 10,
+      "waxpeer": 5,
+      "white-market": 0
+    },
+    "CheapestItemCount": 12,
+    "ComparisonLinkCount": 6,
+    "OtherComparisonLinkCount": 6,
+    "GapCardCount": 12
+  }
+}

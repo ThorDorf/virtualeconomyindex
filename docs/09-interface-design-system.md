@@ -25,6 +25,7 @@ A neutral, trustworthy index that looks and feels like a premium consumer produc
 
 - Hierarchy first. Each view has one headline, one lead line and at most one primary action; everything else is quieter. Size, weight and white space carry the hierarchy, not colour or boxes.
 - Fills, not outlines. Cards and tiles are a surface one step away from the canvas, radius 12 or 18 px, no border, no shadow. Hairline dividers separate rows and footer groups. Buttons are pills.
+- The stage leads (TECH-15, 2026-12-22). A page opens with one thing on a flat ground in the main colour of its own picture, from edge to edge: name, one large number, its line, one button. Item cards and tiles use the same colour. Text on a coloured ground is ink; a rise or fall is its sign and arrow. Everything below the stage is quiet: white ground, large headings, hairlines.
 - Flat surfaces, no gradients, no glows, no textures, no stock illustration, no game artwork as decoration, no mascots, no emoji. The only images are item renders, marketplace logos and author portraits. The header's translucent backdrop blur is the one material effect.
 - One accent colour (blue). Green and red are reserved for gain and loss; amber for warnings; rarity colours appear only in rarity badges and card edges.
 - Prose and page furniture are generous (17 px body, large tight headings); data stays dense where it is compared: 14 px table text, 40 px rows, tabular figures.
@@ -242,27 +243,24 @@ Classes: `page` (centred, `max-width: var(--container-page)`, side padding), `pa
 
 ### 3.2 Global header (`Pages/Shared/_Header.cshtml`)
 
-Height 52 px, `position: sticky; top: 0`, layer `--layer-header`. Background `--color-canvas` at 80 percent opacity with `backdrop-filter: saturate(180%) blur(20px)`, solid `--color-canvas` where `backdrop-filter` is unsupported; a `--color-border` hairline below. Navigation links are `--text-data`, `--color-ink-secondary`, turning `--color-ink` on hover; the current section is `--color-ink` weight 600 (no underline). The search field is a `--color-raised` fill, 36 px high, radius medium, no border. Desktop order, left to right:
+One bar for every page except the front page, which has its own short one (section 11.2). 64 px high (60 px below 1024 px), `position: sticky; top: 0`, layer `--layer-header`, in the dark colour of the game of the page (`data-light`, the hue `LightHue` of the game in `Web.GamesMenu.json`; blue outside a game), the same in both themes. Desktop order, left to right:
 
 1. Skip link "Skip to main content" (first focusable element, visible on focus).
-2. Logo link to `/`: the mark and the live-text wordmark (section 1.3) at 1024 and above, the mark alone below.
-3. Game switcher (section 4.6).
-4. Primary navigation `<nav aria-label="Primary">`: Items, Cases, Marketplaces, Indexes, Tools, Learn. Entries come from the navigation interface (REPO-3). Current section has `aria-current="page"` and a 2 px accent underline.
-5. Search box, flexible width, minimum 240 px, maximum 480 px.
-6. Currency selector, theme switch (icon buttons 40 by 40).
-7. Account region, fixed width 104 px: "Sign in" secondary button, or the account menu.
+2. Logo link to `/`: the mark; the name of the site is its accessible name.
+3. The games menu (section 4.6): picture and name of the game of the page, with the pictures of other games peeking out behind it; outside a game "Choose a game".
+4. `<nav aria-label="Primary">`, each word with an icon. In a game: Home, Database, Up and down, Play, and "More" with everything else: the other pages of the game (cases, price lists, tools), marketplaces and articles. A word whose page the game does not have is left out. Outside a game: Up and down, Marketplaces, Tools, Play, Articles.
+5. Search box, 220 px, and the star of the watchlist.
+6. Profile; absent while accounts are off.
 
-Mobile and tablet header (below 1024 px): logo mark (40 by 40 target), search box filling the remaining width, menu button (40 by 40, label "Menu"). The menu button is a link to `#site-navigation`, a complete navigation block at the top of the footer, so it works without JavaScript. `header-menu.js` (1.5 KB) upgrades it: it opens `<dialog class="navigation-drawer">` sliding from the right, 320 px wide (full width below 360), containing game switcher, primary navigation, currency selector, theme switch and sign-in; focus is trapped by the native dialog; Escape closes. The same script hides the header on scroll down and shows it on scroll up below 768 px (transform only). No bottom navigation bar at launch.
+Below 1024 px: the games menu, the search as an icon that leads to `/search/`, the star, the profile as an icon. The words stand in a bar fixed to the foot of the window (`foot-bar`); everything else that is fixed to the foot stands above it (`--foot-inset`). Nothing needs JavaScript. `header-menu.js` (0.5 KB) hides the header on scroll down and shows it on scroll up below 768 px (transform only), never while the menu is open.
 
 ### 3.3 Footer (`Pages/Shared/_Footer.cshtml`)
 
-`--color-surface`, no top border, padding 48 px (64 px at 1024 and above), all text `--text-label` in `--color-ink-secondary`, column headings `--text-label` weight 600 in `--color-ink`, links turning `--color-ink` with an underline on hover; groups separated by `--color-border` hairlines. Order:
+Short, and the same on every page of every game: no page of one game is listed here. `--color-surface`, no top border, all text `--text-label` in `--color-ink-secondary`, headings weight 600 in `--color-ink`, links turning `--color-ink` with an underline on hover. Order:
 
-1. `<nav id="site-navigation" aria-label="Site">`: link columns "Counter-Strike 2" (categories, cases, collections, movers), "Tools", "Indexes and data" (indexes, statistics, methodology, marketplaces), "Learn" (articles, glossary), "Company" (about, press, contact, pricing, authors). Four columns on desktop, two at 640 to 1023, one accordion of `<details>` below 640.
-2. Legal links row: Privacy, Terms, Cookies, Affiliate disclosure, Accessibility, and a "Cookie settings" button (opens the consent platform; rendered only once a consent platform is installed in phase 3 with advertising, MON-6, so not at launch).
-3. Data line: "Prices come from the marketplaces named beside each price. Exchange rates: European Central Bank." with a link to `/methodology/data-sources/`.
-4. Not-affiliated disclaimer slot `footer__disclaimer` (caption size, muted). Text is a localised resource filled per game; the default is the exact text of `docs/08-data-sources-and-compliance.md` section 5.4.
-5. Operator line: company name, registration number, address (resource placeholders), copyright year, and "Charts by TradingView" linking to tradingview.com (TECH-7 attribution; the notice text lives on `/methodology/data-sources/`).
+1. The mark and the name of the site, beside `<nav id="site-navigation" aria-label="Site">` with three columns: "Explore" (marketplaces, indexes, what moved, the price game), "Learn" (articles, glossary, methodology), "Company" (about, press, contact, pricing, free data). Two columns below 768.
+2. After a hairline: the legal links (Privacy, Terms, Cookies, Affiliate disclosure, Accessibility), "Cookie settings" where a consent platform is on, and at the end of the row the currency selector and the theme switch, whose menus open upwards.
+3. Small print, caption size, muted: the data line "Prices come from the marketplaces named beside each price. Exchange rates: European Central Bank." with a link to `/methodology/data-sources/`; the not-affiliated disclaimer `footer__disclaimer`, a localised resource filled per game, whose default is the exact text of `docs/08-data-sources-and-compliance.md` section 5.4; and the operator line: company name, registration number, address (resource placeholders), copyright year, and "Charts by TradingView" linking to tradingview.com (TECH-7).
 
 ### 3.4 Standard page skeleton (`Pages/Shared/_Layout.cshtml`)
 
@@ -376,7 +374,7 @@ Sizes: Small data/14, Medium body/16 weight 500, Large display. Change modifiers
 
 Tiles sit in `<dl class="statistic-grid">`: 2 columns on mobile, 3 at 768, 4 at 1024. Fixed minimum height 88 px, padding 16, surface, border, radius medium. Value in heading-2 size.
 
-**RarityBadge** (`<vc:rarity-badge>`). Parameters: `Grade*: RarityGrade`, `Quality: None|StatTrak|Souvenir = None`. `<span class="rarity-badge"><span class="rarity-badge__swatch" style="--swatch: var(--color-rarity-covert)" aria-hidden="true"></span>Covert</span>`. Swatch 10 by 10, radius 2, outline per section 2.2; label size, `--color-ink`. Not interactive.
+**RarityBadge** (`<vc:rarity-badge>`). Parameters: `Grade*: RarityGrade`, `Quality: None|StatTrak|Souvenir = None`. `<span class="rarity-badge"><span class="rarity-badge__swatch rarity-badge__swatch--rarity-covert" aria-hidden="true"></span>Covert</span>`. Swatch 10 by 10, radius 2, outline per section 2.2; label size, `--color-ink`. Not interactive.
 
 **Badge** (`<vc:badge>`). Parameters: `Text*`, `Variant: Neutral|Gain|Loss|Warning|Accent = Neutral`. Tint background, role-coloured text, label size, padding 2 by 8, radius small. Used for "Sponsored", "Affiliate link", "Low confidence", "New", "Plus".
 
@@ -401,16 +399,16 @@ Full drawing rules are in section 6.
   </figcaption>
   <div class="price-chart__frame">
     <svg class="price-chart__plot" role="img" aria-label="{Summary}" viewBox="0 0 1000 300" preserveAspectRatio="none">…</svg>
-    <ol class="price-chart__axis price-chart__axis--value" aria-hidden="true">…</ol>
-    <ol class="price-chart__axis price-chart__axis--time" aria-hidden="true">…</ol>
-    <span class="price-chart__last numeric" aria-hidden="true">$31.20</span>
+    <svg class="price-chart__axis price-chart__axis--value" aria-hidden="true">…<svg class="price-chart__last" y="34%">…$31.20…</svg></svg>
+    <svg class="price-chart__axis price-chart__axis--time" aria-hidden="true">…</svg>
+    <svg class="price-chart__marker" aria-hidden="true"><circle class="price-chart__dot" cx="100%" cy="34%" r="5" /></svg>
   </div>
   <p class="price-chart__summary">{Summary}</p>
   <details class="price-chart__data"><summary>Show data table</summary><table class="data-table data-table--compact">…</table></details>
 </figure>
 ```
 
-Range buttons are links (range parameter values `7-days`, `30-days`, `90-days`, `1-year`, `all`); the default range is 90 days (bare URL; product specification section 3.4); row of 36 px tall buttons, horizontally scrollable on mobile. Locked ranges (MON-1: free tier has 90 days) link to `/pricing/` with a lock icon; locked data is never in the HTML. Frame height is fixed: 320 px desktop, 240 px mobile. States: loading is not used for the SVG; empty (fewer than two points) shows the empty state "Not enough price history yet" in the frame; error keeps the SVG. Upgrade script `price-chart.js` (4 KB) plus the vendored library (section 6.3). Keyboard: range links are ordinary links; the upgraded chart adds zoom buttons.
+Range buttons are links (range parameter values `7-days`, `30-days`, `90-days`, `1-year`, `all`); the default range is 90 days (bare URL; product specification section 3.4); row of 36 px tall buttons, horizontally scrollable on mobile. Locked ranges (MON-1: free tier has a year) link to `/pricing/` with a lock icon; locked data is never in the HTML. Frame height is fixed: 320 px desktop, 240 px mobile. States: loading is not used for the SVG; empty (fewer than two points) shows the empty state "Not enough price history yet" in the frame; error keeps the SVG. Upgrade script `price-chart.js` (4 KB) plus the vendored library (section 6.3). Keyboard: range links are ordinary links; the upgraded chart adds zoom buttons.
 
 **IndexChart** (`<vc:index-chart>`). PriceChart with `Unit = IndexPoints`, plus a footer line with links "Constituents" and "Methodology" and the base statement ("Base 1,000 on 1 January 2027" as supplied). Same script.
 
@@ -442,9 +440,9 @@ Range buttons are links (range parameter values `7-days`, `30-days`, `90-days`, 
 - Accessibility: real `<table>`, `<caption>` (may be visually hidden), `<th scope>`; the scroll wrapper is focusable with an accessible name; nothing interactive is hidden inside hover.
 - No script.
 
-**Pagination** (`<vc:pagination>`). Parameters: `CurrentPage*`, `TotalPages*`, `BaseUrl*`, `PageSize: int = 50`. `<nav class="pagination" aria-label="Pagination">` with Previous, first page, up to five neighbours, last page, Next; `aria-current="page"` on the current; ellipsis as non-interactive text; each target 40 by 40. On mobile only Previous, "Page 3 of 40", Next. Page 1 is the bare URL. No infinite scroll.
+**Pagination** (`<vc:pagination>`). Parameters: `CurrentPage*`, `TotalPages*`, `BaseUrl*`, `PageSize: int = 50`. `<nav class="pagination" aria-label="Pagination">` with Previous, first page, up to five neighbours, last page, Next; a list of more than ten pages also links every tenth page, and there ten neighbours, so that every page is two clicks from the first; `aria-current="page"` on the current; ellipsis as non-interactive text; each target 40 by 40. On mobile only Previous, "Page 3 of 40", Next. Page 1 is the bare URL. No infinite scroll.
 
-**MarketplaceComparisonTable** (`<vc:marketplace-comparison-table>`). Parameters: `Offers*: IReadOnlyList<MarketplaceOffer>`, `ItemName*`, `Sort: SortState?`. A DataTable with fixed columns: Marketplace (logo 20 px plus name, links to the profile), Lowest ask, Highest bid, After fees (the total buyer price: lowest ask plus that marketplace's buyer fee; with methodology link), Listings, Updated (FreshnessBadge), Action. Default order: total buyer price ascending (PROD-1); affiliate status never changes order (MON-5). The lowest total buyer price carries a "Lowest" badge (neutral variant).
+**MarketplaceComparisonTable** (`<vc:marketplace-comparison-table>`). Parameters: `Offers*: IReadOnlyList<MarketplaceOffer>`, `ItemName*`, `Sort: SortState?`. A DataTable with fixed columns: Marketplace (logo 20 px plus name, links to the profile), Lowest ask, Highest bid, After fees (the total buyer price: lowest ask plus that marketplace's buyer fee; with methodology link), Listings, Updated (FreshnessBadge), Action. Highest bid is left out when no marketplace has one, After fees (with its methodology link) when no marketplace adds a buyer fee. The action shows "View" at every width; its full text "View on Skinport" is for assistive technology. Default order: total buyer price ascending (PROD-1); affiliate status never changes order (MON-5). The lowest total buyer price carries a "Lowest" badge (neutral variant). An offer whose buyer fee is not confirmed shows "Fee not confirmed" instead of a total and is placed by its listed ask; no row carries the badge while such an offer asks less than the lowest known total.
 
 Action cell:
 
@@ -455,7 +453,7 @@ Action cell:
 <span class="affiliate-label">Affiliate link</span>
 ```
 
-`affiliate-label` is caption size, muted, directly under the button, present on every affiliate link; non-affiliate links use `rel="nofollow noopener"` and no label. A paid placement row, if ever sold, carries a "Sponsored" badge in the first cell and still sorts by price. Below the table: one sentence linking to `/legal/affiliate-disclosure/`. Mobile: columns Marketplace, Lowest ask, Action; a second line in the first cell shows "After fees $x · n listings · time". Rows with stale data are muted and sort after fresh rows of equal price.
+`affiliate-label` is caption size, muted, directly under the button, present on every affiliate link; non-affiliate links use `rel="nofollow noopener"` and no label. A paid placement row, if ever sold, carries a "Sponsored" badge in the first cell and still sorts by price. The sentence linking to `/legal/affiliate-disclosure/` stands once, above the table (`<affiliate-disclosure />`, decision MON-5), on every page where a link carries the affiliate label and on no other; below the table is only the link to how the price after fees is calculated. Mobile: columns Marketplace, Lowest ask, Action; a second line in the first cell shows "After fees $x · n listings · time". Rows with stale data are muted and sort after fresh rows of equal price.
 
 **PortfolioTable** (`<vc:portfolio-table>`). Parameters: `Holdings*`, `Totals*`, `CanExport: bool`. DataTable columns: Item, Quantity, Cost basis, Current value, Profit or loss (amount and percent, coloured with arrow), 7 days, Share of portfolio; `<tfoot>` totals row in weight 600. Below 768 px each row becomes a card (`portfolio-table--cards`: item and value on line one, profit and quantity on line two) using CSS only. "Export CSV" button: enabled for Plus, otherwise an UpgradePrompt inline variant. Empty state: "No items yet" with the action "Import Steam inventory".
 
@@ -475,6 +473,10 @@ Action cell:
 Every image address comes from `IItemImageUrlProvider` (`docs/08-data-sources-and-compliance.md` section 2.2, setting `Images:Mode`). At launch the mode is `SteamHotLink`: the helper emits one `<img>` whose `src` and `srcset` point at the Steam content delivery network with the size suffix, and no `<picture>` or AVIF source. The self-hosted markup above applies only in `SelfHosted` mode; `Placeholder` mode renders the placeholder box. Aspect ratio 4:3 always (64 by 48, 128 by 96, 256 by 192, 512 by 384), `object-fit: contain`, transparent background on `--color-raised` with radius small. `Priority = true` (only the item page hero) sets `loading="eager" fetchpriority="high"`. Placeholder before load and on error: the `--color-raised` box; a missing image renders the box with a 24 px `image-off` icon in `--color-ink-disabled` and keeps the `alt` text. Table and card images: `alt=""` when the name is printed beside it.
 
 **ItemCard** and **ItemGrid** (`<vc:item-card>`, `<vc:item-grid>`). Card parameters: `Name*`, `Url*`, `ImageKey*`, `Price*: decimal?`, `ChangePercent: decimal?`, `ChangeWindow = "7 days"`, `Grade: RarityGrade?`. Structure: `<article class="item-card">` with 3 px left edge in the rarity colour, ItemImage 128, name as the only link (`item-card__link`, stretched over the card with `::after`), PriceDisplay Small. Fixed height 208 px. Grid parameters: `Items*` (6 to 12), `Heading*`. `<ul class="item-grid">`: 2 columns mobile, 3 at 640, 4 at 1024, 6 at 1280 without a rail; gap 16.
+
+**Stage** (`<vc:stage content="@stage">`, model `StageContent`). The opening of a page, or a second subject further down (`heading-level="2"`; two side by side in `.stage-pair`). Every part but the name is optional and left out when null: kind, lead, picture, colour (`Tint`, 0 to 11, null is neutral; `IItemPictureColour.GetHueStep` gives that of a picture), number and unit, change, note, update time, line, range choices, one button. The change printed beside a line covers the days the line draws: leave `ChangePercent` out and the stage works it out (`PeriodChange`). A dotted line marks the starting price; moving over the ground reads the price of a day. The scale of the line is that of its own lowest and highest value.
+
+**Picture navigation**, **item graph tile**, **choice control** and **sentence menu**: pictures as categories, an item with its line, links that change the view, and a choice inside a sentence for long lists. Examples: `/style-guide/{name}/`. A card whose price is that of one variant names it in `note`.
 
 **MoversList** (`<vc:movers-list>`). Parameters: `Direction*: Gainers|Losers`, `Window*: TwentyFourHours|SevenDays|ThirtyDays`, `Items*` (5 or 10), `FullListUrl*`. A card with heading ("Top gainers, 24 hours"), an `<ol>` of rows (ItemImage 64, name link, price, change), and a footer link "See all gainers". Row height 56 px. Window choice is a row of links, same style as range buttons. Empty: "No items passed the liquidity filter in this window."
 
@@ -498,13 +500,13 @@ Height 40 px. Without JavaScript it submits to `/search/`. `search-suggestions.j
 
 ### 4.6 Preference controls
 
-The game switcher is plain navigation and works without JavaScript. Currency and theme are applied on the client only, because public HTML is identical for every visitor and the server never reads these cookies (HOST-2; `docs/06-architecture.md` sections 3.6 and 3.7): without JavaScript the page follows the device theme and stays in United States dollars, and the two controls are hidden. There is no preferences endpoint and no POST form on public pages.
+The games menu is plain navigation and works without JavaScript. Currency and theme are applied on the client only, because public HTML is identical for every visitor and the server never reads these cookies (HOST-2; `docs/06-architecture.md` sections 3.6 and 3.7): without JavaScript the page follows the device theme and stays in United States dollars, and the two controls are hidden. There is no preferences endpoint and no POST form on public pages.
 
-**GameSwitcher** (`<vc:game-switcher>`). Parameters: `CurrentGame: string?`, `Games*`. A `<details class="menu">` whose summary shows the current game name or "All games"; the panel is a list of links to `/{game}/` (URL-1) and `/`. It is navigation, never client state. Current has `aria-current="page"`. `menu.js` (1 KB, shared by all `menu` components) closes on Escape and on outside click.
+**GamesMenu** (view component `GamesMenu`, only in the header). A `<details class="games-menu">`. Closed: the picture and the name of the game of the page and up to four pictures of other games. Open: a panel below the bar over the full width with an icon for every released game, eight in a row, four on a phone, and a link to the front page. A game leads to its own page of the kind the visitor is on (database to database), or else to its start page. An icon is a real picture of a well known item on a tile in the light of the game (`game-icon`). The items are configuration (`GameShowpieces`); a picture for a game whose item has none is in `GamesMenu`. Never a drawing of our own. The current game has `aria-current="true"`. `menu.js` (1 KB, shared by all `menu` components) closes it on Escape and on outside click.
 
-**CurrencySelector** (`<vc:currency-selector>`). Parameters: `Currencies*` (code and name), `Current: string = "USD"`. A `details.menu` with a list of radio-styled buttons (`data-currency`). The HTML always contains United States dollars (URL-3); `currency.js` sets and reads the `display-currency` cookie, fetches `/data/exchange-rates.json` (European Central Bank daily rates, DATA-7; cached 3600 seconds), and rewrites every `[data-currency-amount]`; the dollar amount moves to `title`. When a converted currency is active the header button shows its code and a caption under the first price on the page reads "Converted from US dollars at today's European Central Bank rate". To prevent shift, every converted element keeps `min-width` equal to its rendered dollar width.
+**CurrencySelector** (`<vc:currency-selector>`). Parameters: `Currencies*` (code and name), `Current: string = "USD"`. A `details.menu` with a list of radio-styled buttons (`data-currency`). The HTML always contains United States dollars (URL-3); `currency.js` sets and reads the `display-currency` cookie, fetches `/data/exchange-rates.json` (European Central Bank daily rates, DATA-7; cached 3600 seconds), and rewrites every `[data-currency-amount]`; the dollar amount moves to `title`. When a converted currency is active the button shows its code and a caption under the first price on the page reads "Converted from US dollars at today's European Central Bank rate". To prevent shift, every converted element keeps `min-width` equal to its rendered dollar width.
 
-**ThemeSwitch** (`<vc:theme-switch>`). Three buttons in a `details.menu`: Dark, Light, Match system (`data-theme-choice` values `dark`, `light`, `system`). Icon button in the header shows a moon or sun. `theme-switch.js` (0.5 KB) applies the choice without a reload by setting `data-theme` and the cookie. `aria-pressed="true"` on the active choice. The colour-blind preference ("Blue and orange for change", a Toggle) is in the same menu.
+**ThemeSwitch** (`<vc:theme-switch>`). Three buttons in a `details.menu`: Dark, Light, Match system (`data-theme-choice` values `dark`, `light`, `system`). Icon button in the footer shows a moon or sun. `theme-switch.js` (0.5 KB) applies the choice without a reload by setting `data-theme` and the cookie. `aria-pressed="true"` on the active choice. The colour-blind preference ("Blue and orange for change", a Toggle) is in the same menu.
 
 ### 4.7 Buttons and form controls
 
@@ -544,21 +546,18 @@ Input 40 px tall (48 px on mobile), 16 px text, `--color-raised` fill, 1 px `--c
 
 ### 4.8 Content layouts
 
-**CalculatorLayout** (`Pages/Shared/_CalculatorLayout.cshtml`, sections `Inputs`, `Results`, `Formula`). Parameters: `Title*`, `Purpose*` (one sentence), `ResultsHeading: string = "Result"`.
+**Tool layout** (`Pages/Tools/Shared/_ToolLayout.cshtml`, sections `Answer`, `Object`, optional `Results`, `Strip`; the page puts a `ToolFrame` in its view data). One screen in the colour of the item, and it opens with a real example, so nobody has to type or fold anything out:
 
-```html
-<form class="calculator" method="get" data-enhance="calculator">
-  <div class="calculator__inputs">…FormFields… <button class="button button--primary">Calculate</button></div>
-  <output class="calculator__results" aria-live="polite">…StatisticTiles and a result table…</output>
-</form>
-<details class="calculator__formula"><summary>How this is calculated</summary>…formula in plain text, each fee named with its source and date…</details>
-```
+- **Answer** (`_ToolAnswer`): one very large value with a short label, one sentence and at most a few numbers behind it. Only a value with a sign in front of it takes the gain or loss colour, and a value with an unknown part (such as an unconfirmed fee) stays neutral.
+- **Object**: the picture of the item with what can be changed about it. Prices are a number on a slider (`_ToolPrice`), wear is a slider on the bar of exteriors (`_ToolWearSlider`), everything else is a choice control.
+- **Results**: pictures (`_ToolResults`) or lines with a bar (`_ToolRows`).
+- **Strip** (`_ToolStrip`): a row of pictures to choose from, with groups and a search field. On a phone it stays at the bottom of the screen and repeats the answer in one line once the large one has left it.
 
-Desktop: two columns, inputs 5 of 12, results 7 of 12, results `position: sticky; top: 72px`. Mobile: inputs, then results; nothing above the calculator except title and purpose (MON-4). The form uses GET so the query string is the shareable state; the server renders a result for default inputs. `calculator.js` (3 KB) submits through `fetch` on input change (300 ms debounce), swaps the `<output>` content and updates the URL with `history.replaceState`. Results area has a minimum height equal to its default-input rendering. A "Copy link" tertiary button (`copy-link.js`, 0.5 KB; hidden without JavaScript).
+Every choice is a link and every slider is a field of a GET form, so the page works without JavaScript and its address is the shareable state. `calculator.js` (3.5 KB) follows links and sliders through `fetch`, replaces the elements marked `data-part`, announces the new answer in the `role="status"` line and updates the address with `history.replaceState`. How a tool works is explained in the articles, not on the tool. Below the tool: advertising (MON-4), related articles and the other tools as picture cards (`_ToolCards`), which the tools hub uses too.
 
-**ArticleLayout** (`Pages/Shared/_ArticleLayout.cshtml`). Order: Breadcrumb; `h1`; byline row (author portrait 40 px round, name link to `/authors/{name}/`, "Published 3 Dec 2026", "Updated 14 Dec 2026" as `<time>`); key takeaways Callout; table of contents (`<nav aria-label="On this page">`, a `<details>` on mobile, sticky in the rail at 1280 and above); body `class="prose"`; sources list; AuthorBox; related tools and articles. Prose rules: width `--container-prose`; body 16/24 (lead paragraph 18/28); paragraph spacing 16; `h2` heading-2 with 48 top margin; `h3` heading-3 with 32; links underlined in accent; lists indented 24; tables use DataTable Compact inside a scroll wrapper and may extend to the full main column; images have width, height and a `figcaption` in caption size; `code` in `--font-mono` 14 px on `--color-raised`. **AuthorBox** (`<vc:author-box>`): portrait 64 px, name, role, two-sentence biography, profile link; surface card.
+**ArticleLayout** (`Pages/Shared/_ArticleLayout.cshtml`). Order: Stage (4.4) with the picture of the first related item, else our own drawing chosen in `Web.EditorialShowcase.json`, with breadcrumb, `h1` and one line; byline in one quiet row (author name linked to `/authors/{name}/`, "Published 3 Dec 2026", "Updated 14 Dec 2026" as `<time>`, reading time); on a phone a folded table of contents (`<nav aria-label="On this page">`) for articles from `Learn:ContentsMinimumWords` words; body `class="prose"`; one related tool as a button; sources folded away; item cards; three articles to read next as tiles. No takeaways box, no rail, no AuthorBox. Reading rules (`page-components/reading.css`, also for every other page of prose): one centred column of `--container-prose`, body 19/32 (18/30 on a phone); tables, graphs, item tiles and drawn figures (`{{figure:name}}`, `page-components/figures.css`) step out of the column to 60 rem; `h2` 36 px with 80 top margin; links in ink with an accent line. **AuthorBox** (`<vc:author-box>`): portrait 64 px, name, role, two-sentence biography, profile link; surface card.
 
-**GlossaryTermLayout** (`_GlossaryTermLayout.cshtml`). Order: Breadcrumb; `h1` (the term); definition paragraph in lead size (the first 50 words define the term); "Example" section; "Live example" section (one PriceDisplay, StatisticTile or small table from real data); "Related terms" as a link list; "Where you can see this" links to data pages and tools. Prose width.
+**GlossaryTermLayout** (`_GlossaryTermLayout.cshtml`). Order: Stage with the term, its definition (the first 50 words define the term) and a picture; explanation; "Example" section; "Live example" section (one PriceDisplay, StatisticTile or small table from real data); "Related terms" as links with a picture; "Where you can see this" links to data pages and tools. Reading rules as above. The overviews `/learn/` and `/glossary/` have one section for each released game, every entry with a picture. Games with one or two articles share a row. `/about/`, `/contact/` and the methodology pages open with `Pages/EditorialSupport/_ReadingStage.cshtml`: the name beside our own drawing.
 
 **Callout** (`<vc:callout>`) and **Notice** (`<vc:notice>`). Callout parameters: `Variant: Information|Warning|Takeaways = Information`, `Title: string?`, content. Tint background, 3 px left edge in the role colour, icon 20 px, padding 16, radius medium; used inside content. Notice parameters: `Variant: Information|Success|Warning|Error`, `Text*`, `ActionText`, `ActionUrl`, `Dismissible: bool = false`; full-width in-flow bar for page or component status; Error uses `role="alert"`, the others `role="status"`. Each variant has its own icon and a title word ("Warning", "Error"), so meaning does not depend on colour.
 
@@ -573,6 +572,8 @@ Desktop: two columns, inputs 5 of 12, results 7 of 12, results `position: sticky
 **SignInDialog** (`Pages/Shared/_SignInDialog.cshtml`). Native `<dialog class="dialog" aria-labelledby="sign-in-title">`, width `--container-form`, padding 24, radius medium, backdrop `rgb(0 0 0 / 0.6)`. Contents in order (TECH-11): title "Sign in"; Primary Large button "Sign in through Steam" with the caption "We receive only your public Steam identifier." and the divider "or", both rendered only once Steam sign-in ships with the features that use it (until then the email form is the only method and its button is Primary); email FormField with Secondary button "Email me a sign-in link" (the first method, phase 2); Google button when released; links to Terms and Privacy; close button (icon, `aria-label="Close"`) first in tab order after the title. Every "Sign in" trigger is a link to `/account/sign-in/?return={path}` showing the same partial as a page; `dialog.js` (1.5 KB) intercepts and calls `showModal()`, returns focus to the trigger on close. The page with the dialog open is fully mobile height below 640 px.
 
 **Toast**. Markup created by `toast.js` (1 KB) inside `#toast-region` (`role="status"`, `aria-live="polite"`): `<div class="toast">text <button>Undo</button></div>`. Bottom centre on mobile (above the anchor slot), bottom right on desktop; overlay background; maximum one visible, 5 seconds, pauses on hover and focus; errors are never toasts (they are Notices). Without JavaScript the same message arrives as a Notice at the top of `main` after the redirect.
+
+**WatchButton, as built without accounts (2026-12-22)** (`<vc:watch-button path="…">`). A button with a star and the word "Watch" or "Watching" on the stage of an item, a version or a case. `watch-button.js` (2 KB, on every page because the header counts the entries) adds a star to the corner of every item card that links to such a page; with a mouse it shows on hover and focus, by touch always. Pressing it writes to the browser only and answers with a toast. The description below applies once accounts exist (ACC-017).
 
 **WatchButton** (`<vc:watch-button>`). Parameters: `ItemIdentifier*`, `Watching*: bool`, `Size = Medium`. `<form method="post" action="/account/watchlist/toggle/"><button class="button button--secondary watch-button" aria-pressed="false">…star icon… Watch</button></form>`. Pressed state: filled star, label "Watching", `aria-pressed="true"`. Public pages are identical for every visitor and carry no POST form and no anti-forgery token (HOST-2; `docs/06-architecture.md` section 3.1 rule 6), so on a public page the server renders the not-watching state as a link to a confirmation page under `/account/watchlist/` that holds this form; `account-state.js` marks watched items from `/account/state.json`. Signed out: the link leads to sign-in and completes the action afterwards. `watch-button.js` (1.5 KB) posts with `fetch` and the anti-forgery token from `/account/state.json`, flips the state optimistically, shows a Toast, and reverts with an inline error on failure. Label width is fixed to the longer label so the button does not resize.
 
@@ -625,7 +626,7 @@ All formatting happens on the server through one service (`IDisplayFormatter` in
 
 ### 5.2 Percentages
 
-One decimal place below 100 in absolute value, none from 100; always a sign for changes (`+4.1%`, `−12.3%`, `0.0%`); values above 999 show `>+999%`. No space before `%`. Shares and odds (not changes) have no sign; odds below 1 percent show two decimals (`0.26%`).
+One decimal place below 100 in absolute value, none from 100; always a sign for changes (`+4.1%`, `−12.3%`, `0.0%`); values above 999 show `>+999%`. No space before `%`. Shares and odds (not changes) have no sign; odds below 1 percent show two decimals (`0.26%`), and exactly zero shows `0%`.
 
 ### 5.3 Large numbers and units
 
@@ -672,12 +673,12 @@ Only change values are coloured. Prices, totals and labels stay in ink colours. 
 |---|---|
 | Frame | Fixed height 320 px desktop, 240 px mobile; width 100 percent; a right gutter of 64 px for value labels and a bottom gutter of 24 px for time labels |
 | Plot | `<svg viewBox="0 0 1000 300" preserveAspectRatio="none">` stretched over the plot area; every stroke has `vector-effect: non-scaling-stroke` |
-| Value axis | Right side; 5 ticks at "nice" steps (1, 2, 2.5 or 5 times a power of ten); domain = data minimum and maximum padded by 8 percent; never forced to zero for prices; linear scale. Labels are HTML (`<ol>`), caption size, muted, positioned by percentage so text never stretches |
-| Time axis | 5 labels (the second and fourth hidden on mobile), HTML, caption size, muted |
+| Value axis | Right side; 5 ticks at "nice" steps (1, 2, 2.5 or 5 times a power of ten); domain = data minimum and maximum padded by 8 percent; never forced to zero for prices; linear scale. Labels are SVG text in their own layer, caption size, muted, positioned by percentage so text never stretches; the label under the last-value marker is left out |
+| Time axis | 5 labels (the second and fourth hidden on mobile), SVG text in a layer that never stretches, caption size, muted |
 | Grid | Horizontal lines only, at the value ticks, 1 px `--color-border`; no vertical lines, no frame |
 | Series | One `<path>` line, 2 px, `--color-accent`, round joins; the line is not coloured by direction |
 | Area fill | A second `<path>` closed to the baseline, `--color-accent` at 10 percent opacity |
-| Last-value marker | An 8 px dot (HTML element, 2 px `--color-surface` ring) at the final point, and a pill in the value gutter with the last value (accent fill, on-accent text) |
+| Last-value marker | An 8 px dot (SVG circle, 2 px `--color-surface` ring) at the final point, and a pill in the value gutter with the last value (accent fill, on-accent text) |
 | Points | Daily closes; at most 400 points, down-sampled on the server by largest-triangle-three-buckets for longer ranges |
 | Gaps | Days with no observation carry the previous close forward and are listed as such in the data table |
 | Text alternative | `role="img"` with `aria-label` = the summary sentence; the same sentence printed under the chart; a `<details>` data table (Date, Close, Source) of the same series, at most 90 rows with a link to the full export for Plus |
@@ -728,7 +729,7 @@ Targets at the 75th percentile on mobile: Largest Contentful Paint 1.8 seconds (
 | Budget (compressed, first party) | Limit |
 |---|---|
 | HTML document | 60 KB (item page) |
-| CSS | 30 KB, one file `site.css`, render-blocking in `<head>` |
+| CSS | 30 KB: `site.css` on every page, and a small style sheet for each component that only a few pages use (`Styles/page-components/`), render-blocking in `<head>` |
 | Script on every page | 12 KB total |
 | Script per page including the chart library | 100 KB |
 | Font | one file, 50 KB |
@@ -806,7 +807,7 @@ Build (FND workstream, TECH-5): an MSBuild target runs before the Tailwind stand
 - Component markup (anything in `Components/` and `Pages/Shared/`) uses named component classes only. Their CSS is plain CSS using `var(--token)`; `@apply` is not used.
 - Page templates (`Pages/<area>/`) use Tailwind utilities for layout only: display, grid, flex, gap, margin, padding, width, order, and responsive prefixes. Colour, typography, border, radius and shadow utilities are not written in page templates, with one exception: `text-ink-secondary` and `text-ink-muted` on plain paragraphs.
 - Utilities sit in a later cascade layer, so a page may adjust a component's outer margin with a utility; it may not restyle its inside.
-- Inline `style` attributes are allowed only to pass a token through a custom property (`style="--swatch: var(--color-rarity-covert)"`) or a server-computed percentage position in charts.
+- Inline `style` attributes are never used: the content security policy (`style-src 'self'`) blocks them. A token is chosen with a class, and a server-computed position in a chart is an SVG attribute (`x="25%"`).
 
 ### 9.3 Naming
 
@@ -930,52 +931,34 @@ MOBILE
 
 ### 11.2 Home page
 
-```
-DESKTOP (no rail)
-+--------------------------------------------------------------------------------+
-| Header                                                                         |
-|                         [AD: leaderboard 970x90]                               |
-| h1 Prices and indexes for virtual economies                                    |
-| StatisticTile x4: Market value | 24 hour volume | VEI CS2 100 | Items tracked  |
-| +--------------------------------------------+ +-------------+ +-------------+ |
-| | IndexChart VEI CS2 100 (8 of 12 columns)   | | MoversList  | | MoversList  | |
-| | range buttons, 320 px                      | | gainers     | | losers      | |
-| +--------------------------------------------+ +-------------+ +-------------+ |
-| h2 Indexes     IndexCard x3                                                    |
-| h2 Games       game cards (Counter-Strike 2; "coming" games are not shown)     |
-| h2 Top items   Tabs: All | Gainers | Losers                                    |
-| DataTable 50 rows: # | Item | Price | 24 hours | 7 days | 30 days | Volume |   |
-|                    Listings | Sparkline          Pagination                    |
-|                         [AD: in-content 300x250]                               |
-| h2 Tools  (4 link cards)        h2 Latest articles (3 cards)                   |
-|                         [AD: after-content 728x90]                             |
-| Footer                                                                         |
-+--------------------------------------------------------------------------------+
+One question, "which game?". In this order:
 
-MOBILE
-+-----------------------------+
-| Header                      |
-|  [AD: leaderboard 320x100]  |
-| h1                          |
-| StatisticTile x4 (2 columns)|
-| IndexChart 240 px           |
-| MoversList gainers          |
-| MoversList losers           |
-| IndexCard x3 (stacked)      |
-| Games                       |
-| Tabs (scroll)               |
-| DataTable: Item | Price |   |
-|  24 hours | Sparkline       |
-|  "Show all columns"         |
-| Pagination (compact)        |
-|  [AD: in-content 300x250]   |
-| Tools / Articles            |
-|  [AD: after-content 300x250]|
-| Footer                      |
-+-----------------------------+
-| [AD: anchor 320x50]      [x]|
-+-----------------------------+
-```
+1. A moving bar of prices (`PriceTape`; it can be stopped, and stands still for visitors who ask for less motion).
+2. The stage: "Choose your game", the best known item of a game with its price and its price line across the whole window, in the light of that game, and every released game as an icon. With JavaScript the line draws itself once and the icons rise as it passes; pointing at an icon shows the item of that game, and the pointer on the line shows the price of that day. Without JavaScript everything stands there at once, and an icon is a link.
+3. "What does $100 get you?": a slider, and what the money buys in different games.
+
+The header holds only the name of the site, the search and the profile. Marketplaces, tools and articles are reached from a game and from the footer. A part without data is left out.
+
+#### Start page of a game (`/cs2/`)
+
+The same stage with one game: the prices of the game moving above it, its name, the search of its items, its best known item with price and price line, in the light of the game. Then, each left out when it has nothing to show:
+
+1. Best known: eight items players know (`GameHub:KnownItemSlugs`, filled up with the most valuable), and a button to all items.
+2. The categories as pictures.
+3. Play: the games that ask about items of this game, as large panels.
+4. Up and down this week, side by side.
+5. What only this game has (sections of features), the price lists, articles, and where the prices come from.
+6. "Choose another game": every released game as an icon, on the dark ground.
+
+A game sold on several marketplaces also shows its four largest price gaps after the best known items.
+
+#### Markets page of a game (`/cs2/markets/`)
+
+For the games in `Markets:GameSlugs`. The largest gap opens the page with both prices, the difference and a link to the cheaper place. Then "Buy here, sell there" (only where the fee of the seller is confirmed, after that fee), "Do not pay too much" (plain differences) and "Who is cheapest?" (share of the items per marketplace). Order is the gap in money; an affiliate link never changes it. `Markets` in the configuration says which prices count: a gap above 50 percent is a wrong price and is never shown. The page names the fees we could not confirm.
+
+#### Guide
+
+`Components/Guide` and `guide.js`. The home page and the start page of a game ask "First time here? Show me around", on at most `Guide:OfferCount` pages, never again after a yes or a no. Seven stops on real pages (five in a game with one marketplace), each a ring and one card; Escape or "Skip" ends it, "Show me around" in the footer opens it again. Without JavaScript nothing shows.
 
 ### 11.3 List page (`/cs2/rifles/ak-47/`)
 

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Search</value></data>
+  <data name="TitleWithQuery" xml:space="preserve"><value>Search: {0}</value></data>
+  <data name="Description" xml:space="preserve"><value>Search Virtual Economy Index for items, cases, collections, marketplaces and articles.</value></data>
+  <data name="Heading" xml:space="preserve"><value>Search</value></data>
+  <data name="TypeGame" xml:space="preserve"><value>Game</value></data>
+  <data name="TypeList" xml:space="preserve"><value>Price list</value></data>
+  <data name="TypeCollection" xml:space="preserve"><value>Collection</value></data>
+  <data name="TypeMarketplace" xml:space="preserve"><value>Marketplace</value></data>
+  <data name="TypeArticle" xml:space="preserve"><value>Article</value></data>
+  <data name="TypeGlossary" xml:space="preserve"><value>Glossary</value></data>
+  <data name="TypeIndex" xml:space="preserve"><value>Index</value></data>
+  <data name="Placeholder" xml:space="preserve"><value>Search any item</value></data>
+  <data name="Missing" xml:space="preserve"><value>No “{0}” here</value></data>
+</root>

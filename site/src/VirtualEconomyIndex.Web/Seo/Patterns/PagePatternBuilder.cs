@@ -21,24 +21,35 @@ public sealed partial class PagePatternBuilder : IPagePatternBuilder
         ArgumentNullException.ThrowIfNull(values);
         var pageSuffix = BuildPageSuffix(pageNumber);
 
-        var titlePattern = Pattern(type, "Title");
+        var titlePattern = Pattern(type, "Title", values);
         var title = Render(titlePattern, values);
         if (title.Length + pageSuffix.Length <= PatternLengthLimits.TitleMaximum)
         {
             return AppendBrand(title + pageSuffix);
         }
 
-        var withoutGameTag = Render(Pattern(type, "TitleWithoutGameTag"), values);
+        var withoutGameTag = Render(Pattern(type, "TitleWithoutGameTag", values), values);
         if (withoutGameTag.Length + pageSuffix.Length <= PatternLengthLimits.TitleMaximum)
         {
             return AppendBrand(withoutGameTag + pageSuffix);
         }
 
-        var shortestPattern = Pattern(type, "TitleShortest");
+        var shortestPattern = Pattern(type, "TitleShortest", values);
         var shortest = Render(shortestPattern, values);
         if (shortest.Length + pageSuffix.Length <= PatternLengthLimits.TitleMaximum)
         {
             return AppendBrand(shortest + pageSuffix);
+        }
+
+        // Long names differ in their last words, such as the event of a sticker, so the words around the name go before the name is cut.
+        foreach (var part in new[] { "TitleNameAndPrice", "TitleNameOnly" })
+        {
+            if (localizer[type + "." + part] is { ResourceNotFound: false } ofName
+                && Render(ofName.Value, values) is var nameTitle
+                && nameTitle.Length + pageSuffix.Length <= PatternLengthLimits.TitleMaximum)
+            {
+                return AppendBrand(nameTitle + pageSuffix);
+            }
         }
 
         var shortened = new Dictionary<string, string>(values);
@@ -70,10 +81,10 @@ public sealed partial class PagePatternBuilder : IPagePatternBuilder
     public string BuildDescription(PagePatternType type, IReadOnlyDictionary<string, string> values)
     {
         ArgumentNullException.ThrowIfNull(values);
-        var description = Render(Pattern(type, "Description"), values);
+        var description = Render(Pattern(type, "Description", values), values);
         if (description.Length < PatternLengthLimits.DescriptionMinimum)
         {
-            description = description + " " + Pattern(type, "DescriptionExtension");
+            description = description + " " + Pattern(type, "DescriptionExtension", values);
         }
 
         if (description.Length <= PatternLengthLimits.DescriptionMaximum)
@@ -89,7 +100,7 @@ public sealed partial class PagePatternBuilder : IPagePatternBuilder
     public string BuildHeading(PagePatternType type, IReadOnlyDictionary<string, string> values)
     {
         ArgumentNullException.ThrowIfNull(values);
-        return Render(Pattern(type, "Heading"), values);
+        return Render(Pattern(type, "Heading", values), values);
     }
 
     private string BuildPageSuffix(int pageNumber)
@@ -111,7 +122,19 @@ public sealed partial class PagePatternBuilder : IPagePatternBuilder
         return withBrand.Length <= PatternLengthLimits.TitleMaximum ? withBrand : title;
     }
 
-    private string Pattern(PagePatternType type, string part) => Resource(type + "." + part);
+    /// <summary>The wording of the game named by the <c>gameTag</c> value (<c>Item.Title.Magic</c>) where the game has its own, else the shared one. A <c>wording</c> value, such as that of sealed products (<c>Item.Title.Magic.Sealed</c>), comes before both.</summary>
+    private string Pattern(PagePatternType type, string part, IReadOnlyDictionary<string, string> values)
+    {
+        var key = type + "." + part;
+        if (values.TryGetValue("wording", out var wording) && localizer[key + "." + wording] is { ResourceNotFound: false } ofWording)
+        {
+            return ofWording.Value;
+        }
+
+        return values.TryGetValue("gameTag", out var gameTag) && localizer[key + "." + gameTag] is { ResourceNotFound: false } ofGame
+            ? ofGame.Value
+            : Resource(key);
+    }
 
     private string Resource(string key)
     {

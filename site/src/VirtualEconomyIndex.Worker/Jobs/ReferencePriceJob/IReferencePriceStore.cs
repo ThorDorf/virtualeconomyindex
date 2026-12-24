@@ -28,6 +28,22 @@ public interface IReferencePriceStore
         DateOnly beforeDate,
         CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Removes what an earlier price rule made too high: the hourly prices and daily closes above the highest believable price of the item, and such a
+    /// price within a day whose close is right. The days scaled to a wrong first close go too. All rows are first copied to the tables
+    /// <c>reference_price_hourly_before_rule_2</c> and <c>reference_price_daily_before_rule_2</c> in the same transaction; without a complete copy
+    /// nothing changes.
+    /// </summary>
+    /// <param name="highestPrices">The highest price that is believable for the days before the rule, by variant.</param>
+    /// <param name="nowUtc">The moment of the calculation.</param>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    Task RemoveOwnPricesAsync(IReadOnlyDictionary<int, decimal> highestPrices, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>The version of the price rule that the stored prices follow; 0 when none was written.</summary>
+    Task<int> ReadRuleVersionAsync(CancellationToken cancellationToken);
+
+    Task WriteRuleVersionAsync(int version, DateTime nowUtc, CancellationToken cancellationToken);
+
     /// <summary>Upserts the rows by variant in one statement.</summary>
     Task UpsertAsync(IReadOnlyList<ReferencePriceRow> rows, CancellationToken cancellationToken);
 

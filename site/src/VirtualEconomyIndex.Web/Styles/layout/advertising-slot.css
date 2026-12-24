@@ -143,7 +143,7 @@
   --advertising-slot-height: 50px;
   position: fixed;
   right: 0;
-  bottom: env(safe-area-inset-bottom, 0px);
+  bottom: var(--foot-inset, env(safe-area-inset-bottom, 0px));
   left: 0;
   z-index: var(--layer-anchor);
   background-color: var(--color-canvas);
@@ -176,7 +176,18 @@
   }
 }
 
+/* Shown at one width only (task MON-011). After the rules above, so it wins over them. */
+@media (width < 48rem) {
+  .advertising-slot--desktop-only {
+    display: none;
+  }
+}
+
 @media (width >= 48rem) {
+  .advertising-slot--mobile-only {
+    display: none;
+  }
+
   .advertising-slot--leaderboard {
     --advertising-slot-width: 728px;
     --advertising-slot-height: 90px;

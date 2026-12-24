@@ -1,0 +1,10 @@
+@model VirtualEconomyIndex.Web.Components.ChoiceControl.ChoiceControlViewModel
+@using VirtualEconomyIndex.Web.Seo.LinkModules
+<nav class="choice-control" aria-label="@Model.Label">
+  <ul class="choice-control__list">
+    @foreach (var item in Model.Items)
+    {
+        <li><a class="choice-control__link" href="@item.Url" rel="@(item.Relation ?? LinkRelations.ForInternalLink(item.Url))" aria-current="@(item.IsCurrent ? "true" : null)">@item.Text</a></li>
+    }
+  </ul>
+</nav>

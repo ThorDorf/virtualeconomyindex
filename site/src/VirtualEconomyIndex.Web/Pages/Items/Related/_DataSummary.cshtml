@@ -1,0 +1,7 @@
+@model VirtualEconomyIndex.Web.Pages.Items.Related.DataSummaryModel
+@* The page shows these numbers as pictures; the same in a few sentences stands at its end. *@
+<require-style name="item-facts" />
+<section class="page-end" aria-labelledby="data-summary-heading">
+  <h2 class="visually-hidden" id="data-summary-heading">@Model.Heading</h2>
+  <p class="data-summary">@string.Join(' ', Model.Sentences)</p>
+</section>

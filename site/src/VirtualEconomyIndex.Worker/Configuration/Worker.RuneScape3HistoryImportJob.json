@@ -1,0 +1,25 @@
+{
+  "Jobs": {
+    "RuneScape3HistoryImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 240,
+      "TimeoutSeconds": 60
+    }
+  },
+  "HistoryImport": {
+    "RuneScape3": {
+      "ConnectorName": "RuneScape3Wiki",
+      "MarketplaceSlug": "runescape-3-grand-exchange",
+      "MaximumItems": 2500,
+      "ListedItemsSection": "ItemPriceLists:Games:rs3:Lists",
+      "MaximumDays": 365,
+      "DaysPerRun": 30,
+      "ItemsPerRun": 10,
+      "SecondsBetweenItems": 1,
+      "ImportVersion": 2,
+      "MaximumGuideDeviationPercent": 10,
+      "MinimumGuideChangedDaysPercent": 10,
+      "MinimumGuideOverlapDays": 14
+    }
+  }
+}

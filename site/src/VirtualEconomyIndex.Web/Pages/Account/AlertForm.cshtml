@@ -1,0 +1,106 @@
+@page "/account/alerts/create/"
+@model VirtualEconomyIndex.Web.Pages.Account.AlertFormModel
+@using VirtualEconomyIndex.Web.Components.FormField
+@using VirtualEconomyIndex.Web.Features.Accounts
+@using VirtualEconomyIndex.Web.Features.Accounts.Alerts
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.AlertFormModel> Text
+<require-style name="account-page" />
+@if (!Model.IsChange)
+{
+  <require-script name="alert-form" />
+}
+<div class="account-split">
+  <partial name="_AccountScene" model="Model.Scene" />
+  <div class="account-split__panel">
+    <form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.AlertForm">
+      <h1>@Text[Model.IsChange ? "HeadingChange" : "Heading"]</h1>
+      @if (Model.FirstError is not null)
+      {
+        <p class="account-form__error" id="alert-error" role="alert"><icon name="alert-circle" size="20" /> <span>@Model.FirstError</span></p>
+      }
+      @if (Model.AlertIdentifier is not null)
+      {
+        <input type="hidden" name="@VirtualEconomyIndex.Web.Pages.Account.AlertFormModel.AlertParameter" value="@Model.AlertIdentifier">
+      }
+      <input type="hidden" name="@AlertDraft.ItemParameter" value="@Model.Item.Path">
+      @if (Model.IsChange)
+      {
+        <fieldset class="chip-choice">
+          <legend class="visually-hidden">@Text["ChoiceLabel"]</legend>
+          @foreach (var choice in Model.Choices)
+          {
+            <label><input type="radio" name="@AlertDraft.ChoiceParameter" value="@choice.Value" checked="@choice.Selected" required>@choice.Text</label>
+          }
+        </fieldset>
+        <fieldset class="chip-choice chip-choice--sizes">
+          <legend class="visually-hidden">@Text["PercentLabel"]</legend>
+          @foreach (var percent in Model.Percentages)
+          {
+            <label><input type="radio" name="@AlertDraft.ThresholdParameter" value="@percent.Value" checked="@percent.Selected" required>@percent.Text</label>
+          }
+        </fieldset>
+      }
+      else
+      {
+        <input type="hidden" name="@AlertDraft.ChoiceParameter" value="@AlertDraft.PriceValue">
+        <label class="price-ask">
+          <span class="visually-hidden">@Text["PriceLabel", Model.Item.CurrencyCode]</span>
+          @if (Model.PriceFormat.Prefix.Length > 0)
+          {
+            <span aria-hidden="true">@Model.PriceFormat.Prefix</span>
+          }
+          <input class="numeric" name="@AlertDraft.ThresholdParameter" value="@Model.Draft.Threshold" size="@Math.Clamp(Model.Draft.Threshold?.Length ?? 0, 3, 14)" maxlength="20" inputmode="decimal" autocomplete="off" required aria-invalid="@(Model.HasPriceError ? "true" : null)" aria-describedby="@(Model.HasPriceError ? "alert-error" : null)">
+          @if (Model.PriceFormat.Suffix.Length > 0)
+          {
+            <span aria-hidden="true">@Model.PriceFormat.Suffix</span>
+          }
+        </label>
+        @if (Model.SuggestedPrices.Count > 0)
+        {
+          <ul class="chip-choice chip-choice--prices" aria-label="@Text["SuggestionsLabel"]">
+            @foreach (var suggestion in Model.SuggestedPrices)
+            {
+              <li><a href="@suggestion.Url" rel="nofollow" data-price="@suggestion.Threshold" aria-current="@(suggestion.IsCurrent ? "true" : null)">@suggestion.Text</a></li>
+            }
+          </ul>
+        }
+      }
+      @if (Model.AsksForEmail)
+      {
+        @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For(VirtualEconomyIndex.Web.Pages.Account.SignInModel.EmailField, Model.Email), label = Text["EmailLabel"].Value, type = FormFieldType.Email, required = true })
+      }
+      <button type="submit" button-variant="Primary" button-size="Large">@Text[Model.AlertIdentifier is null ? "Submit" : "SubmitChange"]</button>
+      @if (Model.AsksForEmail)
+      {
+        <partial name="_AccountTerms" />
+      }
+      <div class="account-form__switches">
+        <vc:checkbox name="@AlertDraft.RepeatingParameter" label="@Text["RepeatLabel"].Value" is-checked="@Model.Draft.IsRepeating" />
+        @if (!Model.IsChange)
+        {
+          <vc:checkbox name="@AlertDraft.BasisParameter" value="@AlertDraft.LowestAskValue" label="@Text["LowestLabel"].Value" is-checked="@Model.Draft.UsesLowestAsk" />
+        }
+      </div>
+    </form>
+    @if (Model.AlertIdentifier is { } alert)
+    {
+      <form class="account-help__actions" method="post" asp-antiforgery="true" action="@AccountPaths.Alerts">
+        <input type="hidden" name="@AlertListModel.AlertField" value="@alert">
+        @if (Model.IsWatching)
+        {
+          <button type="submit" name="action" value="@AlertListModel.PauseAction">@Text["Pause"]</button>
+        }
+        else
+        {
+          <button type="submit" name="action" value="@AlertListModel.ResumeAction">@Text["Resume"]</button>
+        }
+        <button type="submit" name="action" value="@AlertListModel.DeleteAction" class="account-help__delete">@Text["Delete"]</button>
+      </form>
+    }
+    else
+    {
+      <p class="account-help__actions"><a href="@Model.OtherKindPath" rel="nofollow">@Text[Model.IsChange ? "KindPrice" : "KindChange"]</a></p>
+    }
+  </div>
+</div>

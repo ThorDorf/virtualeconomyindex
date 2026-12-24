@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Worker.CacheInvalidation;
 using VirtualEconomyIndex.Worker.Scheduling;
@@ -26,6 +27,9 @@ public partial class ContentMetadataImportJob(
     ILogger<ContentMetadataImportJob> logger) : IBackgroundJob
 {
     /// <summary>Source paths are stored as in the repository: <c>content/&lt;folder&gt;/&lt;file&gt;.md</c>.</summary>
+    private const string MethodologyPathPrefix = "/methodology/";
+    private const string IndexEntityType = nameof(PageType.Index);
+    private const string ArticleFolder = "articles/";
     internal const string SourcePathPrefix = "content/";
 
     public virtual string Name => nameof(ContentMetadataImportJob);
@@ -41,6 +45,8 @@ public partial class ContentMetadataImportJob(
         }
 
         var relativePaths = ListPublishableFiles(directory);
+        relativePaths.RemoveAll(path => path.StartsWith(ArticleFolder, StringComparison.Ordinal)
+            && options.Value.MovedArticleSlugs.Contains(Path.GetFileNameWithoutExtension(path)));
         var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
         var today = DateOnly.FromDateTime(nowUtc);
 
@@ -140,11 +146,16 @@ public partial class ContentMetadataImportJob(
         foreach (var vanished in storedRows.Where(row => !seenSourcePaths.Contains(row.SourcePath)))
         {
             counts.Vanished++;
-            LogVanished(vanished.SourcePath);
+            if (await WithdrawAsync(vanished.Identifier, nowUtc, cancellationToken) > 0)
+            {
+                counts.Changed++;
+                LogVanished(vanished.SourcePath);
+            }
         }
 
         await WritePageIndexStatesAsync(writtenPages, nowUtc, cancellationToken);
-        counts.Linked = await LinkUpdatePagesAsync(cancellationToken);
+        await HideFormerAddressesAsync(nowUtc, cancellationToken);
+        counts.Linked = await LinkUpdatePagesAsync(cancellationToken) + await LinkIndexMethodologyPagesAsync(cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
 
@@ -159,7 +170,7 @@ public partial class ContentMetadataImportJob(
             counts.Invalid,
             string.Create(
                 CultureInfo.InvariantCulture,
-                $"{counts.Read} files read: {counts.Changed} changed, {counts.Unchanged} unchanged, {counts.Invalid} invalid, {counts.Skipped} skipped, {counts.Vanished} vanished; {counts.Linked} update pages linked."));
+                $"{counts.Read} files read: {counts.Changed} changed, {counts.Unchanged} unchanged, {counts.Invalid} invalid, {counts.Skipped} skipped, {counts.Vanished} vanished; {counts.Linked} pages linked."));
     }
 
     /// <summary>
@@ -190,6 +201,29 @@ public partial class ContentMetadataImportJob(
         page.PublishedOn = mapping.PublishedOn;
         page.UpdatedOn = mapping.UpdatedOn;
         page.IsDraft = mapping.IsDraft;
+    }
+
+    /// <summary>
+    /// A page without its file is no longer listed, linked or in a sitemap. Its row stays as a draft without a hash, so the page
+    /// comes back when the file does. Returns 1 when the page was still published.
+    /// </summary>
+    private async Task<int> WithdrawAsync(int identifier, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        var withdrawn = await database.Set<ContentPage>()
+            .Where(page => page.Identifier == identifier && !page.IsDraft)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(page => page.IsDraft, true).SetProperty(page => page.ContentHash, string.Empty), cancellationToken);
+        if (withdrawn > 0)
+        {
+            await database.Set<PageIndexState>()
+                .Where(state => (state.PageType == PageType.Content || state.PageType == PageType.Statistics) && state.EntityIdentifier == identifier)
+                .ExecuteUpdateAsync(
+                    setters => setters
+                        .SetProperty(state => state.State, IndexState.Hidden)
+                        .SetProperty(state => state.ContentChangedAtUtc, nowUtc),
+                    cancellationToken);
+        }
+
+        return withdrawn;
     }
 
     private async Task UpdateStoredPageAsync(int identifier, ContentFileMapping mapping, short? gameIdentifier, string contentHash, CancellationToken cancellationToken)
@@ -305,6 +339,45 @@ public partial class ContentMetadataImportJob(
         database.ChangeTracker.Clear();
     }
 
+    /// <summary>A page that moved to another address answers 404 at the old one, which must leave the sitemap.</summary>
+    private Task<int> HideFormerAddressesAsync(DateTime nowUtc, CancellationToken cancellationToken) =>
+        database.Set<PageIndexState>()
+            .Where(state => (state.PageType == PageType.Content || state.PageType == PageType.Statistics) && state.State != IndexState.Hidden
+                && database.Set<ContentPage>().Any(page => page.Identifier == state.EntityIdentifier && page.UrlPath != state.UrlPath))
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(state => state.State, IndexState.Hidden)
+                    .SetProperty(state => state.ContentChangedAtUtc, nowUtc),
+                cancellationToken);
+
+    /// <summary>
+    /// The method page of an index is the one with the slug of the index. An index page without it stays out of the search engines
+    /// (product specification section 3.14). It looks at every index, so one that is created after its page was imported is linked
+    /// too. Returns the number of pages changed.
+    /// </summary>
+    private async Task<int> LinkIndexMethodologyPagesAsync(CancellationToken cancellationToken)
+    {
+        var indexes = await database.Set<MarketIndex>().AsNoTracking()
+            .Select(index => new { index.Identifier, index.Slug })
+            .ToListAsync(cancellationToken);
+        var linkedCount = 0;
+        foreach (var index in indexes)
+        {
+            var urlPath = MethodologyPathPrefix + index.Slug + "/";
+            int indexIdentifier = index.Identifier;
+            linkedCount += await database.Set<ContentPage>()
+                .Where(page => page.ContentType == ContentType.Methodology && page.UrlPath == urlPath
+                    && (page.RelatedEntityType != IndexEntityType || page.RelatedEntityType == null || page.RelatedEntityIdentifier != indexIdentifier || page.RelatedEntityIdentifier == null))
+                .ExecuteUpdateAsync(
+                    setters => setters
+                        .SetProperty(page => page.RelatedEntityType, IndexEntityType)
+                        .SetProperty(page => page.RelatedEntityIdentifier, indexIdentifier),
+                    cancellationToken);
+        }
+
+        return linkedCount;
+    }
+
     /// <summary>
     /// Step 5, the update link: for every published update page whose slug equals a <c>game_updates.slug</c> of the same game, the
     /// game update gets <c>content_page_identifier</c> and the status <c>Published</c>, and the page's state row points at the
@@ -374,10 +447,10 @@ public partial class ContentMetadataImportJob(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Content file {SourcePath} is invalid and its previous row, if any, is kept: {Problem}")]
     private partial void LogInvalid(string sourcePath, string problem);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Content file {SourcePath} no longer exists; its row is kept.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Content file {SourcePath} no longer exists or has moved; its page is withdrawn.")]
     private partial void LogVanished(string sourcePath);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "{JobName}: {FilesRead} files read, {ChangedCount} changed, {UnchangedCount} unchanged, {InvalidCount} invalid, {SkippedCount} skipped, {VanishedCount} vanished, {LinkedCount} update pages linked.")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "{JobName}: {FilesRead} files read, {ChangedCount} changed, {UnchangedCount} unchanged, {InvalidCount} invalid, {SkippedCount} skipped, {VanishedCount} vanished, {LinkedCount} pages linked.")]
     private partial void LogImported(string jobName, int filesRead, int changedCount, int unchangedCount, int invalidCount, int skippedCount, int vanishedCount, int linkedCount);
 
     private sealed record StoredPage(int Identifier, string SourcePath, string UrlPath, string ContentHash);

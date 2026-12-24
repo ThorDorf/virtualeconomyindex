@@ -1,0 +1,168 @@
+/* ItemCard (design document section 4.4): one item; the name is the only link and its hit area covers the card. */
+
+.item-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+  border-radius: var(--radius-large);
+  background: var(--color-tint-stage);
+}
+
+/* One modifier per rarity: the content security policy blocks style attributes. */
+.item-card--rarity-consumer { --item-card-edge: var(--color-rarity-consumer); }
+.item-card--rarity-industrial { --item-card-edge: var(--color-rarity-industrial); }
+.item-card--rarity-mil-spec { --item-card-edge: var(--color-rarity-mil-spec); }
+.item-card--rarity-restricted { --item-card-edge: var(--color-rarity-restricted); }
+.item-card--rarity-classified { --item-card-edge: var(--color-rarity-classified); }
+.item-card--rarity-covert { --item-card-edge: var(--color-rarity-covert); }
+.item-card--rarity-extraordinary { --item-card-edge: var(--color-rarity-extraordinary); }
+
+/* The picture is by far the largest thing: it uses the room up to the edges, with nothing around it. */
+.item-card .item-image {
+  width: calc(100% + var(--spacing) * 4);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin: calc(var(--spacing) * -1) calc(var(--spacing) * -2) calc(var(--spacing) * 2);
+  background: transparent;
+  overflow: visible;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 10px rgb(0 0 0 / 0.2));
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+/* Below it, centred and on the same lines in every card: name, kind, price. */
+.item-card {
+  text-align: center;
+}
+
+.item-card > .item-card__name {
+  flex: 1;
+  margin: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.item-card__link,
+.item-card__title {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.item-card__kind {
+  margin-block-start: calc(var(--spacing) * 0.5);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  font-weight: 450;
+  letter-spacing: 0;
+}
+
+/* The rarity is a dot before the quiet line, never a stripe along the edge. */
+.item-card[class*="--rarity-"] :is(.item-card__kind, .item-card__finish:only-child)::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-inline-end: 0.4em;
+  border-radius: var(--radius-full);
+  background: var(--item-card-edge);
+  vertical-align: 0.1em;
+}
+
+.item-card .price-display {
+  justify-content: center;
+  gap: 0 calc(var(--spacing) * 2);
+  margin-block-start: calc(var(--spacing) * 1.5);
+  font-size: var(--text-heading-3);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.item-card .price-display__value {
+  font-weight: 650;
+}
+
+/* Ink with an arrow: green and red are not readable on every ground. */
+.item-card .price-display__change {
+  color: var(--color-ink);
+  font-size: var(--text-data);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.item-card__note {
+  margin: calc(var(--spacing) * 0.5) 0 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+  white-space: normal;
+  line-height: var(--text-label--line-height);
+}
+
+/* Without a picture the name is the picture: large, in the middle of the room above the price. */
+.item-card--words {
+  min-height: 11rem;
+  background: var(--color-tint-quiet);
+}
+
+.item-card--words > .item-card__name {
+  display: grid;
+  align-items: center;
+  padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 3);
+}
+
+.item-card--words :is(.item-card__link, .item-card__title) {
+  font-size: clamp(1.0625rem, 4.6vw, 1.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.item-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.item-card:has(.item-card__link:focus-visible),
+[data-force-state="focus"] .item-card {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.item-card__link:focus-visible {
+  outline: none;
+}
+
+[data-force-state="hover"] .item-card {
+  background: var(--color-tint-ground);
+}
+
+@media (hover: hover) {
+  .item-card:has(.item-card__link):hover {
+    background: var(--color-tint-ground);
+  }
+
+  .item-card:has(.item-card__link):hover .item-image {
+    transform: translateY(-4px) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-card .item-image {
+    transition: none;
+  }
+}
+
+/* The change always has its own line, so that neighbours line up. */
+.item-card .price-display__change {
+  justify-content: center;
+  flex-basis: 100%;
+}

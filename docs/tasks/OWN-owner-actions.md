@@ -272,7 +272,7 @@ You need no server, no SSH and no command line. Everything runs on the simply.co
 
 **Goal.** The DMarket connector can run. Time: 10 minutes. Cost: 0.
 
-**Steps.** Create a key pair in the DMarket account settings and add GitHub secrets `CONNECTORS__DMARKET__PUBLICKEY` and `CONNECTORS__DMARKET__SECRETKEY` (same page as OWN-036). Send template 7.1 to DMarket the same week.
+**Steps.** Create a key pair in the DMarket account settings and add GitHub secrets `CONNECTORS__DMARKET__APIKEY` (the public key) and `CONNECTORS__DMARKET__APISECRET` (the secret key; same page as OWN-036). Send template 7.1 to DMarket the same week.
 
 **Acceptance.**
 - [ ] Both secrets are on the GitHub secrets page.
@@ -292,7 +292,7 @@ You need no server, no SSH and no command line. Everything runs on the simply.co
 
 **Goal.** The site can send sign-in links and alerts. Time: 20 minutes. Cost: 0 on the free tier (verify the limit).
 
-**Steps.** Create a Resend account, add the domain, add the DNS records it shows at simply.com, wait for verification, create an API key and add it as a GitHub secret named `EMAIL__APIKEY` (same page as OWN-036).
+**Steps.** Create a Resend account, add the domain, add the DNS records it shows at simply.com, wait for verification, create an API key and add it as a GitHub secret named `EMAIL__RESEND__APIKEY` (same page as OWN-036).
 
 **Acceptance.**
 - [ ] The domain is verified and the key is stored.

@@ -15,7 +15,8 @@ machine-assisted: true
 term: "Rare special item"
 short-definition: "A rare special item is the rarest drop tier of a Counter-Strike 2 case, used for knives and gloves and shown as the top rarity grade."
 related-tools: []
-related-items: []
+related-items:
+  - "karambit-doppler"
 related-terms:
   - contraband
   - case
@@ -44,4 +45,4 @@ A knife in this tier and a plain rifle skin from a case can sit side by side on 
 - [Covert](/glossary/covert/)
 - [Expected value](/glossary/expected-value/)
 
-See it on the site: [Cases](/cs2/cases/) and [How Counter-Strike 2 skin prices work](/learn/how-counter-strike-2-skin-prices-work/).
+See it on the site: [Cases](/cs2/cases/) and [How Counter-Strike 2 skin prices work](/learn/float-values-and-wear-explained/).

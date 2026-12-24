@@ -1,0 +1,160 @@
+@page "/{gameSlug:game}/prices/{listSlug}/"
+@model VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ItemPriceListModel
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Pages.Support
+<require-style name="method-bars" />
+<require-style name="level-bar" />
+@if (Model.Showroom is not null)
+{
+    <vc:item-showroom content="@Model.Showroom" />
+}
+else
+{
+    <vc:stage content="@Model.View.Stage" />
+}
+@if (Model.View.Rows.Count == 0)
+{
+    <section class="page-section">
+        <vc:empty-state title="@Model.Text["EmptyTitle"].Value" text="@Model.Text["EmptyText"].Value" />
+    </section>
+}
+else
+{
+    @if (Model.Board is not null)
+    {
+        <partial name="~/Pages/ItemPriceLists/Board/_ExchangeBoard.cshtml" model="Model.Board" />
+    }
+    @if (Model.Methods is { } methods)
+    {
+        <require-script name="level-bar" />
+        <require-style name="level-bar" />
+        <section class="page-section" data-enhance="level-bar" data-experience="@Model.ExperienceForHighestLevel">
+            <h2>@Model.Text["MethodsHeading"].Value</h2>
+            <div class="level-bar" hidden>
+                <output class="level-bar__level numeric" for="level-bar-input" aria-live="off">@(methods.Lead?.RequiredLevel ?? 1)</output>
+                <input class="level-bar__input" id="level-bar-input" type="range" min="1" max="@(ItemPriceListGameOptions.HighestLevel - 1)" value="@(methods.Lead?.RequiredLevel ?? 1)" aria-label="@Model.Text["LevelBarLabel"].Value" autocomplete="off">
+                <span class="level-bar__level numeric" aria-hidden="true">@ItemPriceListGameOptions.HighestLevel</span>
+                <p class="level-bar__remaining" data-text="@Model.Text["LevelBarRemaining", "{0}", "{1}"].Value"></p>
+            </div>
+            <ol class="method-bars">
+                @foreach (var bar in methods.Bars)
+                {
+                    <li class="method-bars__item" data-cost="@bar.Cost.ToString("0", CultureInfo.InvariantCulture)" data-units="@bar.Units.ToString("0", CultureInfo.InvariantCulture)" data-level="@bar.RequiredLevel">
+                        <span class="method-bars__name">@bar.Name</span>
+                        <span class="method-bars__cost">@bar.CostText</span>
+                        @if (bar.Cost > 0m)
+                        {
+                            <svg class="method-bars__bar" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="@bar.LengthPercent" height="1" /></svg>
+                        }
+                        <span class="method-bars__note">@bar.Note</span>
+                        <span class="method-bars__best" hidden>@Model.Text["LevelBarBest"].Value</span>
+                    </li>
+                }
+            </ol>
+        </section>
+        @foreach (var table in methods.Tables)
+        {
+            <section class="page-section">
+                <h2>@table.Heading</h2>
+                @{
+                    var openRows = table.Rows.Count > Model.OpenMethodRows + 1 ? Model.OpenMethodRows : table.Rows.Count;
+                }
+                <vc:data-table caption="@table.Heading" columns="@table.Columns" rows="@table.Rows.Take(openRows).ToList()" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+                @if (openRows < table.Rows.Count)
+                {
+                    var others = Model.Text["MoreRows", table.Rows.Count - openRows].Value;
+                    <details class="more-categories more-categories--rows">
+                        <summary><h3>@others</h3></summary>
+                        <vc:data-table caption="@others" columns="@table.Columns" rows="@table.Rows.Skip(openRows).ToList()" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+                    </details>
+                }
+            </section>
+        }
+    }
+    @if (Model.TileGroups.Count > 0)
+    {
+        <section class="page-section">
+            <h2>@Model.Text.ForGame("TilesHeading", Model.GameSlug)</h2>
+            <p class="item-grid-period">@Model.Text["TilesPeriod", Model.ChangeWindowDays].Value</p>
+            @foreach (var tiles in Model.TileGroups)
+            {
+                <ul class="item-grid item-grid--four-columns">
+                    @foreach (var tile in tiles)
+                    {
+                        <li><vc:item-graph-tile content="@tile" /></li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+    @if (Model.View.Chart is not null)
+    {
+        <section class="page-section">
+            <h2>@Model.Text.OfWindow("ChartHeading", Model.GameSlug, Model.ChangeWindowDays)</h2>
+            <partial name="~/Components/ChartRendering/_ComparisonChart.cshtml" model="Model.View.Chart" />
+            <p>@Model.Text.ForGame("ChartNote", Model.GameSlug)</p>
+        </section>
+    }
+    @if (Model.Board is null)
+    {
+        <section class="page-section">
+            <h2>@Model.TableHeading</h2>
+            <vc:data-table caption="@Model.Heading" columns="@Model.View.Columns" rows="@Model.View.Rows" show-all-columns="@Model.ShowAllColumns" caption-hidden="true" />
+        </section>
+    }
+    @if (Model.View.Tiles.Count > 0 && Model.Methods is null && Model.TileGroups.Count == 0)
+    {
+        <section class="page-section">
+            <h2>@Model.Text["FiguresHeading"].Value</h2>
+            <dl class="statistic-grid">
+                @foreach (var tile in Model.View.Tiles)
+                {
+                    <vc:statistic-tile label="@tile.Label" value="@tile.Value" note="@tile.ItemName" />
+                }
+            </dl>
+        </section>
+    }
+    <section class="page-section">
+        <details class="more-categories">
+            <summary><h2>@Model.Text["NotesHeading"].Value</h2></summary>
+            <div class="prose">
+                @if (Model.Methods is { } explained)
+                {
+                    <p>@explained.Note</p>
+                    @if (explained.Example is not null)
+                    {
+                        <p>@explained.Example</p>
+                    }
+                    @foreach (var table in explained.Tables.Skip(explained.Example is null ? 0 : 1))
+                    {
+                        <p>@table.Introduction</p>
+                    }
+                    @foreach (var explanation in explained.Explanations)
+                    {
+                        <h3>@explanation.Name</h3>
+                        <p>@explanation.Text <a href="@explanation.SourceUrl">@Model.Text["MethodSourceLink", explanation.Name].Value</a></p>
+                    }
+                    <h3>@Model.Text["NotesPricesHeading"].Value</h3>
+                }
+                @foreach (var note in Model.Notes)
+                {
+                    <p>@note</p>
+                }
+                <p><a href="@Model.SourceUrl">@Model.Text.ForGame("SourceLink", Model.GameSlug)</a></p>
+            </div>
+        </details>
+    </section>
+}
+<vc:related-articles />
+@if (Model.NextStages.Count > 0)
+{
+    <section class="page-section">
+        <h2>@Model.Text.ForGame("OtherListsHeading", Model.GameSlug)</h2>
+        <div class="stage-pair">
+            @foreach (var next in Model.NextStages)
+            {
+                <vc:stage content="@next" heading-level="2" />
+            }
+        </div>
+    </section>
+}

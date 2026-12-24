@@ -430,12 +430,12 @@ SEO-036 to SEO-039 were added after the numbering of SEO-001 to SEO-035 was fixe
 
 **Steps.**
 1. Create `Seo/Sitemaps/StaticPages/IStaticSitemapPathSource.cs`: `IAsyncEnumerable<SitemapUrl> GetUrlsAsync(CancellationToken cancellationToken);`. Page tasks implement it in their own folder and register it as a scoped service in their module.
-2. Create `Seo/Sitemaps/StaticPages/StaticPagesSitemapProvider.cs` implementing `ISitemapSectionProvider` with `SectionName` `static`. `GetFilesAsync` gathers the URLs of every `IStaticSitemapPathSource`, removes duplicates by path (ordinal), removes every path for which `IPageIndexStateQuery.GetAsync(path)` returns a row (those pages belong to SEO-013), sorts by path, and returns files `static-1.xml`, `static-2.xml`, … of at most `SitemapOptions.MaximumUrlsPerFile` URLs, each with `LastModifiedUtc` equal to the newest URL in it. `GetUrlsAsync(fileName)` returns that file's slice.
+2. Create `Seo/Sitemaps/StaticPages/StaticPagesSitemapProvider.cs` implementing `ISitemapSectionProvider` with `SectionName` `static`. `GetFilesAsync` gathers the URLs of every `IStaticSitemapPathSource`, removes duplicates by path (ordinal), removes every path for which `IPageIndexStateQuery.GetAsync(path)` returns a row (those pages belong to SEO-013), sorts by path, and returns files `pages-1.xml`, `pages-2.xml`, … (not `static-*`, the name the sitemap assignment job stores for content pages) of at most `SitemapOptions.MaximumUrlsPerFile` URLs, each with `LastModifiedUtc` equal to the newest URL in it. `GetUrlsAsync(fileName)` returns that file's slice.
 3. Create `StaticPagesSitemapServiceCollectionExtensions.cs` (`AddStaticPagesSitemap`) and `StaticPagesSitemapModule.cs`.
 4. Tests: `StaticPagesSitemapProviderTests` with two fake sources: union, duplicate removed, a path with an index-state row removed, split at the limit (set the limit to 2), no sources gives no files.
 
 **Acceptance.**
-- [ ] With one fake source returning `/` and `/about/`, `/sitemaps/static-1.xml` lists both.
+- [ ] With one fake source returning `/` and `/about/`, `/sitemaps/pages-1.xml` lists both.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
 **Out of scope.** Implementing sources for real pages (each page task does its own).
@@ -1059,6 +1059,8 @@ SEO-036 to SEO-039 were added after the numbering of SEO-001 to SEO-035 was fixe
 - Locks: none
 - Owned paths: `docs/tasks/done/indexation-log.md`, `docs/tasks/done/cohort-1-membership.md`
 - Read first: `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.5, 5.3, 6.6 and 11.1; decisions SEO-2, SEO-3, SEO-4, EVD-5 and section 10 (phase 1 exit); tasks SEO-018, SEO-032 and SEO-034 in this file; `docs/tasks/OWN-owner-actions.md` task OWN-021
+
+**State on 2026-12-22.** The gate is open (`IndexationGate:OpenFirstCohort`). Missing: the output of the launch check, the list of the first pages, the log and the proof from the live site.
 
 **Goal.** Cohort 1 (300 pages) is released on production with every launch check passed and its membership recorded, which starts the 90-day clock of validation gate B. This task writes no application code and needs no owner command (decision SEO-2 of 2026-12-20): the agent runs the launch check against the public origin, opens cohort 1 by a configuration change, and reruns jobs through the run-job workflow (OPS-027).
 

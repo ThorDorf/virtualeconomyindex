@@ -1,0 +1,35 @@
+/* Press: everything that opens or does something gives way a little under the finger. */
+
+.button,
+.item-stage__button,
+.watch-button,
+.item-card,
+.item-graph-tile,
+.feature-card {
+  transition:
+    scale var(--duration-base) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+:is(.button, .item-stage__button, .watch-button):active:not(:disabled) {
+  scale: 0.96;
+  transition-duration: 60ms;
+}
+
+:is(.item-card:has(a), .item-graph-tile, .feature-card):active:not(:has(button:active)) {
+  scale: 0.975;
+  transition-duration: 60ms;
+}
+
+@media (hover: hover) {
+  .item-stage__button:hover {
+    background: color-mix(in oklch, var(--color-ink) 86%, var(--color-canvas));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.button, .item-stage__button, .watch-button, .item-card, .item-graph-tile, .feature-card):active {
+    scale: none;
+  }
+}

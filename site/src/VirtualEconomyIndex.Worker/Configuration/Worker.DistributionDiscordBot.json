@@ -1,0 +1,18 @@
+{
+  "Jobs": {
+    "DiscordCommandRegistrationJob": {
+      "Enabled": true,
+      "IntervalSeconds": 86400
+    }
+  },
+  "Distribution": {
+    "DiscordBot": {
+      "Enabled": false,
+      "CommandsPerServerPerMinute": 30,
+      "SuggestionsPerServerPerMinute": 240,
+      "ReplyDeadlineMilliseconds": 2500,
+      "MaximumRequestAgeSeconds": 300,
+      "MaximumMarketplaces": 5
+    }
+  }
+}

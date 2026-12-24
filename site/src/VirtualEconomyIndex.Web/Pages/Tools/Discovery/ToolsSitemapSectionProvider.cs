@@ -1,15 +1,16 @@
 using System.Runtime.CompilerServices;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Seo.Sitemaps;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.Discovery;
 
 /// <summary>
-/// The <c>tools</c> sitemap section (decision SEO-5). Tools are cohort 0 (decision SEO-2), so every registered tool is
-/// listed, together with the tools hub of each game that has at least one tool. The file is named <c>tools.xml</c>
+/// The <c>tools</c> sitemap section (decision SEO-5). Tools are cohort 0 (decision SEO-2), so every tool of
+/// a released game is listed, together with the tools hub of each such game. The file is named <c>tools.xml</c>
 /// because the sitemap endpoint serves only names ending in <c>.xml</c>.
 /// </summary>
-public sealed class ToolsSitemapSectionProvider(IEnumerable<IToolDescriptor> descriptors) : ISitemapSectionProvider
+public sealed class ToolsSitemapSectionProvider(IEnumerable<IToolDescriptor> descriptors, IGameListQuery gameListQuery) : ISitemapSectionProvider
 {
     private const string Section = "tools";
     private const string FileName = Section + ".xml";
@@ -18,36 +19,38 @@ public sealed class ToolsSitemapSectionProvider(IEnumerable<IToolDescriptor> des
 
     public string SectionName => Section;
 
-    public Task<IReadOnlyList<SitemapFile>> GetFilesAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<SitemapFile>> GetFilesAsync(CancellationToken cancellationToken)
     {
-        IReadOnlyList<SitemapFile> files = allDescriptors.Count == 0
-            ? []
-            : [new SitemapFile(FileName, ToUtc(allDescriptors.Max(descriptor => descriptor.LastModifiedOn)))];
-        return Task.FromResult(files);
+        var released = await ToolsDiscoveryPaths.ReleasedAsync(allDescriptors, gameListQuery, cancellationToken);
+        return released.Count == 0 ? [] : [new SitemapFile(FileName, ToUtc(released.Max(descriptor => descriptor.LastModifiedOn)))];
     }
 
     public async IAsyncEnumerable<SitemapUrl> GetUrlsAsync(string fileName, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(fileName);
 
-        await Task.CompletedTask;
         if (!string.Equals(fileName, FileName, StringComparison.Ordinal))
         {
             yield break;
         }
 
-        foreach (var url in BuildUrls())
+        foreach (var url in BuildUrls(await ToolsDiscoveryPaths.ReleasedAsync(allDescriptors, gameListQuery, cancellationToken)))
         {
             cancellationToken.ThrowIfCancellationRequested();
             yield return url;
         }
     }
 
-    /// <summary>Each game's hub, dated by the newest change of its tools, followed by its tools in catalogue order.</summary>
-    private List<SitemapUrl> BuildUrls()
+    /// <summary>The page of every game's tools, then each game's hub, dated by the newest change of its tools, followed by its tools in catalogue order.</summary>
+    private static List<SitemapUrl> BuildUrls(IReadOnlyList<IToolDescriptor> released)
     {
         var urls = new List<SitemapUrl>();
-        var gameGroups = allDescriptors
+        if (released.Count > 0)
+        {
+            urls.Add(new SitemapUrl(ToolsDiscoveryPaths.OverviewPath, ToUtc(released.Max(descriptor => descriptor.LastModifiedOn))));
+        }
+
+        var gameGroups = released
             .GroupBy(descriptor => descriptor.GameSlug, StringComparer.Ordinal)
             .OrderBy(group => group.Key, StringComparer.Ordinal);
         foreach (var gameGroup in gameGroups)

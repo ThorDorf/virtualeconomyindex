@@ -11,7 +11,8 @@
     "QualityGate": {
       "MinimumPricedConstituentPercent": 90,
       "MinimumLiveMarketplaces": 3,
-      "MaximumAbsoluteDailyChangePercent": 8
+      "MaximumAbsoluteDailyChangePercent": 8,
+      "ConfirmingCloses": 2
     }
   }
 }

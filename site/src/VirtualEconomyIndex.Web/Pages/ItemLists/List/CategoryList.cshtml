@@ -1,0 +1,16 @@
+@page "/{gameSlug:game}/{categorySlug}/"
+@model VirtualEconomyIndex.Web.Pages.ItemLists.List.CategoryListModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@section Rail {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+@if (Model.CardSet is null)
+{
+  <partial name="_ItemListBody" model="Model.Body" />
+}
+else
+{
+  <partial name="~/Pages/TradingCardSets/_TradingCardSetPage.cshtml" model="Model.CardSet" />
+  <vc:related-articles />
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+}

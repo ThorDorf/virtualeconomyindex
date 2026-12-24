@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Free game item price data as JSON</value></data>
+  <data name="Heading" xml:space="preserve"><value>Free price data</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Description" xml:space="preserve"><value>Item prices of Counter-Strike 2, Rust, Dota 2 and Team Fortress 2, daily closes and index values as JSON or CSV. Free for your site, spreadsheet or bot.</value></data>
+  <data name="Lead" xml:space="preserve"><value>Prices from Counter-Strike 2, Rust, Dota 2 and Team Fortress 2 for your bot, site or spreadsheet.</value></data>
+  <data name="Number" xml:space="preserve"><value>{0} requests</value></data>
+  <data name="NumberNote" xml:space="preserve"><value>free every {0} minutes</value></data>
+  <data name="OpenExample" xml:space="preserve"><value>Open a live answer</value></data>
+  <data name="StartHeading" xml:space="preserve"><value>Your first request</value></data>
+  <data name="StartText" xml:space="preserve"><value>Open the address in a browser, or read it from code. Scripts on other websites can call it too.</value></data>
+  <data name="CommandLineLabel" xml:space="preserve"><value>On the command line</value></data>
+  <data name="BrowserLabel" xml:space="preserve"><value>On a web page</value></data>
+  <data name="AddressesHeading" xml:space="preserve"><value>Addresses</value></data>
+  <data name="AddressesText" xml:space="preserve"><value>Every address starts with {0}.</value></data>
+  <data name="AddressColumn" xml:space="preserve"><value>Address</value></data>
+  <data name="AnswerColumn" xml:space="preserve"><value>What you get</value></data>
+  <data name="AddressIndexes" xml:space="preserve"><value>Every index with its value now and its change</value></data>
+  <data name="AddressIndex" xml:space="preserve"><value>One index, with its base value and base date</value></data>
+  <data name="AddressIndexValues" xml:space="preserve"><value>Daily closes, highs and lows of an index since its first day</value></data>
+  <data name="AddressIndexFile" xml:space="preserve"><value>The same daily closes as a CSV file for a spreadsheet</value></data>
+  <data name="AddressGames" xml:space="preserve"><value>The games with item prices</value></data>
+  <data name="AddressItems" xml:space="preserve"><value>Every item with the price of its main version now, {0} to a page and at most {1}. Add ?page=2&amp;pageSize={1} for more.</value></data>
+  <data name="AddressItem" xml:space="preserve"><value>One item with the price of every version, such as Field-Tested</value></data>
+  <data name="AddressHistory" xml:space="preserve"><value>Daily closes of one version, up to {0} days back</value></data>
+  <data name="NamesText" xml:space="preserve"><value>The names in braces are the ones in the web address of the page on this site. The AK-47 | Redline page ends in /cs2/items/ak-47-redline/, so its item is ak-47-redline. The names of its versions, the variants, are in the answer for the item.</value></data>
+  <data name="DatesText" xml:space="preserve"><value>Add ?from=2026-12-01&amp;to=2026-12-07 to daily closes to pick the days. Both are optional.</value></data>
+  <data name="AnswersHeading" xml:space="preserve"><value>What an answer looks like</value></data>
+  <data name="AnswersText" xml:space="preserve"><value>The figures are under "data". The time of the answer, the credit line and, for prices, the currency are under "meta". The numbers below are made up.</value></data>
+  <data name="ItemExampleLabel" xml:space="preserve"><value>An item</value></data>
+  <data name="HistoryExampleLabel" xml:space="preserve"><value>Daily closes of an item</value></data>
+  <data name="IndexExampleLabel" xml:space="preserve"><value>Daily closes of an index</value></data>
+  <data name="PriceText" xml:space="preserve"><value>"referencePrice" is our own price for the item in United States dollars, worked out from several marketplaces. It is null when fewer than {0} marketplaces have a price. "isCurrent" is false when no marketplace has shown an offer for {1} days, and "calculatedAtUtc" says when we last worked the price out.</value></data>
+  <data name="DaysText" xml:space="preserve"><value>An index counts in points, except the listed market capitalisation, which is in United States dollars. Days follow Coordinated Universal Time. Today has no close until the day is over.</value></data>
+  <data name="CreditHeading" xml:space="preserve"><value>Credit us with a link</value></data>
+  <data name="CreditText" xml:space="preserve"><value>Show this line where you use the figures. If you show one item or index, link to its page: every answer has its address in "pageAddress".</value></data>
+  <data name="LicenceBefore" xml:space="preserve"><value>Index values and daily closes are free for any use, paid work included, under</value></data>
+  <data name="LicenceLink" xml:space="preserve"><value>Creative Commons Attribution 4.0</value></data>
+  <data name="CurrentPricesText" xml:space="preserve"><value>Without a key, current item prices are free for private, editorial and other non-commercial use. Anything else, ask us.</value></data>
+  <data name="ContactLink" xml:space="preserve"><value>Contact us</value></data>
+  <data name="LimitsHeading" xml:space="preserve"><value>Limits</value></data>
+  <data name="LimitsText" xml:space="preserve"><value>Without a key you can make {0} requests every {1} minutes from one internet address. After that the answer is 429, and the Retry-After header says how many seconds to wait. Keep the answers for a while: item prices change about once an hour.</value></data>
+  <data name="ErrorsText" xml:space="preserve"><value>An unknown name gives 404 and a wrong date or page gives 400. If our own database is away, the answer is 503. The answer says what is wrong in "detail".</value></data>
+  <data name="TermsLink" xml:space="preserve"><value>Terms of Use</value></data>
+  <data name="MissingHeading" xml:space="preserve"><value>What is not here</value></data>
+  <data name="MissingText" xml:space="preserve"><value>Prices of single marketplaces are on the item pages only, because they belong to the marketplaces. Daily closes of items start when we began to collect prices ourselves; the older history on our charts comes from others, so it is left out.</value></data>
+  <data name="MethodologyLink" xml:space="preserve"><value>How we work out prices and indexes</value></data>
+  <data name="KeyNumberNote" xml:space="preserve"><value>a day with a free key</value></data>
+  <data name="GetKey" xml:space="preserve"><value>Get a free key</value></data>
+  <data name="KeyHeading" xml:space="preserve"><value>Use your key</value></data>
+  <data name="KeyText" xml:space="preserve"><value>Send the key with every request. Keep it on your server: anyone who sees it can use up your day.</value></data>
+  <data name="KeyUseText" xml:space="preserve"><value>With a free key you may also use current prices in a product that makes money, such as a paid bot or a site with advertising. You may not sell the prices themselves or pass them on as a price list or data interface of your own.</value></data>
+  <data name="KeyLimitsText" xml:space="preserve"><value>With a free key you can make {0} requests a day and {1} a minute. The day starts at 00:00 UTC. The RateLimit-Remaining header says how many are left.</value></data>
+  <data name="LaunchText" xml:space="preserve"><value>These are launch limits and they can get smaller. We say so here at least {0} days before, and email everyone with a key. Index values and daily closes stay free.</value></data>
+  <data name="AddressPrices" xml:space="preserve"><value>Every price of a game now, in one file. Needs a free key</value></data>
+  <data name="FileHeading" xml:space="preserve"><value>Every price of a game in one file</value></data>
+  <data name="FileText" xml:space="preserve"><value>One request gives you every price we have for a game, each under its name on the Steam market, in United States dollars. The games are cs2, rust, dota2 and tf2. A new file is made about every {0} minutes, so asking more often gives you the same one.</value></data>
+  <data name="FileCodeLabel" xml:space="preserve"><value>Look up one price in Node.js</value></data>
+  <data name="FileAnswerLabel" xml:space="preserve"><value>What is in the file</value></data>
+  <data name="FileNote" xml:space="preserve"><value>Only current prices from at least {0} marketplaces are in it, so expect some names to be missing. All phases of a Doppler knife share one name on Steam and have one price here.</value></data>
+  <data name="HomeHeading" xml:space="preserve"><value>Build with our prices</value></data>
+  <data name="HomeText" xml:space="preserve"><value>Free. {0} requests a day.</value></data>
+  <data name="HomeAction" xml:space="preserve"><value>See how it works</value></data>
+</root>

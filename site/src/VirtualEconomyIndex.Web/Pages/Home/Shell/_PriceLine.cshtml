@@ -1,0 +1,23 @@
+@* The line of a price across the stage, with a dot at today; without a line only its place. *@
+@model VirtualEconomyIndex.Web.Pages.Home.Shell.HomeStar
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Pages.Home.Shell
+@functions {
+    /// <summary>The line in a box of 1000 by 100; it ends short of the edge, where the dot stands.</summary>
+    private static string PointsOf(HomeStar star) => string.Join(' ', star.Line.Select((height, day) => string.Create(
+        CultureInfo.InvariantCulture,
+        $"{day * 978.0 / (star.Line.Count - 1):0.#},{94 - (height * 0.88):0.#}")));
+}
+@{
+    var hasLine = Model?.Line.Count > 1;
+    var points = hasLine ? PointsOf(Model!) : string.Empty;
+    var end = (hasLine ? 94 - (Model!.Line[^1] * 0.88) : 50).ToString("0.#", CultureInfo.InvariantCulture);
+}
+<div class="home-line@(hasLine ? null : " home-line--flat")" aria-hidden="true">
+    <svg class="home-line__drawing" viewBox="0 0 1000 100" preserveAspectRatio="none">
+        <defs><linearGradient id="home-line-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" /><stop offset="1" /></linearGradient></defs>
+        <polygon fill="url(#home-line-ground)" points="@(hasLine ? $"0,101 {points} 1000,{end} 1000,101" : null)" />
+        <polyline points="@points" />
+    </svg>
+    <svg><circle cx="97.8%" cy="@(end)%" r="8" /></svg>
+</div>

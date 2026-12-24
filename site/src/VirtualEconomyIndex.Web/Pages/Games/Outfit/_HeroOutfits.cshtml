@@ -1,0 +1,39 @@
+@* Whole sets of heroes. The names are radio buttons, and the styles show the set of the chosen one, so no script is needed. *@
+@model VirtualEconomyIndex.Web.Pages.Games.Outfit.HeroOutfitsModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Outfit.HeroOutfitSection> Text
+<require-style name="hero-outfits" />
+<section class="page-section hero-outfits" aria-labelledby="hero-outfits-heading">
+  <h2 id="hero-outfits-heading">@Text["Heading"]</h2>
+  <fieldset class="hero-outfits__choice">
+    <legend class="visually-hidden">@Text["Choose"]</legend>
+    @for (var index = 0; index < Model.Outfits.Count; index++)
+    {
+      var outfit = Model.Outfits[index];
+      <input class="hero-outfits__input" type="radio" name="hero-outfit" id="hero-outfit-@index" checked="@(index == 0)" />
+      <label class="hero-outfits__hero" for="hero-outfit-@index">@outfit.Hero</label>
+      <div class="hero-outfits__outfit">
+        <h3 class="hero-outfits__set">@outfit.SetName</h3>
+        <p class="hero-outfits__sum">
+          <span class="hero-outfits__total numeric">@outfit.TotalText</span>
+          <span>@Text["AllParts", outfit.Parts.Count]</span>
+          @if (outfit.WholeSet is { } wholeSet)
+          {
+            <a class="hero-outfits__whole" href="@wholeSet.Path">@Text["WholeSet", wholeSet.PriceText, wholeSet.MarketplaceName]</a>
+          }
+        </p>
+        <ul class="hero-outfits__parts">
+          @foreach (var part in outfit.Parts)
+          {
+            <li data-item-tint="@part.Tint">
+              <a class="hero-outfits__part" href="@part.Path">
+                <item-image class="hero-outfits__image" image-key="@part.ImageKey" alt="" size="256" />
+                <span class="hero-outfits__name"><item-name text="@part.Name" /></span>
+                <span class="hero-outfits__offer">@Text["Offer", part.PriceText, part.MarketplaceName]</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </fieldset>
+</section>

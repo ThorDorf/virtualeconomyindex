@@ -25,12 +25,29 @@ public interface IReferencePriceChangeStore
         CancellationToken cancellationToken);
 
     /// <summary>
+    /// The closes after <paramref name="afterDate"/>, oldest first, of the variants that belong to a game with trading cards; the
+    /// variants of every other game are absent.
+    /// </summary>
+    Task<IReadOnlyList<ReferencePriceHistoryRow>> ReadTradingCardClosesAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        DateOnly afterDate,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// The sum of <c>sales_count_last_24_hours</c> over the eligible summaries (the eligibility of <c>ReferencePriceJob</c>) of each
     /// variant where at least one eligible summary reports it.
     /// </summary>
     Task<IReadOnlyList<ReferencePriceVolumeRow>> ReadVolumesAsync(
         IReadOnlyList<int> variantIdentifiers,
         DateTime oldestSeenAtUtc,
+        CancellationToken cancellationToken);
+
+    /// <summary>By variant of the game, whether it is traded and offered as often as <paramref name="rule"/> asks; the variants of every other game are absent.</summary>
+    Task<IReadOnlyDictionary<int, bool>> ReadTradedEnoughAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        string gameSlug,
+        ReferencePriceChangeRuleOptions rule,
+        DateOnly tradedSince,
         CancellationToken cancellationToken);
 
     /// <summary>One statement that sets the change columns and the liquidity score of every row.</summary>

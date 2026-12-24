@@ -62,7 +62,7 @@ internal sealed class SiteSampleDataPart : ISampleDataPart
 
     private const int ReleasePriorityFactor = 1_000_000;
 
-    /// <summary>The items among the 20 pages of cohort 1, besides the containers, collections, lists, marketplaces and indexes.</summary>
+    /// <summary>The items among the 27 pages of cohort 1, besides the containers, collections, lists, marketplaces, comparisons and indexes.</summary>
     private static readonly string[] CohortItemNames =
     [
         "AK-47 | Redline",
@@ -178,7 +178,7 @@ internal sealed class SiteSampleDataPart : ISampleDataPart
             pages.Add(Released(PageType.Collection, collection.Identifier, game.Identifier, $"/cs2/collections/{collection.Slug}/", collection.Name, SearchDocumentType.Collection, "collection", collection.Slug == "the-kilowatt-collection"));
         }
 
-        foreach (var category in categories.Where(category => category.Path is "rifles" or "rifles/ak-47"))
+        foreach (var category in categories.Where(category => category.Path is "rifles" or "rifles/ak-47" or "stickers"))
         {
             pages.Add(Released(PageType.ItemList, category.Identifier, game.Identifier, $"/cs2/{category.Path}/", category.Name, null, string.Empty, false));
         }
@@ -186,6 +186,14 @@ internal sealed class SiteSampleDataPart : ISampleDataPart
         foreach (var marketplace in marketplaces)
         {
             pages.Add(Released(PageType.Marketplace, marketplace.Identifier, null, $"/marketplaces/{marketplace.Slug}/", marketplace.Name, SearchDocumentType.Marketplace, "marketplace", false));
+        }
+
+        foreach (var first in marketplaces)
+        {
+            foreach (var second in marketplaces.Where(second => string.CompareOrdinal(first.Slug, second.Slug) < 0))
+            {
+                pages.Add(Released(PageType.MarketplaceComparison, MarketplacePairIdentifier.Combine(first.Identifier, second.Identifier), null, $"/marketplaces/{first.Slug}-vs-{second.Slug}/", $"{first.Name} vs {second.Name}", null, string.Empty, false));
+            }
         }
 
         foreach (var index in indexes)
@@ -405,7 +413,7 @@ internal sealed class SiteSampleDataPart : ISampleDataPart
                 EntityIdentifier = page.EntityIdentifier,
                 GameIdentifier = page.GameIdentifier,
                 Title = page.Title,
-                SearchText = page.SearchText,
+                SearchText = page.SearchText.Replace("-", string.Empty, StringComparison.Ordinal),
                 UrlPath = page.UrlPath,
                 PopularityScore = page.State == IndexState.Indexable ? 100 : 10,
             })

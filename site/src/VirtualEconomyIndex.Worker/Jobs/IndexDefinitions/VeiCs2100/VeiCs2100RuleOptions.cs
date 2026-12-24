@@ -36,11 +36,11 @@ public sealed class VeiCs2100RuleOptions : IValidatableObject
 
     /// <summary><c>FirstRebalanceWindowDays</c>: <see cref="WindowDays"/> while the index has no constituents.</summary>
     [Range(1, 366)]
-    public int FirstRebalanceWindowDays { get; set; } = 16;
+    public int FirstRebalanceWindowDays { get; set; } = 1;
 
     /// <summary><c>FirstRebalanceMinimumEligibleDays</c>: <see cref="MinimumEligibleDays"/> while the index has no constituents.</summary>
     [Range(1, 366)]
-    public int FirstRebalanceMinimumEligibleDays { get; set; } = 14;
+    public int FirstRebalanceMinimumEligibleDays { get; set; } = 1;
 
     /// <summary><c>MinimumPrice</c>: the least reference price (the newest daily close of the window), in dollars.</summary>
     [Range(typeof(decimal), "0", "1000000")]
@@ -54,7 +54,7 @@ public sealed class VeiCs2100RuleOptions : IValidatableObject
     /// <c>MaximumWeightPercent</c>: the cap on one weight. The selection rule does not read it: the rebalance (ING-036) passes it
     /// to the index weighting calculator. It is validated here because it belongs to this definition.
     /// </summary>
-    [Range(typeof(decimal), "0.0001", "100")]
+    [Range(typeof(decimal), "0.0001", "100", ParseLimitsInInvariantCulture = true)]
     public decimal MaximumWeightPercent { get; set; } = 5m;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

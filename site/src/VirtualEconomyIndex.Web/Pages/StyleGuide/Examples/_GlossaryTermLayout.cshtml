@@ -5,6 +5,7 @@
     IReadOnlyList<GlossaryLink> relatedTerms = GlossaryTermLayoutFixtures.RelatedTerms;
     IReadOnlyList<GlossaryLink> seeAlso = GlossaryTermLayoutFixtures.SeeAlso;
 }
+<require-style name="reading" />
 <section class="style-guide-case" data-style-guide-case="glossary-term-layout--full">
   <h3>Full</h3>
   <div class="style-guide-case__stage">
@@ -22,21 +23,11 @@
       </section>
       <section>
         <h2>Related terms</h2>
-        <ul class="glossary-term__links">
-          @foreach (var link in relatedTerms)
-          {
-            <li><a href="@link.Url">@link.Text</a></li>
-          }
-        </ul>
+        <partial name="_GlossaryLinks" model="relatedTerms" />
       </section>
       <section>
         <h2>Where you can see this</h2>
-        <ul class="glossary-term__links">
-          @foreach (var link in seeAlso)
-          {
-            <li><a href="@link.Url">@link.Text</a></li>
-          }
-        </ul>
+        <partial name="_GlossaryLinks" model="seeAlso" />
       </section>
     </div>
   </div>
@@ -54,21 +45,11 @@
       </section>
       <section>
         <h2>Related terms</h2>
-        <ul class="glossary-term__links">
-          @foreach (var link in relatedTerms)
-          {
-            <li><a href="@link.Url">@link.Text</a></li>
-          }
-        </ul>
+        <partial name="_GlossaryLinks" model="relatedTerms" />
       </section>
       <section>
         <h2>Where you can see this</h2>
-        <ul class="glossary-term__links">
-          @foreach (var link in seeAlso)
-          {
-            <li><a href="@link.Url">@link.Text</a></li>
-          }
-        </ul>
+        <partial name="_GlossaryLinks" model="seeAlso" />
       </section>
     </div>
   </div>
@@ -108,21 +89,11 @@
       </section>
       <section>
         <h2>Related terms</h2>
-        <ul class="glossary-term__links">
-          @foreach (var link in relatedTerms)
-          {
-            <li><a href="@link.Url">@link.Text</a></li>
-          }
-        </ul>
+        <partial name="_GlossaryLinks" model="relatedTerms" />
       </section>
       <section>
         <h2>Where you can see this</h2>
-        <ul class="glossary-term__links">
-          @foreach (var link in seeAlso)
-          {
-            <li><a href="@link.Url">@link.Text</a></li>
-          }
-        </ul>
+        <partial name="_GlossaryLinks" model="seeAlso" />
       </section>
     </div>
   </div>

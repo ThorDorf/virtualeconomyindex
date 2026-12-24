@@ -1,57 +1,75 @@
 @page "/"
 @model VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel
+@using System.Globalization
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Pages.Home.Shell
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel> Text
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 200)" />
-<div class="page-header">
-    <h1>@Model.Heading</h1>
-    <p>@Model.Description</p>
+@inject IEnumerable<VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.DailyGame> DailyGames
+@{
+    var opening = Model.OpeningGame;
+}
+<require-style name="home" />
+<require-style name="home-return" />
+<require-script name="daily-game" />
+<require-script name="home-stage" />
+<div class="home-stage" data-enhance="home-stage" data-light="@(opening?.LightHue ?? VirtualEconomyIndex.Web.Components.GamesMenu.GameFace.NeutralLightHue)">
+    <vc:price-tape entries="Model.Tape" />
+    <div class="home-stage__scene">
+        <div class="home-stage__text home-opening__title">
+            <h1>@Text["Heading"]</h1>
+            @* For someone who has been here before, instead of the title; daily-game.js fills it from what this browser keeps. *@
+            <div class="home-return" data-return data-new-round-hour="@Model.NewRoundHourUtc" hidden>
+                <h2 data-return-heading data-many="@Text["Return.DaysInARow"]">@Text["Return.Heading"]</h2>
+                <div data-return-answer></div>
+                <div data-return-items data-address="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.SinceAddress"></div>
+                @foreach (var game in DailyGames.OrderBy(game => game.Order))
+                {
+                    <a href="@game.Path" data-daily-game="@game.Key" hidden>@Text["Return.Play"] <span>@game.Name</span></a>
+                }
+            </div>
+        </div>
+        @foreach (var game in Model.Games)
+        {
+            <partial name="_Star" model="(game, ReferenceEquals(game, opening))" />
+        }
+        <partial name="_PriceLine" model="opening?.Star" />
+    </div>
+    <nav class="home-games" aria-label="@Text["GamesLabel"]">
+        @foreach (var game in Model.Games)
+        {
+            <a href="@game.Path" class="@(ReferenceEquals(game, opening) ? "is-shown" : null)" data-light="@game.LightHue" data-game="@game.Slug" data-line="@(game.Star is null ? null : string.Join(' ', game.Star.Line))" data-days="@(game.Star is null ? null : string.Join('|', game.Star.DayPrices))"><span class="game-icon@(game.FillsTile ? " game-icon--filled" : null)">@if (game.ImageKey is not null)
+            {<item-image image-key="@game.ImageKey" alt="" size="128" />}</span><span>@game.Name</span></a>
+        }
+    </nav>
 </div>
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 200, 500)" />
-@if (Model.Games.Count > 0)
-{
-    <section class="page-section" aria-labelledby="games-heading">
-        <h2 id="games-heading">@Text["GamesHeading"]</h2>
-        <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
-            @foreach (var game in Model.Games)
-            {
-                <li><a href="@HomeModel.GameHubPath(game.Slug)">@game.Name</a></li>
-            }
-        </ul>
-    </section>
-}
-<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 500, 700)" />
-<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
-@if (Model.Tools.Count > 0)
-{
-    <section class="page-section" aria-labelledby="tools-heading">
-        <h2 id="tools-heading">@Text["ToolsHeading"]</h2>
-        <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
-            @foreach (var tool in Model.Tools)
-            {
-                <li>
-                    <a href="@tool.Path">@tool.Title</a>
-                    <p>@tool.Summary</p>
-                </li>
-            }
-        </ul>
-    </section>
-}
-@if (Model.Articles.Count > 0)
-{
-    <section class="page-section" aria-labelledby="articles-heading">
-        <h2 id="articles-heading">@Text["ArticlesHeading"]</h2>
-        <ul class="grid list-none grid-cols-1 gap-4 p-0 medium:grid-cols-3">
-            @foreach (var article in Model.Articles)
-            {
-                <li>
-                    <a href="@article.Path">@article.Title</a>
-                    <p>@article.Description</p>
-                </li>
-            }
-        </ul>
-    </section>
-}
-<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+<div class="home-below">
+    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+    @if (Model.Budget.Count > 1)
+    {
+        var amountText = "$" + Model.BudgetAmount.ToString("N0", CultureInfo.InvariantCulture);
+        var heading = Text["Budget.Heading"].Value.Split("{0}");
+        <section class="home-budget" data-enhance="home-budget" data-amount="@Model.BudgetAmount">
+            <h2>@heading[0]<output>@amountText</output>@heading[1]</h2>
+            <input type="range" min="0" max="100" step="1" aria-label="@Text["Budget.Label"]" hidden>
+            <ul>
+                @foreach (var game in Model.Budget)
+                {
+                    <li>
+                        @foreach (var item in game.Items)
+                        {
+                            <a href="@item.Path" data-price="@item.Price.ToString(CultureInfo.InvariantCulture)" hidden="@(item.Count == 0)">
+                                <item-image image-key="@item.ImageKey" alt="" size="256" />
+                                <strong class="numeric" hidden="@(item.Count < 2)">@item.Count ×</strong>
+                                <span>@item.Name</span>
+                                <small>@game.Name, <span class="numeric">@item.PriceText</span></small>
+                            </a>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+    <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 700)" />
+    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+</div>

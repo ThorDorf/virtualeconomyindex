@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle" xml:space="preserve"><value>My Steam Items, {0}: What Is Your Inventory Worth?</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>One picture of your Counter-Strike 2, Rust, Dota 2 and Team Fortress 2 items: what they are worth today and what the year did to them.</value></data>
+  <data name="Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Heading" xml:space="preserve"><value>My Steam items</value></data>
+  <data name="Lead" xml:space="preserve"><value>One picture of what you own and what {0} did to it.</value></data>
+  <data name="ProfileLabel" xml:space="preserve"><value>Your Steam profile address</value></data>
+  <data name="ProfilePlaceholder" xml:space="preserve"><value>steamcommunity.com/id/…</value></data>
+  <data name="Submit" xml:space="preserve"><value>Make my picture</value></data>
+  <data name="FindProfile" xml:space="preserve"><value>Open my Steam profile</value></data>
+  <data name="Privacy" xml:space="preserve"><value>No sign-in. Your inventory has to be public. Forgotten after an hour.</value></data>
+  <data name="ExampleAlternative" xml:space="preserve"><value>Example: nine items with their total value and the change of the year</value></data>
+  <data name="ExampleCaption" xml:space="preserve"><value>Example inventory, real prices</value></data>
+  <data name="PictureAlternative" xml:space="preserve"><value>{0} items worth {1}</value></data>
+  <data name="Send" xml:space="preserve"><value>Send</value></data>
+  <data name="CopyPicture" xml:space="preserve"><value>Copy picture</value></data>
+  <data name="Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="Save" xml:space="preserve"><value>Save picture</value></data>
+  <data name="ShareText" xml:space="preserve"><value>My Steam items. What are yours worth?</value></data>
+  <data name="EveryGame" xml:space="preserve"><value>Add my other games</value></data>
+  <data name="Compared" xml:space="preserve"><value>The change is measured on the items that had a price in January: {0}% of the total.</value></data>
+  <data name="NotCompared" xml:space="preserve"><value>Too few of these items had a price in January to say what the year did.</value></data>
+  <data name="Incomplete" xml:space="preserve"><value>Steam stopped answering before every game was read. Try again in a few minutes for the rest.</value></data>
+  <data name="ItemsHeading" xml:space="preserve"><value>What you own</value></data>
+  <data name="Pieces" xml:space="preserve"><value>{0} pieces, {1}</value></data>
+  <data name="SinceJanuary" xml:space="preserve"><value>since January</value></data>
+  <data name="Again" xml:space="preserve"><value>Another profile</value></data>
+  <data name="Problem.ProfileInvalid" xml:space="preserve"><value>That is not a Steam profile address. It looks like steamcommunity.com/id/name or steamcommunity.com/profiles/ and 17 digits.</value></data>
+  <data name="Problem.VisitorLimitReached" xml:space="preserve"><value>That was a lot of profiles. Try again in an hour.</value></data>
+  <data name="Problem.Expired" xml:space="preserve"><value>That picture is forgotten by now. Make a new one.</value></data>
+  <data name="Problem.PrivateInventory" xml:space="preserve"><value>This inventory is private. Set “My profile” and “Inventory” to “Public”, wait a minute and try again.</value></data>
+  <data name="PrivacySettings" xml:space="preserve"><value>Open Steam’s privacy settings</value></data>
+  <data name="Problem.NotFound" xml:space="preserve"><value>Steam does not know this profile. Check the address.</value></data>
+  <data name="Problem.SteamUnavailable" xml:space="preserve"><value>Steam is not answering right now. It limits how many inventories can be read. Try again in a few minutes.</value></data>
+  <data name="Problem.NothingPriced" xml:space="preserve"><value>We know no price for anything in this inventory, so there is no picture to make.</value></data>
+  <data name="PlaceNext" xml:space="preserve"><value>You are next</value></data>
+  <data name="PlaceNth" xml:space="preserve"><value>Number {0} in line</value></data>
+  <data name="WaitSoon" xml:space="preserve"><value>Your picture appears here in a moment.</value></data>
+  <data name="WaitMinute" xml:space="preserve"><value>Your picture appears here in about a minute.</value></data>
+  <data name="WaitMinutes" xml:space="preserve"><value>Your picture appears here in about {0} minutes.</value></data>
+  <data name="PlayMeanwhile" xml:space="preserve"><value>Play Higher or lower while you wait</value></data>
+  <data name="Problem.LineFull" xml:space="preserve"><value>So many people are making their picture that the line is full. Try again in a quarter of an hour.</value></data>
+  <data name="InviteLead" xml:space="preserve"><value>What is your inventory worth, and what did the year do to it?</value></data>
+  <data name="Keep" xml:space="preserve"><value>Keep these items</value></data>
+  <data name="KeepNote" xml:space="preserve"><value>See what they are worth tomorrow. Saved in this browser.</value></data>
+</root>

@@ -1,0 +1,23 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@using VirtualEconomyIndex.Web.Components.Formatting
+@model (IReadOnlyList<VirtualEconomyIndex.Web.Components.PriceTape.PriceTapeEntry> Entries, int Repeats)
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.PriceTape.PriceTapeViewComponent> Text
+@inject IDisplayFormatter Format
+<require-style name="price-tape" />
+@* The prices stand there twice, so that the end meets the beginning; only the first ones can be read out or reached by key. *@
+<section class="price-tape" aria-label="@Text["Label"]">
+    <div class="price-tape__run">
+        @for (var copy = 0; copy < Model.Repeats * 2; copy++)
+        {
+            var isCopy = copy > 0;
+            <ul aria-hidden="@(isCopy ? "true" : null)">
+                @foreach (var entry in Model.Entries)
+                {
+                    <li><a href="@entry.Path" tabindex="@(isCopy ? "-1" : null)"><item-image image-key="@entry.ImageKey" alt="" size="64" /><span>@entry.Name</span><span class="numeric">@entry.PriceText</span>@if (entry.ChangePercent is { } change && Format.GetChangeDirection(change) is ChangeDirection.Gain or ChangeDirection.Loss)
+                    {<span class="price-tape__change numeric" data-direction="@(change < 0 ? "loss" : "gain")">@Format.FormatChangePercent(change)</span>}</a></li>
+                }
+            </ul>
+        }
+    </div>
+    <label class="price-tape__stop"><input class="visually-hidden" type="checkbox" autocomplete="off"><span class="visually-hidden">@Text["Stop"]</span></label>
+</section>

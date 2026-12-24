@@ -1,0 +1,277 @@
+/*
+  IndexStage: the opening of an index page. All the real pictures of what the index holds, one large number, and the line both
+  stand on.
+*/
+
+.index-stage {
+  --stage-graph-foot: 13rem;
+  --stage-graph-height: 6rem;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 43rem;
+  padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 5);
+}
+
+[data-theme="light"] .index-stage {
+  --tint-stage-lightness: 0.86;
+  --tint-ground-lightness: 0.79;
+  --tint-stage-chroma: 0.085;
+  --tint-ground-chroma: 0.115;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme="system"] .index-stage {
+    --tint-stage-lightness: 0.86;
+    --tint-ground-lightness: 0.79;
+    --tint-stage-chroma: 0.085;
+    --tint-ground-chroma: 0.115;
+  }
+}
+
+/* Before there is a week of closes there is no line, and no room for one. */
+.index-stage--without-line {
+  min-height: 38rem;
+}
+
+.index-stage__ground {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  z-index: -1;
+  overflow: clip;
+  background: var(--color-tint-stage);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.index-stage .breadcrumb {
+  margin: 0;
+}
+
+.index-stage__heading {
+  margin-block-start: calc(var(--spacing) * 3);
+}
+
+.index-stage__heading > h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 10vw, 2.75rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.index-stage__heading > p {
+  max-width: 28rem;
+  margin: calc(var(--spacing) * 3) 0 0;
+  line-height: 1.4;
+}
+
+.index-stage__pictures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.index-stage__pictures > li > a {
+  display: block;
+}
+
+/* A third row would stand on the line. */
+@media (width < 48rem) {
+  .index-stage__pictures > :nth-child(n + 9) {
+    display: none;
+  }
+}
+
+.index-stage__pictures .item-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 8px rgb(0 0 0 / 0.24));
+  transition: translate 0.2s ease;
+}
+
+.index-stage__pictures .item-image.item-image--framed {
+  aspect-ratio: 3 / 2;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.index-stage__pictures a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.index-stage__foot {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 3);
+  margin-block-start: auto;
+}
+
+.index-stage__foot p {
+  margin: 0;
+}
+
+.index-stage__number {
+  display: flex;
+  align-items: center;
+  gap: 0.12em;
+  font-size: 3rem;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+/* The full amount of a day, such as 3,931,204,113 gp, stays in one row. */
+[data-reading] .index-stage__number > .price-display__value {
+  font-size: min(1em, 8.4vw);
+}
+
+.index-stage__second {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+/* While a day of the line is read, only the level of that day is shown: the change belongs to today. */
+.index-stage[data-reading] .index-stage__second {
+  visibility: hidden;
+}
+
+.index-stage--change-first[data-reading] .index-stage__number,
+.index-stage--change-first[data-reading] .index-stage__window {
+  display: none;
+}
+
+.index-stage--change-first[data-reading] .index-stage__second {
+  visibility: visible;
+  font-size: 2.5rem;
+  line-height: calc(3rem * 1.05);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  margin-block-end: calc(1.1875rem * 1.5);
+}
+
+.index-stage__second > .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.index-stage__note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--spacing) * 4);
+  font-size: var(--text-data);
+  line-height: 1.5;
+}
+
+[data-reading] .index-stage__note time {
+  display: none;
+}
+
+.index-stage .choice-control {
+  margin-inline-start: calc(var(--spacing) * -2);
+}
+
+.index-stage .choice-control__link {
+  color: var(--color-ink);
+}
+
+.index-stage .choice-control__link[aria-current]::before {
+  background: color-mix(in oklch, var(--color-ink) 14%, transparent);
+}
+
+.index-stage ~ .page-section {
+  margin-block-start: calc(var(--spacing) * 14);
+}
+
+.index-stage ~ .page-section > h2 {
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+@media (hover: hover) {
+  .index-stage__pictures a:hover .item-image {
+    translate: 0 -5px;
+  }
+}
+
+@media (width >= 48rem) {
+  .index-stage {
+    --stage-graph-foot: 12rem;
+    --stage-graph-height: 8rem;
+
+    min-height: clamp(38rem, calc(100vh - 4rem), 48rem);
+    padding-block-end: calc(var(--spacing) * 8);
+  }
+
+  .index-stage--without-line {
+    min-height: 34rem;
+  }
+
+  .index-stage__heading {
+    max-width: 38%;
+    margin-block-start: calc(var(--spacing) * 6);
+  }
+
+  .index-stage__heading > h1 {
+    font-size: clamp(3rem, 5.6vw, 5rem);
+  }
+
+  .index-stage__heading > p {
+    font-size: 1.1875rem;
+  }
+
+  .index-stage__pictures {
+    position: absolute;
+    inset-block-start: calc(var(--spacing) * 8);
+    inset-inline-end: 0;
+    width: 56%;
+    gap: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+    margin: 0;
+  }
+
+  .index-stage__pictures .item-image {
+    aspect-ratio: 3 / 2;
+  }
+
+  .index-stage__number {
+    font-size: 5rem;
+  }
+
+  .index-stage--change-first[data-reading] .index-stage__second {
+    font-size: 5rem;
+    line-height: 1.05;
+  }
+
+  .index-stage__foot {
+    flex-direction: row;
+    align-items: end;
+    justify-content: space-between;
+  }
+
+  .index-stage ~ .page-section {
+    margin-block-start: calc(var(--spacing) * 22);
+  }
+
+  .index-stage ~ .page-section > h2 {
+    font-size: 2.5rem;
+  }
+}

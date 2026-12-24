@@ -1,0 +1,120 @@
+/* VariantSelector (design document section 4.3). Two server-rendered tables; exactly one is displayed, so only one is exposed to assistive technology. */
+
+.variant-selector {
+  table-layout: fixed;
+  border-collapse: collapse;
+  width: 100%;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: var(--text-body--font-weight);
+}
+
+.variant-selector__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding-block-end: calc(var(--spacing) * 2);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--text-caption--font-weight);
+  text-align: start;
+}
+
+.variant-selector th,
+.variant-selector td {
+  height: 60px;
+  padding: 0;
+  border-block-end: var(--border-width) solid var(--color-border);
+  text-align: center;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.variant-selector thead th {
+  height: 44px;
+  padding: 0 calc(var(--spacing) * 2);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: var(--text-label--font-weight);
+}
+
+.variant-selector tbody th {
+  padding-inline: 0;
+  overflow-wrap: normal;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-align: start;
+}
+
+.variant-selector__cell :is(a, [aria-current]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: calc(var(--spacing) * 3.5);
+  border-radius: var(--radius-full);
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.variant-selector__cell--unavailable {
+  padding-inline: calc(var(--spacing) * 2);
+  color: var(--color-ink-muted);
+}
+
+@media (hover: hover) {
+  .variant-selector__cell a:not([aria-current]):hover {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+}
+
+[data-force-state="hover"] .variant-selector__cell :is(a, [aria-current]) {
+  background: var(--color-raised);
+}
+
+.variant-selector__cell a:active {
+  background: var(--color-overlay);
+}
+
+.variant-selector__cell a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+[data-force-state="focus"] .variant-selector__cell:first-of-type a {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The current variant is filled with ink, as the current choice is everywhere on the site. */
+.variant-selector__cell [aria-current] {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-weight: 600;
+}
+
+.variant-selector__cell a[aria-current]:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Below 40 rem the stacked table replaces the first one; from 40 rem the first table replaces the stacked one. */
+@media (width < 40rem) {
+  .variant-selector:not(.variant-selector--stacked) {
+    display: none;
+  }
+}
+
+@media (width >= 40rem) {
+  .variant-selector--stacked {
+    display: none;
+  }
+}

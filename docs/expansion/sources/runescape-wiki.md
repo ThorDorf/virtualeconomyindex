@@ -41,6 +41,12 @@ Base for Old School RuneScape: `https://prices.runescape.wiki/api/v2/osrs`. Base
 
 Also listed, not used: `/api/v2/osrs-hc` (Hardcore Worlds) and the v1 API ("may be removed in the future"). The RuneScape 3 page was read as a summary: the mapping field list for RuneScape 3 is not verified (not verified: only the Old School list was reported).
 
+**Addition of 2026-12-22 (EXP-009).** The connector uses version 1, `https://prices.runescape.wiki/api/v1/osrs`: `latest`, `24h`, `mapping` and `timeseries?timestep=24h&id=`. The last three answered a manual check on 2026-12-20; no response was kept. Version 2 was not called. The addresses are configuration.
+
+**Live check of 2026-12-22 (RuneScape 3).** Version 1 has no RuneScape 3: `api/v1/rs/*` answers 404. Version 2 answers with the same shapes as version 1 of Old School RuneScape: `api/v2/rs/latest`, `24h`, `mapping` and `timeseries?lookback=1y&id=`. The mapping has the fields of the table above and 7,402 items; 5,882 of them had a trade in the last 72 hours. A series also carries `timestep`, 86400 for a year, and the connector refuses any other. **The RuneScape 3 history starts on 2026-07-23**, so a year of it exists only from July 2027. Old School RuneScape answers on both versions.
+
+**Live check of 2026-12-23 (guide price, RuneScape 3).** `https://api.weirdgloop.org/exchange/history/rs/all?id={id}`, of the same maintainers, holds the guide price of the Grand Exchange for each day since 21 May 2008: `{"561":[{"id":"561","price":345,"volume":7821891,"timestamp":1797975882000}]}`, the time in milliseconds, the volume null in the early years. No key. The guide price is worked out by the game from the trades. Compared with the daily averages above for 53 items over 90 days, the median ratio was within 5 percent for 48 items and within 10 percent for 50. For rare items it stands still for months while the trades move (blue party hat, Christmas wreath). So the import uses it only for the days before 2026-07-23, and only when it follows the trades (`HistoryImport:RuneScape3`, `GuidePriceHistory`). One request per item, together with the series above. The same address with `osrs` was not checked.
+
 ## Conditions (step 3)
 
 - **Attribution.** The API page requests none. We use this wording until the maintainers give another: `Prices from the RuneScape Wiki real-time prices`, with a link to the wiki's page for the item (template 7.2 offers credit and an item link). Not answered by the maintainers.

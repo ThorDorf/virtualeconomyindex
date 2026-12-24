@@ -1,0 +1,123 @@
+{
+  "Jobs": {
+    "EveOnlineCatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 259200,
+      "RunAtStartup": true,
+      "TimeoutSeconds": 120
+    },
+    "EveOnlineHistoryImportJob": {
+      "Enabled": true,
+      "DailyAtUtc": "11:30",
+      "RunAtStartup": true,
+      "TimeoutSeconds": 120
+    }
+  },
+  "EveOnline": {
+    "GameSlug": "eve",
+    "PictureAddressPattern": "https://images.evetech.net/types/{0}?size=512",
+    "CategoriesWithoutPictures": [ "Ship SKINs" ],
+    "ItemClassKey": "Item",
+    "MarketplaceSlugs": [
+      "eve-jita",
+      "eve-amarr",
+      "eve-dodixie",
+      "eve-rens",
+      "eve-hek"
+    ],
+    "MinimumItems": 10000,
+    "BatchSize": 200,
+    "SecondsKeptForWriting": 12,
+    "HistoryConnectorName": "EveJita",
+    "SecondsPerHistoryBatch": 5
+  },
+  "DailySeriesImport": {
+    "EveOnline": {
+      "MarketplaceSlug": "eve-jita",
+      "SourceName": "EveJitaTrades",
+      "LaterDaysSourceName": "EveJitaLaterTrades",
+      "MaximumDays": 90,
+      "FirstItemIdentifiers": ["44992", "34", "35", "36", "37", "38", "39", "40", "11399", "40519", "40520", "45635", "587", "621", "638", "17715", "24698", "32880"],
+      "ItemsPerRequest": 20,
+      "SecondsPerStep": 60
+    }
+  },
+  "ReferencePrice": {
+    "ChangeRules": {
+      "eve": { "MinimumTradedDays": 20, "MinimumMarketplaces": 1, "MaximumChangePercent": 200 }
+    }
+  },
+  "Movers": {
+    "Games": {
+      "eve": {
+        "MinimumMarketplaces": 1,
+        "MinimumLiquidityScore": 0,
+        "MinimumTradedDays": 25,
+        "MinimumDailyTradedValue": 50000000,
+        "SteadyPrices": { "RecentHours": 12, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1, "ConfirmedByBuyOrdersAbovePercent": 25 }
+      }
+    }
+  },
+  "HistoryBackcast": {
+    "SourcePriority": {
+      "41": "EveJitaTrades"
+    },
+    "SourceRules": {
+      "EveJitaTrades": {
+        "WindowDays": 5,
+        "MaximumAnchorDistanceDays": 7
+      }
+    }
+  },
+  "IndexationGate": {
+    "SingleSourceGames": {
+      "eve": {
+        "MinimumHistoryDays": 30,
+        "RequiresImage": false,
+        "CohortNumber": 101
+      }
+    }
+  },
+  "GameRelease": {
+    "Games": {
+      "eve": {
+        "MinimumPricedItems": 1000,
+        "MaximumPriceAgeMinutes": 360,
+        "PlausiblePrices": {
+          "Tritanium": {
+            "Minimum": 1,
+            "Maximum": 50
+          },
+          "Large Skill Injector": {
+            "Minimum": 100000000,
+            "Maximum": 5000000000
+          }
+        }
+      }
+    }
+  },
+  "Indexes": {
+    "Definitions": {
+      "eve-100": {
+        "Name": "VEI EVE 100",
+        "GameSlug": "eve",
+        "SelectionRule": "TradedValue",
+        "ConstituentCount": 100,
+        "Weighting": "TradedValueWeightedCapped",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "",
+        "Rule": {
+          "SourceNames": [
+            "EveJitaTrades",
+            "EveJitaLaterTrades"
+          ],
+          "WindowDays": 30,
+          "MinimumTradedDays": 25,
+          "MinimumHistoryDays": 80,
+          "MaximumWeightPercent": 5
+        }
+      }
+    }
+  }
+}

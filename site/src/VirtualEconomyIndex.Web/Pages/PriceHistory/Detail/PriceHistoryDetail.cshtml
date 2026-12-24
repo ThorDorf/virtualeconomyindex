@@ -1,0 +1,146 @@
+@page "/{gameSlug:game}/price-history/{slug}/"
+@model VirtualEconomyIndex.Web.Pages.PriceHistory.Detail.PriceHistoryDetailModel
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Pages.PriceHistory
+@using VirtualEconomyIndex.Web.Pages.PriceHistory.Detail
+<require-style name="price-history" />
+<require-script name="price-history" />
+@{
+    var text = Model.Text;
+    var last = Model.Series.LastWeek;
+    var points = PriceHistoryGraph.Points(Model.Shown, Model.FirstWeek);
+    var bond = Model.Snapshot.Bond;
+    var all = Model.Snapshot.Groups[PriceHistoryPaths.AllItems];
+    var item = Model.Item;
+    var start = Model.Series.FirstWeek;
+    string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+    string Left(int week) => Number(100d * (week - Model.FirstWeek) / Math.Max(1, last - Model.FirstWeek)) + "%";
+}
+<div class="price-history" data-enhance="price-history" data-colour-ink="dark" data-item-tint="@ItemTintColour.AttributeValue(Model.Tint)"
+     data-first-week="@start" data-coins="@PriceHistoryDetailModel.ValuesOf(Model.Series)" data-bonds="@(Model.CanBeInBonds ? PriceHistoryDetailModel.ValuesOf(Model.Bonds) : null)"
+     data-has-price="@(item is null ? "false" : "true")" data-text-coins="@text["Coins", "{0}"].Value" data-text-bonds="@text["Bonds", "{0}"].Value" data-text-per-bond="@text["PerBond", "{0}"].Value">
+    <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
+    <div class="price-history__pictures price-history__pictures--@Model.Pictures.Count" data-pictures>
+        @foreach (var picture in Model.Pictures)
+        {
+            <item-image class="price-history__picture" image-key="@picture.PictureKey" alt="@(item is null ? string.Empty : picture.Name)" size="256" priority="@(picture == Model.Pictures[0])" />
+        }
+    </div>
+    <div class="price-history__words">
+        <h1>@Model.Name<span class="visually-hidden"> @text["HeadingEnd"]</span></h1>
+        <p class="price-history__price numeric"><span data-price>@Model.PriceText(last)</span>@if (Model.State is not null)
+        {<span class="price-history__state">@Model.State</span>}</p>
+        <p class="price-history__change numeric" data-change>@Model.ChangeOf(Model.Shown, Model.FirstWeek)</p>
+        <p class="price-history__since" data-since>@text["Since", PriceHistoryFormat.Start(Model.FirstWeek, last)]</p>
+        @if (Model.CanBeInBonds)
+        {
+            <nav class="price-history__units" aria-label="@text["UnitLabel"]">
+                <a href="@Model.AddressOf(false, Model.Period)" data-unit="coins" rel="nofollow" aria-current="@(Model.IsInBonds ? null : "true")">@text["InCoins"]</a>
+                <a href="@Model.AddressOf(true, Model.Period)" data-unit="bonds" rel="nofollow" aria-current="@(Model.IsInBonds ? "true" : null)">@text["InBonds"]</a>
+            </nav>
+        }
+    </div>
+    <div class="price-history__graph" data-graph aria-hidden="true">
+        <svg class="price-history__plot" viewBox="0 0 @PriceHistoryGraph.Width @PriceHistoryGraph.Height" preserveAspectRatio="none" focusable="false">
+            <polygon points="@points @PriceHistoryGraph.Width,@PriceHistoryGraph.Height 0,@PriceHistoryGraph.Height" />
+            <polyline points="@points" />
+        </svg>
+        <svg class="price-history__marks" focusable="false">
+            @foreach (var update in Model.Updates.Where(update => update.Week > Model.FirstWeek))
+            {
+                <line x1="@Left(update.Week)" x2="@Left(update.Week)" y1="0" y2="100%" data-week="@update.Week" data-name="@update.Name" />
+            }
+            <circle r="7" cx="100%" cy="@(points[(points.LastIndexOf(',') + 1)..] is var top ? Number(double.Parse(top, CultureInfo.InvariantCulture) / PriceHistoryGraph.Height * 100) : null)%" />
+        </svg>
+    </div>
+    <nav class="price-history__periods" aria-label="@text["PeriodLabel"]">
+        @foreach (var period in Model.Periods)
+        {
+            var first = period.FirstWeek(start, last)!.Value;
+            <a href="@Model.AddressOf(Model.IsInBonds, period)" data-first="@first" rel="nofollow" aria-current="@(period == Model.Period ? "true" : null)"><span>@text[period.NameKey]</span> <strong class="numeric">@Model.ChangeOf(Model.Shown, first)</strong></a>
+        }
+    </nav>
+</div>
+@if (item is not null)
+{
+    <section class="page-section price-history-section">
+        <h2>@text["SinceHeading", PriceHistoryFormat.Month(start)]</h2>
+        <ul class="price-history-row">
+            <li class="price-history-tile" data-item-tint="@ItemTintColour.AttributeValue(Model.Tint)"><item-image image-key="@item.PictureKey" alt="" size="128" /><span>@Model.Name</span><strong class="numeric">@PriceHistoryFormat.Change(Model.Series.Last / Model.Series.Values[0])</strong></li>
+            @if (Model.CanBeInBonds)
+            {
+                <partial name="~/Pages/PriceHistory/_PriceHistoryTile.cshtml" model='new PriceHistoryTile(Model.GameSlug, bond, PriceHistoryFormat.Change(bond.Prices.Factor(start, last) ?? 1))' />
+            }
+            <li class="price-history-tile" data-item-tint="@Model.GroupTint"><b class="price-history-tile__count numeric">@Model.Snapshot.Items.Count</b><a href="@PriceHistoryPaths.Detail(Model.GameSlug, PriceHistoryPaths.AllItems)">@text["Group." + PriceHistoryPaths.AllItems]</a><strong class="numeric">@PriceHistoryFormat.Change(all.Factor(start, last) ?? 1)</strong></li>
+        </ul>
+    </section>
+}
+@if (Model.Updates.Count > 0)
+{
+    <section class="page-section price-history-section">
+        <h2>@text["UpdatesHeading"]</h2>
+        <p>@text["UpdatesNote", Model.UpdateEffectWeeks]</p>
+        <ol class="price-history-updates">
+            @foreach (var update in Model.Updates)
+            {
+                <li data-update-week="@update.Week"><span class="price-history-updates__name">@update.Name</span><time datetime="@update.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@PriceHistoryFormat.Day(update.Day)</time><strong class="numeric">@PriceHistoryFormat.Change(1 + (update.ChangePercent / 100))</strong></li>
+            }
+        </ol>
+    </section>
+}
+@if (Model.Companions.Count > 0)
+{
+    <section class="page-section price-history-section">
+        <h2>@text["CompanionsHeading"]</h2>
+        <p>@text["CompanionsNote"]</p>
+        <ul class="price-history-row">
+            @foreach (var companion in Model.Companions)
+            {
+                <partial name="~/Pages/PriceHistory/_PriceHistoryTile.cshtml" model='new PriceHistoryTile(Model.GameSlug, companion.Item, text["CompanionNumber", companion.SameDirectionPercent].Value)' />
+            }
+        </ul>
+    </section>
+}
+@if (Model.Swings.Count > 1)
+{
+    <section class="page-section price-history-section">
+        <h2>@text["SwingHeading"]</h2>
+        <p>@text["SwingNote"]</p>
+        <ul class="price-history-row">
+            @foreach (var other in Model.Swings)
+            {
+                <partial name="~/Pages/PriceHistory/_PriceHistoryTile.cshtml" model='new PriceHistoryTile(Model.GameSlug, other, "±" + other.Swing.ToString("0.0", CultureInfo.InvariantCulture) + "%")' />
+            }
+        </ul>
+    </section>
+}
+@if (item is not null)
+{
+    var highest = Model.ExtremeWeek(highest: true);
+    var lowest = Model.ExtremeWeek(highest: false);
+    <section class="page-section price-history-section">
+        <h2>@text["FiguresHeading"]</h2>
+        <dl class="price-history-figures">
+            <div><dt>@text["Highest"]</dt><dd class="numeric">@Model.PriceText(highest)</dd><dd>@PriceHistoryFormat.Month(highest)</dd></div>
+            <div><dt>@text["Lowest"]</dt><dd class="numeric">@Model.PriceText(lowest)</dd><dd>@PriceHistoryFormat.Month(lowest)</dd></div>
+            @if (item.DailyTrades > 0)
+            {
+                <div><dt>@text["Traded"]</dt><dd class="numeric">@PriceHistoryFormat.Count(item.DailyTrades)</dd><dd>@text["Coins", PriceHistoryFormat.Coins(item.DailyTrades * item.Prices.Last)]</dd></div>
+            }
+        </dl>
+        <p><a href="@($"/{Model.GameSlug}/items/{item.Slug}/")">@text["ItemPageLink", Model.Name]</a></p>
+    </section>
+}
+<section class="page-section price-history-section">
+    <h2>@(Model.OthersSlug is null ? text["OthersHeading"] : text["Group." + Model.OthersSlug])</h2>
+    <ul class="price-history-wall">
+        @foreach (var other in Model.Others.OrderByDescending(other => other.Prices.Last / other.Prices.Values[0]))
+        {
+            <partial name="~/Pages/PriceHistory/_PriceHistoryTile.cshtml" model='new PriceHistoryTile(Model.GameSlug, other, PriceHistoryFormat.Change(other.Prices.Last / other.Prices.Values[0]), text["Since", PriceWeek.LastDay(other.Prices.FirstWeek).Year].Value)' />
+        }
+    </ul>
+    <p class="price-history-next"><a class="item-stage__button" href="@PriceHistoryPaths.Wall(Model.GameSlug)">@text["WallLink"]</a></p>
+    <p class="price-history-source">@text["Source"] <a href="@Model.SourceUrl">@text["SourceLink"]</a></p>
+</section>

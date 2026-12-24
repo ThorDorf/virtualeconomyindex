@@ -1,5 +1,6 @@
 {
   "Caching": {
+    "MaximumQueryResultBytes": 8388608,
     "Policies": {
       "Home": { "DurationSeconds": 60 },
       "GameHub": { "DurationSeconds": 120 },
@@ -16,11 +17,48 @@
   "Freshness": {
     "AgeingAfterMinutes": 15,
     "StaleAfterMinutes": 360,
-    "ExpiredAfterMinutes": 4320
+    "ExpiredAfterMinutes": 4320,
+    "ReportExpiredAfterMinutes": 1560
+  },
+  "HomePage": {
+    "TopItemClassKeys": [ "WeaponSkin", "Knife", "Gloves" ],
+    "TopItemMinimumMarketplaces": 3
   },
   "Movers": {
     "MinimumPrice": 1.00,
     "MinimumMarketplaces": 3
+  },
+  "MarketplaceGaps": {
+    "MaximumFactorFromReferencePrice": 2.0
+  },
+  "SurpriseItems": {
+    "PoolSize": 200,
+    "MinimumItemsWithLine": 20,
+    "MinimumHistoryDays": 7,
+    "MinimumMovePercent": 3,
+    "ClassKeys": {
+      "cs2": [ "WeaponSkin", "Knife", "Gloves" ]
+    }
+  },
+  "RelatedItems": {
+    "CommonWordPercent": 1.0,
+    "CommonWordMinimumItems": 12,
+    "Games": {
+      "osrs": { "SameCategory": false },
+      "rs3": { "SameCategory": false },
+      "mtg": { "SameCategory": true },
+      "pokemon": { "SameCategory": true },
+      "yu-gi-oh": { "SameCategory": false },
+      "rust": { "SameCategory": true, "SimilarNames": false },
+      "dota2": { "SameCategory": true },
+      "tf2": { "SameCategory": true },
+      "gw2": { "SameCategory": true },
+      "warframe": { "SameCategory": true, "CategoriesWithoutSimilarNames": [ "prime-sets", "prime-parts" ] },
+      "poe": { "SameCategory": true },
+      "poe2": { "SameCategory": true },
+      "ffxiv": { "SameCategory": true },
+      "eve": { "SameCategory": false }
+    }
   },
   "LinkGraph": {
     "MinimumInboundLinks": 5,

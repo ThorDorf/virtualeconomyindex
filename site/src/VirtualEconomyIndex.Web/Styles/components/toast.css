@@ -1,0 +1,41 @@
+/* Toast: one line at the foot of the window that says what a press of a button did. */
+
+.toast {
+  position: fixed;
+  inset-block-end: calc(var(--spacing) * 6 + var(--foot-inset, 0px));
+  inset-inline-start: 50%;
+  z-index: var(--layer-toast);
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - var(--spacing) * 8);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-size: var(--text-data);
+  font-weight: 500;
+}
+
+/* On a phone the thumb and the button it pressed are at the foot. */
+@media (width < 48rem) {
+  .toast {
+    inset-block: calc(52px + var(--spacing) * 3) auto;
+  }
+}
+
+a.toast,
+a.toast:hover {
+  color: var(--color-canvas);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+a.toast:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* The question about cookies lies over the foot of the window. */
+body:has(.consent-banner:not([hidden])) .toast {
+  inset-block: calc(52px + var(--spacing) * 3) auto;
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Weekly email</value></data>
+  <data name="Subscribers" xml:space="preserve"><value>Readers: {0}</value></data>
+  <data name="NoIssue" xml:space="preserve"><value>No email has been written yet. The next one is written on Sunday afternoon.</value></data>
+  <data name="State.Draft" xml:space="preserve"><value>Waiting for your yes</value></data>
+  <data name="State.Approved" xml:space="preserve"><value>Goes out at {0}</value></data>
+  <data name="State.Sent" xml:space="preserve"><value>Sent to {0} readers</value></data>
+  <data name="State.Cancelled" xml:space="preserve"><value>Not sent</value></data>
+  <data name="Approve" xml:space="preserve"><value>Send it to everyone</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Do not send this one</value></data>
+  <data name="Example" xml:space="preserve"><value>Send an example to {0}</value></data>
+  <data name="Write" xml:space="preserve"><value>Write a new one now</value></data>
+  <data name="ExampleSent" xml:space="preserve"><value>The example is on its way.</value></data>
+  <data name="NothingToSay" xml:space="preserve"><value>There are not enough price moves with a real picture to write one.</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in on the status page first</value></data>
+</root>

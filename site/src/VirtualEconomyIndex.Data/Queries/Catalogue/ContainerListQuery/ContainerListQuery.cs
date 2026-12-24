@@ -28,6 +28,7 @@ internal sealed class ContainerListQuery(
 
     public async Task<ContainerListReadModel?> GetAsync(
         string gameSlug,
+        ContainerType? containerType,
         ContainerListSort sort,
         PagedRequest page,
         CancellationToken cancellationToken)
@@ -49,13 +50,13 @@ internal sealed class ContainerListQuery(
 
         var cacheKey = string.Create(
             CultureInfo.InvariantCulture,
-            $"{CacheKeyPrefix}:{gameSlug}:{sort}:{page.PageNumber}:{page.PageSize}");
+            $"{CacheKeyPrefix}:{gameSlug}:{containerType}:{sort}:{page.PageNumber}:{page.PageSize}");
 
         return await cachedQuery.GetOrCreateAsync(
             cacheKey,
             QueryCachePolicyNames.ItemList,
             [CacheTags.Prices(scope.GameIdentifier), CacheTags.Catalogue(scope.GameIdentifier)],
-            token => ReadAsync(scope, sort, page, token),
+            token => ReadAsync(scope, containerType, sort, page, token),
             cancellationToken);
     }
 
@@ -68,6 +69,7 @@ internal sealed class ContainerListQuery(
 
     private async Task<ContainerListReadModel?> ReadAsync(
         ContainerListScope scope,
+        ContainerType? containerType,
         ContainerListSort sort,
         PagedRequest page,
         CancellationToken cancellationToken)
@@ -75,11 +77,11 @@ internal sealed class ContainerListQuery(
         var gameIdentifier = scope.GameIdentifier;
         var totalCount = await context.Set<Container>()
             .AsNoTracking()
-            .CountAsync(container => container.Item!.GameIdentifier == gameIdentifier, cancellationToken);
+            .CountAsync(container => container.Item!.GameIdentifier == gameIdentifier && (containerType == null || container.ContainerType == containerType), cancellationToken);
 
         var rows = totalCount == 0 || page.Offset >= totalCount
             ? []
-            : await Order(Project(gameIdentifier), sort).Skip(page.Offset).Take(page.PageSize).ToListAsync(cancellationToken);
+            : await Order(Project(gameIdentifier, containerType), sort).Skip(page.Offset).Take(page.PageSize).ToListAsync(cancellationToken);
 
         var sparklines = await ReadSparklinesAsync(rows, cancellationToken);
 
@@ -89,7 +91,7 @@ internal sealed class ContainerListQuery(
             totalCount);
     }
 
-    private IQueryable<ContainerListRow> Project(short gameIdentifier) =>
+    private IQueryable<ContainerListRow> Project(short gameIdentifier, ContainerType? containerType) =>
         from container in context.Set<Container>().AsNoTracking()
         join item in context.Set<Item>().AsNoTracking() on container.ItemIdentifier equals item.Identifier
         join referencePrice in context.Set<ReferencePrice>().AsNoTracking()
@@ -105,7 +107,7 @@ internal sealed class ContainerListQuery(
             }
             equals new { valuation.ContainerIdentifier, ValuationDate = (DateOnly?)valuation.ValuationDate } into valuations
         from valuation in valuations.DefaultIfEmpty()
-        where item.GameIdentifier == gameIdentifier
+        where item.GameIdentifier == gameIdentifier && (containerType == null || container.ContainerType == containerType)
         select new ContainerListRow
         {
             ContainerIdentifier = container.Identifier,
@@ -150,7 +152,7 @@ internal sealed class ContainerListQuery(
     };
 
     /// <summary>The last <see cref="SparklineDays"/> daily closes of each default variant of the page, by primary key.</summary>
-    private async Task<Dictionary<int, List<SparklinePointReadModel>>> ReadSparklinesAsync(
+    private async Task<ILookup<int, SparklinePointReadModel>> ReadSparklinesAsync(
         List<ContainerListRow> rows,
         CancellationToken cancellationToken)
     {
@@ -160,56 +162,18 @@ internal sealed class ContainerListQuery(
             .Distinct()
             .ToList();
 
-        var sparklines = new Dictionary<int, List<SparklinePointReadModel>>();
-        if (variantIdentifiers.Count == 0)
-        {
-            return sparklines;
-        }
-
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        var firstDate = today.AddDays(1 - SparklineDays);
-
-        var points = await context.Set<ReferencePriceDaily>()
-            .AsNoTracking()
-            .Where(daily => variantIdentifiers.Contains(daily.VariantIdentifier)
-                && daily.ClosePrice != null
-                && daily.PriceDate >= firstDate)
-            .OrderBy(daily => daily.VariantIdentifier)
-            .ThenBy(daily => daily.PriceDate)
-            .Select(daily => new ContainerListSparklineRow
-            {
-                VariantIdentifier = daily.VariantIdentifier,
-                Year = daily.PriceDate.Year,
-                Month = daily.PriceDate.Month,
-                Day = daily.PriceDate.Day,
-                ClosePrice = daily.ClosePrice!.Value,
-            })
-            .ToListAsync(cancellationToken);
-
-        foreach (var point in points)
-        {
-            if (!sparklines.TryGetValue(point.VariantIdentifier, out var list))
-            {
-                list = [];
-                sparklines[point.VariantIdentifier] = list;
-            }
-
-            list.Add(new SparklinePointReadModel(new DateOnly(point.Year, point.Month, point.Day), point.ClosePrice));
-        }
-
-        return sparklines;
+        return await DailyCloses.ReadAsync(context, variantIdentifiers, today.AddDays(1 - SparklineDays), today, cancellationToken);
     }
 
-    private static ContainerListContainerReadModel ToContainer(ContainerListRow row, Dictionary<int, List<SparklinePointReadModel>> sparklines)
+    private static ContainerListContainerReadModel ToContainer(ContainerListRow row, ILookup<int, SparklinePointReadModel> sparklines)
     {
         PriceReadModel? referencePrice = row is { ReferencePrice: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
             ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, DateTime.SpecifyKind(calculatedAtUtc, DateTimeKind.Utc))
             : null;
 
         IReadOnlyList<SparklinePointReadModel> sparkline =
-            row.DefaultVariantIdentifier is { } variantIdentifier && sparklines.TryGetValue(variantIdentifier, out var points)
-                ? points
-                : [];
+            row.DefaultVariantIdentifier is { } variantIdentifier ? [.. sparklines[variantIdentifier]] : [];
 
         return new ContainerListContainerReadModel(
             row.ContainerIdentifier,

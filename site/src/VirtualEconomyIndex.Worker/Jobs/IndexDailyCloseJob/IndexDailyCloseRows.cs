@@ -9,9 +9,11 @@ public sealed record CloseIndexRow(
     decimal Divisor,
     decimal BaseValue,
     DateOnly BaseDate,
-    int CurrentConstituentCount);
+    int CurrentConstituentCount,
+    bool IsInGameExchange);
 
-/// <summary>One current constituent with its newest daily close on or before the closed day (null when it never had one).</summary>
+/// <summary>One current constituent with its newest daily close on or before the closed day (null when it never had one)
+/// and the two closes before that one.</summary>
 public sealed record ConstituentCloseRow(
     int VariantIdentifier,
     DateOnly EffectiveFromDate,
@@ -19,10 +21,15 @@ public sealed record ConstituentCloseRow(
     decimal Weight,
     short Position,
     decimal? LatestClosePrice,
-    DateOnly? LatestCloseDate);
+    DateOnly? LatestCloseDate,
+    decimal? PreviousClosePrice = null,
+    decimal? CloseBeforePrevious = null);
 
 /// <summary>The stored <c>Daily</c> row of a day.</summary>
 public sealed record StoredDailyClose(decimal Value, bool IsFinal);
+
+/// <summary>A stored provisional <c>Daily</c> row of an earlier day.</summary>
+public sealed record ProvisionalDailyClose(DateOnly Day, decimal Value, decimal CoveragePercent);
 
 /// <summary>The <c>Daily</c> row to upsert.</summary>
 public sealed record DailyCloseRow(

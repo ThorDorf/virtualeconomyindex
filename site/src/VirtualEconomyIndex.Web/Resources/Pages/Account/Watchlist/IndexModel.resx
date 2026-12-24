@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Your watchlist</value></data>
+  <data name="Heading" xml:space="preserve"><value>Your watchlist</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Description" xml:space="preserve"><value>The items you own and follow: what they are worth together, what moved in 24 hours and the last 30 days. No account needed.</value></data>
+  <data name="EmptyLead" xml:space="preserve"><value>Press a star, say how many you own, and see what they are worth.</value></data>
+  <data name="Failed" xml:space="preserve"><value>The prices did not load. Your list is safe in this browser. Load the page again in a moment.</value></data>
+  <data name="WithoutScript" xml:space="preserve"><value>Your browser keeps the list, and that needs JavaScript. Every price on the site can be read without it.</value></data>
+  <data name="SuggestionsHeading" xml:space="preserve"><value>Worth watching</value></data>
+  <data name="Window24Hours" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="LeadUp" xml:space="preserve"><value>Up {0} in 24 hours, the biggest move on your watchlist.</value></data>
+  <data name="LeadDown" xml:space="preserve"><value>Down {0} in 24 hours, the biggest move on your watchlist.</value></data>
+  <data name="LeadUnchanged" xml:space="preserve"><value>Nothing on your watchlist moved in 24 hours.</value></data>
+  <data name="LeadUpOnly" xml:space="preserve"><value>Up {0} in 24 hours.</value></data>
+  <data name="LeadDownOnly" xml:space="preserve"><value>Down {0} in 24 hours.</value></data>
+  <data name="LeadUnchangedOnly" xml:space="preserve"><value>No change in 24 hours.</value></data>
+  <data name="LeadSince" xml:space="preserve"><value>{0} since you added it on {1}.</value></data>
+  <data name="NoPrice" xml:space="preserve"><value>No price right now</value></data>
+  <data name="PriceBasis" xml:space="preserve"><value>Typical price</value></data>
+  <data name="LastKnownPrice" xml:space="preserve"><value>Last known price, {0}</value></data>
+  <data name="StageAction" xml:space="preserve"><value>See the item</value></data>
+  <data name="ItemsHeading" xml:space="preserve"><value>Also on your list</value></data>
+  <data name="Period" xml:space="preserve"><value>Each line and its change cover the last 30 days.</value></data>
+  <data name="NameWithVersion" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Last24Hours" xml:space="preserve"><value>24 hours</value></data>
+  <data name="AddedToday" xml:space="preserve"><value>Added today</value></data>
+  <data name="Added" xml:space="preserve"><value>Added {0}</value></data>
+  <data name="Since" xml:space="preserve"><value>Since {0}</value></data>
+  <data name="MissingHeading" xml:space="preserve"><value>No page right now</value></data>
+  <data name="Account" xml:space="preserve"><value>See everything in your account</value></data>
+  <data name="SignInLead" xml:space="preserve"><value>The same list on your phone and your computer</value></data>
+  <data name="SignIn" xml:space="preserve"><value>Sign in with your email</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="PutBack" xml:space="preserve"><value>Put back</value></data>
+  <data name="SinceVisit" xml:space="preserve"><value>Your items since {0}</value></data>
+  <data name="Window24HoursHeading" xml:space="preserve"><value>Your items, last 24 hours</value></data>
+  <data name="OwnedHeading" xml:space="preserve"><value>What you own</value></data>
+  <data name="OwnedDollars" xml:space="preserve"><value>In dollars</value></data>
+  <data name="OwnedUp" xml:space="preserve"><value>Up {0} ({1}) in 24 hours.</value></data>
+  <data name="OwnedDown" xml:space="preserve"><value>Down {0} ({1}) in 24 hours.</value></data>
+  <data name="OwnedUnchanged" xml:space="preserve"><value>No change in 24 hours.</value></data>
+  <data name="OwnedNote" xml:space="preserve"><value>{0} items at the typical price</value></data>
+  <data name="OwnedNoteOne" xml:space="preserve"><value>{0} item at the typical price</value></data>
+  <data name="OwnedNoteKinds" xml:space="preserve"><value>{0} kinds of items at the typical price</value></data>
+  <data name="OwnedNoteGames" xml:space="preserve"><value>{0} items in {1} games at the typical price</value></data>
+  <data name="OwnedItemsHeading" xml:space="preserve"><value>Your items</value></data>
+  <data name="IOwn" xml:space="preserve"><value>I own this</value></data>
+  <data name="IOwnName" xml:space="preserve"><value>I own this: {0}</value></data>
+  <data name="HowMany" xml:space="preserve"><value>How many you own: {0}</value></data>
+  <data name="OneMore" xml:space="preserve"><value>One more: {0}</value></data>
+  <data name="OneLess" xml:space="preserve"><value>One less: {0}</value></data>
+  <data name="SteamLead" xml:space="preserve"><value>Playing on Steam? Your items fill in by themselves.</value></data>
+  <data name="Steam" xml:space="preserve"><value>Add my Steam items</value></data>
+</root>

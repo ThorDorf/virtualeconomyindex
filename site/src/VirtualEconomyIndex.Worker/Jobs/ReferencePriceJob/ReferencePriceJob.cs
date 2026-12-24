@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Worker.CacheInvalidation;
+using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob.Evidence;
 using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
@@ -16,16 +17,23 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 /// <c>ReferencePrice:FullRecalculationMinutes</c>, recomputes every variant with a summary, which is what notices a price going
 /// stale. Variants are walked in key order in batches of <c>ReferencePrice:BatchSize</c>; a step stops at its deadline and the
 /// next call resumes after the last variant written. The formulas are calls of <see cref="ReferencePriceCalculator"/> and
-/// <see cref="SpreadCalculator"/> (rule 10). After each batch's write the registered <see cref="IReferencePriceStep"/>s run.
+/// <see cref="SpreadCalculator"/> (rule 10); <see cref="PriceEvidenceFilter"/> then leaves out prices without evidence. After each batch's write the registered <see cref="IReferencePriceStep"/>s run.
 /// The last step writes the cache invalidation events of the run. Every write is an upsert, so a repeated step leaves the same
 /// rows; a failure is thrown, so the runner records <c>Failed</c> and the next call retries.
 /// </summary>
 public sealed partial class ReferencePriceJob : IBackgroundJob
 {
+    /// <summary>What the price columns hold. Some items cost less than a hundredth of a game's currency, and a price of 0.00 is none.</summary>
+    private const int GameCurrencyPriceDecimals = 4;
+
+    /// <summary>Raise this when our own earlier prices have to be compared with the rule again (<see cref="ReferencePriceJobOptions.RemoveOwnPricesAbovePercent"/>).</summary>
+    private const int RuleVersion = 3;
+
     /// <summary>A run that is not full starts this long before the previous successful run's start (ING-030 step 2).</summary>
     private static readonly TimeSpan ChangedSinceOverlap = TimeSpan.FromSeconds(60);
 
     private readonly IReferencePriceStore store;
+    private readonly PriceEvidenceFilter evidenceFilter;
     private readonly ICacheInvalidationEventWriter cacheInvalidationEventWriter;
     private readonly IReadOnlyList<IReferencePriceStep> steps;
     private readonly IOptions<ReferencePriceJobOptions> options;
@@ -35,6 +43,7 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
 
     public ReferencePriceJob(
         IReferencePriceStore store,
+        PriceEvidenceFilter evidenceFilter,
         ICacheInvalidationEventWriter cacheInvalidationEventWriter,
         IEnumerable<IReferencePriceStep> steps,
         IOptions<ReferencePriceJobOptions> options,
@@ -44,6 +53,7 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
     {
         ArgumentNullException.ThrowIfNull(steps);
         this.store = store;
+        this.evidenceFilter = evidenceFilter;
         this.cacheInvalidationEventWriter = cacheInvalidationEventWriter;
         this.steps = [.. steps.OrderBy(step => step.Order)];
         this.options = options;
@@ -60,13 +70,14 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
 
         var settings = options.Value;
         var state = context.SavedState is null
-            ? StartRun(context, settings)
+            ? StartRun(context, settings, await store.ReadRuleVersionAsync(cancellationToken).ConfigureAwait(false) < RuleVersion)
             : JsonSerializer.Deserialize<ReferencePriceJobState>(context.SavedState)
                 ?? throw new InvalidOperationException("The saved state of ReferencePriceJob is empty.");
 
         var rule = new ReferencePriceRule(
             TimeSpan.FromMinutes(settings.MaximumAgeMinutes),
             settings.OutlierFactor,
+            settings.TwoAskFactor,
             settings.MinimumMarketplaces);
         var stepRecomputedCount = 0;
 
@@ -99,6 +110,11 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
                 LastVariantIdentifier = batch[^1],
                 RecomputedCount = state.RecomputedCount + batch.Count,
             };
+        }
+
+        if (state.IsFirstRunOfRule)
+        {
+            await store.WriteRuleVersionAsync(RuleVersion, timeProvider.GetUtcNow().UtcDateTime, cancellationToken).ConfigureAwait(false);
         }
 
         var changedCount = await store.CountChangedVariantsAsync(state.CalculatedAtUtc, cancellationToken).ConfigureAwait(false);
@@ -147,7 +163,10 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
         var asks = eligibleRows
             .Select(row => new MarketplaceAsk(row.MarketplaceIdentifier, row.LowestPrice, row.Quantity ?? 1, row.LastSeenAtUtc, true))
             .ToList();
-        var result = ReferencePriceCalculator.Calculate(asks, rule, calculatedAtUtc, previousDailyClose);
+        var ownRule = eligibleRows.Any(row => row.IsInGameExchange)
+            ? rule with { PriceDecimals = GameCurrencyPriceDecimals }
+            : rule with { CheapestOfferLeads = true };
+        var result = ReferencePriceCalculator.Calculate(asks, ownRule, calculatedAtUtc, previousDailyClose);
         var highestBid = SpreadCalculator.HighestBid(eligibleRows.Select(row => row.HighestBuyOrderPrice));
         var spread = SpreadCalculator.Calculate(result.LowestPrice, highestBid);
 
@@ -158,19 +177,23 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
             result.HighestPrice,
             result.LowestMarketplaceIdentifier,
             checked((byte)result.MarketplaceCount),
-            spread?.Percent,
+            PercentColumn.InRange(spread?.Percent),
             result.TotalQuantity,
             result.ListedValue,
             calculatedAtUtc);
     }
 
-    private ReferencePriceJobState StartRun(JobStepContext context, ReferencePriceJobOptions settings)
+    /// <summary>Only between several offers could the old rule choose wrongly: a single source, as for the trading cards, was never affected.</summary>
+    private static bool HasSeveralOffers(IEnumerable<ReferencePriceAskRow> asks) =>
+        asks.Any(ask => ask.IsSharedOffer) || (!asks.Any(ask => ask.IsInGameExchange) && asks.Skip(1).Any());
+
+    private ReferencePriceJobState StartRun(JobStepContext context, ReferencePriceJobOptions settings, bool isFirstRunOfRule)
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var calculatedAtUtc = new DateTime(now.Ticks - (now.Ticks % TimeSpan.TicksPerSecond), DateTimeKind.Utc);
-        var isFullRun = IsFullRun(calculatedAtUtc, context.PreviousSuccessStartedAtUtc, settings.FullRecalculationMinutes);
+        var isFullRun = isFirstRunOfRule || IsFullRun(calculatedAtUtc, context.PreviousSuccessStartedAtUtc, settings.FullRecalculationMinutes);
         DateTime? changedSinceUtc = isFullRun ? null : context.PreviousSuccessStartedAtUtc!.Value - ChangedSinceOverlap;
-        return new ReferencePriceJobState(calculatedAtUtc, isFullRun, changedSinceUtc, 0, 0);
+        return new ReferencePriceJobState(calculatedAtUtc, isFullRun, changedSinceUtc, 0, 0, isFirstRunOfRule);
     }
 
     private async Task RecomputeBatchAsync(
@@ -196,7 +219,19 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
             rows.Add(Calculate(variant, [.. asksByVariant[variant]], rule, state.CalculatedAtUtc, close));
         }
 
-        await store.UpsertAsync(rows, cancellationToken).ConfigureAwait(false);
+        var believable = await evidenceFilter.FilterAsync(rows, asksByVariant, closes, cancellationToken).ConfigureAwait(false);
+        if (state.IsFirstRunOfRule && options.Value.RemoveOwnPricesAbovePercent is { } limit)
+        {
+            // What the old rule made of an item changed with the marketplaces that offered it, so its last price says nothing about the ones before.
+            await store.RemoveOwnPricesAsync(
+                believable
+                    .Where(row => HasSeveralOffers(asksByVariant[row.VariantIdentifier]) && row.Price is not null)
+                    .ToDictionary(row => row.VariantIdentifier, row => row.Price!.Value * (100 + limit) / 100m),
+                state.CalculatedAtUtc,
+                cancellationToken).ConfigureAwait(false);
+        }
+
+        await store.UpsertAsync(believable, cancellationToken).ConfigureAwait(false);
 
         foreach (var step in steps)
         {

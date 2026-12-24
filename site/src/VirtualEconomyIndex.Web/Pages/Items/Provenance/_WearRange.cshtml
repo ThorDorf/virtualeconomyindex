@@ -1,0 +1,22 @@
+@model VirtualEconomyIndex.Web.Pages.Items.Provenance.WearRangeModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Provenance.WearRangeModel> Text
+@functions {
+  // Places are SVG attributes: the content security policy (style-src 'self') blocks style attributes.
+  private static string Percent(decimal percent) => percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+  /// <summary>A label near an end of the bar stands beside its place instead of over it, or it is cut off.</summary>
+  private static string Anchor(decimal percent) => percent < 5m ? "start" : percent > 95m ? "end" : "middle";
+}
+<require-style name="item-facts" />
+<svg class="wear-range" role="img" aria-label="@Text["Label", Model.MinimumText, Model.MaximumText]">
+  @foreach (var part in Model.Parts)
+  {
+    <rect class="wear-range__scale" x="@Percent(part.StartPercent)" y="24" width="@Percent(part.EndPercent - part.StartPercent)" height="16" />
+    @if (part.ReachedPercent > 0)
+    {
+      <rect class="wear-range__reached@(part.IsShown ? " wear-range__reached--shown" : null)" x="@Percent(part.ReachedStartPercent)" y="24" width="@Percent(part.ReachedPercent)" height="16"><title>@part.Name</title></rect>
+    }
+  }
+  <!text class="wear-range__end" x="@Percent(Model.MinimumPercent)" y="14" text-anchor="@Anchor(Model.MinimumPercent)">@Model.MinimumText</!text>
+  <!text class="wear-range__end" x="@Percent(Model.MaximumPercent)" y="14" text-anchor="@Anchor(Model.MaximumPercent)">@Model.MaximumText</!text>
+</svg>

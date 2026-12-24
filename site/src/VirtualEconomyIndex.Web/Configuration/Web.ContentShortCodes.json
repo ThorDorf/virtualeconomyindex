@@ -22,6 +22,10 @@
         "marketplace-link",
         "chart",
         "table",
+        "items",
+        "figure",
+        "stattrak",
+        "training",
         "cookie-register",
         "user-agent"
       ]

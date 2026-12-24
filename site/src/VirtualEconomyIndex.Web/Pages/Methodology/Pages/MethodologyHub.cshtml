@@ -1,14 +1,15 @@
 @page "/methodology/"
 @model VirtualEconomyIndex.Web.Pages.Methodology.Pages.MethodologyHubModel
+@using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Pages.EditorialSupport
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @{
     var trail = Model.Trail.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
 }
-<vc:breadcrumb trail="@trail" />
-<div class="page-header">
-    <h1>@Model.Document.FrontMatter.Title</h1>
-</div>
-<div class="prose">
+<require-style name="reading" />
+<require-style name="reading-lists" />
+<partial name="~/Pages/EditorialSupport/_ReadingStage.cshtml" model="@(new ReadingStageModel(Model.Document, Model.Document.FrontMatter.Title, null, trail))" />
+<div class="prose prose--cards">
     <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Document.Body, 0)" />
 </div>
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Marketplaces })" />

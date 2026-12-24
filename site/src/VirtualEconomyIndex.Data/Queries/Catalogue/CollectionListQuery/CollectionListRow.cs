@@ -23,4 +23,8 @@ internal sealed class CollectionListRow
     public int ItemCount { get; init; }
 
     public decimal? TotalValue { get; init; }
+
+    public DateTime? NewestPriceAtUtc { get; init; }
+
+    public string? DearestItemImageSourceUrl { get; init; }
 }

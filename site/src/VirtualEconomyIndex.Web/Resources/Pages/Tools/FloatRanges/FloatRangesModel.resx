@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>CS2 Float Ranges and Wear Values Lookup</value></data>
+  <data name="Description" xml:space="preserve"><value>See which wear exteriors a Counter-Strike 2 float range can have, with the float interval of each and the share of the range it covers. No sign-in needed.</value></data>
+  <data name="Heading" xml:space="preserve"><value>CS2 float ranges and wear values</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Slide from new to worn and watch the price.</value></data>
+  <data name="ItemUnknown" xml:space="preserve"><value>This item has no wear. Pick another one below.</value></data>
+  <data name="AnswerWithoutPrice" xml:space="preserve"><value>This wear is</value></data>
+  <data name="NoPrice" xml:space="preserve"><value>No current price for this wear.</value></data>
+  <data name="NoPriceShort" xml:space="preserve"><value>No price</value></data>
+  <data name="PriceNote" xml:space="preserve"><value>Typical price across marketplaces.</value></data>
+  <data name="FloatLabel" xml:space="preserve"><value>Float</value></data>
+  <data name="RowsHeading" xml:space="preserve"><value>Every wear and its price</value></data>
+  <data name="Range" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="Show" xml:space="preserve"><value>Show</value></data>
+  <data name="CardAnswer" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="CardPrices" xml:space="preserve"><value>{0} to {1}</value></data>
+</root>

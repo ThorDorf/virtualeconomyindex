@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text;
 using MySqlConnector;
+using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 
 namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJobChanges;
 
@@ -41,6 +43,16 @@ internal sealed class ReferencePriceChangeStore(MySqlDataSource dataSource) : IR
         WHERE price_date = @priceDate AND close_price IS NOT NULL AND variant_identifier IN 
         """;
 
+    private const string TradingCardClosesPrefix = """
+        SELECT daily.variant_identifier, daily.close_price
+        FROM item_variants AS variant
+        INNER JOIN games AS game ON game.identifier = variant.game_identifier AND game.economy_type = @economyType
+        INNER JOIN reference_price_daily AS daily ON daily.variant_identifier = variant.identifier
+        WHERE daily.price_date > @afterDate AND daily.close_price IS NOT NULL AND variant.identifier IN 
+        """;
+
+    private const string TradingCardClosesSuffix = " ORDER BY daily.variant_identifier, daily.price_date";
+
     /// <summary>The eligibility of step 3 of ING-030 (PROD-2: the Steam Community Market counts whenever it is displayed).</summary>
     private const string VolumesPrefix = """
         SELECT summary.variant_identifier, SUM(summary.sales_count_last_24_hours)
@@ -56,6 +68,17 @@ internal sealed class ReferencePriceChangeStore(MySqlDataSource dataSource) : IR
         """;
 
     private const string VolumesSuffix = " GROUP BY summary.variant_identifier";
+
+    private const string TradedEnoughPrefix = """
+        SELECT variant.identifier, reference_price.marketplace_count >= @minimumMarketplaces
+            AND (SELECT COUNT(DISTINCT daily.price_date)
+                FROM source_price_daily AS daily
+                WHERE daily.variant_identifier = variant.identifier AND daily.price_date >= @tradedSince) >= @minimumTradedDays
+        FROM item_variants AS variant
+        INNER JOIN games AS game ON game.identifier = variant.game_identifier AND game.slug = @gameSlug
+        INNER JOIN reference_prices AS reference_price ON reference_price.variant_identifier = variant.identifier
+        WHERE variant.identifier IN 
+        """;
 
     private const string UpdatePrefix = "UPDATE reference_prices AS target INNER JOIN (VALUES ";
 
@@ -148,6 +171,25 @@ internal sealed class ReferencePriceChangeStore(MySqlDataSource dataSource) : IR
         return await ReadHistoryAsync(command, cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<IReadOnlyList<ReferencePriceHistoryRow>> ReadTradingCardClosesAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        DateOnly afterDate,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(variantIdentifiers);
+        if (variantIdentifiers.Count == 0)
+        {
+            return [];
+        }
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.Parameters.AddWithValue("@economyType", nameof(EconomyType.TradingCards));
+        command.Parameters.AddWithValue("@afterDate", afterDate.ToDateTime(TimeOnly.MinValue));
+        SetListStatement(command, TradingCardClosesPrefix, TradingCardClosesSuffix, variantIdentifiers);
+        return await ReadHistoryAsync(command, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<IReadOnlyList<ReferencePriceVolumeRow>> ReadVolumesAsync(
         IReadOnlyList<int> variantIdentifiers,
         DateTime oldestSeenAtUtc,
@@ -171,6 +213,37 @@ internal sealed class ReferencePriceChangeStore(MySqlDataSource dataSource) : IR
         }
 
         return rows;
+    }
+
+    public async Task<IReadOnlyDictionary<int, bool>> ReadTradedEnoughAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        string gameSlug,
+        ReferencePriceChangeRuleOptions rule,
+        DateOnly tradedSince,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(variantIdentifiers);
+        ArgumentNullException.ThrowIfNull(rule);
+        var variants = new Dictionary<int, bool>();
+        if (variantIdentifiers.Count == 0)
+        {
+            return variants;
+        }
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.Parameters.AddWithValue("@gameSlug", gameSlug);
+        command.Parameters.AddWithValue("@minimumMarketplaces", rule.MinimumMarketplaces);
+        command.Parameters.AddWithValue("@minimumTradedDays", rule.MinimumTradedDays);
+        command.Parameters.AddWithValue("@tradedSince", tradedSince.ToDateTime(TimeOnly.MinValue));
+        SetListStatement(command, TradedEnoughPrefix, string.Empty, variantIdentifiers);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            variants.Add(reader.GetInt32(0), reader.GetInt32(1) != 0);
+        }
+
+        return variants;
     }
 
     public async Task UpdateAsync(IReadOnlyList<ReferencePriceChangeRow> rows, CancellationToken cancellationToken)
@@ -241,11 +314,11 @@ internal sealed class ReferencePriceChangeStore(MySqlDataSource dataSource) : IR
             text.Append("ROW(");
             AppendParameter(command, text, "variant", position, row.VariantIdentifier, MySqlDbType.Int32, "SIGNED");
             text.Append(", ");
-            AppendParameter(command, text, "change24Hours", position, row.ChangePercent24Hours, MySqlDbType.NewDecimal, "DECIMAL(9,4)");
+            AppendParameter(command, text, "change24Hours", position, PercentColumn.InRange(row.ChangePercent24Hours), MySqlDbType.NewDecimal, "DECIMAL(9,4)");
             text.Append(", ");
-            AppendParameter(command, text, "change7Days", position, row.ChangePercent7Days, MySqlDbType.NewDecimal, "DECIMAL(9,4)");
+            AppendParameter(command, text, "change7Days", position, PercentColumn.InRange(row.ChangePercent7Days), MySqlDbType.NewDecimal, "DECIMAL(9,4)");
             text.Append(", ");
-            AppendParameter(command, text, "change30Days", position, row.ChangePercent30Days, MySqlDbType.NewDecimal, "DECIMAL(9,4)");
+            AppendParameter(command, text, "change30Days", position, PercentColumn.InRange(row.ChangePercent30Days), MySqlDbType.NewDecimal, "DECIMAL(9,4)");
             text.Append(", ");
             AppendParameter(command, text, "liquidity", position, row.LiquidityScore, MySqlDbType.UByte, "UNSIGNED");
             text.Append(')');

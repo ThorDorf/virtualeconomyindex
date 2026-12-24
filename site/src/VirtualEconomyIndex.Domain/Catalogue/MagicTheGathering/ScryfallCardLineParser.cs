@@ -7,7 +7,7 @@ namespace VirtualEconomyIndex.Domain.Catalogue;
 public static class ScryfallCardLineParser
 {
     /// <summary>Parses <paramref name="line"/>.</summary>
-    /// <exception cref="FormatException">The line is not one JSON object, or <c>id</c>, <c>oracle_id</c> or <c>name</c> is missing.</exception>
+    /// <exception cref="FormatException">The line is not one JSON object, or <c>id</c> or <c>name</c> is missing.</exception>
     public static ScryfallCard Parse(string line)
     {
         ArgumentNullException.ThrowIfNull(line);
@@ -29,7 +29,7 @@ public static class ScryfallCardLineParser
 
             return new ScryfallCard(
                 ReadRequiredString(root, "id"),
-                ReadRequiredString(root, "oracle_id"),
+                ReadString(root, "oracle_id") ?? string.Empty,
                 ReadRequiredString(root, "name"),
                 ReadString(root, "lang") ?? string.Empty,
                 ReadStrings(root, "games"),
@@ -40,11 +40,13 @@ public static class ScryfallCardLineParser
                 ReadDate(root, "released_at"),
                 ReadString(root, "set") ?? string.Empty,
                 ReadString(root, "set_name") ?? string.Empty,
+                ReadString(root, "set_type") ?? string.Empty,
                 ReadString(root, "collector_number") ?? string.Empty,
                 ReadString(root, "rarity") ?? string.Empty,
                 ReadString(root, "type_line") ?? (firstFace is { } typeFace ? ReadString(typeFace, "type_line") : null) ?? string.Empty,
                 ReadString(root, "mana_cost") ?? (firstFace is { } costFace ? ReadString(costFace, "mana_cost") : null),
-                root.TryGetProperty("colors", out _) ? ReadStrings(root, "colors") : firstFace is { } colourFace ? ReadStrings(colourFace, "colors") : []);
+                root.TryGetProperty("colors", out _) ? ReadStrings(root, "colors") : firstFace is { } colourFace ? ReadStrings(colourFace, "colors") : [],
+                ReadInteger(root, "tcgplayer_id"));
         }
         catch (JsonException exception)
         {

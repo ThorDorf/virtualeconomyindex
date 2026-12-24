@@ -1,0 +1,51 @@
+/* SealedBoxList: boxes by set on the board of the exchange. The set is large; its version and month stand small beneath it. */
+
+/* The board begins at the bar of the game, and the second board goes on from the first. */
+.page-section.sealed-box-list {
+  margin-block-start: 0;
+  padding-block-start: calc(var(--spacing) * 8);
+}
+
+.page-section.sealed-box-list > .breadcrumb + h1 {
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+.sealed-box-list > h2 {
+  margin-block-end: calc(var(--spacing) * 6);
+}
+
+.sealed-box-list .choice-control {
+  margin-block: calc(var(--spacing) * -3) calc(var(--spacing) * 5);
+  margin-inline-start: calc(var(--spacing) * -3.5);
+}
+
+.sealed-box-list a small {
+  display: block;
+}
+
+.sealed-box-list small {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.sealed-box-list__sources {
+  max-width: 48rem;
+  margin-block: calc(var(--spacing) * 8) 0;
+  font-size: var(--text-data);
+}
+
+.sealed-box-list__sources a {
+  color: inherit;
+}
+
+@media (width >= 48rem) {
+  .exchange-board.sealed-box-list tbody :is(th, td) {
+    padding-block: calc(var(--spacing) * 3);
+  }
+
+  .exchange-board.sealed-box-list tbody td:nth-child(2) {
+    width: 14rem;
+  }
+}

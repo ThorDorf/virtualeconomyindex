@@ -1,0 +1,13 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Components.ConsentBannerContainer.ConsentBannerContainerViewModel
+<require-script name="consent" />
+<section class="consent-banner" aria-label="@Model.Label" tabindex="-1" hidden data-consent-banner data-version="@Model.Version" data-maximum-age-days="@Model.MaximumAgeDays">
+  <p class="consent-banner__text">@Model.Text</p>
+  <div class="consent-banner__foot">
+  <p class="consent-banner__text">@Model.WithdrawText <a href="/legal/cookies/">@Model.PolicyLinkText</a></p>
+  <div class="consent-banner__actions">
+    <button type="button" button-variant="Secondary" button-size="Small" data-consent-choice="declined">@Model.DeclineLabel</button>
+    <button type="button" button-variant="Secondary" button-size="Small" data-consent-choice="accepted">@Model.AcceptLabel</button>
+  </div>
+  </div>
+</section>

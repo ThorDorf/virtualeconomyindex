@@ -1,43 +1,55 @@
 /*
-  Site footer (task DES-023; design document section 3.3, decision TECH-15). A quiet surface: label-size secondary text,
-  hairlines between groups, no top border. Breakpoints: small 40rem, large 64rem.
+  Site footer (design document section 3.3): the name and three short columns, one row of legal links with the theme switch,
+  and the small print. Breakpoints: medium 48rem.
 */
 
 .site-footer {
   background-color: var(--color-surface);
-  padding-block: calc(var(--spacing) * 12);
+  padding-block: calc(var(--spacing) * 12) calc(var(--spacing) * 10);
   padding-inline: max(calc(var(--spacing) * 5), calc((100% - var(--container-page)) / 2 + var(--spacing) * 8));
-  margin-block-start: calc(var(--spacing) * 16);
+  /* The footer closes a short page at the bottom of the window; the page keeps the space above it. */
+  margin-block-start: auto;
   color: var(--color-ink-secondary);
   font-size: var(--text-label);
   line-height: var(--text-label--line-height);
   letter-spacing: 0;
   display: grid;
-  row-gap: calc(var(--spacing) * 5);
+  row-gap: calc(var(--spacing) * 3);
+}
+
+.site-footer__top {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+  padding-block-end: calc(var(--spacing) * 6);
+}
+
+.site-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  align-self: start;
+  color: var(--color-ink);
+  font-size: var(--text-heading-4);
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
 }
 
 .site-footer__navigation {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 8);
-}
-
-.site-footer__column {
-  border-bottom: var(--border-width) solid var(--color-border);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 7) calc(var(--spacing) * 8);
 }
 
 .site-footer__heading {
-  display: flex;
-  align-items: center;
-  min-height: calc(var(--spacing) * 11);
-  cursor: pointer;
-  font-size: var(--text-label);
-  line-height: var(--text-label--line-height);
+  margin: 0 0 calc(var(--spacing) * 2);
   font-weight: 600;
   color: var(--color-ink);
 }
 
-.site-footer__heading:focus-visible,
+.site-footer__brand:focus-visible,
 .site-footer__link:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -50,18 +62,20 @@
   list-style: none;
 }
 
-.site-footer__list {
-  display: grid;
-  row-gap: calc(var(--spacing) * 1);
-  padding-bottom: calc(var(--spacing) * 3);
-}
-
 .site-footer__link {
   display: inline-flex;
   align-items: center;
-  min-height: calc(var(--spacing) * 6);
+  min-height: calc(var(--spacing) * 8);
   color: var(--color-ink-secondary);
   text-decoration: none;
+}
+
+.site-footer__button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 @media (hover: hover) {
@@ -80,19 +94,33 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+  gap: 0 calc(var(--spacing) * 5);
+  padding-block: calc(var(--spacing) * 2);
+  border-block-start: var(--border-width) solid var(--color-border);
 }
 
 .site-footer__legal-list {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 5);
+  gap: 0 calc(var(--spacing) * 5);
+}
+
+.site-footer__preferences {
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+/* The menus of the last row open upwards. */
+.site-footer__preferences .menu__panel {
+  inset-block: auto calc(100% + 4px);
 }
 
 .site-footer__data-line,
 .site-footer__operator,
 .footer__disclaimer {
   margin: 0;
+  color: var(--color-ink-muted);
   font-size: var(--text-caption);
   line-height: var(--text-caption--line-height);
   font-weight: var(--text-caption--font-weight);
@@ -102,59 +130,21 @@
 .site-footer__operator .site-footer__link {
   display: inline;
   min-height: 0;
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.site-footer__data-line,
-.footer__disclaimer {
-  max-width: 60rem;
-}
-
-.footer__disclaimer {
-  color: var(--color-ink-muted);
-}
-
-.site-footer__operator {
-  padding-block-start: calc(var(--spacing) * 4);
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-@media (width >= 40rem) {
-  .site-footer__navigation {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (width >= 48rem) {
+  .site-footer__top {
+    grid-template-columns: 1fr 2fr;
   }
 
   .site-footer__navigation {
-    padding-block-end: calc(var(--spacing) * 6);
-    border-bottom: var(--border-width) solid var(--color-border);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .site-footer__column {
-    border-bottom: 0;
-  }
-
-  /* From 40 rem the columns are always open: the summary is plain text. */
-  .site-footer__heading {
-    min-height: 0;
-    margin-block-end: calc(var(--spacing) * 2);
-    pointer-events: none;
-    cursor: default;
-  }
-
-  .site-footer__heading::marker,
-  .site-footer__heading::-webkit-details-marker {
-    display: none;
-    content: "";
-  }
-}
-
-@media (width >= 64rem) {
-  .site-footer {
-    padding-block: calc(var(--spacing) * 16) calc(var(--spacing) * 12);
-  }
-
-  .site-footer__navigation {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .site-footer__link {
+    min-height: calc(var(--spacing) * 7);
   }
 }

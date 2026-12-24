@@ -129,7 +129,7 @@ The authoritative rule for each page type is defined in the product specificatio
 |---|---|
 | Item | At least 30 days of stored price history; prices from at least 2 marketplaces, or 1 marketplace plus trading volume; an image; at least 1 inbound link from an indexable hub |
 | Variant | The item floor for that variant alone, plus the demand test in section 2.4 |
-| Case | The item floor, plus a complete contents list and a computed expected value |
+| Case | The item floor, plus a complete contents list and a computed expected value; a capsule or package without published odds: prices for 90 percent of its items instead |
 | Collection, list | At least 5 child pages that are `Indexable`, plus a computed aggregate (median price, 30-day change) |
 | Marketplace profile | A verified fee schedule, at least 30 days of price-level data, at least 100 priced items |
 | Comparison | Both marketplace profiles are `Indexable`; at least 100 items priced on both |
@@ -234,10 +234,10 @@ Pruned pages keep their URL (URL-5) and their internal links. A pruned page may 
 |---|---|---|---|
 | Home | `Virtual Economy Index: Virtual Item Prices and Indexes` | Fixed, hand-written | `Virtual Economy Index` |
 | Game hub | `CS2 Skin Prices and Market Indexes` | `Live Counter-Strike 2 skin prices from {n} marketplaces, the VEI CS2 100 index, today's movers and free trading calculators.` | `Counter-Strike 2 skin prices` |
-| List | `{Weapon} Skins: Prices for All {count} Skins (CS2)` | `All {count} {weapon} skins from ${low} to ${high}, with 30-day change, cheapest marketplace and liquidity for each.` | `{Weapon} skins and prices` |
-| Item | `{Item} Price, Chart and Markets (CS2)` | `{Item} costs from ${low} across {n} marketplaces. See {history length} of price history, the spread between markets and every exterior.` | `{Item}` |
+| List | `{Weapon} Skins: Prices for All {count} Skins (CS2)`; a group that holds no skins has its own name, `Stickers: Prices for All {count} Stickers (CS2)` | `All {count} {weapon} skins from ${low} to ${high}, with 30-day change, cheapest marketplace and liquidity for each.` | `{Weapon} skins and prices` |
+| Item | `{Item} Price, Chart and Markets (CS2)` | `{Item} costs from ${low} across {n} marketplaces. See {history length} of price history, the spread between markets and every exterior.` (an item with one version: the number of listings instead of the exteriors) | `{Item}` |
 | Variant | `{Item} ({Variant}) Price and Chart (CS2)` | `{Item} in {variant} costs from ${low} on {cheapest marketplace}. Compare {n} marketplaces and see price history.` | `{Item} ({Variant})` |
-| Case | `{Case} Price, Contents and Expected Value (CS2)` | `{Case} costs ${price}. It contains {count} skins; see each item's price, drop status and the computed expected value.` | `{Case}` |
+| Case | `{Case} Price, Contents and Expected Value (CS2)` | `{Case} costs ${price}. It contains {count} items; see each item's price and the computed expected value.` | `{Case}` |
 | Collection | `{Collection}: All Skins and Prices (CS2)` | `All {count} skins in {collection} by rarity, with prices from ${low} to ${high} and 30-day change.` | `{Collection}` |
 | Movers | `Biggest CS2 Skin Price Gainers: 24 Hours, 7 and 30 Days` | `The CS2 skins that rose most in price, filtered for real trading volume. Updated daily.` | `CS2 price gainers` |
 | Tool | Hand-written, begins `CS2 {Tool name}` | Hand-written, states what it computes and that no sign-in is needed | `CS2 {tool name}` |
@@ -256,7 +256,7 @@ Pruned pages keep their URL (URL-5) and their internal links. A pruned page may 
 
 | Page type | Above the fold | H2 sections, in order |
 |---|---|---|
-| Item | Cross-market reference price; 7-day and 30-day change; cheapest marketplace with price; spread between cheapest and dearest marketplace; server-drawn sparkline | Price by marketplace; Price history; Variants; Data summary; Liquidity and volume; Contained in; Related items; Tools for this item |
+| Item | Cross-market reference price; 7-day and 30-day change; cheapest marketplace with price; spread between cheapest and dearest marketplace; server-drawn sparkline | Price by marketplace; Price history; Variants; Data summary; Liquidity and volume; Contained in; Tools for this item; Related items |
 | Variant | Same as item, for the variant, plus a link to the parent item | Price by marketplace; Price history; Other variants; Data summary |
 | Case | Case price; computed expected value and its ratio to price; drop status; 30-day change | Contents by rarity; Expected value; Price history; Price by marketplace; Data summary; Related cases |
 | Collection, list | Count of items; median price; 30-day change of the group; cheapest and most expensive item | Items (table); Group summary; Related groups |
@@ -279,9 +279,9 @@ Tables and numbers are the content. Prose exists only where there is something t
 
 Example families for an item page:
 
-1. Trend (condition: 30-day change beyond ±3 percent): "Over the last 30 days the {item} has {risen|fallen} {x} percent, from ${a} to ${b}."
-2. Trend, flat (condition: within ±3 percent): "The price has held within {x} percent of ${b} for 30 days, which makes it one of the steadier {weapon} skins."
-3. Cheapest marketplace (condition: 2 or more marketplaces): "{Marketplace} currently has the lowest price at ${low}, {x} percent below the dearest listing on {other marketplace}."
+1. Trend (condition: 30-day change beyond ±3 percent): "Over the last 30 days the reference price of the {item} has {risen|fallen} {x} percent, from ${a} to ${b}."
+2. Trend, flat (condition: within ±3 percent): "The reference price of the {item} is ${b}, {x} percent away from where it stood 30 days ago."
+3. Cheapest marketplace (condition: 2 or more marketplaces): "{Marketplace} currently has the lowest ask for the {item} at ${low}, {x} percent below the lowest ask on {other marketplace}."
 4. Position in group (condition: collection has 5 or more priced items): "It is the {ordinal} most expensive of the {n} skins in {collection}, and costs {x} times the collection median."
 5. Liquidity (condition: volume known): "About {n} units changed hands in the past week, placing it in the top {p} percent of CS2 skins by trading volume."
 
@@ -308,7 +308,8 @@ Every image has explicit `width` and `height`. Alt text patterns:
 
 - Every `Indexable` page has a self-referencing absolute canonical: `https://virtualeconomyindex.com` plus the lowercase path with trailing slash.
 - A URL with `sort`, filter, `window`, `range` or tracking parameters has its canonical set to the bare URL (URL-4). A URL whose only parameter is `page` with a value of 2 or more is self-canonical. `?page=1` redirects with 301 to the bare URL.
-- Variant pages are self-canonical, never canonical to the parent. While `NoIndex` they carry `noindex, follow` (URL-2).
+- Variant pages of an item with several versions are self-canonical, never canonical to the parent. While `NoIndex` they carry `noindex, follow` (URL-2).
+- The variant page of an item with only one version repeats the item page. It never enters a sitemap, and while the item page is `Indexable` it carries `index, follow` and a canonical to the item page.
 - A `noindex` page keeps a self-canonical. Never combine `noindex` with a canonical that points elsewhere.
 - `/account/` and `/search/` send `noindex, nofollow`. There is no staging host (MIN-3).
 - Never use `nosnippet`, `max-snippet` or `noarchive`. Pages must be snippet-eligible to appear in artificial intelligence features.
@@ -419,7 +420,7 @@ Notes:
 ### 4.6 Sitemap index
 
 - `/sitemap.xml` is a sitemap index. Child files live under `/sitemaps/`.
-- File naming: `/sitemaps/{section}-cohort-{nn}-{part}.xml` for gated pages, for example `/sitemaps/cs2-items-cohort-01-1.xml`, `/sitemaps/cs2-cases-cohort-02-1.xml`. Ungated sections use `/sitemaps/{section}-{part}.xml`: `static`, `cs2-tools`, `learn`, `glossary`, `methodology`, `cs2-updates`.
+- File naming: `/sitemaps/{section}-cohort-{nn}-{part}.xml` for gated pages, for example `/sitemaps/cs2-items-cohort-01-1.xml`, `/sitemaps/cs2-cases-cohort-02-1.xml`. Ungated sections use `/sitemaps/{section}-{part}.xml`: `pages` (pages without a row in `page_index_states`), `static`, `cs2-tools`, `learn`, `glossary`, `methodology`, `cs2-updates`.
 - At most 10,000 URLs per file (SEO-5). A URL stays in the same file for life, so per-file coverage is comparable over time; new parts are appended.
 - Included: only `Indexable` pages that return 200 and are self-canonical. Excluded: `NoIndex`, `Hidden`, variant pages not yet released, URLs with parameters, redirects.
 - Each `<url>` has `<loc>` and `<lastmod>` only. `priority` and `changefreq` are not emitted.
@@ -790,11 +791,11 @@ Every page except the home page shows a breadcrumb that mirrors the URL hierarch
 
 ### 6.5 HTML sitemap pages
 
-`/cs2/all-items/` (section 5 of the decisions file) lists every `Indexable` item alphabetically, 500 links per page, self-canonical per page, linked from the game hub and footer. One such page set exists per game. It guarantees a crawl path independent of the modules.
+`/cs2/all-items/` (section 5 of the decisions file) lists every served item with its picture and price, the most valuable first (`?sort=name` gives A to Z), 500 links per page, self-canonical per page, linked from the game hub and footer. One such page set exists per game. It guarantees a crawl path independent of the modules.
 
 ### 6.6 New pages and orphan detection
 
-- When a cohort opens, each new page must already be linked from at least one hub that is itself indexed: its list page, its collection or case page, and the HTML sitemap. The cohort-opening job refuses to mark a page `Indexable` when its count of inbound links from indexable pages is below 5.
+- When a cohort opens, each new page must already be linked from at least one hub that is itself indexed: its list page, its collection or case page, and the HTML sitemap. SEO-2 names only the data rule and an open cohort, so no cohort waits for the crawl that counts the links (`IndexationGate:FirstInboundLinkCohort` 1000); pages with fewer than 5 inbound links from the nightly report below get more links instead of being held back.
 - The "new" modules on the home page and game hub show the newest `Indexable` pages for 14 days.
 - A nightly worker job builds the internal link graph from rendered pages and reports: indexable pages with fewer than 5 inbound links; indexable pages more than 3 clicks from home; links to `Hidden` pages, redirects or 404 responses; sitemap URLs that are not linked. Each count must be zero; a non-zero count fails the weekly check in section 2.5.
 
@@ -941,7 +942,7 @@ Measurement at launch uses Google Search Console alone plus data the site collec
 
 Not set up at launch; optional upgrades when a measured need appears (MIN-6, HOST-7): the Search Console bulk export to BigQuery (it is not backfilled, so it only adds data from the day it is switched on; until then the interface keeps 16 months), Bing Webmaster Tools (imported from Search Console; Bing already receives URLs through IndexNow), and any third-party analytics script.
 
-Google Analytics is not installed until advertising arrives (HOST-7).
+Google Analytics loads only after the visitor accepts (HOST-7), so it counts fewer visits than the first-party counter.
 
 ### 10.2 Weekly dashboard
 

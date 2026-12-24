@@ -1,0 +1,38 @@
+@page "/account/sign-in/sent/"
+@model VirtualEconomyIndex.Web.Pages.Account.SignInSentModel
+@using VirtualEconomyIndex.Web.Features.Accounts
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.SignInSentModel> Text
+<require-style name="account-page" />
+<div class="account-split">
+  @if (Model.Scene is not null)
+  {
+    <partial name="_AccountScene" model="Model.Scene" />
+  }
+  <div class="account-split__panel">
+    <h1>@Text["Heading"]</h1>
+    <p class="account-split__lead">@if (Model.ShownAddress is not null)
+      {<text>@Text["SentTo"] <strong>@Model.ShownAddress</strong>. </text>}@Text[Model.IsForAlert ? "LeadAlert" : "Lead"]</p>
+    @if (Model.Mailbox is { } mailbox)
+    {
+      <a button-variant="Primary" button-size="Large" href="@mailbox.Url" target="_blank" rel="noopener noreferrer">@Text["Open", mailbox.Name]</a>
+    }
+    <div class="account-help">
+      <p><strong>@Text["NotThere"]</strong> @Text["Spam"]</p>
+      @if (Model.IsSentAgain)
+      {
+        <p role="status">@Text["SentAgain"]</p>
+      }
+      else if (Model.HasTooMany)
+      {
+        <p role="alert">@Text["TooManyLinks"]</p>
+      }
+      <form class="account-help__actions" method="post" asp-antiforgery="true" action="@AccountPaths.SignInSent">
+        @if (Model.CanSendAgain)
+        {
+          <button type="submit">@Text["SendAgain"]</button>
+        }
+        <a href="@Model.ChangePath">@Text["OtherAddress"]</a>
+      </form>
+    </div>
+  </div>
+</div>

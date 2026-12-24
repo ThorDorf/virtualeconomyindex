@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>The weekly email | Virtual Economy Index</value></data>
+  <data name="Heading" xml:space="preserve"><value>The week's biggest price moves</value></data>
+  <data name="Lead" xml:space="preserve"><value>By email, every Sunday.</value></data>
+  <data name="EmailLabel" xml:space="preserve"><value>Email address</value></data>
+  <data name="Submit" xml:space="preserve"><value>Send it to me</value></data>
+  <data name="Consent" xml:space="preserve"><value>One email a week. Leave with one tap.</value></data>
+  <data name="Privacy" xml:space="preserve"><value>How we use your address</value></data>
+  <data name="EmailInvalid" xml:space="preserve"><value>Enter an email address, for example name@example.com.</value></data>
+  <data name="TooMany" xml:space="preserve"><value>That was a lot of tries. Please try again in an hour.</value></data>
+  <data name="ThisWeek" xml:space="preserve"><value>This week so far</value></data>
+  <data name="Window" xml:space="preserve"><value>7 days</value></data>
+  <data name="SentHeading" xml:space="preserve"><value>Check your inbox</value></data>
+  <data name="SentLead" xml:space="preserve"><value>Press the button in our email and you are in.</value></data>
+  <data name="SentNotThere" xml:space="preserve"><value>Not there?</value></data>
+  <data name="SentNotThereLead" xml:space="preserve"><value>Look in spam. If you already get it, there is nothing to confirm.</value></data>
+  <data name="TryAgain" xml:space="preserve"><value>Try again</value></data>
+</root>

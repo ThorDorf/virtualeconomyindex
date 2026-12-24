@@ -22,9 +22,13 @@ namespace VirtualEconomyIndex.Worker.Jobs.ConnectorPollingJob.Polling;
 /// <remarks>
 /// <para>Kill switch: <c>Connectors:&lt;ConnectorName&gt;:Enabled</c> is read with <see cref="IOptionsMonitor{TOptions}"/> at
 /// every step; when it is false the step sends, writes and records nothing.</para>
-/// <para>Empty catalogue: while the game has no variant with a market hash name (before the first catalogue import has
+/// <para>Game: <c>Connectors:&lt;ConnectorName&gt;:GameSlug</c>, else <c>ConnectorPolling:DefaultGameSlug</c>. A connector that
+/// also serves other games has one more job per game of <c>Connectors:&lt;ConnectorName&gt;:Games</c>, with its own switch,
+/// schedule and <c>connector_health</c> row <c>&lt;ConnectorName&gt;:&lt;game slug&gt;</c>. Observations are matched against, and
+/// a complete snapshot delists, the variants of the polled game only.</para>
+/// <para>Empty catalogue: while the game has no variant the connector can match (before the first catalogue import has
 /// written its variants) the step requests, writes and records nothing and completes, so the call budget goes to
-/// <c>CatalogueImportJob</c>.</para>
+/// <c>CatalogueImportJob</c>. Only a connector that prepares its snapshot in steps still prepares it.</para>
 /// <para>Step budget: the enumeration stops at <see cref="JobStepContext.DeadlineUtc"/>. A connector that is not a
 /// complete snapshot writes what it received and stores its last resume cursor, so the next <c>/jobs/run</c> call continues
 /// from there. A complete-snapshot connector whose fetch did not finish is a failed enumeration.</para>
@@ -55,7 +59,8 @@ public sealed partial class ConnectorPollingJob(
     IObservationChangeWriter observationChangeWriter,
     IConnectorHealthRecorder healthRecorder,
     TimeProvider timeProvider,
-    ILogger<ConnectorPollingJob> logger) : IBackgroundJob
+    ILogger<ConnectorPollingJob> logger,
+    string? gameSlug = null) : IBackgroundJob
 {
     /// <summary>The summary of a step that found the connector switched off.</summary>
     public const string DisabledSummary = "disabled";
@@ -66,13 +71,19 @@ public sealed partial class ConnectorPollingJob(
     /// <summary>The saved state of a step that leaves a prepared snapshot for the next step; the job never reads it.</summary>
     public const string SnapshotInPreparationSavedState = "{\"snapshotInPreparation\":true}";
 
+    /// <summary>The saved state while a pass over the requested names is under way; the position itself is the connector's resume cursor.</summary>
+    public const string PassInProgressSavedState = "{\"passInProgress\":true}";
+
     /// <summary>The start of the summary of a step whose snapshot is still in preparation.</summary>
     public const string SnapshotInPreparationSummaryPrefix = "snapshot in preparation";
 
     /// <summary>The summary of a step whose snapshot is ready but too little time is left to apply it.</summary>
     public const string SnapshotReadySummary = "snapshot ready; applied at the next step";
 
-    public string Name => JobScheduleReader.ConnectorPollingJobNamePrefix + connector.ConnectorName;
+    /// <summary>The key of the <c>connector_health</c> row and the end of the job name.</summary>
+    private readonly string pollName = gameSlug is null ? connector.ConnectorName : $"{connector.ConnectorName}:{gameSlug}";
+
+    public string Name => JobScheduleReader.ConnectorPollingJobNamePrefix + pollName;
 
     public async Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken)
     {
@@ -80,27 +91,30 @@ public sealed partial class ConnectorPollingJob(
 
         var connectorName = connector.ConnectorName;
 
-        // (a) Kill switch, read at every step.
-        if (!connectorOptions.Get(connectorName).Enabled)
+        // (a) Kill switch, read at every step; a further game has its own switch as well.
+        var options = connectorOptions.Get(connectorName);
+        if (!options.Enabled || (gameSlug is not null && !(options.Games.TryGetValue(gameSlug, out var furtherGame) && furtherGame.Enabled)))
         {
-            LogDisabled(logger, connectorName);
+            LogDisabled(logger, pollName);
             return JobStepResult.Completed(0, 0, DisabledSummary);
         }
 
-        var options = connectorOptions.Get(connectorName);
         var polling = pollingOptions.Value;
         var pollStartedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
         var capabilities = connector.Capabilities;
 
         // (b) The game and the marketplace row.
-        var game = await LoadGameAsync(polling.DefaultGameSlug, cancellationToken).ConfigureAwait(false);
+        var game = await LoadGameAsync(connectorName, gameSlug ?? options.GameSlug ?? polling.DefaultGameSlug, cancellationToken).ConfigureAwait(false);
 
         // (b2) No variant to match yet: the first catalogue import has not written any, so a poll could match nothing.
-        // The step ends before any request, so it leaves the call budget to CatalogueImportJob.
-        if (!await HasMatchableVariantsAsync(game.Identifier, cancellationToken).ConfigureAwait(false))
+        // The step ends before any request, so it leaves the call budget to CatalogueImportJob. A connector that prepares its
+        // snapshot in steps prepares it all the same, because the catalogue import of its game may read the prepared file.
+        var hasMatchableVariants = await HasMatchableVariantsAsync(game.Identifier, connectorName, cancellationToken).ConfigureAwait(false);
+        var noVariantsResult = JobStepResult.Completed(0, 0, string.Create(CultureInfo.InvariantCulture, $"{NoVariantsSummaryPrefix} {game.Slug}"));
+        if (!hasMatchableVariants && connector is not ISnapshotPreparingConnector)
         {
-            LogNoVariants(logger, connectorName, game.Slug);
-            return JobStepResult.Completed(0, 0, string.Create(CultureInfo.InvariantCulture, $"{NoVariantsSummaryPrefix} {game.Slug}"));
+            LogNoVariants(logger, pollName, game.Slug);
+            return noVariantsResult;
         }
 
         var marketplaceIdentifier = await LoadMarketplaceIdentifierAsync(connectorName, cancellationToken).ConfigureAwait(false);
@@ -109,13 +123,16 @@ public sealed partial class ConnectorPollingJob(
         IReadOnlyList<string> requestedMarketHashNames = capabilities.RequiresItemList
             ? await LoadRequestedMarketHashNamesAsync(game.Identifier, options.MaximumItemsPerCycle, cancellationToken).ConfigureAwait(false)
             : [];
-        var resumeCursor = await healthRecorder.GetResumeCursorAsync(connectorName, cancellationToken).ConfigureAwait(false);
+        var resumeCursor = await healthRecorder.GetResumeCursorAsync(pollName, cancellationToken).ConfigureAwait(false);
         var fetchContext = new ConnectorFetchContext(
             game.Slug,
             game.SourceGameKey ?? string.Empty,
             pollStartedAtUtc,
             requestedMarketHashNames,
-            resumeCursor);
+            resumeCursor,
+            capabilities.RequiresItemList
+                ? await LoadRequestedExternalItemIdentifiersAsync(game.Identifier, marketplaceIdentifier, options.MaximumItemsPerCycle, cancellationToken).ConfigureAwait(false)
+                : null);
 
         // (c2) A snapshot prepared in steps (decision DATA-9): prepare first; apply only in the step that finds it ready.
         var preparesSnapshot = false;
@@ -128,6 +145,13 @@ public sealed partial class ConnectorPollingJob(
                 return preparation.StepResult;
             }
 
+            if (!hasMatchableVariants)
+            {
+                await healthRecorder.RecordInProgressAsync(pollName, pollStartedAtUtc, preparation.ResumeCursor, cancellationToken).ConfigureAwait(false);
+                LogNoVariants(logger, pollName, game.Slug);
+                return noVariantsResult;
+            }
+
             preparesSnapshot = true;
             preparedResumeCursor = preparation.ResumeCursor;
             fetchContext = fetchContext with { ResumeCursor = preparedResumeCursor };
@@ -137,7 +161,10 @@ public sealed partial class ConnectorPollingJob(
         var matchIndex = await variantMatcher.LoadAsync(game.Identifier, marketplaceIdentifier, cancellationToken).ConfigureAwait(false);
 
         // (d) Enumerate, validate and match until the connector ends or the step budget is used up.
-        var tally = new ConnectorPollTally(matchIndex, polling.UnmatchedNamesLogged);
+        var tally = new ConnectorPollTally(
+            matchIndex,
+            polling.UnmatchedNamesLogged,
+            polling.MaximumPrices.TryGetValue(game.Slug, out var maximumPrice) ? maximumPrice : null);
         var enumeration = await EnumerateAsync(fetchContext, tally, context.DeadlineUtc, cancellationToken).ConfigureAwait(false);
 
         Exception? failure = enumeration.Failure;
@@ -158,10 +185,12 @@ public sealed partial class ConnectorPollingJob(
         {
             var batch = new PollBatch(
                 marketplaceIdentifier,
-                connectorName,
+                game.Identifier,
+                pollName,
                 tally.Matched,
                 IsCompleteSnapshot: capabilities.ReturnsCompleteSnapshot && enumerationSucceeded && !enumeration.StoppedByStepBudget,
-                pollStartedAtUtc);
+                pollStartedAtUtc,
+                options.RequiresReferencePrice);
             writeResult = await observationChangeWriter.WriteAsync(batch, cancellationToken).ConfigureAwait(false);
         }
 
@@ -169,7 +198,7 @@ public sealed partial class ConnectorPollingJob(
         var statusCode = paused?.StatusCode ?? StatusCodeOf(failure);
         var outcomeError = paused ?? failure;
         var outcome = new ConnectorPollOutcome(
-            connectorName,
+            pollName,
             pollStartedAtUtc,
             Succeeded: enumerationSucceeded,
             statusCode,
@@ -183,15 +212,15 @@ public sealed partial class ConnectorPollingJob(
         await healthRecorder.RecordAsync(outcome, cancellationToken).ConfigureAwait(false);
 
         // (g) Log.
-        tally.Unmatched.Log(logger, connectorName);
+        tally.Unmatched.Log(logger, pollName);
         if (tally.InvalidCount > 0)
         {
-            LogInvalidObservations(logger, connectorName, tally.InvalidCount, tally.FirstInvalidReason ?? string.Empty);
+            LogInvalidObservations(logger, pollName, tally.InvalidCount, tally.FirstInvalidReason ?? string.Empty);
         }
 
         LogPoll(
             logger,
-            connectorName,
+            pollName,
             enumerationSucceeded ? "succeeded" : "failed",
             tally.FetchedCount,
             tally.Matched.Count,
@@ -222,6 +251,12 @@ public sealed partial class ConnectorPollingJob(
             throw failure;
         }
 
+        // A connector that asks name by name goes on in the same call of the runner, after the other due jobs; its cursor is stored.
+        if (enumeration.StoppedByStepBudget && capabilities.RequiresItemList && tally.FetchedCount > 0)
+        {
+            return JobStepResult.Continue(PassInProgressSavedState, tally.FetchedCount, tally.InvalidCount, null, Summarise(tally, writeResult, enumeration.StoppedByStepBudget));
+        }
+
         return JobStepResult.Completed(tally.FetchedCount, tally.InvalidCount, Summarise(tally, writeResult, enumeration.StoppedByStepBudget));
     }
 
@@ -235,11 +270,10 @@ public sealed partial class ConnectorPollingJob(
         JobStepContext context,
         CancellationToken cancellationToken)
     {
-        var connectorName = preparingConnector.ConnectorName;
         if (!preparingConnector.Capabilities.ReturnsCompleteSnapshot)
         {
             throw new InvalidOperationException(
-                $"Connector {connectorName} implements {nameof(ISnapshotPreparingConnector)} but does not return a complete snapshot; "
+                $"Connector {preparingConnector.ConnectorName} implements {nameof(ISnapshotPreparingConnector)} but does not return a complete snapshot; "
                 + $"a connector that prepares its snapshot in steps must have {nameof(ConnectorCapabilities.ReturnsCompleteSnapshot)} true.");
         }
 
@@ -250,22 +284,22 @@ public sealed partial class ConnectorPollingJob(
         }
         catch (ConnectorPausedException paused)
         {
-            await RecordPreparationFailureAsync(connectorName, fetchContext.PollStartedAtUtc, paused, paused.StatusCode, cancellationToken).ConfigureAwait(false);
+            await RecordPreparationFailureAsync(fetchContext.PollStartedAtUtc, paused, paused.StatusCode, cancellationToken).ConfigureAwait(false);
             return new PreparationStep(
                 JobStepResult.Completed(0, 1, string.Create(CultureInfo.InvariantCulture, $"paused until {paused.ResumeAtUtc:O}")),
                 null);
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            await RecordPreparationFailureAsync(connectorName, fetchContext.PollStartedAtUtc, exception, StatusCodeOf(exception), cancellationToken).ConfigureAwait(false);
+            await RecordPreparationFailureAsync(fetchContext.PollStartedAtUtc, exception, StatusCodeOf(exception), cancellationToken).ConfigureAwait(false);
             throw;
         }
 
         var remainingUnits = RemainingUnits(preparation);
         if (preparation.Status == SnapshotPreparationStatus.InProgress)
         {
-            await healthRecorder.RecordInProgressAsync(connectorName, fetchContext.PollStartedAtUtc, preparation.ResumeCursor, cancellationToken).ConfigureAwait(false);
-            LogSnapshotInPreparation(logger, connectorName, preparation.Summary, preparation.CompletedUnits, preparation.TotalUnits);
+            await healthRecorder.RecordInProgressAsync(pollName, fetchContext.PollStartedAtUtc, preparation.ResumeCursor, cancellationToken).ConfigureAwait(false);
+            LogSnapshotInPreparation(logger, pollName, preparation.Summary, preparation.CompletedUnits, preparation.TotalUnits);
             return new PreparationStep(
                 JobStepResult.Continue(
                     SnapshotInPreparationSavedState,
@@ -281,25 +315,24 @@ public sealed partial class ConnectorPollingJob(
         var timeLeft = context.DeadlineUtc - timeProvider.GetUtcNow().UtcDateTime;
         if (timeLeft < TimeSpan.FromSeconds(pollingOptions.Value.MinimumSnapshotApplySeconds))
         {
-            await healthRecorder.RecordInProgressAsync(connectorName, fetchContext.PollStartedAtUtc, preparation.ResumeCursor, cancellationToken).ConfigureAwait(false);
-            LogSnapshotReadyTooLate(logger, connectorName, timeLeft.TotalSeconds);
+            await healthRecorder.RecordInProgressAsync(pollName, fetchContext.PollStartedAtUtc, preparation.ResumeCursor, cancellationToken).ConfigureAwait(false);
+            LogSnapshotReadyTooLate(logger, pollName, timeLeft.TotalSeconds);
             return new PreparationStep(JobStepResult.Continue(SnapshotInPreparationSavedState, 0, 0, remainingUnits, SnapshotReadySummary), null);
         }
 
-        LogSnapshotReady(logger, connectorName, preparation.Summary);
+        LogSnapshotReady(logger, pollName, preparation.Summary);
         return new PreparationStep(null, preparation.ResumeCursor);
     }
 
     /// <summary>A failed preparation is a failed poll: nothing written, no cursor (the stored one stays).</summary>
     private async Task RecordPreparationFailureAsync(
-        string connectorName,
         DateTime pollStartedAtUtc,
         Exception exception,
         int? statusCode,
         CancellationToken cancellationToken)
     {
         var outcome = new ConnectorPollOutcome(
-            connectorName,
+            pollName,
             pollStartedAtUtc,
             Succeeded: false,
             statusCode,
@@ -311,7 +344,7 @@ public sealed partial class ConnectorPollingJob(
             RejectedCount: 0,
             ResumeCursor: null);
         await healthRecorder.RecordAsync(outcome, cancellationToken).ConfigureAwait(false);
-        LogSnapshotPreparationFailed(logger, connectorName, statusCode, exception.GetType().Name);
+        LogSnapshotPreparationFailed(logger, pollName, statusCode, exception.GetType().Name);
     }
 
     /// <summary><c>TotalUnits - CompletedUnits</c> cut to the range of <see cref="int"/>; null when the total is unknown.</summary>
@@ -362,23 +395,26 @@ public sealed partial class ConnectorPollingJob(
         }
     }
 
-    private async Task<Game> LoadGameAsync(string gameSlug, CancellationToken cancellationToken)
+    private async Task<Game> LoadGameAsync(string connectorName, string gameSlug, CancellationToken cancellationToken)
     {
         return await databaseContext.Set<Game>()
             .AsNoTracking()
             .FirstOrDefaultAsync(game => game.Slug == gameSlug, cancellationToken)
             .ConfigureAwait(false)
             ?? throw new InvalidOperationException(
-                $"No games row has the slug '{gameSlug}' named by {ConnectorPollingOptions.SectionName}:{nameof(ConnectorPollingOptions.DefaultGameSlug)}.");
+                $"No games row has the slug '{gameSlug}' named by Connectors:{connectorName}:{nameof(ConnectorOptions.GameSlug)} "
+                + $"or, without it, {ConnectorPollingOptions.SectionName}:{nameof(ConnectorPollingOptions.DefaultGameSlug)}.");
     }
 
-    /// <summary>Whether the game has at least one variant with a market hash name, the key every connector matches on.</summary>
-    private async Task<bool> HasMatchableVariantsAsync(short gameIdentifier, CancellationToken cancellationToken)
+    /// <summary>Whether the game has a variant the connector can match: by market hash name, or by a mapping of its marketplace.</summary>
+    private async Task<bool> HasMatchableVariantsAsync(short gameIdentifier, string connectorName, CancellationToken cancellationToken)
     {
-        return await databaseContext.Set<ItemVariant>()
-            .AsNoTracking()
-            .AnyAsync(variant => variant.GameIdentifier == gameIdentifier && variant.MarketHashName != null, cancellationToken)
-            .ConfigureAwait(false);
+        var variants = databaseContext.Set<ItemVariant>().AsNoTracking().Where(variant => variant.GameIdentifier == gameIdentifier);
+        return await variants.AnyAsync(variant => variant.MarketHashName != null, cancellationToken).ConfigureAwait(false)
+            || await variants.AnyAsync(
+                variant => databaseContext.Set<MarketplaceVariantMapping>().Any(mapping => mapping.VariantIdentifier == variant.Identifier
+                    && databaseContext.Set<Marketplace>().Any(marketplace => marketplace.Identifier == mapping.MarketplaceIdentifier && marketplace.ConnectorName == connectorName)),
+                cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<short> LoadMarketplaceIdentifierAsync(string connectorName, CancellationToken cancellationToken)
@@ -424,6 +460,25 @@ public sealed partial class ConnectorPollingJob(
         return await query.Take(maximumItems).ToListAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// The identifiers this marketplace has for the variants of the game that have no market hash name, the most valuable first:
+    /// by price times the sales of the last 24 hours, then by variant. Empty for a game that is matched by name.
+    /// </summary>
+    private async Task<IReadOnlyList<string>> LoadRequestedExternalItemIdentifiersAsync(short gameIdentifier, short marketplaceIdentifier, int maximumItems, CancellationToken cancellationToken)
+    {
+        var query =
+            from mapping in databaseContext.Set<MarketplaceVariantMapping>().AsNoTracking()
+            join variant in databaseContext.Set<ItemVariant>().AsNoTracking() on mapping.VariantIdentifier equals variant.Identifier
+            where mapping.MarketplaceIdentifier == marketplaceIdentifier && variant.GameIdentifier == gameIdentifier && variant.MarketHashName == null
+            join summary in databaseContext.Set<MarketplaceListingSummary>().AsNoTracking().Where(summary => summary.MarketplaceIdentifier == marketplaceIdentifier)
+                on variant.Identifier equals summary.VariantIdentifier into summaries
+            from summary in summaries.DefaultIfEmpty()
+            orderby summary == null ? 0m : (summary.LowestPrice ?? 0m) * (summary.SalesCountLast24Hours ?? 0) descending, variant.Identifier
+            select mapping.ExternalItemIdentifier;
+
+        return await query.Take(Math.Max(0, maximumItems)).ToListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     private static int? StatusCodeOf(Exception? exception)
     {
         for (var current = exception; current is not null; current = current.InnerException)
@@ -448,7 +503,7 @@ public sealed partial class ConnectorPollingJob(
             CultureInfo.InvariantCulture,
             $"fetched={tally.FetchedCount} matched={tally.Matched.Count} unmatched={tally.Unmatched.Count} invalid={tally.InvalidCount} "
             + $"changed={writeResult.Changed} rejected={writeResult.Rejected} unconvertible={writeResult.Unconvertible} "
-            + $"delisted={writeResult.Delisted}{(stoppedByStepBudget ? " stopped at the step deadline" : string.Empty)}");
+            + $"delisted={writeResult.Delisted} withheld={writeResult.Withheld}{(stoppedByStepBudget ? " stopped at the step deadline" : string.Empty)}");
     }
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Connector {ConnectorName} is switched off; nothing is polled.")]

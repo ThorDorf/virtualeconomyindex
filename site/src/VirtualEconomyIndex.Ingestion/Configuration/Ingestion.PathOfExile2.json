@@ -1,0 +1,50 @@
+{
+  "Connectors": {
+    "PathOfExile2": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "poe2",
+      "BaseAddress": "https://web.poecdn.com/",
+      "PollingIntervalSeconds": 900,
+      "RateLimit": {
+        "TokenLimit": 10,
+        "TokensPerPeriod": 10,
+        "PeriodSeconds": 300
+      },
+      "MaximumItemsPerCycle": 10000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the public currency exchange data of Path of Exile 2. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
+      "TermsUrl": "https://www.pathofexile.com/developer/docs",
+      "TermsReviewedOnDate": "2026-12-22",
+      "HourPath": "api/currency-exchange/poe2/{0}",
+      "League": "Conquerors of Wraeclast",
+      "LeagueStartsOn": "2026-12-12",
+      "ReferenceItem": "Currency/CurrencyAddModToRare",
+      "SecondReferenceItem": "Currency/CurrencyModValues",
+      "CurrencyCode": "POEEXALTED",
+      "WindowHours": 24,
+      "MaximumHoursBehind": 4,
+      "MaximumHoursPerPoll": 8
+    }
+  },
+  "Marketplaces": {
+    "PathOfExile2": {
+      "Name": "Path of Exile 2 Currency Exchange",
+      "Slug": "path-of-exile-2-currency-exchange",
+      "WebsiteUrl": "https://pathofexile2.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "POEEXALTED",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "PathOfExile2": {
+        "Enabled": true,
+        "IntervalSeconds": 840
+      }
+    }
+  }
+}

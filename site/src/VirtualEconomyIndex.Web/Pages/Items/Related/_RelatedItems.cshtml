@@ -1,0 +1,24 @@
+@model VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsSection> Text
+<section class="page-section item-next" aria-labelledby="related-items-heading">
+  <h2 class="@(Model.Groups.Count > 0 ? "visually-hidden" : null)" id="related-items-heading">@Model.Heading</h2>
+  @foreach (var group in Model.Groups)
+  {
+    @if (group.Cards.Count > 0)
+    {
+      <h3 class="item-grid-section__heading">@group.Heading</h3>
+      <vc:trading-card-binder pockets="@group.Cards" is-row="true" />
+    }
+    else
+    {
+      <vc:item-grid items="@group.Items" heading="@group.Heading" heading-level="3" maximum-columns="4" />
+    }
+  }
+  <div class="item-next__end">
+    <partial name="~/Pages/Items/Surprise/_SurpriseMeLink.cshtml" model="Model.GameSlug" />
+    @if (Model.Groups.Any(group => group.Items.Any(item => item.ChangePercent is not null)))
+    {
+      <p class="item-grid-period">@Text["ChangePeriod"]</p>
+    }
+  </div>
+</section>

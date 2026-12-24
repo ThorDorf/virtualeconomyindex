@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading.ffxiv" xml:space="preserve"><value>Price by data center</value></data>
+  <data name="Heading.eve" xml:space="preserve"><value>Price by trade hub</value></data>
+  <data name="Heading.albion" xml:space="preserve"><value>Price by city</value></data>
+  <data name="Note.ffxiv" xml:space="preserve"><value>Lowest price on any world, before tax.</value></data>
+  <data name="Note.eve" xml:space="preserve"><value>The lowest sell order and the highest buy order in the main station of each hub.</value></data>
+  <data name="Note.albion" xml:space="preserve"><value>Normal quality, European server, as players last saw it.</value></data>
+  <data name="ColumnMarket.ffxiv" xml:space="preserve"><value>Data center</value></data>
+  <data name="ColumnMarket.eve" xml:space="preserve"><value>Trade hub</value></data>
+  <data name="ColumnMarket.albion" xml:space="preserve"><value>City</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Lowest price</value></data>
+  <data name="ColumnHighestBuyOrder" xml:space="preserve"><value>Highest buy order</value></data>
+  <data name="ColumnUpdated" xml:space="preserve"><value>Checked</value></data>
+  <data name="BuyAction" xml:space="preserve"><value>Buy for {0}</value></data>
+  <data name="BuyActionNote" xml:space="preserve"><value>in {0}</value></data>
+  <data name="TripAction" xml:space="preserve"><value>+{0}</value></data>
+  <data name="TripActionNote.albion" xml:space="preserve"><value>if it sells in {0}</value></data>
+  <data name="TripActionNote" xml:space="preserve"><value>resold in {0}, after tax</value></data>
+</root>

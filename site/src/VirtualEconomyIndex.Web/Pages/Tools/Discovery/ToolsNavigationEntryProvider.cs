@@ -1,40 +1,56 @@
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Components.TagHelpers;
+using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.Discovery;
 
 /// <summary>
-/// The tools navigation: one header entry for the tools hub, and one footer entry per registered tool, placed under its
-/// game's hub (architecture section 2.3). The header entry appears only while the header game has at least one
-/// registered tool, because its hub answers 404 without tools (TLS-005) and the live site shows no empty sections.
+/// The entry "Tools" of the bar, and its page in every released game that has a tool (architecture section 2.3). When the database cannot
+/// be read there are no entries, so that pages which need no database still render.
 /// </summary>
-public sealed class ToolsNavigationEntryProvider(IEnumerable<IToolDescriptor> descriptors) : INavigationEntryProvider
+public sealed partial class ToolsNavigationEntryProvider(
+    IEnumerable<IToolDescriptor> descriptors,
+    IGameListQuery gameListQuery,
+    ILogger<ToolsNavigationEntryProvider> logger) : INavigationEntryProvider
 {
-    private const int HeaderOrder = 50;
+    private const int Order = 90;
+    private const int HeaderOrder = 40;
+    private const string FooterColumnPath = "/indexes/";
 
     private readonly List<IToolDescriptor> allDescriptors = descriptors.ToList();
 
-    public ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken)
+    public async ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken)
     {
-        var entries = new List<NavigationEntry>();
-        if (allDescriptors.Any(descriptor => string.Equals(descriptor.GameSlug, ToolsDiscoveryPaths.HeaderGameSlug, StringComparison.Ordinal)))
+        try
         {
-            entries.Add(new NavigationEntry(
-                NavigationArea.Header,
-                ToolsNavigation.ToolsKey,
-                typeof(ToolsNavigation),
-                ToolsDiscoveryPaths.HubPath(ToolsDiscoveryPaths.HeaderGameSlug),
-                HeaderOrder,
-                null));
-        }
+            var released = await ToolsDiscoveryPaths.ReleasedAsync(allDescriptors, gameListQuery, cancellationToken);
+            if (released.Count == 0)
+            {
+                return [];
+            }
 
-        entries.AddRange(allDescriptors.Select(descriptor => new NavigationEntry(
-            NavigationArea.Footer,
-            descriptor.TitleResourceKey,
-            descriptor.ResourceType,
-            ToolsDiscoveryPaths.ToolPagePath(descriptor),
-            descriptor.Order,
-            ToolsDiscoveryPaths.HubPath(descriptor.GameSlug))));
-        return ValueTask.FromResult<IReadOnlyList<NavigationEntry>>(entries);
+            return
+            [
+                new NavigationEntry(NavigationArea.Header, ToolsNavigation.ToolsKey, typeof(ToolsNavigation), ToolsDiscoveryPaths.OverviewPath, HeaderOrder, null) { Icon = IconNames.Calculator },
+                new NavigationEntry(NavigationArea.Footer, ToolsNavigation.ToolsKey, typeof(ToolsNavigation), ToolsDiscoveryPaths.OverviewPath, HeaderOrder, FooterColumnPath),
+                .. released.Select(descriptor => descriptor.GameSlug).Distinct(StringComparer.Ordinal).Select(gameSlug => new NavigationEntry(
+                    NavigationArea.Game,
+                    ToolsNavigation.ToolsKey,
+                    typeof(ToolsNavigation),
+                    ToolsDiscoveryPaths.HubPath(gameSlug),
+                    Order,
+                    GameHubPaths.Hub(gameSlug)) { InPlaceOf = ToolsDiscoveryPaths.OverviewPath }),
+            ];
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogReadFailed(exception);
+            return [];
+        }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The tools navigation could not be read; the pages of a game show no tools.")]
+    private partial void LogReadFailed(Exception exception);
 }

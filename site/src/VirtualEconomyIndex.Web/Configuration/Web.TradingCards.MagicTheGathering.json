@@ -1,0 +1,18 @@
+{
+  "TradingCards": {
+    "Games": {
+      "mtg": {
+        "ShowsPictures": true,
+        "Colours": {
+          "W": { "Hue": 3, "Tone": "Light" },
+          "U": { "Hue": 8 },
+          "B": { "Hue": 10, "Tone": "Dark" },
+          "R": { "Hue": 1 },
+          "G": { "Hue": 5 },
+          "Several": { "Hue": 2 }
+        },
+        "OtherColour": { "Hue": 9 }
+      }
+    }
+  }
+}

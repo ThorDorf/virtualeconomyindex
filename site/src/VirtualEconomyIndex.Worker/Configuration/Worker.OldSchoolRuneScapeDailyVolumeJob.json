@@ -1,0 +1,17 @@
+{
+  "Jobs": {
+    "OldSchoolRuneScapeDailyVolumeJob": {
+      "Enabled": true,
+      "DailyAtUtc": "23:50"
+    }
+  },
+  "DailyVolume": {
+    "OldSchoolRuneScape": {
+      "ConnectorName": "RuneScapeWiki",
+      "MarketplaceSlug": "grand-exchange",
+      "SourceName": "GrandExchangeDailyVolume",
+      "MaximumItems": 1000,
+      "ListedItemsSection": "ItemPriceLists:Games:osrs:Lists"
+    }
+  }
+}

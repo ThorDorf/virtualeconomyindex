@@ -1,0 +1,51 @@
+@page "/account/watchlist/"
+@model VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel
+@using VirtualEconomyIndex.Web.Pages.Account.Watchlist
+@using VirtualEconomyIndex.Web.Features.Accounts
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel> Text
+<require-style name="watchlist" />
+<require-script name="stage-graph" />
+@* watchlist.js reads the list with watch-button.js, so that one has to run first. *@
+<require-script name="watch-button" />
+<require-script name="watchlist" />
+@if (Model.AccountIdentifier is not null)
+{
+  <require-script name="watchlist-account" />
+}
+<div class="watchlist" data-watchlist-page data-maximum-quantity="@Model.MaximumQuantity.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+  <header class="watchlist__head">
+    <h1>@Text["Heading"]</h1>
+    <p>@Text["EmptyLead"]</p>
+  </header>
+</div>
+<p class="watchlist__notice" role="alert" data-watchlist-failed hidden>@Text["Failed"]</p>
+<noscript><p class="watchlist__notice">@Text["WithoutScript"]</p></noscript>
+@if (Model.OffersSteam)
+{
+  <p class="watchlist__steam"><strong>@Text["SteamLead"]</strong> <a button-variant="Primary" button-size="Large" href="@VirtualEconomyIndex.Web.Pages.Play.MySteamItems.MySteamItemsPaths.Page">@Text["Steam"]</a></p>
+}
+@if (Model.Suggestions.Count > 0)
+{
+  <section class="page-section" aria-labelledby="watchlist-suggestions-heading">
+    <h2 id="watchlist-suggestions-heading">@Text["SuggestionsHeading"]</h2>
+    <ul class="item-grid item-grid--four-columns">
+      @foreach (var item in Model.Suggestions)
+      {
+        <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" /></li>
+      }
+    </ul>
+  </section>
+}
+@if (Model.AccountIdentifier is { } account)
+{
+  <p class="watchlist__account" data-watchlist-account data-account="@account.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-address="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.AccountAddress"><a href="@AccountPaths.Overview">@Text["Account"]</a></p>
+}
+else if (Model.OffersSignIn)
+{
+  <p class="watchlist__account"><strong>@Text["SignInLead"]</strong> <a button-variant="Primary" button-size="Large" href="@AccountPaths.SignInWithReturn(VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.PagePath)" rel="nofollow">@Text["SignIn"]</a></p>
+}
+@if (Model.PlayPair is not null)
+{
+  <partial name="~/Pages/Support/_PlayPair.cshtml" model="Model.PlayPair" />
+}

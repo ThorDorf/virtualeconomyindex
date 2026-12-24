@@ -23,7 +23,7 @@ public static class DataTableFixtures
         new("price", "Price", Numeric: true, Sortable: true),
         new("change", "24 hours", Numeric: true),
         new("listings", "Listings", Numeric: true, Priority: 2),
-        new("updated", "Updated", Priority: 3, Width: "10rem"),
+        new("updated", "Updated", Priority: 3),
     ];
 
     /// <summary>Five rows.</summary>

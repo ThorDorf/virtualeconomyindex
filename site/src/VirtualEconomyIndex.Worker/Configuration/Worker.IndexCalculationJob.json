@@ -8,6 +8,8 @@
   "Indexes": {
     "MinimumCoveragePercent": 90,
     "DecimalPlaces": 2,
-    "MaximumCarryForwardDays": 7
+    "MaximumCarryForwardDays": 7,
+    "MaximumUnconfirmedChangePercent": 25,
+    "MaximumComparableChangePercent": 8
   }
 }

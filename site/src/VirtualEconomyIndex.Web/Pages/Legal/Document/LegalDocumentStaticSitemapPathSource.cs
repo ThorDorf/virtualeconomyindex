@@ -21,10 +21,10 @@ public sealed partial class LegalDocumentStaticSitemapPathSource(
         foreach (var documentSlug in LegalDocumentSlugs.All)
         {
             var urlPath = LegalDocumentSlugs.UrlPathFor(documentSlug);
-            ContentDocument? document;
+            ContentOutline? document;
             try
             {
-                document = await contentDocumentService.GetByUrlPathAsync(urlPath, cancellationToken);
+                document = await contentDocumentService.GetOutlineAsync(urlPath, cancellationToken);
             }
             catch (DbException exception)
             {

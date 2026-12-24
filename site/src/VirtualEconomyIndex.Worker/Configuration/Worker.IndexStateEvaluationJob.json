@@ -1,7 +1,7 @@
 {
   "Jobs": {
     "IndexStateEvaluationJob": {
-      "Enabled": false,
+      "Enabled": true,
       "IntervalSeconds": 900
     }
   },
@@ -13,6 +13,11 @@
       "Container": { "MinimumMarketplaces": 3, "MinimumHistoryDays": 30, "MinimumPricedContentPercent": 90 },
       "ItemList": { "MinimumItemsCategory": 10, "MinimumItemsWeapon": 5 },
       "Collection": { "MinimumPassingItemPercent": 70 },
+      "Marketplace": { "MinimumPricedItems": 500, "MaximumFeeAgeDays": 90 },
+      "MarketplaceComparison": {
+        "MinimumSharedItems": 100,
+        "Marketplaces": [ "csfloat", "dmarket", "skinport", "steam-community-market", "white-market" ]
+      },
       "Index": { "MinimumDailyCloses": 30 },
       "Movers": { "MinimumRows": 20 }
     },

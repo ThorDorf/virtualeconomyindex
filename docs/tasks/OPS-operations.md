@@ -50,6 +50,7 @@ Reserved for the CS Arbitrage plan (decision REPO-1) and never touched by this p
 | OPS-010 | Publish workflow | 0 | `operations:deploy-script` |
 | OPS-021 | Hosting probe page | 0 | `operations:hosting-probe` |
 | OPS-022 | First publish and go-live | 0 | `milestone:production-live` |
+| OPS-028 | Checks of the site before and after a publish | 1 | `operations:site-check` |
 
 ## Tasks
 
@@ -219,6 +220,8 @@ Reserved for the CS Arbitrage plan (decision REPO-1) and never touched by this p
 - Owned paths: `.github/workflows/build-and-test.yml`, `.github/workflows/deploy.yml`
 - Read first: `docs/01-decisions.md` MIN-3, HOST-5; both workflows
 
+**State on 2026-12-22.** The deploy workflow runs the unit tests before it publishes. Missing: the integration tests on `main` and the start after that workflow (`workflow_run`). GitHub Actions is off at the moment.
+
 **Goal.** Two pull requests that pass alone but break `main` together are caught before the broken build is published.
 
 **Steps.**
@@ -237,10 +240,12 @@ Reserved for the CS Arbitrage plan (decision REPO-1) and never touched by this p
 - Size: S
 - Model: standard
 - Provides: operations:short-offline-window
-- Depends on: OPS-025
+- Depends on: OPS-025, OPS-028
 - Locks: infrastructure
 - Owned paths: `.github/workflows/deploy.yml`, `infrastructure/publish/`
 - Read first: `.github/workflows/deploy.yml`; `docs/06-architecture.md` section 9.4; `docs/tasks/done/OPS-010.md`
+
+**State on 2026-12-22.** The deploy workflow uploads changed files only and goes offline only when code changed. Missing: static files first while the site is online, and the measured gap under 60 seconds.
 
 **Goal.** The site is offline for seconds instead of about 2.5 minutes per publish, so cron calls and crawlers stop getting 503 during publishes.
 
@@ -266,6 +271,8 @@ Reserved for the CS Arbitrage plan (decision REPO-1) and never touched by this p
 - Owned paths: `.github/workflows/run-job.yml`, `infrastructure/run-job-requests.txt`
 - Read first: `docs/01-decisions.md` SEO-2 (point 4), TECH-4; `docs/06-architecture.md` section 4.1 (`job=` parameter of `/jobs/run`); `.github/workflows/deploy.yml` (how the secrets are read)
 
+**State on 2026-12-22.** Built on branch `task/OPS-027-run-job-workflow`, not merged on purpose: it needs GitHub Actions, which is off.
+
 **Goal.** An agent can rerun any production job (for example `IndexStateEvaluationJob`, `SitemapAssignmentJob`, `CatalogueImportJob`) by merging a one-line change, with the `OWNER_KEY` secret, so no owner command or browser call is needed (decision SEO-2 of 2026-12-20).
 
 **Steps.**
@@ -279,3 +286,30 @@ Reserved for the CS Arbitrage plan (decision REPO-1) and never touched by this p
 - [ ] A merged one-line change of the request file reruns that job after the publish (run link).
 
 **Out of scope.** Any change to `deploy.yml` or `build-and-test.yml` (OPS-023 to OPS-026).
+
+## Added on 2026-12-22
+
+What was built without a task of its own, and the gaps that are known.
+
+### OPS-028 Checks of the site before and after a publish
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: operations:site-check
+- Depends on: OPS-001
+- Locks: none
+- Owned paths: `infrastructure/publish/check_site.py`, `infrastructure/publish/smoke_test.py`, `infrastructure/tests/test_check_site.py`, `infrastructure/tests/test_smoke_test.py`
+- Read first: `infrastructure/publish/README.md`
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. A broken page is found before visitors find it.
+
+**Steps.**
+1. `check_site.py` walks the site like a visitor and reports dead links, empty pages, "$0.00" and prices far from their own offers.
+2. `smoke_test.py` asks for a few pages right after a publish.
+
+**Acceptance.**
+- [ ] The check ends with an error when it found something.
+- [ ] `python3 -m unittest discover -s infrastructure/tests` passes.
+
+**Out of scope.** The publish kit: the package made by hand while GitHub Actions is off is not in the repository.

@@ -1,0 +1,33 @@
+@page "/account/newsletter/confirm/"
+@model VirtualEconomyIndex.Web.Pages.Account.Newsletter.ConfirmModel
+@using VirtualEconomyIndex.Web.Features.Accounts
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.Newsletter.ConfirmModel> Text
+<require-style name="account-page" />
+<div class="account-split">
+  @if (Model.Scene is not null)
+  {
+    <partial name="~/Pages/Account/_AccountScene.cshtml" model="Model.Scene" />
+  }
+  <div class="account-split__panel">
+    @if (Model.IsDone)
+    {
+      <h1>@Text["DoneHeading"]</h1>
+      <p class="account-split__lead">@Text["DoneLead"]</p>
+      <p><a button-variant="Secondary" button-size="Large" href="/movers/">@Text["DoneLink"]</a></p>
+    }
+    else if (!Model.IsValid)
+    {
+      <h1>@Text["ExpiredHeading"]</h1>
+      <p class="account-split__lead">@Text["ExpiredLead", Model.ExpiryDays]</p>
+      <p><a button-variant="Primary" button-size="Large" href="@AccountPaths.Newsletter">@Text["NewLink"]</a></p>
+    }
+    else
+    {
+      <h1>@Text["Heading"]</h1>
+      <p class="account-split__lead">@Text["Lead"]</p>
+      <form class="account-form" method="post" asp-antiforgery="true" action="@Model.FormAddress">
+        <button type="submit" button-variant="Primary" button-size="Large">@Text["Submit"]</button>
+      </form>
+    }
+  </div>
+</div>

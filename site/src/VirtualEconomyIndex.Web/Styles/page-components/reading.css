@@ -1,0 +1,439 @@
+/*
+  Reading (design document section 4.8): the pages that are read. One column in reading width in the middle of the page, set
+  larger than the interface; tables, graphs and tiles step out of it to both sides.
+*/
+
+.article-layout,
+.page__main:has(> .prose) {
+  --reading-width: var(--container-prose);
+  --reading-wide: 60rem;
+}
+
+.article-layout > * {
+  width: 100%;
+  max-width: var(--reading-width);
+  margin-inline: auto;
+}
+
+/* The quiet line of author and dates belongs to the opening above it. */
+.article-layout__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 calc(var(--spacing) * 4);
+  padding-block-start: calc(var(--spacing) * 6);
+  color: var(--color-ink-muted);
+  font-size: var(--text-data);
+  line-height: 1.5rem;
+}
+
+.article-layout__portrait {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+.article-layout__author {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The text. */
+.article-layout > .prose,
+.page__main > .prose {
+  max-width: none;
+  padding-block-start: calc(var(--spacing) * 10);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.page-header + .prose.prose {
+  margin-block-start: calc(var(--spacing) * 6);
+  padding-block-start: 0;
+}
+
+.prose > :first-child:first-child {
+  margin-block-start: 0;
+}
+
+.article-layout > .prose > *,
+.page__main > .prose > * {
+  max-width: var(--reading-width);
+  margin-inline: auto;
+}
+
+.prose > p {
+  margin-block: 1.25em;
+}
+
+:is(.prose, .prose > section) > h2 {
+  margin-block: calc(var(--spacing) * 16) calc(var(--spacing) * 4);
+  text-wrap: balance;
+  scroll-margin-block-start: calc(var(--spacing) * 20);
+}
+
+.prose > h3 {
+  margin-block: calc(var(--spacing) * 10) calc(var(--spacing) * 2);
+}
+
+/* A link is ink with a line in the accent colour, so that a paragraph with many links stays calm. */
+.prose :is(p, li, td) > a {
+  color: inherit;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.2em;
+}
+
+/* Everything that is looked at instead of read is wider than the text. */
+.prose > :is(table, figure, div, section, aside, .prose__table-scroll) {
+  max-width: var(--reading-wide);
+  margin-block: calc(var(--spacing) * 10);
+}
+
+/* What the numbers are and where they come from stands right below them. */
+.prose > :is(table, figure, div, section, .data-table__all-columns) + p:has(> small:only-child) {
+  max-width: var(--reading-wide);
+  color: var(--color-ink-muted);
+}
+
+.prose > .data-table__all-columns {
+  max-width: var(--reading-wide);
+  margin-block-start: calc(var(--spacing) * -7);
+}
+
+.prose > :is(table, figure, div, section) + p:has(> small:only-child) {
+  margin-block-start: calc(var(--spacing) * -7);
+}
+
+.prose > p > small:only-child {
+  display: block;
+  font-size: var(--text-label);
+  line-height: 1.5;
+}
+
+/* Tables in the text: large figures, quiet lines, the first column in full ink. */
+.prose > table:not(.data-table) {
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.prose > table:not(.data-table) :is(th, td) {
+  padding-block: calc(var(--spacing) * 4);
+}
+
+.prose > table:not(.data-table) td:first-child {
+  font-weight: 600;
+}
+
+.prose .align-end {
+  text-align: end;
+}
+
+.prose .align-center {
+  text-align: center;
+}
+
+.prose .data-table {
+  margin-block: 0;
+  font-size: 1rem;
+}
+
+.prose .data-table :is(td, tbody th) {
+  height: 56px;
+}
+
+.article-contents summary,
+.article-layout__sources summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  border-block: var(--border-width) solid var(--color-border);
+  cursor: pointer;
+  list-style: none;
+}
+
+.article-contents {
+  padding-block-start: calc(var(--spacing) * 8);
+}
+
+.article-layout summary::-webkit-details-marker {
+  display: none;
+}
+
+.article-contents summary::after,
+.article-layout__sources summary::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-end: calc(var(--spacing) * 1);
+  border: solid var(--color-ink-secondary);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition: rotate var(--duration-base) var(--ease-standard);
+}
+
+.article-contents details[open] summary::after,
+.article-layout__sources details[open] summary::after {
+  rotate: 225deg;
+}
+
+.article-contents__title,
+.article-layout__sources h2 {
+  font-size: var(--text-body);
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.article-contents__list,
+.article-layout__links {
+  margin: 0;
+  padding: calc(var(--spacing) * 3) 0;
+  list-style: none;
+}
+
+.article-contents__link,
+.article-layout__links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink-secondary);
+  text-decoration: none;
+}
+
+.article-layout__related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  padding-block-start: calc(var(--spacing) * 8);
+}
+
+.article-layout__action {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: calc(var(--spacing) * 6);
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.article-layout__sources {
+  padding-block-start: calc(var(--spacing) * 12);
+}
+
+.article-layout__sources summary {
+  border-block-end: 0;
+}
+
+:is(.article-layout__author, .article-contents__link, .article-layout__links a, .article-layout__action, .article-layout summary):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  :is(.article-layout__author, .article-contents__link, .article-layout__links a):hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+@media (width >= 48rem) {
+  .article-layout > .prose,
+  .page__main > .prose {
+    font-size: 1.1875rem;
+    line-height: 1.7;
+  }
+
+  :is(.prose, .prose > section) > h2 {
+    margin-block: calc(var(--spacing) * 20) calc(var(--spacing) * 5);
+    font-size: 2.25rem;
+    line-height: 1.15;
+  }
+}
+
+/* A stage without a graph gives its height to the picture. */
+@media (width >= 48rem) {
+  .item-stage:has(~ :is(.article-layout, .glossary-term, .prose)):not(:has(.stage-graph)) .item-stage__image {
+    inset-block: calc(var(--spacing) * 10);
+    width: 46%;
+  }
+}
+
+.item-stage:has(+ .prose) {
+  min-height: 26rem;
+}
+
+.item-stage:has(~ :is(.article-layout, .glossary-term, .prose)):not(:has(.stage-graph)) .item-stage__image {
+  margin-block-end: 0;
+}
+
+.item-stage + .article-layout {
+  margin-block: 0;
+}
+
+/* Below the text: what to look at and read next, in the width of the page. */
+.article-layout ~ .item-grid-section > .item-grid-section__heading {
+  margin-block: calc(var(--spacing) * 16) calc(var(--spacing) * 6);
+  color: var(--color-ink);
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+@media (width >= 48rem) {
+  .article-layout ~ .item-grid-section > .item-grid-section__heading {
+    margin-block-start: calc(var(--spacing) * 26);
+    font-size: 2.75rem;
+  }
+}
+
+/* The overviews: the links to the games stand below the title, at reading size. */
+.item-stage:has(~ .text-group) .item-stage__foot,
+.item-stage:has(~ .text-group) .item-stage__actions {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.item-stage:has(~ .text-group) .item-stage__actions {
+  width: 100%;
+}
+
+.item-stage:has(~ .text-group) .item-stage__foot > div:first-child {
+  display: none;
+}
+
+.item-stage:has(~ .text-group) .item-stage__actions .choice-control {
+  margin-inline-start: calc(var(--spacing) * -3.5);
+}
+
+.item-stage:has(~ .text-group) .choice-control__link {
+  font-size: 1.125rem;
+}
+
+@media (width >= 48rem) {
+  .item-stage:has(~ .text-group) {
+    min-height: 34rem;
+  }
+
+  .item-stage:has(~ .text-group) .item-stage__foot {
+    max-width: 44%;
+    margin-block-start: calc(var(--spacing) * 6);
+  }
+
+  .item-stage:has(~ .text-group) .choice-control__list {
+    flex-wrap: wrap;
+  }
+
+  .article-contents {
+    display: none;
+  }
+}
+
+.text-group {
+  scroll-margin-block-start: calc(var(--spacing) * 16);
+}
+
+.item-stage ~ .page-section.page-section {
+  margin-block-start: calc(var(--spacing) * 16);
+}
+
+/* The list of articles: the pictures are in the tiles, so the page opens with its name only. */
+.learn-hub__title {
+  margin-block: calc(var(--spacing) * 6) 0;
+  font-size: clamp(2.25rem, 9vw, 4rem);
+  line-height: 1.02;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.learn-hub__title + .page-section.page-section {
+  margin-block-start: 0;
+}
+
+/* Terms: the picture of the word and the word. */
+.term-list.term-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  margin: calc(var(--spacing) * 6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width < 48rem) {
+  .article-links .term-list.term-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.term-list .term-list__link {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-height: 56px;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: 1.25;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.term-list__picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-large);
+  background: var(--color-tint-stage);
+}
+
+.term-list__picture .item-image {
+  width: 2.75rem;
+  height: 2.75rem;
+  background: transparent;
+  object-fit: contain;
+}
+
+.term-list__link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-medium);
+}
+
+@media (hover: hover) {
+  .term-list__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+@media (width >= 48rem) {
+  .term-list.term-list {
+    grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr));
+    gap: calc(var(--spacing) * 3) calc(var(--spacing) * 8);
+  }
+
+  .term-list__picture {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .term-list__picture .item-image {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}
+
+/* A term: the definition is on the stage, the text stands in the reading column. */
+.glossary-term.glossary-term > section {
+  max-width: var(--container-prose);
+}

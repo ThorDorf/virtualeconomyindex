@@ -1,0 +1,36 @@
+@model VirtualEconomyIndex.Web.Pages.Items.Provenance.ContainedInModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Provenance.ContainedInSection> Text
+<require-style name="item-facts" />
+<section class="page-section" aria-labelledby="contained-in-heading">
+  <h2 id="contained-in-heading">@Text["Heading"]</h2>
+  <ul class="found-in">
+    @foreach (var card in Model.Cards)
+    {
+      <li class="found-in__card">
+        @if (card.ImageKey is not null)
+        {
+          <span class="found-in__picture"><item-image image-key="@card.ImageKey" alt="" size="128" /></span>
+        }
+        else if (card.IsIndex)
+        {
+          <span class="found-in__picture"><svg viewBox="0 0 64 32" aria-hidden="true" focusable="false"><path d="M2 26 C10 20 14 24 20 18 S30 20 36 12 S48 16 62 4" /></svg></span>
+        }
+        <span class="found-in__text">
+          @if (card.Path is null)
+          {
+            <span class="found-in__name">@card.Name</span>
+          }
+          else
+          {
+            <a class="found-in__name" href="@card.Path">@card.Name</a>
+          }
+          <span class="found-in__note">@card.Note</span>
+        </span>
+      </li>
+    }
+  </ul>
+  @if (Model.MethodologyPath is not null)
+  {
+    <p class="found-in__method">@Text["ChanceNote"] <a href="@Model.MethodologyPath">@Text["HowWeCalculate"]</a></p>
+  }
+</section>

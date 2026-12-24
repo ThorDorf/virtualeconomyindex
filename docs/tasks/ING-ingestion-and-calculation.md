@@ -116,6 +116,11 @@ No task in this file needs a `read-model:` capability: jobs write the tables tha
 | ING-058 | Index-state rules: marketplace profile and comparison pages | 1 | none |
 | ING-059 | ByMykel catalogue: merge records that share a market hash name | 0 | none |
 | ING-060 | Connector contract: complete snapshots prepared over several steps | 1 | `contract:ISnapshotPreparingConnector` |
+| ING-069 | Imported history: scaled to our own prices and without false jumps | 1 | `feature:history-smoothing` |
+| ING-070 | A missed daily close is made up for the same day | 1 | `feature:late-daily-close` |
+| ING-071 | One far-off listing never sets a price | 1 | `feature:outlier-protection` |
+| ING-072 | A game shows itself once its prices are good | 1 | `job:GameReleaseJob` |
+| ING-073 | Index closes that stay provisional after a real large move | 1 | none |
 
 What can run at the same time: the connector and source-client tasks ING-005 to ING-014, ING-051 and ING-056 (each owns only its own folder, test folder and fragment); the pipeline parts ING-016, ING-017 and ING-018; and every job task whose dependencies are done, because each job owns its own folder under `Worker/Jobs/`, its test folder and its fragment. Four jobs are built by two or three tasks in separate folders, in sequence: `CatalogueImportJob` (ING-020, ING-021), `ReferencePriceJob` (ING-030, ING-031), `IndexStateEvaluationJob` (ING-040, ING-050, ING-058) and the index definitions that plug into ING-035 (ING-037 to ING-039).
 
@@ -541,6 +546,10 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 **Goal.** DMarket's best ask and best bid per title arrive through signed requests, one full pass every 30 minutes.
 
 **Source facts.** Base `https://api.dmarket.com` (verified 2026-12-16 at https://docs.dmarket.com/v1/swagger.html). Best prices: `/marketplace-api/v1/market-depth` is announced as the replacement of `/price-aggregator/v1/aggregated-prices`; method, parameters, batch size and response fields are unverified. Game identifier `a8db` for Counter-Strike 2 is unverified. Limit: not published. Our limiter: 1 request per second; one full pass every 1800 seconds, spread over several `/jobs/run` steps (about 45 requests per step). Risk class 2. `ConnectorCapabilities(ReturnsCompleteSnapshot: false, RequiresItemList: true)` if the endpoint takes a list of titles; if the Swagger file shows the endpoint pages through all titles without a list, use `(true, false)` and record it.
+
+**Affiliate programme.** The owner's referral link is `https://dmarket.com?ref=8QMeTuYrAY`. The connector always sets a listing URL that has a query string, and `WebsiteUrl` gets one too (for example `https://dmarket.com/ingame-items/item-list/csgo-skins?gameId=a8db`; verify it opens), so the fragment can set `Marketplaces:DMarket:AffiliateEnabled` true and `AffiliateUrlTemplate` `{listingUrl}&ref=8QMeTuYrAY`. Terms read on 2026-12-21 at https://dmarket.com/terms-of-use/affiliate-program: 20 percent of DMarket's revenue on a trade, the visitor must log in within 7 days, paid to the DMarket balance.
+
+**Endpoint notes (read 2026-12-21).** DMarket's own posts disagree about the replacement of `/price-aggregator/v1/aggregated-prices`: https://dmarket.com/blog/new-endpoint-on-dmarket (2025-06-27) names `/marketplace-api/v1/market-depth`, the later https://dmarket.com/blog/dmarket-public-api-updates/ names `/marketplace-api/v1/aggregated-prices`. The Swagger file decides.
 
 **Headers (verified).** `X-Api-Key`: public key, lowercase hexadecimal. `X-Sign-Date`: Unix seconds, at most 2 minutes old. `X-Request-Sign`: the text `dmar ed25519 ` followed by the hexadecimal Ed25519 signature of the string method + path with query + body + timestamp. Secrets: `Connectors__DMarket__ApiKey` (public key) and `Connectors__DMarket__ApiSecret` (secret key); never in the fragment, fixtures or logs.
 
@@ -1369,7 +1378,7 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 **Goal.** Changed pages are announced to IndexNow every 15 minutes, at most once per page per day, and marked only after the service accepted them.
 
 **Steps.**
-1. Rule 3 files. Fragment: `Jobs:IndexNowSubmissionJob` with `IntervalSeconds` 900; `IndexNow` with `Enabled` false, `Endpoint` `https://api.indexnow.org/indexnow`, `Host` `virtualeconomyindex.com`, `MaximumUrlsPerRequest` 10000. The key arrives as `IndexNow__Key` and is never in the fragment.
+1. Rule 3 files. Fragment: `Jobs:IndexNowSubmissionJob` with `IntervalSeconds` 900; `IndexNow` with `Enabled` false, `Endpoint` `https://api.indexnow.org/indexnow`, `Host` `virtualeconomyindex.com`, `MaximumUrlsPerRequest` 10000. Changed 2026-12-23: the key is in the fragment, the switch is on, and only `IndexNow:LiveDatabaseName` submits (architecture section 8).
 2. Run: when `Enabled` is false or the key is empty return `JobStepResult.Completed(0, 0, "disabled")`. Select rows with `content_changed_at_utc` later than `index_now_submitted_at_utc` (or never submitted), not submitted since 00:00 today, and either `state` `Indexable`, or `state` `NoIndex` with a non-null `released_at_utc` (a page that returned to `NoIndex`). Oldest change first, at most `MaximumUrlsPerRequest`.
 3. One `POST` with JSON `host`, `key`, `keyLocation` (`https://<Host>/<key>.txt`) and `urlList` (absolute URLs), through a named `HttpClient` `IndexNow` with a 30-second timeout and no retry handler.
 4. Status 200 or 202: set `index_now_submitted_at_utc` = now for the batch. Status 429: write nothing, return `FailedCount` 1 (the next tick retries). Status 403 or 422: log at `Error` "IndexNow rejected the key file" and throw. Other statuses: throw. The key is never logged.
@@ -1728,6 +1737,8 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/GameUpdateMonitorJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.GameUpdateMonitorJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/GameUpdateMonitorJob/`
 - Read first: `docs/06-architecture.md` sections 4.2 (rows `GameUpdateMonitorJob`, `IndexCalculationJob`) and 8 (`GameUpdates:*`); `docs/07-data-model.md` sections 2.4 (`game_updates`), 2.3 (`index_values`) and 2.5 (`notification_outbox`); `docs/04-traffic-growth-and-retention-playbook.md` section 3.5; this file, "Rules for every task in this file"
 
+**State on 2026-12-22.** Only the reader of the feed exists (ING-056). Missing: the job.
+
 **Goal.** A new official game update, or a sharp index move, is recorded within 5 minutes, starts event mode, speeds up the indicative index and tells the owner once.
 
 **Steps.**
@@ -1881,11 +1892,11 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 **Goal.** Every registered `ISourceHistoryClient` is imported into `source_price_daily` and `source_sales_statistics` in 45-second steps, cohort pages first, so pages have history from launch day.
 
 **Steps.**
-1. Rule 3 files. Fragment: `Jobs:SourceHistoryImportJob` with `Enabled` true, `IntervalSeconds` 300, `RunAtStartup` true; `SourceHistoryImport` with `StatisticsRefreshHours` 6, `SeriesRefreshDays` 7, `VariantsPerStep` 50.
+1. Rule 3 files. Fragment: `Jobs:SourceHistoryImportJob` with `Enabled` true, `IntervalSeconds` 300, `RunAtStartup` true; `SourceHistoryImport` with `StatisticsRefreshHours` 6, `SeriesRefreshDays` 30, `VariantsPerStep` 50. Also set `Jobs:SourceHistoryImportJob:TimeoutSeconds` 45, so that a long import returns to the back of the runner's queue after each step and never holds a whole call.
 2. Step A, window statistics: for each client, at most once per `StatisticsRefreshHours`, call `GetWindowStatisticsAsync`, map names to variants with `GetVariantIdentifiersAsync`, and upsert. Log matched and unmatched counts.
-3. Step B, daily series: for each client with `SupportsPerItemSeries`, walk variants in this order and save the position in `SavedState` per client: variants of pages in the open cohort, then the next cohort (lowest `release_priority` first), then all other variants by `market_capitalisation` descending. A variant is skipped when its series from that source was imported less than `SeriesRefreshDays` ago. Each client is limited by its own rate limiter (ING-003), so a slow source never blocks a fast one: run clients one after the other within the step and stop at `context.DeadlineUtc`.
+3. Step B, daily series: for each client with `SupportsPerItemSeries`, walk variants in this order and save the position in `SavedState` per client: variants of pages in the open cohort, then the next cohort (both highest `release_priority` first, as in the data model), then all other variants by `market_capitalisation` descending. A variant is skipped when its series from that source was imported less than `SeriesRefreshDays` ago. Each client is limited by its own rate limiter (ING-003). Fetch from all clients **at the same time** within the step (one task per client) and write their results one after the other through one database context: the Steam client may send one request per 12 seconds, so clients that run in turn would let Steam use the whole step and CSFloat would never start. Before waiting for a permit that cannot be granted before `context.DeadlineUtc`, a client's task ends and keeps its position. A variant whose first import succeeded is refreshed only after every variant has been imported once.
 4. A `ConnectorPausedException` or a 404 for one variant skips that variant (logged) and continues; any other exception fails the step (rule 13 d).
-5. Rule 13 tests, plus: cohort variants are imported before others; a paused source does not stop another source; a second run within `SeriesRefreshDays` makes no request.
+5. Rule 13 tests, plus: cohort variants are imported before others; a paused source does not stop another source; a second run within `SeriesRefreshDays` makes no request; a client that waits on its limiter does not delay the other client (stub client with a delay, both make progress in one step).
 
 **Acceptance.**
 - [ ] No request is sent from a test (stub clients only).
@@ -2014,3 +2025,182 @@ Every connector task (ING-005 to ING-014) follows these steps in this order; the
 - [ ] Rule 9 commands pass.
 
 **Out of scope.** Changing ING-035's formula.
+
+### ING-068 Steam Community Market live price from the price overview endpoint
+
+- Phase: 0
+- Size: M
+- Model: standard
+- Provides: connector:SteamCommunityMarketPriceOverview
+- Depends on: ING-014, ING-063
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Ingestion/Connectors/SteamCommunityMarket/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.SteamCommunityMarket.json`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/Connectors/SteamCommunityMarket/`
+- Read first: `docs/08-data-sources-and-compliance.md` section 2.10; `docs/01-decisions.md` DATA-4, DATA-7, PROD-2; `docs/tasks/done/ING-014.md`; `docs/tasks/done/ING-063.md`; this file, "Rules for every task in this file" and "Connector procedure"
+
+**Goal.** The most valuable Counter-Strike 2 variants have a live Steam price. The endpoint of ING-014, `market/search/render`, answers 404 since December 2026 (seen on 2026-12-16, and reported on 2026-12-10 at https://github.com/St0pfen/Steam-Market-REST-API-server/issues/30, which also reports that the price overview endpoint still works).
+
+**Source facts.** `GET https://steamcommunity.com/market/priceoverview/?appid=730&currency=1&market_hash_name=<name>`. Undocumented, public, no login (allowed by DATA-4). One item per call. Believed answer: `{ "success": true, "lowest_price": "$1,234.56", "volume": "1,234", "median_price": "$1,230.00" }`; `lowest_price` or `volume` can be missing. Community reports put the limit near 20 requests per minute per address, shared with the history client of ING-063 (5 per minute), so this client sends at most 10 per minute.
+
+**Steps.**
+1. Replace the search crawl: `ConnectorCapabilities(ReturnsCompleteSnapshot: false, RequiresItemList: true)`; one request per name of `context.RequestedMarketHashNames`, starting after `context.ResumeCursor`. The cursor is `<index of the last completed name>|<pass start, ISO 8601>`; keep the `done|<pass start>` behaviour of ING-014.
+2. Parser: remove the leading `$` and the thousands separators and parse with the invariant culture. Any other currency sign or format is a parse failure, counted and skipped, never guessed. `lowest_price` to `LowestPrice`, `CurrencyCode` `USD`, `Quantity` null (`volume` is sales in 24 hours, not listings). `success` false skips the name; the stored price stays. A skipped name still moves the cursor, so it can never hold up a pass. `success` true without `lowest_price` means nothing is listed, and stores a null price. Status 500 with `success` false is an unknown name: it is skipped and never retried.
+3. Fragment: `Enabled` **true**, `RateLimit` 1 token per 6 seconds, `MaximumItemsPerCycle` 200, `PollingIntervalSeconds` 14400 (at about 7 requests a step, 500 names take longer than the 6 hours of PROD-5), `Backoff:InitialPauseSeconds` 1800, `IncludeInReferencePrice` true (PROD-2), `Jobs:ConnectorPollingJob:SteamCommunityMarket` `IntervalSeconds` 300 and `TimeoutSeconds` 45. Remove `PageSize`. Delete the search parser, its classes and its fixtures.
+4. Fixtures by C3, built by hand from the shape above when the host cannot be reached; say so in the completion note.
+5. Tests: dollar text with and without thousands separators; a euro text is rejected; a missing `lowest_price` gives a null price; a failed or unreadable answer is skipped and the pass moves on; unknown names cause no retry; the pass resumes after the cursor; a finished pass sends nothing until the interval has passed; HTTP 429 ends the run and keeps the cursor; no cookie is ever sent.
+
+**Acceptance.**
+- [ ] No reference to `search/render` remains in the folder outside the README's history note.
+- [ ] No request is sent from a test.
+- [ ] Rule 9 commands pass.
+
+**Out of scope.** Daily history (ING-063). `itemordershistogram`, `pricehistory`, inventory calls and any logged-in endpoint.
+
+## Added on 2026-12-22
+
+What was built without a task of its own, and the gaps that are known.
+
+### ING-069 Imported history: scaled to our own prices and without false jumps
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: feature:history-smoothing
+- Depends on: ING-062, ING-063, ING-064, ING-066
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/HistoryBackcastJob/HistoryBackcastSeries.cs`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/HistoryBackcastJob/HistoryBackcastSeriesTests.cs`
+- Read first: `docs/01-decisions.md` DATA; tasks ING-062 to ING-066
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. The graph of an item goes back further than our own prices, and a single odd sale does not look like a crash.
+
+**Steps.**
+1. A day is the median of the days around it, over more days for a source of averages.
+2. The series is scaled to our own first close; a source far from it gives way to the next.
+3. The averages of a game's own exchange keep every move and are not scaled.
+
+**Acceptance.**
+- [ ] The recorded series of a sticker has no false jump.
+- [ ] A second run changes no row, and an archive row never changes.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Naming the source under the graph (WEB-059).
+
+### ING-070 A missed daily close is made up for the same day
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: feature:late-daily-close
+- Depends on: ING-036, ING-037
+- Locks: none
+- Owned paths: `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/IndexDailyCloseJob/IndexDailyCloseJobIntegrationTests.cs`
+- Read first: `docs/06-architecture.md` (jobs); task ING-036
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. When the site was down in the morning, the day still gets its index value.
+
+**Steps.**
+1. After the morning window the job writes a close that is missing and leaves an existing one alone.
+2. The daily prices of that day are made up for in the same way, and the listing counts of the day stay current.
+
+**Acceptance.**
+- [ ] Before the window the job writes nothing; after it a missing close is written once.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Closes that stay provisional (ING-073).
+
+### ING-071 One far-off listing never sets a price
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: feature:outlier-protection
+- Depends on: calculator:ReferencePrice, ING-030
+- Locks: none
+- Owned paths: `site/tests/VirtualEconomyIndex.Domain.Tests/Pricing/ReferencePriceCalculation/ReferencePriceCalculatorTests.cs`
+- Read first: `docs/01-decisions.md` DATA; task ING-030
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. A single listing at a fantasy price no longer becomes the price of an item.
+
+**Steps.**
+1. Of two asks more than three times apart the lower one counts; an ask below the last close is never refused.
+2. Only a price that two marketplaces agree on may refuse new observations.
+
+**Acceptance.**
+- [ ] One ask far above the last close gives no price.
+- [ ] Two asks that agree outweigh the last close.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Prices of games with one official exchange.
+
+### ING-072 A game shows itself once its prices are good
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:GameReleaseJob
+- Depends on: read-model:GameListQuery, ING-030, ING-040
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/GameReleaseJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.GameReleaseJob.json`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/GameReleaseJob/`
+- Read first: `docs/expansion/how-to-add-a-game.md`
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. A new game appears without a new build: a job checks its prices and switches it on.
+
+**Steps.**
+1. Per game the settings name how many items need a fresh price and a few known items with a plausible range.
+2. The job shows the game when all of that is true.
+
+**Acceptance.**
+- [ ] A game stays hidden while a check fails, and once shown it stays shown.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Hiding a game again.
+
+### ING-073 Index closes that stay provisional after a real large move
+
+- Phase: 1
+- Size: M
+- Model: senior
+- Provides: none
+- Depends on: ING-036, ING-037
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/IndexDailyCloseJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.IndexDailyCloseJob.json`
+- Read first: `docs/01-decisions.md` (indexes); `docs/06-architecture.md` (jobs); tasks ING-036 and ING-070
+
+**Goal.** Added 2026-12-22 (project manager). A close is final only when it lies within 8 percent of the last final close (`QualityGate:MaximumAbsoluteDailyChangePercent`). After a real larger move no later close can ever become final again. There must be a way to accept such a move. **The project manager decides the rule before anyone starts**: for example an owner action, or acceptance when several closes in a row agree.
+
+**Steps.**
+1. Write the decided rule into the settings and the job.
+2. The owner status page names every index whose close has been provisional for more than a day.
+3. Tests: a real move, a single wrong day, a repeated run.
+
+**Acceptance.**
+- [ ] After a real move of 12 percent the closes become final again by the decided rule.
+- [ ] One wrong day never becomes final by itself.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Changing the limit of 8 percent.
+
+### ING-074 Collected history travels with a release
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: job:CollectedHistoryLoadJob
+- Depends on: ING-062, ING-064, ING-066, ING-069, TLS-021
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Worker/Jobs/CollectedHistoryLoadJob/`, `site/src/VirtualEconomyIndex.Worker/Configuration/Worker.CollectedHistoryLoadJob.json`, `site/src/VirtualEconomyIndex.Worker/Jobs/HistoryBackcastJob/`, `site/src/VirtualEconomyIndex.Ingestion/Configuration/Ingestion.CsFloatHistory.json`, `site/src/VirtualEconomyIndex.Ingestion/History/CsFloatHistory/README.md`, `site/tests/VirtualEconomyIndex.Ingestion.Tests/History/CsFloatHistory/`, `site/tests/VirtualEconomyIndex.Worker.Tests/Jobs/CollectedHistoryLoadJob/`, `infrastructure/collected_history.py`, `docs/tasks/ING-ingestion-and-calculation.md`, `docs/tasks/index.md`
+- Read first: `docs/01-decisions.md` DATA-5 and DATA-10; tasks ING-062 and ING-066
+
+**Goal.** Added 2026-12-23 (owner: "Why do we still only have a couple of days of data"). The sources give history one item at a time, so the server needs days to fill the graphs. The history is collected before a release, travels with it as files, and fills the graphs in the first job calls.
+
+**Steps.**
+1. `infrastructure/collected_history.py` writes the history that the import jobs collected in a local database into compressed files, one source per item, the best-known items first.
+2. The files go into `App_Data/collected-history` of the published site. They are never committed: the repository is public and holds no source's own series (DATA-5).
+3. `CollectedHistoryLoadJob` stores each batch as the import jobs do and draws its graphs at once, with the calculation of `HistoryBackcastJob`.
+4. A file whose game is not in the catalogue yet waits. Import jobs and this job pass what the other has stored.
+
+**Acceptance.**
+- [ ] Loading twice changes no row, and a step ends at its deadline and goes on where it stopped.
+- [ ] Without files the job does nothing.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** New history sources.

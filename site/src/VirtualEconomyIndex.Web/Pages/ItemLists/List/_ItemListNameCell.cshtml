@@ -1,0 +1,8 @@
+@model VirtualEconomyIndex.Web.Pages.ItemLists.List.ItemListNameCell
+<span class="flex items-center gap-3">
+  @if (!string.IsNullOrWhiteSpace(Model.ImageSourceUrl))
+  {
+    <item-image image-key="@Model.ImageSourceUrl" alt="" size="64" />
+  }
+  <a href="@Model.Url">@Model.Name</a>
+</span>

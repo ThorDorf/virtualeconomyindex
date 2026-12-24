@@ -1,0 +1,81 @@
+@page "/{gameSlug:game}/tools/steam-fee-calculator/"
+@model VirtualEconomyIndex.Web.Pages.Tools.SteamFeeCalculator.SteamFeeCalculatorModel
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Components.ChoiceControl
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@using VirtualEconomyIndex.Web.Pages.Tools.SteamFeeCalculator
+@inject IDisplayFormatter Formatter
+@inject IItemPictureColour PictureColour
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SteamFeeCalculatorModel> Text
+@{
+  Layout = "~/Pages/Tools/Shared/_ToolLayout.cshtml";
+  string Dollars(long cents) => Formatter.FormatPrice(cents / 100m);
+  string Rate(decimal percent) => percent.ToString("0.##", CultureInfo.InvariantCulture) + "%";
+  var answer = Model.Result is { } result
+    ? new ToolAnswer(
+      Text[Model.IsSellerAmount ? "BuyerPays" : "SellerReceives"].Value,
+      Dollars(Model.IsSellerAmount ? result.Split.BuyerPaysCents : result.Split.SellerReceivesCents),
+      [],
+      result.UnreachableBuyerPriceCents is { } entered ? Text["Unreachable", Dollars(entered), Dollars(result.Split.BuyerPaysCents)].Value
+        : Model.HighestBuyerPriceCents is { } highest ? Text["Highest", Dollars(highest)].Value : null)
+    : null;
+  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(PictureColour.GetHueStep(Model.Item?.Item.ImageSourceUrl), answer);
+  var modes = new List<ChoiceItem>
+  {
+    new(Text["ModeBuyerPays"].Value, Model.AddressOfMode(false), !Model.IsSellerAmount, "nofollow"),
+    new(Text["ModeSellerReceives"].Value, Model.AddressOfMode(true), Model.IsSellerAmount, "nofollow"),
+  };
+}
+@section Answer {
+  @if (answer is not null)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolAnswer.cshtml" model="answer" />
+  }
+  else
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolErrors.cshtml" />
+  }
+}
+@section Object {
+  @if (Model.Item is { } item)
+  {
+    <div id="tool-item" data-part>
+      <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="ToolPicture.Of(item)" />
+    </div>
+  }
+  <form class="tool-form" id="tool-form" method="get" data-enhance="calculator" data-part>
+    @if (Model.Item is not null)
+    {
+      <input type="hidden" name="@ToolItemPicker.ItemField" value="@Model.Item.Item.Slug">
+    }
+    @if (Model.IsSellerAmount)
+    {
+      <input type="hidden" name="@SteamFeeCalculatorModel.ModeField" value="@SteamFeeCalculatorModel.SellerReceivesMode">
+    }
+    <partial name="~/Pages/Tools/Shared/_ToolPrice.cshtml" model="Model.Price" />
+    <noscript><button class="item-stage__button" type="submit">@Text["Calculate"]</button></noscript>
+  </form>
+  <div id="tool-mode" data-part>
+    <vc:choice-control label="@Text["ModeLabel"].Value" items="modes" />
+  </div>
+}
+@section Results {
+  @if (Model.Result is { } split)
+  {
+    decimal Share(long cents) => cents * 100m / split.Split.BuyerPaysCents;
+    var rows = new ToolRows(
+      Text["RowsHeading", Dollars(split.Split.BuyerPaysCents)].Value,
+      [
+        new(Text["SellerLine"].Value, Dollars(split.Split.SellerReceivesCents), Share(split.Split.SellerReceivesCents)),
+        new(Text["SteamLine"].Value, Dollars(split.Split.SteamFeeCents), Share(split.Split.SteamFeeCents), Detail: Rate(Model.Rates.SteamFeePercent)),
+        new(Text["PublisherLine"].Value, Dollars(split.Split.PublisherFeeCents), Share(split.Split.PublisherFeeCents), Detail: Rate(Model.Rates.PublisherFeePercent)),
+      ]);
+    <partial name="~/Pages/Tools/Shared/_ToolRows.cshtml" model="rows" />
+    <p class="tool__note">@Text["WalletNote"]</p>
+  }
+}
+@section Strip {
+  <partial name="~/Pages/Tools/Shared/_ToolStrip.cshtml" model="Model.Strip" />
+}

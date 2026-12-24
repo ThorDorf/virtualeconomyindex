@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -29,6 +30,7 @@ public sealed class VariantModel(
     IPagePatternBuilder pagePatternBuilder,
     IImageAlternativeTextBuilder imageAlternativeTextBuilder,
     IProductNodeBuilder productNodeBuilder,
+    ShareCardLinks shareCardLinks,
     Features.Images.IItemImageUrlProvider imageUrlProvider,
     Components.Formatting.IDisplayFormatter formatter,
     IStringLocalizer<VariantModel> text,
@@ -37,9 +39,9 @@ public sealed class VariantModel(
 {
     public ItemPageBodyModel Body { get; private set; } = null!;
 
-    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string variantSlug, string? range, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string variantSlug, string? range, CancellationToken cancellationToken, [FromQuery(Name = ItemPageContextFactory.CompareParameter)] string? compare = null)
     {
-        if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
+        if (!ItemPageContextFactory.TryParseItemRange(range, out var chartRange))
         {
             return NotFound();
         }
@@ -57,6 +59,7 @@ public sealed class VariantModel(
             return NotFound();
         }
 
+        context = context with { Compare = compare };
         var item = context.Item;
         var variant = context.SelectedVariant;
         var path = ItemPageBodyBuilder.VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug);
@@ -66,6 +69,7 @@ public sealed class VariantModel(
             ["item"] = item.Item.Name,
             ["variant"] = variantPage.Variant.Label,
             ["gameTag"] = item.Game.ShortName,
+            ["wording"] = GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson),
             ["low"] = formatter.FormatPrice(lowest?.Amount ?? variant.ReferencePrice?.Amount),
             ["cheapestMarketplace"] = lowest?.MarketplaceName ?? text["CheapestMarketplaceFallback"].Value,
             ["marketplaceCount"] = variant.MarketplaceCount.ToString(CultureInfo.InvariantCulture),
@@ -81,14 +85,23 @@ public sealed class VariantModel(
         Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.Variant, values);
         Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.Variant, values);
 
-        // The canonical is the variant's own path, never the parent's (playbook 3.6, decision URL-2).
-        Metadata.CanonicalPath = path;
-        Metadata.IndexState = variantPage.IndexState;
+        // The canonical is the variant's own path (playbook 3.6, decision URL-2). The page of an only version repeats the item
+        // page, so it names that page, and says index like it: noindex beside the address of another page would contradict it.
+        var repeatsItemPage = item.Variants.Count == 1 && item.IndexState == IndexState.Indexable
+            && compare is null && variantPage.IndexState != IndexState.Hidden;
+        Metadata.CanonicalPath = repeatsItemPage ? ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug) : path;
+        Metadata.IndexState = repeatsItemPage ? IndexState.Indexable
+            : compare is null || variantPage.IndexState == IndexState.Hidden ? variantPage.IndexState
+            : IndexState.NoIndex;
         Metadata.Breadcrumb = BuildBreadcrumb(item.Breadcrumb, variantPage.Variant.Label);
         Metadata.CacheTags.Add(CacheTags.Item(item.Item.Identifier));
         Metadata.CacheTags.Add(CacheTags.Prices(item.Game.Identifier));
         Metadata.ContentModifiedAtUtc = Body.DataUpdatedAtUtc;
         Metadata.OpenGraph.ImageAlternativeText = imageAlternativeText;
+        if (variantPage.IndexState != IndexState.Hidden && variantPage.ReferencePrice is not null)
+        {
+            Metadata.OpenGraph.ImagePath = shareCardLinks.ForVariant(item.Game.Slug, item.Item.Slug, variant.Slug);
+        }
 
         // The price goes into the Product node only for an indexable page that has a current price (decision SEO-4).
         var hasCurrentPrice = lowest is not null;
@@ -102,7 +115,9 @@ public sealed class VariantModel(
             Path: path,
             CategoryTrail: [item.Game.Name, .. item.Breadcrumb.Skip(1).Select(entry => entry.Name)],
             Properties: item.Item.RarityName is null ? [] : [new KeyValuePair<string, string>(text["RarityProperty"].Value, item.Item.RarityName)],
-            LowestPrice: includePrice ? lowest!.Amount : null,
+
+            // An offer needs an international currency; a price in a game's own currency is not one.
+            LowestPrice: includePrice && formatter.PricesAreConvertible ? lowest!.Amount : null,
             HighestPrice: includePrice ? (context.Comparison?.Rows.Max(row => (decimal?)row.ListedAsk.Amount) ?? lowest!.Amount) : null,
             OfferCount: includePrice ? variant.TotalQuantity : 0);
         foreach (var node in productNodeBuilder.BuildForVariantPage(Metadata, facts))

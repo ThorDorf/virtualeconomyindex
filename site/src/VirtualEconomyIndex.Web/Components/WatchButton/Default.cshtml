@@ -1,0 +1,4 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model (string Path, string? Alias)
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.WatchButton.WatchButtonViewComponent> Text
+<button class="watch-button" type="button" data-watch="@Model.Path" data-watch-alias="@Model.Alias" aria-pressed="false"><icon name="star" size="20" /><span class="watch-button__label" data-watch-label>@Text["Watch"]</span></button>

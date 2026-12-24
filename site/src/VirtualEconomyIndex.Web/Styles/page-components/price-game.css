@@ -1,0 +1,630 @@
+/*
+  PriceGame: "Higher or lower". Two items on the colour of their picture fill the screen below the header, one above the other or,
+  on a wide screen, side by side. The asked price counts up, its half turns green or red, and the track moves one half on.
+*/
+
+.price-game {
+  --game-ink: #17171a;
+  --game-lightness: 0.85;
+  --game-right: oklch(0.82 0.19 150);
+  --game-wrong: oklch(0.7 0.19 25);
+  --game-mark-right: #0b7a3b;
+  --game-mark-wrong: #c8232c;
+  --game-bar: 52px;
+
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--game-bar) minmax(0, 1fr);
+  height: calc(100vh - 56px - var(--foot-inset, 0px));
+  height: calc(100svh - 56px - var(--foot-inset, 0px));
+  min-height: 19rem;
+}
+
+[data-theme="dark"] .price-game {
+  --game-lightness: 0.74;
+  --game-right: oklch(0.74 0.19 150);
+  --game-wrong: oklch(0.65 0.2 25);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] .price-game {
+    --game-lightness: 0.74;
+    --game-right: oklch(0.74 0.19 150);
+    --game-wrong: oklch(0.65 0.2 25);
+  }
+}
+
+[data-change-palette="blue-orange"] .price-game {
+  --game-right: #56b4e9;
+  --game-wrong: #f0883e;
+  --game-mark-right: #005f99;
+  --game-mark-wrong: #a84300;
+}
+
+/* Without the script every question is a page: it answers taps at once, without fading over from the last one. */
+@view-transition {
+  navigation: none;
+}
+
+/* The halves reach the edges of the screen. */
+.page:has(.price-game) {
+  max-width: none;
+  padding-inline: 0;
+}
+
+/* The cookie choice lies over the foot of the page, where the answers are, until it is made. */
+body:has(.consent-banner:not([hidden])) .price-game {
+  height: calc(100svh - 56px - 9.5rem);
+}
+
+.price-game__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 16px;
+}
+
+.price-game__heading,
+.price-game__rival {
+  margin: 0;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+/* The result to beat takes the place of the title. */
+.price-game__heading:has(+ .price-game__rival),
+.price-game__of {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.price-game__marks {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.price-game__mark {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentcolor;
+  opacity: 0.4;
+}
+
+.price-game__mark--now {
+  box-shadow: inset 0 0 0 2.5px currentcolor;
+  opacity: 1;
+}
+
+.price-game__mark--right,
+.price-game__mark--wrong {
+  background: var(--game-mark-right);
+  box-shadow: none;
+  color: #fff;
+  opacity: 1;
+}
+
+.price-game__mark--wrong {
+  background: var(--game-mark-wrong);
+}
+
+.price-game__mark svg * {
+  stroke-width: 3.5;
+}
+
+.price-game__mark svg {
+  width: 11px;
+  height: 11px;
+}
+
+.price-game__mark--newest {
+  animation: price-game-pop 380ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.price-game__stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.price-game__track {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.price-game__track--moving {
+  transform: translateY(-50%);
+  transition: transform 500ms cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+.price-game__track--to-result {
+  transform: translateY(-100%);
+}
+
+/* The question about tomorrow waits for its script, also on a page that only borrows the game. */
+.price-game [hidden] {
+  display: none !important;
+}
+
+.price-game__panel {
+  flex: 0 0 50%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto 60px;
+  justify-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 16px 14px;
+  overflow: hidden;
+  background: oklch(var(--game-lightness) 0.105 var(--tint-hue));
+  color: var(--game-ink);
+  text-align: center;
+  transition: background-color 200ms;
+}
+
+.price-game__track--moving .price-game__panel {
+  transition-duration: 500ms;
+}
+
+.price-game__panel--right {
+  background: var(--game-right);
+}
+
+.price-game__panel--wrong {
+  background: var(--game-wrong);
+}
+
+.price-game__panel--right .price-game__picture {
+  animation: price-game-hop 450ms ease-out;
+}
+
+.price-game__panel--wrong .price-game__picture {
+  animation: price-game-shake 400ms ease-out;
+}
+
+/* Without the script the next page says it: the half that was asked starts in green or red and takes its own colour again. */
+.price-game__panel--was-right {
+  animation: price-game-was-right 1.6s ease-in;
+}
+
+.price-game__panel--was-wrong {
+  animation: price-game-was-wrong 1.6s ease-in;
+}
+
+.price-game__picture {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: 100%;
+  min-height: 0;
+  filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.26));
+}
+
+.price-game__name {
+  margin: 8px 0 0;
+  color: inherit;
+  font-size: clamp(1.375rem, 2.9vw, 2.625rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.price-game__kind {
+  margin: 2px 0 0;
+  font-size: clamp(0.875rem, 1.2vw, 1.0625rem);
+  line-height: 1.4;
+}
+
+.price-game__answer {
+  align-self: end;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 52px;
+}
+
+.price-game__price {
+  margin: 0;
+  font-size: clamp(2.375rem, 5vw, 4.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+.price-game__price--long {
+  font-size: clamp(1.75rem, 3.4vw, 3.25rem);
+}
+
+.price-game__choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: min(100%, 440px);
+  margin: 0;
+}
+
+.price-game__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  box-sizing: border-box;
+  height: 52px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--game-ink);
+  color: #fff;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 160ms, background-color 160ms;
+}
+
+.price-game__button svg {
+  width: 15px;
+  height: 15px;
+  fill: currentcolor;
+}
+
+.price-game__button:active {
+  transform: scale(0.96);
+}
+
+.price-game__button:focus-visible {
+  outline: 3px solid var(--game-ink);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .price-game__choices .price-game__button:hover {
+    background: #3a3a41;
+  }
+}
+
+.price-game__result {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  display: grid;
+  align-content: safe center;
+  gap: 28px;
+  min-width: 0;
+  padding: 12px 16px 20px;
+  overflow: auto;
+  background: var(--color-canvas);
+}
+
+.price-game__score {
+  text-align: center;
+}
+
+.price-game__score h2 {
+  margin: 0;
+  font-size: clamp(6.5rem, 17vw, 15.5rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+  outline: none;
+}
+
+.price-game__score small {
+  /* The space before it has the size of the score. */
+  margin-inline-start: -0.5em;
+  color: var(--color-ink-secondary);
+  font-size: 0.24em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.price-game__score p {
+  margin: 16px 0 20px;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.price-game__actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.price-game__actions form {
+  margin: 0;
+}
+
+.price-game__actions .price-game__button {
+  min-width: 108px;
+  padding-inline: 26px;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.price-game__actions .price-game__button--quiet {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.price-game__result :focus-visible {
+  outline-color: var(--color-focus);
+}
+
+.price-game__played {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px 8px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.price-game__played li {
+  animation: price-game-arrive 350ms ease-out backwards;
+}
+
+.price-game__played li:nth-child(n + 4) { animation-delay: 120ms; }
+.price-game__played li:nth-child(n + 7) { animation-delay: 240ms; }
+
+.price-game__tile {
+  display: block;
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+
+.price-game__tile-ground {
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  aspect-ratio: 1;
+  margin-block-end: 6px;
+  padding: 8%;
+  border-radius: 14px;
+  background: oklch(var(--game-lightness) 0.105 var(--tint-hue));
+  transition: transform 160ms;
+}
+
+.price-game__tile .price-game__picture {
+  filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.25));
+}
+
+.price-game__tile .price-game__mark {
+  position: absolute;
+  inset: -4px -4px auto auto;
+  width: 22px;
+  height: 22px;
+  box-shadow: 0 0 0 2.5px var(--color-canvas);
+}
+
+.price-game__tile .price-game__mark svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (hover: hover) {
+  .price-game__tile:hover {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .price-game__tile:hover .price-game__tile-ground {
+    transform: scale(1.04);
+  }
+}
+
+.price-game__date {
+  margin: 16px 0 0;
+  color: var(--color-ink-secondary);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.price-game-more {
+  box-sizing: border-box;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: calc(var(--spacing) * 5);
+}
+
+.price-game-more > nav {
+  padding-block-start: calc(var(--spacing) * 12);
+}
+
+/* Wider than high: the halves stand side by side and the bar floats on their colours. */
+@media (min-aspect-ratio: 1/1) {
+  .price-game {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .price-game__bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 72px;
+    padding-inline: 32px;
+    color: var(--game-ink);
+    pointer-events: none;
+  }
+
+  .price-game__bar--result {
+    color: var(--color-ink);
+  }
+
+  .price-game__heading,
+  .price-game__rival {
+    font-size: 1.1875rem;
+  }
+
+  .price-game__of {
+    position: static;
+    clip-path: none;
+  }
+
+  .price-game__marks {
+    gap: 7px;
+  }
+
+  .price-game__marks .price-game__mark {
+    width: 22px;
+    height: 22px;
+  }
+
+  .price-game__marks .price-game__mark svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .price-game__track {
+    flex-direction: row;
+  }
+
+  .price-game__track--moving {
+    transform: translateX(-50%);
+  }
+
+  .price-game__track--to-result {
+    transform: translateX(-100%);
+  }
+
+  .price-game__panel {
+    grid-template-rows: minmax(0, 1fr) auto auto clamp(62px, 13vh, 116px);
+    padding: 72px 32px clamp(16px, 5vh, 52px);
+  }
+
+  .price-game__answer {
+    height: 60px;
+  }
+
+  .price-game__choices .price-game__button {
+    height: 60px;
+    font-size: 1.1875rem;
+  }
+
+  .price-game__result {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 48px;
+    padding: 72px clamp(32px, 6vw, 112px) 32px;
+  }
+
+  .price-game__played {
+    gap: 24px 14px;
+    max-width: 720px;
+  }
+
+  .price-game__tile {
+    font-size: 0.9375rem;
+  }
+
+  .price-game__tile-ground {
+    border-radius: 20px;
+  }
+}
+
+/* A phone on its side. */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .price-game__bar {
+    height: 44px;
+  }
+
+  .price-game__panel {
+    grid-template-rows: minmax(0, 1fr) auto auto 56px;
+    padding-block: 36px 10px;
+  }
+
+  .price-game__name {
+    font-size: 1.25rem;
+  }
+
+  .price-game__price {
+    font-size: 2.25rem;
+  }
+
+  .price-game__answer,
+  .price-game__choices .price-game__button {
+    height: 48px;
+  }
+
+  .price-game__result {
+    padding-block-start: 48px;
+  }
+
+  .price-game__score h2 {
+    font-size: 5.5rem;
+  }
+
+  .price-game__score p {
+    margin-block: 8px 12px;
+  }
+}
+
+/* The cookie choice is one low line on a wide screen. */
+@media (min-width: 64rem) {
+  body:has(.consent-banner:not([hidden])) .price-game {
+    height: calc(100svh - 56px - 6rem);
+  }
+}
+
+@keyframes price-game-pop {
+  from { scale: 0; }
+}
+
+@keyframes price-game-hop {
+  35% { transform: translateY(-12px) scale(1.04); }
+  70% { transform: translateY(3px); }
+}
+
+@keyframes price-game-shake {
+  20% { transform: translateX(-12px); }
+  45% { transform: translateX(10px); }
+  70% { transform: translateX(-6px); }
+}
+
+@keyframes price-game-arrive {
+  from { opacity: 0; transform: scale(0.7); }
+}
+
+@keyframes price-game-was-right {
+  0%, 50% { background: var(--game-right); }
+}
+
+@keyframes price-game-was-wrong {
+  0%, 50% { background: var(--game-wrong); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-game *,
+  .price-game__track--moving {
+    animation: none;
+    transition: none;
+  }
+}

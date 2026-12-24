@@ -1,8 +1,45 @@
 {
+  "Jobs": {
+    "StoredPictureJob": {
+      "Enabled": true,
+      "IntervalSeconds": 21600,
+      "RunAtStartup": true
+    }
+  },
   "Images": {
     "Mode": "SteamHotLink",
     "SteamBaseUrl": "https://community.akamai.steamstatic.com/economy/image/",
-    "Sizes": [ 64, 128, 256, 512, 1024 ],
-    "SelfHostedBasePath": "/images/items/"
+    "Sizes": [ 64, 128, 256, 512 ],
+    "SelfHostedBasePath": "/images/items/",
+    "ScryfallBaseUrl": "https://cards.scryfall.io/",
+    "ScryfallSizeNames": { "64": "thumb", "128": "thumb", "256": "thumb", "512": "grid" },
+    "ScryfallWidths": { "thumb": 146, "grid": 488, "display": 672 },
+    "ScryfallExtension": ".webp",
+    "WholePictureBaseUrls": [
+      "https://web.poecdn.com/image/",
+      "https://repoe-fork.github.io/poe2/Art/",
+      "https://render.guildwars2.com/file/",
+      "https://render.albiononline.com/v1/item/",
+      "https://images.evetech.net/types/",
+      "https://v2.xivapi.com/api/asset",
+      "https://sky.coflnet.com/static/icon/",
+      "https://warframe.market/static/assets/",
+      "https://images.pokemontcg.io/",
+      "https://tcgplayer-cdn.tcgplayer.com/product/"
+    ],
+    "SmallPictureBaseUrls": [
+      "https://web.poecdn.com/image/Art/",
+      "https://repoe-fork.github.io/poe2/Art/",
+      "https://render.guildwars2.com/file/",
+      "https://v2.xivapi.com/api/asset",
+      "https://sky.coflnet.com/static/icon/",
+      "https://warframe.market/static/assets/"
+    ],
+    "SmallPictureEndings": [ "/icon?size=512", "/bp?size=512" ],
+    "FramedPictureEndings": [ "/render?size=512" ],
+    "StoredPictures": {
+      "osrs": "https://secure.runescape.com/m=itemdb_oldschool/obj_big.gif?id=",
+      "rs3": "https://secure.runescape.com/m=itemdb_rs/obj_big.gif?id="
+    }
   }
 }

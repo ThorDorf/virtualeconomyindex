@@ -29,6 +29,15 @@ public static class DatabaseServiceCollectionExtensions
 
         services.TryAddSingleton(_ => new MySqlDataSourceBuilder(DatabaseConnectionString.Read(configuration)).Build());
 
+        services.TryAddSingleton(serviceProvider => new KeepConnectionOpenInterceptor(
+            TimeSpan.FromSeconds(serviceProvider.GetRequiredService<IOptions<DatabaseOptions>>().Value.MaximumIdleSeconds),
+            serviceProvider.GetService<TimeProvider>() ?? TimeProvider.System));
+
+        services.TryAddSingleton(serviceProvider => new QueryHintInterceptor(
+            serviceProvider.GetRequiredService<IOptions<DatabaseOptions>>().Value.CommandTimeoutSeconds));
+
+        services.TryAddSingleton<DatabaseTimesInterceptor>();
+
         services.AddDbContext<VirtualEconomyIndexDbContext>((serviceProvider, options) =>
         {
             var connectionString = DatabaseConnectionString.Read(configuration);
@@ -36,6 +45,10 @@ public static class DatabaseServiceCollectionExtensions
             options.UseMySQL(
                 connectionString,
                 mySqlOptions => mySqlOptions.CommandTimeout(databaseOptions.CommandTimeoutSeconds));
+            options.AddInterceptors(
+                serviceProvider.GetRequiredService<KeepConnectionOpenInterceptor>(),
+                serviceProvider.GetRequiredService<QueryHintInterceptor>(),
+                serviceProvider.GetRequiredService<DatabaseTimesInterceptor>());
         });
 
         return services;

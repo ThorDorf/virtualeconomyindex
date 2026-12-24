@@ -16,4 +16,7 @@ public sealed class ReferencePriceChangesOptions
     /// </summary>
     [Range(1, 10080)]
     public int ChangeRefreshMinutes { get; set; } = 60;
+
+    /// <summary><c>ReferencePrice:ChangeRules</c>: by game slug, what an item needs before its change is shown; other games have no such rule.</summary>
+    public Dictionary<string, ReferencePriceChangeRuleOptions> ChangeRules { get; } = new(StringComparer.Ordinal);
 }

@@ -1,0 +1,52 @@
+@model VirtualEconomyIndex.Web.Pages.Movers.List.MoversPageModelBase
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Pages.Movers.List
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
+@{
+    var text = Model.Text;
+    var rows = new List<DataTableRow>();
+    foreach (var row in Model.Rows)
+    {
+        var calculatedAt = row.Price.ObservedAtUtc is { } instant ? new DateTimeOffset(instant) : (DateTimeOffset?)null;
+        rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+        {
+            [MoversPageModelBase.RankColumn] = new HtmlContentBuilder().Append(Formatter.FormatCount(row.Position, VirtualEconomyIndex.Web.Components.Formatting.CountContext.Table)),
+            [MoversPageModelBase.ImageColumn] = await Html.PartialAsync("_MoversImage", row),
+            [MoversPageModelBase.NameColumn] = await Html.PartialAsync("_MoversName", (Model.NameOf(row), Model.PathOf(row))),
+            [MoversPageModelBase.PriceColumn] = await Component.InvokeAsync("PriceDisplay", new { amount = (decimal?)row.Price.Amount, observedAt = calculatedAt, source = text["ReferencePriceSource"].Value, currencyCode = Model.Read.Game.NativeCurrencyCode }),
+            [MoversPageModelBase.ChangeColumn] = new HtmlContentBuilder().Append(Formatter.FormatChangePercent(row.ChangePercent)),
+            [MoversPageModelBase.PreviousPriceColumn] = await Component.InvokeAsync("PriceDisplay", new { amount = (decimal?)row.PreviousPrice, source = text["ReferencePriceSource"].Value, currencyCode = Model.Read.Game.NativeCurrencyCode }),
+            [MoversPageModelBase.LiquidityColumn] = row.LiquidityScore is { } score
+                ? new HtmlContentBuilder().Append(Formatter.FormatCount(score, VirtualEconomyIndex.Web.Components.Formatting.CountContext.Table))
+                : Formatter.MissingValueHtml(),
+        }));
+    }
+}
+<vc:stage content="@Model.Stage" />
+@if (Model.Cards.Count > 0)
+{
+    <vc:item-grid items="@Model.Cards" heading="@Model.CardsHeading" maximum-columns="4" />
+}
+@if (Model.Rows.Count == 0)
+{
+    <vc:game-tiles heading="@text["EmptyHeading"].Value" />
+}
+else
+{
+    <section class="page-section" aria-labelledby="movers-table-heading">
+        <h2 id="movers-table-heading">@Model.TableHeading</h2>
+        <vc:data-table caption="@Model.TableCaption" columns="@Model.Columns" rows="@rows" caption-hidden="true" />
+        <p class="mt-4 text-data text-ink-secondary">@Model.EligibilityText <a href="@Model.Settings.MethodologyPath">@text["MethodologyMovers"]</a></p>
+    </section>
+}
+<ul class="page-section flex list-none flex-wrap justify-center gap-3 p-0">
+    <li><a button-variant="Secondary" href="@Model.OppositePath">@Model.OppositeLinkText</a></li>
+    <li><a button-variant="Secondary" href="@VirtualEconomyIndex.Web.Pages.Movers.Overview.MoversOverviewModel.PagePath">@text["OverviewLink"]</a></li>
+</ul>
+<vc:validation-slot name="movers-page-footer" />
+<vc:related-articles />
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Indexes, WhereNextPlace.Game })" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

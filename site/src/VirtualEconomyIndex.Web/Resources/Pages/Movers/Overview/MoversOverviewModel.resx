@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle.24-hours" xml:space="preserve"><value>What Moved Today: Game Item Prices</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>The game items whose prices rose and fell most today or this week, game by game. New every hour, without the items that hardly trade.</value></data>
+  <data name="Heading.Mixed" xml:space="preserve"><value>What moved</value></data>
+  <data name="PageTitle.Mixed" xml:space="preserve"><value>What Moved: Biggest Game Item Price Changes</value></data>
+  <data name="Heading.24-hours" xml:space="preserve"><value>What moved today</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Window.24-hours" xml:space="preserve"><value>today</value></data>
+  <data name="Window.7-days" xml:space="preserve"><value>this week</value></data>
+  <data name="Heading.7-days" xml:space="preserve"><value>What moved this week</value></data>
+  <data name="PageTitle.7-days" xml:space="preserve"><value>What Moved This Week: Game Item Prices</value></data>
+  <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="AllGainers" xml:space="preserve"><value>All rises</value></data>
+  <data name="AllLosers" xml:space="preserve"><value>All falls</value></data>
+  <data name="RulesText" xml:space="preserve"><value>Only items that trade often.</value></data>
+  <data name="RulesLink" xml:space="preserve"><value>How we choose price movers</value></data>
+  <data name="GamesLabel" xml:space="preserve"><value>Go to a game</value></data>
+  <data name="Window.30-days" xml:space="preserve"><value>this month</value></data>
+  <data name="Heading.30-days" xml:space="preserve"><value>What moved this month</value></data>
+  <data name="PageTitle.30-days" xml:space="preserve"><value>What Moved This Month: Game Item Prices</value></data>
+  <data name="EmptyHeading" xml:space="preserve"><value>Pick a game</value></data>
+</root>

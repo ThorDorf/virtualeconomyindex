@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle" xml:space="preserve"><value>One Price Is a Lie: Can You Spot the Fake Price?</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>Four real game items, four prices, and one of them is a lie. Ten new questions every day from Counter-Strike 2, Rust, Team Fortress 2 and Old School RuneScape, with today's real prices.</value></data>
+  <data name="Name" xml:space="preserve"><value>One price is a lie</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Question" xml:space="preserve"><value>Which price is a lie?</value></data>
+  <data name="Really" xml:space="preserve"><value>Really</value></data>
+  <data name="VoteShare" xml:space="preserve"><value>{0}% of all guesses</value></data>
+  <data name="You" xml:space="preserve"><value>You</value></data>
+  <data name="YourFriend" xml:space="preserve"><value>Your friend</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Right" xml:space="preserve"><value>Right.</value></data>
+  <data name="Wrong" xml:space="preserve"><value>Wrong.</value></data>
+  <data name="TrackLabel" xml:space="preserve"><value>Your answers so far</value></data>
+  <data name="TrackOpen" xml:space="preserve"><value>Not answered yet</value></data>
+  <data name="ScoreOf" xml:space="preserve"><value>of {0}</value></data>
+  <data name="VerdictPerfect" xml:space="preserve"><value>Perfect. Nobody can lie to you.</value></data>
+  <data name="VerdictGood" xml:space="preserve"><value>You are hard to fool.</value></data>
+  <data name="VerdictFair" xml:space="preserve"><value>You saw through most of it.</value></data>
+  <data name="VerdictPoor" xml:space="preserve"><value>They fooled you today.</value></data>
+  <data name="FriendBeaten" xml:space="preserve"><value>You beat your friend, who got {0}</value></data>
+  <data name="FriendTied" xml:space="preserve"><value>A tie: your friend got {0} too</value></data>
+  <data name="FriendAhead" xml:space="preserve"><value>Your friend stays ahead with {0}</value></data>
+  <data name="FriendCardText" xml:space="preserve"><value>One price is a lie: {0} of {1} found</value></data>
+  <data name="ShareText" xml:space="preserve"><value>One price is a lie. I found {0} of {1}. Your turn.</value></data>
+  <data name="AskFriend" xml:space="preserve"><value>Ask a friend</value></data>
+  <data name="LinkCopied" xml:space="preserve"><value>Link copied</value></data>
+  <data name="TenMore" xml:space="preserve"><value>Ten more</value></data>
+  <data name="HigherOrLower" xml:space="preserve"><value>Higher or lower</value></data>
+  <data name="PricesOf" xml:space="preserve"><value>Real prices of {0}</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No round today</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>There are not enough fresh prices for a fair round right now. Please come back later.</value></data>
+  <data name="LieIs" xml:space="preserve"><value>{0} is the lie: really {1}.</value></data>
+  <data name="OtherGame" xml:space="preserve"><value>Next game: Trade offer</value></data>
+</root>

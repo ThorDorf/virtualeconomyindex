@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbCollections" xml:space="preserve"><value>Collections</value></data>
+  <data name="ItemsHeading" xml:space="preserve"><value>Items</value></data>
+  <data name="ReferencePriceMethodology" xml:space="preserve"><value>How we calculate the reference price</value></data>
+  <data name="PriceChangeMethodology" xml:space="preserve"><value>How we calculate the price change</value></data>
+  <data name="TradeUpHeading" xml:space="preserve"><value>Trade-up paths</value></data>
+  <data name="TradeUpPathHeading" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="OpenTradeUpCalculator" xml:space="preserve"><value>Open the trade-up calculator</value></data>
+  <data name="CasesHeading" xml:space="preserve"><value>Found in these cases</value></data>
+  <data name="SummaryHeading" xml:space="preserve"><value>Data summary</value></data>
+  <data name="RelatedHeading" xml:space="preserve"><value>More collections</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No items listed</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>This collection has no items yet.</value></data>
+  <data name="EmptyActionText" xml:space="preserve"><value>See all collections</value></data>
+  <data name="LeadRange" xml:space="preserve"><value>{0} items, from {1} to {2}.</value></data>
+  <data name="LeadCount" xml:space="preserve"><value>{0} items.</value></data>
+  <data name="LeadReleased" xml:space="preserve"><value>Released {0}.</value></data>
+  <data name="TotalValue" xml:space="preserve"><value>Cost of one of each item</value></data>
+  <data name="TotalValueOfPriced" xml:space="preserve"><value>Cost of one of each of the {0} items with a price, of {1}</value></data>
+  <data name="Window30Days" xml:space="preserve"><value>30 days</value></data>
+  <data name="FloatRange" xml:space="preserve"><value>Wear {0} to {1}</value></data>
+  <data name="CaseNote" xml:space="preserve"><value>{0} inside on average</value></data>
+  <data name="SiblingNote" xml:space="preserve"><value>One of each of its {0} items</value></data>
+  <data name="ColumnStep" xml:space="preserve"><value>Step</value></data>
+  <data name="ColumnCheapestInput" xml:space="preserve"><value>Cheapest input</value></data>
+  <data name="ColumnOutcomes" xml:space="preserve"><value>Results are worth</value></data>
+  <data name="PriceRange" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="TradeUpCaption" xml:space="preserve"><value>The cheapest item to trade up from in each rarity and the prices of the items one rarity above</value></data>
+  <data name="RelatedHeadingWithoutCollections" xml:space="preserve"><value>Find another item</value></data>
+</root>

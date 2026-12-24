@@ -8,4 +8,5 @@ internal sealed record PriceHistorySourceRow(
     decimal? High,
     decimal? Low,
     decimal? Close,
-    int? Quantity);
+    int? Quantity,
+    bool IsImported = false);

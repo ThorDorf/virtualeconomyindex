@@ -100,7 +100,7 @@ public static class SvgChartRenderer
         var lastDay = allPoints.Max(point => point.Date.DayNumber);
         var dataMinimum = allPoints.Min(point => point.Value);
         var dataMaximum = allPoints.Max(point => point.Value);
-        var scale = NiceScale.Create(dataMinimum, dataMaximum, Resolution(unit, isIndexed, dataMinimum, dataMaximum));
+        var scale = NiceScale.Create(dataMinimum, dataMaximum, Resolution(unit, isIndexed, dataMinimum, dataMaximum), hasFineSteps: unit == ChartUnit.PercentChange);
         var plot = new PlotArea(firstDay, lastDay, scale.Minimum, scale.Maximum);
 
         var paths = drawn
@@ -190,9 +190,9 @@ public static class SvgChartRenderer
         }
 
         var largest = Math.Max(Math.Abs(dataMinimum), Math.Abs(dataMaximum));
-        if (unit == ChartUnit.Percent)
+        if (unit is ChartUnit.Percent or ChartUnit.PercentChange)
         {
-            return largest >= PercentOneDecimalStart ? PercentOneDecimalResolution : CentResolution;
+            return unit == ChartUnit.PercentChange || largest >= PercentOneDecimalStart ? PercentOneDecimalResolution : CentResolution;
         }
 
         if (largest >= CompactMillionsStart)
@@ -276,6 +276,7 @@ public static class SvgChartRenderer
             ChartUnit.Currency => formatter.FormatCompactPrice(value),
             ChartUnit.IndexPoints => formatter.FormatIndexValue(value),
             ChartUnit.Percent => formatter.FormatSharePercent(value),
+            ChartUnit.PercentChange => formatter.FormatChangePercent(value),
             _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, "Unknown chart unit."),
         };
     }

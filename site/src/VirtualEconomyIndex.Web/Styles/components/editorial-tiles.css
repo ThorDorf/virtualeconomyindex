@@ -1,0 +1,23 @@
+/* EditorialTiles: articles as a grid of graph tiles, one, two or three across. */
+
+.editorial-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: calc(var(--spacing) * 5);
+  margin: calc(var(--spacing) * 6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Three articles fill the row. */
+@media (width >= 64rem) {
+  .editorial-tiles:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* A page of prose keeps its sections as narrow as the text; pictures use the whole width. */
+.page__main > .page-section:has(> .editorial-tiles) {
+  width: 100%;
+  max-width: none;
+}

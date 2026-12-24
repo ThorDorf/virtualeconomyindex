@@ -1,18 +1,24 @@
 ---
 title: "Reference price: methodology"  # H1 of the page; 28 characters, kept as the task fixes it (content/README.md asks for 30 to 60)
 slug: "reference-price"  # lowercase, hyphenated, equals the file name, never changes after publication
-description: "How the reference price of a Counter-Strike 2 item is calculated: the median of the lowest asks across marketplaces, with the rules that remove outliers."  # 120 to 155 characters
+description: "The reference price is the one price shown for an item: the median of the lowest asks across marketplaces, or the price of the game's own exchange."
 type: methodology  # content type of this template
 status: published
-game: cs2  # cs2 or all
+game: all
 author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-18  # YYYY-MM-DD, changes only on a material change
+updated: 2026-12-23
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: reference-price  # metric key of the derived metric
 changelog:  # list of date and change
+  - date: 2026-12-23
+    change: "The cheapest offer leads, one seller on several marketplaces counts once, and a price without support is not shown"
+  - date: 2026-12-22
+    change: "Prices of Albion Online count for a day after a player saw them"
+  - date: 2026-12-22
+    change: "With two marketplaces far apart, the lower ask counts"
   - date: 2026-12-18  # YYYY-MM-DD of the change
     change: "First publication"  # what changed
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
@@ -21,55 +27,45 @@ related-terms: []  # optional list of glossary slugs, unknown slug fails the bui
 disclosure: none  # affiliate when the text contains a marketplace-link short code, otherwise none
 ---
 
-The reference price of a Counter-Strike 2 item is the median of the lowest asks across the eligible marketplaces for its variant, rounded to cents.
+The reference price is the one price we show for an item. It is the median of the lowest asks across the marketplaces that sell it.
+
+{{figure:reference-price}}
 
 ## Formula
 
-Reference price = the median of the lowest asks across eligible marketplaces.
+`Reference price = median of the lowest asks across eligible marketplaces`
 
-It is calculated for each variant separately:
+- Each version of an item, such as a wear or a quality, has its own.
+- With an even number of marketplaces, it is the mean of the two middle asks.
+- It is recalculated every 5 minutes. The last value before 00:00 Coordinated Universal Time is the daily close.
 
-- Sort the lowest asks of the eligible marketplaces from lowest to highest.
-- With an odd count, the reference price is the middle value.
-- With an even count, the reference price is the mean of the two middle values.
-- The result is rounded to cents.
-- Steam counts as one marketplace.
+Some games have a single source, such as an exchange run by the game itself. Its price is then the reference price. [Prices in game gold](/methodology/prices-in-game-gold/) shows how that works.
 
 ## Inputs and sources
 
-A marketplace is eligible for a variant when all four conditions hold:
+A marketplace counts when:
 
-1. Its connector is enabled.
-2. Its price is current. A price is current when it was confirmed within the last 6 hours. A price confirmed 6 to 72 hours ago is stale: it is shown greyed out and excluded from every metric. A price confirmed more than 72 hours ago is not shown.
-3. It has at least one listing for the variant.
-4. Its lowest ask is not rejected by the outlier filter described under edge cases.
-
-Every lowest ask carries the name of its marketplace and the time it was last confirmed, so each reference price can be traced to its sources (DATA-3). The lowest ask itself is defined on its own methodology page.
+1. its price was confirmed within the last [6 hours](/methodology/data-freshness/), or for Albion Online seen by a player within about a day;
+2. it has at least one of the item for sale;
+3. its lowest ask passes the filter below.
 
 ## Edge cases
 
-**Outlier filter with three or more marketplaces.** Compute a preliminary median of the current lowest asks. Reject a marketplace whose lowest ask is below 0.5 times or above 2.0 times that median.
-
-**Outlier filter with fewer than three marketplaces.** Reject a lowest ask below 0.5 times or above 2.0 times the previous daily close.
-
-**Hold on large moves.** If the reference price moves more than 50 percent from the previous hourly value, the previous value is kept until two consecutive hourly calculations confirm the move. A variant under hold is excluded from movers.
-
-**Low confidence.** With one or two eligible marketplaces, the reference price carries a low-confidence badge.
-
-**No eligible marketplace.** With no eligible marketplace there is no reference price.
-
-**Timing.** The reference price is recalculated every 5 minutes. The daily close is the last value before 00:00 Coordinated Universal Time.
+- **Asks far apart.** Nothing costs more than its cheapest offer. An ask above twice the cheapest one is left out.
+- **A game's own exchanges.** Their markets are closed to each other, so there an ask below half or above twice the median is left out. Of two asks more than three times apart, the lower one counts.
+- **One seller on several marketplaces.** Bots offer the same item on Market.CSGO, Waxpeer and White.market. Together they count as one seller.
+- **Sales say otherwise.** A price above three times what the item recently sold for needs three sellers. Otherwise we show no price.
+- **A single copy.** In Counter-Strike 2 and Rust, one copy from the only seller is no price, unless sales support it. The page then names the offer.
+- **Fewer than three marketplaces.** An ask above twice the last daily close is left out, unless two marketplaces agree on it. On a game's own exchange every trade counts.
+- **One or two marketplaces.** Where a game has several marketplaces, the price then carries a low-confidence badge.
+- **None.** There is no reference price.
 
 ## Worked example
 
-Illustrative example: five marketplaces show these lowest asks for one variant, 30.10, 31.00, 31.20, 31.90 and 70.00 dollars. The preliminary median is 31.20 dollars. Twice that median is 62.40 dollars, so the last ask, 70.00 dollars, is rejected. The four remaining asks have an even count, so the reference price is the mean of the two middle values, 31.00 and 31.20 dollars, which is 31.10 dollars.
-
-## Change log
-
-Thresholds can change; every change is listed in the change log.
-
-- 2026-12-18: First publication.
+Illustrative example: five marketplaces ask $30.10, $31.00, $31.20, $31.90 and $70.00. $70.00 is more than twice the cheapest ask, so it is left out. The two middle asks of the other four are $31.00 and $31.20. The reference price is $31.10.
 
 ## Related metrics
 
-The [lowest ask](/methodology/lowest-ask/) is the input the formula takes from each marketplace. The [spread](/methodology/spread/) shows the gap between the lowest ask and the highest bid. The [liquidity score](/methodology/liquidity-score/) shows how many marketplaces and listings stand behind a price.
+- [Lowest ask](/methodology/lowest-ask/)
+- [Spread](/methodology/spread/)
+- [Liquidity score](/methodology/liquidity-score/)

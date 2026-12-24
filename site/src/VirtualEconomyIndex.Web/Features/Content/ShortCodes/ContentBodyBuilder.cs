@@ -12,7 +12,8 @@ namespace VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 /// and merges the results: an inline result replaces its token inside the block HTML, a block result of a code that
 /// is the only content of its block becomes a <see cref="PartialContentSegment"/>. A code that cannot be resolved
 /// (no resolver, a <c>null</c> result, an exception, or a block result where only inline HTML fits) never fails the
-/// page: an inline code shows the missing value, a block code shows nothing, and the code is listed in
+/// page: the sentence of an inline code is left out (<see cref="MissingValueSentences"/>), a table cell or heading shows the missing
+/// value, a block code shows nothing, and the code is listed in
 /// <see cref="ContentBody.UnresolvedCodes"/> and logged as a warning with the URL path.
 /// </summary>
 public sealed partial class ContentBodyBuilder(
@@ -32,9 +33,8 @@ public sealed partial class ContentBodyBuilder(
         ArgumentNullException.ThrowIfNull(bodyMarkdown);
         ArgumentNullException.ThrowIfNull(context);
 
+        PageCurrency.UseGameOfText(context.GameSlug);
         var invocations = ShortCodeScanner.Scan(bodyMarkdown);
-        var rendering = markdownRenderer.Render(ShortCodeScanner.ReplaceWithTokens(bodyMarkdown));
-
         var results = new ShortCodeResult?[invocations.Count];
         for (var index = 0; index < invocations.Count; index++)
         {
@@ -42,8 +42,13 @@ public sealed partial class ContentBodyBuilder(
             results[index] = await ResolveAsync(invocations[index], context, cancellationToken).ConfigureAwait(false);
         }
 
+        var missingIndexes = Enumerable.Range(0, invocations.Count)
+            .Where(index => !invocations[index].IsBlock && results[index] is not InlineShortCodeResult)
+            .ToHashSet();
+        var rendering = markdownRenderer.Render(MissingValueSentences.Remove(ShortCodeScanner.ReplaceWithTokens(bodyMarkdown), missingIndexes.Contains));
+
         var missingValueHtml = ToHtmlString(displayFormatter.MissingValueHtml());
-        var unresolvedIndexes = new SortedSet<int>(Enumerable.Range(0, invocations.Count).Where(index => results[index] is null));
+        var unresolvedIndexes = new SortedSet<int>(Enumerable.Range(0, invocations.Count).Where(index => results[index] is null || missingIndexes.Contains(index)));
 
         var segments = new List<ContentSegment>();
         foreach (var block in rendering.Blocks)
@@ -76,7 +81,7 @@ public sealed partial class ContentBodyBuilder(
             LogUnresolved(logger, codeText, context.UrlPath);
         }
 
-        return new ContentBody(segments, headings, rendering.WordCount, unresolvedCodes);
+        return new ContentBody(segments, headings, rendering.WordCount, unresolvedCodes) { GameSlug = context.GameSlug };
     }
 
     private async ValueTask<ShortCodeResult?> ResolveAsync(ShortCodeInvocation invocation, ShortCodeContext context, CancellationToken cancellationToken)
@@ -159,7 +164,7 @@ public sealed partial class ContentBodyBuilder(
     [GeneratedRegex("<[^>]*>", RegexOptions.CultureInvariant)]
     private static partial Regex TagPattern();
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The short code {ShortCode} on {UrlPath} could not be resolved; the missing value is shown.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The short code {ShortCode} on {UrlPath} could not be resolved; its sentence is left out.")]
     private static partial void LogUnresolved(ILogger logger, string shortCode, string urlPath);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The resolver of the short code {ShortCode} on {UrlPath} failed.")]

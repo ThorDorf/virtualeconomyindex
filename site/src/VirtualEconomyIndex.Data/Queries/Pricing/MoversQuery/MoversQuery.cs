@@ -5,6 +5,7 @@ using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Domain.Pricing;
+using VirtualEconomyIndex.Domain.Site;
 
 namespace VirtualEconomyIndex.Data.Queries.Pricing;
 
@@ -46,7 +47,12 @@ internal sealed class MoversQuery(
             token => context.Set<Game>()
                 .AsNoTracking()
                 .Where(candidate => candidate.Slug == gameSlug)
-                .Select(candidate => new MoversGameReadModel(candidate.Identifier, candidate.Slug, candidate.Name))
+                .Select(candidate => new MoversGameReadModel(
+                    candidate.Identifier,
+                    candidate.Slug,
+                    candidate.Name,
+                    candidate.ShortName,
+                    context.Set<Currency>().Where(currency => currency.Identifier == candidate.NativeCurrencyIdentifier).Select(currency => currency.Code).FirstOrDefault()))
                 .FirstOrDefaultAsync(token),
             cancellationToken);
 
@@ -84,10 +90,17 @@ internal sealed class MoversQuery(
                     VariantSlug = variant.Slug,
                     ImageFileName = item.ImageFileName,
                     ImageSourceUrl = item.ImageSourceUrl,
+                    ItemClassKey = item.ItemClass!.ClassKey,
                     Price = mover.Price,
                     PreviousPrice = mover.PreviousPrice,
                     ChangePercent = mover.ChangePercent,
                     LiquidityScore = (int?)referencePrice!.LiquidityScore,
+                    ContainerUrlPath = (
+                        from container in context.Set<Container>().AsNoTracking()
+                        where container.ItemIdentifier == item.Identifier
+                        join page in context.Set<PageIndexState>().AsNoTracking() on (int?)container.Identifier equals page.EntityIdentifier
+                        where page.PageType == PageType.Container
+                        select page.UrlPath).FirstOrDefault(),
                     CalculatedAtUtc = mover.CalculatedAtUtc,
                 })
             .ToListAsync(cancellationToken);
@@ -102,10 +115,14 @@ internal sealed class MoversQuery(
                 source.VariantSlug,
                 source.ImageFileName,
                 source.ImageSourceUrl,
-                new PriceReadModel(source.Price, ReferenceCurrencyCode, null, null, AsUtc(source.CalculatedAtUtc)),
+                new PriceReadModel(source.Price, game.NativeCurrencyCode ?? ReferenceCurrencyCode, null, null, AsUtc(source.CalculatedAtUtc)),
                 source.PreviousPrice,
                 source.ChangePercent,
-                source.LiquidityScore))
+                source.LiquidityScore,
+                source.ItemClassKey)
+            {
+                ContainerUrlPath = source.ContainerUrlPath,
+            })
             .ToList();
 
         DateTime? calculatedAtUtc = sources.Count == 0 ? null : AsUtc(sources.Max(source => source.CalculatedAtUtc));

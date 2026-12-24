@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>CS2 Case Expected Value and Return Calculator</value></data>
+  <data name="Description" xml:space="preserve"><value>See the expected value, cost and return of opening a Counter-Strike 2 case at current prices, with the contents of each tier. No sign-in needed.</value></data>
+  <data name="Heading" xml:space="preserve"><value>CS2 case expected value calculator</value></data>
+  <data name="CaseUnknown" xml:space="preserve"><value>Choose a case from the list.</value></data>
+  <data name="CasePriceInvalid" xml:space="preserve"><value>Enter a price from $0.01 to $1,000,000.00.</value></data>
+  <data name="KeyPriceInvalid" xml:space="preserve"><value>Enter a price from $0.00 to $1,000,000.00.</value></data>
+  <data name="QuantityInvalid" xml:space="preserve"><value>Enter a whole number from 1 to 10,000.</value></data>
+  <data name="NotAvailable" xml:space="preserve"><value>We cannot calculate an expected value for this case yet: too few of its items have a current price.</value></data>
+  <data name="NoOdds" xml:space="preserve"><value>We have no published odds for this container, so we show its contents without an expected value.</value></data>
+  <data name="NoCases" xml:space="preserve"><value>There is no case to show yet.</value></data>
+  <data name="Purpose" xml:space="preserve"><value>What comes out of a case, on average.</value></data>
+  <data name="StripLabel" xml:space="preserve"><value>Pick a case</value></data>
+  <data name="ResultOne" xml:space="preserve"><value>Average result of one opening</value></data>
+  <data name="Result" xml:space="preserve"><value>Average result of {0} openings</value></data>
+  <data name="CostTile" xml:space="preserve"><value>You pay</value></data>
+  <data name="ExpectedValueTile" xml:space="preserve"><value>You get back</value></data>
+  <data name="ChanceTile" xml:space="preserve"><value>Chance of profit</value></data>
+  <data name="LongRunAverage" xml:space="preserve"><value>Most openings give less, a few give much more.</value></data>
+  <data name="OpenOne" xml:space="preserve"><value>Open 1</value></data>
+  <data name="Open" xml:space="preserve"><value>Open {0}</value></data>
+  <data name="QuantityLabel" xml:space="preserve"><value>Number of openings</value></data>
+  <data name="ContentsHeading" xml:space="preserve"><value>What can come out</value></data>
+  <data name="ChanceOf" xml:space="preserve"><value>{0} chance</value></data>
+  <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="CasePriceLabel" xml:space="preserve"><value>Case</value></data>
+  <data name="KeyPriceLabel" xml:space="preserve"><value>Key</value></data>
+  <data name="NoCasePrice" xml:space="preserve"><value>No current price for this case. Set one below.</value></data>
+  <data name="CardAnswer" xml:space="preserve"><value>{0} returns on average</value></data>
+</root>

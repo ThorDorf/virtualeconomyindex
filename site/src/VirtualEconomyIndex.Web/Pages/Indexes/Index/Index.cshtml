@@ -1,0 +1,79 @@
+@page "/indexes/{indexSlug}/"
+@model VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.ChartRendering
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexModel> Text
+@{
+  var body = Model.Body;
+}
+@section Rail {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+<partial name="~/Pages/Indexes/Index/_IndexStage.cshtml" model="body.Stage" />
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(body.Sections, 200, 300)" />
+@if (body.Cards.Count > 0)
+{
+  <section class="page-section" aria-labelledby="cards-heading">
+    <h2 id="cards-heading">@body.CardsHeading</h2>
+    <ul class="item-grid">
+      @foreach (var item in body.Cards)
+      {
+        <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" note="@item.Note" /></li>
+      }
+    </ul>
+  </section>
+}
+@if (body.Tiles.Any(tile => tile.Value.Length > 0))
+{
+  <section class="page-section" aria-labelledby="figures-heading">
+    <h2 id="figures-heading">@Text["FiguresHeading"]</h2>
+    <dl class="statistic-grid">
+      @foreach (var tile in body.Tiles.Where(tile => tile.Value.Length > 0))
+      {
+        <vc:statistic-tile label="@tile.Label" value="@tile.Value" methodology-url="@tile.MethodologyPath" note="@tile.Note" />
+      }
+    </dl>
+    @if (body.Chart.Points.Count >= SvgChartRenderer.MinimumPoints)
+    {
+      <require-style name="marketplace-comparison-table" />
+      <div class="price-history-table"><vc:price-chart series="@body.Chart.Points" title="@body.Name" summary="@Text["AllDailyCloses"].Value" range="@body.Chart.Range" unit="@body.Unit" table-only="true" /></div>
+    }
+  </section>
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (body.Constituents is { } constituents)
+{
+  <partial name="~/Pages/Indexes/Index/_Constituents.cshtml" model="constituents" />
+}
+<section class="page-section" aria-labelledby="methodology-heading">
+  <h2 id="methodology-heading">@Text["MethodologyHeading"]</h2>
+  <div class="prose">
+    <p>@body.MethodologySummary</p>
+    <p><a href="@body.MethodologyPath">@Text["MethodologyLink"]</a></p>
+  </div>
+</section>
+@if (body.CitationText is not null)
+{
+  <section class="page-section" aria-labelledby="citation-heading">
+    <h2 id="citation-heading">@Text["CitationHeading"]</h2>
+    <div class="prose">
+      <p data-index-close>@body.CloseText</p>
+      <p data-citation>@body.CitationText</p>
+      @if (body.DownloadUrl is not null)
+      {
+        <p><a href="@body.DownloadUrl">@Text["DownloadLink"]</a></p>
+      }
+    </div>
+  </section>
+}
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(body.Sections, 700, 800)" />
+@if (body.OtherIndexes.Count > 0)
+{
+  <section class="page-section" aria-labelledby="other-indexes-heading">
+    <h2 id="other-indexes-heading">@Text["OtherIndexesHeading"]</h2>
+    <partial name="~/Pages/Indexes/_IndexPanels.cshtml" model="body.OtherIndexes" />
+  </section>
+}
+<vc:validation-slot name="index-page-footer" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

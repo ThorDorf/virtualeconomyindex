@@ -1,0 +1,231 @@
+/*
+  GamesMenu (design document section 4.6): the menu of games in the header. Closed it names the game of the page, with the other games
+  peeking out behind it; open it shows an icon for every game.
+*/
+
+/* A real picture of the game on a tile in its light. */
+.game-icon {
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 23%;
+  background: linear-gradient(160deg, oklch(0.93 0.05 var(--light-hue)), oklch(0.74 0.11 var(--light-hue)));
+}
+
+.game-icon .item-image {
+  width: 84%;
+  height: 80%;
+  border-radius: 0;
+  background: transparent;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.3));
+  image-rendering: auto;
+}
+
+.game-icon--filled .item-image {
+  width: 100%;
+  height: 100%;
+  filter: none;
+  mask: none;
+  object-fit: cover;
+}
+
+.games-menu {
+  min-width: 0;
+}
+
+.games-menu__trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.games-menu__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.games-menu__trigger > .icon {
+  flex: none;
+  transition: rotate var(--duration-fast) var(--ease-standard);
+}
+
+.games-menu[open] .games-menu__trigger > .icon {
+  rotate: 180deg;
+}
+
+.games-menu__current {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.games-menu__others {
+  display: flex;
+}
+
+.games-menu__others .game-icon {
+  width: 28px;
+  height: 28px;
+  margin-inline-start: -9px;
+  box-shadow: 0 0 0 2.5px var(--color-canvas);
+  transition: margin 0.3s;
+}
+
+.games-menu__others .game-icon:first-child {
+  margin-inline-start: 0;
+}
+
+.games-menu__trigger:hover .game-icon + .game-icon {
+  margin-inline-start: -4px;
+}
+
+.games-menu__count {
+  display: none;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.games-menu__panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  box-sizing: border-box;
+  max-height: calc(100dvh - 60px);
+  padding: 14px 14px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-canvas);
+  box-shadow: var(--shadow-overlay);
+}
+
+.games-menu__all {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 6px;
+  max-width: var(--container-page);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.games-menu__all a {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.games-menu__all .game-icon {
+  width: 60px;
+  height: 60px;
+  transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.games-menu__all a:hover .game-icon {
+  scale: 1.1;
+}
+
+.games-menu__all [aria-current] .game-icon {
+  box-shadow: 0 0 0 3px var(--color-canvas), 0 0 0 5.5px #fff;
+}
+
+.site-header .games-menu__home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-block-start: 16px;
+  color: var(--color-ink-secondary);
+  font-weight: 600;
+}
+
+@media (width < 64rem) {
+  /* The page behind the open menu stays where it is, and the bar at the foot stands under it. */
+  html:has(.site-header .games-menu[open]) {
+    overflow: hidden;
+  }
+
+  .games-menu__panel {
+    height: calc(100dvh - 60px);
+  }
+
+  html:has(.site-header .games-menu[open]) .foot-bar {
+    display: none;
+  }
+}
+
+/* The name of the game comes first, then the pictures of the others. */
+@media (width < 30rem) {
+  .games-menu__trigger {
+    gap: 7px;
+    font-size: 1rem;
+  }
+
+  .games-menu__trigger > .game-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .games-menu__others .game-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .games-menu__others .game-icon:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (width >= 64rem) {
+  .games-menu {
+    flex: none;
+  }
+
+  .games-menu__panel {
+    max-height: calc(100dvh - 64px);
+    padding-block: 26px 18px;
+  }
+
+  .games-menu__all {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 22px 6px;
+  }
+
+  .games-menu__all a {
+    font-size: var(--text-data);
+  }
+
+  .games-menu__all .game-icon {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+@media (64rem <= width < 75rem) {
+  .games-menu__others {
+    display: none;
+  }
+}
+
+@media (width >= 100rem) {
+  .games-menu__count {
+    display: inline;
+  }
+}

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>CS2 Trade-Up Calculator: Odds, Float and Profit</value></data>
+  <data name="Heading" xml:space="preserve"><value>CS2 trade-up calculator</value></data>
+  <data name="Description" xml:space="preserve"><value>Pick ten skins and see every possible trade-up outcome with its odds, output float and exterior, plus expected value and chance of profit.</value></data>
+  <data name="FillAllRows" xml:space="preserve"><value>Enter a skin in the first row.</value></data>
+  <data name="ItemMissing" xml:space="preserve"><value>Row {0}: enter a skin.</value></data>
+  <data name="ItemUnusable" xml:space="preserve"><value>Row {0}: this item cannot go into a trade-up, because it has no collection, no rarity or no float.</value></data>
+  <data name="FloatInvalid" xml:space="preserve"><value>Row {0}: enter a float from 0 to 1, for example 0.12.</value></data>
+  <data name="FloatOutsideRange" xml:space="preserve"><value>Row {0}: the float must be from {1} to {2} for this item.</value></data>
+  <data name="NoExample" xml:space="preserve">
+    <value>Tap a skin below to put ten of it in.</value>
+  </data>
+  <data name="MixedRarity" xml:space="preserve"><value>All ten items must have the same rarity.</value></data>
+  <data name="MixedStatTrak" xml:space="preserve"><value>Use only StatTrak or only normal items.</value></data>
+  <data name="SouvenirNotAllowed" xml:space="preserve"><value>Souvenir items cannot be traded up.</value></data>
+  <data name="CovertNotSupported" xml:space="preserve"><value>Covert items are not supported yet: the 2025 trade-up rule for knives and gloves is not confirmed.</value></data>
+  <data name="NoOutcomes" xml:space="preserve"><value>{0} has no skin one rarity higher, so its items cannot be traded up.</value></data>
+  <data name="ChanceLabel" xml:space="preserve"><value>Chance of profit</value></data>
+  <data name="Unpriced" xml:space="preserve"><value>We have no price for {0} of the possible results, so the expected value cannot be shown.</value></data>
+  <data name="ItemUnknown" xml:space="preserve"><value>Row {0}: we do not know this skin.</value></data>
+  <data name="ExteriorMismatch" xml:space="preserve"><value>Row {0}: a float like this is {1}, not {2}.</value></data>
+  <data name="PriceMissing" xml:space="preserve"><value>Row {0}: we have no price for this skin right now.</value></data>
+  <data name="ProfitLabel" xml:space="preserve"><value>Average profit</value></data>
+  <data name="CostLabel" xml:space="preserve"><value>Ten skins cost</value></data>
+  <data name="ExpectedValueLabel" xml:space="preserve"><value>Result is worth</value></data>
+  <data name="FeeChoiceLabel" xml:space="preserve"><value>Selling fee</value></data>
+  <data name="SlotsLabel" xml:space="preserve"><value>The ten skins of the contract</value></data>
+  <data name="OneLess" xml:space="preserve"><value>One less {0}</value></data>
+  <data name="OneMore" xml:space="preserve"><value>One more {0}</value></data>
+  <data name="WearAndFloat" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="FloatLabel" xml:space="preserve"><value>Float of {0}</value></data>
+  <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="StripLabel" xml:space="preserve"><value>Skins to put in</value></data>
+  <data name="SearchLabel" xml:space="preserve"><value>Find a skin</value></data>
+  <data name="Rarity" xml:space="preserve"><value>{0}</value></data>
+  <data name="CardNote" xml:space="preserve"><value>{0} chance</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Ten skins in, one better skin out. Tap a skin to put it in.</value></data>
+  <data name="StatTrak" xml:space="preserve"><value>StatTrak</value></data>
+  <data name="WithSteamFee" xml:space="preserve"><value>After the Steam fee</value></data>
+  <data name="WithoutSteamFee" xml:space="preserve"><value>Before fees</value></data>
+  <data name="PriceNote" xml:space="preserve"><value>At today's typical price across marketplaces.</value></data>
+  <data name="CardsHeadingOne" xml:space="preserve"><value>You get this</value></data>
+  <data name="CardsHeading" xml:space="preserve"><value>You get one of these {0}</value></data>
+  <data name="Surprise" xml:space="preserve"><value>Find me a good one</value></data>
+  <data name="CardAnswer" xml:space="preserve"><value>A contract that pays off, on average</value></data>
+</root>

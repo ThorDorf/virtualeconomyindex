@@ -1,0 +1,34 @@
+@model VirtualEconomyIndex.Web.Components.StatisticTile.StatisticTileViewModel
+<div class="statistic-tile">
+  <dt class="statistic-tile__label">@if (Model.MethodologyUrl is null)
+  {
+    @Model.Label
+  }
+  else
+  {
+    <a class="statistic-tile__method" href="@Model.MethodologyUrl" title="@Model.MethodologyLabel">@Model.Label</a>
+  }</dt>
+  @if (Model.MissingValue is { } missingValue)
+  {
+    <dd class="statistic-tile__value numeric">@missingValue</dd>
+  }
+  else
+  {
+    <dd class="statistic-tile__value numeric" title="@Model.FullValue">@Model.Value</dd>
+  }
+  @if (Model.ChangeText is not null)
+  {
+    <dd class="statistic-tile__change statistic-tile__change--@Model.ChangeDirectionClass numeric">@if (Model.ChangeIconName is not null)
+    {
+      <icon name="@Model.ChangeIconName" size="16" />
+    }@Model.ChangeText</dd>
+  }
+  @if (Model.Note is not null)
+  {
+    <dd class="statistic-tile__note">@Model.Note</dd>
+  }
+  @if (Model.ObservedAt is { } observedAt)
+  {
+    <dd class="statistic-tile__note"><time relative-to="@observedAt"></time></dd>
+  }
+</div>

@@ -1,10 +1,54 @@
 {
   "Tools": {
-    "GlossaryLinksEnabled": false,
-    "MethodologyLinksEnabled": false,
+    "OfferedItems": 30,
+    "MaximumAskDistancePercent": 100,
+    "ConfirmedAskDistancePercent": 30,
+    "ItemGroups": {
+      "cs2": [ "popular", "knives", "gloves", "rifles", "pistols", "smgs", "heavy", "stickers", "agents" ]
+    },
+    "Pictures": {
+      "cs2": {
+        "what-if-you-had-bought": "awp-dragon-lore",
+        "steam-fee-calculator": "awp-asiimov",
+        "float-ranges": "ak-47-case-hardened",
+        "profit-calculator": "butterfly-knife-fade",
+        "case-expected-value": "kilowatt-case",
+        "trade-up-calculator": "ak-47-wild-lotus"
+      },
+      "osrs": {
+        "what-if-you-had-bought": "twisted-bow"
+      },
+      "rs3": {
+        "what-if-you-had-bought": "bond"
+      },
+      "tf2": {
+        "what-if-you-had-bought": "mann-co-supply-crate-key"
+      },
+      "rust": {
+        "what-if-you-had-bought": "big-grin"
+      }
+    },
     "SteamMarketFee": {
       "SteamFeePercent": 5,
-      "PublisherFeePercent": 10
+      "PublisherFeePercent": 10,
+      "MaximumBuyerPriceDollars": 1800
+    },
+    "LinkedTools": {
+      "osrs": [
+        { "Key": "prayer-training", "Path": "/osrs/prices/prayer-training/", "ImageKey": "https://secure.runescape.com/m=itemdb_oldschool/obj_big.gif?id=536", "Tint": 2 }
+      ],
+      "poe": [
+        { "Key": "currency-ladder", "Path": "/poe/#currency-ladder-heading", "ImageKey": "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyModValues.png", "Tint": 6 }
+      ],
+      "poe2": [
+        { "Key": "currency-ladder", "Path": "/poe2/#currency-ladder-heading", "ImageKey": "https://repoe-fork.github.io/poe2/Art/2DItems/Currency/CurrencyModValues.webp", "Tint": 1 }
+      ],
+      "rust": [
+        { "Key": "game-kit", "Path": "/rust/#game-kit-heading", "ImageKey": "https://community.akamai.steamstatic.com/economy/image/6TMcQ7eX6E0EZl2byXi7vaVKyDk_zQLX05x6eLCFM9neAckxGDf7qU2e2gu64OnAeQ7835Fe5GLEfCk4nReh8DEiv5daPq0_qrw_QfG9O-tu0Dw", "Tint": 4 }
+      ],
+      "dota2": [
+        { "Key": "hero-outfits", "Path": "/dota2/#hero-outfits-heading", "ImageKey": "https://community.akamai.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KW1Zwwo4NUX4oFJZEHLbXK9QlSPcUivB9aSQPAUuCq0vDAWFh4IBBYuIWtJAhr7PHHdSR94N2kk4XFlvahZurTlDoJ65Qni-2U997z0AW3-xY5YDqndYCXIw8_NF7V_AToyPCv28HpnWRhMA", "Tint": 0 }
+      ]
     }
   }
 }

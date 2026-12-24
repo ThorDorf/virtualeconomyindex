@@ -11,4 +11,12 @@ public sealed record IndexPageIndexReadModel(
     DateOnly BaseDate,
     decimal? CurrentValue,
     DateTime? CurrentValueAtUtc,
-    decimal? PreviousCloseValue);
+    decimal? PreviousCloseValue)
+{
+    public string? GameName { get; init; }
+
+    /// <summary>The currency its prices are in.</summary>
+    public string? CurrencyCode { get; init; }
+
+    public decimal Divisor { get; init; }
+}

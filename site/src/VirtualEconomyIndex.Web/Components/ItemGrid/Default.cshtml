@@ -1,0 +1,18 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Components.ItemGrid.ItemGridViewModel
+<section class="item-grid-section" aria-labelledby="@Model.HeadingIdentifier">
+  @if (Model.HeadingLevel == 2)
+  {
+    <h2 class="item-grid-section__heading" id="@Model.HeadingIdentifier">@Model.Heading</h2>
+  }
+  else
+  {
+    <h3 class="item-grid-section__heading" id="@Model.HeadingIdentifier">@Model.Heading</h3>
+  }
+  <ul class="item-grid@(Model.HasFourColumns ? " item-grid--four-columns" : null)">
+    @foreach (var item in Model.Items)
+    {
+      <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@item.ChangeWindow" grade="@item.Grade" note="@item.Note" tint="@item.Tint" watch-path="@item.WatchPath" currency-code="@item.CurrencyCode" /></li>
+    }
+  </ul>
+</section>

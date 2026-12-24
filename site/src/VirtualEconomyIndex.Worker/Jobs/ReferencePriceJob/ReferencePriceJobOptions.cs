@@ -22,6 +22,38 @@ public sealed class ReferencePriceJobOptions
     [Range(typeof(decimal), "1", "1000")]
     public decimal OutlierFactor { get; set; } = 2.0m;
 
+    /// <summary><c>ReferencePrice:TwoAskFactor</c>: of exactly 2 asks, the higher is excluded when it is above factor × the lower (default 3.0).</summary>
+    [Range(typeof(decimal), "1", "1000")]
+    public decimal TwoAskFactor { get; set; } = 3.0m;
+
+    /// <summary>
+    /// <c>ReferencePrice:MarketplacesWithSharedOffers</c>: slugs of marketplaces on which bots offer the same item at the same time. Together
+    /// they are one seller, not several who agree (decision PROD-4).
+    /// </summary>
+    public IList<string> MarketplacesWithSharedOffers { get; } = [];
+
+    /// <summary>
+    /// <c>ReferencePrice:RemoveOwnPricesAbovePercent</c>: when the price rule has changed, our own earlier prices of an item that lie more than this
+    /// above its new price are removed once, so that the correction is no fall in a graph or a list. Empty: they stay.
+    /// </summary>
+    [Range(1, 1000)]
+    public int? RemoveOwnPricesAbovePercent { get; set; }
+
+    /// <summary>
+    /// <c>ReferencePrice:GamesComparedWithDailyClose</c>: slugs of games with exchanges of their own whose prices are the offers of single
+    /// players, read from one offer at a time. One absurd offer can stand alone there, so a lone ask is compared with the last daily close
+    /// as on any marketplace, or with the imported trades of the last <see cref="RecentTradeDays"/> days when those were dearer. The other exchanges have one official price and are not compared (decision PROD-4).
+    /// </summary>
+    public IList<string> GamesComparedWithDailyClose { get; } = [];
+
+    /// <summary><c>ReferencePrice:MaximumReportAgeMinutes</c>: a price a player reported longer ago does not count, however lately it was read (default 1560).</summary>
+    [Range(1, 10080)]
+    public int MaximumReportAgeMinutes { get; set; } = 1560;
+
+    /// <summary><c>ReferencePrice:RecentTradeDays</c>: the days whose imported trades count as recent (default 14).</summary>
+    [Range(1, 90)]
+    public int RecentTradeDays { get; set; } = 14;
+
     /// <summary>
     /// <c>ReferencePrice:FullRecalculationMinutes</c>: length of the window after which a run recomputes every variant with a
     /// summary, which is what notices a price going stale (default 30).

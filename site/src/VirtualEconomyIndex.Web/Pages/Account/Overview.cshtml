@@ -1,0 +1,99 @@
+@page "/account/"
+@model VirtualEconomyIndex.Web.Pages.Account.OverviewModel
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Features.Accounts
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.OverviewModel> Text
+<require-style name="account-page" />
+<require-script name="watch-button" />
+<require-script name="watchlist-account" />
+@if (Model.News is { } news)
+{
+  <div class="account-split account-split--news">
+    <partial name="_AccountScene" model="news.Scene" />
+    <div class="account-split__panel">
+      @if (news.IsSaved)
+      {
+        <p class="account-done" role="status"><icon name="check" size="24" /></p>
+      }
+      <h1>@news.Heading</h1>
+      <p class="account-split__lead">@news.Lead</p>
+      <a button-variant="Primary" button-size="Large" href="@news.Scene.Path">@Text[news.IsSaved ? "BackToItem" : "SeeItem"]</a>
+    </div>
+  </div>
+}
+<div class="account-home" data-watchlist-account data-account="@Model.Account" data-address="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.AccountAddress" data-shown="@Model.SavedPaths">
+  @if (Model.IsEmailStopped)
+  {
+    <form class="account-notice" method="post" asp-antiforgery="true" action="@AccountPaths.Alerts">
+      <p>@Text["EmailStopped"]</p>
+      <input type="hidden" name="@AlertListModel.AlertField" value="0">
+      <button type="submit" name="@AlertListModel.ActionField" value="@AlertListModel.RestartEmailAction" button-variant="Primary">@Text["RestartEmail"]</button>
+    </form>
+  }
+  @if (Model.IsEmpty)
+  {
+    <header class="account-home__head">
+      <h1>@Text["EmptyHeading"]</h1>
+      <p>@Text["EmptyLead"]</p>
+    </header>
+  }
+  @if (Model.Alerts.Count > 0)
+  {
+    <section aria-labelledby="alerts-heading">
+      <h2 id="alerts-heading">@Text["Alerts"]</h2>
+      <ul class="alert-tiles">
+        @foreach (var alert in Model.Alerts)
+        {
+          <li>
+            <a class="alert-tile@(alert.IsWatching ? null : " alert-tile--quiet")" href="@alert.Path" data-item-tint="@ItemTintColour.AttributeValue(alert.Scene?.Tint)">
+              <span class="alert-tile__name">@(alert.Scene?.Name ?? Text["ItemGone"].Value)@if (alert.Scene?.Kind is { } kind)
+                {<span class="alert-tile__kind">@kind</span>}</span>
+              @if (!string.IsNullOrEmpty(alert.Scene?.ImageSourceUrl))
+              {
+                <item-image image-key="@alert.Scene.ImageSourceUrl" alt="" size="256" class="alert-tile__image" />
+              }
+              @if (alert.Scene?.Graph is { } graph)
+              {
+                <partial name="_AlertGraph" model="(graph, false)" />
+              }
+              <span class="alert-tile__foot"><strong class="numeric">@alert.Condition</strong>@if (alert.State is not null)
+                {<span class="numeric">@alert.State</span>}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  @if (Model.Watched.Count > 0)
+  {
+    <section aria-labelledby="watchlist-heading">
+      <h2 id="watchlist-heading"><a href="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.PagePath">@Text["Watchlist"]<icon name="chevron-right" size="24" /></a></h2>
+      @if (Model.OwnedTotals.Count > 0)
+      {
+        <p class="account-home__total">@Text["WhatYouOwn"] <strong class="numeric">@string.Join(" + ", Model.OwnedTotals)</strong></p>
+      }
+      <ul class="item-grid item-grid--four-columns">
+        @foreach (var item in Model.Watched)
+        {
+          <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@Model.Window" note="@item.Note" watch-path="@item.WatchPath" currency-code="@item.CurrencyCode" /></li>
+        }
+      </ul>
+    </section>
+  }
+  @if (Model.Suggestions.Count > 0)
+  {
+    <section aria-label="@Text["Suggestions"]">
+      @if (!Model.IsEmpty)
+      {
+        <h2>@Text["Suggestions"]</h2>
+      }
+      <ul class="item-grid item-grid--four-columns">
+        @foreach (var item in Model.Suggestions)
+        {
+          <li><vc:item-card name="@item.Name" url="@item.Url" image-key="@item.ImageKey" price="@item.Price" watch-path="@item.WatchPath" /></li>
+        }
+      </ul>
+    </section>
+  }
+  <p class="account-home__foot"><a href="@AccountPaths.Settings">@Text["Settings"]</a></p>
+</div>

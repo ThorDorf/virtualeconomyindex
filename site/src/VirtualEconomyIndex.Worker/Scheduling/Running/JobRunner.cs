@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -22,13 +23,20 @@ public sealed partial class JobRunner(
     IOptionsMonitor<JobRunnerOptions> options,
     TimeProvider timeProvider,
     IHostApplicationLifetime applicationLifetime,
+    JobCallActivity activity,
     ILogger<JobRunner> logger)
 {
     /// <summary>From this many failures in a row a failed step is logged at <c>Critical</c> (architecture section 4.1 step 6).</summary>
     public const int CriticalConsecutiveFailureCount = 3;
 
-    /// <summary>A step's token is cancelled this long after its <see cref="JobStepContext.DeadlineUtc"/> (architecture section 4.1 step 6).</summary>
+    /// <summary>A step's token is cancelled this long after its timeout or the end of the call (architecture section 4.1 step 6).</summary>
     public static readonly TimeSpan CancellationGrace = TimeSpan.FromSeconds(5);
+
+    /// <summary>A step that has not ended this long after its token was cancelled is left behind, so that the call ends and frees its lock.</summary>
+    public static readonly TimeSpan AbandonGrace = TimeSpan.FromSeconds(10);
+
+    /// <summary>The steps left behind that still run in this process; their jobs start no new step until they end.</summary>
+    private readonly ConcurrentDictionary<string, Task> stuckSteps = new(StringComparer.Ordinal);
 
     /// <summary>
     /// One <c>/jobs/run</c> call: takes the lock, marks abandoned steps, runs the due jobs (or only
@@ -44,6 +52,7 @@ public sealed partial class JobRunner(
             return JobRunCallReport.ForUnknownJob(onlyJobName);
         }
 
+        activity.CallArrived();
         var settings = options.CurrentValue;
         var callStartedAtUtc = UtcNow();
         var budgetEndUtc = callStartedAtUtc + settings.StepBudget;
@@ -54,6 +63,7 @@ public sealed partial class JobRunner(
         await using var lease = await runLock.TryAcquireAsync(callToken).ConfigureAwait(false);
         if (lease is null)
         {
+            activity.LockWasHeld();
             LogLockHeld(logger);
             return JobRunCallReport.ForLockHeld();
         }
@@ -65,26 +75,38 @@ public sealed partial class JobRunner(
         try
         {
             var states = await PrepareAsync(settings, callStartedAtUtc, callToken).ConfigureAwait(false);
-            var queue = new Queue<string>(onlyJobName is not null
-                ? [onlyJobName]
-                : scheduler
-                    .GetDueJobs(states.ToDictionary(pair => pair.Key, pair => pair.Value.ToSnapshot(), StringComparer.Ordinal), UtcNow())
-                    .Select(job => job.JobName));
+            IReadOnlyList<DueJob> dueJobs = onlyJobName is not null
+                ? [new DueJob(onlyJobName, callStartedAtUtc, 0, IsOverdue: false)]
+                : scheduler.GetDueJobs(states.ToDictionary(pair => pair.Key, pair => pair.Value.ToSnapshot(), StringComparer.Ordinal), UtcNow());
+
+            // Jobs with the same place take turns. A first job that has more to do takes turns with the jobs that are neither
+            // first nor last, so that a long download keeps neither the other prices nor those jobs waiting.
+            var otherPosition = settings.FirstJobs.Count;
+            var turn = 0;
+            var waitingCount = 0;
+            var queue = new PriorityQueue<DueJob, (int Position, int Turn)>(dueJobs.Where(job => !IsStuck(job)).Select(job => (job, (job.IsOverdue ? -1 : job.Position, turn++))));
 
             while (queue.Count > 0 && !callToken.IsCancellationRequested && budgetEndUtc - UtcNow() >= settings.MinimumStep)
             {
-                var jobName = queue.Dequeue();
+                var job = queue.Dequeue();
+                if (onlyJobName is null && budgetEndUtc - UtcNow() < job.NeededTime)
+                {
+                    waitingCount++;
+                    continue;
+                }
+
+                var jobName = job.JobName;
                 var (step, state) = await RunStepAsync(jobName, states[jobName], budgetEndUtc, callToken).ConfigureAwait(false);
                 states[jobName] = state;
                 steps.Add(step);
                 await NotifyHandlersAsync(new JobStepCompletion(jobName, step.Status, UtcNow()), callToken).ConfigureAwait(false);
                 if (step.Status == JobRunStatusNames.Succeeded && !step.IsComplete)
                 {
-                    queue.Enqueue(jobName);
+                    queue.Enqueue(job, (Math.Max(job.Position, otherPosition), turn++));
                 }
             }
 
-            stillDueCount = queue.Count;
+            stillDueCount = queue.Count + waitingCount;
             outcome = JobRunCallOutcome.Completed;
         }
         catch (JobTableMissingException exception)
@@ -131,6 +153,7 @@ public sealed partial class JobRunner(
         await using var lease = await runLock.TryAcquireAsync(callToken).ConfigureAwait(false);
         if (lease is null)
         {
+            activity.LockWasHeld();
             LogLockHeld(logger);
             await RecordSkippedAsync(jobName, callStartedAtUtc).ConfigureAwait(false);
             return JobRunCallReport.ForLockHeld();
@@ -206,7 +229,9 @@ public sealed partial class JobRunner(
         var isContinuing = state.HasPendingWork;
         var runStartedAtUtc = isContinuing ? state.CurrentRunStartedAtUtc ?? stepStartedAtUtc : stepStartedAtUtc;
         var timeoutEndUtc = stepStartedAtUtc.AddSeconds(schedule.TimeoutSeconds);
-        var deadlineUtc = timeoutEndUtc < budgetEndUtc ? timeoutEndUtc : budgetEndUtc;
+        var latestEndUtc = timeoutEndUtc < budgetEndUtc ? timeoutEndUtc : budgetEndUtc;
+        var stepEndUtc = stepStartedAtUtc.AddSeconds(options.CurrentValue.StepSeconds);
+        var deadlineUtc = stepEndUtc < latestEndUtc ? stepEndUtc : latestEndUtc;
 
         // The step's writes after it ends use no token: a step that was cancelled is still recorded.
         var runIdentifier = await recorder.StartAsync(jobName, stepStartedAtUtc, CancellationToken.None).ConfigureAwait(false);
@@ -216,6 +241,7 @@ public sealed partial class JobRunner(
             [ApplicationLogScopeNames.JobName] = jobName,
             [ApplicationLogScopeNames.JobRunIdentifier] = runIdentifier,
         });
+        activity.StepStarted(jobName);
         LogStepStarted(logger, jobName, runIdentifier);
 
         var context = new JobStepContext(
@@ -228,25 +254,34 @@ public sealed partial class JobRunner(
 
         JobStepResult? result = null;
         Exception? failure = null;
-        var cancelAfter = deadlineUtc + CancellationGrace - stepStartedAtUtc;
+        var cancelAfter = latestEndUtc + CancellationGrace - stepStartedAtUtc;
         using var deadlineSource = new CancellationTokenSource(cancelAfter > TimeSpan.Zero ? cancelAfter : TimeSpan.FromMilliseconds(1), timeProvider);
         using var stepSource = CancellationTokenSource.CreateLinkedTokenSource(deadlineSource.Token, callToken);
         try
         {
-            await using var scope = scopeFactory.CreateAsyncScope();
-            var job = JobRegistry.Resolve(scope.ServiceProvider, jobName);
-            result = await job.RunStepAsync(context, stepSource.Token).ConfigureAwait(false)
-                ?? throw new InvalidOperationException($"The job '{jobName}' returned no step result.");
+            // On its own task, so that a step that never gives its thread back cannot hold the call either.
+            var stepToken = stepSource.Token;
+            var work = Task.Run(() => RunJobAsync(jobName, context, stepToken), CancellationToken.None);
+            try
+            {
+                result = await work.WaitAsync(cancelAfter + AbandonGrace, timeProvider, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (TimeoutException) when (!work.IsCompleted)
+            {
+                stuckSteps[jobName] = work;
+                throw new TimeoutException($"The step did not end after it was cancelled at {latestEndUtc:O}; the call went on without it.");
+            }
         }
 #pragma warning disable CA1031 // A failing job never stops the call or the process (architecture section 4.1 step 6).
         catch (Exception exception)
 #pragma warning restore CA1031
         {
             failure = deadlineSource.IsCancellationRequested && exception is OperationCanceledException
-                ? new TimeoutException($"The step was cancelled {CancellationGrace.TotalSeconds:0} seconds after its deadline {deadlineUtc:O}.", exception)
+                ? new TimeoutException($"The step was cancelled {CancellationGrace.TotalSeconds:0} seconds after its latest end {latestEndUtc:O}.", exception)
                 : exception;
         }
 
+        activity.StepFinished();
         var stepFinishedAtUtc = UtcNow();
         var duration = stepFinishedAtUtc - stepStartedAtUtc;
         if (result is not null)
@@ -283,14 +318,27 @@ public sealed partial class JobRunner(
         return (new JobStepReport(jobName, JobRunStatusNames.Failed, 0, 0, state.RemainingCount, Milliseconds(duration), false), failedState);
     }
 
+    private async Task<JobStepResult> RunJobAsync(string jobName, JobStepContext context, CancellationToken cancellationToken)
+    {
+        await using var scope = scopeFactory.CreateAsyncScope();
+        var job = JobRegistry.Resolve(scope.ServiceProvider, jobName);
+        return await job.RunStepAsync(context, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"The job '{jobName}' returned no step result.");
+    }
+
+    private bool IsStuck(DueJob job) => stuckSteps.TryGetValue(job.JobName, out var work) && !work.IsCompleted;
+
     private async Task NotifyHandlersAsync(JobStepCompletion completion, CancellationToken cancellationToken)
     {
+        var limit = TimeSpan.FromSeconds(options.CurrentValue.HandlerSeconds);
         await using var scope = scopeFactory.CreateAsyncScope();
         foreach (var handler in scope.ServiceProvider.GetServices<IJobStepCompletedHandler>())
         {
             try
             {
-                await handler.OnStepCompletedAsync(completion, cancellationToken).ConfigureAwait(false);
+                await Task.Run(() => handler.OnStepCompletedAsync(completion, cancellationToken), CancellationToken.None)
+                    .WaitAsync(limit, timeProvider, CancellationToken.None)
+                    .ConfigureAwait(false);
             }
 #pragma warning disable CA1031 // A handler failure is logged at Warning and ignored (architecture section 4.1 step 6).
             catch (Exception exception)

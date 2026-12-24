@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Steam Market Fee Calculator (Exact to the Cent)</value></data>
+  <data name="Description" xml:space="preserve"><value>Work out the exact Steam Market fee on a Counter-Strike 2 item, from a seller amount or a buyer price, to the cent. It is free, and no sign-in is needed.</value></data>
+  <data name="Heading" xml:space="preserve"><value>Steam Market fee calculator</value></data>
+  <data name="AmountInvalid" xml:space="preserve"><value>Enter an amount from {0} to $1,000,000.00, for example 1.00.</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Slide the price and see what you keep.</value></data>
+  <data name="BuyerPays" xml:space="preserve"><value>The buyer pays</value></data>
+  <data name="SellerReceives" xml:space="preserve"><value>You receive</value></data>
+  <data name="SellerWants" xml:space="preserve"><value>You want to receive</value></data>
+  <data name="ModeLabel" xml:space="preserve"><value>What you set</value></data>
+  <data name="ModeBuyerPays" xml:space="preserve"><value>Set the price</value></data>
+  <data name="ModeSellerReceives" xml:space="preserve"><value>Set what you receive</value></data>
+  <data name="SellerLine" xml:space="preserve"><value>You</value></data>
+  <data name="SteamLine" xml:space="preserve"><value>Steam</value></data>
+  <data name="PublisherLine" xml:space="preserve"><value>Counter-Strike 2</value></data>
+  <data name="WalletNote" xml:space="preserve"><value>Paid into your Steam Wallet. It cannot be withdrawn.</value></data>
+  <data name="Unreachable" xml:space="preserve"><value>Steam cannot charge exactly {0}. The nearest price below is {1}.</value></data>
+  <data name="Highest" xml:space="preserve"><value>Steam allows no price above {0}.</value></data>
+  <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="RowsHeading" xml:space="preserve"><value>Where the {0} goes</value></data>
+  <data name="CardAnswer" xml:space="preserve"><value>Of {0} you keep</value></data>
+</root>

@@ -67,6 +67,9 @@
   <data name="ColumnRejected" xml:space="preserve"><value>Rejected</value></data>
   <data name="ColumnLastError" xml:space="preserve"><value>Last error</value></data>
   <data name="ColumnMarketplace" xml:space="preserve"><value>Marketplace</value></data>
+  <data name="OutboundClicksHeading" xml:space="preserve"><value>Clicks to marketplaces, last {0} days</value></data>
+  <data name="ColumnClicks" xml:space="preserve"><value>Clicks</value></data>
+  <data name="ColumnAffiliateClicks" xml:space="preserve"><value>With our referral code</value></data>
   <data name="ColumnFreshShare" xml:space="preserve"><value>Fresh share</value></data>
   <data name="ColumnFresh" xml:space="preserve"><value>Fresh</value></data>
   <data name="ColumnSummaries" xml:space="preserve"><value>Summaries</value></data>
@@ -81,4 +84,33 @@
   <data name="ColumnData" xml:space="preserve"><value>Data</value></data>
   <data name="ColumnIndexes" xml:space="preserve"><value>Indexes</value></data>
   <data name="ColumnTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="ColumnVisits" xml:space="preserve"><value>Visits (estimate)</value></data>
+  <data name="ColumnPagesPerVisit" xml:space="preserve"><value>Pages per visit (estimate)</value></data>
+  <data name="ColumnGamesStarted" xml:space="preserve"><value>Games started</value></data>
+  <data name="ColumnQuestionsAnswered" xml:space="preserve"><value>Questions answered</value></data>
+  <data name="ColumnReturnedForAnswer" xml:space="preserve"><value>Came back for the answer</value></data>
+  <data name="VisitEstimateNote" xml:space="preserve"><value>Every column except page views is an estimate. Nothing is stored on the visitor's device: a page that was not opened from this site counts as a new visit. Known crawlers and most scripts are left out. The next question of a game and the next page of a list are not another page. A reloaded first page counts as another visit.</value></data>
+  <data name="VisitPageTypesHeading" xml:space="preserve"><value>Visits by kind of page, last {0} days (estimate)</value></data>
+  <data name="ColumnPageType" xml:space="preserve"><value>Kind of page</value></data>
+  <data name="ColumnVisitsStartedHere" xml:space="preserve"><value>Visits that started here</value></data>
+  <data name="ColumnPagesOpened" xml:space="preserve"><value>Pages opened</value></data>
+  <data name="ColumnLedOn" xml:space="preserve"><value>Other pages opened from each</value></data>
+  <data name="VisitPageTypeHome" xml:space="preserve"><value>Home page</value></data>
+  <data name="VisitPageTypeItem" xml:space="preserve"><value>Items</value></data>
+  <data name="VisitPageTypeCase" xml:space="preserve"><value>Cases</value></data>
+  <data name="VisitPageTypeTool" xml:space="preserve"><value>Tools</value></data>
+  <data name="VisitPageTypeGame" xml:space="preserve"><value>Games</value></data>
+  <data name="VisitPageTypeArticle" xml:space="preserve"><value>Articles, glossary and methodology</value></data>
+  <data name="VisitPageTypeOther" xml:space="preserve"><value>Everything else</value></data>
+  <data name="DataKeysHeading" xml:space="preserve"><value>Free data keys</value></data>
+  <data name="DataKeysTotal" xml:space="preserve"><value>{0} accounts with a key, {1} active in the last 7 days.</value></data>
+  <data name="DataKeysBusy" xml:space="preserve"><value>{0} of {1} busy keys: more than {2} requests on at least {3} of the last {4} days. At {1} it is time for the paid plan.</value></data>
+  <data name="DataWithoutKey" xml:space="preserve"><value>Without a key: {0} requests answered and {1} refused in {2} days.</value></data>
+  <data name="ColumnProject" xml:space="preserve"><value>Project</value></data>
+  <data name="ColumnRequests" xml:space="preserve"><value>Requests, {0} days</value></data>
+  <data name="ColumnRefused" xml:space="preserve"><value>Refused</value></data>
+  <data name="ColumnBusyDays" xml:space="preserve"><value>Busy days</value></data>
+  <data name="ColumnLastUsed" xml:space="preserve"><value>Last used</value></data>
+  <data name="ColumnSince" xml:space="preserve"><value>Key since</value></data>
+  <data name="Visitors" xml:space="preserve"><value>Who visits and what they do</value></data>
 </root>

@@ -1,0 +1,88 @@
+@page "/{gameSlug:game}/tools/profit-calculator/"
+@model VirtualEconomyIndex.Web.Pages.Tools.ProfitCalculator.ProfitCalculatorModel
+@using System.Globalization
+@using VirtualEconomyIndex.Domain.Calculators.MarketplaceProfit
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.Tools.ProfitCalculator
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@inject IDisplayFormatter Formatter
+@inject IItemPictureColour PictureColour
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ProfitCalculatorModel> Text
+@{
+  Layout = "~/Pages/Tools/Shared/_ToolLayout.cshtml";
+  string Dollars(long cents) => Formatter.FormatPrice(cents / 100m);
+  string Percent(decimal percent) => percent.ToString("0.##", CultureInfo.InvariantCulture);
+  ToolAnswer? answer = null;
+  if (Model.Result is { } result)
+  {
+    answer = new ToolAnswer(
+      Model.Unconfirmed.Count > 0 ? Text["ProfitLabelUnconfirmed", string.Join(Text["NameJoiner"].Value, Model.Unconfirmed)].Value : Text["ProfitLabel"].Value,
+      Formatter.FormatSignedAmount(result.ProfitCents / 100m),
+      [
+        new(Text["CostLabel"].Value, Dollars(result.CostCents)),
+        new(Text["ProceedsLabel"].Value, Dollars(result.ProceedsCents)),
+        new(Text["ReturnLabel"].Value, Formatter.FormatChangePercent(result.ReturnOnInvestmentPercent)),
+      ],
+      Model.Unconfirmed.Count > 0 ? Text["UnconfirmedNote"].Value
+        : result.ProceedsAreSteamWalletBalance ? Text["WalletNote"].Value
+        : Text["WithdrawalNote"].Value,
+      Model.Unconfirmed.Count > 0 ? 0 : Math.Sign(result.ProfitCents),
+      Text["ProfitLabelShort"].Value);
+  }
+
+  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(PictureColour.GetHueStep(Model.Item?.Item.ImageSourceUrl), answer);
+}
+@section Answer {
+  @if (answer is not null)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolAnswer.cshtml" model="answer" />
+  }
+  else
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolErrors.cshtml" />
+  }
+}
+@section Object {
+  @if (Model.Item is { } item)
+  {
+    <div id="tool-item" data-part>
+      <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="ToolPicture.Of(item, Model.Variant)" />
+    </div>
+  }
+  <form class="tool-form" id="tool-form" method="get" data-enhance="calculator" data-part>
+    @if (Model.BuyMarketplace is { } buy && Model.SellMarketplace is { } sell)
+    {
+      <input type="hidden" name="@ToolItemPicker.ItemField" value="@Model.Item!.Item.Slug">
+      <input type="hidden" name="@ProfitCalculatorModel.BuyField" value="@buy.Slug">
+      <input type="hidden" name="@ProfitCalculatorModel.SellField" value="@sell.Slug">
+      <partial name="~/Pages/Tools/Shared/_ToolPrice.cshtml" model="Model.BuyPrice" />
+      <partial name="~/Pages/Tools/Shared/_ToolPrice.cshtml" model="Model.SellPrice" />
+      <noscript><button class="item-stage__button" type="submit">@Text["Calculate"]</button></noscript>
+    }
+  </form>
+}
+@section Results {
+  @if (Model.BuyOffers.Count > 0)
+  {
+    string? FeeOf(ProfitOffer offer) => offer.Marketplace.Schedule switch
+    {
+      { FeeModel: MarketplaceFeeModel.SteamExact } => Text["SteamFee"].Value,
+      { SellerFeePercent: { } percent } => Text["Fee", Percent(percent)].Value,
+      _ => Text["FeeUnknown"].Value,
+    };
+    var buying = new ToolRows(Text["BuyHeading"].Value, Model.BuyOffers
+      .Select(offer => new ToolRow(offer.Marketplace.Name, Dollars(offer.Cents), null, offer.Url, offer.IsCurrent))
+      .ToList());
+    var selling = new ToolRows(Text["SellHeading"].Value, Model.SellOffers
+      .Select(offer => new ToolRow(offer.Marketplace.Name, Dollars(offer.Cents), null, offer.Url, offer.IsCurrent, FeeOf(offer)))
+      .ToList());
+    <div class="tool-rows-pair">
+      <div><partial name="~/Pages/Tools/Shared/_ToolRows.cshtml" model="buying" /></div>
+      <div><partial name="~/Pages/Tools/Shared/_ToolRows.cshtml" model="selling" /></div>
+    </div>
+  }
+}
+@section Strip {
+  <partial name="~/Pages/Tools/Shared/_ToolStrip.cshtml" model="Model.Strip" />
+}

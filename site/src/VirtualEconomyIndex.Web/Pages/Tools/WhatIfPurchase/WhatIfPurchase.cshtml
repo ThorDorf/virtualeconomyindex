@@ -1,0 +1,111 @@
+@page "/{gameSlug:game}/tools/what-if-you-had-bought/"
+@model VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase.WhatIfPurchaseModel
+@using VirtualEconomyIndex.Web.Components.ChartRendering
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.ItemGrid
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Components.Stage
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@using VirtualEconomyIndex.Web.Pages.Tools.WhatIfPurchase
+@inject IDisplayFormatter Formatter
+@inject IItemPictureColour PictureColour
+@inject Microsoft.Extensions.Localization.IStringLocalizer<WhatIfPurchaseModel> Text
+@functions {
+  private const int CardColumns = 4;
+}
+@{
+  Layout = "~/Pages/Tools/Shared/_ToolLayout.cshtml";
+  string Date(DateOnly date) => Formatter.FormatDate(WhatIfPurchaseModel.AsMoment(date));
+  var outcome = Model.Outcome;
+  var tint = PictureColour.GetHueStep(Model.Item?.Item.ImageSourceUrl, Model.GameSlug);
+  ToolAnswer? answer = null;
+  if (outcome is not null)
+  {
+    var firstOwn = outcome.Days.FirstOrDefault(day => !day.IsReconstructed);
+    answer = new ToolAnswer(
+      Text["AnswerLabel", Formatter.FormatPrice(outcome.AmountCents / 100m), Date(outcome.Purchase.Date)].Value,
+      Formatter.FormatPrice(outcome.Result.WorthCents / 100m),
+      [
+        new(Text["ChangeLabel"].Value, Formatter.FormatChangePercent(outcome.Result.ChangePercent), Math.Sign(outcome.Result.ChangeCents)),
+        new(Text["PriceThenLabel"].Value, Formatter.FormatPrice(outcome.Purchase.Close)),
+        new(Text["PriceNowLabel"].Value, Formatter.FormatPrice(outcome.Latest.Close)),
+      ],
+      !outcome.Purchase.IsReconstructed ? Text["FeesNotIncluded"].Value
+        : firstOwn is null ? Text["FeesNotIncludedEstimates"].Value
+        : Text["FeesNotIncludedEstimatesBefore", Date(firstOwn.Date)].Value,
+      ShortLabel: Text["AnswerLabelShort"].Value);
+  }
+
+  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(tint, answer);
+  IReadOnlyList<ItemGridEntry> Cards(IReadOnlyList<WhatIfPurchaseOutcome> examples) => examples
+    .Select(example => new ItemGridEntry(
+      example.ItemName,
+      example.Address,
+      example.ImageKey,
+      example.Result.WorthCents / 100m,
+      example.Result.ChangePercent,
+      Text["SinceDate", Date(example.Purchase.Date)].Value,
+      Note: ItemGridEntry.NoteOf(example.VariantLabel)))
+    .ToList();
+}
+@section Answer {
+  @if (answer is not null)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolAnswer.cshtml" model="answer" />
+  }
+  else
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolErrors.cshtml" />
+  }
+}
+@section Object {
+  <div id="tool-item" data-part>
+    @if (Model.Item is { } item)
+    {
+      <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="ToolPicture.Of(item, Model.Variant)" />
+    }
+    @if (outcome is not null)
+    {
+      <div data-stage data-item-tint="@ItemTintColour.AttributeValue(tint)">
+        <div class="tool-graph"><vc:stage-graph points="@outcome.Days.Select(day => new ChartPoint(day.Date, outcome.WorthOn(day), false)).ToList()" format="Formatter.PageNumberFormat" /></div>
+        <p class="tool-graph__reading numeric"><span data-stage-note>@Date(outcome.Latest.Date)</span> <strong class="price-display__value">@Formatter.FormatPrice(outcome.WorthOn(outcome.Latest))</strong></p>
+      </div>
+    }
+  </div>
+}
+@section Results {
+  @if (outcome is not null)
+  {
+    <div id="what-if-choices" data-part>
+      <h2 class="tool-strip__label">@Text["AmountHeading"]</h2>
+      <vc:choice-control label="@Text["AmountHeading"].Value" items="@Model.Amounts" />
+      <h2 class="tool-strip__label">@Text["PeriodHeading"]</h2>
+      <vc:choice-control label="@Text["PeriodHeading"].Value" items="@Model.Periods" />
+    </div>
+    <form class="tool-form" id="tool-form" method="get" data-enhance="calculator">
+      <input type="hidden" name="@ToolItemPicker.ItemField" value="@Model.Item!.Item.Slug.@Model.Variant!.Slug">
+      <input type="hidden" name="@WhatIfPurchaseModel.AmountField" value="@ToolPriceScale.TextOf(outcome.AmountCents)">
+      <label class="tool-form__date">@Text["DateLabel"] <input type="date" id="@WhatIfPurchaseModel.DateField" name="@WhatIfPurchaseModel.DateField" value="@Model.Day.Value" min="@Model.Day.First" max="@Model.Day.Last"></label>
+      <noscript><button class="item-stage__button" type="submit">@Text["Show"]</button></noscript>
+    </form>
+    @if (Model.Variants.Count > 1)
+    {
+      <div id="what-if-variants" data-part>
+        <h2 class="tool-strip__label">@Text["VariantsHeading"]</h2>
+        <vc:choice-control label="@Text["VariantsHeading"].Value" items="@Model.Variants" />
+      </div>
+    }
+  }
+}
+@section Strip {
+  <partial name="~/Pages/Tools/Shared/_ToolStrip.cshtml" model="Model.Strip" />
+}
+@if (Model.RisenExamples.Count + Model.FallenExamples.Count > 0)
+{
+  <section class="page-section" aria-labelledby="examples-heading">
+    <h2 id="examples-heading">@Text["ExamplesHeading", Formatter.FormatPrice(Model.DefaultAmount)]</h2>
+    <vc:item-grid items="Cards(Model.RisenExamples)" heading="@Text["RisenHeading"].Value" heading-level="3" maximum-columns="CardColumns" />
+    <vc:item-grid items="Cards(Model.FallenExamples)" heading="@Text["FallenHeading"].Value" heading-level="3" maximum-columns="CardColumns" />
+  </section>
+}

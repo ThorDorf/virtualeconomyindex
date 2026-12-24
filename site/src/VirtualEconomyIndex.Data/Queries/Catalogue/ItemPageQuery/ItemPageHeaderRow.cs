@@ -14,7 +14,11 @@ internal sealed class ItemPageHeaderRow
 
     public string GameShortName { get; init; } = string.Empty;
 
+    public string? NativeCurrencyCode { get; init; }
+
     public int ItemIdentifier { get; init; }
+
+    public string SourceKey { get; init; } = string.Empty;
 
     public string Name { get; init; } = string.Empty;
 

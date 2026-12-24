@@ -1,0 +1,23 @@
+{
+  "GameShowpieces": {
+    "HistoryDays": 90,
+    "ItemSlugs": {
+      "cs2": "awp-dragon-lore",
+      "osrs": "twisted-bow",
+      "rs3": "green-partyhat",
+      "poe": "mirror-of-kalandra",
+      "poe2": "divine-orb",
+      "gw2": "eternity",
+      "ffxiv": "fat-cat",
+      "hypixel-skyblock": "recombobulator-3000",
+      "eve": "federation-navy-comet",
+      "rust": "big-grin",
+      "dota2": "dragonclaw-hook",
+      "tf2": "mann-co-supply-crate-key",
+      "warframe": "primed-chamber",
+      "pokemon": "latias-and-latios-gx-alternate-full-art-170-181-team-up",
+      "yu-gi-oh": "borreload-liberator-dragon-gmr-mams-en016",
+      "albion": "elders-stalker-jacket"
+    }
+  }
+}

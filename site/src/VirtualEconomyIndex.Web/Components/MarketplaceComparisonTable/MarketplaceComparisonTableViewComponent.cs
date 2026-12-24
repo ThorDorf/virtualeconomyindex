@@ -8,12 +8,14 @@ namespace VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
 /// <summary>
 /// The cross-marketplace price table of item pages (design document section 4.3, decisions PROD-1, MON-5, DATA-3). It
 /// renders the offers in the order given and never sorts: the page passes them by total buyer price ascending. The
-/// "Lowest" badge marks the lowest total buyer price; affiliate status changes neither order nor badge.
+/// "Lowest" badge marks the lowest total buyer price, and is left out while an offer whose buyer fee is not confirmed asks
+/// less than that total. Affiliate status changes neither order nor badge.
 /// </summary>
 public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
 {
-    public const string DisclosureUrl = "/legal/affiliate-disclosure/";
-
+    private const string HighestBidKey = "highest-bid";
+    private const string AfterFeesKey = "after-fees";
+    private const string Separator = " · ";
     private const string AffiliateRel = "sponsored nofollow noopener";
     private const string PlainRel = "nofollow noopener";
 
@@ -46,65 +48,67 @@ public sealed class MarketplaceComparisonTableViewComponent : ViewComponent
         ArgumentException.ThrowIfNullOrWhiteSpace(itemName);
         ArgumentException.ThrowIfNullOrWhiteSpace(methodologyUrl);
 
-        var lowestIndex = -1;
-        for (var index = 0; index < offers.Count; index++)
-        {
-            ArgumentNullException.ThrowIfNull(offers[index]);
-            var total = offers[index].TotalBuyerPrice;
-            if (total is not null && (lowestIndex < 0 || total < offers[lowestIndex].TotalBuyerPrice))
-            {
-                lowestIndex = index;
-            }
-        }
+        // On a tie a known total goes before an ask whose buyer fee is not confirmed.
+        var lowestOffer = offers
+            .Where(offer => KnownPrice(offer) is not null)
+            .OrderBy(KnownPrice)
+            .ThenBy(offer => offer.TotalBuyerPrice is null)
+            .FirstOrDefault();
+
+        // A column that says nothing new is left out: no marketplace adds a buyer fee, or none publishes buy orders.
+        var hasBuyerFees = offers.Any(offer => offer.TotalBuyerPrice is { } total && total != offer.LowestAsk);
+        var unconfirmed = offers.Where(offer => offer.TotalBuyerPrice is null && offer.LowestAsk is not null).Select(offer => offer.Name).ToList();
+        var hasBids = offers.Any(offer => offer.HighestBid is not null);
 
         var now = clock.UtcNow;
-        var rows = offers.Select((offer, index) =>
+        var rows = offers.Select(offer =>
         {
-            var listingsText = offer.Listings is null ? null : formatter.FormatCount(offer.Listings.Value, CountContext.Table);
-            var summaryParts = new List<string> { localizer["SummaryAfterFees", formatter.FormatPrice(offer.TotalBuyerPrice)].Value };
-            if (offer.Listings is not null)
-            {
-                summaryParts.Add(localizer["SummaryListings", listingsText!].Value);
-            }
+            var difference = lowestOffer is null ? null : KnownPrice(offer) - KnownPrice(lowestOffer);
 
             return new MarketplaceComparisonRowModel(
                 Offer: offer,
-                IsLowest: index == lowestIndex,
+                IsLowest: ReferenceEquals(offer, lowestOffer) && offer.TotalBuyerPrice is not null,
                 IsStale: formatter.GetFreshnessLevel(offer.ObservedAt, now) == FreshnessLevel.Stale,
                 Rel: offer.IsAffiliate ? AffiliateRel : PlainRel,
                 ActionText: localizer["ViewOn", offer.Name].Value,
-                ListingsText: listingsText,
-                SummaryText: string.Join(" · ", summaryParts) + " · ");
+                DifferenceText: difference is > 0m
+                    ? localizer["MoreThanLowest", formatter.FormatPrice(difference)].Value
+                    : null,
+                AfterFeesText: hasBuyerFees && offer.TotalBuyerPrice is not null
+                    ? localizer["SummaryAfterFees", formatter.FormatPrice(offer.TotalBuyerPrice)].Value + Separator
+                    : null,
+                SummaryText: offer.Listings is null
+                    ? string.Empty
+                    : localizer["SummaryListings", formatter.FormatCount(offer.Listings.Value, CountContext.Table)].Value + Separator);
         }).ToArray();
 
         ColumnDefinition[] columns =
         [
             new("marketplace", localizer["ColumnMarketplace"].Value),
             new("lowest-ask", localizer["ColumnLowestAsk"].Value, Numeric: true),
-            new("highest-bid", localizer["ColumnHighestBid"].Value, Numeric: true, Priority: 3),
-            new("after-fees", localizer["ColumnAfterFees"].Value, Numeric: true, Priority: 2),
-            new("listings", localizer["ColumnListings"].Value, Numeric: true, Priority: 3),
-            new("updated", localizer["ColumnUpdated"].Value, Priority: 3),
+            new(HighestBidKey, localizer["ColumnHighestBid"].Value, Numeric: true, Priority: 3),
+            new(AfterFeesKey, localizer["ColumnAfterFees"].Value, Numeric: true, Priority: 2),
             new("action", localizer["ColumnAction"].Value),
         ];
 
         var model = new MarketplaceComparisonTableViewModel(
             Caption: localizer["Caption", itemName].Value,
-            Columns: columns,
+            Columns: columns.Where(column => (hasBids || column.Key != HighestBidKey) && (hasBuyerFees || column.Key != AfterFeesKey)).ToArray(),
             Rows: rows,
             Sort: sort,
+            HasBuyerFees: hasBuyerFees,
+            UnconfirmedFeesText: unconfirmed.Count == 0 ? null : localizer["UnconfirmedFees", string.Join(", ", unconfirmed)].Value,
             MethodologyUrl: methodologyUrl,
             MethodologyText: localizer["Methodology"].Value,
-            DisclosureSentence: localizer["Disclosure"].Value,
-            DisclosureLinkText: localizer["DisclosureLink"].Value,
-            DisclosureUrl: DisclosureUrl,
             LowestText: localizer["Lowest"].Value,
             SponsoredText: localizer["Sponsored"].Value,
             AffiliateLabel: localizer["AffiliateLabel"].Value,
-            OpensInNewTab: localizer["OpensInNewTab"].Value,
-            MissingValue: formatter.MissingValueHtml());
+            ActionShortText: localizer["ViewShort"].Value,
+            OpensInNewTab: localizer["OpensInNewTab"].Value);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/MarketplaceComparisonTable/Default.cshtml", model);
     }
+
+    private static decimal? KnownPrice(MarketplaceOffer offer) => offer.TotalBuyerPrice ?? offer.LowestAsk;
 }

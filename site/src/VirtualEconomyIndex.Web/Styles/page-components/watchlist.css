@@ -1,0 +1,291 @@
+/* The watchlist page: large graph tiles, three across, each with its figures below. */
+
+.watchlist[aria-busy] {
+  opacity: 0.6;
+  transition: opacity 200ms ease-out 300ms;
+}
+
+.watchlist__items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 8) calc(var(--spacing) * 4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (width >= 40rem) {
+  .watchlist__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 64rem) {
+  .watchlist__items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.watchlist__item {
+  position: relative;
+}
+
+/* A tile without a line fills its cell; here the number and the figures stand below it. */
+.watchlist .watchlist__items > .watchlist__item > .item-graph-tile:not(:has(.item-graph-tile__graph)) {
+  height: auto;
+}
+
+/* The star has the corner to itself. */
+.watchlist__item .item-graph-tile__name {
+  padding-inline-end: calc(var(--spacing) * 8);
+}
+
+.watchlist__item > .watch-star {
+  inset-block-start: calc(var(--spacing) * 3);
+  inset-inline-end: calc(var(--spacing) * 3);
+}
+
+/* Here the stars are what the page is about, so they never hide. */
+.watchlist ~ .page-section .item-card > .watch-star[aria-pressed] {
+  opacity: 1;
+}
+
+.watchlist__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+  margin: calc(var(--spacing) * 3) calc(var(--spacing) * 2) 0;
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+}
+
+.watchlist__figures dt {
+  color: var(--color-ink-secondary);
+}
+
+.watchlist__figures dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.watchlist__missing {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watchlist__missing > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+  margin-block-start: calc(var(--spacing) * 3);
+  color: var(--color-ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.watchlist__missing > li > button {
+  flex: none;
+}
+
+.watchlist__head {
+  margin-block-start: calc(var(--spacing) * 10);
+  text-align: center;
+}
+
+.watchlist__head h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  line-height: 1.05;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.watchlist__head p {
+  margin: calc(var(--spacing) * 3) 0 0;
+  font-size: 1.1875rem;
+}
+
+.watchlist:has(.watchlist__head) ~ .page-section {
+  margin-block-start: calc(var(--spacing) * 8);
+}
+
+.watchlist__account {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 5);
+  margin-block: calc(var(--spacing) * 16);
+  text-align: center;
+}
+
+.watchlist__account strong {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.watchlist__notice {
+  margin-block: calc(var(--spacing) * 8);
+  color: var(--color-ink-secondary);
+}
+
+/* How many the visitor owns: one press, or minus, a number and plus. */
+.quantity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  margin-block-start: calc(var(--spacing) * 3);
+}
+
+.quantity :is(button, input) {
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklch, var(--color-ink) 9%, transparent);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+}
+
+.quantity button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.quantity .quantity__step {
+  width: 44px;
+}
+
+.quantity .quantity__own {
+  padding-inline: calc(var(--spacing) * 5);
+}
+
+.quantity .quantity__number {
+  box-sizing: border-box;
+  width: auto;
+  padding-inline: calc(var(--spacing) * 2);
+  background: transparent;
+  font-size: 1.1875rem;
+  text-align: center;
+  field-sizing: content;
+  min-width: 3.5rem;
+  max-width: 11rem;
+}
+
+.quantity__value {
+  margin-inline-start: auto;
+  padding-inline-end: calc(var(--spacing) * 2);
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
+.quantity :is(button, input):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.item-stage .quantity {
+  margin: 0;
+}
+
+.item-stage .quantity__own {
+  height: 48px;
+}
+
+/* The smaller items of a large inventory. */
+.watchlist__rows {
+  margin: calc(var(--spacing) * 10) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watchlist__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 0 calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 2);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}
+
+.watchlist__row > a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.watchlist__row > .quantity {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  margin: 0;
+}
+
+.watchlist__row > .watch-star {
+  position: static;
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.watchlist__row-picture {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--color-tint-stage);
+}
+
+.watchlist__row-picture img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+@media (width >= 48rem) {
+  .watchlist__row {
+    grid-template-columns: 56px minmax(0, 1fr) 21rem 44px;
+    contain-intrinsic-size: auto 72px;
+  }
+
+  .watchlist__row > .quantity {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .watchlist__row > .watch-star {
+    grid-column: 4;
+  }
+
+  .watchlist .stage-pair--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.watchlist__steam {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 5);
+  margin-block: calc(var(--spacing) * 16);
+  text-align: center;
+}
+
+.watchlist__steam strong {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+/* A total without a line and a picture needs no empty height. */
+.watchlist .stage-pair .item-stage--without-picture:not(:has(.stage-graph)) {
+  min-height: 15rem;
+}

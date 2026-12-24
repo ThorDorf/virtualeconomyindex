@@ -6,19 +6,22 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbCases" xml:space="preserve"><value>Cases</value></data>
-  <data name="PriceHeading" xml:space="preserve"><value>Price and expected value</value></data>
-  <data name="PriceLabel" xml:space="preserve"><value>Case price</value></data>
   <data name="LastKnownPrice" xml:space="preserve"><value>Last known price, {0}</value></data>
-  <data name="ExpectedValueLabel" xml:space="preserve"><value>Expected value</value></data>
-  <data name="ExpectedValueRatio" xml:space="preserve"><value>{0} of the {1} cost of the case and its key.</value></data>
-  <data name="HowWeCalculate" xml:space="preserve"><value>How we calculate this</value></data>
-  <data name="DropStatusLabel" xml:space="preserve"><value>Drop status</value></data>
-  <data name="DropStatusActive" xml:space="preserve"><value>Active drop pool</value></data>
-  <data name="DropStatusDiscontinued" xml:space="preserve"><value>Discontinued</value></data>
-  <data name="DropStatusUntradable" xml:space="preserve"><value>Not tradable</value></data>
-  <data name="OpenCalculator" xml:space="preserve"><value>Open the expected value calculator</value></data>
-  <data name="ViewPriceHistory" xml:space="preserve"><value>View price history</value></data>
+  <data name="DropStatusDiscontinued" xml:space="preserve"><value>It no longer drops in the game.</value></data>
+  <data name="DropStatusUntradable" xml:space="preserve"><value>It cannot be traded.</value></data>
   <data name="MarketplacesHeading" xml:space="preserve"><value>Price by marketplace</value></data>
   <data name="ProductDescription" xml:space="preserve"><value>{0} is a tradable {1} container listing {2} weapon skins, priced on {3} marketplaces.</value></data>
   <data name="ProductCategory" xml:space="preserve"><value>Containers</value></data>
+  <data name="NoPrice" xml:space="preserve"><value>No price yet. It appears as soon as a marketplace lists this case.</value></data>
+  <data name="PriceBasis" xml:space="preserve"><value>Median of the lowest asks</value></data>
+  <data name="Window24Hours" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="LeadValue" xml:space="preserve"><value>What is inside is worth {0} on average. Opening one costs {1}.</value></data>
+  <data name="ViewOffer" xml:space="preserve"><value>View {0} offer on {1}</value></data>
+  <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>Time range</value></data>
+  <data name="RangeSevenDays" xml:space="preserve"><value>1W</value></data>
+  <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
+  <data name="RangeNinetyDays" xml:space="preserve"><value>3M</value></data>
+  <data name="RangeOneYear" xml:space="preserve"><value>1Y</value></data>
+  <data name="RangeMonths" xml:space="preserve"><value>{0}M</value><comment>{0} the whole months of prices there are, when they do not fill the range, such as "5M".</comment></data>
 </root>

@@ -215,14 +215,16 @@ Rules for every slot:
 
 | Page type | Leaderboard | InContent (first) | InContent (second) | Rail | AfterContent | Anchor (mobile only) |
 |---|---|---|---|---|---|---|
-| Home, game hub | yes | yes | no | no | yes | yes |
-| Item list, movers | yes | no | no | yes | yes | yes |
-| Item, variant, case, collection | yes | yes | yes | yes | yes | yes |
-| Marketplace profile, marketplace comparison | yes | yes | no | yes | yes | yes |
-| Index, statistics | yes | yes | no | yes | yes | yes |
-| Tool (calculator) | desktop only | no | no | yes | yes | no |
-| Article, glossary, methodology, release page | yes | yes | yes | yes | yes | yes |
-| Search results | no | no | no | yes | yes | no |
+| Home, game hub | no | yes | no | no | yes | no |
+| Item list, movers | no | no | no | yes | yes | no |
+| Item, variant, case, collection | no | yes | yes | yes | yes | no |
+| Marketplace profile, marketplace comparison | no | yes | no | yes | yes | no |
+| Index, statistics | no | yes | no | yes | yes | no |
+| Tool (calculator) | no | no | no | yes | yes | no |
+| Article, glossary, methodology, release page | no | yes | yes | yes | yes | no |
+| Search results | no | no | no | no | no | no |
+
+Changed 2026-12-23: no `Leaderboard`, because every page, articles included, opens with a price or its subject, and no `Anchor`, because [Google allows an advertisement that stays in view on desktop only](https://support.google.com/adsense/answer/10734935). Both are settings in `Web.Advertising.json`; another network may allow the `Anchor`. None on search results either: the address holds what the visitor typed, and an advertisement would pass it on.
 
 Advertising is forbidden (decision MON-4 plus this plan):
 
@@ -285,6 +287,8 @@ If the advertising script is blocked, the notice simply remains visible. It is o
 
 The site wraps the platform behind `Consent:Provider` (`None`, `GooglePrivacyAndMessaging`, `CookieYes`, `NetworkProvided`) so the swap is configuration. While `Advertising:Network` is `None` and Google Analytics is off, `Consent:Provider` is `None` and no banner is shown, because the site then sets only strictly necessary cookies and counts page views on the server with its own first-party page-view counter, which uses no cookies and no third-party script (decision HOST-7). The consent platform is not needed before launch; it arrives in phase 3 with advertising.
 
+**Until then (decision MON-6, 2026-12-22):** the site's own cookie choice (`Components/ConsentBannerContainer/`, `consent.js`, `Web.Consent.json`) asks every visitor in every region about Google Analytics only. Google's requirement for a certified platform covers AdSense, Ad Manager and AdMob ([publisher requirements](https://support.google.com/adsense/answer/13554116), read 2026-12-22). The certified platform replaces it when advertising starts; tasks MON-013 and MON-020 then extend `consent.js` and `google-analytics.js`.
+
 ### 4.2 Consent Mode version 2 signal mapping
 
 An inline script in the page head sets the defaults before any Google tag loads.
@@ -307,7 +311,7 @@ An inline script in the page head sets the defaults before any Google tag loads.
 | Only after consent for advertising | The advertising network script and its slots |
 | Only after consent for statistics | Google Analytics |
 | After refusal in a regulated region | No advertising script and no Google Analytics while `Advertising:ServeWithoutConsent` is `false`. The slot notice of section 3.5 shows instead. The owner may set it to `true` to serve Google "limited ads" after confirming with the consent rules of the Danish Cookie Order (Verify) |
-| Never, on any page | Social network pixels, session-replay tools, fingerprinting scripts, any third-party script on `/account/`, `/pricing/`, checkout pages and `/legal/` other than the consent platform |
+| Never, on any page | Social network pixels, session-replay tools, fingerprinting scripts, any third-party script on `/account/`, `/pricing/`, checkout pages and `/legal/` other than the consent platform and, after consent, Google Analytics (owner, 2026-12-22: every page a visitor can open; not `/owner/`, because its address carries the owner key) |
 
 Consent is re-requested after 12 months or when the vendor list changes. A "Cookie settings" link in the footer of every page reopens the dialog. Personalised advertising is never enabled for an account that has declared an age under 18.
 
@@ -373,7 +377,7 @@ Open programmes pay little; direct deals pay. On a credited trade expect 0.4 to 
 ### 5.2 Link format rules
 
 1. **Every** outbound link to a marketplace goes through `GET /go/{marketplace}/`, whether or not an affiliate deal exists, so all clicks are measured. Optional query parameters: `item` (item slug), `variant` (variant slug), `placement` (one of `ComparisonTable`, `ItemSummary`, `MarketplaceProfile`, `FeaturedModule`, `Newsletter`, `Tool`).
-2. The endpoint looks up the marketplace by slug and builds the destination from the stored listing URL or the `Marketplaces:<Name>:AffiliateUrlTemplate` configuration value. It never redirects to a URL taken from the request. Unknown marketplace or item returns status 404.
+2. The endpoint looks up the marketplace by slug and builds the destination from `Marketplaces:<Name>:ListingUrlTemplate`, the stored listing URL or the `Marketplaces:<Name>:AffiliateUrlTemplate` configuration value. It never redirects to a URL taken from the request. Unknown marketplace or item returns status 404.
 3. Response: status 302, `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow`. `/go/` is disallowed in `robots.txt`.
 4. Click log (`affiliate_clicks` table, `docs/07-data-model.md` section 2.6): time in Coordinated Universal Time, marketplace, variant, page type, placement, whether the link carried affiliate parameters. No user identifier is stored (the session cookie is not sent to `/go/`, decision HOST-2) and no cookie is set. Requests from known crawlers are not logged.
 5. Link markup when an affiliate or paid relationship exists: `rel="sponsored nofollow noopener"` and a visible label at the link (decision MON-5). When none exists: `rel="nofollow noopener"` and no label.
@@ -481,7 +485,7 @@ Subscriptions are conditional (decisions MON-2, EVD-3, EVD-6). All prices and th
 | Yearly price | | 49 euro or 59 dollars | 228 euro or 279 dollars |
 | Advertising | Shown | None | None |
 | Current prices, tools, indexes | All | All | All |
-| Price history | 90 days | Full | Full |
+| Price history | Up to a year in graphs | Full | Full |
 | Alerts | 50, on every channel | 500 | 5,000 |
 | Watchlists | 1 with 200 entries | 10 with 500 entries each | As Plus |
 | Portfolios | 3 | Unlimited | Unlimited |
@@ -545,7 +549,7 @@ The page carries no advertising and is `index, follow`.
 
 | Placement | Trigger | Form |
 |---|---|---|
-| Chart range selector | Visitor selects a range beyond 90 days | Inline panel in place of the missing range; the 90-day chart stays visible |
+| Chart range selector | Visitor selects a range beyond a year | Inline panel in place of the missing range; the chart of the year stays visible |
 | Alert creation | Fifty-first alert | Inline message in the form |
 | Portfolio creation | Fourth portfolio | Inline message |
 | Export button | Free user clicks an item-history or portfolio CSV export (the index daily-close CSV is free, decision PROD-6) | Inline message |

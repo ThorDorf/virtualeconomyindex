@@ -1,0 +1,17 @@
+@model VirtualEconomyIndex.Web.Pages.Marketplaces.ProfileSections.CalculatorModel
+@if (Model.Sale is { } sale)
+{
+  <section class="page-section" id="marketplace-sale" aria-labelledby="marketplace-sale-heading">
+    <h2 class="mb-6" id="marketplace-sale-heading">@sale.Heading</h2>
+    <vc:share-bars label="@sale.Heading" tint="@sale.Hue" bars="@sale.Bars" />
+    @if (sale.Note is not null)
+    {
+      <p class="mt-4 text-ink-secondary">@sale.Note</p>
+    }
+  </section>
+}
+<nav class="page-section" aria-label="@Model.Title">
+  <ul class="headline-list">
+    <li><a class="headline-list__link" href="@Model.Url" rel="nofollow"><span class="headline-list__title">@Model.Title</span><span class="headline-list__text">@Model.Text</span></a></li>
+  </ul>
+</nav>

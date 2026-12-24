@@ -4,7 +4,7 @@ using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 
 namespace VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 
-/// <summary><c>{{fee:marketplace:seller|buyer|deposit|withdrawal}}</c>: the configured fee of that kind.</summary>
+/// <summary><c>{{fee:marketplace:seller|buyer|deposit|withdrawal}}</c>: the note of that fee when it has one, otherwise its number, otherwise "not confirmed".</summary>
 public sealed class FeeShortCodeResolver(IMarketplacePageQuery marketplacePageQuery, InlineValueHtml values) : InlineShortCodeResolver("fee")
 {
     internal const string Seller = "seller";
@@ -25,14 +25,19 @@ public sealed class FeeShortCodeResolver(IMarketplacePageQuery marketplacePageQu
             return null;
         }
 
-        var schedule = marketplace.Fees.Schedule;
-        var percent = invocation.Arguments[1] switch
+        var (schedule, notes) = (marketplace.Fees.Schedule, marketplace.Fees.Notes);
+        var (percent, note) = invocation.Arguments[1] switch
         {
-            Seller => schedule.SellerFeePercent,
-            Buyer => schedule.BuyerFeePercent,
-            Deposit => schedule.DepositFeePercent,
-            _ => schedule.WithdrawalFeePercent,
+            Seller => (schedule.SellerFeePercent, notes.Seller),
+            Buyer => (schedule.BuyerFeePercent, notes.Buyer),
+            Deposit => (schedule.DepositFeePercent, notes.Deposit),
+            _ => (schedule.WithdrawalFeePercent, notes.Withdrawal),
         };
-        return values.SharePercent(percent);
+        if (note is not null)
+        {
+            return values.Text(note);
+        }
+
+        return percent is { } confirmedPercent ? values.SharePercent(confirmedPercent) : values.NotConfirmed;
     }
 }

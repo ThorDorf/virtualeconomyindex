@@ -22,6 +22,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.MarketplaceConfigurationSyncJob;
 /// <item>Indexes: upsert by <c>configuration_key</c>. On insert only: <c>divisor</c> and <c>status</c>. Never overwritten:
 /// <c>divisor</c>, <c>status</c>, <c>current_value</c>, <c>previous_close_value</c>.</item>
 /// <item>A changed <c>is_displayed</c> writes the marketplace's cache tag with <c>purges_edge</c> true.</item>
+/// <item>A source with <c>RequiresReferencePrice</c> that becomes displayed loses its stored listing summaries first: they were written
+/// before the rule and were never compared with a reference price. The next full pass of the connector fills them again.</item>
 /// <item>A configuration error is logged at <c>Critical</c>, stops the application and writes nothing.</item>
 /// </list>
 /// Every row is compared with configuration, so a repeated step leaves the same rows.
@@ -82,12 +84,13 @@ public sealed partial class MarketplaceConfigurationSyncJob(
                 index.BaseDate.Year,
                 index.BaseDate.Month,
                 index.BaseDate.Day,
+                index.Status,
             })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
         var existingIndexes = indexRows.ToDictionary(
             row => row.ConfigurationKey,
-            row => new ExistingIndex(row.Identifier, row.Slug, row.ConfigurationKey, row.Name, row.GameIdentifier, row.BaseValue, new DateOnly(row.Year, row.Month, row.Day)),
+            row => new ExistingIndex(row.Identifier, row.Slug, row.ConfigurationKey, row.Name, row.GameIdentifier, row.BaseValue, new DateOnly(row.Year, row.Month, row.Day), row.Status),
             StringComparer.OrdinalIgnoreCase);
 
         // Everything is checked before anything is written.
@@ -99,6 +102,20 @@ public sealed partial class MarketplaceConfigurationSyncJob(
 
         var marketplaceCounts = SynchroniseMarketplaces(marketplaceDefinitions, currencyIdentifiers, existingMarketplaces, createdAtUtc, out var purgeTags);
         var indexCounts = SynchroniseIndexes(indexDefinitions, gameIdentifiers, existingIndexes, createdAtUtc, DateOnly.FromDateTime(createdAtUtc));
+
+        var newlyDisplayedIdentifiers = marketplaceDefinitions
+            .Where(definition => definition is { IsDisplayed: true, RequiresReferencePrice: true })
+            .Select(definition => existingMarketplaces.GetValueOrDefault(definition.ConnectorName))
+            .Where(marketplace => marketplace is not null && !database.Entry(marketplace).Property(row => row.IsDisplayed).OriginalValue)
+            .Select(marketplace => marketplace!.Identifier)
+            .ToList();
+        if (newlyDisplayedIdentifiers.Count > 0)
+        {
+            await database.Set<MarketplaceListingSummary>()
+                .Where(summary => newlyDisplayedIdentifiers.Contains(summary.MarketplaceIdentifier))
+                .ExecuteDeleteAsync(cancellationToken)
+                .ConfigureAwait(false);
+        }
 
         // The events go first: a save that fails afterwards only repeats a harmless purge at the next step, whereas a lost
         // event would leave the cached pages showing a marketplace that is no longer displayed.
@@ -306,7 +323,8 @@ public sealed partial class MarketplaceConfigurationSyncJob(
                         changed = true;
                     }
 
-                    if (row.BaseDate != definition.BaseDate.Value)
+                    // The first constitution stores the day it happened, which may be later than the configured earliest date.
+                    if (row.Status == IndexStatus.Draft && row.BaseDate != definition.BaseDate.Value)
                     {
                         entry.Property(index => index.BaseDate).CurrentValue = definition.BaseDate.Value;
                         entry.Property(index => index.BaseDate).IsModified = true;
@@ -362,7 +380,7 @@ public sealed partial class MarketplaceConfigurationSyncJob(
         int indexesSkipped,
         int purgeEvents);
 
-    private sealed record ExistingIndex(short Identifier, string Slug, string ConfigurationKey, string Name, short? GameIdentifier, decimal BaseValue, DateOnly BaseDate);
+    private sealed record ExistingIndex(short Identifier, string Slug, string ConfigurationKey, string Name, short? GameIdentifier, decimal BaseValue, DateOnly BaseDate, IndexStatus Status);
 
     private sealed class RowCounts
     {

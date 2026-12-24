@@ -9,6 +9,9 @@
     "MaximumAgeMinutes": 360,
     "MinimumMarketplaces": 1,
     "OutlierFactor": 2.0,
+    "TwoAskFactor": 3.0,
+    "MarketplacesWithSharedOffers": [ "market-csgo", "waxpeer", "white-market" ],
+    "RemoveOwnPricesAbovePercent": 50,
     "FullRecalculationMinutes": 30,
     "BatchSize": 1000
   },

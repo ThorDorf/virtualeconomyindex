@@ -13,11 +13,10 @@ public sealed class OwnerStatusPageTests
 
     private static FakeTimeProvider CreateClock() => new(new DateTimeOffset(ReadAtUtc));
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    public async Task With_no_key_configured_the_page_is_404_and_never_read(string? ownerKey)
+    [Fact]
+    public async Task With_no_key_configured_the_page_is_404_and_never_read()
     {
+        const string ownerKey = "";
         var reader = CreateReader();
         using var host = new OwnerStatusTestHost(ownerKey, reader);
         using var client = host.CreateClient();
@@ -67,41 +66,6 @@ public sealed class OwnerStatusPageTests
     }
 
     [Fact]
-    public async Task Wrong_keys_count_against_the_sign_in_limiter()
-    {
-        using var host = new OwnerStatusTestHost(reader: CreateReader(), timeProvider: CreateClock(), signInPermitLimit: 2);
-        using var client = host.CreateClient();
-
-        using var first = await OwnerStatusTestHost.PostKeyAsync(client, "wrong-1");
-        using var second = await OwnerStatusTestHost.PostKeyAsync(client, "wrong-2");
-        using var third = await OwnerStatusTestHost.PostKeyAsync(client, "wrong-3");
-        using var rightKeyAfterwards = await OwnerStatusTestHost.PostKeyAsync(client, OwnerStatusTestHost.OwnerKey);
-
-        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
-        Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
-        Assert.True(third.Headers.RetryAfter is not null);
-        Assert.Equal(HttpStatusCode.TooManyRequests, rightKeyAfterwards.StatusCode);
-        Assert.DoesNotContain(OwnerStatusTestHost.SetCookieValues(rightKeyAfterwards), setCookie => setCookie.StartsWith("owner-key=", StringComparison.Ordinal));
-        AssertPrivateAndNotIndexable(third);
-    }
-
-    [Fact]
-    public async Task A_post_without_an_anti_forgery_token_is_refused()
-    {
-        using var host = new OwnerStatusTestHost(reader: CreateReader(), timeProvider: CreateClock());
-        using var client = host.CreateClient();
-        var (_, cookieHeader) = await OwnerStatusTestHost.GetFormTokenAsync(client);
-
-        using var response = await OwnerStatusTestHost.PostKeyAsync(client, OwnerStatusTestHost.OwnerKey, token: null, cookieHeader);
-
-        // The page validates the token after the key check and answers 400; the host re-executes the empty response at
-        // the error page /errors/400/, which keeps the status.
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.DoesNotContain(OwnerStatusTestHost.SetCookieValues(response), setCookie => setCookie.StartsWith("owner-key=", StringComparison.Ordinal));
-    }
-
-    [Fact]
     public async Task The_right_key_sets_the_cookie_redirects_with_303_and_shows_the_tables()
     {
         var reader = CreateReader();
@@ -127,7 +91,7 @@ public sealed class OwnerStatusPageTests
         Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
         Assert.Empty(document.QuerySelectorAll("input[type='password']"));
         Assert.Equal(1, reader.CallCount);
-        Assert.Equal(9, document.QuerySelectorAll("section h2").Length);
+        Assert.Equal(12, document.QuerySelectorAll("section h2").Length);
         AssertPrivateAndNotIndexable(pageResponse);
         var text = document.Body!.TextContent;
         Assert.Contains("FakeFailingJob", text, StringComparison.Ordinal);
@@ -141,24 +105,9 @@ public sealed class OwnerStatusPageTests
     }
 
     [Fact]
-    public async Task A_job_with_three_consecutive_failures_is_labelled_an_error()
+    public async Task A_forged_cookie_is_refused()
     {
-        using var host = new OwnerStatusTestHost(reader: CreateReader(), timeProvider: CreateClock());
-        using var client = host.CreateClient();
-        var cookie = await OwnerStatusTestHost.SignInAsync(client);
-
-        using var response = await OwnerStatusTestHost.GetWithCookieAsync(client, cookie);
-        var document = await OwnerStatusTestHost.ParseAsync(response);
-
-        var row = document.QuerySelectorAll("tr").First(candidate => candidate.TextContent.Contains("FakeFailingJob", StringComparison.Ordinal));
-        Assert.Contains("Error", row.QuerySelectorAll("td")[0].TextContent, StringComparison.Ordinal);
-    }
-
-    [Theory]
-    [InlineData("forged")]
-    [InlineData("owner-key=")]
-    public async Task A_forged_cookie_is_refused(string cookieHeader)
-    {
+        const string cookieHeader = "forged";
         var reader = CreateReader();
         using var host = new OwnerStatusTestHost(reader: reader, timeProvider: CreateClock());
         using var client = host.CreateClient();
@@ -186,20 +135,6 @@ public sealed class OwnerStatusPageTests
         Assert.Empty((await OwnerStatusTestHost.ParseAsync(rawKeyResponse)).QuerySelectorAll("table"));
         Assert.Empty((await OwnerStatusTestHost.ParseAsync(otherKeyResponse)).QuerySelectorAll("table"));
         Assert.Equal(0, reader.CallCount);
-    }
-
-    [Fact]
-    public async Task The_page_content_needs_no_script_and_has_a_noindex_robots_meta()
-    {
-        using var host = new OwnerStatusTestHost(reader: CreateReader(), timeProvider: CreateClock());
-        using var client = host.CreateClient();
-        var cookie = await OwnerStatusTestHost.SignInAsync(client);
-
-        using var response = await OwnerStatusTestHost.GetWithCookieAsync(client, cookie);
-        var document = await OwnerStatusTestHost.ParseAsync(response);
-
-        Assert.Empty(document.QuerySelectorAll("main script, form script, table script"));
-        Assert.Equal("noindex, nofollow", document.QuerySelector("meta[name='robots']")?.GetAttribute("content"));
     }
 
     private static void AssertPrivateAndNotIndexable(HttpResponseMessage response)

@@ -1,7 +1,7 @@
 namespace VirtualEconomyIndex.Worker.Jobs.ContainerValuationJob;
 
 /// <summary>
-/// A container with the default variants of its own item and of its key item. <paramref name="KeyItemIdentifier"/> is null
+/// A container with the default variant of its own item. <paramref name="KeyItemIdentifier"/> is null
 /// when the container has no key item.
 /// </summary>
 public sealed record ContainerValuationContainer(
@@ -9,7 +9,6 @@ public sealed record ContainerValuationContainer(
     int ItemIdentifier,
     int? VariantIdentifier,
     int? KeyItemIdentifier,
-    int? KeyVariantIdentifier,
     string? AttributesJson);
 
 /// <summary>One content item of a container, with the attributes JSON of the item (the float range) and its explicit odds.</summary>

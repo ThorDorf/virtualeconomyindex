@@ -235,15 +235,15 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 |---|---|
 | Phase | 0 (MIN-4). |
 | Provides | A public price export: lowest price, count and a link per item. No bids, no history. |
-| Endpoint | `GET https://api.white.market/export/v1/prices/730.json`. A JSON Lines variant per application also exists. |
+| Endpoint | `GET https://export.white.market/v1/prices/730.json`, with its age in `730.json.meta.json`. The earlier address on `api.white.market` redirects to a server that does not answer. |
 | Authentication | The documentation shows plain requests without credentials and does not mention authentication. |
-| Documented limit | None stated; update frequency not stated. Our interval: once every 15 minutes. |
+| Documented limit | None stated. The file was 5 minutes old when read on 2026-12-22. Our interval: once every 15 minutes. |
 | Response shape | Per item: `market_hash_name` → market hash name; `price` ("price value in USD") → lowest ask; `market_product_count` → quantity; `market_product_link` → outbound link target. Highest bid null. |
-| Currency and units | United States dollars. Whether `price` is a string or a number, and major units, is not stated: settle from the fixture. |
+| Currency and units | United States dollars in major units, as a string (`"23.960"`). A name can have several rows, one per `paint_index` (Doppler phases): the lowest price counts. |
 | Terms on display | None on the page. The file sits in the partner documentation and has an affiliate section, so it appears to be published for sites like ours. Still send the permission email. |
 | Risk class | 2. |
 | Kill switch | `Connectors:WhiteMarket:Enabled`. |
-| Verification | Endpoint and field names: Verified 2026-12-16 at https://api.white.market/docs_partner/rest/prices.html (stored copy, date not reported). |
+| Verification | Endpoint, field names and unit: Verified 2026-12-22 at https://api.white.market/docs_partner/5-skins-buy/prices.html and on the file itself (22,934 rows, 21,422 names). |
 
 ### 2.10 Steam Community Market
 
@@ -251,8 +251,8 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 |---|---|
 | Phase | 0 (MIN-4), at the low request rate below; enabled from phase 0 and the first connector switched off on a complaint. |
 | Provides | The Steam price column that visitors expect: lowest ask and listed quantity for every item. No bids and no history through the endpoints we permit. |
-| Endpoint used | `GET https://steamcommunity.com/market/search/render/?appid=730&norender=1&start=<offset>&count=100&sort_column=name&sort_dir=asc&currency=1`. Undocumented. |
-| Endpoints not used | `priceoverview` (one item per call, formatted strings), `itemordershistogram` (needs an identifier scraped from each listing page), `pricehistory` (needs a logged-in session: prohibited by DATA-4), and any inventory call made by a crawler. |
+| Endpoint used | `GET https://steamcommunity.com/market/search/render/?appid=730&norender=1&start=<offset>&count=100&sort_column=name&sort_dir=asc&currency=1`. Undocumented. **Answers 404 since December 2026**; ING-068 replaces it with `GET https://steamcommunity.com/market/priceoverview/?appid=730&currency=1&market_hash_name=<name>` for the 800 variants with the highest listed value, at 10 requests per minute (about 2 or 3 steps of 7 names per 5-minute call, so a pass of 4 to 5 hours (estimate), inside the 6 hours a price stays current). |
+| Endpoints not used | `itemordershistogram` (needs an identifier scraped from each listing page), `pricehistory` (needs a logged-in session: prohibited by DATA-4), and any inventory call made by a crawler. |
 | Authentication | None. The crawler never sends a Steam session cookie and never uses the owner's Steam account. |
 | Documented limit | None is published. Community reports put the ceiling near 20 requests per minute per address with blocks of several minutes: Verify by observation only, never by probing. |
 | Our interval | 1 request every 15 seconds, one full pass (roughly 250 to 350 pages) every 6 hours at most. Both values in configuration. Because background work runs in steps of at most 45 seconds every 5 minutes (TECH-4), a pass takes about 7 to 10 hours in practice and resumes from its saved offset across calls. On HTTP 429 the pass stops and resumes after 30 minutes from the same offset. A page with fewer than 100 results before the reported total is retried once and then accepted. |
@@ -283,7 +283,7 @@ Longer-term source (not a launch task): our own parser of the game files `items_
 
 ### 2.12 Marketplace fee facts for the profit calculator
 
-**All fees live in configuration** under `Marketplaces:<Name>:Fees` (TECH-13), using the keys of `docs/06-architecture.md` section 8 (`SellerFeePercent`, `BuyerFeePercent`, `DepositFeePercent`, `WithdrawalFeePercent`, `SourceUrl`, `VerifiedOnDate`). No fee is a constant in code. The calculator shows the `VerifiedOnDate` date beside each fee. None of the figures below was confirmed on a primary source today; they are starting values from earlier knowledge. Task rule: a fee marked "Verify" may ship only after someone has read the marketplace's own fee page and filled `SourceUrl` and `VerifiedOnDate`; otherwise the calculator shows "fee not confirmed" for that marketplace.
+**All fees live in configuration** under `Marketplaces:<Name>:Fees` (TECH-13), using the keys of `docs/06-architecture.md` section 8 (`SellerFeePercent`, `BuyerFeePercent`, `DepositFeePercent`, `WithdrawalFeePercent`, `SourceUrl`, `VerifiedOnDate`). No fee is a constant in code. The calculator shows the `VerifiedOnDate` date beside each fee. None of the figures below was confirmed on a primary source today; they are starting values from earlier knowledge. Task rule: a fee marked "Verify" may ship only after someone has read the marketplace's own fee page and filled `SourceUrl` and `VerifiedOnDate`; otherwise the calculator shows "fee not confirmed" for that marketplace. An empty percentage means that the fee is not known; 0 is written only when the marketplace's own page says there is no such fee. A fee that varies by item, tier or payment method stays empty.
 
 | Marketplace | Seller fee | Buyer fee | Withdrawal fee | Status |
 |---|---|---|---|---|
@@ -333,7 +333,7 @@ Everything in this section is **Verify** unless marked. Each expansion task star
 | Warframe | warframe.market API version 2, no key, about 3 requests per second. | Semi-official; terms unread. | Yes. |
 | Team Fortress 2 pricing beyond Steam | backpack.tf (key, restrictive toward competing sites), prices.tf. | Grey to prohibited. Use Steam Community Market and DMarket only. | Only if the owner wants key prices in metal. |
 | Magic: The Gathering | Scryfall bulk data: `https://api.scryfall.com/bulk-data`, daily files with dollar and euro prices. | Guidelines are believed to forbid paywalling and plain repackaging, and to treat prices as stale after 24 hours. Believed fine for free pages with added value (SEO-1), but nothing here is confirmed. First choice for the phase 1 pilot (POS-6), "subject to its terms". | Read the guidelines in phase 0, and write to Scryfall wherever they do not answer a point of section 4.1 explicitly. |
-| Pokémon cards | Pokémon TCG API (pokemontcg.io), free key, includes TCGplayer and Cardmarket prices. | Reported to be moving to a paid successor; confirm it still exists. | Check status first. |
+| Pokémon cards | Pokémon TCG API (pokemontcg.io), free key, includes TCGplayer and Cardmarket prices. | Now part of the paid Scrydex; TCGplayer and Cardmarket do not allow this use without written permission (`docs/expansion/sources/pokemon-cards.md`, 2026-12-22). | Blocked until there is written permission. |
 | Cardmarket price guides | Daily public price-guide downloads. | European Union operator with a strong database-right position; terms unread. | **Yes, written permission before any use.** |
 | PriceCharting, TCGplayer | Paid API; closed API. | Display terms unknown; closed to new developers. | Only with a contract. |
 
@@ -409,7 +409,7 @@ Section 2.2 applies: hot-linked, replaceable, never in advertising, merchandise,
 
 ### 5.4 Footer disclaimer (exact text, on every page)
 
-> virtualeconomyindex.com is an independent price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.
+> virtualeconomyindex.com is a price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. Prices come from the sources named beside them, may be delayed and are for information only.
 
 When a new game launches, one sentence is added per publisher using that publisher's own fan-content wording where it publishes one (Jagex, CCP Games, Blizzard, ArenaNet, Square Enix: Verify each).
 
@@ -572,7 +572,8 @@ Each needs a data processing agreement (most are accepted online) and a transfer
 - The Danish Cookie Order (the national implementation of the ePrivacy rules; supervised by the Agency for Digital Government: Verify) requires prior opt-in consent before storing or reading anything on a device that is not strictly necessary. Refusing must be as easy as accepting, nothing is pre-ticked, and consent can be withdrawn at any time from a footer link.
 - Strictly necessary, no consent needed: the session cookie, the anti-forgery cookie, the currency cookie (URL-3), the theme preference and the consent record itself. The first-party page-view counter sets no cookie and stores no address (HOST-7).
 - Consent needed: Google Analytics, every advertising tag, and any embedded third-party player.
-- Until advertising starts there is no banner, because nothing needs consent. MON-6 then applies: a consent management platform certified by Google with Consent Mode version 2, default denied, is live before the first advertising or analytics tag loads. The choice of platform and its configuration are in `docs/05-monetisation-plan.md`. Verify the Transparency and Consent Framework version Google requires on the day of the AdSense application.
+- Verified 2026-12-22 in the [joint guidance of Digitaliseringsstyrelsen and Datatilsynet](https://digst.dk/media/oy1btb02/faellesvejledning-med-datatilsynet.pdf) (May 2025): consent is needed for visit statistics, the rules are technology-neutral, and declining must be as visible as accepting. Statistics kept in browser storage are therefore treated like cookies here.
+- Google Analytics uses the site's own cookie choice (MON-6, 2026-12-22). Before the first advertising tag, MON-6 applies in full: a consent management platform certified by Google with Consent Mode version 2, default denied, is live before the first advertising tag loads. The choice of platform and its configuration are in `docs/05-monetisation-plan.md`. Verify the Transparency and Consent Framework version Google requires on the day of the AdSense application.
 
 ### 8.7 What the privacy policy must contain
 

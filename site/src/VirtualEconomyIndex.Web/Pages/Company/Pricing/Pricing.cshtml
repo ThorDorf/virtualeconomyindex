@@ -1,0 +1,43 @@
+@page "/pricing/"
+@model VirtualEconomyIndex.Web.Pages.Company.Pricing.PricingModel
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.Stage
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Company.Pricing.PricingModel> Text
+@functions {
+  private const int PageTint = 5;
+}
+@{
+  var trail = Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+}
+@if (Model.IsBillingEnabled)
+{
+  <vc:breadcrumb trail="@trail" />
+  <div class="page-header">
+    <h1>@Text["Heading"]</h1>
+    <p>@Text["Introduction"]</p>
+  </div>
+}
+else
+{
+  var stage = new StageContent(
+    Text["Heading"].Value,
+    Lead: Text["IntroductionBeforeBilling"].Value,
+    Tint: PageTint,
+    Number: Text["PriceToday"].Value,
+    Note: Text["PriceNote"].Value,
+    ActionText: Text["MarketLink"].Value,
+    ActionUrl: "/cs2/",
+    Trail: trail);
+  <vc:stage content="@stage" />
+}
+@if (!Model.IsBillingEnabled)
+{
+  <section class="page-section">
+    <vc:validation-slot name="pricing-plans" />
+  </section>
+}
+@foreach (var pageSection in Model.Sections)
+{
+  <partial name="@pageSection.PartialPath" model="pageSection.Model" />
+}
+<p><a href="/legal/terms/">@Text["TermsLink"]</a></p>

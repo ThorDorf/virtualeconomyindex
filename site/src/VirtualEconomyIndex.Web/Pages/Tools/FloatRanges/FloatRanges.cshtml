@@ -1,0 +1,71 @@
+@page "/{gameSlug:game}/tools/float-ranges/"
+@model VirtualEconomyIndex.Web.Pages.Tools.FloatRanges.FloatRangesModel
+@using VirtualEconomyIndex.Domain.Calculators.FloatRange
+@using VirtualEconomyIndex.Domain.Catalogue
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.Tools.FloatRanges
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@inject IDisplayFormatter Formatter
+@inject IItemPictureColour PictureColour
+@inject Microsoft.Extensions.Localization.IStringLocalizer<FloatRangesModel> Text
+@{
+  Layout = "~/Pages/Tools/Shared/_ToolLayout.cshtml";
+  string Label(WearBand band) => ExteriorFloatBands.GetLabel((Exterior)(int)band);
+  ToolAnswer? answer = null;
+  if (Model.Interval is { } current)
+  {
+    var price = Model.PriceOf(current.WearBand);
+    answer = new ToolAnswer(
+      price is null ? Text["AnswerWithoutPrice"].Value : Label(current.WearBand),
+      price is null ? Label(current.WearBand) : Formatter.FormatPrice(price.Amount),
+      [new(Text["FloatLabel"].Value, ToolWearSlider.Text(Model.FloatValue))],
+      Text[price is null ? "NoPrice" : "PriceNote"].Value);
+  }
+
+  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(PictureColour.GetHueStep(Model.Item?.Item.ImageSourceUrl), answer);
+}
+@section Answer {
+  @if (answer is not null)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolAnswer.cshtml" model="answer" />
+  }
+  else
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolErrors.cshtml" />
+  }
+}
+@section Object {
+  @if (Model.Item is { } item)
+  {
+    <div id="tool-item" data-part>
+      <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="ToolPicture.Of(item)" />
+    </div>
+    <form class="tool-form" id="tool-form" method="get" data-enhance="calculator" data-part>
+      <input type="hidden" name="@ToolItemPicker.ItemField" value="@item.Item.Slug">
+      <partial name="~/Pages/Tools/Shared/_ToolWearSlider.cshtml" model="@(new ToolWearSlider(FloatRangesModel.FloatField, Text["FloatLabel"].Value, Model.MinimumFloat, Model.MaximumFloat, Model.FloatValue))" />
+      <p class="tool-form__ends numeric"><span>@ToolWearSlider.Text(Model.MinimumFloat)</span><span>@ToolWearSlider.Text(Model.MaximumFloat)</span></p>
+      <noscript><button class="item-stage__button" type="submit">@Text["Show"]</button></noscript>
+    </form>
+  }
+}
+@section Results {
+  @if (Model.Intervals.Count > 0)
+  {
+    var highest = Model.Intervals.Max(interval => Model.PriceOf(interval.WearBand)?.Amount) ?? 0m;
+    var rows = new ToolRows(Text["RowsHeading"].Value, Model.Intervals
+      .Select(interval => (Interval: interval, Price: Model.PriceOf(interval.WearBand)?.Amount))
+      .Select(entry => new ToolRow(
+        Label(entry.Interval.WearBand),
+        entry.Price is { } amount ? Formatter.FormatPrice(amount) : Text["NoPriceShort"].Value,
+        entry.Price is { } value ? value * 100m / highest : null,
+        Model.AddressOf(entry.Interval),
+        entry.Interval == Model.Interval,
+        Text["Range", ToolWearSlider.Text(entry.Interval.LowerFloat), ToolWearSlider.Text(entry.Interval.UpperFloat)].Value))
+      .ToList());
+    <partial name="~/Pages/Tools/Shared/_ToolRows.cshtml" model="rows" />
+  }
+}
+@section Strip {
+  <partial name="~/Pages/Tools/Shared/_ToolStrip.cshtml" model="Model.Strip" />
+}

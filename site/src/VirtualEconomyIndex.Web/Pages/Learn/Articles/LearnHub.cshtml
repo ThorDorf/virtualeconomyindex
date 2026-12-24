@@ -1,0 +1,17 @@
+@page "/learn/"
+@model VirtualEconomyIndex.Web.Pages.Learn.Articles.LearnHubModel
+@using Microsoft.Extensions.Localization
+@using VirtualEconomyIndex.Web.Pages.Learn.Articles
+@inject IStringLocalizer<LearnHubModel> Text
+<require-style name="reading" />
+<h1 class="learn-hub__title">@Text["Heading"]</h1>
+@if (Model.Tiles.Count == 0)
+{
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="/" />
+}
+else
+{
+    <section class="page-section" aria-label="@Text["Heading"].Value">
+        <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.Tiles" />
+    </section>
+}

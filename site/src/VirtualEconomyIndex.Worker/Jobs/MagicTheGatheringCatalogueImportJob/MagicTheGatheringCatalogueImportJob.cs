@@ -15,7 +15,7 @@ using VirtualEconomyIndex.Worker.Scheduling;
 namespace VirtualEconomyIndex.Worker.Jobs.MagicTheGatheringCatalogueImportJob;
 
 /// <summary>
-/// Creates the catalogue rows of the pilot Magic: The Gathering cards from the frozen list <c>pilot-cards.json</c>
+/// Creates the catalogue rows of the pilot Magic: The Gathering cards from the frozen list of <see cref="PilotCardListStore"/>
 /// (EXP-043; the pattern of <see cref="CatalogueImportJob.CatalogueImportJob"/>). While no <c>games</c> row has the slug
 /// <c>CatalogueImport:MagicTheGathering:GameSlug</c> the job does nothing. Otherwise, in one transaction per step: the
 /// rarities and the top-level categories, then batches of cards (item, its one <c>standard</c> variant, its mapping to the
@@ -23,7 +23,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.MagicTheGatheringCatalogueImportJob;
 /// </summary>
 public sealed partial class MagicTheGatheringCatalogueImportJob(
     VirtualEconomyIndexDbContext database,
-    IPilotCardListSource pilotCardListSource,
+    PilotCardListStore pilotCardListStore,
     ISlugAllocator slugAllocator,
     ICacheInvalidationEventWriter cacheInvalidationEventWriter,
     IOptions<MagicTheGatheringCatalogueImportJobOptions> options,
@@ -73,7 +73,23 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
         }
 
         var marketplaceIdentifier = marketplaceIdentifiers[0];
-        var cards = await pilotCardListSource.ReadAsync(cancellationToken);
+        var cards = await pilotCardListStore.ReadAsync(cancellationToken);
+        if (cards is null)
+        {
+            // The list's file is gone but its cards are imported: the rule must not run a second time and choose other cards.
+            var importedCount = await database.Set<Item>().CountAsync(item => item.GameIdentifier == gameIdentifier, cancellationToken);
+            if (importedCount >= settings.MinimumCards)
+            {
+                return JobStepResult.Completed(0, 0, "the pilot cards are already imported");
+            }
+
+            cards = await pilotCardListStore.SelectAsync(context.DeadlineUtc, cancellationToken);
+            if (cards is null)
+            {
+                return JobStepResult.Completed(0, 0, "no prepared Scryfall file yet");
+            }
+        }
+
         if (cards.Count < settings.MinimumCards || cards.Count > settings.MaximumCards)
         {
             throw new CatalogueImportException(string.Create(
@@ -320,6 +336,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
                 Name = item.Name,
                 DefaultVariantIdentifier = item.DefaultVariantIdentifier,
                 AttributesJson = item.AttributesJson,
+                ImageSourceUrl = item.ImageSourceUrl,
             })
             .ToDictionaryAsync(item => item.SourceKey, StringComparer.Ordinal, cancellationToken);
 
@@ -344,7 +361,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
                     SourceKey = card.OracleIdentifier,
                     Name = card.Name,
                     Slug = PlaceholderSlugPrefix + inserted.Count.ToString(CultureInfo.InvariantCulture),
-                    ImageSourceUrl = null,
+                    ImageSourceUrl = PictureAddress(card),
                     Status = ItemStatus.Active,
                     AttributesJson = attributesJson,
                     UpdatedAtUtc = context.NowUtc,
@@ -357,6 +374,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
             else if (stored.CategoryIdentifier != categoryIdentifier
                 || stored.RarityIdentifier != rarityIdentifier
                 || !string.Equals(stored.Name, card.Name, StringComparison.Ordinal)
+                || !string.Equals(stored.ImageSourceUrl, PictureAddress(card), StringComparison.Ordinal)
                 || !Equals(GameAttributeSerializer.Deserialize<MagicTheGatheringCard>(stored.AttributesJson), attributes))
             {
                 itemUpdates.Add((stored, card, categoryIdentifier, rarityIdentifier, attributesJson));
@@ -391,6 +409,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
                         .SetProperty(item => item.CategoryIdentifier, categoryIdentifier)
                         .SetProperty(item => item.RarityIdentifier, rarityIdentifier)
                         .SetProperty(item => item.AttributesJson, attributesJson)
+                        .SetProperty(item => item.ImageSourceUrl, PictureAddress(card))
                         .SetProperty(item => item.UpdatedAtUtc, context.NowUtc),
                     cancellationToken);
         }
@@ -428,6 +447,8 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
         ];
     }
 
+    private string PictureAddress(PilotCard card) => options.Value.PictureAddress(card.ScryfallIdentifier);
+
     /// <summary>Upserts the one <c>standard</c> variant of each item by <c>(item_identifier, slug)</c>; returns the variant identifier of each item.</summary>
     private async Task<(TableCounts Counts, Dictionary<int, int> VariantIdentifierByItem)> WriteVariantsAsync(
         IReadOnlyList<PilotCard> batch,
@@ -449,7 +470,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
         foreach (var card in batch)
         {
             var itemIdentifier = itemIdentifierBySourceKey[card.OracleIdentifier];
-            var attributes = new MagicTheGatheringPrinting(card.ScryfallIdentifier, card.SetCode, card.SetName, card.CollectorNumber, MagicTheGatheringFinish.NonFoil);
+            var attributes = new MagicTheGatheringPrinting(card.ScryfallIdentifier, card.SetCode, card.SetName, card.CollectorNumber, MagicTheGatheringFinish.NonFoil, card.TcgplayerProductIdentifier);
             if (!variantByItem.TryGetValue(itemIdentifier, out var variant))
             {
                 variant = new ItemVariant
@@ -593,5 +614,7 @@ public sealed partial class MagicTheGatheringCatalogueImportJob(
         public int? DefaultVariantIdentifier { get; init; }
 
         public string? AttributesJson { get; init; }
+
+        public string? ImageSourceUrl { get; init; }
     }
 }

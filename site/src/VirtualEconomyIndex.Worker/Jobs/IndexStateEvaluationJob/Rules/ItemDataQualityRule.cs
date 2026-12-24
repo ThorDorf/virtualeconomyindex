@@ -6,7 +6,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Rules;
 /// <summary>
 /// Item page (product specification section 3.4, and 3.8 for stickers, agents and charms): the default variant has at least
 /// <c>IndexationGate:Rules:Item:MinimumMarketplaces</c> marketplaces with a current price and <c>MinimumHistoryDays</c> days of
-/// history, and the item has an image, a known category (the weapon) and a rarity. Items that are containers have a case page
+/// history, and the item has an image, a known category (the weapon) and, in a game that has rarities, a rarity. Items that are containers have a case page
 /// instead and are not evaluated.
 /// </summary>
 internal sealed class ItemDataQualityRule(
@@ -18,7 +18,7 @@ internal sealed class ItemDataQualityRule(
         SELECT item.identifier,
             item.image_source_url IS NOT NULL OR item.image_file_name IS NOT NULL,
             item.category_identifier IS NOT NULL,
-            item.rarity_identifier IS NOT NULL,
+            item.rarity_identifier IS NOT NULL OR NOT EXISTS (SELECT 1 FROM rarities AS rarity WHERE rarity.game_identifier = item.game_identifier),
             item.default_variant_identifier IS NOT NULL,
             {DataQualitySql.CurrentMarketplaces("item.default_variant_identifier")},
             {DataQualitySql.HistoryDays("item.default_variant_identifier")},

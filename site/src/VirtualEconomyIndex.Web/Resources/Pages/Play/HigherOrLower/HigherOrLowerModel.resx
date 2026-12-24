@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle.cs2" xml:space="preserve"><value>Higher or Lower: Guess CS2 Skin Prices</value></data>
+  <data name="PageDescription.cs2" xml:space="preserve"><value>Two Counter-Strike 2 items, one price shown. Does the other cost more or less? A new round every day, the same for everybody, and free games after that.</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>Higher or Lower: Guess {0} Item Prices</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>Two items of {0}, one price shown. Does the other cost more or less? A new round every day, the same for everybody, and free games.</value></data>
+  <data name="ResultFirstLine" xml:space="preserve"><value>Higher or lower, {0} prices of {1}: {2} of {3}</value></data>
+  <data name="BreadcrumbGame" xml:space="preserve"><value>Higher or lower</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Right" xml:space="preserve"><value>Right.</value></data>
+  <data name="Wrong" xml:space="preserve"><value>Wrong.</value></data>
+  <data name="Question" xml:space="preserve"><value>Does {0} cost more or less?</value></data>
+  <data name="Higher" xml:space="preserve"><value>Costs more</value></data>
+  <data name="Lower" xml:space="preserve"><value>Costs less</value></data>
+  <data name="ResultFirstLine.cs2" xml:space="preserve"><value>Higher or lower, prices of {1}: {2} of {3}</value></data>
+  <data name="LinkCopied" xml:space="preserve"><value>Link copied</value></data>
+  <data name="FriendBeaten" xml:space="preserve"><value>You beat your friend, who got {0}</value></data>
+  <data name="FriendTied" xml:space="preserve"><value>A tie: your friend got {0} too</value></data>
+  <data name="FriendAhead" xml:space="preserve"><value>Your friend stays ahead with {0}</value></data>
+  <data name="FriendCardText" xml:space="preserve"><value>Higher or lower: {0} of {1} right</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No round today</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>There are not enough fresh prices for a fair round right now. Please come back later.</value></data>
+  <data name="EmptyActionText" xml:space="preserve"><value>Go to the home page</value></data>
+  <data name="TrackLabel" xml:space="preserve"><value>Your answers so far</value></data>
+  <data name="TrackOpen" xml:space="preserve"><value>Not answered yet</value></data>
+  <data name="OtherGamesHeading" xml:space="preserve"><value>Play with another game</value></data>
+  <data name="FriendChallenge" xml:space="preserve"><value>Beat {0} of {1}</value></data>
+  <data name="ShareButton" xml:space="preserve"><value>Share</value></data>
+  <data name="PlayAgain" xml:space="preserve"><value>Play again</value></data>
+  <data name="ScoreOf" xml:space="preserve"><value>of {0}</value></data>
+  <data name="PricesOf" xml:space="preserve"><value>Prices of {0}</value></data>
+  <data name="VerdictPerfect" xml:space="preserve"><value>Perfect. You know this market.</value></data>
+  <data name="VerdictGood" xml:space="preserve"><value>Sharp eye.</value></data>
+  <data name="VerdictFair" xml:space="preserve"><value>Not bad at all.</value></data>
+  <data name="VerdictPoor" xml:space="preserve"><value>The market won this one.</value></data>
+</root>

@@ -22,6 +22,9 @@ public class MarketplaceListingSummary
 
     public string? ListingUrl { get; set; }
 
+    /// <summary>When a player saw the price, for a source whose prices are uploaded by players; else null. <see cref="LastSeenAtUtc"/> is when the source last gave it to us.</summary>
+    public DateTime? ReportedAtUtc { get; set; }
+
     public DateTime LastChangedAtUtc { get; set; }
 
     public DateTime LastSeenAtUtc { get; set; }

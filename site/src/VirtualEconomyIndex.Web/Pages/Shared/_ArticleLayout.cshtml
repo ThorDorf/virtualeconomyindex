@@ -1,0 +1,82 @@
+@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
+@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Components.ArticleLayout
+@{
+    var layout = ViewData[ArticleLayoutModel.ViewDataKey] as ArticleLayoutModel
+        ?? throw new InvalidOperationException("The article layout needs an ArticleLayoutModel in the view data.");
+    var text = ArticleLayoutText.Create(LoggerFactory);
+    Layout = "_Layout";
+}
+<require-style name="reading" />
+@if (layout.Stage is not null)
+{
+  <vc:stage content="@layout.Stage" />
+}
+<div class="article-layout@(layout.OpensWithText ? " article-layout--open" : null)">
+  @if (layout.OpensWithText)
+  {
+    <h1 class="article-layout__title">@foreach (var word in layout.Title.Split(' '))
+    {<span class="article-layout__word">@word</span>@(" ")}</h1>
+  }
+  else if (layout.Stage is null)
+  {
+    @await Component.InvokeAsync("Breadcrumb", new { trail = layout.Breadcrumb })
+    <div class="page-header">
+      <h1>@layout.Title</h1>
+    </div>
+  }
+  <div class="article-layout__byline">
+    @if (layout.AuthorPortraitUrl is not null)
+    {
+      <img class="article-layout__portrait" src="@layout.AuthorPortraitUrl" width="40" height="40" alt="" decoding="async" />
+    }
+    <a class="article-layout__author" href="@layout.AuthorUrl">@layout.AuthorName</a>
+    <span>@text["PublishedLabel"] <time datetime="@layout.PublishedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(layout.PublishedOn)</time></span>
+    @if (layout.UpdatedOn is { } updatedOn)
+    {
+      <span>@text["UpdatedLabel"] <time datetime="@updatedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@Formatter.FormatDate(updatedOn)</time></span>
+    }
+    @await RenderSectionAsync("BylineDetails", required: false)
+  </div>
+  @if (layout.Headings.Count > 0)
+  {
+    <nav class="article-contents" aria-label="@text["ContentsLabel"]">
+      <details>
+        <summary class="article-contents__title">@text["ContentsLabel"]</summary>
+        <ol class="article-contents__list">
+          @foreach (var heading in layout.Headings)
+          {
+            <li><a class="article-contents__link" href="#@heading.Identifier">@heading.Text</a></li>
+          }
+        </ol>
+      </details>
+    </nav>
+  }
+  <article class="prose">@RenderBody()</article>
+  @if (layout.Related.Count > 0)
+  {
+    <nav class="article-layout__related" aria-label="@text["RelatedHeading"]">
+      @foreach (var link in layout.Related)
+      {
+        <a class="article-layout__action" href="@link.Url">@link.Text</a>
+      }
+    </nav>
+  }
+  @if (layout.Sources.Count > 0)
+  {
+    <section class="article-layout__sources">
+      <details>
+        <summary><h2>@text["SourcesHeading"]</h2></summary>
+        <ol class="article-layout__links">
+          @foreach (var source in layout.Sources)
+          {
+            <li><a href="@source.Url" rel="noopener">@source.Text</a></li>
+          }
+        </ol>
+      </details>
+    </section>
+  }
+</div>
+@await RenderSectionAsync("AfterContent", required: false)
+@await RenderSectionAsync("Next", required: false)

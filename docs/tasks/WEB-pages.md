@@ -204,6 +204,16 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 | WEB-056 | "Get this chart" embed snippet on item and index pages | 3 | `feature:embed-snippet` |
 | WEB-057 | First-party page-view counter | 1 | `feature:page-view-counter` |
 | WEB-058 | Owner status page | 0 | `page:owner-status` |
+| WEB-060 | "Higher or lower" price game | 1 | `page:higher-or-lower` |
+| WEB-061 | Visit estimate without storage on the device | 1 | `feature:visit-estimate` |
+| WEB-062 | Price lists of items for the RuneScape games | 1 | `page:item-price-lists` |
+| WEB-063 | Market map, item panel and budget slider on the game page | 1 | `feature:market-map` |
+| WEB-064 | "Surprise me" page | 1 | `page:surprise-me` |
+| WEB-065 | Home page with an item of the day and live market cards | 1 | `feature:item-of-the-day` |
+| WEB-066 | Many ways on from every page | 1 | `feature:where-next` |
+| WEB-067 | Links only to pages that exist | 1 | `feature:served-links` |
+| WEB-068 | Owner status: clicks to marketplaces and state of the releases | 1 | `feature:owner-status-clicks` |
+| WEB-069 | Share cards for single variants | 2 | none |
 
 ## Tasks
 
@@ -600,6 +610,8 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Home/MarketOverview/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Home/MarketOverview/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Home/MarketOverview/`, `site/tests/VirtualEconomyIndex.EndToEnd/Home/MarketOverview/`
 - Read first: `docs/02-product-specification.md` sections 2.2, 2.3 and 3.1; `docs/03-search-engine-optimisation-playbook.md` sections 3.2 (row Home) and 6.2 (row Home); `docs/09-interface-design-system.md` sections 4.1, 4.2, 4.4 and 11.2; `docs/tasks/WEB-pages.md` section "Conventions for every WEB task"
 
+**State on 2026-12-22.** The home page has the index stage and the cards of gainers and losers (WEB-065). Missing: the bar with five figures, one card per headline index and the place for the demand test.
+
 **Goal.** The Phase 1 sections 1, 3 and 4 of the home page, added through the section host without editing the shell.
 
 **Steps.**
@@ -629,6 +641,8 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Home/TopItems/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Home/TopItems/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Home/TopItems/`, `site/tests/VirtualEconomyIndex.EndToEnd/Home/TopItems/`
 - Read first: `docs/02-product-specification.md` sections 2.2, 2.4 and 3.1 (section 6); `docs/03-search-engine-optimisation-playbook.md` section 6.2 (row Home); `docs/09-interface-design-system.md` sections 4.3 and 11.2; `docs/07-data-model.md` section 7 (row `ItemList`); `docs/tasks/WEB-pages.md` section "Conventions for every WEB task"
+
+**State on 2026-12-22.** The home page has cards of the most valuable items (WEB-065). Missing: the table with 50 rows.
 
 **Goal.** Section 6 of the home page: the 50 largest Counter-Strike 2 items, and the same table as a partial the game hub reuses.
 
@@ -684,6 +698,8 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Games/HubSections/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Games/HubSections/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Games/HubSections/`, `site/tests/VirtualEconomyIndex.EndToEnd/Games/HubSections/`
 - Read first: `docs/02-product-specification.md` sections 2.4 and 3.2 (sections 4 to 9); `docs/03-search-engine-optimisation-playbook.md` section 6.2 (row Game hub) and 6.6; `docs/09-interface-design-system.md` section 4.4; `docs/07-data-model.md` section 7 (rows `GameHub`, `GameUpdateList`); `docs/tasks/WEB-pages.md` section "Conventions for every WEB task"
+
+**State on 2026-12-22.** The page of a game has movers, rising items, newest cases, the market map and the categories. Missing: the table of top items, the latest releases, and the links to tools and guides.
 
 **Goal.** Sections 4 to 9 of the game hub, each an `IPageSection<GameHubContext>` in this folder.
 
@@ -884,6 +900,8 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/ItemLists/Classes/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/ItemLists/Classes/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/ItemLists/Classes/`, `site/tests/VirtualEconomyIndex.EndToEnd/ItemLists/Classes/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.ItemListClasses.json`
 - Read first: `docs/02-product-specification.md` sections 2.1 and 3.8; `docs/03-search-engine-optimisation-playbook.md` section 2.2; `docs/07-data-model.md` section 7 (row `ItemList`); `docs/tasks/WEB-pages.md` section "Conventions for every WEB task"
+
+**State on 2026-12-22.** The lists of stickers, agents and charms work with the general template. Missing: the filters for tournament, team, finish and faction with their settings (`Web.ItemListClasses.json`) and their tests.
 
 **Goal.** `/cs2/stickers/`, `/cs2/agents/` and `/cs2/charms/` work on the list template with their own filters, and their item pages render without variant selector and wear range.
 
@@ -1221,6 +1239,8 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Marketplaces/ProfileSections/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Marketplaces/ProfileSections/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Marketplaces/ProfileSections/`, `site/tests/VirtualEconomyIndex.EndToEnd/Marketplaces/ProfileSections/`
 - Read first: `docs/02-product-specification.md` sections 3.12 (sections 4 to 7) and 9.2 (marketplace profile text, disclosure rules); `docs/03-search-engine-optimisation-playbook.md` sections 3.3 (row Marketplace), 5.8 and 6.2 (row Marketplace); `docs/05-monetisation-plan.md` section 5.3; `docs/07-data-model.md` section 7 (row `MarketplacePage`); decisions MON-5, SEO-4; `docs/tasks/WEB-pages.md` section "Conventions for every WEB task"
+
+**State on 2026-12-22.** The profile has the items that are cheapest there, fees, disclosure and links to comparisons; review texts exist in `content/marketplaces/`. Missing: the review text on the page with author and date, and the link to the profit calculator.
 
 **Goal.** Sections 4 to 7 of the marketplace profile, each an `IPageSection<MarketplaceProfileContext>`.
 
@@ -1637,6 +1657,8 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Features/VisitMeasurement/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/VisitMeasurement/`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/visit-beacon.js`, `site/src/VirtualEconomyIndex.Web/Pages/Shared/BodyEnd/_VisitBeacon.cshtml`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.VisitMeasurement.json`, `site/tests/VirtualEconomyIndex.EndToEnd/VisitMeasurement/`
 - Read first: `docs/07-data-model.md` section 2.8 (table `visit_counters`); `docs/tasks/GRO-growth-and-distribution.md` section "Capabilities requested from other workstreams", and task GRO-034 step 1 (source keys and their order); `docs/tasks/DES-design-system.md` section "Component task conventions" (C4) and task DES-008 step 5 (`BodyEnd` partials); `docs/06-architecture.md` sections 2.3, 3.5 and 3.6; decisions HOST-2, HOST-7; `docs/tasks/WEB-pages.md` section "Conventions for every WEB task" (W1, W14)
 
+**State on 2026-12-22.** Not built. The estimate of WEB-061 and Google Analytics (MON-044) answer most of its questions; the project manager decides whether it is still needed.
+
 **Goal.** Returning visits are counted per day and source without a cookie or an identifier, through one uncached endpoint that a small first-party script calls once per visit.
 
 **Steps.**
@@ -1829,6 +1851,8 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Items/BackfilledHistory/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Items/BackfilledHistory/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Items/BackfilledHistory/`
 - Read first: `docs/01-decisions.md` DATA-3, DATA-10, PROD-5; `docs/02-product-specification.md` sections 2.7 and 3.4 (sections 6 and 7); `docs/tasks/done/WEB-021.md`; `docs/tasks/WEB-pages.md` section "Conventions for every WEB task"
 
+**State on 2026-12-22.** The graph marks imported days and names their source (`PriceHistorySection`). Missing: tiles that fall back to `source_sales_statistics`, and the link to `/methodology/data-sources/`.
+
 **Goal.** A visitor sees where every part of the history comes from: the chart marks the backcast days with their source, and the 30-day and 90-day tiles fall back to a source's sales statistics while the daily series is shorter than the window.
 
 **Steps.**
@@ -1843,3 +1867,351 @@ The header entry "Tools" (order 50) belongs to `TLS-006`.
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
 
 **Out of scope.** Index chart captions (they follow the same rule in a later task if needed).
+
+### WEB-060 "Higher or lower" price game
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: page:higher-or-lower
+- Depends on: read-model:HigherOrLowerItemsQuery, contract:IItemImageUrlProvider, contract:WebPageTypes, component:PriceDisplay
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Play/HigherOrLower/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Play/HigherOrLower/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.HigherOrLower.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Play/HigherOrLower/`, `site/tests/VirtualEconomyIndex.EndToEnd/Play/HigherOrLower/`
+- Read first: `docs/01-decisions.md` HOST-2, POS-5, DATA-3 and section 5; `docs/tasks/WEB-pages.md` section "Conventions for every WEB task"
+
+**Goal.** A visitor who only came for one price stays to play: two items, one price shown, does the other cost more or less? Added 2026-12-22 (project manager, growth plan "fun to browse", item 2). No stakes, prizes or virtual money (POS-5).
+
+**Steps.**
+1. `/play/higher-or-lower/` starts the daily round: ten questions, the same for everybody, drawn from the closing prices of the newest finished day by a fixed calculation seeded with that day. Free games use the same prices and another number, and have ten questions too.
+2. A round starts with prices far apart and ends with prices close together (`HigherOrLower:Difficulty`). Every limit is in `Web.HigherOrLower.json`.
+3. No cookie, POST form or stored state (HOST-2): a `GET` form carries `round` (the day of the prices), `game` (free games) and `answers`. The page never contains the price or the page link of the item it asks about. Positions are `noindex` and are not stored in the output cache; an impossible position is 404; a round that is over redirects to the bare page.
+4. A finished round shows the score and its ten items with links to their pages, and can be shared without giving the answers away.
+5. Footer entry under `/learn/`, because `/cs2/` has no footer column yet; sitemap entry only while there is a round.
+6. Tests: the draw, the rules, the whole round played through the form, impossible addresses, too few items, one integration test and one smoke test.
+
+**Acceptance.**
+- [ ] The daily round can be played to its result with JavaScript off.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Styles (redesign) and the best streak kept on the visitor's device, which needs a script under `wwwroot/` (workstream DES).
+
+### WEB-061 Visit estimate without storage on the device
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: feature:visit-estimate
+- Depends on: feature:page-view-counter, page:owner-status, page:higher-or-lower
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Features/Analytics/VisitEstimator.cs`, `site/src/VirtualEconomyIndex.Web/Features/Analytics/VisitCounterKeys.cs`, `site/src/VirtualEconomyIndex.Web/Features/Analytics/VisitPageType.cs`, `site/src/VirtualEconomyIndex.Web/Features/Analytics/VisitPageTypeMapper.cs`, `site/src/VirtualEconomyIndex.Web/Pages/Owner/Status/VisitPageTypeRow.cs`
+- Read first: `docs/01-decisions.md` HOST-2, HOST-7; `docs/07-data-model.md` section 2.8 (`visit_counters`); tasks WEB-057, WEB-058 and WEB-060
+
+**Goal.** The owner sees whether people stay: the estimated visits and pages per visit per day, which kind of page visits start on and how often it leads on to another page, and how much the game is played. Added 2026-12-22 (project manager). It extends the page-view counter (WEB-057) and the owner status page (WEB-058). The exact measurement with a session flag stays with WEB-052, switched off until the consent question is answered.
+
+**Steps.**
+1. For each page view the counter counts, `VisitEstimator` decides from the request alone which further keys get one. Only a page a browser opened (`Sec-Fetch-Mode: navigate`, no `Sec-Purpose`) takes part. A page opened from itself is not another page; a page not opened from this site is an entry.
+2. `VisitPageTypeMapper` reads the kind of page from the path. A page can add its own counter with `HttpContext.AddVisitEvent`; the game adds `GamesStarted` and `QuestionsAnswered`.
+3. The store and the flusher hold one total per day and key. The owner status page shows the numbers and calls them an estimate.
+4. Tests: a visit of several pages, a missing referrer, crawlers, scripts and pages fetched ahead, the kinds of page, the key lengths, the game's counters, the status page.
+
+**Acceptance.**
+- [ ] No cookie, script, device storage, address or identifier; `AllPageViews` counts as before.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** The visit beacon (WEB-052) and any analytics tag (workstream MON).
+
+## Added on 2026-12-22
+
+What was built without a task of its own, and the gaps that are known.
+
+### WEB-062 Price lists of items for the RuneScape games
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: page:item-price-lists
+- Depends on: page:cs2-item, page:methodology-hub, read-model:GameListQuery
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/ItemPriceLists/`, `site/src/VirtualEconomyIndex.Web/Pages/Items/PriceLists/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.ItemPriceLists.json`, `site/src/VirtualEconomyIndex.Data/Queries/Pricing/ItemPriceListQuery/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/ItemPriceLists/`, `site/tests/VirtualEconomyIndex.Data.Tests/Queries/Pricing/ItemPriceListQuery/`
+- Read first: `docs/01-decisions.md` PROD-5, SEO; tasks EXP-010 and EXP-012
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. A player who searches for the price of runes, prayer training or raid gear finds one page that lists those items with today's price: `/{game}/prices/{list}/`.
+
+**Steps.**
+1. `Web.ItemPriceLists.json` names the lists and their items for Old School RuneScape and RuneScape 3; a list has its own texts.
+2. The query reads price, change and traded amount; an item page links to the lists the item is on.
+3. A list exists only for a released game.
+
+**Acceptance.**
+- [ ] Before the release of the game the address answers 404; after it the page shows prices in the money of the game.
+- [ ] A second game has its own lists, texts and source.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Lists for other games.
+
+### WEB-063 Market map, item panel and budget slider on the game page
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: feature:market-map
+- Depends on: page:cs2-game-hub, page:cs2-item
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Games/Hub/_MarketMap.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Games/Hub/_BudgetRow.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Games/Hub/MarketMapBuilder.cs`, `site/src/VirtualEconomyIndex.Data/Queries/Catalogue/MarketMapQuery/`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/item-panel.js`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/budget-row.js`, `site/tests/VirtualEconomyIndex.Data.Tests/Queries/Catalogue/MarketMapQuery/`
+- Read first: `docs/01-decisions.md` TECH-15; task WEB-017
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. The page of a game shows its market as one picture: a tile per item, coloured by its change, and a row of items from cheap to expensive.
+
+**Steps.**
+1. The map: one tile per item, coloured by the change over the chosen range. With a young history it takes the longest range there is.
+2. A tile opens the item in a panel beside the map; without JavaScript it is a link to the item.
+3. The budget row runs from cheap to expensive, with a slider added by script.
+
+**Acceptance.**
+- [ ] The chosen range colours the tiles; Escape closes the panel and gives the focus back.
+- [ ] Without JavaScript every tile and card is a link.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** A map across games.
+
+### WEB-064 "Surprise me" page
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: page:surprise-me
+- Depends on: page:cs2-item, page:cs2-game-hub
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Items/Surprise/`, `site/src/VirtualEconomyIndex.Data/Queries/Catalogue/SurpriseItemQuery/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Items/Surprise/`, `site/tests/VirtualEconomyIndex.Data.Tests/Queries/Catalogue/SurpriseItemQuery/`
+- Read first: `docs/01-decisions.md` section 5 (addresses); task WEB-020
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. One click leads to a random item, so a visitor without a plan sees one more page.
+
+**Steps.**
+1. `GET /{game}/surprise-me/` redirects to a random item with a current price, and with a picture where the game has pictures.
+2. Without such an item it leads to the page of the game.
+
+**Acceptance.**
+- [ ] The answer is never cached and never indexed.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** A choice by price or kind.
+
+### WEB-065 Home page with an item of the day and live market cards
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: feature:item-of-the-day
+- Depends on: page:home, DAT-038, DES-076, DES-077
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Home/Shell/Home.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/Home/Shell/HomeShellOptions.cs`, `site/src/VirtualEconomyIndex.Data/Queries/Home/HomePageQuery/`, `site/tests/VirtualEconomyIndex.Data.Tests/Queries/Home/HomePageQuery/`
+- Read first: `docs/01-decisions.md` TECH-15; tasks WEB-014, WEB-015 and WEB-016
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. The home page opens with something to look at: one item of the day with a colourful picture, the market in one graph, the most valuable items and the largest moves.
+
+**Steps.**
+1. The item of the day changes every day and has a coloured picture.
+2. The most valuable items count only when at least three marketplaces agree (`HomePage:TopItemMinimumMarketplaces`).
+3. A part without data is left out.
+
+**Acceptance.**
+- [ ] The next day brings another item; a market value of zero is not shown.
+- [ ] Before the first snapshot the market parts are absent and the page answers 200.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** The parts that WEB-015 and WEB-016 still ask for.
+
+### WEB-066 Many ways on from every page
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: feature:where-next
+- Depends on: page:cs2-item, page:tools-hub, page:learn-article
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Support/WhereNext.cs`, `site/src/VirtualEconomyIndex.Web/Pages/Support/WhereNextPlace.cs`, `site/src/VirtualEconomyIndex.Web/Pages/Support/_WhereNext.cshtml`, `site/src/VirtualEconomyIndex.Web/Pages/EditorialSupport/Showcase/`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/EditorialSupport/Showcase/`
+- Read first: `docs/03-search-engine-optimisation-playbook.md` (internal links); task WEB-024
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. No page is a dead end: each one shows where a visitor can go next.
+
+**Steps.**
+1. An item page links to items with a similar name, set per game in `RelatedItems:Games`.
+2. `_WhereNext` ends a page with a few places that fit it.
+3. Articles and glossary terms show live items that fit the text.
+
+**Acceptance.**
+- [ ] Every link leads to a page that is served.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Personal suggestions.
+
+### WEB-067 Links only to pages that exist
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: feature:served-links
+- Depends on: seo:index-state-filter, contract:IndexState
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Features/ServedLinks/`, `site/src/VirtualEconomyIndex.Data/Queries/Site/ServedPathsQuery/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/ServedLinks/`
+- Read first: `docs/03-search-engine-optimisation-playbook.md` sections 2.2 to 2.5
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. Text and lists never link to a page that answers 404 because its data is not there yet.
+
+**Steps.**
+1. A query reads the served addresses; the site keeps them for a set time.
+2. A link to a page that is not served becomes plain text; the item of a case leads to the page of the case.
+3. When the read fails, the last known list counts.
+
+**Acceptance.**
+- [ ] The list is read once per cache time; a failed read removes no link.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Links to other sites.
+
+### WEB-068 Owner status: clicks to marketplaces and state of the releases
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: feature:owner-status-clicks
+- Depends on: page:owner-status
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Owner/Status/OutboundClickRow.cs`
+- Read first: tasks WEB-058 and WEB-061
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. The owner sees which marketplaces visitors click through to, how many of those clicks can earn money, and how far each game is from being shown.
+
+**Steps.**
+1. A table with the clicks per marketplace and the share that carried a referral code.
+2. The release state of every game that waits.
+
+**Acceptance.**
+- [ ] The page stays behind the owner key and out of search.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** The income report (MON-010).
+
+### WEB-069 Share cards for single variants
+
+- Phase: 2
+- Size: S
+- Model: standard
+- Provides: none
+- Depends on: DES-072, page:cs2-item
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Features/ShareCards/`, `site/tests/VirtualEconomyIndex.Web.Tests/Features/ShareCards/`
+- Read first: task DES-072 and its note
+
+**Goal.** Added 2026-12-22 (project manager). A shared link to one variant, such as "AK-47 | Redline (Field-Tested)", shows that variant and its price. Today `ShareCardLinks` knows items, cases and indexes only, and a variant page shows the picture of the site.
+
+**Steps.**
+1. Add the address and the card of a variant from the read model of its page.
+2. Set it as the picture of the variant page.
+3. Tests: a variant with a price, one without, an unknown one.
+
+**Acceptance.**
+- [ ] A variant page names its own card; an unknown variant answers 404.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Cards for tools and lists.
+
+### WEB-075 "Compare with" on item pages
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: feature:item-comparison
+- Depends on: DES-001, DES-047, WEB-020, WEB-021
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Queries/Pricing/ComparisonItemQuery/`, `site/src/VirtualEconomyIndex.Web/Pages/Items/Comparison/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Items/Comparison/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.ItemComparison.json`, `site/src/VirtualEconomyIndex.Web/Styles/page-components/item-comparison.css`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/item-comparison.js`, `site/src/VirtualEconomyIndex.Web/Components/ChartRendering/_ComparisonChart.cshtml`, `site/src/VirtualEconomyIndex.Web/Components/ChartRendering/ComparisonChart.cs`, `site/src/VirtualEconomyIndex.Web/Components/ChartRendering/ComparisonChartLegendEntry.cs`
+- Read first: `docs/01-decisions.md` URL-4, PROD-5, TECH-6; `docs/09-interface-design-system.md` section 6.4; task DES-049
+
+**Goal.** On an item page a visitor taps a picture (another item, the case or an index) and sees both prices as lines that start at 0 percent, with the answer in one sentence. Added 2026-12-23 (project manager). DES-049, several marketplaces on the price chart, stays as it is.
+
+**Steps.**
+1. A section after the marketplace table offers a related item, the case, an index with values and more related items, all with enough history to draw. The bare page draws the first.
+2. The parameter `compare` holds an item slug or `index.` and an index slug. The page is then `noindex` with the bare address as canonical. What cannot be compared gets a sentence and status 200.
+3. The script swaps the comparison without loading the page and shows both changes of the day under the pointer.
+4. Tests: the numbers and sentences, the choices, the parameter on the item page and the variant page.
+
+**Acceptance.**
+- [ ] Works without JavaScript, in every game, also in one without pictures.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Comparing two marketplaces (WEB-038).
+
+### WEB-076 Price lists of one kind of item within a budget
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: page:item-price-bracket
+- Depends on: WEB-020
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/ItemPriceBrackets/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/ItemPriceBrackets/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.ItemPriceBrackets.json`
+- Read first: `docs/01-decisions.md` URL-7
+
+**Goal.** People search for "knives under 200 dollars" and "cheapest gloves". Every such list has its own page at `/{game}/prices/{list}/`. Added 2026-12-23 (owner's decision URL-7).
+
+**Steps.**
+1. The configuration names each list: its category, a highest price or none, its order and whether the game page shows it.
+2. The page shows the items as cards with their price. A list with too few items is not found and is in no sitemap or link.
+3. The game page, the category list and the other lists of the kind lead to each list.
+
+**Acceptance.**
+- [ ] No item on a page costs more than the list allows.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Lists within a budget for games other than Counter-Strike 2.
+
+### WEB-077 The filters of the item lists in plain sight
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: feature:item-list-filter-bar
+- Depends on: WEB-019, WEB-025, DES-047
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Data/Queries/Catalogue/ItemListRowQuery/`, `site/src/VirtualEconomyIndex.Web/Pages/ItemLists/List/ItemListFilterBar.cs`, `site/src/VirtualEconomyIndex.Web/Pages/ItemLists/List/ItemListFilterBarBuilder.cs`, `site/src/VirtualEconomyIndex.Web/Pages/ItemLists/List/ItemListFilterValue.cs`, `site/src/VirtualEconomyIndex.Web/Pages/ItemLists/List/ExteriorFilterDefinition.cs`, `site/src/VirtualEconomyIndex.Web/Pages/ItemLists/List/_ItemListFilterBar.cshtml`, `site/src/VirtualEconomyIndex.Web/Styles/page-components/item-list-filter.css`, `site/src/VirtualEconomyIndex.Web/wwwroot/scripts/item-list-filter.js`
+- Read first: `docs/01-decisions.md` URL-4, TECH-6; `docs/02-product-specification.md` section 3.3; `docs/09-interface-design-system.md` section 7
+
+**Goal.** On every item list of every game a visitor narrows the list by tapping: groups, teams and factions as pictures, rarities with their colour, wears, and the price on a slider with two ends. Nothing is folded away and nothing is typed. Added 2026-12-23 (project manager).
+
+**Steps.**
+1. The choices come from the items of the list. A choice the list has nothing for is not shown; one that finds nothing beside the other filters stays in its place without a link, so no choice leads to a 404.
+2. The parameter `exterior` shows the price of every skin in one wear. `rarity` takes the rarity printed on a trading card where the game has no row in `rarities`.
+3. Without JavaScript every choice, and a few price ranges, are links. The script swaps the list in place, keeps the address and turns the ranges into the slider.
+4. Tests: the rules for the choices agree with the SQL of the list, the chips, the slider, and refused values.
+
+**Acceptance.**
+- [ ] Works without JavaScript, in every game, also in one without pictures.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Filters for StatTrak and collection.
+
+### WEB-078 Item and case pages that show instead of tell
+
+- Phase: 1
+- Size: L
+- Model: standard
+- Provides: feature:item-and-case-pages-in-pictures
+- Depends on: WEB-075
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Styles/page-components/expected-value.css`, `site/src/VirtualEconomyIndex.Web/Styles/page-components/item-facts.css`
+- Read first: `docs/02-product-specification.md` sections 3.4 and 4.1; `docs/09-interface-design-system.md` section 7
+
+**Goal.** Item and case pages say everything once, in pictures, bars and one large number, at about half the length. Opening a case is counted with the price of its key in the game. Added 2026-12-23 (project manager, redesign).
+
+**Steps.**
+1. Item page: wear as a bar in the prices by wear, where the item is found as cards, what selling it leaves as bars.
+2. Case page: every item as a small picture by rarity, the expected value as one large number with the items that make up most of it.
+3. The key price is always `ContainerValuation:KeyPrice`; the market price of a key is never used.
+4. "Surprise me" picks well-known items whose price has moved.
+
+**Acceptance.**
+- [ ] Works without JavaScript.
+- [ ] The tests of the changed parts pass.
+
+**Out of scope.** The first screen of the pages.

@@ -5,9 +5,16 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>Virtual Economy Index: Virtual Item Prices and Indexes</value></data>
-  <data name="Description" xml:space="preserve"><value>Neutral prices, price history and marketplace comparison for virtual items, starting with Counter-Strike 2 skins, cases and indexes.</value></data>
-  <data name="Heading" xml:space="preserve"><value>Virtual Economy Index</value></data>
-  <data name="GamesHeading" xml:space="preserve"><value>Games</value></data>
-  <data name="ToolsHeading" xml:space="preserve"><value>Tools</value></data>
-  <data name="ArticlesHeading" xml:space="preserve"><value>Latest articles</value></data>
+  <data name="Description" xml:space="preserve"><value>Real prices for the items of {0} games: choose a game to see what its items cost today, what went up and down this week, and three months of prices.</value></data>
+  <data name="DescriptionWithoutCount" xml:space="preserve"><value>Real prices for the items of many games: choose a game to see what its items cost today, what went up and down this week, and three months of prices.</value></data>
+  <data name="Heading" xml:space="preserve"><value>Choose your game</value></data>
+  <data name="GamesLabel" xml:space="preserve"><value>Games</value></data>
+  <data name="ThisWeek" xml:space="preserve"><value>this week</value></data>
+  <data name="DaysAgo" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="OneDayAgo" xml:space="preserve"><value>1 day ago</value></data>
+  <data name="Budget.Heading" xml:space="preserve"><value>What does {0} get you?</value></data>
+  <data name="Budget.Label" xml:space="preserve"><value>Amount in dollars</value></data>
+  <data name="Return.Heading" xml:space="preserve"><value>Welcome back</value></data>
+  <data name="Return.DaysInARow" xml:space="preserve"><value>{0} days in a row</value></data>
+  <data name="Return.Play" xml:space="preserve"><value>Play</value></data>
 </root>

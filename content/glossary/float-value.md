@@ -15,7 +15,8 @@ term: "Float value"
 short-definition: "A float value is a number between 0.00 and 1.00 that shows how worn a Counter-Strike 2 skin is and sets its exterior."  # at most 50 words
 related-tools:
   - float-ranges
-related-items: []
+related-items:
+  - "ak-47-redline"
 related-terms:
   - wear
   - factory-new
@@ -28,6 +29,8 @@ related-terms:
 A float value is a number between 0.00 and 1.00 that shows how worn a Counter-Strike 2 skin is and sets its exterior.
 
 ## Explanation
+
+{{figure:wear-scale}}
 
 The game gives every skin a float value when the skin is made. A value near 0.00 means a skin with almost no wear, and a value near 1.00 means a heavily worn one. The float value decides which of the five exteriors the skin belongs to. The bands are fixed. Factory New covers float values from 0.00 up to but not including 0.07. Minimal Wear covers 0.07 up to but not including 0.15. Field-Tested covers 0.15 up to but not including 0.38. Well-Worn covers 0.38 up to but not including 0.45. Battle-Scarred covers 0.45 up to and including 1.00.
 

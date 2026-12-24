@@ -1,11 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
+using VirtualEconomyIndex.Web.Components.GlossaryTermLayout;
+using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport;
+using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Patterns;
@@ -23,20 +27,32 @@ public sealed class AuthorModel : EditorialPageModel
 {
     private readonly IContentDocumentService contentDocuments;
     private readonly IProfilePageNodeBuilder profilePageNodeBuilder;
+    private readonly INavigationService navigationService;
+    private readonly IGameListQuery gameListQuery;
+    private readonly IEditorialShowcaseBuilder showcaseBuilder;
     private readonly IStringLocalizer<AuthorModel> text;
 
     public AuthorModel(
         IContentDocumentService contentDocumentService,
         IPagePatternBuilder pagePatternBuilder,
         IProfilePageNodeBuilder profilePageNodeBuilder,
+        INavigationService navigationService,
+        IGameListQuery gameListQuery,
+        IEditorialShowcaseBuilder showcaseBuilder,
         IStringLocalizer<AuthorModel> text)
         : base(contentDocumentService, pagePatternBuilder)
     {
         ArgumentNullException.ThrowIfNull(profilePageNodeBuilder);
+        ArgumentNullException.ThrowIfNull(navigationService);
+        ArgumentNullException.ThrowIfNull(gameListQuery);
+        ArgumentNullException.ThrowIfNull(showcaseBuilder);
         ArgumentNullException.ThrowIfNull(text);
 
         contentDocuments = contentDocumentService;
         this.profilePageNodeBuilder = profilePageNodeBuilder;
+        this.navigationService = navigationService;
+        this.gameListQuery = gameListQuery;
+        this.showcaseBuilder = showcaseBuilder;
         this.text = text;
     }
 
@@ -61,8 +77,11 @@ public sealed class AuthorModel : EditorialPageModel
     /// <summary>The breadcrumb trail as the breadcrumb component prints it.</summary>
     public IReadOnlyList<BreadcrumbItem> BreadcrumbTrail { get; private set; } = [];
 
-    /// <summary>The published articles of this author on the first page of the article list; empty omits the section.</summary>
-    public IReadOnlyList<ContentSummary> ArticleSummaries { get; private set; } = [];
+    /// <summary>
+    /// The published articles of this author on the first page of the article list, each with its picture and sorted by game;
+    /// empty omits the section. An article about a game that is not open yet is left out.
+    /// </summary>
+    public IReadOnlyList<GlossaryLink> ArticleLinks { get; private set; } = [];
 
     /// <summary>The heading of the article section, "Articles by {name}".</summary>
     public string ArticlesHeading { get; private set; } = string.Empty;
@@ -100,10 +119,26 @@ public sealed class AuthorModel : EditorialPageModel
             Metadata.StructuredData.Add(node);
         }
 
-        var articles = await contentDocuments.ListAsync(ContentType.Article, ArticleListPageNumber, cancellationToken);
-        ArticleSummaries = [.. articles.Where(article => string.Equals(article.AuthorSlug, authorSlug, StringComparison.Ordinal))];
+        IReadOnlyList<ContentSummary> articles = await navigationService.AreArticlesServedAsync(cancellationToken)
+            ? await contentDocuments.ListAsync(ContentType.Article, ArticleListPageNumber, cancellationToken)
+            : [];
+        ArticleLinks = await BuildArticleLinksAsync(articles.Where(article => string.Equals(article.AuthorSlug, authorSlug, StringComparison.Ordinal)), cancellationToken);
         ArticlesHeading = text["ArticlesHeading", Name].Value;
 
         return Page();
+    }
+
+    private async Task<IReadOnlyList<GlossaryLink>> BuildArticleLinksAsync(IEnumerable<ContentSummary> articles, CancellationToken cancellationToken)
+    {
+        var games = await gameListQuery.GetAsync(cancellationToken);
+        var links = new List<GlossaryLink>();
+        foreach (var article in GameGroups.Create(articles, article => article.GameSlug, games).SelectMany(group => group.Entries))
+        {
+            var document = await contentDocuments.GetOutlineAsync(article.UrlPath, cancellationToken);
+            var picture = document is null ? null : await showcaseBuilder.BuildPictureAsync(document, cancellationToken);
+            links.Add(new GlossaryLink(article.Title, article.UrlPath, picture?.ImageKey, picture?.Tint));
+        }
+
+        return links;
     }
 }

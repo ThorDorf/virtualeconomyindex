@@ -1,0 +1,27 @@
+/* The one quiet line above a list of items: how many there are, the order and the view. */
+
+.item-stage ~ .item-list-controls,
+.item-list-region > .item-list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 calc(var(--spacing) * 6);
+  margin-block: calc(var(--spacing) * 8) calc(var(--spacing) * 4);
+}
+
+.item-list-controls__count {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  min-height: 44px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.item-list-controls__choices {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 0 calc(var(--spacing) * 6);
+}

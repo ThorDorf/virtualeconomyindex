@@ -1,0 +1,28 @@
+@model VirtualEconomyIndex.Web.Components.SentenceMenu.SentenceMenuViewModel
+<require-style name="sentence-menu" />
+<require-script name="menu" />
+<details class="sentence-menu" data-enhance="menu">
+  <summary class="sentence-menu__trigger"><span class="visually-hidden">@Model.Label: </span>@Model.Text<icon name="chevron-down" size="24" class="sentence-menu__chevron" /></summary>
+  <ul class="sentence-menu__list">
+    @foreach (var item in Model.Items)
+    {
+        <li>
+          <a class="sentence-menu__link" href="@item.Url" aria-current="@(item.IsCurrent ? "true" : null)">
+            @if (!string.IsNullOrWhiteSpace(item.ImageKey))
+            {
+                <item-image image-key="@item.ImageKey" alt="" size="64" class="sentence-menu__image" />
+            }
+            <span class="sentence-menu__text">@item.Text</span>
+            @if (item.IsCurrent)
+            {
+                <icon name="check" size="16" class="sentence-menu__check" />
+            }
+            else if (item.Detail is not null)
+            {
+                <span class="sentence-menu__detail numeric">@item.Detail</span>
+            }
+          </a>
+        </li>
+    }
+  </ul>
+</details>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Label" xml:space="preserve"><value>Featured marketplace - Sponsored</value></data>
+  <data name="DefaultCopy" xml:space="preserve"><value>One of the marketplaces whose prices we compare.</value></data>
+  <data name="TotalBuyerPrice" xml:space="preserve"><value>Current price including the buyer fee:</value></data>
+  <data name="Visit" xml:space="preserve"><value>Visit {0}</value></data>
+  <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
+</root>

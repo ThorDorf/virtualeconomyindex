@@ -6,15 +6,14 @@ namespace VirtualEconomyIndex.Web.Seo.DescriptiveText.Item;
 /// that does not exist is <see langword="null"/>; a family whose sentence needs it does not apply.
 /// </summary>
 /// <param name="ItemName">The display name of the item, or of the item and variant.</param>
-/// <param name="WeaponName">The weapon the skin belongs to.</param>
 /// <param name="CurrentPrice">The current price in United States dollars.</param>
 /// <param name="PriceThirtyDaysAgo">The price 30 days ago in United States dollars.</param>
 /// <param name="ThirtyDayChangePercent">The signed change over 30 days; positive is a rise.</param>
 /// <param name="MarketplaceCount">The number of marketplaces that list the item.</param>
 /// <param name="CheapestMarketplaceName">The marketplace with the lowest price.</param>
-/// <param name="LowestPrice">The lowest price across marketplaces.</param>
-/// <param name="DearestMarketplaceName">The marketplace with the highest price.</param>
-/// <param name="HighestPrice">The highest price across marketplaces.</param>
+/// <param name="LowestPrice">The lowest ask across marketplaces.</param>
+/// <param name="DearestMarketplaceName">The marketplace whose lowest ask is the highest.</param>
+/// <param name="HighestPrice">That highest of the lowest asks; not the dearest listing, which is not known.</param>
 /// <param name="CollectionName">The collection the item belongs to.</param>
 /// <param name="RankInCollection">The position by price inside the collection, 1 being the most expensive.</param>
 /// <param name="CollectionPricedItemCount">The number of priced items in the collection.</param>
@@ -26,7 +25,6 @@ namespace VirtualEconomyIndex.Web.Seo.DescriptiveText.Item;
 /// <param name="HistoryHighPrice">The highest price in the stored history.</param>
 public sealed record ItemSummaryFacts(
     string ItemName,
-    string WeaponName,
     decimal? CurrentPrice = null,
     decimal? PriceThirtyDaysAgo = null,
     decimal? ThirtyDayChangePercent = null,

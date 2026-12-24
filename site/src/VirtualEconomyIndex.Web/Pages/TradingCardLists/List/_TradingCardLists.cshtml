@@ -1,0 +1,17 @@
+@model VirtualEconomyIndex.Web.Pages.TradingCardLists.List.TradingCardListsSectionModel
+@using VirtualEconomyIndex.Web.Components.ItemTint
+<section class="page-section" aria-labelledby="card-lists-heading">
+  <h2 id="card-lists-heading">@Model.Heading</h2>
+  <ul class="item-grid item-grid--four-columns">
+    @foreach (var tile in Model.Tiles)
+    {
+      <li>
+        <a class="trading-card-set" href="@tile.Path" data-item-tint="@ItemTintColour.AttributeValue(tile.Cards[0].Look.Hue)">
+          <vc:trading-card-fan cards="@tile.Cards" />
+          <span class="trading-card-set__name">@tile.Name</span>
+          <span class="trading-card-set__note numeric">@tile.Figure</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>

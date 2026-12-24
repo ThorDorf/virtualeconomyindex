@@ -15,17 +15,20 @@ internal sealed class IndexCalculationStore(MySqlDataSource dataSource) : IIndex
         ORDER BY market_index.identifier
         """;
 
-    /// <summary>The newest daily close on or before the as-of date, for each current constituent (one lateral lookup per row).</summary>
+    /// <summary>The newest two daily closes before the as-of date, whose own close is still the current price, for each current constituent.</summary>
     private const string ConstituentPricesStatement = """
         SELECT constituent.variant_identifier, constituent.units, constituent.weight, current_price.price,
-            latest_close.close_price, latest_close.price_date
+            latest_close.close_price, latest_close.price_date,
+            (SELECT earlier.close_price FROM reference_price_daily AS earlier
+                WHERE earlier.variant_identifier = constituent.variant_identifier AND earlier.price_date < latest_close.price_date AND earlier.close_price > 0
+                ORDER BY earlier.price_date DESC LIMIT 1)
         FROM index_constituents AS constituent
         LEFT JOIN reference_prices AS current_price ON current_price.variant_identifier = constituent.variant_identifier
         LEFT JOIN LATERAL (
             SELECT daily.close_price, daily.price_date
             FROM reference_price_daily AS daily
             WHERE daily.variant_identifier = constituent.variant_identifier
-                AND daily.price_date <= @asOfDate
+                AND daily.price_date < @asOfDate
                 AND daily.close_price > 0
             ORDER BY daily.price_date DESC
             LIMIT 1
@@ -62,6 +65,23 @@ internal sealed class IndexCalculationStore(MySqlDataSource dataSource) : IIndex
         SET current_value = @value, current_value_at_utc = @calculatedAtUtc
         WHERE identifier = @indexIdentifier
             AND (current_value_at_utc IS NULL OR current_value_at_utc <= @calculatedAtUtc)
+        """;
+
+    private const string DeleteDailyClosesStatement = """
+        DELETE FROM index_values
+        WHERE index_identifier = @indexIdentifier AND granularity = @granularity AND period_start_utc < @firstCloseDate
+        """;
+
+    private const string NewestFinalCloseStatement = """
+        SELECT value FROM index_values
+        WHERE index_identifier = @indexIdentifier AND granularity = @granularity AND is_final = 1
+        ORDER BY period_start_utc DESC
+        LIMIT 1
+        """;
+
+    private const string SetPreviousCloseStatement = """
+        UPDATE indexes SET previous_close_value = @previousClose
+        WHERE identifier = @indexIdentifier AND NOT (previous_close_value <=> @previousClose)
         """;
 
     public async Task<IReadOnlyList<LiveIndexRow>> ReadLiveIndexesAsync(CancellationToken cancellationToken)
@@ -102,7 +122,8 @@ internal sealed class IndexCalculationStore(MySqlDataSource dataSource) : IIndex
                 reader.GetDecimal(2),
                 reader.IsDBNull(3) ? null : reader.GetDecimal(3),
                 reader.IsDBNull(4) ? null : reader.GetDecimal(4),
-                reader.IsDBNull(5) ? null : DateOnly.FromDateTime(reader.GetDateTime(5))));
+                reader.IsDBNull(5) ? null : DateOnly.FromDateTime(reader.GetDateTime(5)),
+                reader.IsDBNull(6) ? null : reader.GetDecimal(6)));
         }
 
         return rows;
@@ -158,6 +179,37 @@ internal sealed class IndexCalculationStore(MySqlDataSource dataSource) : IIndex
 
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         return changed;
+    }
+
+    public async Task<bool> DeleteDailyClosesBeforeAsync(short indexIdentifier, DateOnly firstCloseDate, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = DeleteDailyClosesStatement;
+        command.Parameters.AddWithValue("@indexIdentifier", indexIdentifier);
+        command.Parameters.AddWithValue("@granularity", nameof(IndexValueGranularity.Daily));
+        command.Parameters.AddWithValue("@firstCloseDate", firstCloseDate.ToDateTime(TimeOnly.MinValue));
+        return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false) > 0;
+    }
+
+    public async Task<decimal?> ReadNewestFinalCloseAsync(short indexIdentifier, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = NewestFinalCloseStatement;
+        command.Parameters.AddWithValue("@indexIdentifier", indexIdentifier);
+        command.Parameters.AddWithValue("@granularity", nameof(IndexValueGranularity.Daily));
+        return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is decimal close ? close : null;
+    }
+
+    public async Task<bool> SetPreviousCloseAsync(short indexIdentifier, decimal? previousClose, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = SetPreviousCloseStatement;
+        command.Parameters.AddWithValue("@indexIdentifier", indexIdentifier);
+        command.Parameters.AddWithValue("@previousClose", previousClose);
+        return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false) > 0;
     }
 
     private static void AddKey(MySqlCommand command, HourlyIndexValue value)

@@ -1,0 +1,80 @@
+/*
+  WatchButton (design document section 4.9): the star that puts an item on the watchlist. On a stage it has a word beside it, on
+  a card it is a star in the corner. Without JavaScript neither exists: the list is kept by the browser.
+*/
+
+.watch-button,
+.watch-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-ink);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.watch-button {
+  gap: calc(var(--spacing) * 2);
+
+  /* As wide as its longer word, so that pressing it moves nothing. */
+  width: 7.75rem;
+  height: 48px;
+  background: color-mix(in oklch, var(--color-ink) 9%, transparent);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.watch-button:not([data-ready]) {
+  visibility: hidden;
+}
+
+.watch-star {
+  position: absolute;
+  inset-block-start: calc(var(--spacing) * 1);
+  inset-inline-end: calc(var(--spacing) * 1);
+  z-index: 1;
+}
+
+.watch-button:focus-visible,
+.watch-star:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.watch-button .icon,
+.watch-star .icon {
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.watch-button:active .icon,
+.watch-star:active .icon {
+  transform: scale(0.8);
+}
+
+@media (hover: hover) {
+  .watch-button:hover {
+    background: color-mix(in oklch, var(--color-ink) 15%, transparent);
+  }
+
+  .watch-star:hover .icon {
+    transform: scale(1.15);
+  }
+
+  /* With a mouse the stars stay out of the way until the pointer is on the card. */
+  .item-card:not(:hover, :focus-within) > .watch-star[aria-pressed="false"] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watch-button .icon,
+  .watch-star .icon {
+    transition: none;
+  }
+}

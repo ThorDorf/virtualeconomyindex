@@ -1,0 +1,18 @@
+@model VirtualEconomyIndex.Web.Pages.Play.HigherOrLower.HigherOrLowerModel
+@{
+    var progress = Model.Progress!;
+}
+<ol class="price-game__marks" aria-label="@Model.Text["TrackLabel"]">
+    @for (var question = 0; question < progress.QuestionCount; question++)
+    {
+        if (question >= progress.AnswerCount)
+        {
+            <li class="price-game__mark@(question == progress.AnswerCount ? " price-game__mark--now" : null)"><span class="visually-hidden">@Model.Text["TrackOpen"]</span></li>
+        }
+        else
+        {
+            var wasRight = progress.Outcomes[question];
+            <li class="price-game__mark price-game__mark--@(wasRight ? "right" : "wrong")"><icon name="@(wasRight ? "check" : "x")" size="16" /><span class="visually-hidden">@Model.Text[wasRight ? "Right" : "Wrong"]</span></li>
+        }
+    }
+</ol>

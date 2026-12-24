@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading.Yesterday.One" xml:space="preserve"><value>visit yesterday</value></data>
+  <data name="Heading.Yesterday.Many" xml:space="preserve"><value>visits yesterday</value></data>
+  <data name="Heading.Today.One" xml:space="preserve"><value>visit so far today</value></data>
+  <data name="Heading.Today.Many" xml:space="preserve"><value>visits so far today</value></data>
+  <data name="Heading.Week.One" xml:space="preserve"><value>visit in 7 days</value></data>
+  <data name="Heading.Week.Many" xml:space="preserve"><value>visits in 7 days</value></data>
+  <data name="SubjectWithSource" xml:space="preserve"><value>{0} {1}, most from: {2} ({3})</value></data>
+  <data name="Lead.Yesterday" xml:space="preserve"><value>{0} the day before. Not counted: {1} by programs posing as a visitor, {2} by ourselves.</value></data>
+  <data name="Lead.Today" xml:space="preserve"><value>{0} in all of yesterday. Not counted: {1} by programs posing as a visitor, {2} by ourselves.</value></data>
+  <data name="Lead.Week" xml:space="preserve"><value>{0} in the 7 days before. Not counted: {1} by programs posing as a visitor, {2} by ourselves.</value></data>
+  <data name="Section.Sources" xml:space="preserve"><value>Where they came from</value></data>
+  <data name="Section.Landings" xml:space="preserve"><value>The first page they saw</value></data>
+  <data name="Section.Next" xml:space="preserve"><value>Where they went from there</value></data>
+  <data name="Section.Actions" xml:space="preserve"><value>What they did</value></data>
+  <data name="MostTo" xml:space="preserve"><value>mostly to {0}</value></data>
+  <data name="AllTo" xml:space="preserve"><value>to {0}</value></data>
+  <data name="FrontPage" xml:space="preserve"><value>Front page</value></data>
+  <data name="PagesPerVisit" xml:space="preserve"><value>Pages in a visit</value></data>
+  <data name="GamesStarted" xml:space="preserve"><value>Price games started</value></data>
+  <data name="QuestionsAnswered" xml:space="preserve"><value>{0} questions answered</value></data>
+  <data name="MarketplaceClicks" xml:space="preserve"><value>Clicks to a marketplace</value></data>
+  <data name="NewAccounts" xml:space="preserve"><value>New accounts</value></data>
+  <data name="Footer" xml:space="preserve"><value>An estimate, because nobody is followed: someone who comes back is a new visit, and a program that behaves exactly like a browser still counts. Days run from 01:00 to 01:00 Danish winter time.</value></data>
+</root>

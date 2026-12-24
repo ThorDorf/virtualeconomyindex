@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="CasesCard" xml:space="preserve"><value>Cases</value></data>
+  <data name="CollectionsCard" xml:space="preserve"><value>Collections</value></data>
+  <data name="MarketplaceCountInWords" xml:space="preserve"><value>several</value><comment>Takes the place of the number in "from {n} marketplaces" of the page description.</comment></data>
+  <data name="Source" xml:space="preserve"><value>Lowest asking prices from public marketplaces, read every half hour.</value></data>
+  <data name="Source.Magic" xml:space="preserve"><value>The TCGplayer market price of one regular printing of each card, from Scryfall, updated once a day.</value></data>
+  <data name="Source.PoE" xml:space="preserve"><value>Prices in Chaos Orbs from trades on the Currency Exchange, read every hour. Current challenge league, PC.</value></data>
+  <data name="Source.PoE2" xml:space="preserve"><value>Prices in Exalted Orbs from trades on the Currency Exchange, read every hour. Current challenge league.</value></data>
+  <data name="Source.SkyBlock" xml:space="preserve"><value>Prices in coins: the cheapest offer on the Bazaar, read several times an hour.</value></data>
+  <data name="Source.OSRS" xml:space="preserve"><value>Grand Exchange prices in gold, from the real-time prices of the RuneScape Wiki.</value></data>
+  <data name="Source.RS3" xml:space="preserve"><value>Grand Exchange prices in gold, from the real-time prices of the RuneScape Wiki.</value></data>
+  <data name="Source.FFXIV" xml:space="preserve"><value>Market board prices in gil from Aether, Light, Mana and Materia, uploaded by players to Universalis.</value></data>
+  <data name="Source.EVE" xml:space="preserve"><value>Prices in ISK: the lowest sell order in Jita, read from the game itself.</value></data>
+  <data name="Source.Albion" xml:space="preserve"><value>Prices in silver, shared by players through the Albion Online Data Project. The middle of the seven cities, European server.</value></data>
+  <data name="Source.GW2" xml:space="preserve"><value>The lowest sell offer on the trading post, read every hour. Older history: DataWars2.</value></data>
+  <data name="Source.Rust" xml:space="preserve"><value>Lowest asking prices on Waxpeer, Skinport and rust.tm, read every half hour.</value></data>
+  <data name="Source.Dota 2" xml:space="preserve"><value>Lowest asking prices on Waxpeer, Skinport and market.dota2.net, read every half hour.</value></data>
+  <data name="Source.TF2" xml:space="preserve"><value>Lowest asking prices on Waxpeer, Skinport and tf2.tm, read every half hour.</value></data>
+  <data name="Source.Warframe" xml:space="preserve"><value>Prices in platinum: the lowest offer of a seller who is online on warframe.market.</value></data>
+  <data name="Source.Pokémon" xml:space="preserve"><value>TCGplayer market prices for ungraded cards, collected by TCGCSV once a day.</value></data>
+  <data name="Source.Yu-Gi-Oh!" xml:space="preserve"><value>TCGplayer market prices for ungraded cards, collected by TCGCSV once a day.</value></data>
+  <data name="SourceNotice" xml:space="preserve"><value></value><comment>Only the words a source or a publisher asks for.</comment></data>
+  <data name="SourceNotice.Magic" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value><comment>The notice the Fan Content Policy asks for (docs/expansion/sources/scryfall.md, point 9).</comment></data>
+  <data name="SourceNotice.Pokémon" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer.</value></data>
+  <data name="SourceNotice.Yu-Gi-Oh!" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer.</value></data>
+  <data name="SourceMethod" xml:space="preserve"><value>How we price</value></data>
+  <data name="MoreHeading" xml:space="preserve"><value>More {0} prices</value></data>
+  <data name="MoreMovers" xml:space="preserve"><value>What moved</value></data>
+  <data name="MoreCases" xml:space="preserve"><value>Every case</value></data>
+  <data name="MoreUpdates" xml:space="preserve"><value>What updates did to prices</value></data>
+  <data name="MoreSurprise" xml:space="preserve"><value>Surprise me</value></data>
+  <data name="MoreCategoriesHeading" xml:space="preserve"><value>More categories</value></data>
+  <data name="MoreCategoriesHeading.Pokémon" xml:space="preserve"><value>Older sets</value></data>
+  <data name="MoreCategoriesHeading.Yu-Gi-Oh!" xml:space="preserve"><value>Older sets</value></data>
+  <data name="Search" xml:space="preserve"><value>Search {0} items</value></data>
+  <data name="KnownHeading" xml:space="preserve"><value>Best known</value></data>
+  <data name="AllItems" xml:space="preserve"><value>See all {0} items</value></data>
+  <data name="CategoriesLabel" xml:space="preserve"><value>Categories</value></data>
+  <data name="PlayHeading" xml:space="preserve"><value>Play</value></data>
+  <data name="PlayMore" xml:space="preserve"><value>Which costs more?</value></data>
+  <data name="PlayLie" xml:space="preserve"><value>Which price is a lie?</value></data>
+  <data name="PlayTrade" xml:space="preserve"><value>Who wins the trade?</value></data>
+  <data name="UpWeek" xml:space="preserve"><value>Up this week</value></data>
+  <data name="DownWeek" xml:space="preserve"><value>Down this week</value></data>
+  <data name="UpDay" xml:space="preserve"><value>Up today</value></data>
+  <data name="DownDay" xml:space="preserve"><value>Down today</value></data>
+  <data name="MoversLink" xml:space="preserve"><value>See everything that moved</value></data>
+  <data name="GapsHeading" xml:space="preserve"><value>Same item, different price</value></data>
+  <data name="GapsLink" xml:space="preserve"><value>See every price gap</value></data>
+</root>

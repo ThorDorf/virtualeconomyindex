@@ -1,0 +1,632 @@
+{
+  "Jobs": {
+    "DistributionDispatchJob": {
+      "Enabled": true,
+      "IntervalSeconds": 240
+    },
+    "PriceNewsPostJob": {
+      "Enabled": true,
+      "IntervalSeconds": 600
+    }
+  },
+  "Distribution": {
+    "Enabled": false,
+    "SiteBaseUrl": "https://virtualeconomyindex.com",
+    "ImageDirectory": "App_Data/distribution",
+    "Limits": {
+      "MaximumPostsPerChannelPerDay": 24,
+      "MinimumMinutesBetweenPosts": 40,
+      "MaximumAttempts": 3,
+      "MaximumDelayMinutes": 120,
+      "ImageRetentionDays": 3,
+      "RequestTimeoutSeconds": 20
+    },
+    "Channels": {
+      "Bluesky": {
+        "Enabled": false,
+        "MaximumTextLength": 230,
+        "Handle": ""
+      },
+      "Telegram": {
+        "Enabled": false,
+        "MaximumTextLength": 700,
+        "ChannelIdentifier": ""
+      },
+      "Discord": {
+        "Enabled": false,
+        "MaximumTextLength": 900
+      },
+      "X": {
+        "Enabled": false,
+        "MaximumTextLength": 270,
+        "MaximumPostsPerDay": 8
+      }
+    },
+    "PriceNews": {
+      "MaximumAgeHours": 6,
+      "PostsPerDay": 4,
+      "MinutesBetweenPosts": 180,
+      "FirstHourUtc": 11,
+      "DaysBetweenRepeats": 120,
+      "YearDays": 355,
+      "Games": {
+        "cs2": {
+          "Hashtag": "CS2",
+          "MinimumOffers": 10
+        },
+        "rust": {
+          "Hashtag": "Rust",
+          "MinimumOffers": 10
+        },
+        "dota2": {
+          "Hashtag": "Dota2",
+          "MinimumOffers": 10
+        },
+        "tf2": {
+          "Hashtag": "TF2",
+          "MinimumOffers": 10
+        },
+        "osrs": {
+          "Hashtag": "OSRS",
+          "HasPixelPictures": true
+        },
+        "rs3": {
+          "Hashtag": "RuneScape",
+          "HasPixelPictures": true
+        },
+        "poe": {
+          "Hashtag": "PathOfExile"
+        }
+      },
+      "Ideas": [
+        {
+          "Name": "christmas-cracker-two-games",
+          "Kind": "SideBySide",
+          "Text": "Merry Christmas. In RuneScape 3 this cracker costs {price}. In Old School, {other}.",
+          "First": {
+            "Game": "rs3",
+            "Name": "Christmas cracker",
+            "Label": "RuneScape 3"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Christmas cracker",
+            "Label": "Old School"
+          },
+          "MinimumTimes": 100000,
+          "Grounds": [
+            "#b3261e",
+            "#1f5c3a"
+          ],
+          "Until": "2026-12-26"
+        },
+        {
+          "Name": "christmas-dinner-paper-hat",
+          "Kind": "Basket",
+          "Text": "Christmas dinner in RuneScape. The paper hat is extra.",
+          "First": {
+            "Game": "rs3",
+            "Name": "Red partyhat",
+            "Label": "Paper hat"
+          },
+          "Others": [
+            {
+              "Game": "rs3",
+              "Name": "Cooked chicken"
+            },
+            {
+              "Game": "rs3",
+              "Name": "Cabbage"
+            },
+            {
+              "Game": "rs3",
+              "Name": "Cake"
+            },
+            {
+              "Game": "rs3",
+              "Name": "Jug of wine"
+            }
+          ],
+          "Caption": "Dinner",
+          "MinimumTimes": 100000,
+          "Grounds": [
+            "#1f5c3a",
+            "#f3e3c3"
+          ],
+          "Until": "2026-12-26"
+        },
+        {
+          "Name": "deluxe-christmas-lights",
+          "Kind": "SideBySide",
+          "Text": "The deluxe Christmas lights cost {other}. The normal ones cost {price}.",
+          "First": {
+            "Game": "rust",
+            "Name": "Christmas Lights"
+          },
+          "Second": {
+            "Game": "rust",
+            "Name": "Deluxe Christmas Lights"
+          },
+          "MinimumTimes": 8,
+          "Grounds": [
+            "#10263f",
+            "#e4ddd2"
+          ],
+          "Until": "2026-12-28"
+        },
+        {
+          "Name": "water-into-wine",
+          "Kind": "SideBySide",
+          "Text": "Turning water into wine loses money in Old School RuneScape.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Jug of water",
+            "Label": "Water"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Jug of wine",
+            "Label": "Wine"
+          },
+          "MinimumTimes": 2,
+          "Grounds": [
+            "#cfe3f7",
+            "#f0cdd3"
+          ]
+        },
+        {
+          "Name": "last-christmas-dragon-hook",
+          "Kind": "YearChange",
+          "Text": "Last Christmas I gave you a dragon hook. It was worth {start}. Now it's {price}.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Broken dragon hook"
+          },
+          "MinimumTimes": 0.001,
+          "MaximumTimes": 0.1,
+          "Grounds": [
+            "#f6c9c4"
+          ],
+          "Until": "2026-12-28"
+        },
+        {
+          "Name": "christmas-day-dinner-2025",
+          "Kind": "Counted",
+          "Text": "What Old School RuneScape players bought for dinner last Christmas Day.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Lobster",
+            "Label": "Lobsters",
+            "Statement": "1,936,981"
+          },
+          "Others": [
+            {
+              "Game": "osrs",
+              "Name": "Jug of wine",
+              "Label": "Jugs of wine",
+              "Statement": "3,176,321"
+            },
+            {
+              "Game": "osrs",
+              "Name": "Roast bird meat",
+              "Label": "Roast birds",
+              "Statement": "11"
+            }
+          ],
+          "Caption": "Traded on the Grand Exchange, 25 December 2025",
+          "Grounds": [
+            "#7a1f1c"
+          ],
+          "Until": "2026-12-26"
+        },
+        {
+          "Name": "mp9-or-asiimovs",
+          "Kind": "Heap",
+          "Text": "One MP9. Or {count} AWP Asiimovs.",
+          "First": {
+            "Game": "cs2",
+            "Name": "MP9 | Wild Lily",
+            "Variant": "Factory New",
+            "Label": "MP9 Wild Lily"
+          },
+          "Second": {
+            "Game": "cs2",
+            "Name": "AWP | Asiimov",
+            "Variant": "Field-Tested",
+            "Label": "AWP Asiimov"
+          },
+          "MinimumTimes": 15,
+          "MaximumTimes": 40,
+          "Grounds": [
+            "#ffd9e4",
+            "#e4ddd2"
+          ]
+        },
+        {
+          "Name": "knife-or-glock",
+          "Kind": "SideBySide",
+          "Text": "Which one costs more, the knife or the Glock?",
+          "First": {
+            "Game": "cs2",
+            "Name": "Glock-18 | Water Elemental",
+            "Variant": "Factory New",
+            "Label": "Glock-18 Water Elemental",
+            "Statement": "?"
+          },
+          "Second": {
+            "Game": "cs2",
+            "Name": "★ Navaja Knife | Marble Fade",
+            "Variant": "Factory New",
+            "Label": "Navaja Knife Marble Fade",
+            "Statement": "?"
+          },
+          "MinimumTimes": 1.25,
+          "Grounds": [
+            "#cdeaf2",
+            "#ffe08a"
+          ]
+        },
+        {
+          "Name": "bag-in-copies-of-gta",
+          "Kind": "OneItem",
+          "Text": "This bag in Rust costs more than {count} copies of GTA 6.",
+          "First": {
+            "Game": "rust",
+            "Name": "Horror Bag"
+          },
+          "ComparedWith": 79.99,
+          "MinimumTimes": 5,
+          "Grounds": [
+            "#e8d3c8"
+          ]
+        },
+        {
+          "Name": "gold-rock",
+          "Kind": "OneItem",
+          "Text": "You start Rust with a free rock. This one costs {price}.",
+          "First": {
+            "Game": "rust",
+            "Name": "Gold Rock"
+          },
+          "MinimumTimes": 50,
+          "Grounds": [
+            "#24303d"
+          ]
+        },
+        {
+          "Name": "banana-twisted-bow",
+          "Kind": "YearRace",
+          "Text": "Bananas beat the Twisted bow this year.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Banana"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Twisted bow"
+          },
+          "MinimumTimes": 1.3,
+          "Grounds": [
+            "#0d3b2e"
+          ]
+        },
+        {
+          "Name": "bowie-knife-crimson-web-worn",
+          "Kind": "TwoStates",
+          "Text": "This knife costs twice as much when it's wrecked.",
+          "First": {
+            "Game": "cs2",
+            "Name": "★ Bowie Knife | Crimson Web",
+            "Variant": "Battle-Scarred",
+            "Label": "Battle-Scarred"
+          },
+          "Second": {
+            "Game": "cs2",
+            "Name": "★ Bowie Knife | Crimson Web",
+            "Variant": "Field-Tested",
+            "Label": "Field-Tested"
+          },
+          "MinimumTimes": 1.8,
+          "MaximumTimes": 2.6,
+          "Grounds": [
+            "#ffd9d2"
+          ]
+        },
+        {
+          "Name": "garage-door-any-ak",
+          "Kind": "SideBySide",
+          "Text": "This garage door costs more than any AK skin in Rust.",
+          "First": {
+            "Game": "rust",
+            "Name": "Neon Dragon Garage Door"
+          },
+          "Second": {
+            "Game": "rust",
+            "DearestContaining": "AK47"
+          },
+          "MinimumTimes": 1.1,
+          "Grounds": [
+            "#2b0d12",
+            "#e4ddd2"
+          ]
+        },
+        {
+          "Name": "blue-partyhat-two-games",
+          "Kind": "SideBySide",
+          "Text": "Same hat. In RuneScape 3 it costs {times} times more.",
+          "First": {
+            "Game": "rs3",
+            "Name": "Blue partyhat",
+            "Label": "RuneScape 3"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Blue partyhat",
+            "Label": "Old School"
+          },
+          "MinimumTimes": 100000,
+          "Grounds": [
+            "#ffe9a8",
+            "#efe6d2"
+          ]
+        },
+        {
+          "Name": "unicorn-horn-year",
+          "Kind": "YearChange",
+          "Text": "{start} a year ago. {price} now. It's a unicorn horn.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Unicorn horn"
+          },
+          "MinimumTimes": 5,
+          "Grounds": [
+            "#d9ccff"
+          ]
+        },
+        {
+          "Name": "charm-dearer-than-ak-redline",
+          "Kind": "SideBySide",
+          "Text": "This charm costs more than the AK you'd hang it on.",
+          "First": {
+            "Game": "cs2",
+            "Name": "Charm | Butane Buddy",
+            "Label": "Butane Buddy"
+          },
+          "Second": {
+            "Game": "cs2",
+            "Name": "AK-47 | Redline",
+            "Variant": "Minimal Wear",
+            "Label": "AK-47 Redline, Minimal Wear"
+          },
+          "MinimumTimes": 1.03,
+          "Grounds": [
+            "#ffe08a",
+            "#e4ddd2"
+          ]
+        },
+        {
+          "Name": "bucket-abyssal-whip",
+          "Kind": "YearRace",
+          "Text": "An empty bucket beat the abyssal whip this year.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Bucket"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Abyssal whip"
+          },
+          "MinimumTimes": 1.3,
+          "Grounds": [
+            "#1d2f5c"
+          ]
+        },
+        {
+          "Name": "big-grin-dearest-ak",
+          "Kind": "SideBySide",
+          "Text": "This mask costs {times} times as much as the dearest AK skin in Rust.",
+          "First": {
+            "Game": "rust",
+            "Name": "Big Grin"
+          },
+          "Second": {
+            "Game": "rust",
+            "DearestContaining": "AK47"
+          },
+          "MinimumTimes": 2,
+          "Grounds": [
+            "#2a2a2e",
+            "#e4ddd2"
+          ]
+        },
+        {
+          "Name": "cabbage-two-games",
+          "Kind": "SideBySide",
+          "Text": "One RuneScape 3 cabbage buys {times} Old School cabbages.",
+          "First": {
+            "Game": "rs3",
+            "Name": "Cabbage",
+            "Label": "RuneScape 3"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Cabbage",
+            "Label": "Old School"
+          },
+          "MinimumTimes": 5,
+          "Grounds": [
+            "#d8efc0",
+            "#efe6d2"
+          ]
+        },
+        {
+          "Name": "negev-fire-serpent",
+          "Kind": "SideBySide",
+          "Text": "A Negev skin costs more than a Fire Serpent. A Negev.",
+          "First": {
+            "Game": "cs2",
+            "Name": "Negev | Mjölnir",
+            "Variant": "Factory New",
+            "Label": "Negev Mjölnir"
+          },
+          "Second": {
+            "Game": "cs2",
+            "Name": "AK-47 | Fire Serpent",
+            "Variant": "Factory New",
+            "Label": "AK-47 Fire Serpent"
+          },
+          "MinimumTimes": 1.05,
+          "Grounds": [
+            "#cfe3f7",
+            "#e4ddd2"
+          ]
+        },
+        {
+          "Name": "dynamite-year",
+          "Kind": "YearChange",
+          "Text": "Dynamite, but the price blew up the wrong way. {start} a year ago, {price} now.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Dynamite"
+          },
+          "MinimumTimes": 0.01,
+          "MaximumTimes": 0.4,
+          "Grounds": [
+            "#ffd0b0"
+          ]
+        },
+        {
+          "Name": "whip-two-games",
+          "Kind": "SideBySide",
+          "Text": "The whip is worth {times} times more in the old game.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Abyssal whip",
+            "Label": "Old School"
+          },
+          "Second": {
+            "Game": "rs3",
+            "Name": "Abyssal whip",
+            "Label": "RuneScape 3"
+          },
+          "MinimumTimes": 4,
+          "Grounds": [
+            "#e9dcc0",
+            "#d9d3e8"
+          ]
+        },
+        {
+          "Name": "crown-sticker-knives",
+          "Kind": "SideBySide",
+          "Text": "This one sticker buys {times} knives.",
+          "First": {
+            "Game": "cs2",
+            "Name": "Sticker | Crown (Foil)",
+            "Label": "Crown (Foil)"
+          },
+          "Second": {
+            "Game": "cs2",
+            "Name": "★ Shadow Daggers | Black Laminate",
+            "Variant": "Field-Tested",
+            "Label": "Shadow Daggers"
+          },
+          "MinimumTimes": 4,
+          "Grounds": [
+            "#3a2c6b",
+            "#e4ddd2"
+          ]
+        },
+        {
+          "Name": "dragon-bones-torva",
+          "Kind": "YearRace",
+          "Text": "Dragon bones beat Torva this year.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Dragon bones"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Torva platebody"
+          },
+          "MinimumTimes": 1.3,
+          "Grounds": [
+            "#4a1a1a"
+          ]
+        },
+        {
+          "Name": "frog-patch-asiimov",
+          "Kind": "SideBySide",
+          "Text": "This frog patch buys {times} AWP Asiimovs.",
+          "First": {
+            "Game": "cs2",
+            "Name": "Patch | Bayonet Frog",
+            "Label": "Bayonet Frog"
+          },
+          "Second": {
+            "Game": "cs2",
+            "Name": "AWP | Asiimov",
+            "Variant": "Field-Tested",
+            "Label": "AWP Asiimov, Field-Tested"
+          },
+          "MinimumTimes": 2,
+          "Grounds": [
+            "#cdeccb",
+            "#e4ddd2"
+          ]
+        },
+        {
+          "Name": "voidwaker-hilt-year",
+          "Kind": "YearChange",
+          "Text": "{start} a year ago. {price} now. Did you sell your Voidwaker hilt in time?",
+          "First": {
+            "Game": "osrs",
+            "Name": "Voidwaker hilt"
+          },
+          "MinimumTimes": 0.001,
+          "MaximumTimes": 0.2,
+          "Grounds": [
+            "#cfd8ff"
+          ]
+        },
+        {
+          "Name": "ranger-boots-two-games",
+          "Kind": "SideBySide",
+          "Text": "These boots cost {times} times more in Old School.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Ranger boots",
+            "Label": "Old School"
+          },
+          "Second": {
+            "Game": "rs3",
+            "Name": "Ranger boots",
+            "Label": "RuneScape 3"
+          },
+          "MinimumTimes": 10,
+          "Grounds": [
+            "#dff0c8",
+            "#d9d3e8"
+          ]
+        },
+        {
+          "Name": "pineapple-shadow",
+          "Kind": "YearRace",
+          "Text": "Pineapples beat Tumeken's shadow this year.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Pineapple"
+          },
+          "Second": {
+            "Game": "osrs",
+            "Name": "Tumeken's shadow (uncharged)",
+            "Label": "Tumeken's shadow"
+          },
+          "MinimumTimes": 1.3,
+          "Grounds": [
+            "#3a2468"
+          ]
+        }
+      ]
+    }
+  }
+}

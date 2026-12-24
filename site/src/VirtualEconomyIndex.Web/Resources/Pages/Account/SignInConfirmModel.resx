@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Sign in | Virtual Economy Index</value></data>
+  <data name="Heading" xml:space="preserve"><value>Welcome</value></data>
+  <data name="Lead" xml:space="preserve"><value>You are signing in as</value></data>
+  <data name="Submit" xml:space="preserve"><value>Sign in</value></data>
+  <data name="AlertSubmit" xml:space="preserve"><value>Turn on alert</value></data>
+  <data name="AlertLead" xml:space="preserve"><value>We email</value></data>
+  <data name="ExpiredHeading" xml:space="preserve"><value>This link has run out</value></data>
+  <data name="ExpiredLead" xml:space="preserve"><value>A link works once, for {0} minutes.</value></data>
+  <data name="NewLink" xml:space="preserve"><value>Email me a new one</value></data>
+  <data name="StartAgain" xml:space="preserve"><value>Get a new link</value></data>
+  <data name="TooManyLinks" xml:space="preserve"><value>That was a lot of links. Use the newest one in your inbox, or try again in an hour.</value></data>
+</root>

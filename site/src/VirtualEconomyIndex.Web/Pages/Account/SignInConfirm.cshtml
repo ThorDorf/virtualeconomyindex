@@ -1,0 +1,44 @@
+@page "/account/sign-in/confirm/"
+@model VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel
+@using VirtualEconomyIndex.Web.Features.Accounts
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel> Text
+<require-style name="account-page" />
+<div class="account-split">
+  @if (Model.Scene is not null)
+  {
+    <partial name="_AccountScene" model="Model.Scene" />
+  }
+  <div class="account-split__panel">
+    @if (Model.Address is null)
+    {
+      <h1>@Text["ExpiredHeading"]</h1>
+      <p class="account-split__lead">@Text["ExpiredLead", Model.ExpiryMinutes]</p>
+      @if (Model.HasTooMany)
+      {
+        <p class="account-form__error" role="alert">@Text["TooManyLinks"]</p>
+      }
+      @if (Model.CanSendAgain)
+      {
+        <form class="account-form" method="post" asp-antiforgery="true" action="@(AccountPaths.SignInConfirm)?handler=Again">
+          <input type="hidden" name="@VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel.TokenParameter" value="@Model.Token">
+          <input type="hidden" name="@AccountPaths.ReturnParameter" value="@Model.ReturnPath">
+          <button type="submit" button-variant="Primary" button-size="Large">@Text["NewLink"]</button>
+        </form>
+      }
+      else
+      {
+        <a button-variant="Primary" button-size="Large" href="@(Model.AlertCondition is null ? AccountPaths.SignInWithReturn(Model.ReturnPath) : Model.ReturnPath)">@Text["StartAgain"]</a>
+      }
+    }
+    else
+    {
+      <h1>@(Model.AlertCondition ?? Text["Heading"].Value)</h1>
+      <p class="account-split__lead">@Text[Model.AlertCondition is null ? "Lead" : "AlertLead"] <strong>@Model.Address</strong></p>
+      <form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.SignInConfirm">
+        <input type="hidden" name="@VirtualEconomyIndex.Web.Pages.Account.SignInConfirmModel.TokenParameter" value="@Model.Token">
+        <input type="hidden" name="@AccountPaths.ReturnParameter" value="@Model.ReturnPath">
+        <button type="submit" button-variant="Primary" button-size="Large">@Text[Model.AlertCondition is null ? "Submit" : "AlertSubmit"]</button>
+      </form>
+    }
+  </div>
+</div>

@@ -16,8 +16,14 @@ public interface IIndexDailyCloseStore
     /// <summary>The newest final <c>Daily</c> value before <paramref name="day"/>.</summary>
     Task<decimal?> ReadPreviousFinalCloseAsync(short indexIdentifier, DateOnly day, CancellationToken cancellationToken);
 
+    /// <summary>The provisional <c>Daily</c> rows from <paramref name="fromDay"/> up to the day before <paramref name="day"/>.</summary>
+    Task<IReadOnlyList<ProvisionalDailyClose>> ReadProvisionalClosesAsync(short indexIdentifier, DateOnly fromDay, DateOnly day, CancellationToken cancellationToken);
+
+    /// <summary>Makes the provisional <c>Daily</c> rows from <paramref name="fromDay"/> up to the day before <paramref name="day"/> final.</summary>
+    Task ConfirmClosesAsync(short indexIdentifier, DateOnly fromDay, DateOnly day, CancellationToken cancellationToken);
+
     /// <summary>Displayed marketplaces with a summary seen at or after <paramref name="seenSinceUtc"/>.</summary>
-    Task<int> CountLiveMarketplacesAsync(DateTime seenSinceUtc, CancellationToken cancellationToken);
+    Task<int> CountLiveMarketplacesAsync(DateTime seenSinceUtc, bool isInGameExchange, CancellationToken cancellationToken);
 
     /// <summary>The close of each variant on <paramref name="day"/> (variants without one are absent).</summary>
     Task<IReadOnlyDictionary<int, decimal>> ReadClosesAsync(IReadOnlyCollection<int> variantIdentifiers, DateOnly day, CancellationToken cancellationToken);
@@ -31,7 +37,8 @@ public interface IIndexDailyCloseStore
     /// <summary>
     /// In one transaction: ends the current rows of <paramref name="endedVariants"/> with <c>effective_to_date</c> = <paramref name="day"/>,
     /// updates units, weight and position of <paramref name="updated"/> current rows, inserts <paramref name="inserted"/>, sets
-    /// the divisor and, when <paramref name="makeLive"/>, <c>status</c> <c>Live</c>.
+    /// the divisor and, when <paramref name="makeLive"/>, <c>status</c> <c>Live</c> and <paramref name="day"/>, the day
+    /// that closes at the base value, as <c>base_date</c>.
     /// </summary>
     Task ChangeConstituentsAsync(
         short indexIdentifier,

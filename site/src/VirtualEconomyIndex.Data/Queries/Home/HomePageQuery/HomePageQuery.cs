@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
@@ -10,16 +11,19 @@ namespace VirtualEconomyIndex.Data.Queries.Home;
 /// <summary>
 /// Reads the home page in at most 8 statements: the released games with their item counts, the newest two capitalisation
 /// snapshots of every game, the live indexes, the daily index values of the last 90 days, the movers of the last 24 hours,
-/// the top items, the latest articles and the displayed marketplaces.
+/// the top items, the latest articles and the displayed marketplaces with a current price.
 /// </summary>
 internal sealed class HomePageQuery(
     VirtualEconomyIndexDbContext context,
     ICachedQuery cachedQuery,
+    IOptions<HomePageQueryOptions> options,
+    IOptions<FreshnessOptions> freshnessOptions,
     TimeProvider timeProvider) : IHomePageQuery
 {
     internal const int SparklineDayCount = 90;
     internal const int MoversListSize = 5;
     internal const int TopItemCount = 50;
+
     internal const int LatestContentCount = 3;
     internal const int ChangePercentDecimals = 4;
     internal const int CapitalisationComparisonHours = 24;
@@ -74,14 +78,20 @@ internal sealed class HomePageQuery(
 
     private async Task<HomePageReadModel?> ReadAsync(CancellationToken cancellationToken)
     {
-        var games = await ReadGamesAsync(cancellationToken);
+        var (games, itemCount) = await ReadGamesAsync(cancellationToken);
         var indexes = await ReadIndexesAsync(cancellationToken);
         var movers = await ReadMoversAsync(cancellationToken);
         var topItems = await ReadTopItemsAsync(cancellationToken);
         var latestContent = await ReadLatestContentAsync(cancellationToken);
+        var currentSinceUtc = timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-freshnessOptions.Value.StaleAfterMinutes);
         var marketplaceCount = await context.Set<Marketplace>()
             .AsNoTracking()
-            .CountAsync(marketplace => marketplace.IsDisplayed, cancellationToken);
+            .CountAsync(
+                marketplace => marketplace.IsDisplayed
+                    && marketplace.MarketplaceType != MarketplaceType.InGameExchange && marketplace.MarketplaceType != MarketplaceType.PriceAggregator
+                    && context.Set<MarketplaceListingSummary>().Any(summary =>
+                        summary.MarketplaceIdentifier == marketplace.Identifier && summary.LastSeenAtUtc >= currentSinceUtc),
+                cancellationToken);
 
         return new HomePageReadModel(
             games,
@@ -90,11 +100,12 @@ internal sealed class HomePageQuery(
             ToMovers(movers, MoversDirection.Losers),
             topItems,
             latestContent,
-            games.Sum(game => game.ItemCount),
+            itemCount,
             marketplaceCount);
     }
 
-    private async Task<IReadOnlyList<HomePageGameReadModel>> ReadGamesAsync(CancellationToken cancellationToken)
+    /// <summary>The games, and the number of items compared across marketplaces: those of a game with its own currency have one exchange.</summary>
+    private async Task<(IReadOnlyList<HomePageGameReadModel> Games, int ComparedItemCount)> ReadGamesAsync(CancellationToken cancellationToken)
     {
         var games = await context.Set<Game>()
             .AsNoTracking()
@@ -106,6 +117,7 @@ internal sealed class HomePageQuery(
                 game.Identifier,
                 game.Slug,
                 game.Name,
+                IsCompared = game.NativeCurrencyIdentifier == null,
                 ItemCount = context.Set<Item>().Count(item => item.GameIdentifier == game.Identifier),
             })
             .ToListAsync(cancellationToken);
@@ -114,7 +126,7 @@ internal sealed class HomePageQuery(
             .SqlQueryRaw<HomePageCapitalisationRow>(CapitalisationSql)
             .ToListAsync(cancellationToken);
 
-        return games
+        IReadOnlyList<HomePageGameReadModel> read = games
             .Select(game =>
             {
                 var latest = snapshots.FirstOrDefault(row => row.GameIdentifier == game.Identifier && row.IsLatest);
@@ -126,6 +138,7 @@ internal sealed class HomePageQuery(
                 return new HomePageGameReadModel(game.Identifier, game.Slug, game.Name, game.ItemCount, latest?.ListedValue, change);
             })
             .ToList();
+        return (read, games.Where(game => game.IsCompared).Sum(game => game.ItemCount));
     }
 
     private async Task<IReadOnlyList<HomePageIndexReadModel>> ReadIndexesAsync(CancellationToken cancellationToken)
@@ -179,7 +192,7 @@ internal sealed class HomePageQuery(
                 join game in context.Set<Game>().AsNoTracking() on mover.GameIdentifier equals game.Identifier
                 join variant in context.Set<ItemVariant>().AsNoTracking() on mover.VariantIdentifier equals variant.Identifier
                 join item in context.Set<Item>().AsNoTracking() on variant.ItemIdentifier equals item.Identifier
-                where game.IsReleased
+                where game.IsReleased && game.NativeCurrencyIdentifier == null
                 orderby mover.Position
                 select new HomePageMoverRow
                 {
@@ -189,11 +202,14 @@ internal sealed class HomePageQuery(
                     GameSortOrder = game.SortOrder,
                     ItemName = item.Name,
                     ItemSlug = item.Slug,
+                    ImageSourceUrl = item.ImageSourceUrl,
                     VariantLabel = variant.Label,
                     VariantSlug = variant.Slug,
                     Price = mover.Price,
                     ChangePercent = mover.ChangePercent,
                     CalculatedAtUtc = mover.CalculatedAtUtc,
+                    IsVariantPageServed = context.Set<PageIndexState>().Any(state =>
+                        state.PageType == PageType.Variant && state.EntityIdentifier == variant.Identifier && state.State != IndexState.Hidden),
                 })
             .ToListAsync(cancellationToken);
     }
@@ -217,17 +233,23 @@ internal sealed class HomePageQuery(
                 row.VariantLabel,
                 row.VariantSlug,
                 new PriceReadModel(row.Price, ReferenceCurrencyCode, null, null, AsUtc(row.CalculatedAtUtc)),
-                row.ChangePercent))
+                row.ChangePercent,
+                row.IsVariantPageServed,
+                row.ImageSourceUrl))
             .ToList();
     }
 
     private async Task<IReadOnlyList<HomePageTopItemReadModel>> ReadTopItemsAsync(CancellationToken cancellationToken)
     {
+        var classKeys = options.Value.TopItemClassKeys;
+        var minimumMarketplaces = options.Value.TopItemMinimumMarketplaces;
         var rows = await (
                 from item in context.Set<Item>().AsNoTracking()
                 join game in context.Set<Game>().AsNoTracking() on item.GameIdentifier equals game.Identifier
+                join itemClass in context.Set<ItemClass>().AsNoTracking() on item.ItemClassIdentifier equals itemClass.Identifier
                 join price in context.Set<ReferencePrice>().AsNoTracking() on item.DefaultVariantIdentifier equals (int?)price.VariantIdentifier
-                where game.IsReleased && item.Status == ItemStatus.Active && price.Price != null
+                where game.IsReleased && game.NativeCurrencyIdentifier == null && item.Status == ItemStatus.Active && price.Price != null
+                where price.MarketplaceCount >= minimumMarketplaces && classKeys.Contains(itemClass.ClassKey)
                 orderby price.ListedValue descending, item.Identifier
                 select new HomePageTopItemRow
                 {
@@ -242,6 +264,8 @@ internal sealed class HomePageQuery(
                     ChangePercent30Days = price.ChangePercent30Days,
                     ListedValue = price.ListedValue,
                     CalculatedAtUtc = price.CalculatedAtUtc,
+                    VariantIdentifier = price.VariantIdentifier,
+                    VersionLabel = item.Variants.Where(variant => variant.Identifier == item.DefaultVariantIdentifier).Select(variant => variant.Label).FirstOrDefault(),
                 })
             .Take(TopItemCount)
             .ToListAsync(cancellationToken);
@@ -258,7 +282,9 @@ internal sealed class HomePageQuery(
                 row.ChangePercent24Hours,
                 row.ChangePercent7Days,
                 row.ChangePercent30Days,
-                row.ListedValue))
+                row.ListedValue,
+                row.VariantIdentifier,
+                row.VersionLabel))
             .ToList();
     }
 

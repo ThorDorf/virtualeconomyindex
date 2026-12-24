@@ -1,0 +1,76 @@
+@page "/{gameSlug:game}/tools/case-expected-value/"
+@model VirtualEconomyIndex.Web.Pages.Tools.CaseExpectedValue.CaseExpectedValueModel
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Components.ChoiceControl
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.Tools.CaseExpectedValue
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@inject IDisplayFormatter Formatter
+@inject IItemPictureColour PictureColour
+@inject Microsoft.Extensions.Localization.IStringLocalizer<CaseExpectedValueModel> Text
+@{
+  Layout = "~/Pages/Tools/Shared/_ToolLayout.cshtml";
+  var container = Model.Container;
+  var openings = Model.Quantity.ToString("N0", CultureInfo.InvariantCulture);
+  ToolAnswer? answer = null;
+  if (Model.Result is { ExpectedValue: { } expectedValue } result && Model.CasePrice is not null)
+  {
+    answer = new ToolAnswer(
+      Text[Model.Quantity == 1 ? "ResultOne" : "Result", openings].Value,
+      Formatter.FormatSignedAmount(Model.Quantity * (expectedValue - result.Cost)),
+      [
+        new(Text["CostTile"].Value, Formatter.FormatPrice(Model.Quantity * result.Cost)),
+        new(Text["ExpectedValueTile"].Value, Formatter.FormatPrice(Model.Quantity * expectedValue)),
+        new(Text["ChanceTile"].Value, result.ChanceOfProfit is { } chance ? Formatter.FormatSharePercent(chance * 100m) : null),
+      ],
+      Text["LongRunAverage"].Value,
+      Math.Sign(expectedValue - result.Cost));
+  }
+
+  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(PictureColour.GetHueStep(container?.Container.ImageSourceUrl), answer);
+}
+@section Answer {
+  @if (answer is not null)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolAnswer.cshtml" model="answer" />
+  }
+  else if (Model.HasFieldErrors)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolErrors.cshtml" />
+  }
+  else
+  {
+    <p class="tool__errors">@Text[Model.CaseSlug is null ? "NoCases" : Model.Result is null ? "NoOdds" : Model.CasePrice is null ? "NoCasePrice" : "NotAvailable"]</p>
+  }
+}
+@section Object {
+  @if (container is not null)
+  {
+    <div id="tool-item" data-part>
+      <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="@(new ToolPicture(container.Container.Name, container.Container.ImageSourceUrl, $"/{Model.GameSlug}/cases/{container.Container.Slug}/"))" />
+    </div>
+    <div id="tool-openings" data-part>
+      <vc:choice-control label="@Text["QuantityLabel"].Value" items="@Model.QuantityChoices.Select(count => new ChoiceItem(Text[count == 1 ? "OpenOne" : "Open", count.ToString("N0", CultureInfo.InvariantCulture)].Value, Model.AddressOfQuantity(count), count == Model.Quantity, "nofollow")).ToList()" />
+    </div>
+    <form class="tool-form tool-form--pair" id="tool-form" method="get" data-enhance="calculator" data-part>
+      <input type="hidden" name="@CaseExpectedValueModel.CaseField" value="@Model.CaseSlug">
+      <input type="hidden" name="@CaseExpectedValueModel.QuantityField" value="@Model.Quantity.ToString(CultureInfo.InvariantCulture)">
+      <partial name="~/Pages/Tools/Shared/_ToolPrice.cshtml" model="Model.CasePriceField" />
+      @if (Model.RequiresKey)
+      {
+        <partial name="~/Pages/Tools/Shared/_ToolPrice.cshtml" model="Model.KeyPriceField" />
+      }
+      <noscript><button class="item-stage__button" type="submit">@Text["Calculate"]</button></noscript>
+    </form>
+  }
+}
+@section Results {
+  @if (Model.Contents.Count > 0)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolResults.cshtml" model="@(new ToolResults(Text["ContentsHeading"].Value, Model.Contents))" />
+  }
+}
+@section Strip {
+  <partial name="~/Pages/Tools/Shared/_ToolStrip.cshtml" model="Model.Strip" />
+}

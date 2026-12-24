@@ -1,0 +1,21 @@
+@page "/tools/"
+@model VirtualEconomyIndex.Web.Pages.Tools.Overview.ToolsOverviewModel
+<div class="page-opening"><h1>@Model.Heading</h1></div>
+<partial name="~/Pages/Play/MySteamItems/_MySteamItemsInvite.cshtml" />
+@foreach (var shared in Model.InEveryGame)
+{
+  <section class="page-section" aria-labelledby="tool-@shared.ToolSlug">
+    <h2 id="tool-@shared.ToolSlug">@shared.Title</h2>
+    <partial name="~/Components/GamesMenu/_GameRow.cshtml" model="shared.Games" />
+  </section>
+}
+@foreach (var game in Model.OfOneGame)
+{
+  <section class="page-section" aria-labelledby="tools-@game.Slug">
+    <h2 id="tools-@game.Slug">@game.Name</h2>
+    <partial name="~/Pages/Tools/Shared/_ToolCards.cshtml" model="game.Cards" />
+  </section>
+}
+<div class="page-section">
+  <partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
+</div>

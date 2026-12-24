@@ -1,5 +1,7 @@
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.GlossaryTermLayout;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
+using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 
 namespace VirtualEconomyIndex.Web.Pages.Glossary.Terms;
 
@@ -26,5 +28,28 @@ public static class GlossaryTermList
         }
 
         return terms;
+    }
+
+    /// <summary>A link with the picture of the term for each of <paramref name="terms"/>, in the order given.</summary>
+    public static async Task<IReadOnlyList<GlossaryLink>> BuildLinksAsync(
+        IContentDocumentService contentDocumentService,
+        IEditorialShowcaseBuilder showcaseBuilder,
+        IEnumerable<ContentSummary> terms,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(contentDocumentService);
+        ArgumentNullException.ThrowIfNull(showcaseBuilder);
+        ArgumentNullException.ThrowIfNull(terms);
+
+        var links = new List<GlossaryLink>();
+        foreach (var term in terms)
+        {
+            var document = await contentDocumentService.GetOutlineAsync(term.UrlPath, cancellationToken);
+            var picture = document is null ? null : await showcaseBuilder.BuildPictureAsync(document, cancellationToken);
+            var name = document?.FrontMatter.Term is { Length: > 0 } text ? text : term.Title;
+            links.Add(new GlossaryLink(name, term.UrlPath, picture?.ImageKey, picture?.Tint));
+        }
+
+        return links;
     }
 }

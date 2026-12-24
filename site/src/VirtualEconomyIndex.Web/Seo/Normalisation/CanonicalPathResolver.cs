@@ -1,15 +1,20 @@
 using System.Globalization;
 using System.Text;
+using VirtualEconomyIndex.Api.Composition;
+using VirtualEconomyIndex.Worker.Scheduling.Hosting;
 
 namespace VirtualEconomyIndex.Web.Seo.Normalisation;
 
 /// <summary>
-/// Lower-cases the path, collapses repeated slashes, adds the trailing slash (except for file-like paths and health paths)
-/// and removes <c>page=1</c>, keeping every other parameter in its original order.
+/// Lower-cases the path, collapses repeated slashes, adds the trailing slash (except for file-like paths, health paths and
+/// <c>/jobs/run</c>, because the simply.com URL cron does not follow redirects) and removes <c>page=1</c>, keeping every other parameter in its original order.
+/// An address of the data interface is left as it was asked for: a script on another site cannot follow a redirect that does not
+/// name it, and a redirect would count as a request.
 /// </summary>
 public sealed class CanonicalPathResolver : ICanonicalPathResolver
 {
     public const string HealthPathPrefix = "/health/";
+    public const string ApiPathPrefix = ApiRouteGroups.VersionOnePrefix + "/";
     public const string PageParameterName = "page";
     public const string FirstPageValue = "1";
 
@@ -17,6 +22,11 @@ public sealed class CanonicalPathResolver : ICanonicalPathResolver
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(queryString);
+
+        if (path.StartsWith(ApiPathPrefix, StringComparison.Ordinal))
+        {
+            return new CanonicalUrl(path, queryString, Changed: false);
+        }
 
         var canonicalPath = ResolvePath(path);
         var originalQuery = queryString.Length > 0 && queryString[0] != '?' ? "?" + queryString : queryString;
@@ -57,7 +67,9 @@ public sealed class CanonicalPathResolver : ICanonicalPathResolver
         }
 
         var collapsed = builder.ToString();
-        if (collapsed.EndsWith('/') || collapsed.StartsWith(HealthPathPrefix, StringComparison.Ordinal))
+        if (collapsed.EndsWith('/')
+            || collapsed.StartsWith(HealthPathPrefix, StringComparison.Ordinal)
+            || string.Equals(collapsed, JobRunEndpointModule.Path, StringComparison.Ordinal))
         {
             return collapsed;
         }

@@ -39,9 +39,9 @@ UPDATE-NAME is a Steam sale that runs from RELEASE-DATE. Name the sale and its d
 
 ## What was added
 
-<!-- Leave the short code alone on its line. It shows "Price pending" until 2 marketplaces list an item. Check names, counts and the release date against the catalogue and the official post only. -->
+<!-- One or two sentences: what is new, by name. The page itself prints the table of the new items with their first and current price ("Price pending" until enough marketplaces list an item) above the text, and the index and the largest price changes since the update below it. Check names, counts and the release date against the catalogue and the official post only. -->
 
-{{table:since-update:UPDATE-SLUG:60}}
+DESCRIPTION-OF-WHAT-IS-NEW
 
 ## Market effect
 
@@ -69,10 +69,3 @@ EXPLANATION
 
 <!-- Link the case list and the index pages concerned. Anchor text describes the target. -->
 - [Counter-Strike 2 cases and their prices](/cs2/cases/)
-
-## Sources
-
-<!-- List the same sources as the front matter, first the official Counter-Strike 2 update post. A date of a game update is written here with its source. -->
-
-- SOURCE-1-TITLE
-- SOURCE-2-TITLE

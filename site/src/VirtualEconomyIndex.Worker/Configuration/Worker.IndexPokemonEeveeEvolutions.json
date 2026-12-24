@@ -1,0 +1,28 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "pokemon-eevee-evolutions": {
+        "Name": "VEI Pokémon Eevee Evolutions Index",
+        "GameSlug": "pokemon",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 8,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "246723": 1,
+            "246704": 1,
+            "246696": 1,
+            "246756": 1,
+            "253265": 1,
+            "610504": 1,
+            "610508": 1,
+            "610501": 1
+          }
+        }
+      }
+    }
+  }
+}

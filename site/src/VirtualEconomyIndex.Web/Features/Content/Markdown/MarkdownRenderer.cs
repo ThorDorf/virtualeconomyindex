@@ -1,10 +1,13 @@
 using System.Text;
 using Markdig;
 using Markdig.Extensions.AutoIdentifiers;
+using Markdig.Extensions.Tables;
 using Markdig.Renderers;
 using Markdig.Renderers.Html;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Features.Content.Documents;
 
 namespace VirtualEconomyIndex.Web.Features.Content.Markdown;
 
@@ -12,7 +15,7 @@ namespace VirtualEconomyIndex.Web.Features.Content.Markdown;
 /// Markdig pipeline with pipe tables, automatic heading identifiers and raw HTML disabled, so any <c>&lt;</c> typed in
 /// a file is shown as text. The pipeline is immutable and shared; every call renders with its own renderer.
 /// </summary>
-public sealed class MarkdownRenderer : IMarkdownRenderer
+public sealed class MarkdownRenderer(IOptions<ContentOptions> options) : IMarkdownRenderer
 {
     private const int HeadingLevelListed = 2;
 
@@ -37,9 +40,20 @@ public sealed class MarkdownRenderer : IMarkdownRenderer
             automaticLink.ReplaceBy(link);
         }
 
-        foreach (var link in document.Descendants<LinkInline>())
+        foreach (var link in document.Descendants<LinkInline>().ToList())
         {
+            if (!link.IsImage && options.Value.IsUnpublished(link.Url))
+            {
+                link.ReplaceBy(new ContainerInline());
+                continue;
+            }
+
             AdjustLink(link);
+        }
+
+        foreach (var table in document.Descendants<Table>())
+        {
+            AlignWithClasses(table);
         }
 
         var blocks = new List<MarkdownBlock>();
@@ -79,6 +93,34 @@ public sealed class MarkdownRenderer : IMarkdownRenderer
         return writer.ToString().Trim();
     }
 
+    /// <summary>
+    /// Markdig writes the alignment of a column as an inline style, which the content security policy blocks. The cells carry
+    /// a class instead.
+    /// </summary>
+    private static void AlignWithClasses(Table table)
+    {
+        foreach (var row in table.OfType<TableRow>())
+        {
+            for (var index = 0; index < Math.Min(row.Count, table.ColumnDefinitions.Count); index++)
+            {
+                switch (table.ColumnDefinitions[index].Alignment)
+                {
+                    case TableColumnAlign.Right:
+                        row[index].GetAttributes().AddClass("align-end");
+                        break;
+                    case TableColumnAlign.Center:
+                        row[index].GetAttributes().AddClass("align-center");
+                        break;
+                }
+            }
+        }
+
+        foreach (var column in table.ColumnDefinitions)
+        {
+            column.Alignment = null;
+        }
+    }
+
     /// <summary>External links get <c>rel="noopener"</c>; a link with a scheme that can run script is replaced by a fragment link.</summary>
     private static void AdjustLink(LinkInline link)
     {
@@ -86,6 +128,11 @@ public sealed class MarkdownRenderer : IMarkdownRenderer
         if (string.IsNullOrEmpty(url))
         {
             return;
+        }
+
+        if (link.IsImage)
+        {
+            link.GetAttributes().AddPropertyIfNotExist("loading", "lazy");
         }
 
         if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase))

@@ -18,37 +18,41 @@ internal sealed partial class MarketplaceListingSummaryWriter(
     ILogger<MarketplaceListingSummaryWriter> logger,
     IOptions<MarketplaceListingSummaryWriterOptions> options) : IMarketplaceListingSummaryWriter
 {
-    private const int ParametersPerRow = 8;
+    private const int ParametersPerRow = 9;
 
     private const string SelectStatement =
-        "SELECT variant_identifier, lowest_price, quantity FROM marketplace_listing_summaries WHERE marketplace_identifier = @marketplaceIdentifier";
+        "SELECT summary.variant_identifier, summary.lowest_price, summary.quantity FROM marketplace_listing_summaries AS summary "
+        + "JOIN item_variants AS variant ON variant.identifier = summary.variant_identifier "
+        + "WHERE summary.marketplace_identifier = @marketplaceIdentifier AND variant.game_identifier = @gameIdentifier";
 
     private const string InsertPrefix =
         "INSERT INTO marketplace_listing_summaries (variant_identifier, marketplace_identifier, lowest_price, quantity, median_price, "
-        + "highest_buy_order_price, sales_count_last_24_hours, listing_url, last_changed_at_utc, last_seen_at_utc) "
+        + "highest_buy_order_price, sales_count_last_24_hours, listing_url, reported_at_utc, last_changed_at_utc, last_seen_at_utc) "
         + "SELECT incoming.variant_identifier, incoming.marketplace_identifier, incoming.lowest_price, incoming.quantity, incoming.median_price, "
-        + "incoming.highest_buy_order_price, incoming.sales_count_last_24_hours, incoming.listing_url, incoming.seen_at_utc, incoming.seen_at_utc "
+        + "incoming.highest_buy_order_price, incoming.sales_count_last_24_hours, incoming.listing_url, incoming.reported_at_utc, incoming.seen_at_utc, incoming.seen_at_utc "
         + "FROM (VALUES ";
 
     private const string InsertSuffix =
         ") AS incoming (variant_identifier, marketplace_identifier, lowest_price, quantity, median_price, highest_buy_order_price, "
-        + "sales_count_last_24_hours, listing_url, has_changed, seen_at_utc) "
+        + "sales_count_last_24_hours, listing_url, reported_at_utc, has_changed, seen_at_utc) "
         + "ON DUPLICATE KEY UPDATE "
         + "lowest_price = IF(incoming.has_changed = 1, incoming.lowest_price, marketplace_listing_summaries.lowest_price), "
         + "quantity = IF(incoming.has_changed = 1, incoming.quantity, marketplace_listing_summaries.quantity), "
         + "median_price = IF(incoming.has_changed = 1, incoming.median_price, marketplace_listing_summaries.median_price), "
-        + "highest_buy_order_price = IF(incoming.has_changed = 1, incoming.highest_buy_order_price, marketplace_listing_summaries.highest_buy_order_price), "
-        + "sales_count_last_24_hours = IF(incoming.has_changed = 1, incoming.sales_count_last_24_hours, marketplace_listing_summaries.sales_count_last_24_hours), "
+        + "highest_buy_order_price = incoming.highest_buy_order_price, "
+        + "sales_count_last_24_hours = IF(incoming.has_changed = 1, incoming.sales_count_last_24_hours, COALESCE(marketplace_listing_summaries.sales_count_last_24_hours, incoming.sales_count_last_24_hours)), "
         + "listing_url = IF(incoming.has_changed = 1, incoming.listing_url, marketplace_listing_summaries.listing_url), "
+        + "reported_at_utc = incoming.reported_at_utc, "
         + "last_changed_at_utc = IF(incoming.has_changed = 1, incoming.seen_at_utc, marketplace_listing_summaries.last_changed_at_utc), "
         + "last_seen_at_utc = incoming.seen_at_utc";
 
-    public async Task<IReadOnlyDictionary<int, ListingSummaryState>> GetCurrentStatesAsync(short marketplaceIdentifier, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<int, ListingSummaryState>> GetCurrentStatesAsync(short marketplaceIdentifier, short gameIdentifier, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = SelectStatement;
         command.Parameters.AddWithValue("@marketplaceIdentifier", marketplaceIdentifier);
+        command.Parameters.AddWithValue("@gameIdentifier", gameIdentifier);
 
         var states = new Dictionary<int, ListingSummaryState>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
@@ -133,6 +137,7 @@ internal sealed partial class MarketplaceListingSummaryWriter(
             command.Parameters.AddWithValue(prefix + "5", (object?)row.HighestBuyOrderPrice ?? DBNull.Value);
             command.Parameters.AddWithValue(prefix + "6", (object?)row.SalesCountLast24Hours ?? DBNull.Value);
             command.Parameters.AddWithValue(prefix + "7", (object?)row.ListingUrl ?? DBNull.Value);
+            command.Parameters.AddWithValue(prefix + "8", (object?)row.ReportedAtUtc ?? DBNull.Value);
             command.Parameters.AddWithValue(string.Create(CultureInfo.InvariantCulture, $"@h{rowIndex}"), row.HasChanged ? 1 : 0);
         }
     }

@@ -1,0 +1,200 @@
+/*
+  DailyGame: after a daily round the days in a row and the question about tomorrow, which looks and answers as the game does; at
+  the start of the next round the answer. Belongs to price-game.css.
+*/
+.price-game__days {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 24px;
+  margin-block: -6px 14px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.price-game__week {
+  display: flex;
+  gap: 5px;
+}
+
+.price-game__week i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--color-ink-secondary);
+}
+
+.price-game__week .price-game__week-day--played {
+  background: var(--game-mark-right);
+  box-shadow: none;
+}
+
+.price-game__week i:last-child {
+  animation: price-game-pop 380ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.price-game__guess {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: min(100%, 440px);
+}
+
+.price-game__ask {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  font-weight: 700;
+  min-height: 36px;
+  line-height: 36px;
+  letter-spacing: -0.025em;
+  outline: none;
+}
+
+.price-game__note {
+  margin: 10px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.price-game__tomorrow--said .price-game__note {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.price-game__tomorrow,
+.price-game__reveal {
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto auto auto;
+  row-gap: 0;
+}
+
+.price-game__tomorrow .price-game__price,
+.price-game__reveal .price-game__price {
+  margin-block: 8px 12px;
+}
+
+.price-game__result--tomorrow {
+  align-content: start;
+  gap: 20px;
+}
+
+.price-game__result--tomorrow .price-game__score h2 {
+  font-size: 5rem;
+}
+
+.price-game__result--tomorrow .price-game__score p {
+  margin-block: 8px 14px;
+}
+
+.price-game__result--tomorrow .price-game__tomorrow {
+  height: 25.5rem;
+  margin-inline: -16px;
+}
+
+.price-game__reveal {
+  position: absolute;
+  inset: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto auto 60px auto;
+  padding-block-end: 20px;
+  outline: none;
+  animation: price-game-down 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.price-game__reveal--gone {
+  transform: translateY(-100%);
+  transition: transform 400ms cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+.price-game__verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: 6px;
+  padding: 5px 14px;
+  border-radius: var(--radius-full);
+  background: var(--game-ink);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.price-game__reveal[data-outcome="right"] .price-game__verdict {
+  background: var(--game-mark-right);
+}
+
+.price-game__reveal[data-outcome="wrong"] .price-game__verdict {
+  background: var(--game-mark-wrong);
+}
+
+.price-game__before {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+
+.price-game__reveal:not(.price-game__reveal--known) .price-game__verdict {
+  display: none;
+}
+
+.price-game__reveal:not(.price-game__reveal--known) .price-game__before {
+  visibility: hidden;
+}
+
+.price-game__reveal--known :is(.price-game__verdict, .price-game__price) {
+  animation: price-game-pop 380ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .price-game__result--tomorrow {
+    grid-template: auto auto / minmax(0, 1fr) minmax(0, 1fr);
+    align-content: center;
+    gap: 28px 0;
+    padding: 0;
+  }
+
+  .price-game__result--tomorrow > * {
+    margin-inline: clamp(24px, 4vw, 72px);
+  }
+
+  .price-game__result--tomorrow .price-game__score {
+    align-self: end;
+    padding-block-start: 72px;
+  }
+
+  .price-game__result--tomorrow .price-game__score h2 {
+    font-size: clamp(6rem, 11vw, 10rem);
+  }
+
+  .price-game__result--tomorrow .price-game__score + .price-game__tomorrow {
+    grid-area: 1 / 2 / 3 / 3;
+    height: 100%;
+    min-height: calc(100svh - 56px);
+    margin-inline: 0;
+  }
+
+  .price-game__result--tomorrow .price-game__score ~ div:last-child {
+    align-self: start;
+    padding-block-end: 32px;
+  }
+
+  .price-game__result--tomorrow .price-game__played {
+    gap: 14px 12px;
+    max-width: 560px;
+  }
+
+  .price-game:has(.price-game__result--tomorrow) .price-game__marks {
+    display: none;
+  }
+}
+
+@keyframes price-game-down {
+  from { transform: translateY(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-game :is(.price-game__reveal, .price-game__reveal--gone, .price-game__verdict, .price-game__price, .price-game__week i) {
+    animation: none;
+    transition: none;
+  }
+}

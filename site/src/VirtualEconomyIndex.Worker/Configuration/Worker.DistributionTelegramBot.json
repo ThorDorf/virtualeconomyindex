@@ -1,0 +1,17 @@
+{
+  "Jobs": {
+    "TelegramRegistrationJob": {
+      "Enabled": true,
+      "IntervalSeconds": 86400
+    }
+  },
+  "Distribution": {
+    "TelegramBot": {
+      "Enabled": true,
+      "RequestsPerPersonPerMinute": 90,
+      "ReplyDeadlineMilliseconds": 5000,
+      "MaximumSuggestions": 6,
+      "SuggestionCacheSeconds": 120
+    }
+  }
+}

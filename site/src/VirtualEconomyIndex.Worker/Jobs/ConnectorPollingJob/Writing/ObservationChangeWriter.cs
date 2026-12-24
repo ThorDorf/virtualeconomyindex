@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MySqlConnector;
 using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Domain.Pricing;
 
@@ -25,11 +26,15 @@ internal sealed partial class ObservationChangeWriter(
     ILogger<ObservationChangeWriter> logger) : IObservationChangeWriter
 {
     // One statement for any number of variants: the identifiers arrive as one JSON array parameter.
+    /// <summary>
+    /// Only a price that at least 2 marketplaces agree on may reject an observation: otherwise the one wrong price behind it
+    /// would keep every correct price out.
+    /// </summary>
     private const string ReferencePriceStatement =
         "SELECT reference_prices.variant_identifier, reference_prices.price "
         + "FROM JSON_TABLE(@variantIdentifiers, '$[*]' COLUMNS (variant_identifier INT PATH '$')) AS requested "
         + "JOIN reference_prices ON reference_prices.variant_identifier = requested.variant_identifier "
-        + "WHERE reference_prices.price IS NOT NULL";
+        + "WHERE reference_prices.price IS NOT NULL AND reference_prices.marketplace_count >= 2";
 
     public async Task<PollWriteResult> WriteAsync(PollBatch batch, CancellationToken cancellationToken)
     {
@@ -37,7 +42,7 @@ internal sealed partial class ObservationChangeWriter(
         var settings = options.Value;
 
         // Rule a, then rule b.
-        var summaries = await summaryWriter.GetCurrentStatesAsync(batch.MarketplaceIdentifier, cancellationToken).ConfigureAwait(false);
+        var summaries = await summaryWriter.GetCurrentStatesAsync(batch.MarketplaceIdentifier, batch.GameIdentifier, cancellationToken).ConfigureAwait(false);
         var exchangeRates = NeedsConversion(batch)
             ? await LoadNewestExchangeRatesAsync(cancellationToken).ConfigureAwait(false)
             : new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
@@ -62,7 +67,7 @@ internal sealed partial class ObservationChangeWriter(
         }
 
         var result = detection.Result;
-        LogWritten(batch.ConnectorName, result.Seen, result.Changed, result.Rejected, result.Unconvertible, result.Delisted);
+        LogWritten(batch.ConnectorName, result.Seen, result.Changed, result.Rejected, result.Unconvertible, result.Delisted, result.Withheld);
         return result;
     }
 
@@ -72,11 +77,9 @@ internal sealed partial class ObservationChangeWriter(
 
     private async Task<Dictionary<string, decimal>> LoadNewestExchangeRatesAsync(CancellationToken cancellationToken)
     {
-        var rates = context.Set<ExchangeRate>().AsNoTracking();
-        var newest = await rates
-            .Where(rate => rate.RateDate == rates
-                .Where(other => other.CurrencyIdentifier == rate.CurrencyIdentifier)
-                .Max(other => other.RateDate))
+        var newest = await context.Set<ExchangeRate>()
+            .AsNoTracking()
+            .NewestOfEachCurrency()
             .Join(
                 context.Set<Currency>().AsNoTracking(),
                 rate => rate.CurrencyIdentifier,
@@ -89,6 +92,18 @@ internal sealed partial class ObservationChangeWriter(
         foreach (var rate in newest)
         {
             byCode[rate.Code] = rate.UnitsPerUnitedStatesDollar;
+        }
+
+        // Prices in a game's own currency are stored as they are, never as dollars (decision URL-3): the rate 1 keeps them.
+        var gameCurrencyCodes = await context.Set<Currency>()
+            .AsNoTracking()
+            .Where(currency => currency.CurrencyType == CurrencyType.GameCurrency)
+            .Select(currency => currency.Code)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        foreach (var code in gameCurrencyCodes)
+        {
+            byCode[code] = 1m;
         }
 
         return byCode;
@@ -121,6 +136,6 @@ internal sealed partial class ObservationChangeWriter(
     private partial void LogRejected(string connectorName, string marketHashName, decimal price, decimal referencePrice);
 
     [LoggerMessage(EventId = 2, Level = LogLevel.Information,
-        Message = "Wrote poll of connector {ConnectorName}: {SeenCount} seen, {ChangedCount} changed, {RejectedCount} rejected, {UnconvertibleCount} unconvertible, {DelistedCount} delisted")]
-    private partial void LogWritten(string connectorName, int seenCount, int changedCount, int rejectedCount, int unconvertibleCount, int delistedCount);
+        Message = "Wrote poll of connector {ConnectorName}: {SeenCount} seen, {ChangedCount} changed, {RejectedCount} rejected, {UnconvertibleCount} unconvertible, {DelistedCount} delisted, {WithheldCount} withheld without a reference price")]
+    private partial void LogWritten(string connectorName, int seenCount, int changedCount, int rejectedCount, int unconvertibleCount, int delistedCount, int withheldCount);
 }

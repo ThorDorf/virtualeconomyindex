@@ -1,0 +1,246 @@
+{
+  "AlbionOnlineData": {
+    "Cities": {
+      "AlbionCaerleon": "Caerleon",
+      "AlbionBridgewatch": "Bridgewatch",
+      "AlbionFortSterling": "Fort Sterling",
+      "AlbionLymhurst": "Lymhurst",
+      "AlbionMartlock": "Martlock",
+      "AlbionThetford": "Thetford",
+      "AlbionBrecilien": "Brecilien"
+    },
+    "RequestConnectorName": "AlbionCaerleon",
+    "PricesPath": "api/v2/stats/prices/{0}.json?locations={1}&qualities=1",
+    "TradesPath": "api/v2/stats/history/{0}.json?locations={1}&qualities=1&time-scale=24&date={2}&end_date={3}",
+    "MaximumIdentifierCharacters": 3500,
+    "ParallelRequests": 4,
+    "SnapshotLifetimeMinutes": 30,
+    "MaximumPriceAgeHours": 24,
+    "CurrencyCode": "ALBSILVER"
+  },
+  "Connectors": {
+    "AlbionCaerleon": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "albion",
+      "BaseAddress": "https://europe.albion-online-data.com/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the Albion Online Data Project, uploaded by players",
+      "TermsUrl": "https://www.albion-online-data.com/",
+      "TermsReviewedOnDate": "2026-12-22"
+    },
+    "AlbionBridgewatch": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "albion",
+      "BaseAddress": "https://europe.albion-online-data.com/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the Albion Online Data Project, uploaded by players",
+      "TermsUrl": "https://www.albion-online-data.com/",
+      "TermsReviewedOnDate": "2026-12-22"
+    },
+    "AlbionFortSterling": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "albion",
+      "BaseAddress": "https://europe.albion-online-data.com/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the Albion Online Data Project, uploaded by players",
+      "TermsUrl": "https://www.albion-online-data.com/",
+      "TermsReviewedOnDate": "2026-12-22"
+    },
+    "AlbionLymhurst": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "albion",
+      "BaseAddress": "https://europe.albion-online-data.com/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the Albion Online Data Project, uploaded by players",
+      "TermsUrl": "https://www.albion-online-data.com/",
+      "TermsReviewedOnDate": "2026-12-22"
+    },
+    "AlbionMartlock": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "albion",
+      "BaseAddress": "https://europe.albion-online-data.com/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the Albion Online Data Project, uploaded by players",
+      "TermsUrl": "https://www.albion-online-data.com/",
+      "TermsReviewedOnDate": "2026-12-22"
+    },
+    "AlbionThetford": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "albion",
+      "BaseAddress": "https://europe.albion-online-data.com/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the Albion Online Data Project, uploaded by players",
+      "TermsUrl": "https://www.albion-online-data.com/",
+      "TermsReviewedOnDate": "2026-12-22"
+    },
+    "AlbionBrecilien": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "GameSlug": "albion",
+      "BaseAddress": "https://europe.albion-online-data.com/",
+      "PollingIntervalSeconds": 3600,
+      "RateLimit": {
+        "TokenLimit": 2,
+        "TokensPerPeriod": 2,
+        "PeriodSeconds": 1
+      },
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from the Albion Online Data Project, uploaded by players",
+      "TermsUrl": "https://www.albion-online-data.com/",
+      "TermsReviewedOnDate": "2026-12-22"
+    }
+  },
+  "Marketplaces": {
+    "AlbionCaerleon": {
+      "Name": "Caerleon",
+      "Slug": "albion-caerleon",
+      "WebsiteUrl": "https://albiononline.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "ALBSILVER",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "AlbionBridgewatch": {
+      "Name": "Bridgewatch",
+      "Slug": "albion-bridgewatch",
+      "WebsiteUrl": "https://albiononline.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "ALBSILVER",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "AlbionFortSterling": {
+      "Name": "Fort Sterling",
+      "Slug": "albion-fort-sterling",
+      "WebsiteUrl": "https://albiononline.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "ALBSILVER",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "AlbionLymhurst": {
+      "Name": "Lymhurst",
+      "Slug": "albion-lymhurst",
+      "WebsiteUrl": "https://albiononline.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "ALBSILVER",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "AlbionMartlock": {
+      "Name": "Martlock",
+      "Slug": "albion-martlock",
+      "WebsiteUrl": "https://albiononline.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "ALBSILVER",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "AlbionThetford": {
+      "Name": "Thetford",
+      "Slug": "albion-thetford",
+      "WebsiteUrl": "https://albiononline.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "ALBSILVER",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    },
+    "AlbionBrecilien": {
+      "Name": "Brecilien",
+      "Slug": "albion-brecilien",
+      "WebsiteUrl": "https://albiononline.com/",
+      "MarketplaceType": "InGameExchange",
+      "QuoteCurrencyCode": "ALBSILVER",
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "AlbionCaerleon": {
+        "Enabled": true,
+        "IntervalSeconds": 3600,
+        "TimeoutSeconds": 120
+      },
+      "AlbionBridgewatch": {
+        "Enabled": true,
+        "IntervalSeconds": 3600,
+        "TimeoutSeconds": 120
+      },
+      "AlbionFortSterling": {
+        "Enabled": true,
+        "IntervalSeconds": 3600,
+        "TimeoutSeconds": 120
+      },
+      "AlbionLymhurst": {
+        "Enabled": true,
+        "IntervalSeconds": 3600,
+        "TimeoutSeconds": 120
+      },
+      "AlbionMartlock": {
+        "Enabled": true,
+        "IntervalSeconds": 3600,
+        "TimeoutSeconds": 120
+      },
+      "AlbionThetford": {
+        "Enabled": true,
+        "IntervalSeconds": 3600,
+        "TimeoutSeconds": 120
+      },
+      "AlbionBrecilien": {
+        "Enabled": true,
+        "IntervalSeconds": 3600,
+        "TimeoutSeconds": 120
+      }
+    }
+  }
+}

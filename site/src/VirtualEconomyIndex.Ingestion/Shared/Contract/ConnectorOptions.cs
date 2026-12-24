@@ -13,6 +13,15 @@ public sealed class ConnectorOptions : IValidatableObject
     [Url]
     public string BaseAddress { get; set; } = string.Empty;
 
+    /// <summary>The slug of the one game this source belongs to; null means <c>ConnectorPolling:DefaultGameSlug</c>.</summary>
+    public string? GameSlug { get; set; }
+
+    /// <summary>
+    /// The games this source serves besides <see cref="GameSlug"/>, by game slug. Each is polled by its own job,
+    /// <c>ConnectorPollingJob:&lt;ConnectorName&gt;:&lt;game slug&gt;</c>, with its own schedule.
+    /// </summary>
+    public Dictionary<string, ConnectorGameOptions> Games { get; set; } = [];
+
     [Range(1, 604800)]
     public int PollingIntervalSeconds { get; set; }
 
@@ -21,6 +30,12 @@ public sealed class ConnectorOptions : IValidatableObject
     public int MaximumItemsPerCycle { get; set; } = 2000;
 
     public bool IncludeInReferencePrice { get; set; } = true;
+
+    /// <summary>
+    /// True keeps every price of this source hidden until at least 2 marketplaces agree on a reference price near it, so that a wrong
+    /// price unit can never reach a page. False, the default, accepts a price that nothing can be compared with.
+    /// </summary>
+    public bool RequiresReferencePrice { get; set; }
 
     public PriceBasis PriceBasis { get; set; } = PriceBasis.BuyerPays;
 

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>CS2 Marketplace Profit Calculator With Fees</value></data>
+  <data name="Description" xml:space="preserve"><value>Work out the cost, proceeds and profit of buying a Counter-Strike 2 item on one marketplace and selling it on another, fees included. No sign-in needed.</value></data>
+  <data name="Heading" xml:space="preserve"><value>CS2 marketplace profit calculator</value></data>
+  <data name="NameJoiner" xml:space="preserve"><value> and </value></data>
+  <data name="Purpose" xml:space="preserve"><value>Buy on one marketplace, sell on another. See what is left.</value></data>
+  <data name="ItemUnknown" xml:space="preserve"><value>We do not know this item. Pick one below.</value></data>
+  <data name="TooFewMarketplaces" xml:space="preserve"><value>{0} is on fewer than two marketplaces right now. Pick another item below.</value></data>
+  <data name="PriceInvalid" xml:space="preserve"><value>Enter a price from {0} to $1,000,000.00.</value></data>
+  <data name="BuyPriceLabel" xml:space="preserve"><value>Buy on {0}</value></data>
+  <data name="SellPriceLabel" xml:space="preserve"><value>Sell on {0}</value></data>
+  <data name="ProfitLabel" xml:space="preserve"><value>What is left for you</value></data>
+  <data name="CostLabel" xml:space="preserve"><value>You pay</value></data>
+  <data name="ProceedsLabel" xml:space="preserve"><value>You receive</value></data>
+  <data name="ReturnLabel" xml:space="preserve"><value>Return</value></data>
+  <data name="WalletNote" xml:space="preserve"><value>Paid into your Steam Wallet. It cannot be withdrawn.</value></data>
+  <data name="WithdrawalNote" xml:space="preserve"><value>After the selling fee, before any withdrawal fee.</value></data>
+  <data name="BuyHeading" xml:space="preserve"><value>Buy on</value></data>
+  <data name="SellHeading" xml:space="preserve"><value>Sell on, after the fee</value></data>
+  <data name="Fee" xml:space="preserve"><value>{0}% fee</value></data>
+  <data name="SteamFee" xml:space="preserve"><value>15% fee</value></data>
+  <data name="FeeUnknown" xml:space="preserve"><value>fee unknown</value></data>
+  <data name="Calculate" xml:space="preserve"><value>Calculate</value></data>
+  <data name="ProfitLabelShort" xml:space="preserve"><value>What is left</value></data>
+  <data name="ProfitLabelUnconfirmed" xml:space="preserve"><value>What is left, before the fee of {0}</value></data>
+  <data name="UnconfirmedNote" xml:space="preserve"><value>We could not confirm that fee, so it is not taken off.</value></data>
+  <data name="CardAnswer" xml:space="preserve"><value>Buy on {0}, sell on {1}</value></data>
+</root>

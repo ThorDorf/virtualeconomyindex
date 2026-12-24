@@ -1,0 +1,66 @@
+@* What the browser gets back for its list. watchlist.js puts it in place of the empty list. *@
+@model VirtualEconomyIndex.Web.Pages.Account.Watchlist.WatchlistView
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel> Text
+@{
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> actions = @<text><partial name="_Quantity" model="Model.StageItem!" /><vc:watch-button path="@Model.StageItem!.Path" alias="@Model.StageItem.AliasPath" /></text>;
+}
+@if (Model.Stage is not null)
+{
+  <vc:stage content="@(Model.StageItem is null ? Model.Stage : Model.Stage with { Extra = actions(null) })" />
+}
+else
+{
+  <div data-totals>
+    <vc:stage content="@Model.Totals[0]" />
+    @foreach (var pair in Model.Totals.Skip(1).Chunk(2))
+    {
+      <div class="stage-pair@(pair.Length == 1 ? " stage-pair--single" : null)">
+        @foreach (var total in pair)
+        {
+          <vc:stage content="@total" heading-level="2" />
+        }
+      </div>
+    }
+  </div>
+}
+@if (Model.OwnedTiles.Count > 0)
+{
+  <section class="page-section" aria-labelledby="watchlist-owned-heading">
+    <h2 id="watchlist-owned-heading">@Text["OwnedItemsHeading"]</h2>
+    <p class="item-grid-period">@Text["Period"]</p>
+    <partial name="_WatchedTiles" model="Model.OwnedTiles" />
+    @if (Model.OwnedRows.Count > 0)
+    {
+      <ul class="watchlist__rows">
+        @foreach (var item in Model.OwnedRows)
+        {
+          <li class="watchlist__row" data-watch-card="@item.Path" data-watch-alias="@item.AliasPath" data-watch-name="@item.Name">
+            <span class="watchlist__row-picture" data-item-tint="@VirtualEconomyIndex.Web.Components.ItemTint.ItemTintColour.AttributeValue(item.Tile.TintHue)"><item-image image-key="@item.Tile.ImageKey" alt="" size="128" /></span>
+            <a href="@item.Tile.Url">@item.Name</a>
+            <partial name="_Quantity" model="item" />
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
+@if (Model.Tiles.Count > 0)
+{
+  <section class="page-section" aria-labelledby="watchlist-items-heading">
+    <h2 id="watchlist-items-heading">@Text["ItemsHeading"]</h2>
+    <p class="item-grid-period">@Text["Period"]</p>
+    <partial name="_WatchedTiles" model="Model.Tiles" />
+  </section>
+}
+@if (Model.Missing.Count > 0)
+{
+  <section class="page-section" aria-labelledby="watchlist-missing-heading">
+    <h2 id="watchlist-missing-heading">@Text["MissingHeading"]</h2>
+    <ul class="watchlist__missing">
+      @foreach (var item in Model.Missing)
+      {
+        <li><span>@item.Name</span><button button-variant="Secondary" type="button" data-watch="@item.Path" data-text-watch="@Text["PutBack"]" data-text-watching="@Text["Remove"]"><span data-watch-label>@Text["Remove"]</span></button></li>
+      }
+    </ul>
+  </section>
+}

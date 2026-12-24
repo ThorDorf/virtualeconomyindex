@@ -1,0 +1,17 @@
+@page "/indexes/"
+@model VirtualEconomyIndex.Web.Pages.Indexes.List.IndexListModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<IndexListModel> Text
+<require-style name="index-panel" />
+<div class="index-list-heading">
+  <h1>@Text["Heading"]</h1>
+</div>
+@if (Model.Panels.Count == 0)
+{
+  <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
+}
+else
+{
+  <div class="index-list"><partial name="~/Pages/Indexes/_IndexPanels.cshtml" model="Model.Panels" /></div>
+}
+<p class="index-list-note">@Text["DailyClose"] <a href="@Model.MethodologyPath">@Text["MethodologyLink"]</a></p>
+<vc:newsletter-link />

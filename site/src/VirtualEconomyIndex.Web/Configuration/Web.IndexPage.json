@@ -1,0 +1,46 @@
+{
+  "Pages": {
+    "Indexes": {
+      "MarketCapitalisationIndexSlug": "cs2-market-capitalisation",
+      "ApiOrigin": "https://virtualeconomyindex.com/api",
+      "PriceChangeMethodologyPath": "/methodology/price-change/",
+      "AllTimeMethodologyPath": "/methodology/all-time-high-and-low/",
+      "IndexMethodologyPath": "/methodology/index-rules/",
+      "DefaultStageHue": 8,
+      "StageHues": {
+        "cs2-100": 7,
+        "cs2-case-index": 2,
+        "cs2-market-capitalisation": 4,
+        "osrs-raid-gear": 1,
+        "gw2-legendary-materials": 9,
+        "dota2-arcanas": 0,
+        "rs3-boss-weapons": 5,
+        "eve-battleship-minerals": 8,
+        "poe2-omens-and-orbs": 4,
+        "rust-full-whiteout": 7,
+        "rust-full-blackout": 5,
+        "tf2-old-money": 9,
+        "cs2-dream-loadout": 3,
+        "osrs-godswords": 2,
+        "poe-crafting-orbs": 1,
+        "hypixel-maxed-hyperion": 6,
+        "warframe-prime-warframes": 0,
+        "pokemon-charizards": 1,
+        "pokemon-eevee-evolutions": 9,
+        "pokemon-booster-boxes": 4,
+        "yu-gi-oh-blue-eyes": 7,
+        "yu-gi-oh-dark-magician": 5,
+        "ffxiv-treasure-maps": 3,
+        "ffxiv-mounts": 8,
+        "albion-mounts": 2
+      },
+      "CardCount": 12,
+      "PanelPictureCount": 3,
+      "OtherIndexCount": 4,
+      "BorrowedPictures": {
+        "cs2-market-capitalisation": "cs2-100"
+      },
+      "OpenConstituentCount": 10
+    }
+  }
+}

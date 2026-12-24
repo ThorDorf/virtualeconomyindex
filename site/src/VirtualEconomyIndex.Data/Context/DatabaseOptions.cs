@@ -10,9 +10,19 @@ public sealed class DatabaseOptions
 {
     public const string SectionName = "Database";
 
-    /// <summary>Default command timeout of the Entity Framework Core context, in seconds.</summary>
+    /// <summary>
+    /// Command timeout of the Entity Framework Core context, in seconds. MySQL ends a reading query of the context itself after the
+    /// same time (<see cref="QueryHintInterceptor"/>).
+    /// </summary>
     [Range(1, 3600)]
     public int CommandTimeoutSeconds { get; set; } = 30;
+
+    /// <summary>
+    /// A connection that a page or job step did not use for longer than this is opened again before its next query. It must be
+    /// shorter than <c>wait_timeout</c> of the server.
+    /// </summary>
+    [Range(1, 3600)]
+    public int MaximumIdleSeconds { get; set; } = 10;
 
     /// <summary>
     /// When true, <c>MigrateDatabaseAtStartAsync</c> applies pending migrations before the application serves requests.

@@ -21,4 +21,12 @@ public sealed class IndexCalculationJobOptions
     /// <summary><c>Indexes:MaximumCarryForwardDays</c>: how old a daily close may be to stand in for a missing reference price (default 7).</summary>
     [Range(0, 365)]
     public int MaximumCarryForwardDays { get; set; } = 7;
+
+    /// <summary><c>Indexes:MaximumUnconfirmedChangePercent</c>: a price further than this from the closes before it waits for a second day (<see cref="Domain.Indexes.SteadyPrice"/>, default 25).</summary>
+    [Range(1, 1000)]
+    public int MaximumUnconfirmedChangePercent { get; set; } = 25;
+
+    /// <summary><c>Indexes:MaximumComparableChangePercent</c>: a direct value further than this from the previous daily close shows no change (<see cref="Domain.Indexes.ComparableClose"/>, default 8).</summary>
+    [Range(1, 100)]
+    public int MaximumComparableChangePercent { get; set; } = 8;
 }

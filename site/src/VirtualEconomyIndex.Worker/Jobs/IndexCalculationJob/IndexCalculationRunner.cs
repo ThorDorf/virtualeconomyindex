@@ -71,7 +71,13 @@ public sealed partial class IndexCalculationRunner : IIndexCalculationRunner
             if (outcome.Kind == IndexCalculationOutcomeKind.Published)
             {
                 var value = new HourlyIndexValue(index.Identifier, periodStartUtc, outcome.Value!.Value, outcome.CoveragePercent!.Value, outcome.ConstituentCount, calculatedAtUtc);
-                if (await store.WriteHourlyValueAsync(value, cancellationToken).ConfigureAwait(false))
+                var changed = await store.WriteHourlyValueAsync(value, cancellationToken).ConfigureAwait(false);
+                if (definition is { IsDirectValue: true })
+                {
+                    changed |= await KeepComparableCloseAsync(index, definition, value.Value, cancellationToken).ConfigureAwait(false);
+                }
+
+                if (changed)
                 {
                     changedTags.Add(CacheTags.Index(index.Identifier));
                 }
@@ -90,16 +96,17 @@ public sealed partial class IndexCalculationRunner : IIndexCalculationRunner
     }
 
     /// <summary>
-    /// The price of one constituent for <see cref="IndexValueCalculator.Calculate"/>: the reference price (fresh), else the newest
+    /// The price of one constituent for <see cref="IndexValueCalculator.Calculate"/>: the reference price (fresh, <see cref="SteadyPrice"/>), else the newest
     /// daily close when it is at most <paramref name="maximumCarryForwardDays"/> old (carried), else no price.
     /// </summary>
-    internal static ConstituentPrice ToConstituentPrice(ConstituentPriceRow row, DateOnly asOfDate, int maximumCarryForwardDays)
+    internal static ConstituentPrice ToConstituentPrice(ConstituentPriceRow row, DateOnly asOfDate, int maximumCarryForwardDays, decimal maximumUnconfirmedChangePercent)
     {
         ArgumentNullException.ThrowIfNull(row);
 
-        if (row.ReferencePrice is > 0m)
+        if (row.ReferencePrice is > 0m and var price)
         {
-            return new ConstituentPrice(row.VariantIdentifier, row.Units, row.Weight, row.ReferencePrice, true, 0);
+            var steady = SteadyPrice.Of(price, row.LatestClosePrice, row.CloseBeforeLatest, maximumUnconfirmedChangePercent);
+            return new ConstituentPrice(row.VariantIdentifier, row.Units, row.Weight, steady, true, 0);
         }
 
         if (row.LatestClosePrice is not { } close || row.LatestCloseDate is not { } closeDate)
@@ -111,6 +118,16 @@ public sealed partial class IndexCalculationRunner : IIndexCalculationRunner
         return age <= maximumCarryForwardDays
             ? new ConstituentPrice(row.VariantIdentifier, row.Units, row.Weight, close, false, age)
             : new ConstituentPrice(row.VariantIdentifier, row.Units, row.Weight, null, false, age);
+    }
+
+    /// <summary>A direct value is compared with its previous close only when both counted the same things (<see cref="ComparableClose"/>).</summary>
+    private async Task<bool> KeepComparableCloseAsync(LiveIndexRow index, IndexDefinitionOptions definition, decimal value, CancellationToken cancellationToken)
+    {
+        var changed = definition.FirstCloseDate is { } firstCloseDate
+            && await store.DeleteDailyClosesBeforeAsync(index.Identifier, firstCloseDate, cancellationToken).ConfigureAwait(false);
+        var newestClose = await store.ReadNewestFinalCloseAsync(index.Identifier, cancellationToken).ConfigureAwait(false);
+        var previousClose = ComparableClose.Of(value, newestClose, options.Value.MaximumComparableChangePercent);
+        return await store.SetPreviousCloseAsync(index.Identifier, previousClose, cancellationToken).ConfigureAwait(false) || changed;
     }
 
     private async Task<IndexCalculationOutcome> CalculateDirectValueAsync(
@@ -151,7 +168,7 @@ public sealed partial class IndexCalculationRunner : IIndexCalculationRunner
             return new IndexCalculationOutcome(index.Identifier, index.Slug, IndexCalculationOutcomeKind.Skipped, null, null, 0);
         }
 
-        var prices = rows.Select(row => ToConstituentPrice(row, asOfDate, rule.MaximumCarryForwardDays)).ToList();
+        var prices = rows.Select(row => ToConstituentPrice(row, asOfDate, rule.MaximumCarryForwardDays, options.Value.MaximumUnconfirmedChangePercent)).ToList();
         var result = IndexValueCalculator.Calculate(prices, index.Divisor, rule);
         if (result.Value is { } value)
         {

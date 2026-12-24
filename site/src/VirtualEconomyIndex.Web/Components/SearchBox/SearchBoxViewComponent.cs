@@ -19,7 +19,10 @@ public sealed class SearchBoxViewComponent : ViewComponent
     /// <summary>Builds the search form.</summary>
     /// <param name="identifier">The <c>id</c> of the input. A second box on a page passes another value.</param>
     /// <param name="query">The text the input is prefilled with, if any.</param>
-    public IViewComponentResult Invoke(string identifier = "search-input", string? query = null)
+    /// <param name="shortPlaceholder">One word as the placeholder, for the header, where the field is narrow on a phone.</param>
+    /// <param name="gameSlug">The game whose items are searched, or null for every game.</param>
+    /// <param name="placeholder">The words in the empty field, in place of the usual ones.</param>
+    public IViewComponentResult Invoke(string identifier = "search-input", string? query = null, bool shortPlaceholder = false, string? gameSlug = null, string? placeholder = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(identifier);
 
@@ -27,8 +30,9 @@ public sealed class SearchBoxViewComponent : ViewComponent
             identifier,
             query,
             localizer["InputLabel"].Value,
-            localizer["Placeholder"].Value,
-            localizer["SubmitLabel"].Value);
+            placeholder ?? localizer[shortPlaceholder ? "PlaceholderShort" : "Placeholder"].Value,
+            localizer["SubmitLabel"].Value,
+            gameSlug);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View("/Components/SearchBox/Default.cshtml", model);

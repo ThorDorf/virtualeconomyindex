@@ -1,0 +1,67 @@
+@page "/{gameSlug:game}/collections/"
+@model VirtualEconomyIndex.Web.Pages.Collections.List.CollectionListModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.Collections.Collection
+@using VirtualEconomyIndex.Web.Pages.Collections.List
+@using VirtualEconomyIndex.Web.Pages.Support
+@inject Microsoft.Extensions.Localization.IStringLocalizer<CollectionListModel> Text
+@inject IDisplayFormatter Formatter
+@{
+  var columns = new ColumnDefinition[]
+  {
+    new("name", Text["ColumnName"].Value),
+    new("released", Text["ColumnReleased"].Value, Priority: 2),
+    new("items", Text["ColumnItems"].Value, Numeric: true),
+    new("value", Text["ColumnValue"].Value, Numeric: true),
+  };
+
+  var rows = new List<DataTableRow>();
+  foreach (var collection in Model.Sort.ShowAllColumns ? Model.Collections : [])
+  {
+    rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
+    {
+      ["name"] = await Html.PartialAsync("~/Pages/Collections/Collection/_ItemNameCell.cshtml", new ItemNameCellModel(collection.Name, CollectionListModel.CollectionPath(Model.Read.Game.Slug, collection.Slug), collection.DearestItemImageSourceUrl ?? collection.ImageSourceUrl)),
+      ["released"] = collection.ReleasedOn is { } releasedOn
+        ? new StringHtmlContent(Formatter.FormatDate(new DateTimeOffset(releasedOn.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc))))
+        : Formatter.MissingValueHtml(),
+      ["items"] = new StringHtmlContent(Formatter.FormatCount(collection.ItemCount, CountContext.Table)),
+      ["value"] = await Component.InvokeAsync("PriceDisplay", new { amount = collection.TotalValue, size = PriceDisplaySize.Small }),
+    }));
+  }
+}
+@section Rail {
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Rail" />
+}
+<vc:stage content="@Model.Stage" />
+@if (Model.Cards.Count == 0)
+{
+  <section class="page-section" aria-labelledby="collection-list-heading">
+    <h2 id="collection-list-heading">@Text["ListHeading"]</h2>
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
+  </section>
+}
+else
+{
+  <div class="page-section item-list-controls">
+    <vc:choice-control label="@Text["SortLabel"].Value" items="@Model.Sort.BuildSortChoices(Model.BarePath, Text)" />
+    <vc:choice-control label="@Text["ViewLabel"].Value" items="@Model.Sort.BuildViewChoices(Model.BarePath, Text)" />
+  </div>
+  <section aria-labelledby="collection-list-heading">
+    <h2 class="visually-hidden" id="collection-list-heading">@Text["ListHeading"]</h2>
+    @if (Model.Sort.ShowAllColumns)
+    {
+      <vc:data-table caption="@Model.Heading" columns="@columns" rows="@rows" show-all-columns="true" caption-hidden="true" />
+    }
+    else
+    {
+      <p class="item-grid-period">@Text["CardPeriod"]</p>
+      <partial name="~/Pages/Containers/Contents/_ContentsGrid.cshtml" model="Model.Cards" />
+    }
+  </section>
+}
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Marketplaces, WhereNextPlace.Indexes })" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

@@ -1,6 +1,7 @@
 @model VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel> Text
 @using VirtualEconomyIndex.Web.Pages.Errors
+@using VirtualEconomyIndex.Web.Pages.Support
 @using VirtualEconomyIndex.Web.Components.TagHelpers
 @addTagHelper *, VirtualEconomyIndex.Web
 @if (Model.Kind == ErrorPageKind.NotFound)
@@ -12,9 +13,9 @@
             <vc:search-box identifier="@Model.SearchInputIdentifier" />
         </div>
         <ul class="error-page__links">
-            <li><a href="/">@Text["LinkHome"]</a></li>
-            <li><a href="/cs2/">@Text["LinkCounterStrike"]</a></li>
-            <li><a href="/cs2/tools/">@Text["LinkTools"]</a></li>
+            <li><a button-variant="Primary" href="/">@Text["LinkHome"]</a></li>
+            <li><a button-variant="Secondary" href="@WhereNext.Path(WhereNextPlace.Movers)">@Text["LinkMovers"]</a></li>
+            <li><a button-variant="Secondary" href="@WhereNext.Path(WhereNextPlace.Game)">@Text["LinkGame"]</a></li>
         </ul>
     </div>
 }

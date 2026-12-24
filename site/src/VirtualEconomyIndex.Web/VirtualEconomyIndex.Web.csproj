@@ -3,6 +3,10 @@
   <PropertyGroup>
     <!-- Decision HOST-1: the site runs inside the IIS worker process; the arbitrage application is the suite's out-of-process one. -->
     <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
+    <!-- The web default keeps one large heap per processor. The hosting plan has 1 GB for the whole suite, so one small heap it is. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <!-- Measuring running code to optimise it further costs 20 MB here and made no page faster. -->
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
 
   <!--
@@ -28,11 +32,20 @@
     <ProjectReference Include="../VirtualEconomyIndex.Worker/VirtualEconomyIndex.Worker.csproj" />
   </ItemGroup>
 
-  <!-- App_Data holds what the running application writes (data protection keys and more); it is never published (architecture section 9.2). -->
-  <ItemGroup>
-    <Content Remove="App_Data/**" />
-    <None Remove="App_Data/**" />
-  </ItemGroup>
+  <!-- The debugging symbols of the native drawing libraries are 128 MB and of no use on the server. -->
+  <Target Name="RemoveNativeSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'libSkiaSharp.pdb' Or '%(Filename)%(Extension)' == 'libHarfBuzzSharp.pdb'" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    App_Data holds what the running application writes (data protection keys and more); it is never published (architecture
+    section 9.2). Left out of every item, so that dotnet watch does not read the project again for each picture stored there.
+  -->
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);App_Data/**</DefaultItemExcludes>
+  </PropertyGroup>
 
   <!--
     Tailwind CSS 4 standalone binary, no Node.js (decision TECH-5; FND-018). The version is TailwindVersion in
@@ -89,18 +102,25 @@
     <Message Importance="high" Condition="!Exists('$(MSBuildProjectDirectory)/Styles/site.css')" Text="Styles/site.css not found; style sheet build skipped" />
     <CallTarget Targets="RunTailwindStyleSheet" Condition="Exists('$(MSBuildProjectDirectory)/Styles/site.css')" />
     <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/wwwroot/styles/site.css')">
-      <Content Remove="wwwroot/styles/site.css" />
-      <Content Include="wwwroot/styles/site.css" />
+      <Content Remove="wwwroot/styles/*.css" />
+      <Content Include="wwwroot/styles/*.css" />
     </ItemGroup>
   </Target>
 
-  <Target Name="RunTailwindStyleSheet" Inputs="@(TailwindStyleSheetInput)" Outputs="$(MSBuildProjectDirectory)/wwwroot/styles/site.css" DependsOnTargets="CollectTailwindStyleSheetInputs">
+  <Target Name="RunTailwindStyleSheet" Inputs="@(TailwindStyleSheetInput)" Outputs="$(MSBuildProjectDirectory)/wwwroot/styles/site.css" DependsOnTargets="CollectTailwindStyleSheetInputs;BuildPageComponentStyleSheets">
     <Exec Command="&quot;$(TailwindBinaryPath)&quot; --input Styles/site.css --output wwwroot/styles/site.css --minify" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
+  <!-- Components that only a few pages use: one small style sheet each, loaded through require-style. Only a changed one is built again. -->
+  <Target Name="BuildPageComponentStyleSheets" Inputs="%(PageComponentStyleSheet.FullPath);$(TailwindBinaryPath)" Outputs="$(MSBuildProjectDirectory)/wwwroot/styles/%(PageComponentStyleSheet.Filename).css" DependsOnTargets="CollectTailwindStyleSheetInputs">
+    <WriteLinesToFile File="$(IntermediateOutputPath)page-components/%(PageComponentStyleSheet.Filename).css" Lines="@import &quot;%(PageComponentStyleSheet.FullPath)&quot; layer(components)%3B" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <Exec Command="&quot;$(TailwindBinaryPath)&quot; --input &quot;$(IntermediateOutputPath)page-components/%(PageComponentStyleSheet.Filename).css&quot; --output wwwroot/styles/%(PageComponentStyleSheet.Filename).css --minify" WorkingDirectory="$(MSBuildProjectDirectory)" />
   </Target>
 
   <Target Name="CollectTailwindStyleSheetInputs">
     <ItemGroup>
       <TailwindStyleSheetInput Include="Styles/**/*.css;Pages/**/*.cshtml;Components/**/*.cshtml;Components/**/*.cs" />
+      <PageComponentStyleSheet Include="Styles/page-components/*.css" />
     </ItemGroup>
   </Target>
 
@@ -108,6 +128,9 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Components/HeadScript/theme-head.js" />
+    <EmbeddedResource Include="Features/Images/item-picture-colours.txt" LogicalName="VirtualEconomyIndex.Web.Features.Images.item-picture-colours.txt" />
+    <EmbeddedResource Include="Features/Images/item-picture-edges.txt" LogicalName="VirtualEconomyIndex.Web.Features.Images.item-picture-edges.txt" />
+    <EmbeddedResource Include="Features/Embeds/embed.css" LogicalName="VirtualEconomyIndex.Web.Features.Embeds.embed.css" />
   </ItemGroup>
 
   <ItemGroup>

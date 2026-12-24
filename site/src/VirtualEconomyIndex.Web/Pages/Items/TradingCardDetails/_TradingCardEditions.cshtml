@@ -1,0 +1,10 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@model VirtualEconomyIndex.Web.Pages.Items.TradingCardDetails.TradingCardEditionsModel
+<section class="page-section" aria-labelledby="card-editions-heading">
+  <h2 id="card-editions-heading">@Model.Heading</h2>
+  @if (Model.GapText is not null)
+  {
+    <p>@Model.GapText</p>
+  }
+  <vc:trading-card-binder pockets="@Model.Pockets" is-row="true" />
+</section>

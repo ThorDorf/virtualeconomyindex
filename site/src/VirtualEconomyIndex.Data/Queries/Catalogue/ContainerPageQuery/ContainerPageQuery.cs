@@ -101,7 +101,7 @@ internal sealed class ContainerPageQuery(
                     keySlug,
                     ToReferencePrice(header.KeyReferencePrice, header.KeyReferenceCalculatedAtUtc))
                 : null,
-            BuildTiers(tierRows, contentRows, variantRows),
+            BuildTiers(tierRows, contentRows, WhatCanDrop(header.ContainerType, variantRows)),
             header is
             {
                 ExpectedValue: { } expectedValue,
@@ -113,7 +113,12 @@ internal sealed class ContainerPageQuery(
                 ? new ContainerPageValuationReadModel(expectedValue, openingCost, returnRatio, pricedContentShare, AsUtc(calculatedAtUtc))
                 : null,
             valuationHistory,
-            collections);
+            collections)
+        {
+            DefaultVariant = header is { VariantIdentifier: { } variantIdentifier, VariantSlug: { } variantSlug }
+                ? new ContainerPageDefaultVariantReadModel(variantIdentifier, variantSlug, header.ChangePercent24Hours, header.ChangePercent30Days)
+                : null,
+        };
     }
 
     private async Task<ContainerPageHeaderRow?> ReadHeaderAsync(int containerIdentifier, CancellationToken cancellationToken)
@@ -152,7 +157,14 @@ internal sealed class ContainerPageQuery(
                     ReleasedOnMonth = item.ReleasedOn.HasValue ? item.ReleasedOn!.Value.Month : null,
                     ReleasedOnDay = item.ReleasedOn.HasValue ? item.ReleasedOn!.Value.Day : null,
                     Status = item.Status,
-                    ReferencePrice = referencePrice!.Price,
+                    VariantIdentifier = item.DefaultVariantIdentifier,
+                    VariantSlug = context.Set<ItemVariant>()
+                        .Where(variant => variant.Identifier == item.DefaultVariantIdentifier)
+                        .Select(variant => variant.Slug)
+                        .FirstOrDefault(),
+                    ChangePercent24Hours = referencePrice!.ChangePercent24Hours,
+                    ChangePercent30Days = referencePrice.ChangePercent30Days,
+                    ReferencePrice = referencePrice.Price,
                     ReferenceCalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
                     KeyItemIdentifier = container.KeyItemIdentifier,
                     KeyName = key.Name,
@@ -228,6 +240,7 @@ internal sealed class ContainerPageQuery(
                     Slug = item.Slug,
                     ImageSourceUrl = item.ImageSourceUrl,
                     ImageFileName = item.ImageFileName,
+                    AttributesJson = item.AttributesJson,
                     IsSpecialItem = content.IsSpecialItem,
                     DropProbability = content.DropProbability,
                     RarityIdentifier = content.RarityIdentifier,
@@ -308,6 +321,17 @@ internal sealed class ContainerPageQuery(
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Only a package can hold a Souvenir. Everywhere else its price says nothing about an opening: one lone offer made a skin
+    /// of five cents "up to $1,000".
+    /// </summary>
+    internal static IReadOnlyList<ContainerPageVariantRow> WhatCanDrop(ContainerType containerType, IReadOnlyList<ContainerPageVariantRow> variantRows) =>
+        containerType == ContainerType.Package
+            ? variantRows
+            : variantRows
+                .Where(row => GameAttributeSerializer.Deserialize<CounterStrike2VariantAttributes>(row.AttributesJson) is not { IsSouvenir: true })
+                .ToList();
+
     /// <summary>Groups the contents into tiers: odds rows first, then rarities that have contents but no odds.</summary>
     internal static IReadOnlyList<ContainerPageTierReadModel> BuildTiers(
         IReadOnlyList<ContainerPageTierRow> tierRows,
@@ -381,7 +405,8 @@ internal sealed class ContainerPageQuery(
                     variant.Label,
                     variant.AttributesJson,
                     variant.ReferencePrice))
-                .ToList());
+                .ToList(),
+            row.AttributesJson);
     }
 
     private static PriceReadModel? ToReferencePrice(decimal? amount, DateTime? calculatedAtUtc) =>

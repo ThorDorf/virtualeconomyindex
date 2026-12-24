@@ -1,0 +1,701 @@
+/*
+  Tools (decision TECH-15): one coloured screen. The answer is the largest thing on it, beside the item it is about, and below them
+  runs a strip of pictures to choose from. Nothing has to be typed and nothing is folded away.
+*/
+
+.tool {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 6);
+  padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 6);
+}
+
+.tool__ground {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: var(--color-tint-stage);
+  transition: background-color var(--duration-slow) var(--ease-standard);
+}
+
+.tool__heading .breadcrumb {
+  margin: 0 0 calc(var(--spacing) * 3);
+}
+
+.tool__heading h1 {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.tool__heading p {
+  margin: calc(var(--spacing) * 2) 0 0;
+  font-size: 1.1875rem;
+}
+
+.tool__label,
+.tool__value,
+.tool__note,
+.tool__facts,
+.tool__facts dd {
+  margin: 0;
+}
+
+.tool__label {
+  font-weight: 500;
+}
+
+.tool__value {
+  margin-block-start: var(--spacing);
+  font-size: clamp(3.25rem, 7vw, 6rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+
+.tool__value--gain {
+  color: var(--color-gain);
+}
+
+.tool__value--loss {
+  color: var(--color-loss);
+}
+
+.tool__note {
+  max-width: 28rem;
+  margin-block-start: calc(var(--spacing) * 3);
+}
+
+.tool__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+  margin-block-start: calc(var(--spacing) * 5);
+}
+
+.tool__facts dt {
+  font-size: var(--text-data);
+}
+
+.tool__facts dd {
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+  font-weight: 600;
+}
+
+.tool .choice-control {
+  margin-inline-start: calc(var(--spacing) * -2);
+}
+
+.tool__answer .choice-control {
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+.tool__action {
+  margin: calc(var(--spacing) * 4) 0 0;
+}
+
+.tool .choice-control__link:not([aria-current]) {
+  color: var(--color-ink);
+}
+
+.tool__errors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+}
+
+.tool__reminder {
+  display: none;
+  justify-content: space-between;
+  margin: 0;
+  line-height: 32px;
+}
+
+.tool__reminder span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tool__reminder strong {
+  font-size: var(--text-heading-3);
+}
+
+.tool-strip__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 calc(var(--spacing) * 4);
+}
+
+.tool-strip__label {
+  font-size: var(--text-body);
+  line-height: 44px;
+  font-weight: 600;
+}
+
+.tool-strip__groups {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tool-strip__search input {
+  width: 13rem;
+  height: 40px;
+  padding-inline: calc(var(--spacing) * 4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.tool-strip__search input::placeholder {
+  color: var(--color-ink-secondary);
+  opacity: 1;
+}
+
+/* The row runs to both edges of the window, so that a cut picture says there is more. */
+.tool-strip__items {
+  display: flex;
+  gap: var(--spacing);
+  margin: calc(var(--spacing) * 2) calc(50% - 50vw) 0;
+  padding: 0 calc(50vw - 50% - var(--spacing) * 2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.tool-strip__items > li {
+  flex: none;
+  width: 8.25rem;
+}
+
+.tool-strip__item {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--spacing) * 2);
+  border-radius: var(--radius-large);
+  color: var(--color-ink);
+  font-size: var(--text-data);
+  line-height: 1.15rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.tool-strip__item[aria-current] {
+  background: color-mix(in oklch, var(--color-ink) 12%, transparent);
+}
+
+.tool-strip__item .tool-strip__image {
+  width: 100%;
+  height: 5rem;
+  background: transparent;
+  object-fit: contain;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.tool-strip__item:active .tool-strip__image {
+  transform: scale(0.92);
+}
+
+.tool-strip__name {
+  margin-block: var(--spacing) auto;
+}
+
+.tool-strip__price {
+  font-weight: 600;
+}
+
+/* The results stand beside the answer, so their row ends where the column ends. */
+.tool-results {
+  margin: 0 calc(var(--spacing) * -2);
+  padding: 0;
+}
+
+.tool-results > li {
+  width: 7.25rem;
+}
+
+.tool-results .tool-strip__item .tool-strip__image {
+  padding: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-medium);
+  background: color-mix(in oklch, var(--color-ink) 7%, transparent);
+}
+
+.tool-results .tool-strip__name {
+  margin-block-end: 0;
+}
+
+.tool-picture {
+  margin: 0 0 calc(var(--spacing) * 3);
+  text-align: center;
+}
+
+.tool-picture .tool-picture__image {
+  width: 100%;
+  height: clamp(9rem, 26vw, 17rem);
+  background: transparent;
+  object-fit: contain;
+}
+
+.tool-picture a {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* A price: a large number that can be changed, on a slider. */
+.tool-form {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.tool-price {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.tool-price__label {
+  font-weight: 600;
+}
+
+.tool-price__field {
+  display: flex;
+  align-items: center;
+  padding-inline-start: calc(var(--spacing) * 3);
+  border-radius: var(--radius-medium);
+  background: color-mix(in oklch, var(--color-ink) 7%, transparent);
+  font-size: var(--text-heading-2);
+  font-weight: 650;
+}
+
+.tool-price__field input {
+  width: 5em;
+  height: 44px;
+  padding: 0 calc(var(--spacing) * 2) 0 0;
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: end;
+}
+
+.tool-price__slider {
+  grid-column: 1 / -1;
+}
+
+.tool-price__range {
+  width: 100%;
+}
+
+.tool-form__ends {
+  display: flex;
+  justify-content: space-between;
+  margin: calc(var(--spacing) * -4) 0 0;
+  font-size: var(--text-data);
+}
+
+.tool-form__date {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.tool-form__date input {
+  height: 44px;
+  padding-inline: calc(var(--spacing) * 3);
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: color-mix(in oklch, var(--color-ink) 7%, transparent);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+/* The price since the purchase; the item stands on it. */
+.tool-graph {
+  position: relative;
+  height: 8.5rem;
+  margin-block-start: calc(var(--spacing) * 3);
+}
+
+.tool-graph .stage-graph {
+  inset: 0;
+  height: auto;
+}
+
+.tool-graph .stage-graph::after {
+  content: none;
+}
+
+.tool-graph__reading {
+  display: flex;
+  justify-content: space-between;
+  margin: calc(var(--spacing) * 2) 0 0;
+}
+
+.tool-rows-pair .tool-rows__detail {
+  display: block;
+  white-space: nowrap;
+}
+
+.tool-rows-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 8);
+}
+
+/* Lines with a bar each; a line can be a choice. */
+.tool-rows {
+  margin: 0 calc(var(--spacing) * -3);
+  padding: 0;
+  list-style: none;
+}
+
+.tool-rows__line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing) calc(var(--spacing) * 3);
+  align-content: center;
+  min-height: 44px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border-radius: var(--radius-medium);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.tool-rows__line[aria-current] {
+  background: color-mix(in oklch, var(--color-ink) 12%, transparent);
+}
+
+.tool-rows__detail {
+  font-size: var(--text-data);
+}
+
+.tool-rows__value {
+  font-weight: 600;
+}
+
+.tool-rows__bar {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklch, var(--color-ink) 9%, transparent);
+  fill: var(--color-ink);
+}
+
+.tool-strip__empty {
+  margin: calc(var(--spacing) * 2) 0 0;
+}
+
+.tool :is(.tool-strip__item, .trade-up__step, .tool-rows__line):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .tool-strip__item:hover .tool-strip__image {
+    transform: scale(1.1);
+  }
+}
+
+/* The bar of the exteriors, from unworn to worn, with the slider on top of it. */
+.wear-slider {
+  position: relative;
+  height: 44px;
+}
+
+.wear-slider__bar {
+  position: absolute;
+  inset: 17px 0;
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-full);
+}
+
+.wear-slider__band--0 { fill: color-mix(in oklch, var(--color-ink) 14%, var(--color-canvas)); }
+.wear-slider__band--1 { fill: color-mix(in oklch, var(--color-ink) 30%, var(--color-canvas)); }
+.wear-slider__band--2 { fill: color-mix(in oklch, var(--color-ink) 46%, var(--color-canvas)); }
+.wear-slider__band--3 { fill: color-mix(in oklch, var(--color-ink) 64%, var(--color-canvas)); }
+.wear-slider__band--4 { fill: color-mix(in oklch, var(--color-ink) 84%, var(--color-canvas)); }
+
+.wear-slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: grab;
+}
+
+.wear-slider input::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--color-canvas);
+  border-radius: var(--radius-full);
+  appearance: none;
+  background: var(--color-ink);
+}
+
+.wear-slider input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--color-canvas);
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+}
+
+/* The ten places of a trade-up contract, as in the game. */
+.trade-up__slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 1.5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trade-up__slot {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-medium);
+  background: var(--color-tint-ground, color-mix(in oklch, var(--color-ink) 7%, transparent));
+}
+
+.trade-up__slot .trade-up__image {
+  width: 88%;
+  height: 88%;
+  background: transparent;
+  object-fit: contain;
+}
+
+.trade-up__skin {
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+.trade-up__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 calc(var(--spacing) * 2);
+  min-height: 44px;
+}
+
+.trade-up__name {
+  flex: 1 1 8rem;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.trade-up__count {
+  min-width: 1.5rem;
+  font-size: var(--text-heading-3);
+  font-weight: 650;
+  text-align: center;
+}
+
+.trade-up__step {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklch, var(--color-ink) 9%, transparent);
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  text-decoration: none;
+}
+
+/* Tools as cards: the item stands large above the name. */
+.tool-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  height: 100%;
+  padding: calc(var(--spacing) * 5);
+  border-radius: var(--radius-large);
+  background: var(--color-tint-stage);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.tool-card .tool-card__image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: transparent;
+  object-fit: contain;
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.tool-card__title {
+  font-size: var(--text-heading-3);
+  line-height: 1.15;
+}
+
+.tool-card__answer strong {
+  display: block;
+  font-size: var(--text-heading-2);
+  line-height: 1.2;
+}
+
+.tool-card:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .tool-card:hover .tool-card__image {
+    transform: scale(1.06);
+  }
+}
+
+/* On a phone the strip stays at the bottom of the screen while the tool is in view, so that a tap and its answer are seen together. */
+@media (width < 48rem) {
+  .tool {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tool__strip {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-inline: calc(50% - 50vw);
+    padding: var(--spacing) calc(50vw - 50%) calc(var(--spacing) * 2);
+    border-radius: var(--radius-large) var(--radius-large) 0 0;
+    background: var(--color-canvas);
+  }
+
+  .tool-strip__head {
+    flex-wrap: nowrap;
+  }
+
+  /* The answer in one line, once the large one has left the screen. */
+  .tool__reminder[data-shown] {
+    display: flex;
+  }
+
+  .trade-up__skin {
+    margin-block-start: calc(var(--spacing) * 2);
+  }
+
+  .trade-up__line {
+    gap: 0 calc(var(--spacing) * 1);
+    min-height: 40px;
+    font-size: var(--text-data);
+  }
+
+  .trade-up__name {
+    flex-basis: 0;
+    padding-inline-start: var(--spacing);
+  }
+
+  .trade-up__skin .wear-slider {
+    margin-block: calc(var(--spacing) * -1.5);
+  }
+
+  .tool-strip__label:has(~ .tool-strip__groups) {
+    display: none;
+  }
+
+  .tool-strip__groups {
+    flex: 1;
+  }
+
+  .tool-strip__search input {
+    width: 5.5rem;
+    background: color-mix(in oklch, var(--color-ink) 7%, transparent);
+  }
+
+  /* While it is written in, the field takes the place of the words beside it; afterwards it stays wide enough for its text. */
+  .tool-strip__search input:not(:placeholder-shown) {
+    width: 9rem;
+  }
+
+  .tool-strip__head:has(input:focus) .tool-strip__groups {
+    display: none;
+  }
+
+  .tool-strip__head:has(input:focus) .tool-strip__search {
+    flex: 1;
+  }
+
+  .tool-strip__search input:focus {
+    width: 100%;
+  }
+
+  .tool-rows-pair {
+    gap: calc(var(--spacing) * 5);
+  }
+
+  .tool__strip .tool-strip__items {
+    margin-block-start: 0;
+  }
+
+  .tool__strip .tool-strip__items > li {
+    width: 7.25rem;
+  }
+
+  .tool__strip .tool-strip__image {
+    height: 3rem;
+  }
+
+  .tool__strip .tool-strip__item {
+    padding-inline: 0;
+  }
+}
+
+@media (width >= 48rem) {
+  .tool-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tool {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    column-gap: calc(var(--spacing) * 14);
+  }
+
+  .tool__heading,
+  .tool__strip {
+    grid-column: 1 / -1;
+  }
+
+  .tool__object {
+    grid-area: 2 / 1 / span 2;
+  }
+
+  .tool__results {
+    grid-area: 3 / 2;
+  }
+}
+
+.tool-disclaimer {
+  margin-block: calc(var(--spacing) * 10) 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-caption);
+}

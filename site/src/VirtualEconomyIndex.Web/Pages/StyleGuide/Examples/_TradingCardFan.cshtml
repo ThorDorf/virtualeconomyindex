@@ -1,0 +1,10 @@
+@addTagHelper *, VirtualEconomyIndex.Web
+@using VirtualEconomyIndex.Web.Pages.StyleGuide.Fixtures
+<section class="style-guide-case" data-style-guide-case="trading-card-fan--five">
+  <h3>Five cards</h3>
+  <div class="style-guide-case__stage"><vc:trading-card-fan cards="@TradingCardFixtures.Hand" /></div>
+</section>
+<section class="style-guide-case" data-style-guide-case="trading-card-fan--three">
+  <h3>Three cards</h3>
+  <div class="style-guide-case__stage"><vc:trading-card-fan cards="@TradingCardFixtures.Hand.Take(3).ToList()" /></div>
+</section>

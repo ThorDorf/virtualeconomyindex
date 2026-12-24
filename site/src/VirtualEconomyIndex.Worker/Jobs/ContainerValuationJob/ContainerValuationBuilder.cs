@@ -18,7 +18,7 @@ public sealed record ContainerValuationOutcome(ContainerValuationRow? Row, Conta
 
 /// <summary>
 /// Turns what <see cref="IContainerValuationStore"/> read into rows (task ING-034, steps 2 to 4). The prices are resolved here;
-/// the probabilities and the expected value are calls of <see cref="CounterStrike2OutcomeProbabilityBuilder"/> and
+/// the probabilities and the expected value are calls of <see cref="CounterStrike2ContainerItemBuilder"/> and
 /// <see cref="CaseExpectedValueCalculator"/> (rule 10).
 /// </summary>
 public sealed class ContainerValuationBuilder(ContainerValuationJobOptions options)
@@ -108,7 +108,13 @@ public sealed class ContainerValuationBuilder(ContainerValuationJobOptions optio
             foreach (var content in contents.Where(candidate => candidate.RarityIdentifier == tierOdds.RarityIdentifier)
                 .OrderBy(candidate => candidate.ItemIdentifier))
             {
-                var item = BuildItem(content, attributes.StatTrakProbability, variantsByItem, pricesByVariant);
+                var item = CounterStrike2ContainerItemBuilder.Build(
+                    content.ItemIdentifier,
+                    content.DropProbability,
+                    content.ItemAttributesJson,
+                    variantsByItem[content.ItemIdentifier].Select(variant => new CounterStrike2ContainerVariant(
+                        variant.VariantIdentifier, variant.AttributesJson, pricesByVariant[variant.VariantIdentifier])),
+                    attributes.StatTrakProbability);
                 if (item is null)
                 {
                     return Skip(ContainerValuationSkipReason.InvalidFloatRange);
@@ -120,11 +126,15 @@ public sealed class ContainerValuationBuilder(ContainerValuationJobOptions optio
             tiers.Add(new ContainerTier(tierOdds.Probability, items));
         }
 
-        var keyPrice = attributes.RequiresKey ? KeyPrice(container, pricesByVariant) : 0m;
+        var keyPrice = attributes.RequiresKey ? options.KeyPrice : 0m;
         var cost = Math.Round(ownReferencePrice + keyPrice, 4, MidpointRounding.AwayFromZero);
 
         var result = CaseExpectedValueCalculator.Calculate(
-            new CaseExpectedValueInput(tiers, cost, options.MinimumPricedSharePercent / 100m));
+            new CaseExpectedValueInput(
+                tiers,
+                cost,
+                options.MinimumPricedSharePercent / 100m,
+                options.MinimumPricedSharePercentPerRarity / 100m));
         if (result.ExpectedValue is not { } expectedValue)
         {
             return Skip(ContainerValuationSkipReason.BelowMinimumPricedShare);
@@ -151,65 +161,6 @@ public sealed class ContainerValuationBuilder(ContainerValuationJobOptions optio
     private static decimal? ReferencePriceOf(ContainerValuationContainer container, ILookup<int, ContainerValuationVariant> variantsByItem) =>
         variantsByItem[container.ItemIdentifier]
             .FirstOrDefault(variant => variant.VariantIdentifier == container.VariantIdentifier)?.ReferencePrice;
-
-    /// <summary>The key's reference price when it has one, else <c>DefaultKeyPrice</c> (also without a key item).</summary>
-    private decimal KeyPrice(ContainerValuationContainer container, Dictionary<int, decimal?> pricesByVariant)
-    {
-        if (container.KeyVariantIdentifier is { } keyVariant
-            && pricesByVariant.TryGetValue(keyVariant, out var keyPrice)
-            && keyPrice is { } price)
-        {
-            return price;
-        }
-
-        return options.DefaultKeyPrice;
-    }
-
-    /// <summary>Null when the item's float range is not a valid range.</summary>
-    private static ContainerItem? BuildItem(
-        ContainerValuationContent content,
-        decimal statTrakProbability,
-        ILookup<int, ContainerValuationVariant> variantsByItem,
-        Dictionary<int, decimal?> pricesByVariant)
-    {
-        var variants = variantsByItem[content.ItemIdentifier]
-            .Select(variant => (Variant: variant, Attributes: GameAttributeSerializer.Deserialize<CounterStrike2VariantAttributes>(variant.AttributesJson)))
-            .Where(candidate => candidate.Attributes is { IsSouvenir: false })
-            .ToList();
-
-        // An item without exteriors (a knife or a glove in the sample catalogue has one Standard variant) has no wear to draw:
-        // each of its variants is an outcome and they share the probability equally.
-        if (variants.Count > 0 && variants.All(candidate => candidate.Attributes!.Exterior is null))
-        {
-            var share = 1m / variants.Count;
-            return new ContainerItem(
-                content.ItemIdentifier,
-                content.DropProbability,
-                [.. variants.Select(candidate => new ContainerOutcome(
-                    candidate.Variant.VariantIdentifier,
-                    share,
-                    pricesByVariant[candidate.Variant.VariantIdentifier]))]);
-        }
-
-        var itemAttributes = GameAttributeSerializer.Deserialize<CounterStrike2ItemAttributes>(content.ItemAttributesJson);
-        var minimumFloat = itemAttributes?.MinimumFloat ?? 0m;
-        var maximumFloat = itemAttributes?.MaximumFloat ?? 1m;
-        if (minimumFloat < 0m || maximumFloat > 1m || minimumFloat >= maximumFloat)
-        {
-            return null;
-        }
-
-        var outcomes = new List<ContainerOutcome>();
-        foreach (var probability in CounterStrike2OutcomeProbabilityBuilder.Build(minimumFloat, maximumFloat, statTrakProbability, ExteriorDropBands.Default))
-        {
-            var match = variants.FirstOrDefault(candidate =>
-                candidate.Attributes!.Exterior == probability.Exterior && candidate.Attributes.IsStatTrak == probability.IsStatTrak);
-            decimal? price = match.Variant is null ? null : pricesByVariant[match.Variant.VariantIdentifier];
-            outcomes.Add(new ContainerOutcome(match.Variant?.VariantIdentifier ?? 0, probability.Probability, price));
-        }
-
-        return new ContainerItem(content.ItemIdentifier, content.DropProbability, outcomes);
-    }
 
     private static ContainerValuationOutcome Skip(ContainerValuationSkipReason reason) => new(null, reason);
 }

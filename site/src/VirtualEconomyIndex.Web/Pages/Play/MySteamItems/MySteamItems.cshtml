@@ -1,0 +1,96 @@
+@page "/my-steam-items/"
+@model VirtualEconomyIndex.Web.Pages.Play.MySteamItems.MySteamItemsModel
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
+@using VirtualEconomyIndex.Web.Pages.Play.MySteamItems
+@{
+    var text = Model.Text;
+    var summary = Model.Problem is null ? Model.Read?.Summary : null;
+    string Count(int number) => number.ToString("#,##0", CultureInfo.InvariantCulture);
+}
+<require-style name="my-steam-items" />
+<section class="my-items@(Model.Read is { State: MySteamItemsState.Reading } ? " my-items--waiting" : null)" data-item-tint="@Model.Hue">
+    @if (summary is not null)
+    {
+        var picture = $"{MySteamItemsPaths.Picture(Model.Read!.Token)}?games={Model.Read.Games.Count}";
+        <require-script name="share-picture" />
+        <h1 class="visually-hidden">@text["Heading"], @summary.Year</h1>
+        <img class="my-items__picture" src="@picture" width="@MySteamItemsPicture.Width" height="@MySteamItemsPicture.Height" alt="@text["PictureAlternative", Count(summary.PieceCount), MySteamItemsPicture.Money(summary.Total)]" />
+        <div class="my-items__actions" data-enhance="share-picture" data-picture="@picture" data-share-text="@text["ShareText"]" data-share-url="@MySteamItemsPaths.Page">
+            <button type="button" class="my-items__button" data-send hidden>@text["Send"]</button>
+            <button type="button" class="my-items__button" data-copy data-copied-text="@text["Copied"]" hidden>@text["CopyPicture"]</button>
+            <a class="my-items__button" href="@picture" download="my-steam-items-@(summary.Year).png">@text["Save"]</a>
+        </div>
+        <require-script name="watch-button" />
+        <require-script name="keep-items" />
+        <div class="my-items__keep" data-enhance="keep-items" data-items="@Model.KeptItems" hidden>
+            <button type="button" class="my-items__button" data-keep>@text["Keep"]</button>
+            <p class="my-items__note">@text["KeepNote"]</p>
+        </div>
+        @if (Model.HasMoreGames)
+        {
+            <a class="my-items__link" href="?result=@Model.Read.Token&amp;all=1" rel="nofollow">@text["EveryGame"]</a>
+        }
+    }
+    else if (Model.Read is { State: MySteamItemsState.Reading } read)
+    {
+        <require-script name="steam-line" />
+        <noscript><meta http-equiv="refresh" content="@Model.AskSeconds" /></noscript>
+        <div class="my-items__line" data-enhance="steam-line" data-place-url="@MySteamItemsPaths.Place(read.Token)" data-result-url="@(MySteamItemsPaths.Page)?result=@read.Token" data-ask-seconds="@Model.AskSeconds" data-game-from-seconds="@Model.GameFromSeconds" data-game-url="@HigherOrLowerPaths.Default" data-next="@text["PlaceNext"]" data-nth="@text["PlaceNth"]" data-soon="@text["WaitSoon"]" data-minute="@text["WaitMinute"]" data-minutes="@text["WaitMinutes"]">
+            <h1 class="my-items__heading" data-place>@(Model.Place == 1 ? text["PlaceNext"] : text["PlaceNth", Model.Place])</h1>
+            <p class="my-items__lead" data-wait role="status">@(Model.Seconds < 45 ? text["WaitSoon"] : Model.Seconds < 90 ? text["WaitMinute"] : text["WaitMinutes", (int)Math.Ceiling(Model.Seconds / 60.0)])</p>
+            <noscript><p><a class="my-items__link" href="@HigherOrLowerPaths.Default" target="_blank">@text["PlayMeanwhile"]</a></p></noscript>
+        </div>
+        <div class="my-items__game" data-game hidden></div>
+    }
+    else
+    {
+        <div class="my-items__words">
+            <h1 class="my-items__heading">@text["Heading"]</h1>
+            @if (Model.Problem is { } problem)
+            {
+                <p class="my-items__problem" id="my-items-problem" role="alert">@text["Problem." + problem]</p>
+                @if (problem == nameof(MySteamItemsState.PrivateInventory))
+                {
+                    <p><a class="my-items__link" href="https://steamcommunity.com/my/edit/settings" rel="noopener" target="_blank">@text["PrivacySettings"]</a></p>
+                }
+            }
+            else
+            {
+                <p class="my-items__lead">@text["Lead", Model.Year]</p>
+            }
+            <form class="my-items__form" method="post" action="@MySteamItemsPaths.Page">
+                <label class="my-items__label" for="my-items-profile">@text["ProfileLabel"]</label>
+                <input class="my-items__field" id="my-items-profile" name="@MySteamItemsModel.ProfileField" value="@Model.Profile" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="@text["ProfilePlaceholder"]" aria-describedby="@(Model.Problem is null ? null : "my-items-problem")" />
+                <button class="my-items__button" type="submit">@text["Submit"]</button>
+            </form>
+            <p class="my-items__note"><a class="my-items__link" href="https://steamcommunity.com/my/profile" rel="noopener" target="_blank">@text["FindProfile"]</a></p>
+            <p class="my-items__note">@text["Privacy"]</p>
+        </div>
+        <figure class="my-items__example">
+            <img class="my-items__picture" src="@MySteamItemsPaths.ExamplePicture" width="@MySteamItemsPicture.Width" height="@MySteamItemsPicture.Height" alt="@text["ExampleAlternative"]" />
+            <figcaption>@text["ExampleCaption"]</figcaption>
+        </figure>
+    }
+</section>
+@if (summary is not null)
+{
+    <section class="page-section" aria-labelledby="my-items-list">
+        <h2 id="my-items-list">@text["ItemsHeading"]</h2>
+        <p class="my-items__basis">
+            @(summary.ChangePercent is null ? text["NotCompared"] : text["Compared", Math.Round(summary.ComparedPercent)])
+            @if (Model.Read!.IsIncomplete)
+            {
+                @text["Incomplete"]
+            }
+        </p>
+        <ul class="item-grid item-grid--four-columns">
+            @foreach (var item in summary.Items.Take(Model.MaximumListedItems))
+            {
+                var name = item.Kind.Length == 0 ? item.Title : $"{item.Title}, {item.Kind}";
+                <li><vc:item-card name="@name" url="@item.PagePath" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@text["SinceJanuary"].Value" note="@(item.Quantity > 1 ? text["Pieces", Count(item.Quantity), MySteamItemsPicture.Money(item.Value)].Value : null)" /></li>
+            }
+        </ul>
+        <p><a class="my-items__link" href="@MySteamItemsPaths.Page">@text["Again"]</a></p>
+    </section>
+}

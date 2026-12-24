@@ -9,9 +9,9 @@ using VirtualEconomyIndex.Domain.Site;
 namespace VirtualEconomyIndex.Data.Queries.Indexes;
 
 /// <summary>
-/// Reads the index page in at most 6 statements: the identifier of the live index (cached on its own so the page carries the
+/// Reads the index page in at most 7 statements: the identifier of the live index (cached on its own so the page carries the
 /// tag <c>index:{id}</c>), then the index with its page state, game slug and methodology path, the current constituents
-/// (<c>ix_index_constituents_index_identifier_effective_to_date</c>), one aggregate statement over the final daily values of
+/// (<c>ix_index_constituents_index_identifier_effective_to_date</c>) and their closes of 90 days ago, one aggregate statement over the final daily values of
 /// <c>index_values</c>, the last final close and the other live indexes.
 /// </summary>
 internal sealed class IndexPageQuery(
@@ -22,29 +22,37 @@ internal sealed class IndexPageQuery(
     internal const int ChangeDecimals = 4;
 
     private const string CacheKeyPrefix = "IndexPage";
+    private const string DraftCacheKeySuffix = ":including-draft";
     private const string ScopeCacheKeyPrefix = "IndexPageScope";
     private const string RelatedEntityTypeName = "Index";
     private const int SevenDays = 7;
     private const int ThirtyDays = 30;
+    private const int NinetyDays = 90;
     private const int OneYearDays = 365;
     private const decimal Hundred = 100m;
 
     private static readonly string[] NoTags = [];
     private static readonly string ReferenceCurrencyCode = CurrencyCode.UnitedStatesDollar.Value;
 
-    public async Task<IndexPageReadModel?> GetAsync(string indexSlug, CancellationToken cancellationToken)
+    public Task<IndexPageReadModel?> GetAsync(string indexSlug, CancellationToken cancellationToken) =>
+        GetAsync(indexSlug, [IndexStatus.Live], string.Empty, cancellationToken);
+
+    public Task<IndexPageReadModel?> GetIncludingDraftAsync(string indexSlug, CancellationToken cancellationToken) =>
+        GetAsync(indexSlug, [IndexStatus.Live, IndexStatus.Draft], DraftCacheKeySuffix, cancellationToken);
+
+    private async Task<IndexPageReadModel?> GetAsync(string indexSlug, IndexStatus[] statuses, string cacheKeySuffix, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(indexSlug);
 
         IndexPageCacheScope? scope = await cachedQuery.GetOrCreateAsync(
-            $"{ScopeCacheKeyPrefix}:{indexSlug}",
+            $"{ScopeCacheKeyPrefix}:{indexSlug}{cacheKeySuffix}",
             QueryCachePolicyNames.Index,
             NoTags,
             async token =>
             {
                 short? identifier = await context.Set<MarketIndex>()
                     .AsNoTracking()
-                    .Where(index => index.Slug == indexSlug && index.Status == IndexStatus.Live)
+                    .Where(index => index.Slug == indexSlug && statuses.Contains(index.Status))
                     .Select(index => (short?)index.Identifier)
                     .FirstOrDefaultAsync(token);
                 return identifier is { } found ? new IndexPageCacheScope(found) : null;
@@ -57,10 +65,10 @@ internal sealed class IndexPageQuery(
         }
 
         return await cachedQuery.GetOrCreateAsync(
-            $"{CacheKeyPrefix}:{indexSlug}",
+            $"{CacheKeyPrefix}:{indexSlug}{cacheKeySuffix}",
             QueryCachePolicyNames.Index,
             [CacheTags.Index(scope.IndexIdentifier)],
-            token => ReadAsync(scope.IndexIdentifier, token),
+            token => ReadAsync(scope.IndexIdentifier, statuses, token),
             cancellationToken);
     }
 
@@ -71,12 +79,12 @@ internal sealed class IndexPageQuery(
             ? decimal.Round((now - before) / before * Hundred, ChangeDecimals, MidpointRounding.AwayFromZero)
             : null;
 
-    private async Task<IndexPageReadModel?> ReadAsync(short indexIdentifier, CancellationToken cancellationToken)
+    private async Task<IndexPageReadModel?> ReadAsync(short indexIdentifier, IndexStatus[] statuses, CancellationToken cancellationToken)
     {
         // The provider cannot read a DATE column into DateOnly in a projection, so a date arrives as three numbers.
         var header = await context.Set<MarketIndex>()
             .AsNoTracking()
-            .Where(index => index.Identifier == indexIdentifier && index.Status == IndexStatus.Live)
+            .Where(index => index.Identifier == indexIdentifier && statuses.Contains(index.Status))
             .Select(index => new
             {
                 index.Identifier,
@@ -93,6 +101,15 @@ internal sealed class IndexPageQuery(
                     .Where(game => game.Identifier == index.GameIdentifier)
                     .Select(game => game.Slug)
                     .FirstOrDefault(),
+                GameName = context.Set<Game>()
+                    .Where(game => game.Identifier == index.GameIdentifier)
+                    .Select(game => game.Name)
+                    .FirstOrDefault(),
+                index.Divisor,
+                NativeCurrencyCode = (from game in context.Set<Game>()
+                                      join currency in context.Set<Currency>() on game.NativeCurrencyIdentifier equals currency.Identifier
+                                      where game.Identifier == index.GameIdentifier
+                                      select currency.Code).FirstOrDefault(),
                 IndexState = context.Set<PageIndexState>()
                     .Where(state => state.PageType == PageType.Index && state.EntityIdentifier == index.Identifier)
                     .Select(state => (IndexState?)state.State)
@@ -121,6 +138,15 @@ internal sealed class IndexPageQuery(
                 from referencePrice in context.Set<ReferencePrice>().AsNoTracking()
                     .Where(candidate => candidate.VariantIdentifier == variant.Identifier)
                     .DefaultIfEmpty()
+                from itemPage in context.Set<PageIndexState>().AsNoTracking()
+                    .Where(state => state.PageType == PageType.Item && state.EntityIdentifier == item.Identifier && state.State != IndexState.Hidden)
+                    .DefaultIfEmpty()
+                from container in context.Set<Container>().AsNoTracking()
+                    .Where(candidate => candidate.ItemIdentifier == item.Identifier)
+                    .DefaultIfEmpty()
+                from containerPage in context.Set<PageIndexState>().AsNoTracking()
+                    .Where(state => state.PageType == PageType.Container && state.EntityIdentifier == container.Identifier && state.State != IndexState.Hidden)
+                    .DefaultIfEmpty()
                 where constituent.IndexIdentifier == indexIdentifier && constituent.EffectiveToDate == null
                 orderby constituent.Position, variant.Identifier
                 select new
@@ -129,6 +155,9 @@ internal sealed class IndexPageQuery(
                     constituent.VariantIdentifier,
                     ItemName = item.Name,
                     ItemSlug = item.Slug,
+                    item.ImageSourceUrl,
+                    item.SourceKey,
+                    constituent.Units,
                     VariantLabel = variant.Label,
                     VariantSlug = variant.Slug,
                     constituent.Weight,
@@ -138,8 +167,17 @@ internal sealed class IndexPageQuery(
                     Price = (decimal?)referencePrice.Price,
                     CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
                     Change24Hours = referencePrice.ChangePercent24Hours,
+                    PagePath = containerPage.UrlPath ?? itemPage.UrlPath,
                 })
             .ToListAsync(cancellationToken);
+
+        DateOnly ninetyDaysAgo = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime).AddDays(-NinetyDays);
+        List<int> variantIdentifiers = constituentRows.Select(row => row.VariantIdentifier).ToList();
+        Dictionary<int, decimal?> earlierCloses = await context.Set<ReferencePriceDaily>()
+            .AsNoTracking()
+            .Where(daily => variantIdentifiers.Contains(daily.VariantIdentifier) && daily.PriceDate == ninetyDaysAgo)
+            .Select(daily => new { daily.VariantIdentifier, daily.ClosePrice })
+            .ToDictionaryAsync(daily => daily.VariantIdentifier, daily => daily.ClosePrice, cancellationToken);
 
         IndexPageStatisticsRow statistics = await ReadStatisticsAsync(indexIdentifier, cancellationToken);
 
@@ -168,9 +206,16 @@ internal sealed class IndexPageQuery(
                 row.VariantSlug,
                 row.Weight,
                 row is { Price: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
-                    ? new PriceReadModel(amount, ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
+                    ? new PriceReadModel(amount, header.NativeCurrencyCode ?? ReferenceCurrencyCode, null, null, AsUtc(calculatedAtUtc))
                     : null,
-                row.Change24Hours))
+                row.Change24Hours)
+            {
+                PagePath = row.PagePath,
+                ImageSourceUrl = row.ImageSourceUrl,
+                PriceNinetyDaysAgo = earlierCloses.GetValueOrDefault(row.VariantIdentifier),
+                SourceKey = row.SourceKey,
+                Units = row.Units,
+            })
             .ToList();
 
         DateOnly? lastRebalanceDate = constituentRows.Count == 0
@@ -187,7 +232,12 @@ internal sealed class IndexPageQuery(
                 new DateOnly(header.BaseYear, header.BaseMonth, header.BaseDay),
                 header.CurrentValue,
                 header.CurrentValueAtUtc is { } valueAtUtc ? AsUtc(valueAtUtc) : null,
-                header.PreviousCloseValue),
+                header.PreviousCloseValue)
+            {
+                GameName = header.GameName,
+                CurrencyCode = header.NativeCurrencyCode ?? ReferenceCurrencyCode,
+                Divisor = header.Divisor,
+            },
             header.IndexState ?? IndexState.Hidden,
             constituents,
             new IndexPageStatisticsReadModel(

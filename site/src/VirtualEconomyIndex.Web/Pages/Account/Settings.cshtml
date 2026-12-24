@@ -1,0 +1,34 @@
+@page "/account/settings/"
+@model VirtualEconomyIndex.Web.Pages.Account.SettingsModel
+@using VirtualEconomyIndex.Web.Features.Accounts
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.SettingsModel> Text
+<require-style name="account-page" />
+<div class="account-page">
+  <p class="account-page__back"><a href="@AccountPaths.Overview"><icon name="chevron-left" size="20" />@Text["Back"]</a></p>
+  <h1>@Text["Heading"]</h1>
+  <p class="account-page__address">@Model.Address</p>
+  <form class="settings-list" method="post" asp-antiforgery="true" action="@AccountPaths.Settings">
+    <ul>
+      @if (Model.GetsWeekly)
+      {
+        <li><button type="submit" name="action" value="stop-weekly">@Text["Weekly"]<span>@Text["WeeklyOn"]</span></button></li>
+      }
+      else if (Model.OffersWeekly)
+      {
+        <li><a href="@AccountPaths.Newsletter">@Text["Weekly"]<span>@Text["WeeklyOff"]</span></a></li>
+      }
+      @if (Model.OffersDataKey)
+      {
+        <li><a href="@AccountPaths.DataKey">@Text["DataKey"]<icon name="chevron-right" size="20" /></a></li>
+      }
+      <li><button type="submit" name="action" value="download">@Text["Download"]<icon name="chevron-right" size="20" /></button></li>
+    </ul>
+    <ul>
+      <li><button type="submit" name="action" value="sign-out">@Text["SignOut"]</button></li>
+      <li><button type="submit" name="action" value="sign-out-everywhere">@Text["SignOutEverywhere"]</button></li>
+    </ul>
+    <ul>
+      <li><a class="settings-list__delete" href="@AccountPaths.Delete">@Text["Delete"]</a></li>
+    </ul>
+  </form>
+</div>

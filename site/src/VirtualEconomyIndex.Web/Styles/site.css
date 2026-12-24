@@ -10,6 +10,10 @@
 @import "./tokens/theme-light-system.generated.css";
 @import "./tokens/change-palette.css";
 @import "./tokens/rarity-cs2.css";
+@import "./tokens/item-tint.css";
+@import "./tokens/item-tint-steps.css";
+@import "./tokens/coins.css";
+@import "./tokens/board.css";
 
 @import "./base/reset.css" layer(base);
 @import "./base/typography.css" layer(base);

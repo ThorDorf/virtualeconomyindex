@@ -48,6 +48,8 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 | TLS-018 | Trade-up contract calculator page | 2 | `page:tool-trade-up-calculator` |
 | TLS-019 | Sticker craft calculator and pattern lookup (coarse) | 3 | `page:tool-sticker-craft-calculator`, `page:tool-pattern-lookup` |
 | TLS-020 | Game currency converter (coarse) | 4 | `page:tool-currency-converter` |
+| TLS-021 | What if you had bought it? | 1 | `page:tool-what-if-you-had-bought` |
+| TLS-022 | Trade-up calculator opens with a real example | 1 | `feature:trade-up-example` |
 
 ## Tasks
 
@@ -582,18 +584,18 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 - Size: L
 - Model: standard
 - Provides: page:tool-trade-up-calculator
-- Depends on: TLS-004, TLS-012, TLS-017, read-model:VariantPageQuery, read-model:CollectionPageQuery, read-model:CalculatorPricesQuery, component:CalculatorLayout, component:FormField, component:Button, component:StatisticTile, component:DataTable, component:Callout, component:PriceDisplay
+- Depends on: TLS-004, TLS-012, TLS-017, DAT-091, component:CalculatorLayout, component:FormField, component:Button, component:StatisticTile, component:DataTable, component:Callout, component:PriceDisplay
 - Locks: none
 - Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Tools/TradeUpCalculator/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Tools/TradeUpCalculator/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.ToolsTradeUpCalculator.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/TradeUpCalculator/`, `site/tests/VirtualEconomyIndex.EndToEnd/Tools/TradeUpCalculatorEndToEndTests.cs`
-- Read first: `docs/02-product-specification.md` sections 2.2, 3.16 and 5.6; `docs/07-data-model.md` section 7 (rows `VariantPage`, `CollectionPage`, `CalculatorPrices`); `docs/06-architecture.md` section 3.2; `docs/tasks/TLS-tools.md` section "Conventions for every TLS task"
+- Read first: `docs/02-product-specification.md` sections 2.2, 3.16 and 5.6; `docs/06-architecture.md` section 3.2; `docs/tasks/TLS-tools.md` section "Conventions for every TLS task"
 
 **Goal.** `/cs2/tools/trade-up-calculator/`: ten input rows, outcome odds, output float and exterior, expected value, profit and chance of profit.
 
 **Steps.**
 1. Create `TradeUpCalculator.cshtml` (`@page "/{gameSlug:game}/tools/trade-up-calculator/"`) and `TradeUpCalculator.cshtml.cs` (`TradeUpCalculatorModel : ToolPageModel`, `ToolSlug` = `trade-up-calculator`).
-2. Query string: `i1` to `i10`, each `{itemSlug}.{variantSlug}:{float}:{price}` (for example `ak-47-redline.field-tested:0.12:1.80`; the price part may be empty and then means the reference price), `stattrak` (`0` or `1`, default `0`; kept for the specification's format and checked against the variants), `steam-fee` (`1` applies the exact Steam fee to outcomes; default off). The form has three fields per row (variant with the `_ToolItemInput` partial of kind `variants`, float, price) named `i{n}-variant`, `i{n}-float`, `i{n}-price`; the page model accepts both the three-field form and the compact `i{n}` form and, after a valid three-field submission, answers `302` to the compact form so shared links are short.
-3. Loading: for each distinct variant call `IVariantPageQuery` (rarity, collection, StatTrak and Souvenir flags, float range); for each distinct collection of the inputs call `ICollectionPageQuery` and take the items one rarity above as candidates, with prices per exterior from `ICalculatorPricesQuery` in one call. Results are cached by the query layer. If the page needs more than 8 uncached SQL statements for 10 distinct variants, stop and report: a dedicated read model is then requested from workstream DAT.
-4. Configuration `Web.ToolsTradeUpCalculator.json`: `Tools:TradeUpCalculator:NormaliseInputFloats` (false) and `Tools:TradeUpCalculator:CovertRarityRank` (the rank of Covert in `rarities`; verify against the sample data and record it in the completion note).
+2. Query string: `i1` to `i10`, each `{itemSlug}.{variantSlug}:{float}:{price}` (for example `ak-47-redline.field-tested:0.12:1.80`; the price part may be empty and then means the reference price), `stattrak` (`0` or `1`, default `0`; kept for the specification's format and checked against the variants), `steam-fee` (`1` applies the exact Steam fee to outcomes; default off). A text in the item field may also be the exact market hash name. The form has three fields per row (variant with the `_ToolItemInput` partial of kind `variants`, float, price) named `i{n}-variant`, `i{n}-float`, `i{n}-price`; the page model accepts both the three-field form and the compact `i{n}` form and, after a valid three-field submission, answers `302` to the compact form so shared links are short.
+3. Loading: one call of `ITradeUpContractQuery` (DAT-091) with the distinct references of the ten rows gives the inputs and the candidate outcomes with their prices.
+4. Configuration `Web.ToolsTradeUpCalculator.json`: `Tools:TradeUpCalculator:NormaliseInputFloats` (false) and `Tools:TradeUpCalculator:CovertRarityName` (`Covert`). The rank of Covert is 6 in the imported catalogue and 4 in the sample data, so the page finds it by name.
 5. With no query string the page shows the empty form and, instead of a default result, the worked example as static text. Validation messages, one per `TradeUpValidationError`, shown at the top of the form in a Callout (Error) and beside the offending row: "Fill all ten rows.", "All ten items must have the same rarity.", "Use only StatTrak or only normal items.", "Souvenir items cannot be traded up.", "Covert items are not supported yet: the 2025 trade-up rule for knives and gloves is not confirmed.", "Row {n}: the float must be from {minimum} to {maximum} for this item.", "Row {n}: we do not know this item."
 6. Result: StatisticTiles Cost, Expected value, Profit, Return on investment, Chance of profit; outcome table: item (link), collection, probability (one decimal), output float (four decimals), exterior, price (`PriceDisplay`); a note when outcomes are unpriced and the expected value is not shown. The `_ToolDisclaimer` partial follows.
 7. Text in `TradeUpCalculator.resx`: title `CS2 Trade-Up Calculator: Odds, Float and Profit`; H1 `CS2 trade-up calculator`; meta description `Enter ten skins to see every possible trade-up outcome with its odds, output float and exterior, plus expected value and chance of profit.`; the worked example of section 5.6; formulas; questions: "How are trade-up odds calculated?", "How is the output float calculated?", "Can I trade up StatTrak with normal skins?", "Are Steam fees included?".
@@ -653,3 +655,57 @@ Calculators that belong to `docs/tasks/DAT-data-platform.md` and are not created
 - [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
 
 **Out of scope.** Currency price ingestion and currency pages (workstream EXP).
+
+### TLS-021 What if you had bought it?
+
+- Phase: 1
+- Size: M
+- Model: standard
+- Provides: page:tool-what-if-you-had-bought
+- Depends on: TLS-004, TLS-005, TLS-012, DAT-049, DES-071, ING-066
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Domain/Calculators/WhatIfPurchase/`, `site/tests/VirtualEconomyIndex.Domain.Tests/Calculators/WhatIfPurchase/`, `site/src/VirtualEconomyIndex.Data/Queries/Pricing/PurchaseHistoryQuery/`, `site/tests/VirtualEconomyIndex.Data.Tests/Queries/Pricing/PurchaseHistoryQuery/`, `site/src/VirtualEconomyIndex.Web/Pages/Tools/WhatIfPurchase/`, `site/src/VirtualEconomyIndex.Web/Resources/Pages/Tools/WhatIfPurchase/`, `site/src/VirtualEconomyIndex.Web/Configuration/Web.ToolsWhatIfPurchase.json`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/WhatIfPurchase/`, `site/tests/VirtualEconomyIndex.EndToEnd/Tools/WhatIfPurchaseTests.cs`, `site/tests/VirtualEconomyIndex.Web.Tests/Pages/Tools/Hub/ToolsHubWebApplicationFactory.cs`, `site/tests/VirtualEconomyIndex.Web.Tests/Components/ErrorPages/ErrorPagesTests.cs`, `docs/tasks/TLS-tools.md`, `docs/tasks/index.md`
+- Read first: `docs/01-decisions.md` decisions MON-1, DATA-3, DATA-10 and POS-5; `docs/tasks/TLS-tools.md` section "Conventions for every TLS task"
+
+**Goal.** A visitor picks an item, a day and an amount and sees what that money would be worth at the latest price, with the graph. Every answer has its own address to share. Losses are shown as clearly as gains.
+
+**Steps.**
+1. `WhatIfPurchaseCalculator`: worth = amount × latest price ÷ price on the day. Proportional, without fees.
+2. `IPurchaseHistoryQuery`: the days of `reference_price_daily` with a close, and whether each day is reconstructed (`history_basis`).
+3. The page `/{gameSlug}/tools/what-if-you-had-bought/`: a GET form with `item` (`item-slug.variant-slug`, an item slug or an item name), `date` and `amount`. Only days with a price are accepted; a message names the nearest ones. The answer says which prices are reconstructed, that selling fees are not included, and that it is no advice.
+4. Without a question the page is indexable and shows the items that rose most and fell most in the 30-day movers. With a question it is `noindex, follow` and its canonical is the bare address.
+5. The oldest day is `Tools:WhatIfPurchase:MaximumDays` back: 365, the exception of MON-1 for this tool.
+
+**Acceptance.**
+- [ ] A gain, a loss, every wrong input and a day without a price are tested, and the form works with JavaScript disabled.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx` and `dotnet test site/VirtualEconomyIndex.slnx` pass.
+
+**Out of scope.** Selling fees, whole items only, several purchases, and anything with stakes, prizes or virtual money (POS-5).
+
+## Added on 2026-12-22
+
+What was built without a task of its own, and the gaps that are known.
+
+### TLS-022 Trade-up calculator opens with a real example
+
+- Phase: 1
+- Size: S
+- Model: standard
+- Provides: feature:trade-up-example
+- Depends on: TLS-018
+- Locks: none
+- Owned paths: `site/src/VirtualEconomyIndex.Web/Pages/Tools/TradeUpCalculator/TradeUpExampleOptions.cs`, `site/src/VirtualEconomyIndex.Web/Pages/Tools/TradeUpCalculator/_TradeUpWorkedExample.cshtml`
+- Read first: task TLS-018
+
+**Goal.** Added 2026-12-22 (project manager), after it was built. A visitor sees a finished trade-up with pictures before typing anything, and fills in one row instead of ten.
+
+**Steps.**
+1. The page shows the first example from the settings that has a price for everything.
+2. An empty row takes the values of the row above; a name without its exterior takes the one of its float.
+
+**Acceptance.**
+- [ ] Without an example that can be priced the form is empty.
+- [ ] A mistake that fills several rows is named once.
+- [ ] `dotnet build site/VirtualEconomyIndex.slnx -warnaserror` and `dotnet test site/VirtualEconomyIndex.slnx --filter "Category!=EndToEnd"` pass.
+
+**Out of scope.** Suggesting profitable trade-ups.

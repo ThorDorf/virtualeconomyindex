@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
+using VirtualEconomyIndex.Api.Keys;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Head;
@@ -34,6 +36,7 @@ public sealed class IndexModel : PublicPageModel
     private readonly IOptions<OwnerStatusOptions> options;
     private readonly IOptions<JobRunnerOptions> jobRunnerOptions;
     private readonly IOptions<RateLimitingOptions> rateLimitingOptions;
+    private readonly IOptions<ApiKeyOptions> keyOptions;
     private readonly IStringLocalizer<IndexModel> text;
 
     public IndexModel(
@@ -44,6 +47,7 @@ public sealed class IndexModel : PublicPageModel
         IOptions<OwnerStatusOptions> options,
         IOptions<JobRunnerOptions> jobRunnerOptions,
         IOptions<RateLimitingOptions> rateLimitingOptions,
+        IOptions<ApiKeyOptions> keyOptions,
         IStringLocalizer<IndexModel> text)
     {
         this.reader = reader;
@@ -53,8 +57,14 @@ public sealed class IndexModel : PublicPageModel
         this.options = options;
         this.jobRunnerOptions = jobRunnerOptions;
         this.rateLimitingOptions = rateLimitingOptions;
+        this.keyOptions = keyOptions;
         this.text = text;
     }
+
+    public ApiKeyOptions KeyLimits => keyOptions.Value;
+
+    /// <summary>The number of days the page views and the clicks cover.</summary>
+    public int PageViewDays => options.Value.PageViewDays;
 
     /// <summary>True when the request carries a valid <c>owner-key</c> cookie and <see cref="Report"/> is filled.</summary>
     public bool IsSignedIn { get; private set; }
@@ -101,6 +111,7 @@ public sealed class IndexModel : PublicPageModel
             return Page();
         }
 
+        OwnVisitCookie.Set(Response);
         await LoadReportAsync(cancellationToken);
         return Page();
     }
@@ -160,6 +171,9 @@ public sealed class IndexModel : PublicPageModel
     public string FormatDate(DateOnly date) => date.ToString("O", CultureInfo.InvariantCulture);
 
     public string FormatNumber(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
+
+    public string FormatRatio(double? value) =>
+        value is { } ratio ? ratio.ToString("0.0", CultureInfo.InvariantCulture) : text["NotAvailable"].Value;
 
     public string FormatPercent(double? value) =>
         value is { } percent ? Format("PercentFormat", percent) : text["NotAvailable"].Value;

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Composition.MemoryLimit;
 
 namespace VirtualEconomyIndex.Data.Queries;
 
@@ -18,10 +19,14 @@ public static class QueryInfrastructureServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
-        services.AddHybridCache();
+        // The cache writes each result as JSON to know its size, and logs an error for one above this limit.
+        services.AddHybridCache(options =>
+            options.MaximumPayloadBytes = configuration.GetValue("Caching:MaximumQueryResultBytes", options.MaximumPayloadBytes));
+        services.AddMemoryLimit(configuration);
         services.TryAddSingleton<ICachedQuery>(serviceProvider => new CachedQuery(
             serviceProvider.GetRequiredService<HybridCache>(),
-            configuration));
+            configuration,
+            serviceProvider.GetRequiredService<MemoryLimiter>()));
         services.TryAddSingleton(TimeProvider.System);
 
         if (!services.Any(descriptor => descriptor.ServiceType == typeof(IValidateOptions<FreshnessOptions>)))

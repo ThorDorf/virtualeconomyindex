@@ -8,6 +8,7 @@
   "ContainerValuation": {
     "MaximumCloseAgeDays": 7,
     "MinimumPricedSharePercent": 90,
-    "DefaultKeyPrice": 2.49
+    "MinimumPricedSharePercentPerRarity": 50,
+    "KeyPrice": 2.49
   }
 }

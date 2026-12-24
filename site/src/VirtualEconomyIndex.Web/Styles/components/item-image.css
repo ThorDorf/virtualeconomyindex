@@ -37,6 +37,32 @@
   aspect-ratio: 4 / 3;
 }
 
+/* A picture of 96 by 96 pixels, enlarged without blur. */
+.item-image--pixels:not(.item-image--64) {
+  image-rendering: pixelated;
+}
+
+/*
+  The one rule for a small picture on a large stage: the class "item-image--sharp" shows a source of 50 to 110 pixels at one and a
+  half times its own size, and no larger. What room is left belongs to the name, the price and the graph.
+*/
+img.item-image--sharp[class]:is(.item-image--pixels, .item-image--small) {
+  flex: none;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-width: 100%;
+  max-height: none;
+  zoom: 1.5;
+}
+
+/* A painting of about 100 pixels blurs when it fills a stage. */
+@media (width >= 48rem) {
+  .item-image--small.item-stage__image {
+    scale: 0.6;
+  }
+}
+
 picture.item-image > img {
   display: block;
   width: 100%;
@@ -44,14 +70,8 @@ picture.item-image > img {
   object-fit: contain;
 }
 
-.item-image--missing {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-ink-disabled);
+/* The picture of a real card has square corners where the card is round; the mask lies on the picture as "contain" lays it in the box. */
+.item-image--card {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 488 680'%3E%3Crect width='488' height='680' rx='32'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.item-image__icon {
-  width: 24px;
-  height: 24px;
-}

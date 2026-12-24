@@ -1,4 +1,7 @@
+using System.Globalization;
 using System.Text;
+using System.Text.Json;
+using Microsoft.Extensions.Options;
 using MySqlConnector;
 
 namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
@@ -7,7 +10,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 /// <see cref="IReferencePriceStore"/> with parameterised statements through the singleton <see cref="MySqlDataSource"/>
 /// (rule 4). The statement texts hold only column names and parameter names; every value is a parameter.
 /// </summary>
-internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferencePriceStore
+internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<ReferencePriceJobOptions> options) : IReferencePriceStore
 {
     private const string AllVariantsStatement = """
         SELECT DISTINCT summary.variant_identifier
@@ -29,7 +32,8 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
     /// <summary>Step 3 of ING-030 (PROD-2: the Steam Community Market counts whenever it is displayed).</summary>
     private const string EligibleAsksStatement = """
         SELECT summary.variant_identifier, summary.marketplace_identifier, summary.lowest_price, summary.quantity,
-            summary.highest_buy_order_price, summary.last_seen_at_utc
+            summary.highest_buy_order_price, summary.last_seen_at_utc, marketplace.marketplace_type = 'InGameExchange',
+            FIND_IN_SET(marketplace.slug, @sharedOfferSlugs) > 0
         FROM marketplace_listing_summaries AS summary
         INNER JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier
         WHERE summary.variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
@@ -38,9 +42,15 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
             AND summary.lowest_price IS NOT NULL
             AND (summary.quantity IS NULL OR summary.quantity >= 1)
             AND summary.last_seen_at_utc >= @oldestSeenAtUtc
+            AND (summary.reported_at_utc IS NULL OR summary.reported_at_utc >= @oldestReportedAtUtc)
         ORDER BY summary.variant_identifier, summary.marketplace_identifier
         """;
 
+    /// <summary>
+    /// Leaves out the variants that a game's own exchange prices: there is one official price and no single false listing, so a rise
+    /// to more than the outlier factor is real, and no second marketplace could ever confirm it. The games of
+    /// <see cref="ReferencePriceJobOptions.GamesComparedWithDailyClose"/> are kept: their prices are single offers of players.
+    /// </summary>
     private const string PreviousDailyClosesStatement = """
         SELECT daily.variant_identifier, daily.close_price
         FROM reference_price_daily AS daily
@@ -50,8 +60,111 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
             WHERE candidate.variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
                 AND candidate.price_date < @beforeDate
                 AND candidate.close_price > 0
+                AND (NOT EXISTS (
+                    SELECT 1 FROM marketplace_listing_summaries AS summary
+                    INNER JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier
+                    WHERE summary.variant_identifier = candidate.variant_identifier AND marketplace.marketplace_type = 'InGameExchange')
+                  OR EXISTS (
+                    SELECT 1 FROM item_variants AS variant
+                    INNER JOIN games AS game ON game.identifier = variant.game_identifier
+                    WHERE variant.identifier = candidate.variant_identifier AND FIND_IN_SET(game.slug, @comparedGameSlugs) > 0))
             GROUP BY candidate.variant_identifier
         ) AS newest ON newest.variant_identifier = daily.variant_identifier AND newest.price_date = daily.price_date
+        """;
+
+    /// <summary>
+    /// What the items of <see cref="ReferencePriceJobOptions.GamesComparedWithDailyClose"/> were lately sold for, from the imported trades.
+    /// An item is checked from its first price on, and one that really became dearer is not held back for good.
+    /// </summary>
+    private const string RecentTradePricesStatement = """
+        SELECT trades.variant_identifier, AVG(trades.price_amount)
+        FROM games AS game
+        STRAIGHT_JOIN item_variants AS variant ON variant.game_identifier = game.identifier
+        STRAIGHT_JOIN source_price_daily AS trades ON trades.variant_identifier = variant.identifier
+        WHERE variant.identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
+            AND trades.price_date BETWEEN @tradesSince AND @beforeDate
+            AND trades.price_amount > 0
+            AND FIND_IN_SET(game.slug, @comparedGameSlugs) > 0
+        GROUP BY trades.variant_identifier
+        """;
+
+    /// <summary>The <c>job_state</c> row with the version of the price rule. It is not a job, so the runner never runs or changes it.</summary>
+    private const string RuleVersionName = "ReferencePriceRule";
+
+    /// <summary>Always read first: with old statistics MySQL would otherwise read every price there is, for each batch.</summary>
+    private const string CorrectedVariants = "JSON_TABLE(@corrected, '$[*]' COLUMNS (identifier INT PATH '$[0]', highest_price DECIMAL(18,4) PATH '$[1]', starts_wrong INT PATH '$[2]')) AS corrected";
+
+    /// <summary>
+    /// When the rule that made the wrong prices was replaced: the last completed first run of a rule. Later prices are the market's and stay, however much
+    /// they fell since.
+    /// </summary>
+    private const string WrongRuleEndedAt = "COALESCE((SELECT updated_at_utc FROM job_state WHERE job_name = '" + RuleVersionName + "'), @nowUtc)";
+
+    /// <summary>
+    /// The items whose first own close is wrong. Every earlier day is an imported price that was scaled to that close, so it is wrong by as much.
+    /// </summary>
+    private const string StartsWrongStatement = "SELECT corrected.identifier FROM " + CorrectedVariants + """
+
+        STRAIGHT_JOIN reference_price_daily AS daily FORCE INDEX (PRIMARY) ON daily.variant_identifier = corrected.identifier
+            AND daily.price_date = (SELECT MIN(own.price_date) FROM reference_price_daily AS own
+                WHERE own.variant_identifier = corrected.identifier AND own.history_basis = 'Archive')
+            AND daily.close_price > corrected.highest_price AND daily.price_date <= 
+        """ + WrongRuleEndedAt;
+
+    private const string HourlyToRemove = CorrectedVariants + """
+
+        STRAIGHT_JOIN reference_price_hourly AS hourly FORCE INDEX (PRIMARY) ON hourly.variant_identifier = corrected.identifier
+            AND hourly.price > corrected.highest_price AND hourly.bucket_start_utc <= 
+        """ + WrongRuleEndedAt;
+
+    /// <summary>Our own days until the rule was replaced.</summary>
+    private const string OwnDays = CorrectedVariants + """
+
+        STRAIGHT_JOIN reference_price_daily AS daily FORCE INDEX (PRIMARY) ON daily.variant_identifier = corrected.identifier
+            AND (daily.history_basis = 'Archive' AND daily.price_date <= 
+        """ + WrongRuleEndedAt;
+
+    /// <summary>The own days with a wrong close, and the days that were scaled to one: HistoryBackcastJob writes those again to the first right close.</summary>
+    private const string DailyToRemove = OwnDays + """
+         AND daily.close_price > corrected.highest_price OR daily.history_basis <> 'Archive' AND corrected.starts_wrong = 1)
+        """;
+
+    /// <summary>The own days with a right close that also saw a wrong price: they stay, without that price.</summary>
+    private const string DailyToTrim = OwnDays + """
+         AND daily.close_price <= corrected.highest_price AND (daily.high_price > corrected.highest_price OR daily.open_price > corrected.highest_price))
+        """;
+
+    private const string TrimStatement = "UPDATE " + DailyToTrim + """
+
+        SET daily.high_price = IF(daily.high_price > corrected.highest_price,
+                GREATEST(daily.close_price, IF(daily.open_price > corrected.highest_price, daily.close_price, COALESCE(daily.open_price, daily.close_price))), daily.high_price),
+            daily.open_price = IF(daily.open_price > corrected.highest_price, daily.close_price, daily.open_price)
+        """;
+
+    private const string CopyDaily = """
+        INSERT INTO reference_price_daily_before_rule_2 (removed_at_utc, variant_identifier, price_date, open_price, high_price, low_price, close_price,
+            marketplace_count, total_quantity, listed_value, history_basis)
+        SELECT @nowUtc, daily.variant_identifier, daily.price_date, daily.open_price, daily.high_price, daily.low_price, daily.close_price,
+            daily.marketplace_count, daily.total_quantity, daily.listed_value, daily.history_basis
+        FROM 
+        """;
+
+    /// <summary>Each copy and the change it belongs to.</summary>
+    private static readonly (string Copy, string Change)[] RemovalStatements =
+    [
+        ("""
+        INSERT INTO reference_price_hourly_before_rule_2 (removed_at_utc, variant_identifier, bucket_start_utc, price, marketplace_count, total_quantity)
+        SELECT @nowUtc, hourly.variant_identifier, hourly.bucket_start_utc, hourly.price, hourly.marketplace_count, hourly.total_quantity
+        FROM 
+        """ + HourlyToRemove, "DELETE hourly FROM " + HourlyToRemove),
+        (CopyDaily + DailyToRemove, "DELETE daily FROM " + DailyToRemove),
+        (CopyDaily + DailyToTrim, TrimStatement),
+    ];
+
+    private const string WriteRuleVersionStatement = """
+        INSERT INTO job_state (job_name, saved_state, has_pending_work, consecutive_failure_count, created_at_utc, updated_at_utc)
+        VALUES (@jobName, @version, 0, 0, @nowUtc, @nowUtc)
+        ON DUPLICATE KEY UPDATE saved_state = @version, updated_at_utc = @nowUtc
         """;
 
     private const string UpsertPrefix = """
@@ -142,6 +255,8 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
         command.Parameters.AddWithValue("@firstVariantIdentifier", firstVariantIdentifier);
         command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
         command.Parameters.AddWithValue("@oldestSeenAtUtc", oldestSeenAtUtc);
+        command.Parameters.AddWithValue("@sharedOfferSlugs", string.Join(',', options.Value.MarketplacesWithSharedOffers));
+        command.Parameters.AddWithValue("@oldestReportedAtUtc", oldestSeenAtUtc.AddMinutes(options.Value.MaximumAgeMinutes - options.Value.MaximumReportAgeMinutes));
 
         var rows = new List<ReferencePriceAskRow>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
@@ -153,7 +268,9 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
                 reader.GetDecimal(2),
                 reader.IsDBNull(3) ? null : reader.GetInt32(3),
                 reader.IsDBNull(4) ? null : reader.GetDecimal(4),
-                DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc)));
+                DateTime.SpecifyKind(reader.GetDateTime(5), DateTimeKind.Utc),
+                reader.GetInt32(6) == 1,
+                reader.GetInt32(7) == 1));
         }
 
         return rows;
@@ -171,15 +288,108 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource) : IReferen
         command.Parameters.AddWithValue("@firstVariantIdentifier", firstVariantIdentifier);
         command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
         command.Parameters.AddWithValue("@beforeDate", beforeDate.ToDateTime(TimeOnly.MinValue));
+        command.Parameters.AddWithValue("@tradesSince", beforeDate.AddDays(-options.Value.RecentTradeDays).ToDateTime(TimeOnly.MinValue));
+        command.Parameters.AddWithValue("@comparedGameSlugs", string.Join(',', options.Value.GamesComparedWithDailyClose));
 
         var closes = new Dictionary<int, decimal>();
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        await ReadHighestAsync(command, closes, cancellationToken).ConfigureAwait(false);
+        if (options.Value.GamesComparedWithDailyClose.Count > 0)
         {
-            closes[reader.GetInt32(0)] = reader.GetDecimal(1);
+            command.CommandText = RecentTradePricesStatement;
+            await ReadHighestAsync(command, closes, cancellationToken).ConfigureAwait(false);
         }
 
         return closes;
+    }
+
+    private static async Task ReadHighestAsync(MySqlCommand command, Dictionary<int, decimal> prices, CancellationToken cancellationToken)
+    {
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var variant = reader.GetInt32(0);
+            prices[variant] = Math.Max(reader.GetDecimal(1), prices.GetValueOrDefault(variant));
+        }
+    }
+
+    public async Task RemoveOwnPricesAsync(IReadOnlyDictionary<int, decimal> highestPrices, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(highestPrices);
+        if (highestPrices.Count == 0)
+        {
+            return;
+        }
+
+        var startsWrong = new HashSet<int>();
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = StartsWrongStatement;
+            command.Parameters.AddWithValue("@corrected", Serialize());
+            command.Parameters.AddWithValue("@nowUtc", nowUtc);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                startsWrong.Add(reader.GetInt32(0));
+            }
+        }
+
+        var variants = Serialize();
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var (copy, change) in RemovalStatements)
+        {
+            var copiedCount = await ExecuteAsync(copy).ConfigureAwait(false);
+            var changedCount = await ExecuteAsync(change).ConfigureAwait(false);
+            if (copiedCount != changedCount)
+            {
+                // The transaction is not committed, so nothing is changed.
+                throw new InvalidOperationException(string.Create(
+                    CultureInfo.InvariantCulture, $"Copied {copiedCount} earlier prices but would change {changedCount}: nothing was changed."));
+            }
+        }
+
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+
+        string Serialize() => JsonSerializer.Serialize(highestPrices.Select(pair => new object[]
+        {
+            pair.Key,
+            pair.Value,
+            startsWrong.Contains(pair.Key) ? 1 : 0,
+        }));
+
+        async Task<int> ExecuteAsync(string statement)
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+#pragma warning disable CA2100 // One of the constant statements above.
+            command.CommandText = statement;
+#pragma warning restore CA2100
+            command.Parameters.AddWithValue("@corrected", variants);
+            command.Parameters.AddWithValue("@nowUtc", nowUtc);
+            return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    public async Task<int> ReadRuleVersionAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT saved_state FROM job_state WHERE job_name = @jobName AND saved_state IS NOT NULL";
+        command.Parameters.AddWithValue("@jobName", RuleVersionName);
+        return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is string version
+            ? int.Parse(version, CultureInfo.InvariantCulture)
+            : 0;
+    }
+
+    public async Task WriteRuleVersionAsync(int version, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = WriteRuleVersionStatement;
+        command.Parameters.AddWithValue("@jobName", RuleVersionName);
+        command.Parameters.AddWithValue("@version", version.ToString(CultureInfo.InvariantCulture));
+        command.Parameters.AddWithValue("@nowUtc", nowUtc);
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task UpsertAsync(IReadOnlyList<ReferencePriceRow> rows, CancellationToken cancellationToken)

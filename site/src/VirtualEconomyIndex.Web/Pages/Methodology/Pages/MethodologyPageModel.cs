@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport;
@@ -17,8 +18,6 @@ namespace VirtualEconomyIndex.Web.Pages.Methodology.Pages;
 [OutputCache(PolicyName = OutputCachePolicyNames.Editorial)]
 public sealed class MethodologyPageModel : EditorialPageModel
 {
-    private const string ArticleOpenGraphType = "article";
-
     /// <summary>The URL slug of the only game whose tools exist (decisions section 5); a file for all games has no single tool folder.</summary>
     private const string Cs2GameSlug = "cs2";
 
@@ -26,29 +25,33 @@ public sealed class MethodologyPageModel : EditorialPageModel
     private readonly IWebPageNodeBuilder webPageNodeBuilder;
     private readonly IArticleNodeBuilder? articleNodeBuilder;
     private readonly IStringLocalizer<MethodologyPageModel> text;
+    private readonly IOptions<ContentOptions> contentOptions;
 
     public MethodologyPageModel(
         IContentDocumentService contentDocumentService,
         IPagePatternBuilder pagePatternBuilder,
         IWebPageNodeBuilder webPageNodeBuilder,
         IStringLocalizer<MethodologyPageModel> text,
+        IOptions<ContentOptions> contentOptions,
         IArticleNodeBuilder? articleNodeBuilder = null)
         : base(contentDocumentService, pagePatternBuilder)
     {
         ArgumentNullException.ThrowIfNull(pagePatternBuilder);
         ArgumentNullException.ThrowIfNull(webPageNodeBuilder);
         ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(contentOptions);
 
         this.pagePatternBuilder = pagePatternBuilder;
         this.webPageNodeBuilder = webPageNodeBuilder;
         this.articleNodeBuilder = articleNodeBuilder;
         this.text = text;
+        this.contentOptions = contentOptions;
     }
 
     /// <summary>The trail of the visible breadcrumb: Home, Methodology, the metric.</summary>
     public IReadOnlyList<BreadcrumbEntry> Trail => Metadata.Breadcrumb;
 
-    /// <summary>The H1: <c>How {metric} is calculated</c> (playbook section 3.2).</summary>
+    /// <summary>The H1: <c>How {metric} is calculated</c> (playbook section 3.2), or the title of a page that is not about one metric.</summary>
     public string Heading { get; private set; } = string.Empty;
 
     /// <summary>The metric's name: the front matter title without its trailing <c>: methodology</c>.</summary>
@@ -80,12 +83,17 @@ public sealed class MethodologyPageModel : EditorialPageModel
             ["metric"] = MetricName,
             ["summary"] = frontMatter.Description,
         };
-        Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.Methodology, values);
+        // Some pages explain rules instead of one metric. The title of such a file has no ": methodology" and is used as it is.
+        var isMetric = MetricName.Length < frontMatter.Title.Length;
+        Metadata.Title = isMetric
+            ? pagePatternBuilder.BuildTitle(PagePatternType.Methodology, values)
+            : pagePatternBuilder.FinishHandWrittenTitle(frontMatter.Title);
         Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.Methodology, values);
-        Metadata.OpenGraph.Type = ArticleOpenGraphType;
-        Heading = pagePatternBuilder.BuildHeading(
-            PagePatternType.Methodology,
-            new Dictionary<string, string> { ["metric"] = LowerCaseFirstWord(MetricName), ["summary"] = frontMatter.Description });
+        Heading = isMetric
+            ? pagePatternBuilder.BuildHeading(
+                PagePatternType.Methodology,
+                new Dictionary<string, string> { ["metric"] = LowerCaseFirstWord(MetricName), ["summary"] = frontMatter.Description })
+            : frontMatter.Title;
 
         LastUpdated = DateOnly.FromDateTime(Document.ModifiedAtUtc);
         Changelog = frontMatter.Changelog;
@@ -144,7 +152,7 @@ public sealed class MethodologyPageModel : EditorialPageModel
         return char.ToLowerInvariant(name[0]) + name[1..];
     }
 
-    private static List<RelatedLink> BuildRelatedLinks(ContentFrontMatter frontMatter)
+    private List<RelatedLink> BuildRelatedLinks(ContentFrontMatter frontMatter)
     {
         var gameSlug = frontMatter.Game == ContentGame.Cs2 ? Cs2GameSlug : null;
         var links = frontMatter.RelatedTerms
@@ -155,6 +163,7 @@ public sealed class MethodologyPageModel : EditorialPageModel
             links.AddRange(frontMatter.RelatedTools.Select(slug => new RelatedLink(slug.Replace('-', ' '), MethodologyPaths.Tool(gameSlug, slug))));
         }
 
+        links.RemoveAll(link => contentOptions.Value.IsUnpublished(link.Path));
         return links;
     }
 }

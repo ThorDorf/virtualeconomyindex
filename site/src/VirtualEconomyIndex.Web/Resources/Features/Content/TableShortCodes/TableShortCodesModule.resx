@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="MarketplaceFeesCaption" xml:space="preserve"><value>Fees of every marketplace the site shows</value></data>
+  <data name="MarketplaceFeesSource" xml:space="preserve"><value>Source: the fee page of each marketplace. Last fee check: {0}. A fee nobody has checked yet reads “Not confirmed”.</value></data>
+  <data name="MarketplacePriceLevelsCaption" xml:space="preserve"><value>Counter-Strike 2 items priced and lowest prices by marketplace</value></data>
+  <data name="MarketplacePriceLevelsSource" xml:space="preserve"><value>Source: the lowest asks collected by this site. Last collected {0}.</value></data>
+  <data name="CaseReturnsCaption" xml:space="preserve"><value>Expected value and return on investment by case</value></data>
+  <data name="CaseReturnsSource" xml:space="preserve"><value>Source: this site’s case valuation, from the official odds and current reference prices. Calculated {0}.</value></data>
+  <data name="CasePricesCaption" xml:space="preserve"><value>Case prices</value></data>
+  <data name="ReferencePriceSource" xml:space="preserve"><value>Source: this site’s reference price across marketplaces. Last updated {0}.</value></data>
+  <data name="GainersCaption" xml:space="preserve"><value>Largest price rises over {0}</value></data>
+  <data name="LosersCaption" xml:space="preserve"><value>Largest price falls over {0}</value></data>
+  <data name="SinceUpdateCaption" xml:space="preserve"><value>Largest price changes since the update</value></data>
+  <data name="ColumnPriceBefore" xml:space="preserve"><value>On the day of the update</value></data>
+  <data name="Window24h" xml:space="preserve"><value>24 hours</value></data>
+  <data name="Window7d" xml:space="preserve"><value>7 days</value></data>
+  <data name="Window30d" xml:space="preserve"><value>30 days</value></data>
+  <data name="IndexConstituentsCaption" xml:space="preserve"><value>Largest constituents of {0}</value></data>
+  <data name="VariantPricesCaption" xml:space="preserve"><value>Prices of every variant of {0}</value></data>
+  <data name="DataSourcesCaption" xml:space="preserve"><value>Marketplaces that sell for money</value></data>
+  <data name="GameSourcesCaption" xml:space="preserve"><value>Sources of the other games</value></data>
+  <data name="GameSourcesNote" xml:space="preserve"><value>Each game&apos;s page names its source beside the prices.</value></data>
+  <data name="ColumnGame" xml:space="preserve"><value>Game</value></data>
+  <data name="DataSourcesSource" xml:space="preserve"><value>Prices last collected {0}.</value></data>
+  <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="NotConfirmed" xml:space="preserve"><value>Not confirmed</value></data>
+  <data name="ColumnMarketplace" xml:space="preserve"><value>Marketplace</value></data>
+  <data name="ColumnSellerFee" xml:space="preserve"><value>Seller fee</value></data>
+  <data name="ColumnBuyerFee" xml:space="preserve"><value>Buyer fee</value></data>
+  <data name="ColumnDepositFee" xml:space="preserve"><value>Deposit fee</value></data>
+  <data name="ColumnWithdrawalFee" xml:space="preserve"><value>Withdrawal fee</value></data>
+  <data name="ColumnCheckedOn" xml:space="preserve"><value>Checked on</value></data>
+  <data name="ColumnItemsPriced" xml:space="preserve"><value>Items priced</value></data>
+  <data name="ColumnCheapestCount" xml:space="preserve"><value>Items it has cheapest</value></data>
+  <data name="ColumnCheapestShare" xml:space="preserve"><value>Share it has cheapest</value></data>
+  <data name="ColumnCase" xml:space="preserve"><value>Case</value></data>
+  <data name="ColumnExpectedValue" xml:space="preserve"><value>Expected value</value></data>
+  <data name="ColumnOpeningCost" xml:space="preserve"><value>Cost to open</value></data>
+  <data name="ColumnReturnOnInvestment" xml:space="preserve"><value>Return on investment</value></data>
+  <data name="ColumnReferencePrice" xml:space="preserve"><value>Reference price</value></data>
+  <data name="ColumnLowestPrice" xml:space="preserve"><value>Lowest price</value></data>
+  <data name="ColumnChange7Days" xml:space="preserve"><value>7 days</value></data>
+  <data name="ColumnChange30Days" xml:space="preserve"><value>30 days</value></data>
+  <data name="ColumnChange24Hours" xml:space="preserve"><value>24 hours</value></data>
+  <data name="ColumnChange" xml:space="preserve"><value>Change</value></data>
+  <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>
+  <data name="ColumnWeight" xml:space="preserve"><value>Weight</value></data>
+  <data name="ColumnVariant" xml:space="preserve"><value>Variant</value></data>
+  <data name="ColumnMarketplaceCount" xml:space="preserve"><value>Marketplaces</value></data>
+  <data name="ColumnSource" xml:space="preserve"><value>Source</value></data>
+  <data name="ColumnTaken" xml:space="preserve"><value>What we take</value></data>
+  <data name="ColumnFrequency" xml:space="preserve"><value>How often</value></data>
+  <data name="ColumnAttribution" xml:space="preserve"><value>Attribution</value></data>
+  <data name="ColumnTermsReadOn" xml:space="preserve"><value>Terms read on</value></data>
+  <data name="CheapestCaption" xml:space="preserve"><value>Lowest prices of all items</value></data>
+  <data name="CheapestCategoryCaption" xml:space="preserve"><value>{0}: the lowest prices</value></data>
+  <data name="MostExpensiveCaption" xml:space="preserve"><value>Highest prices of all items</value></data>
+  <data name="MostExpensiveNamedCaption" xml:space="preserve"><value>Every version we follow, the most expensive first</value></data>
+  <data name="MostExpensiveCategoryCaption" xml:space="preserve"><value>{0}: the highest prices</value></data>
+  <data name="SingleSourcePriceSource" xml:space="preserve"><value>Prices last updated {0}.</value></data>
+  <data name="PriceRankingSource" xml:space="preserve"><value>Ranked by this site’s reference price, only items sold on several marketplaces. The lowest price is before buyer fees. Last updated {0}.</value></data>
+  <data name="ColumnAskedOn" xml:space="preserve"><value>Where</value></data>
+  <data name="StatTrakPremiumCaption" xml:space="preserve"><value>Where StatTrak adds the most to the price</value></data>
+  <data name="StatTrakCheaperCaption" xml:space="preserve"><value>Skins that cost less with StatTrak</value></data>
+  <data name="StatTrakByPriceCaption" xml:space="preserve"><value>What StatTrak adds, by price of the skin</value></data>
+  <data name="ColumnPriceWithoutStatTrak" xml:space="preserve"><value>Price without StatTrak</value></data>
+  <data name="ColumnPriceWithStatTrak" xml:space="preserve"><value>With StatTrak</value></data>
+  <data name="ColumnDifference" xml:space="preserve"><value>Difference</value></data>
+  <data name="ColumnTypicalDifference" xml:space="preserve"><value>Typical difference</value></data>
+  <data name="ColumnCheaperWithStatTrak" xml:space="preserve"><value>Cheaper with StatTrak</value></data>
+  <data name="ColumnSkinsCompared" xml:space="preserve"><value>Prices compared</value></data>
+  <data name="PriceStepAll" xml:space="preserve"><value>All prices</value></data>
+  <data name="PriceStepUnder" xml:space="preserve"><value>Under {0}</value></data>
+  <data name="PriceStepBetween" xml:space="preserve"><value>{0} to {1}</value></data>
+  <data name="PriceStepFrom" xml:space="preserve"><value>{0} and more</value></data>
+  <data name="TrainingCostsCaption" xml:space="preserve"><value>Cost of level 99 by method</value></data>
+  <data name="ColumnMethod" xml:space="preserve"><value>Method</value></data>
+  <data name="ColumnCostOfHighestLevel" xml:space="preserve"><value>Cost of level 99</value></data>
+  <data name="ColumnWhatItTakes" xml:space="preserve"><value>What it takes</value></data>
+  <data name="SkillCostsCaption" xml:space="preserve"><value>Cost of level 99 by skill</value></data>
+  <data name="ColumnSkill" xml:space="preserve"><value>Skill</value></data>
+  <data name="ColumnCheapestMethod" xml:space="preserve"><value>Cheapest method</value></data>
+  <data name="SkillCostsSource" xml:space="preserve"><value>Source: Grand Exchange prices, from level 1 to 99 with one method. How each figure is made is on the page of the skill.</value></data>
+  <data name="HighAlchemyCaption" xml:space="preserve"><value>High Level Alchemy: what earns the most</value></data>
+  <data name="ColumnProfitPerCast" xml:space="preserve"><value>Profit per cast</value></data>
+  <data name="ColumnProfitPerBuyLimit" xml:space="preserve"><value>Profit per buy limit</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="ColumnAlchemyValue" xml:space="preserve"><value>Coins from the spell</value></data>
+  <data name="ColumnBuyLimit" xml:space="preserve"><value>Buy limit</value></data>
+  <data name="HighAlchemySource" xml:space="preserve"><value>Source: Grand Exchange prices, with one {0} per cast at {1}. Items that trade less in a day than one buy limit are left out. Last updated {2}.</value></data>
+</root>

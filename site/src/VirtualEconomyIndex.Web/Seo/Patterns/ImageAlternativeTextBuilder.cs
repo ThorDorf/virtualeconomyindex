@@ -19,7 +19,7 @@ public sealed class ImageAlternativeTextBuilder : IImageAlternativeTextBuilder
     public string ForItem(string itemName, string gameName, string? variantName = null)
     {
         return string.IsNullOrWhiteSpace(variantName)
-            ? Format("Item", itemName, gameName)
+            ? Format(localizer["Item." + gameName].ResourceNotFound ? "Item" : "Item." + gameName, itemName, gameName)
             : Format("ItemWithVariant", itemName, gameName, variantName);
     }
 

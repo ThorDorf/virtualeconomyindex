@@ -1,0 +1,28 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@addTagHelper *, VirtualEconomyIndex.Web
+@using VirtualEconomyIndex.Web.Components.TagHelpers
+@model VirtualEconomyIndex.Web.Components.GamesMenu.GamesMenuViewModel
+<require-script name="menu" />
+<details class="games-menu" data-enhance="menu">
+  <summary class="games-menu__trigger">
+    @if (Model.CurrentGame is not null){<partial name="/Components/GamesMenu/_GameIcon.cshtml" model="Model.CurrentGame" />}
+    <span class="games-menu__current">@(Model.CurrentGame?.Name ?? Model.ChooseText)</span>
+    <span class="games-menu__others">@foreach (var game in Model.Peeking){<partial name="/Components/GamesMenu/_GameIcon.cshtml" model="game" />}</span>
+    @if (Model.CurrentGame is not null){<span class="games-menu__count">@Model.MoreText</span>}
+    <icon name="@IconNames.ChevronDown" size="20" />
+  </summary>
+  <div class="games-menu__panel">
+    @if (Model.Games.Count > 0)
+    {
+        <nav aria-label="@Model.GamesLabel">
+          <ul class="games-menu__all">
+            @foreach (var game in Model.Games)
+            {
+                <li><a href="@game.SamePagePath" aria-current="@(game == Model.CurrentGame ? "true" : null)"><partial name="/Components/GamesMenu/_GameIcon.cshtml" model="game" /><span>@game.Name</span></a></li>
+            }
+          </ul>
+        </nav>
+    }
+    <a class="games-menu__home" href="@Model.AllGamesPath">@Model.AllGamesText<icon name="@IconNames.ChevronRight" size="20" /></a>
+  </div>
+</details>

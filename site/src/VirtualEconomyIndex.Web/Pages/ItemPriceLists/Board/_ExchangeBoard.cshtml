@@ -1,0 +1,54 @@
+@model VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board.ExchangeBoardContent
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.ItemPriceLists.List.ItemPriceListModel> Text
+<require-style name="exchange-board" />
+<require-script name="exchange-board" />
+<section class="page-section exchange-board" aria-labelledby="exchange-board-heading" data-enhance="exchange-board" data-ground="board" data-item-tint="@Model.Tint">
+  <h2 id="exchange-board-heading">@Model.Heading</h2>
+  <p class="exchange-board__note">@Model.Note</p>
+  <table class="exchange-board__table numeric">
+    <caption class="visually-hidden">@Text["most-traded.LinkText"]</caption>
+    <thead>
+      <tr>
+        <th scope="col">@Text["ColumnItem"]</th>
+        <th scope="col"><span class="visually-hidden">@Text["BoardColumnLine"]</span></th>
+        <th scope="col" data-sort>@Text["ColumnPrice"]</th>
+        <th scope="col" data-sort>@Text["ColumnMonth"]</th>
+        <th scope="col" data-sort class="exchange-board__wide">@Model.ChangeWindowLabel</th>
+        <th scope="col" data-sort class="exchange-board__wide">@Text["ColumnDailyVolume"]</th>
+        <th scope="col" data-sort aria-sort="descending">@Model.DailyValueLabel</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var row in Model.Rows)
+      {
+        <tr>
+          <th scope="row">
+            @if (row.UrlPath is null)
+            {
+              @row.Name
+            }
+            else
+            {
+              <a href="@row.UrlPath">@row.Name</a>
+            }
+          </th>
+          <td>
+            @if (!row.Line.IsEmpty)
+            {
+              <svg class="exchange-board__line change-figure @row.MonthChange.Style" viewBox="0 0 @row.Line.Width @row.Line.Height" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline points="@row.Line.PolylinePoints" /></svg>
+            }
+          </td>
+          <td data-value="@row.Price.SortValue"><span class="exchange-board__flap" data-previous="@row.PreviousPrice"><span>@row.Price.Text</span></span></td>
+          <td data-value="@row.MonthChange.SortValue"><span class="change-figure @row.MonthChange.Style">@row.MonthChange.Text</span></td>
+          <td data-value="@row.WindowChange.SortValue" class="exchange-board__wide"><span class="change-figure @row.WindowChange.Style">@row.WindowChange.Text</span></td>
+          <td data-value="@row.DailyVolume.SortValue" class="exchange-board__wide">@row.DailyVolume.Text</td>
+          <td data-value="@row.DailyValue.SortValue">@row.DailyValue.Text</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (Model.Link is not null)
+  {
+    <a class="item-stage__button exchange-board__link" href="@Model.Link.Url">@Model.Link.Text</a>
+  }
+</section>

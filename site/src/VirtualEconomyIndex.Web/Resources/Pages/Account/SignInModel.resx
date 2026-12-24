@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Sign in | Virtual Economy Index</value></data>
+  <data name="Heading.Account" xml:space="preserve"><value>Get an email at your price</value></data>
+  <data name="Heading.Watchlist" xml:space="preserve"><value>Your watchlist on every device</value></data>
+  <data name="Heading.DataKey" xml:space="preserve"><value>Get your free data key</value></data>
+  <data name="EmailLabel" xml:space="preserve"><value>Email address</value></data>
+  <data name="EmailInvalid" xml:space="preserve"><value>Enter an email address, for example name@example.com.</value></data>
+  <data name="Submit" xml:space="preserve"><value>Email me a sign-in link</value></data>
+  <data name="NoPassword" xml:space="preserve"><value>No password. New here? This makes your account.</value></data>
+  <data name="TooManyLinks" xml:space="preserve"><value>Too many links were sent. Use the newest one in your inbox, or try again in an hour.</value></data>
+</root>

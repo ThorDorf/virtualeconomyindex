@@ -1,0 +1,901 @@
+/*
+  The account pages. A page that asks for something is split in two: a real item on its own colour, which stays where it is from
+  the first step to the last, and beside it (below it on a phone) one question with one button. Settings are a plain list.
+*/
+
+.account-split {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  margin-inline: calc(50% - 50vw);
+}
+
+.account-split + .account-home {
+  margin-block-start: calc(var(--spacing) * 16);
+}
+
+/* The first section below brings its own distance to the footer. */
+.account-split:last-child {
+  margin-block-end: calc(var(--spacing) * -16);
+}
+
+.account-split__panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--spacing) * 5);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 5) calc(var(--spacing) * 8);
+  text-align: center;
+}
+
+:is(.account-split__panel, .account-page) h1 {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.08;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.account-split__lead {
+  margin: 0;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.account-split__panel .button.button--large {
+  width: 100%;
+  height: 56px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* The coloured half. */
+.account-scene {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  min-height: 13.5rem;
+  padding: calc(var(--spacing) * 5);
+  overflow: hidden;
+  background: var(--color-tint-stage);
+}
+
+.account-scene__name,
+.account-scene__price {
+  max-width: 50%;
+  margin: 0;
+}
+
+.account-scene__name {
+  font-size: 1.5rem;
+  line-height: 1.12;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.account-scene__name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.account-scene__kind {
+  display: block;
+  margin-block-start: calc(var(--spacing) * 1);
+  font-size: var(--text-data);
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.account-scene__price {
+  margin-block-start: calc(var(--spacing) * 2);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.account-scene__change {
+  display: block;
+  margin-block-start: calc(var(--spacing) * 1);
+  font-size: var(--text-data);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.account-scene .account-scene__image {
+  position: absolute;
+  inset-block-start: calc(var(--spacing) * 3);
+  inset-inline-end: calc(var(--spacing) * 4);
+  z-index: -1;
+  width: 46%;
+  height: 62%;
+  aspect-ratio: auto;
+  background: transparent;
+  border-radius: 0;
+  object-fit: contain;
+  overflow: visible;
+  filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.24));
+}
+
+.account-scene picture.account-scene__image > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.account-scene--without-graph:not(:has(.account-scene__email)) .account-scene__image {
+  height: calc(100% - var(--spacing) * 6);
+}
+
+.account-scene:has(.account-scene__email) .account-scene__image {
+  height: 52%;
+}
+
+.account-scene > .alert-graph {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -2;
+  height: 38%;
+}
+
+.account-scene > .alert-graph:has(.alert-graph__grip) {
+  z-index: 0;
+}
+
+/* The email that an alert sends, as a phone announces it. */
+.account-scene__email {
+  position: absolute;
+  inset: auto calc(var(--spacing) * 5) calc(var(--spacing) * 4);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  width: fit-content;
+  max-width: calc(100% - var(--spacing) * 10);
+  margin: 0;
+  box-sizing: border-box;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: calc(var(--spacing) * 4);
+  background: var(--color-canvas);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.16);
+  font-size: var(--text-data);
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.account-scene__email .icon {
+  flex: none;
+}
+
+/* No real picture: the name takes the room. */
+.account-scene:not(:has(.account-scene__image)) > :is(.account-scene__name, .account-scene__price) {
+  max-width: none;
+}
+
+.account-scene:not(:has(.account-scene__image)) > .account-scene__name {
+  font-size: clamp(2rem, 5.5vw, 5rem);
+  letter-spacing: -0.045em;
+  overflow-wrap: break-word;
+}
+
+/* On a phone everything down to the button of the form fits one screen. */
+@media (width < 56rem) {
+  /* Beside the picture the words stay short enough to stand above the line. */
+  .account-scene__name {
+    font-size: 1.25rem;
+  }
+
+  .account-scene__kind {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .account-scene__price {
+    margin-block-start: calc(var(--spacing) * 1);
+  }
+
+  .account-scene:has(+ .account-split__panel .price-ask) {
+    padding-block-start: calc(var(--spacing) * 4);
+  }
+
+  .account-scene:has(+ .account-split__panel .price-ask) {
+    min-height: 10.5rem;
+  }
+
+  .account-split__panel:has(.price-ask) {
+    justify-content: start;
+    padding-block-start: calc(var(--spacing) * 4);
+  }
+
+  .account-split__panel:has(.price-ask) h1 {
+    font-size: 1.625rem;
+  }
+
+  .account-split__panel:has(.price-ask) .account-form {
+    gap: calc(var(--spacing) * 2.5);
+  }
+
+  .account-split__panel:has(.price-ask) .form-field {
+    gap: calc(var(--spacing) * 1);
+  }
+
+  .account-split__panel:has(.price-ask) :is(.form-field__input, .button.button--large) {
+    height: 52px;
+  }
+
+  .price-ask {
+    padding-block: 0;
+  }
+}
+
+@media (width >= 56rem) {
+  .account-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    min-height: clamp(34rem, calc(100svh - 3.5rem), 52rem);
+  }
+
+  .account-split--news {
+    min-height: 34rem;
+  }
+
+  /* Without an item the question stands alone in the middle. */
+  .account-split:not(:has(.account-scene)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .account-split__panel {
+    max-width: 27rem;
+    padding-block: calc(var(--spacing) * 10);
+  }
+
+  .account-split__panel h1 {
+    font-size: 3rem;
+  }
+
+  .account-scene {
+    padding: calc(var(--spacing) * 10) calc(var(--spacing) * 10) calc(var(--spacing) * 10) max(calc(var(--spacing) * 10), calc(50vw - var(--container-page, 76rem) / 2));
+  }
+
+  .account-scene__name,
+  .account-scene__price {
+    max-width: none;
+  }
+
+  .account-scene__name {
+    font-size: 2.75rem;
+  }
+
+  .account-scene__kind {
+    font-size: 1.1875rem;
+  }
+
+  .account-scene__price {
+    margin-block-start: calc(var(--spacing) * 3);
+    font-size: 1.75rem;
+  }
+
+  .account-scene__change {
+    font-size: 1.1875rem;
+  }
+
+  .account-scene .account-scene__image {
+    inset-block-start: 11.5rem;
+    inset-inline-end: 10%;
+    width: 80%;
+    height: calc(68% - 11.5rem);
+  }
+
+  .account-scene:has(.account-scene__email) .account-scene__image {
+    height: calc(100% - 20rem);
+  }
+
+  .account-scene--without-graph:not(:has(.account-scene__email)) .account-scene__image {
+    height: calc(100% - 14.5rem);
+  }
+
+  .account-scene > .alert-graph {
+    height: 32%;
+  }
+
+  /* The home is lower, so the picture stands beside the words. */
+  .account-split--news .account-scene:has(.account-scene__image) > :is(.account-scene__name, .account-scene__price) {
+    max-width: 48%;
+  }
+
+  .account-split--news .account-scene .account-scene__image {
+    inset-block-start: calc(var(--spacing) * 10);
+    inset-inline-end: 5%;
+    width: 46%;
+    height: 66%;
+  }
+
+  .account-scene__email {
+    inset-inline: 50% auto;
+    inset-block-end: calc(var(--spacing) * 10);
+    max-width: 80%;
+    translate: -50% 0;
+    font-size: var(--text-body);
+  }
+}
+
+/* The question. */
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+}
+
+.account-split__panel .form-field {
+  gap: calc(var(--spacing) * 2);
+  text-align: start;
+}
+
+:is(.account-split__panel, .account-page) .form-field__input {
+  height: 56px;
+  border-radius: calc(var(--spacing) * 4);
+  background: var(--color-canvas);
+  font-size: 1.125rem;
+}
+
+.account-form__hint {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+
+.account-form__error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  color: var(--color-loss);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.account-form__error .icon {
+  flex: none;
+}
+
+.account-form__switches {
+  display: grid;
+  justify-items: start;
+  text-align: start;
+}
+
+.account-page__small {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+  line-height: 1.5;
+}
+
+.account-page__small a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The price is the largest thing of the form, and a field all the same. */
+.price-ask {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.06em;
+  padding-block: calc(var(--spacing) * 1);
+  border-block-end: 2px solid var(--color-ink);
+  font-size: clamp(2rem, min(3.5rem, 13vw), 3.5rem);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  cursor: text;
+}
+
+.price-ask input {
+  field-sizing: content;
+  min-width: 2ch;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: center;
+}
+
+@supports not (field-sizing: content) {
+  .price-ask input {
+    width: 60%;
+  }
+}
+
+.price-ask:has(input[value*="0000"], input[size="9"], input[size="10"], input[size="11"], input[size="12"], input[size="13"], input[size="14"]) {
+  font-size: clamp(1.5rem, 8vw, 2.5rem);
+}
+
+.price-ask:focus-within {
+  border-color: var(--color-focus);
+}
+
+.price-ask:has([aria-invalid]) {
+  border-color: var(--color-loss);
+}
+
+/* One tap instead of a list to open: words in a row, the chosen one filled. */
+.chip-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+.chip-choice :is(a, label) {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.chip-choice :is(a[aria-current], label:has(:checked)) {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.chip-choice :is(a:focus-visible, label:has(:focus-visible)) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.chip-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip-choice--prices {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.chip-choice--prices a {
+  min-height: 44px;
+  font-size: var(--text-data);
+  letter-spacing: -0.02em;
+}
+
+.chip-choice--sizes {
+  grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr));
+}
+
+.chip-choice--sizes label {
+  min-height: 4rem;
+  font-size: var(--text-lead);
+}
+
+.alert-graph {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.alert-graph__ground {
+  fill: var(--color-tint-ground);
+}
+
+.alert-graph__line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.alert-graph__level {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.alert-graph__handle {
+  overflow: visible;
+}
+
+.alert-graph__handle circle {
+  fill: var(--color-accent);
+}
+
+.alert-graph__handle path {
+  fill: none;
+  stroke: var(--color-canvas);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A thumb's height around the level; only here does a finger drag instead of scroll. */
+.alert-graph__grip {
+  fill: transparent;
+  transform: translateY(-22px);
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+/* What to do when it does not go as planned: quiet words below the button. */
+.account-help {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.account-help p {
+  margin: 0;
+}
+
+.account-help__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 calc(var(--spacing) * 6);
+  margin: 0;
+}
+
+.account-help__actions :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.account-help__actions .account-help__delete {
+  color: var(--color-loss);
+}
+
+.account-help__actions :is(a, button):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.account-done {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--color-gain);
+  color: var(--color-canvas);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .account-done {
+    animation: account-done 500ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+}
+
+@keyframes account-done {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+/* The account home. */
+.account-home {
+  display: grid;
+  gap: calc(var(--spacing) * 14);
+}
+
+.account-home:first-child,
+.account-home:not(.account-split + *) {
+  margin-block-start: calc(var(--spacing) * 10);
+}
+
+.account-home > * {
+  min-width: 0;
+}
+
+.account-home :is(h1, h2) {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.account-home h2 {
+  margin-block-end: calc(var(--spacing) * 6);
+}
+
+.account-home h2 a {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.account-home__head {
+  text-align: center;
+}
+
+.account-home__head p {
+  margin: calc(var(--spacing) * 3) 0 0;
+  font-size: 1.1875rem;
+}
+
+/* On this page the stars show what is saved, so they never hide. */
+.account-home .item-card > .watch-star[aria-pressed] {
+  opacity: 1;
+}
+
+.account-home__foot {
+  margin: 0;
+  text-align: center;
+}
+
+.account-home__foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+
+.account-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 5) calc(var(--spacing) * 6);
+  border-radius: calc(var(--spacing) * 7);
+  background: var(--color-warning-tint);
+  font-weight: 600;
+}
+
+.account-notice > p {
+  margin: 0;
+}
+
+/* An alert: the item on its line, the price it waits for as a level across it. */
+.alert-tiles {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alert-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 15rem;
+  padding: calc(var(--spacing) * 5);
+  overflow: hidden;
+  border-radius: calc(var(--spacing) * 7);
+  background: var(--color-tint-stage);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.alert-tile--quiet :is(.alert-tile__image, .alert-graph) {
+  opacity: 0.45;
+}
+
+.alert-tile__name {
+  max-width: 52%;
+  font-size: var(--text-heading-3);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.alert-tile__kind {
+  display: block;
+  font-size: var(--text-data);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.alert-tile .alert-tile__image {
+  position: absolute;
+  inset-block-start: calc(var(--spacing) * 4);
+  inset-inline-end: calc(var(--spacing) * 4);
+  z-index: -1;
+  width: 42%;
+  height: 42%;
+  aspect-ratio: auto;
+  background: transparent;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 10px rgb(0 0 0 / 0.22));
+}
+
+.alert-tile .alert-graph {
+  position: absolute;
+  inset: auto 0 3.75rem;
+  z-index: -2;
+  height: 5rem;
+}
+
+.alert-tile__foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  box-sizing: border-box;
+  height: 3.75rem;
+  padding-inline: calc(var(--spacing) * 5);
+  background: var(--color-tint-ground);
+}
+
+.alert-tile__foot strong {
+  font-weight: 650;
+}
+
+.alert-tile:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Without a line the picture has the tile to itself. */
+.alert-tile:not(:has(.alert-graph)) .alert-tile__image {
+  height: calc(100% - 5.75rem);
+}
+
+@media (width >= 40rem) {
+  .alert-tiles:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 64rem) {
+  .alert-tiles:has(> :nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .account-home {
+    gap: calc(var(--spacing) * 20);
+  }
+
+  .account-home :is(h1, h2) {
+    font-size: 2.75rem;
+  }
+}
+
+.account-after {
+  margin-block-start: calc(var(--spacing) * 16);
+}
+
+/* Pages without an item: one narrow column. */
+.account-page {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 5);
+  max-width: 34rem;
+  margin: calc(var(--spacing) * 8) auto 0;
+}
+
+.account-page > * {
+  margin-block: 0;
+}
+
+.account-page--middle {
+  text-align: center;
+}
+
+.account-page__back a {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+  min-height: 44px;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.account-page__address {
+  margin-block-start: calc(var(--spacing) * -3);
+  color: var(--color-ink-secondary);
+  font-size: 1.1875rem;
+  overflow-wrap: anywhere;
+}
+
+/* The settings: rows in groups, as on a phone. */
+.settings-list {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+}
+
+.settings-list ul {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: calc(var(--spacing) * 5);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.settings-list li + li {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.settings-list :is(a, button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 calc(var(--spacing) * 5);
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.settings-list span {
+  color: var(--color-ink-secondary);
+  font-weight: 400;
+}
+
+.settings-list .settings-list__delete {
+  color: var(--color-loss);
+}
+
+.settings-list :is(a, button):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .settings-list :is(a, button):hover {
+    background: var(--color-raised);
+  }
+}
+
+.account-home__total {
+  margin: 0 0 calc(var(--spacing) * 6);
+  font-size: 1.1875rem;
+}

@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-23
 machine-assisted: true
 ---
 
@@ -20,7 +20,7 @@ Last changed: {{as-of}}
 
 ## Who we are
 
-virtualeconomyindex.com ("the site", "we", "us") is an independent price index for virtual items. It collects prices that marketplaces publish and shows them with their source and the time they were observed. The site is run by Virtual Economy Index, Denmark. You can reach us through the contact page at `/contact/`; the full contact details are in the last section.
+virtualeconomyindex.com ("the site", "we", "us") is a price index for virtual items. It collects prices that marketplaces publish and shows them with their source and the time they were observed. The site is run by Virtual Economy Index, Denmark. You can reach us through the contact page at `/contact/`; the full contact details are in the last section.
 
 We are not a marketplace. We do not buy, sell, hold or trade items, and we do not take part in any trade between you and another person.
 
@@ -68,9 +68,11 @@ If you break these rules, we may block your address, key or account without noti
 The site's data is a collection of prices from third parties, together with figures we calculate ourselves. These rules apply:
 
 - **Personal use.** You may read the pages and use the figures for your own purposes, free of charge.
-- **Free API and embeds.** Index values, daily closes and the open dataset of daily aggregates are free to quote and embed, with attribution to virtualeconomyindex.com and a link to the page the figure comes from, under the licence stated with the dataset (). When you show a figure, keep the source name and the time beside it.
-- **Paid plans.** What you may do with data beyond this, for example commercial use of the API, bulk export or webhooks, is set by the plan you buy and by the terms shown with it.
-- **No resale.** You may not sell, rent, sub-license or redistribute our data, or a third party's raw price list that we show, as a data product or API of your own. Third-party prices remain subject to the rights of their sources.
+- **Free API and embeds.** Index values, daily closes and the open dataset of daily aggregates are free to quote and embed, with attribution to virtualeconomyindex.com and a link to the page the figure comes from, under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). When you show a figure, keep the source name and the time beside it.
+- **Free key.** With a free key for the public API you may also use current prices in a product of your own that earns money, such as a bot, a tracker or a browser extension, with the same attribution. The rule against resale below still applies.
+- **Launch limits.** How many requests are free, with and without a key, and what a free key may be used for are launch terms. They can become smaller. We announce that on `/api/docs/` at least 30 days before and send an email to everyone with a key. Index values and daily closes stay free under the open licence.
+- **Paid plans.** What you may do with data beyond this, for example larger limits, bulk export or webhooks, is set by the plan you buy and by the terms shown with it.
+- **No resale.** Except for figures under that open licence, you may not sell, rent, sub-license or redistribute our data, or a third party's raw price list that we show, as a data product or API of your own. Third-party prices remain subject to the rights of their sources.
 
 All other rights stay with us or with the owners of the data. A right we do not grant here is not granted.
 
@@ -106,7 +108,7 @@ Where we find a suspected serious crime that threatens life or safety, we report
 
 The site links to marketplaces and other sites that we do not control. We are not responsible for their content, prices or terms, and a link is not an endorsement. A link marked "Affiliate" may earn us a commission at no cost to you; commissions never change the order of any table. How we make money is explained on `/legal/affiliate-disclosure/`.
 
-virtualeconomyindex.com is an independent price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. We use these names only to say what a price refers to.
+virtualeconomyindex.com is a price index. It is not affiliated with, endorsed by or sponsored by Valve Corporation or any marketplace listed. Steam and Counter-Strike are trademarks or registered trademarks of Valve Corporation. All other trademarks belong to their owners. We use these names only to say what a price refers to.
 
 ## Liability
 

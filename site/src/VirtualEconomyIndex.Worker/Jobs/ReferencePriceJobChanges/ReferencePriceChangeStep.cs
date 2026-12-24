@@ -20,6 +20,7 @@ public sealed partial class ReferencePriceChangeStep(
     IReferencePriceChangeStore store,
     IOptions<ReferencePriceChangesOptions> changesOptions,
     IOptions<ReferencePriceJobOptions> jobOptions,
+    PriceConfirmationRule confirmationRule,
     TimeProvider timeProvider,
     ILogger<ReferencePriceChangeStep> logger) : IReferencePriceStep
 {
@@ -27,6 +28,9 @@ public sealed partial class ReferencePriceChangeStep(
     public const int ExecutionOrder = 100;
 
     private static readonly TimeSpan HourlyLookBack = TimeSpan.FromHours(24);
+    /// <summary>Below every change there can be: a price cannot fall by more than 100 percent.</summary>
+    private const decimal NoChange = -101m;
+
     private const int WeekDays = 7;
     private const int MonthDays = 30;
 
@@ -94,11 +98,40 @@ public sealed partial class ReferencePriceChangeStep(
             LiquidityScoreRule.Default);
         return new ReferencePriceChangeRow(
             variantIdentifier,
-            changes.Change24Hours?.Percent,
-            changes.Change7Days?.Percent,
-            changes.Change30Days?.Percent,
+            Storable(changes.Change24Hours?.Percent),
+            Storable(changes.Change7Days?.Percent),
+            Storable(changes.Change30Days?.Percent),
             checked((byte)score));
     }
+
+    /// <summary>The changes of a card without those that one odd sale made.</summary>
+    internal static ReferencePriceChangeRow OnlyConfirmed(ReferencePriceChangeRow row, IReadOnlyList<decimal> closes, PriceConfirmationRule rule)
+    {
+        return row with
+        {
+            ChangePercent24Hours = Confirmed(row.ChangePercent24Hours),
+            ChangePercent7Days = Confirmed(row.ChangePercent7Days),
+            ChangePercent30Days = Confirmed(row.ChangePercent30Days),
+        };
+
+        decimal? Confirmed(decimal? change) => change is { } percent && rule.IsConfirmed(percent, closes) ? change : null;
+    }
+
+    /// <summary>The changes of the row without those above the largest one that is believed.</summary>
+    private static ReferencePriceChangeRow UpTo(ReferencePriceChangeRow row, decimal largest)
+    {
+        return row with
+        {
+            ChangePercent24Hours = Believed(row.ChangePercent24Hours),
+            ChangePercent7Days = Believed(row.ChangePercent7Days),
+            ChangePercent30Days = Believed(row.ChangePercent30Days),
+        };
+
+        decimal? Believed(decimal? change) => change <= largest ? change : null;
+    }
+
+    /// <summary>A change that does not fit the column <c>DECIMAL(9,4)</c> comes from a wrong price, not from the market: it is not shown.</summary>
+    private static decimal? Storable(decimal? percent) => percent < 99_999m ? percent : null;
 
     private async Task<int> RefreshAsync(IReadOnlyList<int> variantIdentifiers, DateTime now, int batchSize, CancellationToken cancellationToken)
     {
@@ -121,9 +154,20 @@ public sealed partial class ReferencePriceChangeStep(
         var hourly = ToLookup(await store.ReadHourlyPricesAsync(chunk, now - HourlyLookBack, cancellationToken).ConfigureAwait(false));
         var week = ToLookup(await store.ReadDailyClosesAsync(chunk, today.AddDays(-WeekDays), cancellationToken).ConfigureAwait(false));
         var month = ToLookup(await store.ReadDailyClosesAsync(chunk, today.AddDays(-MonthDays), cancellationToken).ConfigureAwait(false));
+        var cardCloses = (await store.ReadTradingCardClosesAsync(chunk, today.AddDays(-MonthDays - 1), cancellationToken).ConfigureAwait(false))
+            .ToLookup(row => row.VariantIdentifier, row => row.Price);
         var oldestSeenAtUtc = now - TimeSpan.FromMinutes(jobOptions.Value.MaximumAgeMinutes);
         var volumes = (await store.ReadVolumesAsync(chunk, oldestSeenAtUtc, cancellationToken).ConfigureAwait(false))
             .ToDictionary(row => row.VariantIdentifier, row => row.SalesCountLast24Hours);
+
+        var largestChanges = new Dictionary<int, decimal>();
+        foreach (var (gameSlug, rule) in changesOptions.Value.ChangeRules)
+        {
+            foreach (var (variant, isTradedEnough) in await store.ReadTradedEnoughAsync(chunk, gameSlug, rule, today.AddDays(-MonthDays), cancellationToken).ConfigureAwait(false))
+            {
+                largestChanges[variant] = isTradedEnough ? rule.MaximumChangePercent : NoChange;
+            }
+        }
 
         var rows = new List<ReferencePriceChangeRow>(chunk.Length);
         foreach (var variant in chunk)
@@ -133,13 +177,19 @@ public sealed partial class ReferencePriceChangeStep(
                 continue;
             }
 
-            rows.Add(Calculate(
+            var row = Calculate(
                 variant,
                 current,
                 hourly.GetValueOrDefault(variant),
                 week.GetValueOrDefault(variant),
                 month.GetValueOrDefault(variant),
-                volumes.TryGetValue(variant, out var volume) ? volume : null));
+                volumes.TryGetValue(variant, out var volume) ? volume : null);
+            if (largestChanges.TryGetValue(variant, out var largest))
+            {
+                row = UpTo(row, largest);
+            }
+
+            rows.Add(current.Price is { } price && cardCloses.Contains(variant) ? OnlyConfirmed(row, [.. cardCloses[variant], price], confirmationRule) : row);
         }
 
         await store.UpdateAsync(rows, cancellationToken).ConfigureAwait(false);

@@ -9,10 +9,12 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-22
 machine-assisted: true
 metric: case-expected-value
 changelog:
+  - date: 2026-12-22
+    change: "The share of contents with a price counts variants by their chance, with a minimum for every rarity"
   - date: 2026-12-18
     change: "First publication"
 related-tools: []
@@ -51,7 +53,7 @@ Items within a tier are equally likely. Cases that need no key use a key price o
 
 - A variant without a reference price uses its last daily close if that close is up to 7 days old.
 - Otherwise the variant is excluded, and its probability is spread over the other variants of the same item.
-- When under 90 percent of variants are priced, no expected value is shown.
+- An expected value is shown only when our prices cover at least 90 percent of all openings and at least 50 percent of the openings of every single rarity. Each variant counts by its chance, so a missing knife weighs little in the first share and fully in the second. The case page states how much is covered.
 - Containers with different mechanics, such as sealed terminals, show their contents without an expected value.
 - Prices move, so expected value and return on investment change with every recalculation. The case pages show the time of the data.
 
@@ -60,10 +62,6 @@ Expected value is a long-run average and most openings return less than the cost
 ## Worked example
 
 Illustrative example: the tier means are 0.40, 2.10, 9.50, 48.00 and 620.00 dollars. Expected value = 0.7992×0.40 + 0.1598×2.10 + 0.032×9.50 + 0.0064×48.00 + 0.0026×620.00 = 2.88. A case at 0.90 plus a key at 2.49 costs 3.39. Return on investment = (2.88 − 3.39) ÷ 3.39 = −15.1 percent. These numbers are round examples, not current prices.
-
-## Change log
-
-2026-12-18: First publication
 
 ## Related metrics
 

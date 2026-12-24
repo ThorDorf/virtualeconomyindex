@@ -3,19 +3,19 @@
     "WhiteMarket": {
       "Enabled": true,
       "DisplayEnabled": true,
-      "BaseAddress": "https://api.white.market/",
+      "BaseAddress": "https://export.white.market/",
       "PollingIntervalSeconds": 900,
       "RateLimit": {
-        "TokenLimit": 1,
+        "TokenLimit": 4,
         "TokensPerPeriod": 1,
-        "PeriodSeconds": 300
+        "PeriodSeconds": 75
       },
       "MaximumItemsPerCycle": 2000,
       "IncludeInReferencePrice": true,
       "PriceBasis": "BuyerPays",
       "AttributionText": "Prices from White.market",
-      "TermsUrl": "https://api.white.market/docs_partner/rest/prices.html",
-      "TermsReviewedOnDate": "2026-12-17"
+      "TermsUrl": "https://api.white.market/docs_partner/5-skins-buy/prices.html",
+      "TermsReviewedOnDate": "2026-12-22"
     }
   },
   "Marketplaces": {
@@ -27,14 +27,17 @@
       "QuoteCurrencyCode": "USD",
       "Fees": {
         "FeeModel": "Percentage",
-        "SellerFeePercent": null,
-        "BuyerFeePercent": null,
+        "SellerFeePercent": 5,
+        "BuyerFeePercent": 0,
         "DepositFeePercent": null,
         "WithdrawalFeePercent": null,
+        "DepositFeeNote": "usually 1% to 3%, by payment system",
+        "WithdrawalFeeNote": "usually 1% to 3%, by payment system",
         "MinimumFeeAmount": null,
-        "VerifiedOnDate": "",
-        "SourceUrl": ""
+        "VerifiedOnDate": "2026-12-22",
+        "SourceUrl": "https://white.market/faq"
       },
+      "ListingUrlTemplate": "https://white.market/item?appId=730&nameHash={encodedMarketHashName}",
       "AffiliateUrlTemplate": "",
       "AffiliateEnabled": false
     }

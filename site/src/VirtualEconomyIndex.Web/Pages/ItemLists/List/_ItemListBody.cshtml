@@ -1,0 +1,127 @@
+@model VirtualEconomyIndex.Web.Pages.ItemLists.List.ItemListBodyModel
+@using Microsoft.AspNetCore.Html
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.DataTable
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.ItemGraphTile
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Components.PriceDisplay
+@using VirtualEconomyIndex.Web.Pages.ItemLists.List
+@using VirtualEconomyIndex.Web.Pages.Items.Item
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ItemListText> Text
+@inject IDisplayFormatter Formatter
+@{
+  var request = Model.Request;
+  var rows = new List<DataTableRow>();
+  foreach (var item in request.ShowAllColumns ? Model.Rows : [])
+  {
+    var rarity = ItemPageBodyBuilder.ParseRarity(item.RarityName);
+    var cells = new Dictionary<string, IHtmlContent>
+    {
+      ["name"] = await Html.PartialAsync("_ItemListNameCell", new ItemListNameCell(item.Name, Model.ItemPathOf(item), item.ImageSourceUrl)),
+      ["rarity"] = rarity is { } grade
+        ? await Component.InvokeAsync("RarityBadge", new { grade })
+        : item.RarityName is null ? Formatter.MissingValueHtml() : new StringHtmlContent(item.RarityName),
+      ["price"] = await Component.InvokeAsync("PriceDisplay", new
+      {
+        amount = item.ReferencePrice?.Amount,
+        size = PriceDisplaySize.Small,
+        observedAt = item.ReferencePrice is null ? (DateTimeOffset?)null : new DateTimeOffset(item.ReferencePrice.ObservedAtUtc),
+        source = item.ReferencePrice is null ? null : Text["PriceSource"].Value,
+      }),
+      ["second-price"] = Model.SecondPriceOf(item) is { } secondPrice ? new StringHtmlContent(secondPrice) : Formatter.MissingValueHtml(),
+      ["change-24-hours"] = await Html.PartialAsync("_ItemListChangeCell", item.ChangePercent24Hours),
+      ["change-7-days"] = await Html.PartialAsync("_ItemListChangeCell", item.ChangePercent7Days),
+      ["change-30-days"] = await Html.PartialAsync("_ItemListChangeCell", item.ChangePercent30Days),
+      ["listings"] = item.ReferencePrice is null
+        ? Formatter.MissingValueHtml()
+        : new StringHtmlContent(Formatter.FormatCount(item.TotalQuantity, CountContext.Table)),
+      ["trend"] = await Component.InvokeAsync("Sparkline", new { points = item.Sparkline.Select(point => point.Value).ToList() }),
+    };
+    rows.Add(new DataTableRow(cells));
+  }
+}
+<vc:stage content="@Model.Stage" />
+@if (Model.ColourWall is not null)
+{
+  <vc:colour-wall content="@Model.ColourWall" />
+}
+<div class="item-list-region" id="@ItemListFilterBarBuilder.Anchor" data-enhance="item-list-filter">
+<partial name="_ItemListFilterBar" model="Model" />
+<section aria-labelledby="item-list-items-heading" data-list-part="items">
+  <h2 class="visually-hidden" id="item-list-items-heading">@Text["ItemsHeading"]</h2>
+  @if (Model.Rows.Count == 0)
+  {
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" action-text="@Text["EmptyActionText"].Value" action-url="@Model.ParentListPath" />
+  }
+  else if (!request.ShowAllColumns)
+  {
+    <p class="item-grid-period">@Model.CardPeriod</p>
+    @if (Model.Pockets.Count > 0)
+    {
+      <vc:trading-card-binder pockets="@Model.Pockets" />
+    }
+    else
+    {
+    <ul class="item-grid item-grid--four-columns item-grid--large-first">
+      @foreach (var tile in Model.GraphTiles)
+      {
+        <li><vc:item-graph-tile content="@tile" /></li>
+      }
+      @foreach (var card in Model.GraphTiles.Count > 0 ? [] : Model.Cards)
+      {
+        <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" grade="@card.Grade" note="@card.Note" /></li>
+      }
+    </ul>
+    }
+    <vc:pagination current-page="@Model.Pagination.CurrentPage" total-pages="@Model.Pagination.TotalPages" base-url="@Model.Pagination.BaseUrl" page-size="@Model.Pagination.PageSize" />
+  }
+  else
+  {
+    <vc:data-table caption="@Model.Heading" columns="@Model.Columns" rows="@rows" pagination="@Model.Pagination" show-all-columns="true" caption-hidden="true" />
+  }
+</section>
+</div>
+<vc:item-price-bracket-links game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" />
+@if (Model.Pockets.Count > 0 && Model.SetName is { } setName)
+{
+  <vc:trading-card-set-worth game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" category-name="@setName" />
+}
+@if (Model.Neighbours.Any(neighbour => neighbour.Cards.Count > 0))
+{
+  <require-style name="trading-card-fan" />
+}
+@if (Model.Neighbours.Count > 0)
+{
+  <section class="page-section" aria-labelledby="item-list-neighbours-heading">
+    <h2 id="item-list-neighbours-heading">@Text["NeighboursHeading", Model.GameName]</h2>
+    <ul class="item-grid item-grid--row-of-four">
+      @foreach (var neighbour in Model.Neighbours)
+      {
+        <li>
+          @if (neighbour.Cards.Count == 0)
+          {
+            <vc:item-graph-tile content="@(new ItemGraphTileContent(neighbour.Name, neighbour.Path, neighbour.ImageKey, neighbour.Hue) { ValueText = neighbour.TopPriceText })" />
+          }
+          else
+          {
+            <a class="trading-card-set" href="@neighbour.Path" data-item-tint="@ItemTintColour.AttributeValue(neighbour.Hue)">
+              @if (neighbour.Cards[0].Picture is not null)
+              {
+                <span class="trading-card-set__picture"><vc:trading-card content="@neighbour.Cards[0]" /></span>
+              }
+              else
+              {
+                <vc:trading-card-fan cards="@neighbour.Cards" />
+              }
+              <span class="trading-card-set__name">@neighbour.Name</span>
+              <span class="trading-card-set__note numeric">@neighbour.TopPriceText</span>
+            </a>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
+<vc:related-articles />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

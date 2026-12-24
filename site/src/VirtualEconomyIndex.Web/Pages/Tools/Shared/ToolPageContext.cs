@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Localization;
+using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.Shared;
@@ -11,7 +12,9 @@ public sealed class ToolPageContext(
     ToolCatalogue catalogue,
     IGameListQuery gameListQuery,
     IStringLocalizerFactory localizerFactory,
-    IStringLocalizer<ToolShared> sharedLocalizer)
+    IStringLocalizer<ToolShared> sharedLocalizer,
+    IWebPageNodeBuilder webPageNodeBuilder,
+    ToolCards cards)
 {
     public ToolCatalogue Catalogue { get; } = catalogue;
 
@@ -20,4 +23,8 @@ public sealed class ToolPageContext(
     public IStringLocalizerFactory LocalizerFactory { get; } = localizerFactory;
 
     public IStringLocalizer<ToolShared> SharedLocalizer { get; } = sharedLocalizer;
+
+    public IWebPageNodeBuilder WebPageNodeBuilder { get; } = webPageNodeBuilder;
+
+    public ToolCards Cards { get; } = cards;
 }

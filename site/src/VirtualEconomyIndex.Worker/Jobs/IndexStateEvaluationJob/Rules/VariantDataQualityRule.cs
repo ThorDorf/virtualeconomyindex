@@ -6,6 +6,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.IndexStateEvaluationJob.Rules;
 /// <summary>
 /// Variant page (product specification section 3.5): at least <c>IndexationGate:Rules:Variant:MinimumMarketplaces</c> marketplaces
 /// with a current price, <c>MinimumHistoryDays</c> days of history and a liquidity score of at least <c>MinimumLiquidityScore</c>.
+/// The only version of an item never passes, because its page repeats the item page.
 /// The fourth part of the gate, "parent item <c>Indexable</c>", depends on the state this run gives the item page, so the state
 /// step applies it (<see cref="Steps.StateStep"/>); reading the stored item state here would make a second run change rows.
 /// </summary>
@@ -20,7 +21,8 @@ internal sealed class VariantDataQualityRule(
             {DataQualitySql.HistoryDays("variant.identifier")},
             release_update.published_at_utc,
             {DataQualitySql.ClosesSinceRelease("variant.identifier")},
-            reference_price.liquidity_score
+            reference_price.liquidity_score,
+            {OnlyVersionOfItem("variant.identifier")}
         FROM item_variants AS variant
         LEFT JOIN reference_prices AS reference_price ON reference_price.variant_identifier = variant.identifier
         LEFT JOIN page_index_states AS page ON page.page_type = 'Variant' AND page.entity_identifier = variant.identifier
@@ -29,6 +31,13 @@ internal sealed class VariantDataQualityRule(
             AND NOT EXISTS (SELECT 1 FROM containers AS container WHERE container.item_identifier = variant.item_identifier)
         ORDER BY variant.identifier
         LIMIT @batchSize
+        """;
+
+    /// <summary>True when the item of the variant has no other variant.</summary>
+    internal static string OnlyVersionOfItem(string variantColumn) => $"""
+        NOT EXISTS (SELECT 1 FROM item_variants AS own_version
+            JOIN item_variants AS other_version ON other_version.item_identifier = own_version.item_identifier AND other_version.identifier <> own_version.identifier
+            WHERE own_version.identifier = {variantColumn})
         """;
 
     public string PageType => nameof(Domain.Site.PageType.Variant);
@@ -47,7 +56,8 @@ internal sealed class VariantDataQualityRule(
                 RuleReader.ReadInt(reader, 2),
                 RuleReader.ReadDate(reader, 3),
                 RuleReader.ReadInt(reader, 4),
-                reader.IsDBNull(5) ? null : RuleReader.ReadInt(reader, 5)),
+                reader.IsDBNull(5) ? null : RuleReader.ReadInt(reader, 5),
+                RuleReader.ReadBoolean(reader, 6)),
             cancellationToken).ConfigureAwait(false);
 
         return [.. rows.Select(facts => Evaluate(facts, rule, parameters.Today))];
@@ -66,6 +76,11 @@ internal sealed class VariantDataQualityRule(
             failures.Add($"liquidity score {(facts.LiquidityScore is { } value ? value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "unknown")} below {rule.MinimumLiquidityScore}");
         }
 
+        if (facts.IsOnlyVersion)
+        {
+            failures.Add("only version of its item");
+        }
+
         return DataQualityCriteria.ToResult(facts.VariantIdentifier, failures);
     }
 }
@@ -77,4 +92,5 @@ internal sealed record VariantFacts(
     int ClosesInWindow,
     DateOnly? ReleasePublishedOn,
     int ClosesSinceRelease,
-    int? LiquidityScore);
+    int? LiquidityScore,
+    bool IsOnlyVersion);

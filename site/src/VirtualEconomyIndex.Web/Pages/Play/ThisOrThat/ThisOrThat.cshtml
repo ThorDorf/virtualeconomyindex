@@ -1,0 +1,148 @@
+@page "/play/this-or-that/"
+@model VirtualEconomyIndex.Web.Pages.Play.ThisOrThat.ThisOrThatModel
+@using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
+@using VirtualEconomyIndex.Web.Pages.Play.ThisOrThat
+@{
+    var text = Model.Text;
+}
+@if (Model.Questions.Count == 0)
+{
+    <div class="page-header">
+        <h1>@text["Name"]</h1>
+    </div>
+    <section class="page-section">
+        <vc:empty-state title="@text["EmptyTitle"].Value" text="@text["EmptyText"].Value" action-text="@text["HigherOrLower"].Value" action-url="@HigherOrLowerPaths.Default" />
+    </section>
+}
+else
+{
+    <require-style name="price-game" />
+    <require-style name="daily-game" />
+    <require-style name="this-or-that" />
+    <require-script name="copy-link" />
+    <require-script name="daily-game" />
+    <require-script name="this-or-that" />
+    <require-script name="in-frame" />
+    var outcomes = Model.Outcomes(Model.Answers).ToList();
+    <p class="visually-hidden" id="play-status" role="status"></p>
+    <section class="price-game this-or-that" id="play" aria-labelledby="play-heading" data-new-round-hour="@Model.NewRoundHourUtc">
+        <div class="price-game__bar@(Model.IsFinished ? " price-game__bar--result" : null)">
+            <h1 class="price-game__heading" id="play-heading">@text["Name"]</h1>
+            <ol class="price-game__marks" aria-label="@text["TrackLabel"]">
+                @for (var question = 0; question < Model.Questions.Count; question++)
+                {
+                    if (question >= outcomes.Count)
+                    {
+                        <li class="price-game__mark@(question == outcomes.Count ? " price-game__mark--now" : null)"><span class="visually-hidden">@text["TrackOpen"]</span></li>
+                    }
+                    else
+                    {
+                        <li class="price-game__mark price-game__mark--@(outcomes[question] ? "right" : "wrong")"><icon name="@(outcomes[question] ? "check" : "x")" size="16" /><span class="visually-hidden">@text[outcomes[question] ? "Right" : "Wrong"]</span></li>
+                    }
+                }
+            </ol>
+        </div>
+        <div class="price-game__stage">
+            @if (!Model.IsFinished)
+            {
+                var question = Model.Questions[Model.Position];
+                var hues = Model.HuesOf(question);
+                <form class="price-game__track@(Model.IsShown ? " this-or-that__pair--taken" : null)" method="post" asp-antiforgery="false" action="@Model.AddressOf(Model.Answers)" aria-label="@text["Question"]" data-answer="@ThisOrThatModel.AnswerOf(question)">
+                    @foreach (var (side, letter, hue) in new[] { (question.First, ThisOrThatModel.First, hues.First), (question.Second, ThisOrThatModel.Second, hues.Second) })
+                    {
+                        var name = HigherOrLowerItemName.Of(side.Item);
+                        var isMore = ThisOrThatModel.IsFirstSoldMore(question) == (letter == ThisOrThatModel.First);
+                        <button class="price-game__panel@(Model.IsShown && Model.Answers[^1] == letter ? " this-or-that__panel--yours" : null)" type="submit" name="@ThisOrThatModel.ChoiceParameter" value="@letter" data-item-tint="@hue" data-sold="@side.SaleCount" disabled="@Model.IsShown">
+                            <partial name="../HigherOrLower/_HigherOrLowerPicture" model="@Model.PictureOf(side, 512)" />
+                            <span class="price-game__name">@name.Title</span>
+                            <span class="price-game__kind">@side.GameName@(name.Kind.Length == 0 ? null : ", " + name.Kind)</span>
+                            <span class="price-game__price this-or-that__price">@Model.PriceOf(side)</span>
+                            <span class="this-or-that__answer">
+                                <span class="price-game__price" data-count>@side.SaleCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
+                                <span class="this-or-that__unit">@text["SoldInDays", Model.SaleDayCount]</span>
+                                @if (Model.VoteShareOf(question, side) is { } share)
+                                {
+                                    <span class="this-or-that__unit">@text["VoteShare", share]</span>
+                                }
+                            </span>
+                            <span class="this-or-that__tags">
+                                <span class="this-or-that__tag this-or-that__tag--@(isMore ? "right" : "wrong")" data-you><icon name="@(isMore ? "check" : "x")" size="16" />@text["You"]</span>
+                                @if (Model.Friend?[Model.Position] == letter)
+                                {
+                                    <span class="this-or-that__tag">@text["YourFriend"]</span>
+                                }
+                            </span>
+                        </button>
+                    }
+                    @if (Model.IsShown)
+                    {
+                        <a class="this-or-that__question" href="@Model.AddressOf(Model.Answers)" rel="nofollow">@text["Next"]</a>
+                    }
+                    else
+                    {
+                        <span class="this-or-that__question" aria-hidden="true">@text["Question"]</span>
+                    }
+                </form>
+            }
+            else
+            {
+                <div class="price-game__track">
+                    <div class="price-game__result" data-daily="@Model.Daily?.Game" data-day="@Model.Daily?.Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" data-next="@Model.Daily?.NextRoundAtUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture)">
+                        <div class="price-game__score">
+                            <h2 tabindex="-1">@Model.CorrectCount <small>@text["ScoreOf", Model.Questions.Count]</small></h2>
+                            <p>@Model.Verdict</p>
+                            <partial name="~/Pages/Play/TomorrowPrice/_DaysInARow.cshtml" />
+                            <div class="price-game__actions">
+                                <form method="get" action="@ThisOrThatModel.PagePath">
+                                    <input type="hidden" name="@HigherOrLowerModel.SourceParameter" value="@HigherOrLowerModel.SharedResultSource" />
+                                    <input type="hidden" name="@ThisOrThatModel.RoundParameter" value="@Model.Round" />
+                                    <input type="hidden" name="@ThisOrThatModel.FriendParameter" value="@Model.Answers" />
+                                    <button type="button" class="price-game__button" data-enhance="copy-link" data-share-text="@Model.ShareText" data-copied-text="@text["LinkCopied"]" hidden>@text["AskFriend"]</button>
+                                </form>
+                                @if (Model.NextRoundPath is { } next)
+                                {
+                                    <a class="price-game__button price-game__button--quiet" href="@next" rel="nofollow">@text["TenMore"]</a>
+                                }
+                                else
+                                {
+                                    <a class="price-game__button price-game__button--quiet" href="@HigherOrLowerPaths.Default">@text["HigherOrLower"]</a>
+                                }
+                            </div>
+                            @if (Model.Daily?.Question is null)
+                            {
+                                <a class="this-or-that__other" href="@VirtualEconomyIndex.Web.Pages.Play.OnePriceIsALie.OnePriceIsALieModel.PagePath">@text["OtherGame"]</a>
+                            }
+                        </div>
+                        @if (Model.Daily is not null)
+                        {
+                            <partial name="~/Pages/Play/TomorrowPrice/_TomorrowPrice.cshtml" model="Model.Daily" />
+                        }
+                        <div>
+                            <ol class="price-game__played">
+                                @for (var position = 0; position < Model.Questions.Count; position++)
+                                {
+                                    var question = Model.Questions[position];
+                                    var isFirst = Model.Answers[position] == ThisOrThatModel.First;
+                                    var side = isFirst ? question.First : question.Second;
+                                    var hues = Model.HuesOf(question);
+                                    var name = HigherOrLowerItemName.Of(side.Item);
+                                    <li>
+                                        <a class="price-game__tile" href="@side.Item.ItemPagePath" title="@name.Full">
+                                            <span class="price-game__tile-ground" data-item-tint="@(isFirst ? hues.First : hues.Second)">
+                                                <partial name="../HigherOrLower/_HigherOrLowerPicture" model="@Model.PictureOf(side, 256)" />
+                                                <span class="price-game__mark price-game__mark--@(outcomes[position] ? "right" : "wrong")"><icon name="@(outcomes[position] ? "check" : "x")" size="16" /><span class="visually-hidden">@text[outcomes[position] ? "Right" : "Wrong"]</span></span>
+                                            </span>
+                                            <span class="visually-hidden">@name.Full</span>
+                                            @Model.PriceOf(side)
+                                        </a>
+                                    </li>
+                                }
+                            </ol>
+                            <p class="price-game__date">@text["SalesUntil", Model.SaleDayCount, Model.SalesUntilText]</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}

@@ -10,7 +10,11 @@ public sealed class AllItemsListOptions
 {
     public const string SectionName = "AllItemsList";
 
-    /// <summary>The number of item links on one page of the all-items sitemap.</summary>
+    /// <summary>The number of items on one page.</summary>
     [Range(1, 1000)]
     public int PageSize { get; set; } = 500;
+
+    /// <summary>The highest price steps are joined until this many items stand under the first heading.</summary>
+    [Range(1, 1000)]
+    public int MinimumOpeningItems { get; set; } = 24;
 }

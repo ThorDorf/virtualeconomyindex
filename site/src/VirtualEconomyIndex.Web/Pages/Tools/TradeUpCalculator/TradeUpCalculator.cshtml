@@ -1,0 +1,116 @@
+@page "/{gameSlug:game}/tools/trade-up-calculator/"
+@model VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator.TradeUpCalculatorModel
+@using VirtualEconomyIndex.Domain.Catalogue
+@using VirtualEconomyIndex.Web.Components.ChoiceControl
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@using VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<TradeUpCalculatorModel> Text
+@{
+  Layout = "~/Pages/Tools/Shared/_ToolLayout.cshtml";
+  string Dollars(long cents) => Formatter.FormatPrice(cents / 100m);
+  var result = Model.Result;
+  var answer = result switch
+  {
+    null => null,
+    { ProfitCents: { } profit } => new ToolAnswer(
+      Text["ProfitLabel"].Value,
+      Formatter.FormatSignedAmount(profit / 100m),
+      [
+        new(Text["CostLabel"].Value, Dollars(result.CostCents)),
+        new(Text["ExpectedValueLabel"].Value, Dollars(result.ExpectedValueCents!.Value)),
+        new(Text["ChanceLabel"].Value, Formatter.FormatSharePercent(result.ChanceOfProfitPercent!.Value)),
+      ],
+      Text["PriceNote"].Value,
+      Math.Sign(profit)),
+    _ => new ToolAnswer(Text["CostLabel"].Value, Dollars(result.CostCents), [], Text["Unpriced", result.UnpricedOutcomeCount].Value),
+  };
+  ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(Model.Tint, answer);
+  var results = new ToolResults((Model.Outcomes.Count == 1 ? Text["CardsHeadingOne"] : Text["CardsHeading", Model.Outcomes.Count]).Value, Model.Outcomes
+    .OrderByDescending(row => row.Outcome.PriceCents)
+    .Select(row => new ToolStripItem(
+      row.Outcome.ItemKey,
+      row.Outcome.Name,
+      $"/{Model.GameSlug}/items/{row.Outcome.ItemKey}/",
+      row.ImageKey,
+      row.Outcome.PriceCents is { } cents ? Dollars(cents) : null,
+      Detail: Text["CardNote", Formatter.FormatSharePercent(row.Outcome.ProbabilityPercent)].Value))
+    .ToList());
+}
+@section Answer {
+  @if (answer is not null)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolAnswer.cshtml" model="answer" />
+    <vc:choice-control label="@Text["FeeChoiceLabel"].Value" items="@(new List<ChoiceItem> { new(Text["WithSteamFee"].Value, Model.AddressWithSteamFee(true), Model.IsSteamFeeApplied, "nofollow"), new(Text["WithoutSteamFee"].Value, Model.AddressWithSteamFee(false), !Model.IsSteamFeeApplied, "nofollow") })" />
+    @if (Model.SurpriseAddress is not null)
+    {
+      <p class="tool__action"><a class="item-stage__button" id="trade-up-surprise" href="@Model.SurpriseAddress" rel="nofollow">@Text["Surprise"]</a></p>
+    }
+  }
+  else
+  {
+    @if (Model.IsBlank)
+    {
+      <p class="tool__note">@Text["NoExample"]</p>
+    }
+    else
+    {
+      <partial name="~/Pages/Tools/Shared/_ToolErrors.cshtml" />
+    }
+  }
+}
+@section Object {
+  <ol class="trade-up__slots" id="trade-up-slots" data-part aria-label="@Text["SlotsLabel"]">
+    @foreach (var group in Model.Groups)
+    {
+      @for (var place = 0; place < group.Count; place++)
+      {
+        <li class="trade-up__slot"><item-image class="trade-up__image" image-key="@group.Row.Item!.ImageSourceUrl" alt="@(place == 0 ? group.Row.DisplayName : string.Empty)" size="128" /></li>
+      }
+    }
+  </ol>
+  <form class="trade-up__skins" id="trade-up-skins" method="get" data-enhance="calculator" data-part>
+    @if (!Model.IsSteamFeeApplied)
+    {
+      <input type="hidden" name="@TradeUpCalculatorModel.SteamFeeField" value="0">
+    }
+    @foreach (var group in Model.Groups)
+    {
+      var row = group.Row;
+      var item = row.Item!;
+      var place = $"{item.ItemSlug}-{Model.Groups.TakeWhile(other => other != group).Count(other => other.IsSameSkin(item.ItemSlug))}";
+      <div class="trade-up__skin">
+        <input type="hidden" name="@row.VariantField" value="@row.DisplayName">
+        <input type="hidden" name="@row.CountField" value="@group.Count">
+        <div class="trade-up__line" id="trade-up-skin-@row.Number" data-part>
+          @if (Model.Groups.Count > 1)
+          {
+            <a class="trade-up__step" id="less-@place" href="@Model.AddressWithOneLess(group)" rel="nofollow" aria-label="@Text["OneLess", row.DisplayName]">&minus;</a>
+          }
+          <span class="trade-up__count numeric">@group.Count</span>
+          @if (Model.Groups.Count > 1)
+          {
+            <a class="trade-up__step" id="more-@place" href="@Model.AddressWithOneMore(group)" rel="nofollow" aria-label="@Text["OneMore", row.DisplayName]">+</a>
+          }
+          <a class="trade-up__name" href="/@Model.GameSlug/items/@item.ItemSlug/">@row.DisplayName</a>
+          <span class="numeric">@Text["WearAndFloat", ExteriorFloatBands.GetLabel(item.Exterior), row.FloatText]</span>
+        </div>
+        <partial name="~/Pages/Tools/Shared/_ToolWearSlider.cshtml" model="@(new ToolWearSlider(row.FloatField, Text["FloatLabel", row.DisplayName].Value, item.MinimumFloat, item.MaximumFloat, decimal.Parse(row.FloatText.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture)))" />
+      </div>
+    }
+    <noscript><button class="item-stage__button" type="submit">@Text["Calculate"]</button></noscript>
+  </form>
+}
+@section Results {
+  @if (results.Items.Count > 0)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolResults.cshtml" model="results" />
+  }
+}
+@section Strip {
+  @if (Model.Strip is { } strip)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolStrip.cshtml" model="strip" />
+  }
+}

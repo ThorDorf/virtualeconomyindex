@@ -1,0 +1,78 @@
+/* The section "Use this chart": closed until someone wants the chart for a page of their own. */
+
+.embed-offer summary {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.embed-offer summary::-webkit-details-marker {
+  display: none;
+}
+
+/* One quiet line: only few visitors have a page of their own. */
+.page-section.embed-offer {
+  margin-block-start: calc(var(--spacing) * 2);
+}
+
+.embed-offer summary > h2 {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-body);
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.embed-offer details > p {
+  margin: calc(var(--spacing) * 3) 0 0;
+}
+
+.embed-offer details[open] .icon {
+  rotate: 180deg;
+}
+
+.embed-offer__part {
+  display: grid;
+  justify-items: start;
+  gap: calc(var(--spacing) * 3);
+  max-width: var(--container-prose);
+  margin-block-start: calc(var(--spacing) * 6);
+}
+
+.embed-offer__part > p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.embed-offer__part > :is(label, .embed-offer__label) {
+  font-weight: 600;
+}
+
+.embed-offer__text {
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(var(--spacing) * 4);
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.embed-offer__hint {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.embed-offer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 5);
+}

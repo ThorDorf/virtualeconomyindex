@@ -11,7 +11,8 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
         SELECT market_index.identifier, market_index.slug, market_index.configuration_key, market_index.status, market_index.divisor,
             market_index.base_value, market_index.base_date,
             (SELECT COUNT(*) FROM index_constituents AS constituent
-                WHERE constituent.index_identifier = market_index.identifier AND constituent.effective_to_date IS NULL)
+                WHERE constituent.index_identifier = market_index.identifier AND constituent.effective_to_date IS NULL),
+            EXISTS (SELECT 1 FROM games AS game WHERE game.identifier = market_index.game_identifier AND game.economy_type = 'InGameExchange')
         FROM indexes AS market_index
         WHERE market_index.status IN ('Live', 'Draft')
         ORDER BY market_index.identifier
@@ -19,7 +20,8 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
 
     private const string ConstituentsStatement = """
         SELECT constituent.variant_identifier, constituent.effective_from_date, constituent.units, constituent.weight, constituent.position,
-            latest_close.close_price, latest_close.price_date
+            latest_close.close_price, latest_close.price_date,
+            previous_close.close_price AS previous_close_price, close_before_previous.close_price AS close_before_previous_price
         FROM index_constituents AS constituent
         LEFT JOIN LATERAL (
             SELECT daily.close_price, daily.price_date
@@ -28,6 +30,20 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
             ORDER BY daily.price_date DESC
             LIMIT 1
         ) AS latest_close ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT daily.close_price, daily.price_date
+            FROM reference_price_daily AS daily
+            WHERE daily.variant_identifier = constituent.variant_identifier AND daily.price_date < latest_close.price_date AND daily.close_price > 0
+            ORDER BY daily.price_date DESC
+            LIMIT 1
+        ) AS previous_close ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT daily.close_price, daily.price_date
+            FROM reference_price_daily AS daily
+            WHERE daily.variant_identifier = constituent.variant_identifier AND daily.price_date < previous_close.price_date AND daily.close_price > 0
+            ORDER BY daily.price_date DESC
+            LIMIT 1
+        ) AS close_before_previous ON TRUE
         WHERE constituent.index_identifier = @indexIdentifier AND constituent.effective_to_date IS NULL
         ORDER BY constituent.position, constituent.variant_identifier
         """;
@@ -51,9 +67,22 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
         LIMIT 1
         """;
 
+    private const string ProvisionalStatement = """
+        SELECT period_start_utc, value, coverage_percent FROM index_values
+        WHERE index_identifier = @indexIdentifier AND granularity = 'Daily' AND is_final = 0
+            AND period_start_utc >= @fromDayStartUtc AND period_start_utc < @dayStartUtc
+        ORDER BY period_start_utc
+        """;
+
+    private const string ConfirmStatement = """
+        UPDATE index_values SET is_final = 1
+        WHERE index_identifier = @indexIdentifier AND granularity = 'Daily' AND is_final = 0
+            AND period_start_utc >= @fromDayStartUtc AND period_start_utc < @dayStartUtc
+        """;
+
     private const string LiveMarketplacesStatement = """
         SELECT COUNT(*) FROM marketplaces AS marketplace
-        WHERE marketplace.is_displayed = 1 AND EXISTS (
+        WHERE marketplace.is_displayed = 1 AND marketplace.marketplace_type <> 'PriceAggregator' AND (marketplace.marketplace_type = 'InGameExchange') = @isInGameExchange AND EXISTS (
             SELECT 1 FROM marketplace_listing_summaries AS summary
             WHERE summary.marketplace_identifier = marketplace.identifier AND summary.last_seen_at_utc >= @seenSinceUtc)
         """;
@@ -88,7 +117,8 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
             reader.GetDecimal(4),
             reader.GetDecimal(5),
             DateOnly.FromDateTime(reader.GetDateTime(6)),
-            Convert.ToInt32(reader.GetValue(7), CultureInfo.InvariantCulture)), cancellationToken).ConfigureAwait(false);
+            Convert.ToInt32(reader.GetValue(7), CultureInfo.InvariantCulture),
+            Convert.ToBoolean(reader.GetValue(8), CultureInfo.InvariantCulture)), cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<ConstituentCloseRow>> ReadConstituentsAsync(short indexIdentifier, DateOnly day, CancellationToken cancellationToken) =>
         await ReadAsync(
@@ -105,7 +135,9 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
                 reader.GetDecimal(3),
                 reader.GetInt16(4),
                 reader.IsDBNull(5) ? null : reader.GetDecimal(5),
-                reader.IsDBNull(6) ? null : DateOnly.FromDateTime(reader.GetDateTime(6))),
+                reader.IsDBNull(6) ? null : DateOnly.FromDateTime(reader.GetDateTime(6)),
+                reader.IsDBNull(7) ? null : reader.GetDecimal(7),
+                reader.IsDBNull(8) ? null : reader.GetDecimal(8)),
             cancellationToken).ConfigureAwait(false);
 
     public async Task<IReadOnlyList<decimal>> ReadHourlyValuesAsync(short indexIdentifier, DateOnly day, CancellationToken cancellationToken) =>
@@ -136,11 +168,36 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
         return rows.Count == 0 ? null : rows[0];
     }
 
-    public async Task<int> CountLiveMarketplacesAsync(DateTime seenSinceUtc, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ProvisionalDailyClose>> ReadProvisionalClosesAsync(short indexIdentifier, DateOnly fromDay, DateOnly day, CancellationToken cancellationToken) =>
+        await ReadAsync(
+            ProvisionalStatement,
+            command =>
+            {
+                AddDay(command, indexIdentifier, day);
+                command.Parameters.AddWithValue("@fromDayStartUtc", fromDay.ToDateTime(TimeOnly.MinValue));
+            },
+            reader => new ProvisionalDailyClose(DateOnly.FromDateTime(reader.GetDateTime(0)), reader.GetDecimal(1), reader.GetDecimal(2)),
+            cancellationToken).ConfigureAwait(false);
+
+    public async Task ConfirmClosesAsync(short indexIdentifier, DateOnly fromDay, DateOnly day, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = ConfirmStatement;
+        AddDay(command, indexIdentifier, day);
+        command.Parameters.AddWithValue("@fromDayStartUtc", fromDay.ToDateTime(TimeOnly.MinValue));
+        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<int> CountLiveMarketplacesAsync(DateTime seenSinceUtc, bool isInGameExchange, CancellationToken cancellationToken)
     {
         var rows = await ReadAsync(
             LiveMarketplacesStatement,
-            command => command.Parameters.AddWithValue("@seenSinceUtc", seenSinceUtc),
+            command =>
+            {
+                command.Parameters.AddWithValue("@seenSinceUtc", seenSinceUtc);
+                command.Parameters.AddWithValue("@isInGameExchange", isInGameExchange);
+            },
             reader => Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture),
             cancellationToken).ConfigureAwait(false);
         return rows[0];
@@ -278,12 +335,13 @@ internal sealed class IndexDailyCloseStore(MySqlDataSource dataSource) : IIndexD
             connection,
             transaction,
             makeLive
-                ? "UPDATE indexes SET divisor = @divisor, status = 'Live' WHERE identifier = @indexIdentifier"
+                ? "UPDATE indexes SET divisor = @divisor, status = 'Live', base_date = @day WHERE identifier = @indexIdentifier"
                 : "UPDATE indexes SET divisor = @divisor WHERE identifier = @indexIdentifier",
             command =>
             {
                 command.Parameters.AddWithValue("@indexIdentifier", indexIdentifier);
                 command.Parameters.AddWithValue("@divisor", divisor);
+                command.Parameters.AddWithValue("@day", day.ToDateTime(TimeOnly.MinValue));
             },
             cancellationToken).ConfigureAwait(false);
 

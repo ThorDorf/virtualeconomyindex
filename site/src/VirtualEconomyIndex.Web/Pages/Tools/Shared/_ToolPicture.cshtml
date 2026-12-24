@@ -1,0 +1,15 @@
+@model VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolPicture
+<figure class="tool-picture">
+  <item-image class="tool-picture__image" image-key="@Model.ImageKey" alt="@Model.Name" size="512" priority="true" />
+  <figcaption>
+    @if (Model.Url is null)
+    {
+      <strong>@Model.Name</strong>
+    }
+    else
+    {
+      <a href="@Model.Url">@Model.Name</a>
+    }
+    @Model.Version
+  </figcaption>
+</figure>

@@ -1,0 +1,15 @@
+@using VirtualEconomyIndex.Web.Pages.Play.MySteamItems
+@inject Microsoft.Extensions.Options.IOptions<MySteamItemsOptions> Options
+@inject Microsoft.Extensions.Localization.IStringLocalizer<MySteamItemsModel> Text
+@if (Options.Value.IsListed)
+{
+    <require-style name="my-steam-items" />
+    <section class="my-items-invite" data-item-tint="9" aria-labelledby="my-items-invite">
+        <div>
+            <h2 id="my-items-invite">@Text["Heading"]</h2>
+            <p>@Text["InviteLead"]</p>
+            <a class="my-items__button" href="@MySteamItemsPaths.Page">@Text["Submit"]</a>
+        </div>
+        <img src="@MySteamItemsPaths.ExamplePicture" width="@MySteamItemsPicture.Width" height="@MySteamItemsPicture.Height" alt="" loading="lazy" />
+    </section>
+}

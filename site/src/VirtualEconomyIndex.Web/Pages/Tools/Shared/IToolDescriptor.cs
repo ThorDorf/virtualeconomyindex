@@ -23,13 +23,9 @@ public interface IToolDescriptor
     /// <summary>The position in the tools hub and in related-tool lists; ascending.</summary>
     int Order { get; }
 
-    IReadOnlyList<string> RelatedToolSlugs { get; }
-
-    IReadOnlyList<string> RelatedGlossarySlugs { get; }
-
-    /// <summary>The slug of the methodology page of the tool, or <see langword="null"/> when it has none.</summary>
-    string? MethodologySlug { get; }
-
     /// <summary>The date of the last change of the tool's content, used by the tools sitemap section.</summary>
     DateOnly LastModifiedOn { get; }
+
+    /// <summary>The colour of the tool on its page and in the tools hub: hue step 0 to 11, or null for the neutral ground.</summary>
+    int? Tint => null;
 }

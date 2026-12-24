@@ -1,0 +1,63 @@
+@page "/movers/"
+@model VirtualEconomyIndex.Web.Pages.Movers.Overview.MoversOverviewModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Pages.Movers.Overview
+@using VirtualEconomyIndex.Web.Pages.Support
+<require-style name="movers" />
+<require-script name="picture-morph" />
+<div class="page-opening"><h1>@Model.Heading</h1></div>
+@if (Model.Games.Count == 0)
+{
+  <vc:game-tiles heading="@Model.Text["EmptyHeading"].Value" />
+}
+@if (Model.Games.Count > 1)
+{
+  <nav class="jump-row" aria-label="@Model.Text["GamesLabel"]">
+    <div class="jump-row__links">
+      @foreach (var game in Model.Games)
+      {
+        <a class="jump-row__link" href="#@game.SectionIdentifier">@game.Name</a>
+      }
+    </div>
+  </nav>
+}
+@foreach (var game in Model.Games)
+{
+  <section class="movers-game" aria-labelledby="@game.SectionIdentifier">
+    <h2 class="movers-game__name" id="@game.SectionIdentifier">@game.Name <span class="movers-game__window">@game.WindowText</span></h2>
+    <ul class="movers-game__tiles">
+      @foreach (var (index, tile) in game.Tiles.Index())
+      {
+        var isLarge = index < MoversOverviewModel.LargeTileCount;
+        <li class="mover @(isLarge ? "mover--large" : null) @(tile.ImageKey is null ? "mover--words" : null)" data-item-tint="@tile.Tint">
+          <a class="mover__link" href="@tile.Url">
+            <item-image image-key="@tile.ImageKey" alt="" size="@(isLarge ? 256 : 128)" />
+            <span class="mover__change numeric"><span class="mover__arrow @(tile.HasRisen ? null : "mover__arrow--down")" aria-hidden="true"></span>@tile.ChangeText</span>
+            <span class="mover__name">@tile.Name</span>
+            @if (tile.Kind is not null)
+            {
+              <span class="mover__kind">@tile.Kind</span>
+            }
+            <span class="mover__price numeric"><coin-text>@tile.PriceText</coin-text></span>
+          </a>
+        </li>
+      }
+    </ul>
+    @if (game.Links.Count > 0)
+    {
+      <ul class="movers-game__links">
+        @foreach (var link in game.Links)
+        {
+          <li><a button-variant="Secondary" href="@link.Path">@link.Text</a></li>
+        }
+      </ul>
+    }
+  </section>
+}
+@if (Model.Games.Count > 0)
+{
+  <p class="page-section text-data text-ink-secondary">@Model.Text["RulesText"] <a href="@Model.MethodologyPath">@Model.Text["RulesLink"]</a></p>
+}
+<vc:newsletter-link />
+<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Indexes })" />
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

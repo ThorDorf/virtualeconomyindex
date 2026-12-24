@@ -1,0 +1,24 @@
+{
+  "Features": {
+    "Accounts": false,
+    "Alerts": false
+  },
+  "Accounts": {
+    "SignInLinkExpiryMinutes": 15,
+    "SessionDays": 30,
+    "SecurityStampCheckMinutes": 30,
+    "FreshSignInMinutes": 10
+  },
+  "Alerts": {
+    "RepeatCooldownMinutes": 1440,
+    "SuggestedPriceDropPercent": 10,
+    "SuggestedPriceChangesPercent": [ -20, -10, -5, 5, 10, 20 ],
+    "SuggestedMovesPercent": [ 5, 10, 20, 30 ],
+    "GraphDays": 90
+  },
+  "Plans": {
+    "Free": {
+      "MaximumAlerts": 50
+    }
+  }
+}

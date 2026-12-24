@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="most-traded.LinkText" xml:space="preserve"><value>Most traded items</value></data>
+  <data name="most-traded.Choice" xml:space="preserve"><value>Top</value></data>
+  <data name="most-traded.Action" xml:space="preserve"><value>See the most traded items</value></data>
+  <data name="most-traded.Heading" xml:space="preserve"><value>Most traded items in Old School RuneScape</value></data>
+  <data name="most-traded.Introduction" xml:space="preserve"><value>Ranked by gold: the price of an item times the number traded on the Grand Exchange each day.</value></data>
+  <data name="most-traded.PageTitle" xml:space="preserve"><value>Most Traded OSRS Items Today, by Gold on the GE</value></data>
+  <data name="most-traded.PageDescription" xml:space="preserve"><value>The Old School RuneScape items that move the most gold on the Grand Exchange each day, with their prices and the change over a month and a year.</value></data>
+  <data name="most-traded.Note" xml:space="preserve"><value>Counted in units, runes and ammunition would lead this list. Counted in gold, one rare weapon can outweigh millions of runes.</value></data>
+  <data name="LeadDescription" xml:space="preserve"><value>99 {0} for {1} gp in {2} at today's prices: {3}. Every other way compared, cheapest first.</value></data>
+  <data name="prayer-training.LinkText" xml:space="preserve"><value>Prayer training costs</value></data>
+  <data name="prayer-training.Choice" xml:space="preserve"><value>Prayer</value></data>
+  <data name="prayer-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
+  <data name="prayer-training.Heading" xml:space="preserve"><value>What Prayer training costs in Old School RuneScape</value></data>
+  <data name="prayer-training.PageTitle" xml:space="preserve"><value>OSRS 99 Prayer Cost: Cheapest Ways at Today's Prices</value></data>
+  <data name="prayer-training.PageDescription" xml:space="preserve"><value>What 99 Prayer costs in Old School RuneScape: gilded altar, bone shards, chaos altar and ensouled heads compared, with the price of every bone.</value></data>
+  <data name="prayer-training.Note" xml:space="preserve"><value>A gilded altar gives {0} times the experience of burying a bone. The cost of level 99 starts from zero: {1} experience. If you already have some, you pay less.</value></data>
+  <data name="prayer-training.StageNote" xml:space="preserve"><value>{0} on a gilded altar</value></data>
+  <data name="prayer-training.TableHeading" xml:space="preserve"><value>Every bone on a gilded altar</value></data>
+  <data name="prayer-training.MethodsTableHeading" xml:space="preserve"><value>Is the gilded altar still worth it?</value></data>
+  <data name="prayer-training.MethodsTableText" xml:space="preserve"><value>What level 99 costs in gold with each bone.</value></data>
+  <data name="prayer-training.MethodsExample" xml:space="preserve"><value>{0} to level 99 cost {1} on a gilded altar, {2} as bone shards and {3} at the chaos altar. The gilded altar costs {4} more than the chaos altar. You would have to lose half of the bones you bring to player killers before it became the cheaper of the two. And if safety is what you pay for, compare it with bone shards first: they keep you out of the Wilderness as well. The table shows the cost in gold for every bone.</value></data>
+  <data name="prayer-training.ColumnMaterials" xml:space="preserve"><value>Runes per head</value></data>
+  <data name="prayer-training.ColumnRequiredLevel" xml:space="preserve"><value>Magic level</value></data>
+  <data name="prayer-training.Method.gilded-altar" xml:space="preserve"><value>Gilded altar</value></data>
+  <data name="prayer-training.Method.gilded-altar.Column" xml:space="preserve"><value>Gilded</value></data>
+  <data name="prayer-training.Method.gilded-altar.Text" xml:space="preserve"><value>An altar in a player-owned house with both burners lit gives 3.5 times the experience of burying a bone. The marrentill for the burners is not counted. Superior dragon bones need level 70 Prayer here and at the chaos altar.</value></data>
+  <data name="prayer-training.Method.bone-shards" xml:space="preserve"><value>Bone shards</value></data>
+  <data name="prayer-training.Method.bone-shards.Column" xml:space="preserve"><value>Shards</value></data>
+  <data name="prayer-training.Method.bone-shards.Text" xml:space="preserve"><value>Bless the bones, break them into shards and offer the shards with blessed wine. We count blessed sunfire wine: 6 experience a shard, and one jug for every 400 shards, made from a jug of wine and two sunfire splinters. With plain blessed wine a shard gives 5. It takes level 30 Prayer, and level 70 to bless superior dragon bones.</value></data>
+  <data name="prayer-training.Method.chaos-altar" xml:space="preserve"><value>Chaos altar</value></data>
+  <data name="prayer-training.Method.chaos-altar.Danger" xml:space="preserve"><value>In the Wilderness, where other players can kill you</value></data>
+  <data name="prayer-training.Method.chaos-altar.Column" xml:space="preserve"><value>Chaos</value></data>
+  <data name="prayer-training.Method.chaos-altar.Text" xml:space="preserve"><value>The Chaos Temple altar in level 38 Wilderness also gives 3.5 times the experience, and every bone has a 50% chance not to be used up. On average a bone is worth seven times the experience of burying it. What player killers take from you is not counted, nor the 50 gold a bone if you have your bones unnoted there.</value></data>
+  <data name="prayer-training.Method.ensouled-heads" xml:space="preserve"><value>Ensouled heads</value></data>
+  <data name="prayer-training.Method.ensouled-heads.Text" xml:space="preserve"><value>A spell of the Arceuus spellbook turns the head into a monster, and killing it gives the experience. We count the head and the runes of the spell, but not the food, potions or time for the fights. The best heads need level 90 Magic.</value></data>
+  <data name="prayer-training.Method.ensouled-heads.TableHeading" xml:space="preserve"><value>Every ensouled head</value></data>
+  <data name="prayer-training.Method.ensouled-heads.TableText" xml:space="preserve"><value>The cost of level 99 includes the runes. Look at the units traded a day too: a cheap head that hardly anyone sells will not get you there. Heads from the Grand Exchange can only be used near the Dark Altar.</value></data>
+  <data name="herblore-training.LinkText" xml:space="preserve"><value>Herblore training costs</value></data>
+  <data name="herblore-training.Choice" xml:space="preserve"><value>Herblore</value></data>
+  <data name="herblore-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
+  <data name="herblore-training.Heading" xml:space="preserve"><value>What Herblore training costs in Old School RuneScape</value></data>
+  <data name="herblore-training.Introduction" xml:space="preserve"><value>What level 99 costs once the potions are sold.</value></data>
+  <data name="herblore-training.PageTitle" xml:space="preserve"><value>OSRS 99 Herblore Cost: Cheapest Potions at Today's Prices</value></data>
+  <data name="herblore-training.PageDescription" xml:space="preserve"><value>What 99 Herblore costs in Old School RuneScape with each potion, after you sell what you make: materials, sale price, tax and cost per experience.</value></data>
+  <data name="herblore-training.TableHeading" xml:space="preserve"><value>What the materials cost</value></data>
+  <data name="herblore-training.MethodsTableHeading" xml:space="preserve"><value>Every potion, cheapest first</value></data>
+  <data name="herblore-training.MethodsTableText" xml:space="preserve"><value>The cost is what the ingredients take, less what the potions sell for. The money you need up front is far higher, because you buy before you sell.</value></data>
+  <data name="herblore-training.Note" xml:space="preserve"><value>Level 99 takes {1} experience, counted from zero.</value></data>
+  <data name="herblore-training.Method.potions" xml:space="preserve"><value>Mixing potions</value></data>
+  <data name="herblore-training.Method.potions.Text" xml:space="preserve"><value>You buy the unfinished potion and the second ingredient. A new potion has three doses, so we count it as three quarters of one with four. Potions made from a finished potion, such as super combat, keep four. The chance of an extra dose from an amulet of chemistry is not counted.</value></data>
+  <data name="construction-training.LinkText" xml:space="preserve"><value>Construction training costs</value></data>
+  <data name="construction-training.Choice" xml:space="preserve"><value>Construction</value></data>
+  <data name="construction-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
+  <data name="construction-training.Heading" xml:space="preserve"><value>What Construction training costs in Old School RuneScape</value></data>
+  <data name="construction-training.PageTitle" xml:space="preserve"><value>OSRS 99 Construction Cost: Cheapest Ways Today</value></data>
+  <data name="construction-training.PageDescription" xml:space="preserve"><value>What 99 Construction costs in Old School RuneScape: Mahogany Homes against oak larders, mythical capes and mahogany tables, at current plank prices.</value></data>
+  <data name="construction-training.TableHeading" xml:space="preserve"><value>What the materials cost</value></data>
+  <data name="construction-training.MethodsTableHeading" xml:space="preserve"><value>Slow and cheap, or fast and dear?</value></data>
+  <data name="construction-training.MethodsTableText" xml:space="preserve"><value>Mahogany Homes gets the most out of every plank but takes far longer. Mahogany tables are among the fastest ways to 99, and you pay for it. Nothing you build can be sold.</value></data>
+  <data name="construction-training.Note" xml:space="preserve"><value>Level 99 takes {1} experience, counted from zero.</value></data>
+  <data name="construction-training.Method.mahogany-homes" xml:space="preserve"><value>Mahogany Homes</value></data>
+  <data name="construction-training.Method.mahogany-homes.Text" xml:space="preserve"><value>You repair furniture for customers around the world. The experience is the average per plank, with the reward for finishing the contract, as collected by players on the wiki. We count half a steel bar per contract. The wiki puts it at up to 210,000 experience an hour with mahogany planks, and up to 280,000 with a plank sack.</value></data>
+  <data name="construction-training.Method.own-house" xml:space="preserve"><value>Building in your own house</value></data>
+  <data name="construction-training.Method.own-house.Text" xml:space="preserve"><value>You build and remove the same piece again and again. We count the planks and the wage of a demon butler who fetches them, 10,000 gold for eight trips of 26. He works for you from level 50; before that a cheaper servant does. The wiki puts mahogany tables at up to 900,000 experience an hour. Mythical capes need the quest Dragon Slayer II, and you get the cape back.</value></data>
+  <data name="crafting-training.LinkText" xml:space="preserve"><value>Crafting training costs</value></data>
+  <data name="crafting-training.Choice" xml:space="preserve"><value>Crafting</value></data>
+  <data name="crafting-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
+  <data name="crafting-training.Heading" xml:space="preserve"><value>What Crafting training costs in Old School RuneScape</value></data>
+  <data name="crafting-training.Introduction" xml:space="preserve"><value>What level 99 costs once you sell what you make.</value></data>
+  <data name="crafting-training.PageTitle" xml:space="preserve"><value>OSRS 99 Crafting Cost: Cheapest Ways at Today's Prices</value></data>
+  <data name="crafting-training.PageDescription" xml:space="preserve"><value>What 99 Crafting costs in Old School RuneScape after you sell what you make: gems, glass, battlestaves, dragonhide bodies and amethyst compared.</value></data>
+  <data name="crafting-training.TableHeading" xml:space="preserve"><value>What the materials cost</value></data>
+  <data name="crafting-training.MethodsTableHeading" xml:space="preserve"><value>Everything you can craft, cheapest first</value></data>
+  <data name="crafting-training.MethodsTableText" xml:space="preserve"><value>The cost is what the materials take, less what the finished items sell for. The money you need up front can be far higher, because you buy before you sell.</value></data>
+  <data name="crafting-training.Note" xml:space="preserve"><value>Level 99 takes {1} experience, counted from zero.</value></data>
+  <data name="crafting-training.Method.gems" xml:space="preserve"><value>Cutting gems</value></data>
+  <data name="crafting-training.Method.gems.Text" xml:space="preserve"><value>You buy uncut gems and sell the cut ones. All you need is a chisel.</value></data>
+  <data name="crafting-training.Method.glass" xml:space="preserve"><value>Blowing glass</value></data>
+  <data name="crafting-training.Method.glass.Text" xml:space="preserve"><value>You buy molten glass and sell what you blow from it. Cheap, but there is little experience in each piece.</value></data>
+  <data name="crafting-training.Method.battlestaves" xml:space="preserve"><value>Battlestaves</value></data>
+  <data name="crafting-training.Method.battlestaves.Text" xml:space="preserve"><value>You put a charged orb on a battlestaff and sell the result. It ties up a lot of gold, so a small change in price matters more than the experience.</value></data>
+  <data name="crafting-training.Method.dragonhide" xml:space="preserve"><value>Dragonhide bodies</value></data>
+  <data name="crafting-training.Method.dragonhide.Text" xml:space="preserve"><value>You sew three pieces of dragon leather into a body and sell it. The thread is not counted. The wiki puts black bodies at more than 430,000 experience an hour, the most on this page.</value></data>
+  <data name="crafting-training.Method.amethyst" xml:space="preserve"><value>Amethyst</value></data>
+  <data name="crafting-training.Method.amethyst.Text" xml:space="preserve"><value>You cut one amethyst into 15 bolt tips, 15 arrowtips, 5 javelin tips or 8 dart tips. It opens at level 83.</value></data>
+  <data name="runes.LinkText" xml:space="preserve"><value>Rune prices</value></data>
+  <data name="runes.Choice" xml:space="preserve"><value>Runes</value></data>
+  <data name="runes.Action" xml:space="preserve"><value>See every rune</value></data>
+  <data name="runes.Heading" xml:space="preserve"><value>Rune prices in Old School RuneScape</value></data>
+  <data name="runes.PageTitle" xml:space="preserve"><value>OSRS Rune Prices on the GE: Air Rune to Wrath Rune</value></data>
+  <data name="runes.PageDescription" xml:space="preserve"><value>Current Old School RuneScape rune prices in gold, from air runes to wrath runes, with the change over a month and a year and the gold traded a day.</value></data>
+  <data name="raid-gear.LinkText" xml:space="preserve"><value>Raid gear prices</value></data>
+  <data name="raid-gear.Choice" xml:space="preserve"><value>Raids</value></data>
+  <data name="raid-gear.Action" xml:space="preserve"><value>See all raid gear</value></data>
+  <data name="raid-gear.Heading" xml:space="preserve"><value>Raid gear prices in Old School RuneScape</value></data>
+  <data name="raid-gear.Introduction" xml:space="preserve"><value>What the big drops from Xeric, the Theatre of Blood and Amascut sell for now.</value></data>
+  <data name="raid-gear.PageTitle" xml:space="preserve"><value>OSRS Raid Gear Prices: Twisted Bow, Scythe and More</value></data>
+  <data name="raid-gear.PageDescription" xml:space="preserve"><value>What Old School RuneScape raid gear sells for: twisted bow, scythe of vitur, Tumeken's shadow and more, with the change over a month and a year.</value></data>
+  <data name="herblore-supplies.LinkText" xml:space="preserve"><value>Herblore supply prices</value></data>
+  <data name="herblore-supplies.Choice" xml:space="preserve"><value>Herbs</value></data>
+  <data name="herblore-supplies.Action" xml:space="preserve"><value>See all supplies</value></data>
+  <data name="herblore-supplies.Heading" xml:space="preserve"><value>Herblore supply prices in Old School RuneScape</value></data>
+  <data name="herblore-supplies.PageTitle" xml:space="preserve"><value>OSRS Herb Prices: Grimy Herbs and Potion Secondaries</value></data>
+  <data name="herblore-supplies.PageDescription" xml:space="preserve"><value>Current Old School RuneScape prices for grimy herbs and the second ingredients of potions, with the change over a month and a year in game gold.</value></data>
+  <data name="rares.LinkText" xml:space="preserve"><value>Rare item prices</value></data>
+  <data name="rares.Choice" xml:space="preserve"><value>Rares</value></data>
+  <data name="rares.Action" xml:space="preserve"><value>See every rare</value></data>
+  <data name="boss-gear.LinkText" xml:space="preserve"><value>Boss gear prices</value></data>
+  <data name="boss-gear.Choice" xml:space="preserve"><value>Bosses</value></data>
+  <data name="boss-gear.Action" xml:space="preserve"><value>See all boss gear</value></data>
+  <data name="most-traded.Heading.rs3" xml:space="preserve"><value>Most traded items in RuneScape 3</value></data>
+  <data name="most-traded.PageTitle.rs3" xml:space="preserve"><value>Most Traded RS3 Items Today, by Gold on the GE</value></data>
+  <data name="most-traded.PageDescription.rs3" xml:space="preserve"><value>The RuneScape 3 items that move the most gold on the Grand Exchange each day, with their prices and the change over a month and a year.</value></data>
+  <data name="most-traded.Note.rs3" xml:space="preserve"><value>Counted in gold, one party hat outweighs millions of runes.</value></data>
+  <data name="rares.Heading.rs3" xml:space="preserve"><value>Party hat and rare item prices in RuneScape 3</value></data>
+  <data name="rares.PageTitle.rs3" xml:space="preserve"><value>RS3 Party Hat and Rare Prices</value></data>
+  <data name="rares.PageDescription.rs3" xml:space="preserve"><value>What the rare items of RuneScape 3 sell for: party hats, Christmas crackers, Santa hats and masks, with the change over one and five months.</value></data>
+  <data name="rares.Note.rs3" xml:space="preserve"><value>Rare items change hands a few times a day at most, so the latest sale can be weeks old.</value></data>
+  <data name="boss-gear.Heading.rs3" xml:space="preserve"><value>Boss gear prices in RuneScape 3</value></data>
+  <data name="boss-gear.Introduction.rs3" xml:space="preserve"><value>What the big weapons, armour and codices from RuneScape bosses sell for now.</value></data>
+  <data name="boss-gear.PageTitle.rs3" xml:space="preserve"><value>RS3 Boss Gear Prices</value></data>
+  <data name="boss-gear.PageDescription.rs3" xml:space="preserve"><value>What RuneScape 3 boss gear sells for: Ek-ZekKil, Bow of the Last Guardian, Fractured Staff of Armadyl and more, with the change over a year.</value></data>
+  <data name="prayer-training.Heading.rs3" xml:space="preserve"><value>What Prayer training costs in RuneScape 3</value></data>
+  <data name="prayer-training.PageTitle.rs3" xml:space="preserve"><value>RS3 Prayer Training Cost: Every Bone, Gold per XP</value></data>
+  <data name="prayer-training.PageDescription.rs3" xml:space="preserve"><value>What Prayer training costs in RuneScape 3: gold per experience point for each type of bone, the price of level 99, and the change over a year.</value></data>
+  <data name="prayer-training.Note.rs3" xml:space="preserve"><value>A gilded altar with both burners lit gives {0} times the experience of burying a bone. Level 99 takes {1} experience, counted from zero, without boosts.</value></data>
+  <data name="herblore-training.Heading.rs3" xml:space="preserve"><value>What Herblore training costs in RuneScape 3</value></data>
+  <data name="herblore-training.PageTitle.rs3" xml:space="preserve"><value>RS3 99 Herblore Cost: Cheapest Potions at Today's Prices</value></data>
+  <data name="herblore-training.PageDescription.rs3" xml:space="preserve"><value>What 99 Herblore costs in RuneScape 3 with each potion, after you sell what you make: materials, sale price, the 2 percent charge and cost per XP.</value></data>
+  <data name="herblore-training.MethodsTableText.rs3" xml:space="preserve"><value>The cost is what the ingredients take, less what the potions sell for. You need the full price of the ingredients up front.</value></data>
+  <data name="herblore-training.Method.potions.Text.rs3" xml:space="preserve"><value>You mix an unfinished potion with a second ingredient. We count three doses for each mix.</value></data>
+  <data name="herblore-training.Method.extremes.rs3" xml:space="preserve"><value>Extreme potions</value></data>
+  <data name="herblore-training.Method.extremes.Text.rs3" xml:space="preserve"><value>You add one ingredient to a super potion and sell the result.</value></data>
+  <data name="herblore-training.Method.overloads.rs3" xml:space="preserve"><value>Overloads</value></data>
+  <data name="herblore-training.Method.overloads.Text.rs3" xml:space="preserve"><value>You mix all six extreme potions with a clean torstol for 1,000 experience. Overloads cannot be sold.</value></data>
+  <data name="construction-training.Heading.rs3" xml:space="preserve"><value>What Construction training costs in RuneScape 3</value></data>
+  <data name="construction-training.PageTitle.rs3" xml:space="preserve"><value>Cheapest Way to 99 Construction in RS3</value></data>
+  <data name="construction-training.PageDescription.rs3" xml:space="preserve"><value>What 99 Construction costs in RuneScape 3: contracts against long tables, oak larders and potion cauldrons, at current prices for planks and bars.</value></data>
+  <data name="construction-training.MethodsTableText.rs3" xml:space="preserve"><value>A contract gets more experience out of a plank, furniture is faster. Nothing you build can be sold.</value></data>
+  <data name="construction-training.Method.contracts.rs3" xml:space="preserve"><value>Construction Contracts</value></data>
+  <data name="construction-training.Method.contracts.Text.rs3" xml:space="preserve"><value>We count the average contract on the wiki: 28 planks, 17 nails and one bolt of cloth. The wiki marks most of these averages as unconfirmed. Mahogany contracts give 438,000 to 695,000 experience an hour.</value></data>
+  <data name="construction-training.Method.furniture.rs3" xml:space="preserve"><value>Building in your own house</value></data>
+  <data name="construction-training.Method.furniture.Text.rs3" xml:space="preserve"><value>You build and remove the same piece again and again. The wiki puts it at up to 1.4 million experience an hour with basic potion cauldrons and 2.4 million with eternal long tables.</value></data>
+  <data name="summoning-training.LinkText" xml:space="preserve"><value>Summoning training costs</value></data>
+  <data name="summoning-training.Choice" xml:space="preserve"><value>Summoning</value></data>
+  <data name="summoning-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
+  <data name="summoning-training.Heading.rs3" xml:space="preserve"><value>What Summoning training costs in RuneScape 3</value></data>
+  <data name="summoning-training.Introduction" xml:space="preserve"><value>What level 99 costs with each pouch, if you have the charms.</value></data>
+  <data name="summoning-training.PageTitle.rs3" xml:space="preserve"><value>Cheapest Way to 99 Summoning in RS3</value></data>
+  <data name="summoning-training.PageDescription.rs3" xml:space="preserve"><value>What 99 Summoning costs in RuneScape 3 for each pouch, whether you sell the pouches or turn them back into spirit shards, at current item prices.</value></data>
+  <data name="summoning-training.TableHeading" xml:space="preserve"><value>What the materials cost</value></data>
+  <data name="summoning-training.MethodsTableHeading" xml:space="preserve"><value>Every pouch, cheapest first</value></data>
+  <data name="summoning-training.MethodsTableText" xml:space="preserve"><value>Each pouch also takes one charm, which monsters drop and nobody can sell you.</value></data>
+  <data name="summoning-training.Note" xml:space="preserve"><value>Level 99 takes {1} experience, counted from zero.</value></data>
+  <data name="summoning-training.Method.shards" xml:space="preserve"><value>Turning pouches back into shards</value></data>
+  <data name="summoning-training.Method.shards.Text" xml:space="preserve"><value>Bogrog in Gu'Tanoth gives back 70% of the spirit shards in a pouch. We count the shards you lose, the pouch and the second ingredient.</value></data>
+  <data name="summoning-training.Method.sale" xml:space="preserve"><value>Selling the pouches</value></data>
+  <data name="summoning-training.Method.sale.Text" xml:space="preserve"><value>You sell the pouches on the Grand Exchange. We compare only kinds with regular sales.</value></data>
+  <data name="herblore-supplies.LinkText.rs3" xml:space="preserve"><value>Herb prices</value></data>
+  <data name="herblore-supplies.Choice.rs3" xml:space="preserve"><value>Herbs</value></data>
+  <data name="herblore-supplies.Action.rs3" xml:space="preserve"><value>See every herb</value></data>
+  <data name="herblore-supplies.Heading.rs3" xml:space="preserve"><value>Herb prices in RuneScape 3</value></data>
+  <data name="herblore-supplies.PageTitle.rs3" xml:space="preserve"><value>RS3 Herb Prices and Changes</value></data>
+  <data name="herblore-supplies.PageDescription.rs3" xml:space="preserve"><value>Current RuneScape 3 prices for every grimy herb, from guam to fellstalk, with the change over a month and a year and the gold traded a day.</value></data>
+  <data name="runes.Heading.rs3" xml:space="preserve"><value>Rune prices in RuneScape 3</value></data>
+  <data name="runes.PageTitle.rs3" xml:space="preserve"><value>RS3 Rune Prices and Changes</value></data>
+  <data name="runes.PageDescription.rs3" xml:space="preserve"><value>Current RuneScape 3 rune prices in gold, from air runes to necromancy runes, with the change over a month and a year and the gold traded a day.</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="TableHeading" xml:space="preserve"><value>Prices</value></data>
+  <data name="prayer-training.Goal" xml:space="preserve"><value>99 Prayer</value></data>
+  <data name="herblore-training.Goal" xml:space="preserve"><value>99 Herblore</value></data>
+  <data name="construction-training.Goal" xml:space="preserve"><value>99 Construction</value></data>
+  <data name="crafting-training.Goal" xml:space="preserve"><value>99 Crafting</value></data>
+  <data name="summoning-training.Goal" xml:space="preserve"><value>99 Summoning</value></data>
+  <data name="CardsHeadingTraining" xml:space="preserve"><value>What does 99 cost?</value></data>
+  <data name="CardsHeadingItems" xml:space="preserve"><value>How the big sellers moved</value></data>
+  <data name="CardNoteMove" xml:space="preserve"><value>{0} {1}</value><comment>{0} an item, {1} the period, such as "in a year".</comment></data>
+  <data name="MethodWithItem" xml:space="preserve"><value>{0} with {1}</value><comment>{0} a training method, {1} the item it uses.</comment></data>
+  <data name="LevelBarBest" xml:space="preserve"><value>Cheapest at your level</value></data>
+  <data name="LevelBarLabel" xml:space="preserve"><value>Your level</value></data>
+  <data name="LevelBarRemaining" xml:space="preserve"><value>{0} experience to go, {1} done</value><comment>Filled in by the script: {0} an amount, {1} a percentage.</comment></data>
+  <data name="BoardHeading" xml:space="preserve"><value>{0} changes hands every day</value><comment>{0} an amount of game gold.</comment></data>
+  <data name="MoreRows" xml:space="preserve"><value>The other {0}</value></data>
+  <data name="BoardNote" xml:space="preserve"><value>{0} items, average of the last {1} days.</value></data>
+  <data name="BoardLink" xml:space="preserve"><value>See the {0} most traded items</value></data>
+  <data name="BoardColumnLine" xml:space="preserve"><value>Price over 30 days</value></data>
+  <data name="ColumnItem" xml:space="preserve"><value>Item</value></data>
+  <data name="ColumnPrice" xml:space="preserve"><value>Price</value></data>
+  <data name="ColumnMonth" xml:space="preserve"><value>30 days</value></data>
+  <data name="ColumnYear" xml:space="preserve"><value>1 year</value></data>
+  <data name="ColumnDailyValue" xml:space="preserve"><value>Gold traded a day</value></data>
+  <data name="ColumnDailyVolume" xml:space="preserve"><value>Units traded a day</value></data>
+  <data name="ColumnPerExperience" xml:space="preserve"><value>Cost per XP</value></data>
+  <data name="ColumnExperience" xml:space="preserve"><value>XP each</value></data>
+  <data name="ColumnHighestLevel" xml:space="preserve"><value>Cost of level 99</value></data>
+  <data name="AmountPerExperience" xml:space="preserve"><value>{0} gp</value></data>
+  <data name="TileMostTraded" xml:space="preserve"><value>Most gold traded a day</value></data>
+  <data name="TileRise" xml:space="preserve"><value>Biggest rise in a year</value></data>
+  <data name="TileFall" xml:space="preserve"><value>Biggest fall in a year</value></data>
+  <data name="FiguresHeading" xml:space="preserve"><value>Worth knowing</value></data>
+  <data name="ChartHeading" xml:space="preserve"><value>The past year</value></data>
+  <data name="ChartNote" xml:space="preserve"><value>Every line starts at 100.</value></data>
+  <data name="ChartSummary" xml:space="preserve"><value>Price change over a year: {0}.</value></data>
+  <data name="NotesHeading" xml:space="preserve"><value>How we count</value></data>
+  <data name="NotesPricesHeading" xml:space="preserve"><value>Prices and changes</value></data>
+  <data name="NotePrices" xml:space="preserve"><value>Prices are the last daily close, on {0}. Changes compare it with the closes 30 and {1} days earlier.</value></data>
+  <data name="NoteTrades" xml:space="preserve"><value>Gold and units traded are daily averages over {0} days on the Grand Exchange.</value></data>
+  <data name="SourceLink" xml:space="preserve"><value>Prices from the RuneScape Wiki real-time prices</value></data>
+  <data name="OtherListsHeading" xml:space="preserve"><value>More RuneScape prices</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No prices yet</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>We are still collecting these prices.</value></data>
+  <data name="most-traded.Heading.gw2" xml:space="preserve"><value>Most traded items in Guild Wars 2</value></data>
+  <data name="most-traded.Introduction.gw2" xml:space="preserve"><value>Ranked by the gold players spend on the trading post in a day.</value></data>
+  <data name="most-traded.PageTitle.gw2" xml:space="preserve"><value>Most Traded GW2 Items by Gold</value></data>
+  <data name="most-traded.PageDescription.gw2" xml:space="preserve"><value>The Guild Wars 2 items players spend the most gold on at the trading post each day, with their prices and the change over a month and a year.</value></data>
+  <data name="most-traded.Note.gw2" xml:space="preserve"><value>Sales into a buy order are not counted.</value></data>
+  <data name="NotePrices.gw2" xml:space="preserve"><value>Prices are the lowest sell offers at the close of {0}.</value></data>
+  <data name="NoteTrades.gw2" xml:space="preserve"><value>Trades are daily averages over {0} days. DataWars2 estimates them from how the offers change.</value></data>
+  <data name="SourceLink.gw2" xml:space="preserve"><value>Sales and price history from DataWars2</value></data>
+  <data name="OtherListsHeading.gw2" xml:space="preserve"><value>More Guild Wars 2 prices</value></data>
+  <data name="most-traded.Heading.warframe" xml:space="preserve"><value>Most traded items in Warframe</value></data>
+  <data name="most-traded.Introduction.warframe" xml:space="preserve"><value>Ranked by the platinum players spend on an item in a day.</value></data>
+  <data name="most-traded.PageTitle.warframe" xml:space="preserve"><value>Most Traded Warframe Items by Platinum</value></data>
+  <data name="most-traded.PageDescription.warframe" xml:space="preserve"><value>The Warframe items players spend the most platinum on each day, with their prices and the change over a month and a year.</value></data>
+  <data name="most-traded.Note.warframe" xml:space="preserve"><value>Mods and arcanes count unranked.</value></data>
+  <data name="NotePrices.warframe" xml:space="preserve"><value>Prices are the lowest sell orders at the close of {0}.</value></data>
+  <data name="NoteTrades.warframe" xml:space="preserve"><value>Trades are daily averages over {0} days, as players closed them on warframe.market.</value></data>
+  <data name="SourceLink.warframe" xml:space="preserve"><value>Trades and price history from relics.run</value></data>
+  <data name="OtherListsHeading.warframe" xml:space="preserve"><value>More Warframe prices</value></data>
+  <data name="ColumnDailyValue.warframe" xml:space="preserve"><value>Platinum traded a day</value></data>
+  <data name="TileMostTraded.warframe" xml:space="preserve"><value>Most platinum traded a day</value></data>
+  <data name="StageNoteMostTraded.warframe" xml:space="preserve"><value>Price of {0}, which moves the most platinum a day</value></data>
+  <data name="ChartNote.warframe" xml:space="preserve"><value>Every line starts at 100. At 200 the price has doubled.</value></data>
+  <data name="ChoicesLabel" xml:space="preserve"><value>Price list</value></data>
+  <data name="StageItemLink" xml:space="preserve"><value>See {0}</value></data>
+  <data name="StageChangeWindow" xml:space="preserve"><value>in a year</value></data>
+  <data name="StageNoteMostTraded" xml:space="preserve"><value>Price of {0}, which moves the most gold a day</value></data>
+  <data name="StageNoteMove" xml:space="preserve"><value>Price of {0}, the biggest mover of the most traded here</value></data>
+  <data name="ShowroomNote" xml:space="preserve"><value>Last daily close</value></data>
+  <data name="ShowroomLabel.rs3" xml:space="preserve"><value>Party hats</value></data>
+  <data name="ShowroomComparison.rs3" xml:space="preserve"><value>One {0} buys {1} bonds.</value></data>
+  <data name="ShowroomComparisonYears.rs3" xml:space="preserve"><value>One {0} buys {1} bonds. That is {2} years of membership.</value></data>
+  <data name="TilesHeading.rs3" xml:space="preserve"><value>Every rare, by its price</value></data>
+  <data name="TilesPeriod" xml:space="preserve"><value>{0} days</value></data>
+  <data name="UnitGold" xml:space="preserve"><value>gp</value></data>
+  <data name="UnitPerExperience" xml:space="preserve"><value>gp per XP</value></data>
+  <data name="ColumnYearDays" xml:space="preserve"><value>{0} days</value></data>
+  <data name="TileRiseDays" xml:space="preserve"><value>Biggest rise in {0} days</value></data>
+  <data name="TileFallDays" xml:space="preserve"><value>Biggest fall in {0} days</value></data>
+  <data name="ChartHeadingDays" xml:space="preserve"><value>The past {0} days</value></data>
+  <data name="ChartSummaryDays" xml:space="preserve"><value>Price change over {0} days: {1}.</value></data>
+  <data name="StageChangeWindowDays" xml:space="preserve"><value>in {0} days</value></data>
+  <data name="ItemPageNote" xml:space="preserve"><value>Each line is the past year.</value></data>
+  <data name="ItemPageNoteDays" xml:space="preserve"><value>Each line is the past {0} days.</value></data>
+  <data name="ColumnUnits" xml:space="preserve"><value>Needed for level 99</value></data>
+  <data name="MethodHardlyTraded" xml:space="preserve"><value>Fewer than that are traded in {0} days, as far as we know</value></data>
+  <data name="MethodUnits" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="MethodsHeading" xml:space="preserve"><value>The cheapest way to level 99</value></data>
+  <data name="MethodsNote" xml:space="preserve"><value>The bars show the cheapest choice for each way, if enough of it is traded within {0} days.</value></data>
+  <data name="MethodSourceLink" xml:space="preserve"><value>{0} on the RuneScape Wiki</value></data>
+  <data name="RecipesNote" xml:space="preserve"><value>The bars show the cheapest choices of which enough is traded within {0} days, at the average prices of {1} days. Each counts all {2} experience from it alone.</value></data>
+  <data name="RecipesNoteSale" xml:space="preserve"><value>Buying in a hurry can turn a small profit into a loss.</value></data>
+  <data name="RecipeMaterials" xml:space="preserve"><value>{0} × {1}, from level {2}</value></data>
+  <data name="RecipeUnits" xml:space="preserve"><value>Make {0}, from level {1}</value></data>
+  <data name="RecipeHardlyTraded" xml:space="preserve"><value>{0} (hardly traded)</value></data>
+  <data name="CostEarned" xml:space="preserve"><value>earns {0}</value></data>
+  <data name="ColumnRecipe" xml:space="preserve"><value>Method</value></data>
+  <data name="ColumnSpent" xml:space="preserve"><value>Spent on materials</value></data>
+  <data name="ColumnRequiredLevel" xml:space="preserve"><value>Level</value></data>
+  <data name="UnitToHighestLevel" xml:space="preserve"><value>gp to level 99</value></data>
+  <data name="UnitEarned" xml:space="preserve"><value>gp profit</value></data>
+  <data name="StageNoteRecipe" xml:space="preserve"><value>{0}, from level {1}</value></data>
+  <data name="ChartNote.gw2" xml:space="preserve"><value>Every line starts at 100. At 200 the price has doubled.</value></data>
+</root>

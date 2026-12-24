@@ -7,7 +7,7 @@
   <PropertyGroup>
     <DesignSystemStylesDirectory>$(MSBuildProjectDirectory)/Styles/</DesignSystemStylesDirectory>
     <DesignSystemStyleSheetOutput>$(MSBuildProjectDirectory)/wwwroot/styles/site.css</DesignSystemStyleSheetOutput>
-    <!-- Decision TECH-6: at most 30 KB compressed CSS per page. -->
+    <!-- Decision TECH-6: at most 30 KB compressed CSS per page: site.css and the largest style sheets a page adds to it. -->
     <StyleSheetBudgetBytes Condition="'$(StyleSheetBudgetBytes)' == ''">30720</StyleSheetBudgetBytes>
   </PropertyGroup>
 
@@ -76,12 +76,15 @@
   <UsingTask TaskName="CheckStyleSheetBudget" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
       <StyleSheetFile ParameterType="System.String" Required="true" />
+      <PageComponentFiles ParameterType="Microsoft.Build.Framework.ITaskItem[]" />
+      <PageComponentsPerPage ParameterType="System.Int32" Required="true" />
       <BudgetBytes ParameterType="System.Int64" Required="true" />
     </ParameterGroup>
     <Task>
       <Using Namespace="System" />
       <Using Namespace="System.IO" />
       <Using Namespace="System.IO.Compression" />
+      <Using Namespace="System.Linq" />
       <Code Type="Fragment" Language="cs"><![CDATA[
         if (!File.Exists(StyleSheetFile))
         {
@@ -91,22 +94,27 @@
         // RoslynCodeTaskFactory compiles against .NET Standard 2.0, which lacks CompressionLevel.SmallestSize;
         // the running MSBuild (.NET 10) has it, so the value is looked up by name.
         var smallestSize = (CompressionLevel)Enum.Parse(typeof(CompressionLevel), "SmallestSize");
-        long compressedBytes;
-        using (var compressed = new MemoryStream())
+        Func<string, long> compress = file =>
         {
-            using (var gzip = new GZipStream(compressed, smallestSize, true))
-            using (var source = File.OpenRead(StyleSheetFile))
+            using (var compressed = new MemoryStream())
             {
-                source.CopyTo(gzip);
+                using (var gzip = new GZipStream(compressed, smallestSize, true))
+                using (var source = File.OpenRead(file))
+                {
+                    source.CopyTo(gzip);
+                }
+                return compressed.Length;
             }
-            compressedBytes = compressed.Length;
-        }
+        };
+        var siteBytes = compress(StyleSheetFile);
+        var pageBytes = PageComponentFiles.Select(file => compress(file.ItemSpec)).OrderByDescending(size => size).Take(PageComponentsPerPage).Sum();
+        var compressedBytes = siteBytes + pageBytes;
         if (compressedBytes > BudgetBytes)
         {
-            Log.LogError("site.css is " + compressedBytes + " bytes compressed; the limit is " + BudgetBytes);
+            Log.LogError("site.css is " + siteBytes + " bytes compressed and the largest page components add " + pageBytes + "; the limit is " + BudgetBytes);
             return false;
         }
-        Log.LogMessage(MessageImportance.Normal, "site.css is " + compressedBytes + " bytes compressed; the limit is " + BudgetBytes);
+        Log.LogMessage(MessageImportance.High, "site.css is " + siteBytes + " bytes compressed and the largest page components add " + pageBytes + "; the limit is " + BudgetBytes);
       ]]></Code>
     </Task>
   </UsingTask>
@@ -121,6 +129,6 @@
   </Target>
 
   <Target Name="CheckStyleSheetBudget" AfterTargets="RunTailwindStyleSheet">
-    <CheckStyleSheetBudget StyleSheetFile="$(DesignSystemStyleSheetOutput)" BudgetBytes="$(StyleSheetBudgetBytes)" />
+    <CheckStyleSheetBudget StyleSheetFile="$(DesignSystemStyleSheetOutput)" PageComponentFiles="@(PageComponentStyleSheet->'$(MSBuildProjectDirectory)/wwwroot/styles/%(Filename).css')" PageComponentsPerPage="3" BudgetBytes="$(StyleSheetBudgetBytes)" />
   </Target>
 </Project>

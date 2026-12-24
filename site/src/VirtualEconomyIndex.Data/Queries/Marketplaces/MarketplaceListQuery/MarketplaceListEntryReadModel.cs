@@ -12,9 +12,9 @@ namespace VirtualEconomyIndex.Data.Queries.Marketplaces;
 /// <param name="WebsiteUrl">The address of the marketplace website.</param>
 /// <param name="MarketplaceType">The kind of marketplace.</param>
 /// <param name="Fees">The configured fees.</param>
-/// <param name="ItemCoverage">Variants with a current, priced summary on this marketplace.</param>
-/// <param name="CheapestCount">Reference prices whose lowest ask is on this marketplace.</param>
-/// <param name="CheapestShare">The cheapest count divided by all priced reference prices, 4 decimals.</param>
+/// <param name="ItemCoverage">Variants of Counter-Strike 2 with a current, priced summary on this marketplace.</param>
+/// <param name="CheapestCount">Reference prices of Counter-Strike 2 whose lowest ask is on this marketplace.</param>
+/// <param name="CheapestShare">The cheapest count divided by all priced reference prices of the game, 4 decimals.</param>
 /// <param name="LastSeenAtUtc">The newest summary of this marketplace, or <c>null</c> when it has none.</param>
 public sealed record MarketplaceListEntryReadModel(
     short MarketplaceIdentifier,

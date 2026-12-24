@@ -1,0 +1,92 @@
+/* TradingCardFan: up to five cards held like a hand. It is as wide as one card; the others reach out on both sides. */
+
+.trading-card-fan {
+  position: relative;
+  display: block;
+  aspect-ratio: 63 / 88;
+}
+
+.trading-card-fan > .trading-card {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  transform-origin: 50% 130%;
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.trading-card-fan > :nth-child(2) { z-index: 4; transform: rotate(-11deg); }
+.trading-card-fan > :nth-child(3) { z-index: 3; transform: rotate(11deg); }
+.trading-card-fan > :nth-child(4) { z-index: 2; transform: rotate(-22deg); }
+.trading-card-fan > :nth-child(5) { z-index: 1; transform: rotate(22deg); }
+
+@media (hover: hover) {
+  .trading-card-fan > a.trading-card:hover { transform: translateY(-4%); }
+  .trading-card-fan > a.trading-card:nth-child(2):hover { transform: rotate(-11deg) translateY(-6%); }
+  .trading-card-fan > a.trading-card:nth-child(3):hover { transform: rotate(11deg) translateY(-6%); }
+  .trading-card-fan > a.trading-card:nth-child(4):hover { transform: rotate(-22deg) translateY(-6%); }
+  .trading-card-fan > a.trading-card:nth-child(5):hover { transform: rotate(22deg) translateY(-6%); }
+}
+
+/* A stage with a card and a choice below the price: the line stays above the taller block of words. */
+@media (width < 48rem) {
+  .item-stage:has(.trading-card):has(.choice-control) {
+    --stage-graph-foot: 19rem;
+  }
+}
+
+@media (width < 40rem) {
+  /* The last tile of an odd number fills its row, with a fan as large as in the others. */
+  .item-grid > :last-child:nth-child(odd) > .trading-card-set .trading-card-fan {
+    width: 26%;
+  }
+
+  .item-grid > :last-child:nth-child(odd):has(> .trading-card-set) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A set on the start page: a small fan on a tile, which is one link. */
+.trading-card-set {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: calc(var(--spacing) * 5);
+  overflow: hidden;
+  border-radius: calc(var(--spacing) * 7);
+  background: var(--color-tint-stage);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.trading-card-set .trading-card-fan {
+  width: 52%;
+  margin: calc(var(--spacing) * 3) auto calc(var(--spacing) * 7);
+}
+
+/* The most valuable card of a group on its tile. */
+.trading-card-set__picture {
+  width: 62%;
+  margin: 0 auto calc(var(--spacing) * 5);
+}
+
+.trading-card-set__name {
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.trading-card-set__note {
+  margin-block-start: auto;
+  padding-block-start: calc(var(--spacing) * 1);
+  font-size: var(--text-data);
+}
+
+.trading-card-set:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .trading-card-set:hover .trading-card:nth-child(2) { transform: rotate(-15deg); }
+  .trading-card-set:hover .trading-card:nth-child(3) { transform: rotate(15deg); }
+}

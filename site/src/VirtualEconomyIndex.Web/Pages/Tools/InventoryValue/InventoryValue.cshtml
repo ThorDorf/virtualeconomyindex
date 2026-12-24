@@ -1,0 +1,62 @@
+@page "/{gameSlug:game}/tools/inventory-value/"
+@model VirtualEconomyIndex.Web.Pages.Tools.InventoryValue.InventoryValueModel
+@using VirtualEconomyIndex.Domain.Accounts
+@using VirtualEconomyIndex.Web.Components.FormField
+@using VirtualEconomyIndex.Web.Components.Stage
+@using VirtualEconomyIndex.Web.Pages.Tools.InventoryValue
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@inject Microsoft.Extensions.Localization.IStringLocalizer<InventoryValueModel> Text
+@{
+    var tint = Model.Descriptor!.Tint;
+    var isFormShown = !Model.IsWaiting && Model.State is not InventoryImportStatus.Done;
+    var message = Model.State switch
+    {
+        null => (Text["Heading"].Value, Text["Purpose"].Value),
+        InventoryImportStatus.Queued when Model.IsBusy => (Text["BusyHeading"].Value, Text["BusyText"].Value),
+        InventoryImportStatus.Queued or InventoryImportStatus.Fetching => (Text["WaitingHeading"].Value, Text["WaitingText"].Value),
+        InventoryImportStatus.PrivateInventory => (Text["PrivateHeading"].Value, Text["PrivateText"].Value),
+        InventoryImportStatus.NotFound => (Text["NotFoundHeading"].Value, Text["NotFoundText"].Value),
+        _ => (Text["UnavailableHeading"].Value, Text["UnavailableText"].Value),
+    };
+}
+<require-style name="inventory-value" />
+@if (Model.Valuation is not null)
+{
+    <partial name="~/Pages/Tools/InventoryValue/_InventoryValueResult.cshtml" model="Model" />
+}
+else
+{
+    <vc:stage content="@(new StageContent(
+        message.Item1,
+        Lead: message.Item2,
+        Tint: tint,
+        ActionText: Model.IsWaiting ? Text[Model.IsBusy ? "BusyAction" : "WaitingAction"].Value : null,
+        ActionUrl: Model.IsWaiting ? Model.ReadAddress : null,
+        Trail: Model.Trail))" />
+}
+@if (Model.State is InventoryImportStatus.PrivateInventory)
+{
+    <section class="page-section prose" aria-labelledby="make-public-heading">
+        <h2 id="make-public-heading">@Text["MakePublicHeading"]</h2>
+        <ol>
+            <li><a href="https://steamcommunity.com/my/edit/settings" rel="noopener">@Text["MakePublicStep1"]</a></li>
+            <li>@Text["MakePublicStep2"]</li>
+            <li>@Text["MakePublicStep3"]</li>
+        </ol>
+    </section>
+}
+@if (isFormShown)
+{
+    <section class="page-section prose" aria-labelledby="form-heading">
+        <h2 id="form-heading">@Text["FormHeading"]</h2>
+        <form class="inventory-value__form" method="get" action="/@Model.GameSlug/tools/@InventoryValueModel.Slug/">
+            @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For(InventoryValueModel.ProfileField, Model.Profile), label = Text["ProfileLabel"].Value, help = Text["ProfileHelp"].Value, type = FormFieldType.Text, autocomplete = "off", required = true })
+            <button type="submit" button-variant="Primary" button-size="Large">@Text["Submit"]</button>
+        </form>
+        <p class="inventory-value__text">@Text["Privacy", Model.ResultHours]</p>
+    </section>
+}
+@if (Model.State is null)
+{
+    <partial name="~/Pages/Tools/Shared/_ToolEnding.cshtml" model="Model.BuildFrame(null, null)" />
+}

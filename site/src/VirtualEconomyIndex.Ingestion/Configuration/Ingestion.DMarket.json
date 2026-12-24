@@ -1,0 +1,49 @@
+{
+  "Connectors": {
+    "DMarket": {
+      "Enabled": false,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://api.dmarket.com/",
+      "PollingIntervalSeconds": 1800,
+      "RateLimit": { "TokenLimit": 1, "TokensPerPeriod": 1, "PeriodSeconds": 1 },
+      "MaximumItemsPerCycle": 40000,
+      "IncludeInReferencePrice": true,
+      "RequiresReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from DMarket",
+      "TermsUrl": "https://docs.dmarket.com/v1/swagger.html",
+      "TermsReviewedOnDate": "",
+      "PriceDivisor": 100,
+      "BatchSize": 100,
+      "MaximumBatchesPerStep": 25,
+      "GameIdentifier": "a8db",
+      "ListingUrlTemplate": "https://dmarket.com/ingame-items/item-list/csgo-skins?title={title}"
+    }
+  },
+  "Marketplaces": {
+    "DMarket": {
+      "Name": "DMarket",
+      "Slug": "dmarket",
+      "WebsiteUrl": "https://dmarket.com/ingame-items/item-list/csgo-skins?gameId=a8db",
+      "MarketplaceType": "PeerToPeer",
+      "QuoteCurrencyCode": "USD",
+      "Fees": {
+        "FeeModel": "Percentage",
+        "SellerFeePercent": null,
+        "BuyerFeePercent": null,
+        "DepositFeePercent": null,
+        "WithdrawalFeePercent": null,
+        "MinimumFeeAmount": null,
+        "VerifiedOnDate": "",
+        "SourceUrl": ""
+      },
+      "AffiliateUrlTemplate": "{listingUrl}&ref=8QMeTuYrAY",
+      "AffiliateEnabled": true
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "DMarket": { "Enabled": true, "IntervalSeconds": 240, "TimeoutSeconds": 45 }
+    }
+  }
+}
