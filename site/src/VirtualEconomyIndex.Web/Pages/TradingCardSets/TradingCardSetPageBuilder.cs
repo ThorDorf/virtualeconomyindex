@@ -149,7 +149,7 @@ public sealed class TradingCardSetPageBuilder(
     private TradingCardPicture? PictureOf(int productIdentifier)
     {
         var address = AddressOf(productIdentifier);
-        return imageUrls.GetUrl(address, PictureSize) is { } url && imageUrls.GetTradingCardSourceSet(address) is { } sourceSet
+        return imageUrls.GetUrl(address, PictureSize) is { } url && imageUrls.GetCardSourceSet(address) is { } sourceSet
             ? new TradingCardPicture(url, sourceSet)
             : null;
     }

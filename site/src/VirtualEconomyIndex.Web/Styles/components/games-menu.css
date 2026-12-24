@@ -183,6 +183,23 @@
     height: 34px;
   }
 
+  /* A long name needs the room: the pictures that no longer fit fall into a second row that is not seen. */
+  .games-menu__current {
+    flex: none;
+    max-width: calc(100% - 72px);
+  }
+
+  .games-menu__others {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    row-gap: 10px;
+    min-width: 0;
+    height: 30px;
+    padding: 3px;
+    margin-inline: -3px;
+    overflow: hidden;
+  }
+
   .games-menu__others .game-icon {
     width: 24px;
     height: 24px;

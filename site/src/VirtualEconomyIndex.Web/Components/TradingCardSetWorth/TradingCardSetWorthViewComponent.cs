@@ -36,17 +36,17 @@ public sealed class TradingCardSetWorthViewComponent(
         ArgumentNullException.ThrowIfNull(categoryPath);
 
         var cards = await ReadAsync(gameSlug, categoryPath);
-        if (cards.Count < options.Value.MinimumCardCount || cards.Any(card => tradingCards.LookOf(gameSlug, card.AttributesJson) is null))
+        if (cards.Count < options.Value.MinimumCardCount || cards.Any(card => tradingCards.FindLook(gameSlug, card.AttributesJson) is null))
         {
             return Content(string.Empty);
         }
 
         var total = TradingCardSetTotal.Of(cards, confirmationRule);
-        var look = tradingCards.LookOf(gameSlug, cards[0].AttributesJson)!;
+        var firstLook = tradingCards.FindLook(gameSlug, cards[0].AttributesJson)!;
         var gameHue = pictureColour.GetHueStep(null, gameSlug);
         var tiles = new List<ItemGraphTileContent>
         {
-            new(text["TotalTile", cards.Count.ToString(CultureInfo.InvariantCulture)].Value, null, TintHue: look.Hue ?? gameHue, Price: total.Price, ChangePercent: total.ChangePercent, DailyCloses: total.DailyTotals),
+            new(text["TotalTile", cards.Count.ToString(CultureInfo.InvariantCulture)].Value, null, TintHue: firstLook.Hue ?? gameHue, Price: total.Price, ChangePercent: total.ChangePercent, DailyCloses: total.DailyTotals),
         };
         if (await FindBoosterBoxAsync(gameSlug, categoryName) is { } box)
         {

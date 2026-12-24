@@ -85,6 +85,7 @@
 
 .markets__trade p {
   display: grid;
+  align-content: end;
   margin: 0;
 }
 

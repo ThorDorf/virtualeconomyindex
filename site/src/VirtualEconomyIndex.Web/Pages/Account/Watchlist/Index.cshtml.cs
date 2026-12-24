@@ -3,8 +3,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Home;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.SavedWatchlist;
@@ -29,6 +32,7 @@ namespace VirtualEconomyIndex.Web.Pages.Account.Watchlist;
 public sealed class IndexModel(
     IWatchedItemsQuery watchedItemsQuery,
     IHomePageQuery homePageQuery,
+    GameFaces gameFaces,
     WatchlistViewBuilder viewBuilder,
     IStringLocalizer<IndexModel> text,
     IOptions<WatchlistOptions> options,
@@ -70,16 +74,29 @@ public sealed class IndexModel(
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         var overview = await homePageQuery.GetAsync(cancellationToken);
-        Suggestions = overview.TopItems
+        // The best known item of every game first, so that nobody has to play the game with the dearest items.
+        var famous = (await gameFaces.GetAsync(cancellationToken)).Values
+            .Where(face => !face.FillsTile)
+            .Select(face => face.Showpiece)
+            .OfType<GameShowpieceReadModel>()
+            .Where(item => item.IsItemPageServed && ItemDrawing.RealPicture(item.ImageSourceUrl) is { Length: > 0 })
+            .Select(item => new ItemGridEntry(
+                item.ItemName,
+                HomeModel.ItemPath(item.GameSlug, item.ItemSlug),
+                item.ImageSourceUrl,
+                item.Price,
+                CurrencyCode: item.CurrencyCode));
+        Suggestions = famous.Concat(overview.TopItems
             .OrderBy(item => string.IsNullOrWhiteSpace(item.ImageSourceUrl))
-            .Take(options.Value.SuggestionCount)
             .Select(item => new ItemGridEntry(
                 item.ItemName,
                 HomeModel.ItemPath(item.GameSlug, item.ItemSlug),
                 item.ImageSourceUrl,
                 item.ReferencePrice.Amount,
                 item.ChangePercent24Hours,
-                text["Window24Hours"].Value))
+                text["Window24Hours"].Value)))
+            .DistinctBy(item => item.Url)
+            .Take(options.Value.SuggestionCount)
             .ToList();
 
         // The first pictures already lead the suggestions above, so the pair takes the last two.

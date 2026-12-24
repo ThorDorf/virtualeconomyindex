@@ -42,7 +42,7 @@ public sealed class TradingCardListsSection(
             {
                 var first = cards[0].Item;
                 var figure = listSlug == options.Value.GainersSlugOf(gameSlug) ? formatter.FormatChangePercent(first.ChangePercent30Days) : formatter.FormatPrice(first.ReferencePrice!.Amount);
-                tiles.Add(new TradingCardListTile(text[listSlug + ".Choice"].Value, figure, options.Value.PathOf(gameSlug, listSlug), [.. cards.Select(entry => entry.Card!)]));
+                tiles.Add(new TradingCardListTile(text[listSlug + ".Choice"].Value, figure, options.Value.PathOf(gameSlug, listSlug), [.. cards.Select(entry => entry.Card!)], first.ImageSourceUrl));
             }
         }
 
@@ -54,4 +54,4 @@ public sealed class TradingCardListsSection(
 public sealed record TradingCardListsSectionModel(string Heading, IReadOnlyList<TradingCardListTile> Tiles);
 
 /// <summary>One list on the hub. The figure is the price, or for the gainers the change, of its first card.</summary>
-public sealed record TradingCardListTile(string Name, string Figure, string Path, IReadOnlyList<TradingCardContent> Cards);
+public sealed record TradingCardListTile(string Name, string Figure, string Path, IReadOnlyList<TradingCardContent> Cards, string? ImageKey);

@@ -11,7 +11,7 @@
         <span class="price-gaps__name">@gap.Name@if (gap.Detail is not null){<small>@gap.Detail</small>}</span>
         <span class="price-gaps__from numeric"><small>@gap.LowMarketplace</small> @gap.LowPrice</span>
         <span class="price-gaps__to numeric"><small>@(gap.IsTrade ? Text["AfterFee", gap.HighMarketplace].Value : gap.HighMarketplace)</small> @gap.HighPrice</span>
-        <strong class="numeric">@gap.Gap</strong>
+        <strong class="numeric">@if (!gap.IsTrade){<small>@Text["Save"]</small>@(" ")}@gap.Gap</strong>
       </a>
     </li>
   }

@@ -80,6 +80,7 @@ public sealed class ItemPriceListRecipeComparisonBuilder(
         var canChange = !lead.SellsProduct && points.Count > 1 && points[0].Value > 0m && points[^1].Value > 0m;
         return stage with
         {
+            ImageKey = lead.Item.ImageSourceUrl,
             Number = (lead.Cost * sign / size).ToString("N1", CultureInfo.InvariantCulture) + suffix,
             Unit = text[lead.Cost < 0m ? "UnitEarned" : "UnitToHighestLevel"].Value,
             ChangePercent = canChange ? ((points[^1].Value / points[0].Value) - 1m) * 100m : null,

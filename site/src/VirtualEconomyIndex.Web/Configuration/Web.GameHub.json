@@ -3,6 +3,8 @@
     "OrdinaryVariantLabels": ["Normal quality"],
     "KnownItemSlugs": {
       "cs2": ["awp-dragon-lore", "butterfly-knife-fade", "ak-47-fire-serpent", "sport-gloves-vice", "m4a4-howl", "ak-47-case-hardened", "awp-asiimov", "desert-eagle-blaze", "karambit-doppler", "ak-47-redline"],
+      "yu-gi-oh": ["blue-eyes-white-dragon-lob-001", "dark-magician-lob-005", "exodia-the-forbidden-one-lob-124", "red-eyes-black-dragon-lob-en070", "dark-magician-girl-mfc-000", "black-luster-soldier-envoy-of-the-beginning-ioc-025", "mirror-force-mrd-138", "jinzo-psv-000", "summoned-skull-mrd-003", "borreload-liberator-dragon-gmr-mams-en016"],
+      "pokemon": ["charizard-004-102-base-set", "umbreon-vmax-alternate-art-secret-215-203-evolving-skies", "pikachu-with-grey-felt-hat-085-scarlet-and-violet-promo-cards", "rayquaza-vmax-alternate-art-secret-218-203-evolving-skies", "charizard-ex-199-165-scarlet-and-violet-151", "lugia-009-111-neo-genesis", "umbreon-ex-161-131-prismatic-evolutions", "gengar-vmax-alternate-art-secret-271-264-fusion-strike", "blastoise-002-102-base-set", "prismatic-evolutions-elite-trainer-box"],
       "osrs": ["twisted-bow", "abyssal-whip", "scythe-of-vitur-uncharged", "blue-partyhat", "old-school-bond", "tumekens-shadow-uncharged", "3rd-age-pickaxe", "santa-hat", "voidwaker", "elysian-spirit-shield"],
       "rs3": ["blue-partyhat", "christmas-cracker", "santa-hat", "bond", "green-halloween-mask", "bow-of-the-last-guardian", "hazelmeres-signet-ring", "black-santa-hat", "seren-godbow", "noxious-scythe"],
       "poe": ["mirror-of-kalandra", "divine-orb", "the-doctor", "hinekoras-lock", "house-of-mirrors", "exalted-orb", "mirror-shard", "unrequited-love", "the-apothecary", "awakeners-orb"],

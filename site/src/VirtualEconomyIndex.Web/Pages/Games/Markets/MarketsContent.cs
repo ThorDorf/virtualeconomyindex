@@ -5,10 +5,8 @@ namespace VirtualEconomyIndex.Web.Pages.Games.Markets;
 /// <param name="Differences">What costs more in one place than in another.</param>
 /// <param name="Cheapest">Per marketplace the share of the items that cost least there, in percent.</param>
 /// <param name="BuyerFeeUnknown">The marketplaces whose fee for buyers is not confirmed.</param>
-/// <param name="SellerFeeKnown">The marketplaces whose fee for sellers is confirmed.</param>
 public sealed record MarketsContent(
     IReadOnlyList<MarketGap> Trades,
     IReadOnlyList<MarketGap> Differences,
     IReadOnlyList<(string Name, int Percent)> Cheapest,
-    IReadOnlyList<string> BuyerFeeUnknown,
-    IReadOnlyList<string> SellerFeeKnown);
+    IReadOnlyList<string> BuyerFeeUnknown);
