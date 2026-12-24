@@ -1,0 +1,62 @@
+/*
+  The item page is one dark room in the light of the item, the same in both themes. Everything on it reads the usual names, so tables,
+  buttons and cards need no rules of their own. Not in a layer: these win over the themes. A colour of a dye keeps its own ink (item-tint.css).
+*/
+[data-theme] .item-page {
+  color-scheme: dark;
+  --item-chroma: 1;
+  --color-canvas: oklch(0.19 calc(0.055 * var(--item-chroma)) var(--tint-hue));
+  --color-surface: rgb(255 255 255 / 0.07);
+  --color-raised: rgb(255 255 255 / 0.12);
+  --color-overlay: oklch(0.29 calc(0.06 * var(--item-chroma)) var(--tint-hue));
+  --color-ink: #fff;
+  --color-ink-secondary: rgb(255 255 255 / 0.76);
+  --color-ink-muted: rgb(255 255 255 / 0.68);
+  --color-ink-disabled: rgb(255 255 255 / 0.5);
+  --color-border: rgb(255 255 255 / 0.15);
+  --color-border-strong: rgb(255 255 255 / 0.45);
+  --color-accent: #fff;
+  --color-accent-hover: #fff;
+  --color-on-accent: #111;
+  --color-action: #fff;
+  --color-action-hover: rgb(255 255 255 / 0.85);
+  --color-on-action: #111;
+  --color-gain: #7ff0ad;
+  --color-loss: #ffb0a6;
+  --color-warning: #ffd479;
+  --color-focus: #fff;
+  --color-accent-tint: rgb(255 255 255 / 0.12);
+  --color-item-line: oklch(0.9 calc(0.1 * var(--item-chroma)) var(--tint-hue));
+  --color-item-ground: oklch(0.5 calc(0.1 * var(--item-chroma)) var(--tint-hue) / 0.38);
+
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+[data-theme] .item-page[data-item-tint="none"] {
+  --item-chroma: 0;
+}
+
+/* Cards of other items: strong enough to be seen in the dark, dark enough for white text. */
+[data-theme] .item-page [data-item-tint] {
+  --tint-stage-lightness: 0.42;
+  --tint-quiet-lightness: 0.3;
+  --tint-ground-lightness: 0.52;
+  --tint-stage-chroma: 0.1;
+  --tint-ground-chroma: 0.12;
+}
+
+[data-theme] .item-page [data-item-tint="none"] {
+  --tint-stage-chroma: 0;
+  --tint-ground-chroma: 0;
+}
+
+[data-theme] .item-page,
+[data-theme] .item-page [data-item-tint] {
+  --color-tint-step-1: oklch(0.9 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-2: oklch(0.81 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-3: oklch(0.73 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-4: oklch(0.66 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-5: oklch(0.59 var(--tint-step-chroma) var(--tint-hue));
+  --color-tint-step-6: oklch(0.53 var(--tint-step-chroma) var(--tint-hue));
+}

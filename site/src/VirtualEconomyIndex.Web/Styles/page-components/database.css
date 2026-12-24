@@ -186,6 +186,7 @@ body:has(.database) :is(.site-header__search, .site-header__search-link) {
 }
 
 .database__name {
+  grid-column: 2;
   grid-row: 1 / 3;
   font-weight: 600;
   line-height: 1.25;

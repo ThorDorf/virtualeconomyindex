@@ -8,19 +8,18 @@
   <data name="Heading.Magic" xml:space="preserve"><value>Related cards</value></data>
   <data name="HeadingWithoutItems.Magic" xml:space="preserve"><value>Find another card</value></data>
   <data name="HeadingWithoutItems" xml:space="preserve"><value>Find another item</value></data>
-  <data name="SameKindHeading" xml:space="preserve"><value>More like this</value></data>
   <data name="MaterialsAndProductsHeading" xml:space="preserve"><value>Materials and products</value></data>
   <data name="SameCollectionHeading" xml:space="preserve"><value>More from {0}</value></data>
   <data name="SameCollectionsHeading" xml:space="preserve"><value>More from the same collections</value></data>
-  <data name="SameCategoryHeading" xml:space="preserve"><value>More {0}</value></data>
-  <data name="SimilarNamesHeading" xml:space="preserve"><value>Similar names</value></data>
-  <data name="SimilarPriceHeading" xml:space="preserve"><value>Similar price</value></data>
   <data name="ChangeWindow" xml:space="preserve"><value>7 days</value></data>
-  <data name="ChangePeriod" xml:space="preserve"><value>Change in 7 days</value></data>
   <data name="Heading.Pokémon" xml:space="preserve"><value>Related cards and products</value></data>
   <data name="HeadingWithoutItems.Pokémon" xml:space="preserve"><value>Find another card</value></data>
   <data name="Heading.Yu-Gi-Oh!" xml:space="preserve"><value>Related cards</value></data>
   <data name="HeadingWithoutItems.Yu-Gi-Oh!" xml:space="preserve"><value>Find another card</value></data>
   <data name="Heading.Pokémon.Sealed" xml:space="preserve"><value>Related products and cards</value></data>
   <data name="HeadingWithoutItems.Pokémon.Sealed" xml:space="preserve"><value>Find something else</value></data>
+  <data name="SimilarFromCheapToExpensive" xml:space="preserve"><value>Similar items from cheap to expensive</value></data>
+  <data name="FromCheapToExpensive" xml:space="preserve"><value>{0} from cheap to expensive</value></data>
+  <data name="All" xml:space="preserve"><value>All {0}</value></data>
+  <data name="More" xml:space="preserve"><value>More similar items</value></data>
 </root>

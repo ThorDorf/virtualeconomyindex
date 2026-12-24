@@ -52,7 +52,8 @@ public sealed class ItemComparisonSection(
     public async ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (context.SelectedVariant is not { ReferencePrice: not null } variant || !ItemHistoryRanges.TryGetDays(context.Range, historyOptions.Value.MaximumDays, out var days))
+        // Only for an address that asks for a comparison; the page itself leads to other items by their price.
+        if (context.Compare is null || context.SelectedVariant is not { ReferencePrice: not null } variant || !ItemHistoryRanges.TryGetDays(context.Range, historyOptions.Value.MaximumDays, out var days))
         {
             return null;
         }
