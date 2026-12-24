@@ -1,0 +1,45 @@
+@page "/pokemon/pokemon-of-the-year-2026/"
+@model VirtualEconomyIndex.Web.Pages.PokemonYear.PokemonYearModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Pages.PokemonYear
+<require-style name="trading-card-set-page" />
+<require-style name="pokemon-year" />
+@{
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> search = @<form class="pokemon-year-search" method="get" action="@PokemonYearModel.Path" role="search">
+    <input class="form-field__input" type="search" name="@PokemonYearModel.PokemonParameter" list="pokemon-names" placeholder="@Model.Text["SearchPlaceholder"]" aria-label="@Model.Text["SearchPlaceholder"]" maxlength="40" autocomplete="off" required enterkeyhint="search">
+    <datalist id="pokemon-names">
+      @foreach (var name in Model.Names)
+      {
+        <option value="@name"></option>
+      }
+    </datalist>
+    <button class="item-stage__button" type="submit">@Model.Text["SearchButton"]</button>
+    @if (Model.Unknown is not null)
+    {
+      <p class="pokemon-year-search__unknown" role="status">@Model.Text["Unknown", Model.Unknown]</p>
+    }
+  </form>;
+}
+<vc:stage content="@(Model.Stage with { Extra = search(null) })" />
+@foreach (var row in Model.Rows)
+{
+  <section class="page-section" aria-labelledby="@(row.Identifier)-heading">
+    <h2 id="@(row.Identifier)-heading">@row.Heading</h2>
+    <ul class="card-set">
+      @foreach (var tile in row.Tiles)
+      {
+        <li>
+          @if (tile.Picture is not null)
+          {
+            <img src="@tile.Picture.Url" srcset="@tile.Picture.SourceSet" sizes="auto, (width >= 64rem) 9rem, (width >= 40rem) 18vw, 29vw" width="287" height="400" loading="lazy" decoding="async" alt="">
+          }
+          <span class="card-set__price numeric">@tile.Times</span>
+          <span class="card-set__name"><a href="@tile.Url" rel="nofollow">@tile.Name</a></span>
+          <span class="card-set__number numeric">@tile.Rank</span>
+        </li>
+      }
+    </ul>
+  </section>
+}
+<p class="card-set-source">@Model.Text["Method"]</p>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbGame" xml:space="preserve"><value>Pokémon Cards</value></data>
+  <data name="Heading" xml:space="preserve"><value>Pokémon of the year 2026</value></data>
+  <data name="TimesUnit" xml:space="preserve"><value>in one year</value></data>
+  <data name="Rank" xml:space="preserve"><value>No. {0} of {1} in card price growth</value></data>
+  <data name="ShortRank" xml:space="preserve"><value>No. {0}</value></data>
+  <data name="Times" xml:space="preserve"><value>×{0}</value></data>
+  <data name="Note" xml:space="preserve"><value>{0}, {1}: {2} → {3}</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Find your Pokémon</value></data>
+  <data name="SearchButton" xml:space="preserve"><value>Find</value></data>
+  <data name="Unknown" xml:space="preserve"><value>No Pokémon called {0} with five cards or more.</value></data>
+  <data name="favourites.Heading" xml:space="preserve"><value>The favourites</value></data>
+  <data name="top.Heading" xml:space="preserve"><value>Rose the most</value></data>
+  <data name="bottom.Heading" xml:space="preserve"><value>At the bottom</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>Pokémon of the Year 2026: Whose Cards Rose Most</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>All {0} Pokémon ranked by how much their cards rose in 2026. Torchic is first, Charizard only 571st. Find your own.</value></data>
+  <data name="ShareCardTitle" xml:space="preserve"><value>{0} {1}: No. {2} of {3} in 2026</value></data>
+  <data name="Method" xml:space="preserve"><value>Each Pokémon counts with its middle card: half of its cards rose more, half less. Counted are all English versions that cost $1 or more on 24 December 2025 and had a price on 23 December 2026, for every Pokémon with five or more. TCGplayer market prices, ungraded.</value></data>
+</root>
