@@ -104,7 +104,7 @@ public sealed class TradingCardSetPageBuilder(
                 byPrice
                     .Where(entry => PictureOf(entry.Card.ProductIdentifier) is not null)
                     .Take(PageShareCard.DefaultTileCount * 2)
-                    .Select(entry => formatter.Priced(AddressOf(entry.Card.ProductIdentifier, options.Value.PictureWidths.MaxBy(size => size.Value).Key), entry.Card.Price))),
+                    .Select(entry => formatter.Priced(AddressOf(entry.Card.ProductIdentifier), entry.Card.Price))),
             Description = text[hasAllPrices ? "PageDescription" : "PageDescriptionOfCollection", set.Name, prices.Count, formatter.FormatPrice(total), byPrice[0].Card.Name, formatter.FormatPrice(prices[0])].Value,
         };
     }
