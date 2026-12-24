@@ -36,7 +36,7 @@
       "MaximumDays": 180,
       "RereadDays": 7,
       "ItemsPerRequest": 100,
-      "SecondsPerStep": 60
+      "SecondsPerStep": 35
     }
   },
   "Movers": {
