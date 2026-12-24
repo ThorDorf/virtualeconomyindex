@@ -215,7 +215,17 @@ public sealed class ItemPageBodyBuilder(
     private List<ItemShelfEntry> BuildShelf(IReadOnlyList<RenderedPageSection> sections, bool hasCard)
     {
         var shelf = sections.Select(section => section.Model).OfType<RelatedItemsModel>().FirstOrDefault()?.Shelf ?? [];
-        return shelf.Where(entry => entry.IsCurrent || (hasCard ? entry.Card is not null : imageUrls.HasPicture(ItemDrawing.RealPicture(entry.ImageKey)))).ToList();
+        var shown = shelf.Where(entry => entry.IsCurrent || (hasCard ? entry.Card is not null : imageUrls.HasPicture(ItemDrawing.RealPicture(entry.ImageKey)))).ToList();
+
+        // The cheapest and the dearest have likes on one side only: the row goes round, so that both sides show another item.
+        var place = shown.FindIndex(entry => entry.IsCurrent);
+        if (shown.Count > 2 && (place == 0 || place == shown.Count - 1))
+        {
+            var first = (place - (shown.Count / 2) + shown.Count) % shown.Count;
+            shown = [.. shown[first..], .. shown[..first]];
+        }
+
+        return shown;
     }
 
     /// <summary>The page of a variant where it is served, else the item page showing that variant, with the chosen range kept.</summary>
