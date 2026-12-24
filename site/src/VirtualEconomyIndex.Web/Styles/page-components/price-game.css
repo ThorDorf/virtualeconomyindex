@@ -50,7 +50,7 @@
 
 /* The cookie choice lies over the foot of the page, where the answers are, until it is made. */
 body:has(.consent-banner:not([hidden])) .price-game {
-  height: calc(100svh - 56px - 9.5rem);
+  height: calc(100svh - 56px - 7.5rem);
 }
 
 .price-game__bar {
@@ -265,6 +265,11 @@ body:has(.consent-banner:not([hidden])) .price-game {
   filter: drop-shadow(0 18px 18px rgb(0 0 0 / 0.42));
 }
 
+/* A picture with a background of its own is a card, not a cut-out. */
+.price-game__picture--card image {
+  clip-path: inset(7.5% 1.6% round 5%);
+}
+
 .price-game__name {
   margin: 8px 0 0;
   color: inherit;
@@ -373,136 +378,8 @@ body:has(.consent-banner:not([hidden])) .price-game {
   background: radial-gradient(ellipse 60% 70% at 50% 20%, oklch(0.44 0.13 264), transparent), var(--color-canvas);
 }
 
-.price-game__score {
-  text-align: center;
-}
-
-.price-game__score h2 {
-  margin: 0;
-  font-size: clamp(6.5rem, 17vw, 15.5rem);
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.9;
-  letter-spacing: -0.07em;
-  outline: none;
-}
-
-.price-game__score small {
-  /* The space before it has the size of the score. */
-  margin-inline-start: -0.5em;
-  color: var(--color-ink-secondary);
-  font-size: 0.24em;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-
-.price-game__score p {
-  margin: 16px 0 20px;
-  font-size: clamp(1.25rem, 2vw, 1.75rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.price-game__actions {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-.price-game__actions form {
-  margin: 0;
-}
-
-.price-game__actions .price-game__button {
-  min-width: 108px;
-  padding-inline: 28px;
-}
-
-.price-game__actions .price-game__button--quiet {
-  --game-button: #3a3f55;
-  --game-button-edge: #1f2233;
-  --game-button-ink: #fff;
-}
-
 .price-game__result :focus-visible {
   outline-color: var(--color-focus);
-}
-
-.price-game__played {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px 8px;
-  width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
-}
-
-.price-game__played li {
-  animation: price-game-arrive 350ms ease-out backwards;
-}
-
-.price-game__played li:nth-child(n + 4) { animation-delay: 120ms; }
-.price-game__played li:nth-child(n + 7) { animation-delay: 240ms; }
-
-.price-game__tile {
-  display: block;
-  color: var(--color-ink);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-  text-align: center;
-  text-decoration: none;
-}
-
-.price-game__tile-ground {
-  position: relative;
-  box-sizing: border-box;
-  display: block;
-  aspect-ratio: 1;
-  margin-block-end: 6px;
-  padding: 8%;
-  border-radius: 14px;
-  background: var(--game-light), oklch(0.3 0.09 var(--game-hue));
-  transition: transform 160ms;
-}
-
-.price-game__tile .price-game__picture {
-  filter: drop-shadow(0 4px 5px rgb(0 0 0 / 0.25));
-}
-
-.price-game__tile .price-game__mark {
-  position: absolute;
-  inset: -4px -4px auto auto;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2.5px var(--color-canvas);
-}
-
-.price-game__tile .price-game__sign {
-  width: 13px;
-  height: 13px;
-}
-
-@media (hover: hover) {
-  .price-game__tile:hover {
-    color: var(--color-ink);
-    text-decoration: none;
-  }
-
-  .price-game__tile:hover .price-game__tile-ground {
-    transform: scale(1.04);
-  }
-}
-
-.price-game__date {
-  margin: 16px 0 0;
-  color: var(--color-ink-secondary);
-  font-size: 0.8125rem;
-  text-align: center;
 }
 
 .price-game-more {
@@ -592,55 +469,40 @@ body:has(.consent-banner:not([hidden])) .price-game {
     gap: 48px;
     padding: 72px clamp(32px, 6vw, 112px) 32px;
   }
-
-  .price-game__played {
-    gap: 24px 14px;
-    max-width: 720px;
-  }
-
-  .price-game__tile {
-    font-size: 0.9375rem;
-  }
-
-  .price-game__tile-ground {
-    border-radius: 20px;
-  }
 }
 
-/* A phone on its side. */
+/* A phone on its side: the picture gets what the words can spare. */
 @media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .price-game {
+    min-height: 14rem;
+  }
+
   .price-game__bar {
-    height: 44px;
+    height: 40px;
+  }
+
+  .price-game__heading {
+    font-size: 1rem;
   }
 
   .price-game__panel {
-    grid-template-rows: minmax(0, 1fr) auto auto 56px;
-    padding-block: 36px 10px;
+    grid-template-rows: minmax(0, 1fr) auto auto 52px;
+    padding-block: 40px 8px;
   }
 
   .price-game__name {
-    font-size: 1.25rem;
+    margin-block-start: 4px;
+    font-size: 1.125rem;
   }
 
-  .price-game__price {
-    font-size: 2.25rem;
+  .price-game .price-game__price {
+    font-size: 1.75rem;
   }
 
   .price-game__answer,
-  .price-game__choices .price-game__button {
-    height: 48px;
-  }
-
-  .price-game__result {
-    padding-block-start: 48px;
-  }
-
-  .price-game__score h2 {
-    font-size: 5.5rem;
-  }
-
-  .price-game__score p {
-    margin-block: 8px 12px;
+  .price-game .price-game__button {
+    height: 44px;
+    font-size: 1.0625rem;
   }
 }
 
@@ -664,10 +526,6 @@ body:has(.consent-banner:not([hidden])) .price-game {
   20% { transform: translateX(-12px); }
   45% { transform: translateX(10px); }
   70% { transform: translateX(-6px); }
-}
-
-@keyframes price-game-arrive {
-  from { opacity: 0; transform: scale(0.7); }
 }
 
 @keyframes price-game-was-answered {

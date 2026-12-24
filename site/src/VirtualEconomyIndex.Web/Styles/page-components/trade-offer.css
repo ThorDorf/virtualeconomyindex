@@ -277,3 +277,58 @@
     line-height: 1.5rem;
   }
 }
+
+/* A phone on its side. */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .trade-offer .price-game__track:has(> .trade-offer__side) {
+    --choices: 60px;
+  }
+
+  .trade-offer__side.price-game__panel,
+  .trade-offer__side + .trade-offer__side.price-game__panel {
+    padding: 34px 32px var(--choices);
+  }
+
+  .trade-offer__title {
+    font-size: 1.125rem;
+  }
+
+  .trade-offer__items {
+    padding: 0;
+  }
+
+  .trade-offer__name {
+    margin: 0;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .trade-offer__kind {
+    display: none;
+  }
+
+  .this-or-that__pair--taken .trade-offer__price {
+    height: 1.25rem;
+    font-size: 1rem;
+    line-height: 1.25rem;
+  }
+
+  .trade-offer__swap {
+    width: 40px;
+    height: 40px;
+  }
+
+  .trade-offer__choices {
+    padding-block-end: 8px;
+  }
+
+  .trade-offer__choices .price-game__button {
+    height: 44px;
+    font-size: 1.0625rem;
+  }
+
+  .this-or-that__panel--yours + .trade-offer__outcome {
+    height: 46px;
+    font-size: 1.25rem;
+  }
+}

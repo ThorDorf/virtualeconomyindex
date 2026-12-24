@@ -153,3 +153,18 @@
     inset-block-start: 60px;
   }
 }
+
+/* A phone on its side: the four stand in one row. */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .one-price-is-a-lie .price-game__track:has(> .price-game__panel) {
+    grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr));
+  }
+
+  .one-price-is-a-lie button.price-game__panel:nth-of-type(n) {
+    padding: 40px 8px 6px;
+  }
+
+  .one-price-is-a-lie .this-or-that__question {
+    inset-block-start: 52px;
+  }
+}

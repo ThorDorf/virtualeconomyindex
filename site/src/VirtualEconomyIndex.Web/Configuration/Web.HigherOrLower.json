@@ -45,6 +45,7 @@
         "RequiresPicture": true
       },
       "dota2": {
+        "PicturesHaveBackground": true,
         "MinimumPrice": 1.00,
         "MinimumMarketplaceCount": 1,
         "MinimumQuantity": 20,

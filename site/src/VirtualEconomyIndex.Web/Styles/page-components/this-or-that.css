@@ -215,6 +215,38 @@ a.this-or-that__question:hover {
   }
 }
 
+/* A phone on its side. */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .this-or-that button.price-game__panel:nth-of-type(n) {
+    padding: 40px 16px 8px;
+  }
+
+  .this-or-that .price-game__panel .price-game__name {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .this-or-that .price-game__panel .price-game__kind,
+  .this-or-that .price-game__panel .this-or-that__price {
+    display: none;
+  }
+
+  .this-or-that .price-game__panel .price-game__button {
+    height: 40px;
+    margin-block: 4px;
+    font-size: 1.0625rem;
+  }
+
+  .this-or-that__question {
+    padding: 8px 14px;
+    font-size: 0.9375rem;
+  }
+
+  .this-or-that__answer .price-game__price {
+    font-size: 2.5rem;
+  }
+}
+
 @keyframes this-or-that-arrive {
   from { opacity: 0; transform: translateX(56px); }
 }

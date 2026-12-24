@@ -275,7 +275,7 @@ public sealed class HigherOrLowerModel(
     public HigherOrLowerPicture CreatePicture(int position, int size)
     {
         var item = Progress!.Items[position];
-        return new HigherOrLowerPicture(item.ImageSourceUrl, pictureEdges.GetBox(item.ImageSourceUrl).ToViewBox(size), size);
+        return new HigherOrLowerPicture(item.ImageSourceUrl, pictureEdges.GetBox(item.ImageSourceUrl).ToViewBox(size), size, options.Value.Games[GameSlug].PicturesHaveBackground);
     }
 
     /// <summary>The price as the panel prints it.</summary>
