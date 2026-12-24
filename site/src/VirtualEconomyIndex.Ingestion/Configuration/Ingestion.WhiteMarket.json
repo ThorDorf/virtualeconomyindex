@@ -22,7 +22,7 @@
     "WhiteMarket": {
       "Name": "White.market",
       "Slug": "white-market",
-      "WebsiteUrl": "https://white.market/",
+      "WebsiteUrl": "https://white.market/?appId=730",
       "MarketplaceType": "PeerToPeer",
       "QuoteCurrencyCode": "USD",
       "Fees": {
@@ -38,8 +38,8 @@
         "SourceUrl": "https://white.market/faq"
       },
       "ListingUrlTemplate": "https://white.market/item?appId=730&nameHash={encodedMarketHashName}",
-      "AffiliateUrlTemplate": "",
-      "AffiliateEnabled": false
+      "AffiliateUrlTemplate": "{listingUrl}&ref=938c507216f489bf",
+      "AffiliateEnabled": true
     }
   },
   "Jobs": {
