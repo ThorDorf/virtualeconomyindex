@@ -18,6 +18,9 @@ public sealed class PriceEvidenceGameOptions
     /// </summary>
     public bool OnlySellerNeedsEvidence { get; set; }
 
+    /// <summary>Groups of items that cost about the same, such as the colours of one graffiti, by the start of their market names.</summary>
+    public Dictionary<string, SimilarItemsOptions> SimilarItems { get; init; } = new(StringComparer.Ordinal);
+
     /// <summary>
     /// The last known sale of items that are hardly ever sold, by market name. It is used while there is no newer sale in
     /// <see cref="PriceEvidenceOptions.SalesDays"/>, for a price near it and against one far above it.

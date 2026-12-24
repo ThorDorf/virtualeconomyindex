@@ -142,6 +142,7 @@ public sealed class ItemPageBodyBuilder(
             ChangePercent7Days: hasCurrentPrice ? variant!.ChangePercent7Days : null,
             CheapestMarketplaceName: hasCurrentPrice ? lowest!.MarketplaceName : null,
             CheapestPrice: lowest?.Amount,
+            SavingPercent: hasOnePriceSource ? null : Saving.Percent(reference?.Amount, lowest?.Amount, options.Value.MinimumSavingPercent),
             CheapestObservedAt: lowest is null ? null : AsUtc(lowest.ObservedAtUtc),
             IsLowConfidence: !isOnlyOnOwnExchange && hasCurrentPrice && !hasOnePriceSource && marketplaceCount >= 1 && marketplaceCount <= options.Value.LowConfidenceMaximumMarketplaces,
             DataUpdatedAtUtc: dataUpdated,
