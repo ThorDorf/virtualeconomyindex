@@ -1,0 +1,9 @@
+@model VirtualEconomyIndex.Web.Components.EbayListLink.EbayListLinkModel
+@addTagHelper *, VirtualEconomyIndex.Web
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.EbayListLink.EbayListLinkViewComponent> Text
+<require-style name="ebay-list-link" />
+<div class="ebay-list-link">
+  <a class="ebay-list-link__button" href="@Model.Link.Url" rel="@Model.Link.Rel" target="_blank">@Text["Find", Model.Name]@if (Model.Link.LabelText is not null)
+    {<span class="affiliate-label">@Model.Link.LabelText</span>}<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
+  <p class="ebay-list-link__note">@Text["PartnerNote"]</p>
+</div>

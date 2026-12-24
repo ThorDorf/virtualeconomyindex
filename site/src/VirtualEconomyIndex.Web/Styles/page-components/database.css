@@ -351,3 +351,20 @@ body:has(.database) :is(.site-header__search, .site-header__search-link) {
     }
   }
 }
+
+/* On a phone the name gets the room: a smaller picture and price. */
+@media (width < 40rem) {
+  .database__rows a {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    padding-inline-end: 40px;
+  }
+
+  .database__rows .item-image {
+    width: 52px;
+  }
+
+  .database__rows strong {
+    font-size: 0.9375rem;
+  }
+}

@@ -25,7 +25,9 @@ This index is the cost of eight printings of Kaiba's dragon.
 
 ## Formula
 
-`Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date`
+```
+Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date
+```
 
 The set holds:
 

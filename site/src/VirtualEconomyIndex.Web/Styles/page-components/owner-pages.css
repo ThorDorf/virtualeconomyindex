@@ -1,0 +1,307 @@
+/* The owner pages: one large number, the last days as bars, short lists. Everything technical is folded and last. */
+
+.owner-page {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.owner-page--sign-in {
+  max-width: 24rem;
+  padding-block: calc(var(--spacing) * 12);
+}
+
+.owner-page h1 {
+  margin: 0;
+  font-size: var(--text-heading-1);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.owner-navigation,
+.owner-visitors__periods {
+  display: flex;
+  gap: calc(var(--spacing) * 6);
+}
+
+.owner-navigation {
+  margin-block: calc(var(--spacing) * 4) calc(var(--spacing) * 10);
+  font-size: var(--text-data);
+}
+
+.owner-visitors__periods {
+  margin-block-end: calc(var(--spacing) * 6);
+}
+
+:is(.owner-navigation, .owner-visitors__periods) a {
+  padding-block: calc(var(--spacing) * 2);
+  color: var(--color-ink-secondary);
+  text-decoration: none;
+}
+
+:is(.owner-navigation, .owner-visitors__periods) [aria-current] {
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.owner-visitors__periods [aria-current] {
+  box-shadow: 0 2px 0 currentColor;
+}
+
+.owner-visitors__top {
+  display: grid;
+  gap: calc(var(--spacing) * 10);
+}
+
+.owner-visitors__top p {
+  max-width: 26rem;
+  margin-block: calc(var(--spacing) * 3) 0;
+  color: var(--color-ink-secondary);
+}
+
+.owner-visitors__number {
+  display: block;
+  font-size: clamp(6rem, 16vw, 11rem);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+}
+
+.owner-days {
+  align-self: end;
+  margin: 0;
+}
+
+.owner-days ol {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.owner-days li {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-caption);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.owner-days strong,
+.owner-days svg {
+  display: block;
+  width: 100%;
+}
+
+.owner-days svg {
+  height: 11rem;
+  margin-block: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border-block-end: 1px solid var(--color-border-strong);
+}
+
+.owner-days rect,
+.owner-lines rect {
+  fill: var(--color-accent);
+}
+
+.owner-days__day--other rect {
+  opacity: 0.4;
+}
+
+.owner-days__day--other.owner-days__day--shown rect {
+  opacity: 0.7;
+}
+
+.owner-days .owner-days__day--shown {
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.owner-days figcaption {
+  margin-block-start: calc(var(--spacing) * 3);
+  color: var(--color-ink-muted);
+  font-size: var(--text-data);
+}
+
+.owner-visitors__lists {
+  display: grid;
+  gap: calc(var(--spacing) * 14) calc(var(--spacing) * 16);
+  margin-block: calc(var(--spacing) * 16);
+}
+
+.owner-page h2 {
+  margin: 0 0 calc(var(--spacing) * 4);
+  font-size: var(--text-heading-2);
+  letter-spacing: -0.025em;
+}
+
+.owner-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.owner-lines li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 2.5);
+}
+
+.owner-lines--pictures li {
+  grid-template-columns: 3.5rem 1fr auto;
+}
+
+.owner-lines__picture img {
+  display: block;
+  width: 3.5rem;
+  height: 2.625rem;
+  object-fit: contain;
+}
+
+.owner-lines__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.owner-lines__name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.owner-lines__name a:hover {
+  text-decoration: underline;
+}
+
+.owner-page small {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: var(--text-data);
+}
+
+.owner-lines strong {
+  font-size: var(--text-heading-3);
+}
+
+.owner-lines svg {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.owner-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--spacing) * 4);
+  margin: 0;
+}
+
+.owner-numbers div {
+  display: flex;
+  flex-direction: column;
+}
+
+.owner-numbers dd {
+  margin: 0;
+  font-size: var(--text-heading-1);
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.owner-page__quiet {
+  display: grid;
+  gap: calc(var(--spacing) * 10) calc(var(--spacing) * 16);
+  padding-block: calc(var(--spacing) * 10);
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.owner-page__quiet h2 {
+  color: var(--color-ink);
+  font-size: var(--text-heading-3);
+}
+
+.owner-page__quiet ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.owner-page input {
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.75rem;
+}
+
+.owner-problems {
+  margin: calc(var(--spacing) * 6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.owner-problems li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 4);
+  border-block-end: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.owner-problems small {
+  grid-column: 1 / -1;
+}
+
+.owner-problems__level {
+  font-weight: 650;
+}
+
+.owner-problems__level--error {
+  color: var(--color-loss);
+}
+
+.owner-page .owner-page__part-heading {
+  margin-block-start: calc(var(--spacing) * 14);
+}
+
+.owner-part {
+  border-block-end: 1px solid var(--color-border);
+}
+
+.owner-part summary {
+  padding-block: calc(var(--spacing) * 4);
+  cursor: pointer;
+}
+
+.owner-part summary h2 {
+  display: inline;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.owner-part table {
+  font-size: var(--text-data);
+}
+
+@media (width < 48rem) {
+  .owner-days li:nth-last-child(n + 8) {
+    display: none;
+  }
+}
+
+@media (width >= 56rem) {
+  .owner-visitors__top {
+    grid-template-columns: 5fr 7fr;
+  }
+
+  .owner-visitors__lists,
+  .owner-page__quiet {
+    grid-template-columns: 1fr 1fr;
+  }
+}

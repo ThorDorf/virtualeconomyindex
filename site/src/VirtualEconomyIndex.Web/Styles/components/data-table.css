@@ -16,6 +16,11 @@
   color: var(--color-accent);
 }
 
+/* Where "Show all columns" lands: below what stays at the top of the window. */
+.data-table__caption {
+  scroll-margin-block-start: calc(var(--spacing) * 28);
+}
+
 .data-table__scroll {
   /* Holds the visually hidden texts inside the table, which would otherwise widen the page. */
   position: relative;

@@ -84,6 +84,11 @@
   scrollbar-width: none;
 }
 
+/* Without a graph the picture takes its room. */
+.item-front:not(:has(.stage-graph)) .item-shelf {
+  max-height: none;
+}
+
 .item-shelf::-webkit-scrollbar {
   display: none;
 }
@@ -600,6 +605,13 @@
   text-align: center;
 }
 
+.item-page > .parent-item-link {
+  margin: calc(var(--spacing) * 1) 0 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  text-align: center;
+}
+
 .item-page__basis a {
   color: inherit;
   text-decoration: underline;
@@ -614,12 +626,12 @@
     z-index: 2;
   }
 
-  /* A card stands as high as the path: the path ends before it, and the name is below the card. */
-  .item-front:has(.item-front__card) .breadcrumb {
+  /* The picture stands as high as the path: the path ends before it, and the name is below the picture. */
+  .item-front:has(.item-shelf) .breadcrumb {
     max-width: calc(50% - 9rem);
   }
 
-  .item-front:has(.item-front__card) .breadcrumb__item[aria-current="page"] {
+  .item-front:has(.item-shelf) .breadcrumb__item[aria-current="page"] {
     display: none;
   }
 

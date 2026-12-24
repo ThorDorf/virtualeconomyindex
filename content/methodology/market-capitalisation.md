@@ -25,7 +25,9 @@ Listed market capitalisation says what everything on offer is worth. It counts w
 
 ## Formula
 
-`Listed market capitalisation = reference price × listed supply`
+```
+Listed market capitalisation = reference price × listed supply
+```
 
 Listed supply is the median of the daily [listings](/methodology/volume-and-listings/) over the last 7 days. An item is the sum of its versions, and a game is the sum of its items.
 

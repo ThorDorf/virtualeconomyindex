@@ -25,7 +25,9 @@ The lowest ask is the cheapest price at which an item is for sale right now. The
 
 ## Formula
 
-`Lowest ask = smallest of the lowest prices of each eligible marketplace`
+```
+Lowest ask = smallest of the lowest prices of each eligible marketplace
+```
 
 It is the price the seller asks, before any fee for the buyer.
 

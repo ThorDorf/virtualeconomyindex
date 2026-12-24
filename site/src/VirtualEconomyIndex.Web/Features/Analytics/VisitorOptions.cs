@@ -18,5 +18,12 @@ public sealed class VisitorOptions
     [Required(AllowEmptyStrings = false)]
     public string HiddenAddressSource { get; set; } = string.Empty;
 
+    /// <summary>The first whole day without programs and our own visits in the numbers. Earlier days are too high to compare with.</summary>
+    public DateOnly ComparableFrom { get; set; }
+
+    /// <summary>The days in the graph of <c>/owner/visitors/</c>.</summary>
+    [Range(7, 60)]
+    public int GraphDays { get; set; }
+
     public List<VisitSourceOptions> Sources { get; set; } = [];
 }

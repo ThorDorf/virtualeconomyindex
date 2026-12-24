@@ -77,7 +77,11 @@ internal sealed partial class StateStep(
                 WHEN 'Marketplace' THEN EXISTS (SELECT 1 FROM marketplaces AS shown WHERE shown.identifier = page.entity_identifier AND shown.is_displayed = 0)
                 WHEN 'MarketplaceComparison' THEN EXISTS (SELECT 1 FROM marketplaces AS shown
                     WHERE shown.identifier IN ({FirstOfPair}, {SecondOfPair}) AND shown.is_displayed = 0)
-                WHEN 'Variant' THEN {VariantDataQualityRule.OnlyVersionOfItem("page.entity_identifier")}
+                WHEN 'Variant' THEN {VariantDataQualityRule.RepeatsItemPage("page.entity_identifier")}
+                WHEN 'ItemList' THEN NOT EXISTS (SELECT 1 FROM items AS listed_item WHERE listed_item.category_identifier = page.entity_identifier)
+                    AND NOT EXISTS (SELECT 1 FROM item_categories AS listed_category
+                        JOIN items AS listed_item ON listed_item.category_identifier = listed_category.identifier
+                        WHERE listed_category.parent_category_identifier = page.entity_identifier)
                 ELSE 0
             END
         FROM page_index_states AS page

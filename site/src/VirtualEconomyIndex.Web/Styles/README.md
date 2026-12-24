@@ -21,6 +21,7 @@ and nothing else here; the index is generated. Token, base, layout and `site.css
 CSS outside `tokens/` uses `var(--token)` only: no hexadecimal colour, no pixel font size, no `@apply`
 (`StyleRulesTests`). The build fails when the compressed `site.css` and the three largest page components together
 exceed `StyleSheetBudgetBytes` (30720), the limit of a page (decision TECH-6).
+Measured in Brotli, the form visitors receive: `Hosting/PrecompressedStaticFiles.cs` sends the `.br` files that publishing makes.
 
 **A component of one game or one kind of page goes into `page-components/`.** Its markup starts with
 `<require-style name="{kebab-name}" />`; the layout then links `wwwroot/styles/{kebab-name}.css` in the head of the pages

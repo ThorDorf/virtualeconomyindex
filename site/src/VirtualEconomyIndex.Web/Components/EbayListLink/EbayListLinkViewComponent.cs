@@ -1,0 +1,17 @@
+using Microsoft.AspNetCore.Mvc;
+using VirtualEconomyIndex.Web.Features.Affiliates.EbaySearch;
+
+namespace VirtualEconomyIndex.Web.Components.EbayListLink;
+
+/// <summary>
+/// The one link of a set or a list of cards or boxes to the same things on eBay, with the sentence eBay wants beside it. It prints
+/// nothing for a game that is not sold there.
+/// </summary>
+public sealed class EbayListLinkViewComponent(EbaySearchLinkBuilder links) : ViewComponent
+{
+    /// <param name="gameSlug">The game.</param>
+    /// <param name="categoryPath">The path of the list, such as "elite-trainer-boxes".</param>
+    /// <param name="name">The name of the set or the kind of box, as printed.</param>
+    public IViewComponentResult Invoke(string gameSlug, string categoryPath, string name) =>
+        links.BuildForList(gameSlug, categoryPath, name) is { } link ? View("/Components/EbayListLink/Default.cshtml", new EbayListLinkModel(name, link)) : Content(string.Empty);
+}

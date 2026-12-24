@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
-using VirtualEconomyIndex.Data.AccountServices.NotificationOutbox;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Features.Analytics.MorningEmail;
@@ -22,6 +21,7 @@ public sealed class IndexModel(
     MorningEmailSender sender,
     OwnerKeyCookie ownerKeyCookie,
     IOptions<OwnerStatusOptions> ownerOptions,
+    IOptions<VisitorOptions> visitorOptions,
     TimeProvider timeProvider,
     IStringLocalizer<IndexModel> text) : PublicPageModel
 {
@@ -30,15 +30,30 @@ public sealed class IndexModel(
     private const int DaysInWeek = 7;
 
     [FromQuery(Name = "period")]
-    public VisitorPeriod Period { get; set; } = VisitorPeriod.Yesterday;
+    public VisitorPeriod Period { get; set; } = VisitorPeriod.Today;
 
     public bool IsSignedIn => ownerKeyCookie.IsValid(Request.Cookies[ownerOptions.Value.CookieName]);
 
-    public VisitorReportPayload? Report { get; private set; }
+    /// <summary>The visitors of the period; null without a sign-in.</summary>
+    public VisitorReport? Report { get; private set; }
+
+    public VisitorReportComposer Composer => composer;
+
+    /// <summary>The visits of the last days, for the graph.</summary>
+    public IReadOnlyList<VisitDay> Days { get; private set; } = [];
+
+    public DateOnly ComparableFrom => visitorOptions.Value.ComparableFrom;
 
     public string? Address { get; private set; }
 
     public string? NoticeName { get; private set; }
+
+    private (DateOnly First, DateOnly Last) ShownDays => Period switch
+    {
+        VisitorPeriod.Today => (Today, Today),
+        VisitorPeriod.Week => (Today.AddDays(1 - DaysInWeek), Today),
+        _ => (Today.AddDays(-1), Today.AddDays(-1)),
+    };
 
     private DateOnly Today => DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
 
@@ -63,7 +78,18 @@ public sealed class IndexModel(
         base.OnPageHandlerExecuting(context);
     }
 
-    public Task OnGetAsync(CancellationToken cancellationToken) => LoadAsync(cancellationToken);
+    public bool IsInPeriod(DateOnly day) => day >= ShownDays.First && day <= ShownDays.Last;
+
+    public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
+    {
+        if (!IsSignedIn)
+        {
+            return Redirect(OwnerNavigation.StatusPath);
+        }
+
+        await LoadAsync(cancellationToken);
+        return Page();
+    }
 
     public async Task<IActionResult> OnPostAsync([FromForm(Name = "action")] string? action, [FromForm(Name = "address")] string? address, CancellationToken cancellationToken)
     {
@@ -96,19 +122,10 @@ public sealed class IndexModel(
 
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
-        if (!IsSignedIn)
-        {
-            return;
-        }
-
         OwnVisitCookie.Set(Response);
-        var (firstDay, lastDay) = Period switch
-        {
-            VisitorPeriod.Today => (Today, Today),
-            VisitorPeriod.Week => (Today.AddDays(1 - DaysInWeek), Today),
-            _ => (Today.AddDays(-1), Today.AddDays(-1)),
-        };
-        Report = composer.Compose(await reader.ReadAsync(firstDay, lastDay, cancellationToken), Period);
+        var (firstDay, lastDay) = ShownDays;
+        Report = await reader.ReadAsync(firstDay, lastDay, cancellationToken);
+        Days = await reader.ReadDaysAsync(Today.AddDays(1 - visitorOptions.Value.GraphDays), Today, cancellationToken);
         Address = await addressStore.ReadAsync(cancellationToken);
     }
 }

@@ -44,6 +44,7 @@
       "Fees": {
         "FeeModel": "Percentage",
         "SellerFeePercent": null,
+        "HighestSellerFeePercent": 6,
         "BuyerFeePercent": null,
         "DepositFeePercent": null,
         "WithdrawalFeePercent": null,

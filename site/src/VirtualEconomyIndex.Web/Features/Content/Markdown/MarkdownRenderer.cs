@@ -54,6 +54,7 @@ public sealed class MarkdownRenderer(IOptions<ContentOptions> options) : IMarkdo
         foreach (var table in document.Descendants<Table>())
         {
             AlignWithClasses(table);
+            NameCells(table);
         }
 
         var blocks = new List<MarkdownBlock>();
@@ -118,6 +119,25 @@ public sealed class MarkdownRenderer(IOptions<ContentOptions> options) : IMarkdo
         foreach (var column in table.ColumnDefinitions)
         {
             column.Alignment = null;
+        }
+    }
+
+    /// <summary>Every cell carries the name of its column, which a phone writes in front of it when the row does not fit side by side.</summary>
+    private static void NameCells(Table table)
+    {
+        var rows = table.OfType<TableRow>().ToList();
+        if (rows.FirstOrDefault(row => row.IsHeader) is not { } header)
+        {
+            return;
+        }
+
+        var names = header.Select(cell => string.Concat(cell.Descendants<LeafBlock>().Select(PlainText))).ToList();
+        foreach (var row in rows.Where(row => !row.IsHeader))
+        {
+            for (var index = 0; index < Math.Min(row.Count, names.Count); index++)
+            {
+                row[index].GetAttributes().AddPropertyIfNotExist("data-column", names[index]);
+            }
         }
     }
 
