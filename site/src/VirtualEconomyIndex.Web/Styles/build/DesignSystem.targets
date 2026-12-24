@@ -91,17 +91,18 @@
             Log.LogError(StyleSheetFile + " was not written by the Tailwind build.");
             return false;
         }
-        // RoslynCodeTaskFactory compiles against .NET Standard 2.0, which lacks CompressionLevel.SmallestSize;
-        // the running MSBuild (.NET 10) has it, so the value is looked up by name.
+        // Measured in Brotli, which visitors receive (Hosting/PrecompressedStaticFiles.cs). RoslynCodeTaskFactory compiles against
+        // .NET Standard 2.0, which lacks BrotliStream and SmallestSize; the running MSBuild (.NET 10) has them, so both are looked up by name.
         var smallestSize = (CompressionLevel)Enum.Parse(typeof(CompressionLevel), "SmallestSize");
+        var brotliStream = Type.GetType("System.IO.Compression.BrotliStream, System.IO.Compression.Brotli", true);
         Func<string, long> compress = file =>
         {
             using (var compressed = new MemoryStream())
             {
-                using (var gzip = new GZipStream(compressed, smallestSize, true))
+                using (var brotli = (Stream)Activator.CreateInstance(brotliStream, compressed, smallestSize, true))
                 using (var source = File.OpenRead(file))
                 {
-                    source.CopyTo(gzip);
+                    source.CopyTo(brotli);
                 }
                 return compressed.Length;
             }
