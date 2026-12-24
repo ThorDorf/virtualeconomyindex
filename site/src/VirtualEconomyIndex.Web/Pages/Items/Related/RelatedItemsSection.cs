@@ -119,9 +119,11 @@ public sealed class RelatedItemsSection(
         isCurrent,
         card);
 
-    private TradingCardContent? Card(string gameSlug, ItemPageRelatedItemReadModel related) => tradingCards.Create(gameSlug, related.AttributesJson, []);
+    private TradingCardContent? Card(string gameSlug, ItemPageRelatedItemReadModel related) =>
+        tradingCards.Create(gameSlug, related.AttributesJson, [], itemName: related.Name, imageSourceUrl: related.ImageSourceUrl);
 
-    private TradingCardContent? Card(string gameSlug, ItemPageReadModel item) => tradingCards.Create(gameSlug, item.Item.AttributesJson, []);
+    private TradingCardContent? Card(string gameSlug, ItemPageReadModel item) =>
+        tradingCards.Create(gameSlug, item.Item.AttributesJson, [], itemName: item.Item.Name, imageSourceUrl: item.Item.ImageSourceUrl);
 
     /// <summary>The page of the deepest category that has one, which the breadcrumb holds just before the item itself.</summary>
     private LinkModuleEntry? All(ItemPageReadModel item) =>
@@ -159,8 +161,8 @@ public sealed class RelatedItemsSection(
     }
 
     private TradingCardPocket? ToPocket(string gameSlug, string path, ItemPageRelatedItemReadModel related) =>
-        tradingCards.Create(gameSlug, related.AttributesJson, [], path) is { } card
-            ? new TradingCardPocket(card, related.ReferencePrice?.Amount, related.ChangePercent7Days)
+        tradingCards.Create(gameSlug, related.AttributesJson, [], path, related.Name, related.ImageSourceUrl) is { } card
+            ? new TradingCardPocket(card, related.ReferencePrice?.Amount, related.ChangePercent7Days, Label: card.PictureName)
             : null;
 
     /// <summary>The nearest price can be many times higher: a small game has few prices, and those of one exchange run from 1 to billions.</summary>

@@ -36,6 +36,11 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
             return options.ScryfallSizeNames.TryGetValue(widthPixels, out var sizeName) ? CardUrl(imageKey, sizeName) : null;
         }
 
+        if (IsTcgPlayerPicture(imageKey))
+        {
+            return options.TcgPlayerEndings.TryGetValue(widthPixels, out var ending) ? TcgPlayerUrl(imageKey, ending) : null;
+        }
+
         if (StoredPictureFolder(imageKey) is { } folder)
         {
             return sizes.Contains(widthPixels) ? $"{StoredPictureModule.BasePath}{folder}/{imageKey[options.StoredPictures[folder].Length..]}.gif" : null;
@@ -73,11 +78,16 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
     }
 
     public string? GetCardSourceSet(string? imageKey) =>
-        imageKey is null || options.Mode == ItemImageMode.Placeholder || !IsCard(imageKey) || options.ScryfallWidths.Count == 0
-            ? null
-            : string.Join(", ", options.ScryfallWidths
-                .OrderBy(size => size.Value)
-                .Select(size => string.Create(CultureInfo.InvariantCulture, $"{CardUrl(imageKey, size.Key)} {size.Value}w")));
+        imageKey is null || options.Mode == ItemImageMode.Placeholder ? null
+        : IsCard(imageKey) ? SourceSet(options.ScryfallWidths, sizeName => CardUrl(imageKey, sizeName))
+        : IsTcgPlayerPicture(imageKey) ? SourceSet(options.TcgPlayerWidths, ending => TcgPlayerUrl(imageKey, ending))
+        : null;
+
+    private static string? SourceSet(Dictionary<string, int> widths, Func<string, string> addressOf) => widths.Count == 0
+        ? null
+        : string.Join(", ", widths
+            .OrderBy(size => size.Value)
+            .Select(size => string.Create(CultureInfo.InvariantCulture, $"{addressOf(size.Key)} {size.Value}w")));
 
     public bool IsPixelPicture(string? imageKey) => imageKey is not null && StoredPictureFolder(imageKey) is not null;
 
@@ -90,6 +100,12 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
         options.StoredPictures.FirstOrDefault(stored => imageKey.StartsWith(stored.Value, StringComparison.Ordinal)).Key;
 
     private bool IsCard(string imageKey) => options.ScryfallBaseUrl.Length > 0 && imageKey.StartsWith(options.ScryfallBaseUrl, StringComparison.Ordinal);
+
+    private bool IsTcgPlayerPicture(string imageKey) => options.TcgPlayerBaseUrl.Length > 0
+        && imageKey.StartsWith(options.TcgPlayerBaseUrl, StringComparison.Ordinal)
+        && imageKey.EndsWith(options.TcgPlayerStoredEnding, StringComparison.Ordinal);
+
+    private string TcgPlayerUrl(string imageKey, string ending) => imageKey[..^options.TcgPlayerStoredEnding.Length] + ending;
 
     /// <summary>The stored address is {host}/{size}/front/7/1/{identifier}.jpg.</summary>
     private string CardUrl(string imageKey, string sizeName)

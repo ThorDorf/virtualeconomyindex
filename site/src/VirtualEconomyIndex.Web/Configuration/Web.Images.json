@@ -15,6 +15,10 @@
     "ScryfallSizeNames": { "64": "thumb", "128": "thumb", "256": "thumb", "512": "grid" },
     "ScryfallWidths": { "thumb": 146, "grid": 488, "display": 672 },
     "ScryfallExtension": ".webp",
+    "TcgPlayerBaseUrl": "https://tcgplayer-cdn.tcgplayer.com/product/",
+    "TcgPlayerStoredEnding": "_in_1000x1000.jpg",
+    "TcgPlayerEndings": { "64": "_in_200x200.jpg", "128": "_in_200x200.jpg", "256": "_in_400x400.jpg", "512": "_in_1000x1000.jpg" },
+    "TcgPlayerWidths": { "_in_200x200.jpg": 143, "_in_400x400.jpg": 287, "_in_1000x1000.jpg": 660 },
     "WholePictureBaseUrls": [
       "https://web.poecdn.com/image/",
       "https://repoe-fork.github.io/poe2/Art/",

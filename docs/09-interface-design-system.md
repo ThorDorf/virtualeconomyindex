@@ -958,7 +958,7 @@ For the games in `Markets:GameSlugs`. The largest gap opens the page with both p
 
 #### Guide
 
-`Components/Guide` and `guide.js`. The home page and the start page of a game ask "First time here? Show me around", on at most `Guide:OfferCount` pages, never again after a yes or a no. Seven stops on real pages (five in a game with one marketplace), each a ring and one card; Escape or "Skip" ends it, "Show me around" in the footer opens it again. Without JavaScript nothing shows.
+`Components/Guide` and `guide.js`. The home page and the start page of a game ask "First time here? Show me around", on at most `Guide:OfferCount` pages, never again after a yes or a no. On a phone it stands at the foot of the window, never over the name of the game, and waits until the cookies have been answered. Seven stops on real pages (five in a game with one marketplace), each a ring and one card; Escape or "Skip" ends it, "Show me around" in the footer opens it again. Without JavaScript nothing shows.
 
 Database (`/{game}/all-items/`, style `database`): a head in the dark of the game with "Database", the number of items and the search of this game, which replaces the one in the bar. Beside the list stand the choices as links with the number of items behind each: type (the nine largest, the others behind "More"), price (steps of ten of this game) and this week (went up, went down). On a phone they stand behind "Filter". A row has the picture, the name, its type, the price, the change this week and the star. Orders: highest price, lowest price, A to Z with a row of letters. There is no order by change: the largest changes belong to items that are hardly traded.
 
