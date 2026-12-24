@@ -58,7 +58,7 @@ internal static class HistoryBackcastSeries
             // The averages of a game's own exchange are its real prices: neither smoothed nor scaled. A rule for the source says that they are not.
             var rule = options.SourceRules.TryGetValue(sourceName, out var ruleOfSource) ? ruleOfSource : null;
             var isUsedAsIs = isOwnExchange && rule?.WindowDays is null && rule?.MaximumAnchorDistanceDays is null;
-            pricesBySource.Add((isUsedAsIs ? AfterLastGap(WithoutOutliers(prices, rule?.MaximumOutlierFactor ?? options.MaximumOutlierFactor, options.OutlierNeighbourPrices), firstOwnClose?.Day ?? today, options.MaximumGapDays) : Smooth(prices, rule?.WindowDays ?? windowDays, options.MinimumNeighbourPrices), isUsedAsIs ? null : rule?.MaximumAnchorDistanceDays ?? options.MaximumAnchorDistanceDays, rule?.MinimumPriceDays ?? options.MinimumPriceDays));
+            pricesBySource.Add((isUsedAsIs ? AfterLastGap(WithoutOutliers(prices, rule?.MaximumOutlierFactor ?? options.MaximumOutlierFactor, rule?.OutlierNeighbourPrices ?? options.OutlierNeighbourPrices), firstOwnClose?.Day ?? today, options.MaximumGapDays) : Smooth(prices, rule?.WindowDays ?? windowDays, options.MinimumNeighbourPrices), isUsedAsIs ? null : rule?.MaximumAnchorDistanceDays ?? options.MaximumAnchorDistanceDays, rule?.MinimumPriceDays ?? options.MinimumPriceDays));
         }
 
         var mostDays = pricesBySource.Max(source => source.Prices.Count);
