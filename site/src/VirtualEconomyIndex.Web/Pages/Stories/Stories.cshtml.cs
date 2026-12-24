@@ -47,7 +47,7 @@ public sealed class StoriesModel(
     public async Task<IActionResult> OnGetAsync(string? storySlug, CancellationToken cancellationToken)
     {
         var stories = await reader.ReadAsync(cancellationToken);
-        var shown = storySlug is null ? stories.FirstOrDefault() : stories.FirstOrDefault(story => story.Slug == storySlug);
+        var shown = stories.FirstOrDefault(story => storySlug is null || story.Slug == storySlug);
         if (shown is null && storySlug is not null)
         {
             return NotFound();

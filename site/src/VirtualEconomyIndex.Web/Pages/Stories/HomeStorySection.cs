@@ -11,5 +11,5 @@ public sealed class HomeStorySection(StoryReader reader) : IPageSection<HomePage
     public string PartialPath => "~/Pages/Stories/_HomeStory.cshtml";
 
     public async ValueTask<object?> BuildModelAsync(HomePageContext context, CancellationToken cancellationToken) =>
-        (await reader.ReadAsync(cancellationToken)).FirstOrDefault();
+        await reader.ReadAsync(cancellationToken) is [var newest, ..] ? newest : null;
 }
