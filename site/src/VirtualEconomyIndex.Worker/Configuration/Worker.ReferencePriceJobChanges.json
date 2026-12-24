@@ -1,5 +1,11 @@
 {
   "ReferencePrice": {
-    "ChangeRefreshMinutes": 60
+    "ChangeRefreshMinutes": 60,
+    "PriceMethodSettlingMinutes": 120,
+    "PriceMethods": {
+      "rust": { "Version": 1, "SinceUtc": "2026-12-23T22:50:00Z" },
+      "dota2": { "Version": 1, "SinceUtc": "2026-12-23T22:50:00Z" },
+      "tf2": { "Version": 1, "SinceUtc": "2026-12-23T22:50:00Z" }
+    }
   }
 }
