@@ -53,7 +53,8 @@ public interface IReferencePriceStore
     /// <summary>
     /// Removes all own hourly prices and daily closes of the variants whose stored price is more than <paramref name="limitPercent"/> away from the
     /// new one, after copying them to the tables <c>reference_price_hourly_before_rule_2</c> and <c>reference_price_daily_before_rule_2</c> in the same
-    /// transaction. Their imported days go too, uncopied: HistoryBackcastJob calculates them again from the stored sales.
+    /// transaction. Their imported days stay until HistoryBackcastJob, which sees that they are at another level, has brought them to the
+    /// level of the new price; where it finds no fitting sales they stay as they are.
     /// </summary>
     Task RemoveOwnPricesOffSalesAsync(IReadOnlyDictionary<int, decimal> salePrices, int limitPercent, DateTime nowUtc, CancellationToken cancellationToken);
 

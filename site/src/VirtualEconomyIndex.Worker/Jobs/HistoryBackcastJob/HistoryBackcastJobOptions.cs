@@ -32,6 +32,13 @@ public sealed class HistoryBackcastJobOptions
     public decimal MaximumScaleFactor { get; set; }
 
     /// <summary>
+    /// The imported day before our first own close is calculated again when the two are more than this many times apart. That happens
+    /// when our own older closes, which it was scaled to, have been removed.
+    /// </summary>
+    [Range(1.01, 1000.0)]
+    public decimal MaximumLevelFactor { get; set; } = 1.2m;
+
+    /// <summary>
     /// The price of a day is the median of the source's prices from this many days around it (an odd number, 1 for the day alone).
     /// A source of daily medians needs few days: only a day with a handful of sales stands out.
     /// </summary>

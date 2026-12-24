@@ -499,7 +499,6 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         await CopyAndDeleteAsync(
             CopyDaily + OffSalesDaily + " AND daily.history_basis = 'Archive'",
             "DELETE daily FROM " + OffSalesDaily + " AND daily.history_basis = 'Archive'").ConfigureAwait(false);
-        await ExecuteAsync("DELETE daily FROM " + OffSalesDaily).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
 
         async Task CopyAndDeleteAsync(string copy, string delete)

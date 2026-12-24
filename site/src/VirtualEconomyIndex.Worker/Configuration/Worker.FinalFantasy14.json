@@ -60,7 +60,7 @@
     "SourceRules": {
       "UniversalisSales": {
         "WindowDays": 5,
-        "MaximumAnchorDistanceDays": 7
+        "MaximumAnchorDistanceDays": 30
       }
     }
   },

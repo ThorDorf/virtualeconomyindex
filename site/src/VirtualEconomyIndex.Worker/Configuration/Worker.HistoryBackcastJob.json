@@ -14,6 +14,7 @@
     "MaximumRateAgeDays": 10,
     "MaximumAnchorDistanceDays": 7,
     "MaximumScaleFactor": 5,
+    "MaximumLevelFactor": 1.2,
     "MedianSaleWindowDays": 5,
     "AverageSaleWindowDays": 15,
     "MinimumNeighbourPrices": 3,

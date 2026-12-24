@@ -5,14 +5,15 @@ public interface IHistoryBackcastStore
 {
     /// <summary>
     /// The next variants, in identifier order, whose newest day from one of the sources was imported at or after
-    /// <paramref name="importedSinceUtc"/>, or whose first own close is new or has become final since that day; every variant with a
-    /// series when it is null.
+    /// <paramref name="importedSinceUtc"/>, or whose first own close is new or has become final since that day, or is more than
+    /// <paramref name="maximumLevelFactor"/> times above or below the imported day before it; every variant with a series when it is null.
     /// </summary>
     Task<IReadOnlyList<int>> ReadChangedVariantsAsync(
         IReadOnlyList<string> sourceNames,
         int afterVariantIdentifier,
         DateTime? importedSinceUtc,
         DateOnly today,
+        decimal maximumLevelFactor,
         int batchSize,
         CancellationToken cancellationToken);
 
