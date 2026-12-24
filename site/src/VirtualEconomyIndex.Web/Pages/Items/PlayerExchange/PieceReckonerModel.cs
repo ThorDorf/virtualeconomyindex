@@ -8,13 +8,13 @@ namespace VirtualEconomyIndex.Web.Pages.Items.PlayerExchange;
 /// <param name="MaximumPieces">Where the slider ends.</param>
 /// <param name="LimitText">What the end of the slider means, or null when it means nothing.</param>
 /// <param name="Lines">The amounts, the one a player asks for first on top.</param>
-/// <param name="FrontActions">The buttons of the first screen.</param>
+/// <param name="FrontFacts">The facts for the first screen.</param>
 public sealed record PieceReckonerModel(
     string Heading,
     int MaximumPieces,
     string? LimitText,
     IReadOnlyList<PieceReckonerLine> Lines,
-    IReadOnlyList<ItemFrontAction> FrontActions) : IItemFrontActions
+    IReadOnlyList<ItemFrontFact> FrontFacts) : IItemFrontFacts
 {
     public const string HeadingIdentifier = "piece-reckoner-heading";
 }

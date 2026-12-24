@@ -1,21 +1,5 @@
 @model VirtualEconomyIndex.Web.Pages.Items.PriceLists.PriceListsSectionModel
-@if (Model.Items.Count > 0 || Model.Lists.Count > 0)
-{
 <section class="page-section" aria-labelledby="price-lists-heading">
   <h2 id="price-lists-heading">@Model.Heading</h2>
-  @if (Model.Items.Count > 0)
-  {
-    <p class="price-list-tiles__note">@Model.Note</p>
-    <ul class="price-list-tiles">
-      @foreach (var item in Model.Items)
-      {
-        <li><vc:item-graph-tile content="@item" /></li>
-      }
-    </ul>
-  }
-  @if (Model.Lists.Count > 0)
-  {
-    <vc:choice-control label="@Model.ListsLabel" items="@Model.Lists" />
-  }
+  <vc:choice-control label="@Model.ListsLabel" items="@Model.Lists" />
 </section>
-}

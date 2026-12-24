@@ -256,8 +256,6 @@
   <data name="ChartHeadingDays" xml:space="preserve"><value>The past {0} days</value></data>
   <data name="ChartSummaryDays" xml:space="preserve"><value>Price change over {0} days: {1}.</value></data>
   <data name="StageChangeWindowDays" xml:space="preserve"><value>in {0} days</value></data>
-  <data name="ItemPageNote" xml:space="preserve"><value>Each line is the past year.</value></data>
-  <data name="ItemPageNoteDays" xml:space="preserve"><value>Each line is the past {0} days.</value></data>
   <data name="ColumnUnits" xml:space="preserve"><value>Needed for level 99</value></data>
   <data name="MethodHardlyTraded" xml:space="preserve"><value>Fewer than that are traded in {0} days, as far as we know</value></data>
   <data name="MethodUnits" xml:space="preserve"><value>{0} × {1}</value></data>

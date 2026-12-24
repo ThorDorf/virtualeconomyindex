@@ -39,7 +39,6 @@ public sealed record ItemPageBodyModel(
     string? CurrentVariantUrl,
     string? ShownVariantUrl,
     string? ShownVariantLabel,
-    ChoiceItem? PriceListLink,
     string? PriceSourceUrl,
     int? SeasonDay,
     IReadOnlyList<MarketplaceOffer> Offers,
@@ -49,9 +48,8 @@ public sealed record ItemPageBodyModel(
     StageNumberFormat HistoryFormat,
     IReadOnlyList<ChartPoint> History,
     IReadOnlyList<ChoiceItem> Ranges,
-    IReadOnlyList<ChoiceItem> Qualities,
-    IReadOnlyList<ChoiceItem> Exteriors,
-    IReadOnlyList<ChoiceItem> Versions,
+    IReadOnlyList<ItemVersionCell> VersionCells,
+    IReadOnlyList<ItemShelfEntry> Shelf,
     bool IsNameFirst = false,
     TradingCardContent? Card = null,
     ItemColour? Colour = null,
@@ -61,6 +59,9 @@ public sealed record ItemPageBodyModel(
 
     /// <summary>False when the item has no picture address: the stage then shows no empty frame.</summary>
     public bool HasPicture => !string.IsNullOrWhiteSpace(Context.Item.Item.ImageSourceUrl);
+
+    /// <summary>Where the item itself stands on the shelf.</summary>
+    public int ShelfPlace => Shelf.TakeWhile(entry => !entry.IsCurrent).Count();
 
     /// <summary>What the star puts on the watchlist: the shown version, or the item while its default version is shown.</summary>
     public string WatchPath => IsDefaultShown || ShownVariantUrl is null
@@ -73,8 +74,24 @@ public sealed record ItemPageBodyModel(
     private bool IsDefaultShown => Context.SelectedVariant?.Identifier == Context.Item.DefaultVariantIdentifier;
 
     /// <summary>The part of the heading before its first bar ("AK-47"), without the star of a knife or glove, or null when it has none.</summary>
-    public string? HeadingKind => Heading.IndexOf(Bar, StringComparison.Ordinal) is > 0 and var bar ? Heading[..bar].TrimStart('★', ' ') : null;
+    public string? HeadingKind => KindOf(Heading);
 
     /// <summary>The rest of the heading ("Redline").</summary>
-    public string HeadingName => HeadingKind is null ? Heading.TrimStart('★', ' ') : Heading[(Heading.IndexOf(Bar, StringComparison.Ordinal) + Bar.Length)..];
+    public string HeadingName => NameOf(Heading);
+
+    /// <summary>"AK-47" of "AK-47 | Redline", or null for a name without a bar.</summary>
+    public static string? KindOf(string name) => name.IndexOf(Bar, StringComparison.Ordinal) is > 0 and var bar ? name[..bar].TrimStart('★', ' ') : null;
+
+    /// <summary>"Redline" of "AK-47 | Redline".</summary>
+    public static string NameOf(string name) => KindOf(name) is null ? name.TrimStart('★', ' ') : name[(name.IndexOf(Bar, StringComparison.Ordinal) + Bar.Length)..];
 }
+
+/// <summary>One version of the item with its price, such as a wear, a quality or the finish of a card.</summary>
+/// <param name="Text">The name of the version.</param>
+/// <param name="PriceText">Its price, or null when it has none.</param>
+/// <param name="Url">The page that shows it.</param>
+/// <param name="IsCurrent">True for the version the page shows.</param>
+public sealed record ItemVersionCell(string Text, string? PriceText, string Url, bool IsCurrent);
+
+/// <summary>One item of the shelf at the top of the page: the item itself and its neighbours, from cheap to expensive.</summary>
+public sealed record ItemShelfEntry(string? Kind, string Name, string Url, string? ImageKey, string? PriceText, bool IsCurrent, TradingCardContent? Card = null);

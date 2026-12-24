@@ -2,6 +2,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.TradingCardBinder;
@@ -13,8 +14,8 @@ using VirtualEconomyIndex.Web.Seo.LinkModules;
 namespace VirtualEconomyIndex.Web.Pages.Items.Related;
 
 /// <summary>
-/// "Related items" (task WEB-023 step 1): what belongs to the item by the data of its game, then items of the same weapon, with a similar
-/// name, of the same collection and, last, nearest in price, each group as a row of cards. They follow the prices of this item, so the next item is one tap away. The counts are those of the search playbook, section 6.2, in <c>LinkModules:Maximums</c>.
+/// "Related items" (task WEB-023 step 1): the item among its likes from cheap to expensive, which also stands as a shelf at the top of the page,
+/// then what is made of it and items of the same collection as rows of cards. The counts are those of the search playbook, section 6.2, in <c>LinkModules:Maximums</c>.
 /// "Surprise me" closes the section, also when no related item exists, so no item page is a dead end.
 /// </summary>
 public sealed class RelatedItemsSection(
@@ -22,6 +23,8 @@ public sealed class RelatedItemsSection(
     IStringLocalizer<RelatedItemsSection> text,
     IItemPictureColour pictureColour,
     TradingCardFactory tradingCards,
+    IDisplayFormatter formatter,
+    EndpointDataSource endpoints,
     IOptions<ItemPageOptions> options) : IPageSection<ItemPageContext>
 {
     private const string LinkModulePageType = "Item";
@@ -35,58 +38,102 @@ public sealed class RelatedItemsSection(
         ArgumentNullException.ThrowIfNull(context);
 
         var item = context.Item;
-        var price = context.SelectedVariant?.ReferencePrice?.Amount;
-        var relations = item.RelatedItems
-            .Select(related => related.Group)
-            .Where(group => group is ItemPageRelatedItemGroup.SameKind or ItemPageRelatedItemGroup.MaterialOrProduct)
-            .Distinct()
-            .Select(group => group == ItemPageRelatedItemGroup.SameKind
-                ? BuildGroup(item, group, "SameKind", text["SameKindHeading"].Value)
-                : BuildGroup(item, group, "MaterialsAndProducts", text["MaterialsAndProductsHeading"].Value));
-        var category = BuildGroup(item, ItemPageRelatedItemGroup.SameCategory, "SameWeapon", CategoryHeading(item));
-        var similarNames = BuildGroup(item, ItemPageRelatedItemGroup.SimilarName, "SimilarNames", text["SimilarNamesHeading"].Value);
-        var isNameFirst = options.Value.GamesWithSimilarNamesFirst.Contains(item.Game.Slug, StringComparer.Ordinal);
-        var groups = relations
-            .Concat(
-            [
-                isNameFirst ? similarNames : category,
-                isNameFirst ? category : similarNames,
-                BuildGroup(item, ItemPageRelatedItemGroup.SameCollection, "SameCollection", CollectionHeading(item)),
-                BuildGroup(item, ItemPageRelatedItemGroup.NearestPrice, "SamePriceBand", text["SimilarPriceHeading"].Value, candidate => IsSimilarPrice(candidate, price)),
-            ])
-            .OfType<RelatedItemsGroup>()
-            .ToList();
-
+        var wording = GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson);
+        var groups = new[]
+        {
+            BuildGroup(item, ItemPageRelatedItemGroup.MaterialOrProduct, "MaterialsAndProducts", text["MaterialsAndProductsHeading"].Value),
+            BuildGroup(item, ItemPageRelatedItemGroup.SameCollection, "SameCollection", CollectionHeading(item)),
+        };
         return ValueTask.FromResult<object?>(new RelatedItemsModel(
             item.Game.Slug,
-            text.ForGame("Heading", GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson)),
-            text.ForGame("HeadingWithoutItems", GameText.WordingOf(item.Game.ShortName, item.Item.AttributesJson)),
-            groups));
+            text.ForGame("Heading", wording),
+            text.ForGame("HeadingWithoutItems", wording),
+            [.. groups.OfType<RelatedItemsGroup>()],
+            BuildLadder(context)));
     }
 
-    private RelatedItemsGroup? BuildGroup(ItemPageReadModel item, ItemPageRelatedItemGroup group, string moduleName, string heading, Func<ItemPageRelatedItemReadModel, bool>? isWanted = null)
+    /// <summary>The nearest relation that has items: the same kind by the data of the game, the same category, a similar name, or at last a similar price.</summary>
+    private RelatedItemsLadder? BuildLadder(ItemPageContext context)
+    {
+        var item = context.Item;
+        var price = context.SelectedVariant?.ReferencePrice?.Amount;
+        var similar = text["SimilarFromCheapToExpensive"].Value;
+        var category = (Group: ItemPageRelatedItemGroup.SameCategory, Module: "SameWeapon", Heading: CategoryName(item) is { } name ? text["FromCheapToExpensive", name].Value : similar);
+        var names = (Group: ItemPageRelatedItemGroup.SimilarName, Module: "SimilarNames", Heading: similar);
+        var isNameFirst = options.Value.GamesWithSimilarNamesFirst.Contains(item.Game.Slug, StringComparer.Ordinal);
+        foreach (var (group, module, heading) in new[]
+                 {
+                     (ItemPageRelatedItemGroup.SameKind, "SameKind", similar),
+                     isNameFirst ? names : category,
+                     isNameFirst ? category : names,
+                     (ItemPageRelatedItemGroup.NearestPrice, "SamePriceBand", similar),
+                 })
+        {
+            var candidates = Links(item, group, module, candidate => candidate.ReferencePrice is not null && (group != ItemPageRelatedItemGroup.NearestPrice || IsSimilarPrice(candidate, price)));
+            if (candidates.Count == 0)
+            {
+                continue;
+            }
+
+            var steps = candidates
+                .Select(candidate => (Amount: candidate.Related.ReferencePrice!.Amount, Entry: Step(candidate.Related.Name, candidate.Entry.Path, candidate.Related.ImageSourceUrl, candidate.Related.ReferencePrice.Amount, Card(item.Game.Slug, candidate.Related), isCurrent: false)))
+                // Without a price of its own the item stands in the middle.
+                .Append((Amount: price ?? candidates.Select(candidate => candidate.Related.ReferencePrice!.Amount).Order().ElementAt(candidates.Count / 2), Entry: Step(item.Item.Name, ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug), item.Item.ImageSourceUrl, price, Card(item.Game.Slug, item), isCurrent: true)))
+                .OrderBy(step => step.Amount)
+                .Select(step => step.Entry)
+                .ToList();
+            return new RelatedItemsLadder(heading, steps, All(item));
+        }
+
+        return null;
+    }
+
+    private ItemShelfEntry Step(string name, string path, string? imageKey, decimal? amount, TradingCardContent? card, bool isCurrent) => new(
+        ItemPageBodyModel.KindOf(name),
+        ItemPageBodyModel.NameOf(name),
+        path,
+        imageKey,
+        amount is { } known ? formatter.FormatPrice(known) : null,
+        isCurrent,
+        card);
+
+    private TradingCardContent? Card(string gameSlug, ItemPageRelatedItemReadModel related) => tradingCards.Create(gameSlug, related.AttributesJson, []);
+
+    private TradingCardContent? Card(string gameSlug, ItemPageReadModel item) => tradingCards.Create(gameSlug, item.Item.AttributesJson, []);
+
+    /// <summary>The page of the deepest category that has one, which the breadcrumb holds just before the item itself.</summary>
+    private LinkModuleEntry? All(ItemPageReadModel item) =>
+        CategoryName(item) is { } name && endpoints.BreadcrumbPath(item.Breadcrumb[^2].Path) is { } path ? new LinkModuleEntry(text["All", name].Value, path) : null;
+
+    private static string? CategoryName(ItemPageReadModel item) => item.Breadcrumb.Count > 1 ? item.Breadcrumb[^2].Name : null;
+
+    /// <summary>The related items of a group that may be linked. The read model holds no item whose page is hidden.</summary>
+    private List<(LinkModuleEntry Entry, ItemPageRelatedItemReadModel Related)> Links(ItemPageReadModel item, ItemPageRelatedItemGroup group, string moduleName, Func<ItemPageRelatedItemReadModel, bool>? isWanted = null)
     {
         var related = item.RelatedItems
             .Where(candidate => candidate.Group == group && isWanted?.Invoke(candidate) != false)
             .ToDictionary(candidate => ItemPageBodyBuilder.ItemPath(item.Game.Slug, candidate.Slug), StringComparer.Ordinal);
-
-        // The read model holds no item whose page is hidden, so every candidate may be linked.
         var links = linkModules.Build(
             LinkModulePageType,
             moduleName,
             ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug),
             related.Select(candidate => new LinkCandidate(candidate.Value.Name, candidate.Key, IndexState.NoIndex)));
+        return links is null ? [] : [.. links.Entries.Select(entry => (entry, related[entry.Path]))];
+    }
 
-        if (links is null)
+    private RelatedItemsGroup? BuildGroup(ItemPageReadModel item, ItemPageRelatedItemGroup group, string moduleName, string heading)
+    {
+        var links = Links(item, group, moduleName);
+        if (links.Count == 0)
         {
             return null;
         }
 
-        var cards = links.Entries.Select(entry => ToPocket(item.Game.Slug, entry.Path, related[entry.Path])).OfType<TradingCardPocket>().ToList();
+        var cards = links.Select(link => ToPocket(item.Game.Slug, link.Entry.Path, link.Related)).OfType<TradingCardPocket>().ToList();
         return new RelatedItemsGroup(
             heading,
-            [.. links.Entries.Select(entry => ToCard(item.Game.Slug, entry, related[entry.Path]))],
-            cards.Count == links.Entries.Count ? cards : []);
+            [.. links.Select(link => ToCard(item.Game.Slug, link.Entry, link.Related))],
+            cards.Count == links.Count ? cards : []);
     }
 
     private TradingCardPocket? ToPocket(string gameSlug, string path, ItemPageRelatedItemReadModel related) =>
@@ -114,7 +161,4 @@ public sealed class RelatedItemsSection(
     private string CollectionHeading(ItemPageReadModel item) => item.Collections.Count == 1
         ? text["SameCollectionHeading", item.Collections[0].Name].Value
         : text["SameCollectionsHeading"].Value;
-
-    /// <summary>Names the deepest category, which the breadcrumb holds just before the item itself.</summary>
-    private string CategoryHeading(ItemPageReadModel item) => text["SameCategoryHeading", item.Breadcrumb.Count > 1 ? item.Breadcrumb[^2].Name : item.Game.Name].Value;
 }

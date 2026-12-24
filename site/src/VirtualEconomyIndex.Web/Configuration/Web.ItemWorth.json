@@ -1,0 +1,13 @@
+{
+  "ItemWorth": {
+    "CandidateCount": 250,
+    "MaximumDifferencePercent": 5,
+    "EasyPieceCount": 25,
+    "MaximumPieceCount": 5000,
+    "ShownCount": 3,
+    "NameMaximumLength": 28,
+    "MinimumPrice": 0.3,
+    "RefreshMinutes": 30,
+    "GamesLeftOut": [ "poe", "poe2" ]
+  }
+}
