@@ -72,6 +72,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNi
         LEFT JOIN games AS game ON game.identifier = document.game_identifier
         LEFT JOIN currencies AS native_currency ON native_currency.identifier = game.native_currency_identifier
         LEFT JOIN items AS item ON document.document_type = 'Item' AND item.identifier = document.entity_identifier
+        LEFT JOIN item_categories AS category ON category.identifier = item.category_identifier
         LEFT JOIN reference_prices AS reference_price ON reference_price.variant_identifier = item.default_variant_identifier
         LEFT JOIN page_index_states AS page ON page.url_path = document.url_path
         WHERE (game.identifier IS NULL OR game.is_released = 1 OR document.document_type = 'Content')
@@ -164,9 +165,9 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNi
     }
 
     /// <summary>
-    /// The documents that hold every word of the text. A game or a list that is named comes first, then the title
+    /// The documents that hold every word of the text. A well-known item that is named comes first, then a game or a list, then the title
     /// decides: the whole title, whole words, its start, parts of words, and last the documents that need their search text
-    /// to hold every word. Equally good titles are ordered by weight in each game, and the games take turns. The search text starts with the normalized title (<c>SearchDocumentBuilder</c>), so
+    /// to hold every word. Equally good titles are ordered in each game: the well-known items, then by weight, the categories shown last at the end, and the games take turns. The search text starts with the normalized title (<c>SearchDocumentBuilder</c>), so
     /// the filter compares plain columns and stays fast over every document. The full-text score is not used here: it counts pairs of letters, so long texts such as "Battle-Scarred" outrank "Kilowatt Case", and
     /// the index leaves out every pair with an "a" or an "i", so it cannot find "Titan" at all.
     /// </summary>
@@ -212,6 +213,8 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNi
         var joinedStems = EscapeLikePattern(string.Concat(searchText.Words.Select(SearchText.Stem)));
         var wholeTitle = $"({joinedTitle} LIKE {parameters.Add(joinedText)} OR {joinedTitle} LIKE {parameters.Add(joinedStems)})";
         var weight = Weight(searchText.Value.Length);
+        var wellKnown = PlaceInList("item.slug", options.Value.WellKnownItems, parameters);
+        var shownLast = PlaceInList("category.slug", options.Value.CategoriesShownLast, parameters);
 
         // "osrs" and "old" mean the game; "ring" does not mean Magic: The Gathering.
         var name = parameters.Add("% " + EscapeLikePattern(searchText.Value) + " %");
@@ -222,6 +225,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNi
 
         var tier = $"""
             CASE
+                    WHEN {wellKnown} > 0 AND {joinedTitle} LIKE {start} AND {string.Join(" AND ", wholeWords)} THEN -1
                     WHEN document.document_type = 'Game' AND {isGame} THEN 0
                     WHEN document.document_type = 'ItemList' AND {string.Join(" AND ", wholeWords)} THEN 0
                     WHEN document.document_type <> 'Content' AND {wholeTitle} THEN 1
@@ -248,7 +252,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNi
                 {TypeOrder},
                 ROW_NUMBER() OVER (
                     PARTITION BY {tier}, {TypeOrder}, document.game_identifier
-                    ORDER BY ({joinedTitle} LIKE {parameters.Add(joinedText)}) DESC, {weight} DESC, document.title, document.identifier),
+                    ORDER BY ({joinedTitle} LIKE {parameters.Add(joinedText)}) DESC, {wellKnown} = 0, {wellKnown}, {shownLast} > 0, {weight} DESC, document.title, document.identifier),
                 ({joinedTitle} LIKE {parameters.Add(joinedText)}) DESC,
                 {weight} DESC,
                 document.title,
@@ -309,6 +313,13 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNi
             {Limit}
             """,
             parameters);
+    }
+
+    /// <summary>The place, from 1, of the game and the slug in the lists of the games; 0 for a slug that is in none.</summary>
+    private static string PlaceInList(string slugColumn, Dictionary<string, List<string>> slugsByGame, Parameters parameters)
+    {
+        var places = slugsByGame.SelectMany(game => game.Value.Select(slug => parameters.Add($"{game.Key}/{slug}"))).ToList();
+        return places.Count == 0 ? "(0 + 0)" : $"COALESCE(FIELD(CONCAT(game.slug, '/', {slugColumn}), {string.Join(", ", places)}), 0)";
     }
 
     /// <summary>The title holds the word anywhere, or a word of the search text starts with it: "ak" is not in "StatTrak".</summary>
