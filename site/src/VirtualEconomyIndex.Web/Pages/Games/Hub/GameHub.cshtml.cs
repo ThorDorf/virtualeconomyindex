@@ -155,12 +155,12 @@ public sealed class GameHubModel(
             ? gameName[..space] + NoBreakSpace + gameName[(space + 1)..]
             : gameName;
 
-    /// <summary>The best known items, with the largest moves of the week between them.</summary>
-    private IReadOnlyList<PriceTapeEntry> BuildTape()
+    /// <summary>The best known items, with the largest moves of the week between them; empty when the same few would pass again and again.</summary>
+    private List<PriceTapeEntry> BuildTape()
     {
         var star = Game?.Star is { ChangePercent: not null } item ? new[] { new PriceTapeEntry(item.Name, item.Path, item.ImageKey, item.PriceText, item.ChangePercent) } : [];
         var moves = Moves is { IsWeek: true } week ? week.Up.Zip(week.Down, (up, down) => new[] { up, down }).SelectMany(pair => pair) : [];
-        return
+        List<PriceTapeEntry> tape =
         [
             .. star,
             .. KnownItems.Concat(moves)
@@ -168,6 +168,7 @@ public sealed class GameHubModel(
                 .DistinctBy(known => known.Path)
                 .Select(known => new PriceTapeEntry(known.Name, known.Path, known.ImageKey!, known.PriceText, known.ChangePercent)),
         ];
+        return tape.Count >= options.Value.TapeMinimumItemCount ? tape : [];
     }
 
     private void FillMetadata(GameHubReadModel hub, GameListEntryReadModel? listEntry)

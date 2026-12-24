@@ -5,6 +5,7 @@
     "TimeoutSeconds": 20,
     "Paths": [
       "/",
+      "/cs2/markets/",
       "/cs2/cases/",
       "/cs2/cases/recoil-case/",
       "/cs2/items/ak-47-redline/",
