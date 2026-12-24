@@ -188,6 +188,6 @@ public sealed class PriceEvidenceFilterTests
             asks.Sum(ask => ask.Quantity ?? 1),
             asks.Sum(ask => ask.LowestPrice),
             Now);
-        return new PriceEvidenceFilter(store, Options.Create(options)).FilterAsync([row], asks.ToLookup(ask => ask.VariantIdentifier), previousCloses, jumpsWait: true, CancellationToken.None);
+        return new PriceEvidenceFilter(store, Options.Create(options)).FilterAsync([row], asks.ToLookup(ask => ask.VariantIdentifier), previousCloses, CancellationToken.None);
     }
 }
