@@ -1,0 +1,323 @@
+/*
+  Overview: the pages about every game at once, What moved, Marketplaces and Tools. Their stage and white part are those of the
+  Markets page (markets.css); here are the row of games on the stage, the heads with buttons, and the dark bands of cards.
+*/
+
+/* Every game as an icon on the stage; each leads to its part of the page. */
+.overview-games {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.overview-games ul {
+  display: flex;
+  gap: 6px;
+  margin: 0 -18px;
+  padding: 10px 12px 4px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.overview-games li {
+  flex: 1 0 74px;
+  max-width: 104px;
+}
+
+.overview-games a {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  color: rgb(255 255 255 / 0.84);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.12;
+  text-align: center;
+  text-decoration: none;
+}
+
+.overview-games .game-icon {
+  width: 56px;
+  height: 56px;
+  transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+/* On white the names are ink. */
+.markets__body .overview-games a {
+  color: inherit;
+}
+
+.markets__note--stage {
+  max-width: 26rem;
+  margin: 14px 0 0;
+  color: rgb(255 255 255 / 0.84);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.overview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.overview-head__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overview-button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  padding-inline: 24px;
+  border-radius: 24px;
+  background: var(--color-ink);
+  color: var(--color-canvas);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.markets__body > *,
+.overview-cards > li {
+  min-width: 0;
+}
+
+/* A part begins below the bar when it is opened by its address. */
+.markets [id] {
+  scroll-margin-block-start: 88px;
+}
+
+.markets__body--after-band {
+  padding-block-start: 56px;
+}
+
+/* Cards in the light of a game on its dark, like the games to play on a start page. */
+.overview-band {
+  padding: 44px 18px 48px;
+  background: oklch(0.27 0.09 var(--light-hue));
+  color: #fff;
+}
+
+.overview-band h2 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.875rem, 3.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.overview-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The last of an odd number has the row to itself. */
+.overview-cards > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.overview-card {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr);
+  gap: 14px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 16px;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse 70% 62% at 50% 34%, oklch(0.66 0.14 var(--light-hue)), transparent),
+    oklch(0.4 0.115 var(--light-hue));
+  color: #fff;
+  text-decoration: none;
+  transition: scale 0.3s;
+}
+
+.overview-card .item-image {
+  width: 100%;
+  height: 104px;
+  border-radius: 0;
+  background: transparent;
+  image-rendering: auto;
+  filter: drop-shadow(0 18px 16px rgb(0 0 0 / 0.45));
+}
+
+.overview-card .item-image--framed {
+  border-radius: 14px;
+  filter: none;
+}
+
+.overview-card__words {
+  display: flex;
+  flex-direction: column;
+  align-self: end;
+  gap: 4px;
+  height: 100%;
+}
+
+.overview-card h3 {
+  margin: 0 0 auto;
+  color: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.overview-card small {
+  color: rgb(255 255 255 / 0.84);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.overview-card strong {
+  font-size: min(1.375rem, 5vw);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+/* Two marketplaces of one pair, one on each side. */
+.overview-card--pair {
+  grid-template: auto / 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.overview-card--pair > span {
+  display: grid;
+  gap: 2px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.overview-card--pair > span:last-child {
+  text-align: end;
+}
+
+:is(.overview-band, .overview-games) a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.markets__body :is(.overview-games a, .overview-button):focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .overview-card:hover {
+    scale: 1.02;
+  }
+
+  .overview-games a:hover .game-icon {
+    scale: 1.1;
+  }
+}
+
+@media (width < 50rem) {
+  .overview-cards--pairs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width >= 50rem) {
+  .overview-games ul {
+    margin: 0 -1vw;
+    padding: 6px 0;
+  }
+
+  .markets__body .overview-games ul {
+    margin-block-start: 28px;
+  }
+
+  .markets__body .overview-games li {
+    max-width: 120px;
+  }
+
+  .markets__body .overview-games .game-icon {
+    width: 76px;
+    height: 76px;
+  }
+
+  .markets__note--stage {
+    font-size: 1.375rem;
+  }
+
+  .overview-band {
+    padding: 60px 4vw 64px;
+  }
+
+  /* Rows of three; what is left over shares the last row. */
+  .overview-cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 18px;
+    margin-block-start: 32px;
+  }
+
+  .overview-cards > li,
+  .overview-cards > li:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+
+  .overview-cards > li:nth-last-child(2):nth-child(3n + 1),
+  .overview-cards > li:nth-last-child(2):nth-child(3n + 1) + li,
+  .overview-cards > li:nth-last-child(4):first-child,
+  .overview-cards > li:nth-last-child(4):first-child ~ li {
+    grid-column: span 3;
+  }
+
+  .overview-card {
+    padding: 26px;
+    border-radius: 28px;
+  }
+
+  .overview-card .item-image {
+    height: 200px;
+  }
+
+  .overview-card h3 {
+    font-size: 1.625rem;
+  }
+
+  .overview-card small {
+    font-size: 1rem;
+  }
+
+  .overview-card strong {
+    font-size: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview-card,
+  .overview-games .game-icon {
+    transition: none;
+  }
+}
+
+/* The example of the picture a visitor can make, held at an angle. */
+.overview-poster {
+  width: auto;
+  height: min(34vh, 300px);
+  border-radius: 16px;
+  box-shadow: 0 30px 50px rgb(0 0 0 / 0.45);
+  rotate: 4deg;
+}
+
+@media (width >= 50rem) {
+  .overview-poster {
+    height: min(52vh, 440px);
+  }
+}

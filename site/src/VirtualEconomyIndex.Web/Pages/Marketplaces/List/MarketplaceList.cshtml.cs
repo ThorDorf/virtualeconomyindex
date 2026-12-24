@@ -9,7 +9,7 @@ using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
-using VirtualEconomyIndex.Web.Components.ItemTint;
+using VirtualEconomyIndex.Web.Pages.Games.Markets;
 using VirtualEconomyIndex.Web.Pages.Marketplaces.Comparison;
 using VirtualEconomyIndex.Web.Pages.Marketplaces.Profile;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -27,10 +27,10 @@ public sealed record MarketplaceListRow(MarketplaceListEntryReadModel Marketplac
 /// <summary>A game sold on several marketplaces, with the share of its items that are cheapest on each.</summary>
 /// <param name="Slug">The slug of the game, which is the identifier of its card.</param>
 /// <param name="Name">The name of the game.</param>
-/// <param name="ImageKey">The picture the game has in the menu, or null.</param>
-/// <param name="Tint">The value of <c>data-item-tint</c>: the colour of the leading marketplace.</param>
+/// <param name="Icon">The game as an icon that leads to its part of the page.</param>
+/// <param name="GapsPath">Its page of price gaps, or null while that is not served.</param>
 /// <param name="Places">The marketplaces that are cheapest for some item, the most often cheapest first.</param>
-public sealed record MarketplaceListGame(string Slug, string Name, string? ImageKey, string Tint, IReadOnlyList<MarketplaceListPlace> Places);
+public sealed record MarketplaceListGame(string Slug, string Name, GamesMenuGame Icon, string? GapsPath, IReadOnlyList<MarketplaceListPlace> Places);
 
 /// <summary>One marketplace of a game.</summary>
 /// <param name="Name">The name.</param>
@@ -42,8 +42,8 @@ public sealed record MarketplaceListPlace(string Name, string ShareText, decimal
 /// <summary>One link to the comparison of two marketplaces, drawn as its two halves.</summary>
 public sealed record MarketplaceListComparison(MarketplaceListComparisonHalf First, MarketplaceListComparisonHalf Second, string Path);
 
-/// <summary>One marketplace of a pair, with its colour and the share of items that are cheapest there.</summary>
-public sealed record MarketplaceListComparisonHalf(string Name, int? Tint, string ShareText);
+/// <summary>One marketplace of a pair, with the share of items that are cheapest there.</summary>
+public sealed record MarketplaceListComparisonHalf(string Name, string ShareText);
 
 /// <summary>
 /// The marketplace list <c>/marketplaces/</c> (task WEB-035): which marketplace has the lowest prices of each
@@ -164,7 +164,7 @@ public sealed class MarketplaceListModel(
         ComparedGames = await BuildComparedGamesAsync(games, cancellationToken);
         Comparisons = await BuildComparisonsAsync(rows, cancellationToken);
 
-        Metadata.OpenGraph.Card = new PageShareCard(Heading, ComparedGames.Select(game => new PageShareCardTile(game.ImageKey)));
+        Metadata.OpenGraph.Card = new PageShareCard(Heading, ComparedGames.Select(game => new PageShareCardTile(game.Icon.ImageKey)));
         return Page();
     }
 
@@ -206,11 +206,13 @@ public sealed class MarketplaceListModel(
                     await indexStates.ResolveAsync(path, cancellationToken) == IndexState.Hidden ? null : path));
             }
 
+            var face = faces.GetValueOrDefault(game.GameSlug) ?? GameFace.None;
+            var gapsPath = MarketsPaths.Of(game.GameSlug);
             compared.Add(new MarketplaceListGame(
                 game.GameSlug,
                 game.GameName,
-                (faces.GetValueOrDefault(game.GameSlug) ?? GameFace.None).ImageKey,
-                ItemTintColour.AttributeValue(profileOptions.Value.StageHue(ranked[0].Slug)),
+                new GamesMenuGame(game.GameName, "#" + game.GameSlug, face.ImageKey, face.Tint, face.FillsTile, face.LightHue, "#" + game.GameSlug),
+                await indexStates.ResolveAsync(gapsPath, cancellationToken) == IndexState.Hidden ? null : gapsPath,
                 places));
         }
 
@@ -247,6 +249,6 @@ public sealed class MarketplaceListModel(
         return comparisons;
 
         MarketplaceListComparisonHalf HalfOf(MarketplaceListEntryReadModel marketplace) =>
-            new(marketplace.Name, profileOptions.Value.StageHue(marketplace.Slug), formatter.FormatSharePercent(marketplace.CheapestShare * Hundred));
+            new(marketplace.Name, formatter.FormatSharePercent(marketplace.CheapestShare * Hundred));
     }
 }
