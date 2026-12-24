@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemTint;
+using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Features.ShareCards;
@@ -153,6 +154,7 @@ public sealed class HigherOrLowerModel(
         var gameName = game?.Name ?? GameSlug;
         GameName = GameSlug == defaultSlug ? null : gameName;
         var shortName = game?.ShortName ?? GameSlug;
+        ViewData[LayoutViewDataKeys.CurrentGameSlug] = GameSlug;
 
         var isStart = !Request.Query.ContainsKey(RoundParameter)
             && !Request.Query.ContainsKey(GameParameter)
