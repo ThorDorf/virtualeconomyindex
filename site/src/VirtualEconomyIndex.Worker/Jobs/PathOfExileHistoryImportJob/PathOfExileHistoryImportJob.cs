@@ -12,12 +12,13 @@ public sealed class PathOfExileHistoryImportJob(
     VirtualEconomyIndexDbContext database,
     IPathOfExileExchangeClient client,
     ISourceHistoryWriter writer,
+    PathOfExileGraphs graphs,
     IOptionsMonitor<ConnectorOptions> connectorOptions,
     IOptionsMonitor<PathOfExileOptions> pathOfExileOptions,
     IOptionsMonitor<PathOfExileHistoryImportJobOptions> options,
     TimeProvider timeProvider,
     ILogger<PathOfExileHistoryImportJob> logger)
-    : PathOfExileHistoryImportJobBase(PathOfExileConnector.StaticConnectorName, database, client, writer, connectorOptions, pathOfExileOptions, options, timeProvider, logger)
+    : PathOfExileHistoryImportJobBase(PathOfExileConnector.StaticConnectorName, database, client, writer, graphs, connectorOptions, pathOfExileOptions, options, timeProvider, logger)
 {
     public override string Name => nameof(PathOfExileHistoryImportJob);
 }
