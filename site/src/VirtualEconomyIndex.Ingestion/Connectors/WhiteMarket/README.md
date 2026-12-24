@@ -28,7 +28,7 @@ Every other field is discarded by the parser. Null fields stay null. A row witho
 
 ## Item pages
 
-`Marketplaces:WhiteMarket:ListingUrlTemplate` builds the documented item address, `https://white.market/item?appId=730&nameHash=<name>` (https://api.white.market/docs_partner/1-referral-program.html), and replaces `market_product_link`. Checked in a browser on 2026-12-22 for names with "★", "&", an apostrophe, "♥" and Chinese characters; an unknown name answers 404. `market_product_link` holds the same address. On the live site `/go/white-market/` led to the front page for the three variants tried. The referral parameter is `&ref=<code>`; it stays off until White.market has confirmed a code.
+`Marketplaces:WhiteMarket:ListingUrlTemplate` builds the documented item address, `https://white.market/item?appId=730&nameHash=<name>` (https://api.white.market/docs_partner/1-referral-program.html), and replaces `market_product_link`. Checked in a browser on 2026-12-22 for names with "★", "&", an apostrophe, "♥" and Chinese characters; an unknown name answers 404. `market_product_link` holds the same address. On the live site `/go/white-market/` led to the front page for the three variants tried. The referral parameter is `&ref=<code>`. Checked in a browser on 2026-12-24: White.market keeps the code on the item page and on the front page. `WebsiteUrl` has a query string because the affiliate template appends to it.
 
 ## Fixtures
 
