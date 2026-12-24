@@ -1,0 +1,298 @@
+/* When to sell a prime set: one set on one flat colour above the line all sets have in common, and below it every set with its own. */
+.prime-answer,
+.prime-set,
+.prime-set-link {
+  --prime-colour: oklch(0.86 0.085 var(--tint-hue));
+  --prime-ground: oklch(0.79 0.1 var(--tint-hue));
+
+  color: #17171a;
+}
+
+:is(.prime-answer, .prime-set, .prime-set-link)[data-item-tint="none"] {
+  --prime-colour: oklch(0.88 0 0);
+  --prime-ground: oklch(0.81 0 0);
+}
+
+.prime-answer {
+  --prime-bleed: calc(50% - 50vw);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  grid-template-rows: auto minmax(11rem, 1fr) auto auto auto auto;
+  min-height: min(54rem, calc(100svh - 4rem));
+  padding-block-start: calc(var(--spacing) * 2);
+  text-align: center;
+}
+
+.prime-answer::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--prime-bleed);
+  z-index: -1;
+  background: var(--prime-colour);
+}
+
+.prime-answer .breadcrumb {
+  justify-self: start;
+  margin: 0;
+}
+
+.prime-answer .prime-answer__picture {
+  width: auto;
+  height: 100%;
+  max-height: 21rem;
+  min-height: 0;
+  aspect-ratio: 1;
+  background: transparent;
+  object-fit: contain;
+}
+
+.prime-answer h1 {
+  margin: calc(var(--spacing) * 3) 0 0;
+  font-size: var(--text-lead);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.prime-answer__sentence {
+  max-width: 24ch;
+  margin: calc(var(--spacing) * 2) 0 0;
+  font-size: clamp(1.625rem, 3.6vw, 3rem);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@media (width >= 48rem) {
+  .prime-answer__sentence {
+    max-width: 30ch;
+  }
+}
+
+.prime-answer__honest {
+  margin: calc(var(--spacing) * 3) 0 0;
+}
+
+.prime-answer__graph {
+  position: relative;
+  align-self: stretch;
+  justify-self: stretch;
+  height: clamp(8.5rem, 22svh, 13rem);
+  margin-inline: var(--prime-bleed);
+  margin-block-start: calc(var(--spacing) * 5);
+}
+
+.prime-graph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.prime-graph polygon {
+  fill: var(--prime-ground);
+}
+
+.prime-graph :is(polyline, path, line) {
+  fill: none;
+  stroke: #17171a;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.prime-graph line {
+  stroke: rgb(0 0 0 / 0.4);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+}
+
+.prime-graph path {
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+
+/* The line runs over 65 weeks: vaulted after 13 of them, three months after 26. */
+.prime-answer__mark {
+  position: absolute;
+  inset-block-end: calc(var(--spacing) * 3);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.prime-answer__mark strong {
+  display: block;
+  font-size: var(--text-heading-2);
+  letter-spacing: -0.03em;
+}
+
+.prime-answer__mark--vaulted {
+  inset-inline-start: calc(20% + 0.5rem);
+}
+
+.prime-answer__mark--months {
+  inset-inline-start: 40%;
+  translate: -50% 0;
+}
+
+.prime-answer__mark--year {
+  inset-inline-end: max(1rem, calc(50vw - 38rem));
+  text-align: end;
+}
+
+.prime-sets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 46%), 1fr));
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prime-sets--ten {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.prime-sets--eight {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (width >= 48rem) {
+  .prime-sets--ten {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.prime-set {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block-start: calc(var(--spacing) * 5);
+  background: var(--prime-colour);
+  text-align: center;
+}
+
+.prime-set .item-image {
+  width: 80%;
+  height: auto;
+  aspect-ratio: 1;
+  background: transparent;
+  object-fit: contain;
+}
+
+.prime-set h3 {
+  margin: calc(var(--spacing) * 3) 0 0;
+  color: inherit;
+  font-size: var(--text-lead);
+  line-height: 1.2;
+}
+
+.prime-set h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The whole tile is the link. */
+.prime-set h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.prime-set p {
+  margin: calc(var(--spacing) * 1) 0 0;
+  color: inherit;
+  font-size: var(--text-data);
+}
+
+.prime-set__graph {
+  align-self: stretch;
+  height: 5rem;
+  margin-block-start: calc(var(--spacing) * 3);
+  overflow: hidden;
+}
+
+.prime-set__graph .prime-graph path {
+  stroke-width: 8;
+}
+
+.prime-set__prices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-self: stretch;
+  margin: auto 0 0;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  background: var(--prime-ground);
+}
+
+.prime-set__prices div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.prime-set__prices dt {
+  color: inherit;
+  font-size: var(--text-caption);
+  white-space: nowrap;
+}
+
+.prime-set__prices dd {
+  margin: 0;
+  color: inherit;
+  font-size: var(--text-heading-3);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.prime-sets:is(.prime-sets--ten, .prime-sets--eight) .prime-set {
+  padding-block-end: calc(var(--spacing) * 4);
+}
+
+.prime-sets:is(.prime-sets--ten, .prime-sets--eight) .prime-set h3 {
+  font-size: var(--text-data);
+}
+
+.prime-sets--ten .prime-set__change {
+  font-size: var(--text-lead);
+  font-weight: 700;
+}
+
+.prime-sets-source {
+  margin-block: calc(var(--spacing) * 10) 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.prime-set-link {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  margin-block: calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+  background: var(--prime-colour);
+  text-decoration: none;
+}
+
+.prime-set-link .item-image {
+  width: 4.5rem;
+  height: 4.5rem;
+  flex: none;
+  background: transparent;
+  object-fit: contain;
+}
+
+.prime-set-link__words {
+  display: grid;
+  flex: 1;
+}
+
+.prime-set-link strong {
+  font-size: var(--text-lead);
+}

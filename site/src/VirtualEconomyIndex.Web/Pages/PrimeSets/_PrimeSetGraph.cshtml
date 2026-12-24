@@ -1,0 +1,11 @@
+@using VirtualEconomyIndex.Web.Pages.PrimeSets
+@model PrimeSetGraph
+<svg class="prime-graph" viewBox="0 0 @PrimeSetGraph.Width @PrimeSetGraph.Height" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <polygon points="@Model.Area" />
+  <line x1="@PrimeSetGraph.VaultedAt" x2="@PrimeSetGraph.VaultedAt" y1="0" y2="@PrimeSetGraph.Height" />
+  <polyline points="@Model.Line" />
+  @foreach (var dot in Model.Dots)
+  {
+    <path d="M@(dot)h0" />
+  }
+</svg>

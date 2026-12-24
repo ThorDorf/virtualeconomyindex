@@ -1,0 +1,98 @@
+@page "/warframe/when-to-sell-a-prime-set/"
+@model VirtualEconomyIndex.Web.Pages.PrimeSets.WhenToSellPrimeSetModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.PrimeSets
+@inject IItemPictureColour PictureColour
+<require-style name="prime-sets" />
+@{
+  var text = Model.Text;
+  var prices = Model.Prices;
+  var months = prices.AfterThreeMonths;
+  var year = prices.AfterYear;
+  string Tint(string picture) => ItemTintColour.AttributeValue(PictureColour.GetHueStep(Model.PictureOf(picture), WhenToSellPrimeSetModel.GameSlug));
+}
+<div class="prime-answer" data-colour-ink="dark" data-item-tint="@Tint(Model.Opening.Picture)">
+  <vc:breadcrumb trail="@Model.Trail" />
+  <item-image class="prime-answer__picture" image-key="@Model.PictureOf(Model.Opening.Picture)" alt="@Model.Opening.Name" size="512" priority="true" />
+  <h1>@text["Heading"]</h1>
+  <p class="prime-answer__sentence">@text["Answer", months.Rose, months.Count, WhenToSellPrimeSetModel.Whole(months.Gain)]</p>
+  <p class="prime-answer__honest">@text["Honest"]</p>
+  <div class="prime-answer__graph">
+    @if (PrimeSetGraph.Of(prices.TypicalGains, startsAtZero: false) is { } typical)
+    {
+      <partial name="_PrimeSetGraph" model="typical" />
+    }
+    <p class="prime-answer__mark prime-answer__mark--vaulted">@text["Vaulted"]</p>
+    <p class="prime-answer__mark prime-answer__mark--months"><strong class="numeric">+@WhenToSellPrimeSetModel.Whole(months.Gain)</strong> @text["ThreeMonths"]</p>
+    @if (year.Count > 0)
+    {
+      <p class="prime-answer__mark prime-answer__mark--year"><strong class="numeric">+@WhenToSellPrimeSetModel.Whole(year.Gain)</strong> @text["Year"]</p>
+    }
+  </div>
+</div>
+<section class="page-section" aria-labelledby="vaulted-heading">
+  <h2 id="vaulted-heading">@text["VaultedHeading", prices.Vaulted.Count, WhenToSellPrimeSetModel.Month(prices.Vaulted[^1].Vaulted)]</h2>
+  <p>@text["VaultedNote"]</p>
+  <ul class="prime-sets">
+    @foreach (var set in prices.Vaulted.OrderBy(set => set.AfterThreeMonths is null))
+    {
+      <li class="prime-set" data-item-tint="@Tint(set.Picture)">
+        <item-image image-key="@Model.PictureOf(set.Picture)" alt="" size="256" />
+        <h3><partial name="_PrimeSetName" model="(set.Name, Model.PathOf(set.Slug))" /></h3>
+        <p class="prime-set__day"><time datetime="@set.Vaulted.ToString("yyyy-MM-dd")">@WhenToSellPrimeSetModel.Month(set.Vaulted)</time></p>
+        <div class="prime-set__graph">
+          @if (PrimeSetGraph.Of(set.Weeks) is { } graph)
+          {
+            <partial name="_PrimeSetGraph" model="graph" />
+          }
+        </div>
+        <dl class="prime-set__prices">
+          <div><dt>@text["Vaulted"]</dt><dd class="numeric">@WhenToSellPrimeSetModel.Whole(set.AtVaulting)</dd></div>
+          @if (set.AfterThreeMonths is { } later)
+          {
+            <div><dt>@text["ThreeMonths"]</dt><dd class="numeric">@WhenToSellPrimeSetModel.Whole(later)</dd></div>
+          }
+          @if (set.AfterYear is { } muchLater)
+          {
+            <div><dt>@text["Year"]</dt><dd class="numeric">@WhenToSellPrimeSetModel.Whole(muchLater)</dd></div>
+          }
+        </dl>
+      </li>
+    }
+  </ul>
+</section>
+<section class="page-section" aria-labelledby="returned-heading">
+  <h2 id="returned-heading">@text["ReturnedHeading"]</h2>
+  <p>@text["ReturnedNote", prices.ReturnedForGood.Count, WhenToSellPrimeSetModel.Whole(Model.LossOfReturned), WhenToSellPrimeSetModel.Day(prices.LastDay)] <a href="https://www.warframe.com/en/news/prime-legends">@text["ReturnedLink"]</a></p>
+  <ul class="prime-sets prime-sets--ten">
+    @foreach (var set in prices.ReturnedForGood.OrderByDescending(set => set.Before - set.After))
+    {
+      <li class="prime-set" data-item-tint="@Tint(set.Picture)">
+        <item-image image-key="@Model.PictureOf(set.Picture)" alt="" size="256" />
+        <h3><partial name="_PrimeSetName" model="(set.Name, Model.PathOf(set.Slug))" /></h3>
+        <p class="prime-set__change numeric">@text["Arrow", WhenToSellPrimeSetModel.Whole(set.Before), WhenToSellPrimeSetModel.Whole(set.After)]</p>
+      </li>
+    }
+  </ul>
+</section>
+<section class="page-section" aria-labelledby="next-heading">
+  <h2 id="next-heading">@text["NextHeading"]</h2>
+  <p>@text["NextNote"]</p>
+  @if (Model.ShowsReturning)
+  {
+    <p>@text["ReturningNote", WhenToSellPrimeSetModel.Day(prices.ReturnFrom), WhenToSellPrimeSetModel.Day(prices.ReturnUntil)] <a href="https://www.warframe.com/en/news/prime-resurgence-new-years-event-2027">@text["ReturningLink"]</a></p>
+    <ul class="prime-sets prime-sets--eight">
+      @foreach (var set in prices.Returning)
+      {
+        <li class="prime-set" data-item-tint="@Tint(set.Picture)">
+          <item-image image-key="@Model.PictureOf(set.Picture)" alt="" size="256" />
+          <h3><partial name="_PrimeSetName" model="(set.Name, Model.PathOf(set.Slug))" /></h3>
+        </li>
+      }
+    </ul>
+  }
+</section>
+<p class="prime-sets-source">@text["Method", WhenToSellPrimeSetModel.Day(prices.LastDay)] <a href="https://relics.run/">relics.run</a>, <a href="https://warframe.market/">warframe.market</a>, <a href="https://wiki.warframe.com/w/Prime_Vault">@text["WikiLink"]</a>.</p>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

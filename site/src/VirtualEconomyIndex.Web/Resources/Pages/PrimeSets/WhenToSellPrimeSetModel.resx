@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="BreadcrumbGame" xml:space="preserve"><value>Warframe</value></data>
+  <data name="Breadcrumb" xml:space="preserve"><value>When to sell a prime set</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>Warframe: Sell a Prime Set Now or After It Is Vaulted?</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>{0} of {1} prime Warframe sets cost more three months after they were vaulted, usually by {2} platinum. See the price of every set before and after.</value></data>
+  <data name="Heading" xml:space="preserve"><value>Sell your spare prime set now, or keep it?</value></data>
+  <data name="Answer" xml:space="preserve"><value>Keep it: three months after vaulting, {0} of {1} sets cost more, usually by {2} platinum.</value></data>
+  <data name="Honest" xml:space="preserve"><value>A small gain, and the past promises nothing.</value></data>
+  <data name="Vaulted" xml:space="preserve"><value>Vaulted</value></data>
+  <data name="ThreeMonths" xml:space="preserve"><value>3 months</value></data>
+  <data name="Year" xml:space="preserve"><value>1 year</value></data>
+  <data name="Arrow" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="VaultedHeading" xml:space="preserve"><value>All {0} sets since {1}</value></data>
+  <data name="VaultedNote" xml:space="preserve"><value>Prices in platinum. The dotted line is the day the set was vaulted.</value></data>
+  <data name="ReturnedHeading" xml:space="preserve"><value>How keeping can go wrong</value></data>
+  <data name="ReturnedNote" xml:space="preserve"><value>Two years after vaulting, prices usually stop rising. And on 9 December 2026, {0} old sets came back for good: by {2} they usually cost {1} platinum less.</value></data>
+  <data name="ReturnedLink" xml:space="preserve"><value>The announcement</value></data>
+  <data name="NextHeading" xml:space="preserve"><value>Which set is vaulted next?</value></data>
+  <data name="NextNote" xml:space="preserve"><value>Digital Extremes has not said.</value></data>
+  <data name="ReturningNote" xml:space="preserve"><value>It has named eight sets that come back for a while, from {0} to {1}.</value></data>
+  <data name="ReturningLink" xml:space="preserve"><value>The announcement</value></data>
+  <data name="Method" xml:space="preserve"><value>Each price is the middle of seven days of closed trades. Weapons are not measured. Prices to {0}. Sources:</value></data>
+  <data name="WikiLink" xml:space="preserve"><value>Warframe Wiki</value></data>
+  <data name="ShareCardTitle" xml:space="preserve"><value>Sell a prime set now, or keep it?</value></data>
+  <data name="LinkText" xml:space="preserve"><value>Sell a prime set now, or keep it?</value></data>
+  <data name="LinkNote" xml:space="preserve"><value>This one cost {0} platinum when it was vaulted and {1} three months later.</value></data>
+  <data name="LinkNoteOfAll" xml:space="preserve"><value>{0} of {1} sets cost more three months after they were vaulted.</value></data>
+</root>

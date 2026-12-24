@@ -1,0 +1,9 @@
+@model (string Name, string? Path)
+@if (Model.Path is null)
+{
+  @Model.Name
+}
+else
+{
+  <a href="@Model.Path">@Model.Name</a>
+}

@@ -97,6 +97,7 @@
 </section>
 </div>
 <vc:item-price-bracket-links game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" />
+<vc:prime-set-list-link list-path="@($"/{Model.GameSlug}/{Model.CategoryPath}/")" />
 @if (Model.Pockets.Count > 0 && Model.SetName is { } setName)
 {
   <vc:trading-card-set-worth game-slug="@Model.GameSlug" category-path="@Model.CategoryPath" category-name="@setName" />

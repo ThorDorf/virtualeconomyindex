@@ -1,0 +1,11 @@
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Features.Images
+@using VirtualEconomyIndex.Web.Pages.PrimeSets
+@model PrimeSetLink
+@inject IItemPictureColour PictureColour
+<require-style name="prime-sets" />
+<a class="prime-set-link" href="@WhenToSellPrimeSetModel.Path" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(Model.Picture, WhenToSellPrimeSetModel.GameSlug))">
+  <item-image image-key="@Model.Picture" alt="" size="128" />
+  <span class="prime-set-link__words"><strong>@Model.Name</strong> <span>@Model.Note</span></span>
+  <icon name="chevron-right" size="20" />
+</a>
