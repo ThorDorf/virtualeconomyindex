@@ -2502,6 +2502,40 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("rarities", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Catalogue.TradingCardSet", b =>
+                {
+                    b.Property<int>("CategoryIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("category_identifier");
+
+                    b.Property<string>("Cards")
+                        .IsRequired()
+                        .IsUnicode(true)
+                        .HasColumnType("json")
+                        .HasColumnName("cards");
+
+                    b.Property<decimal>("EveryVersionPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("every_version_price");
+
+                    b.Property<DateTime>("PricedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("priced_at_utc");
+
+                    b.Property<DateOnly>("ReleasedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("released_on");
+
+                    b.Property<int>("VersionCount")
+                        .HasColumnType("int")
+                        .HasColumnName("version_count");
+
+                    b.HasKey("CategoryIdentifier");
+
+                    b.ToTable("trading_card_sets", (string)null);
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.BotChannelSubscription", b =>
                 {
                     b.Property<long>("Identifier")
@@ -6441,6 +6475,15 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rarities_game_identifier");
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Catalogue.TradingCardSet", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemCategory", null)
+                        .WithOne()
+                        .HasForeignKey("VirtualEconomyIndex.Domain.Catalogue.TradingCardSet", "CategoryIdentifier")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.BotWatch", b =>

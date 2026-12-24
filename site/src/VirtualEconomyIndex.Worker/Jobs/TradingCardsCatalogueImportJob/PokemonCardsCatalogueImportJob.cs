@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Context;
+using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Ingestion.Connectors.TcgCsv;
 using VirtualEconomyIndex.Ingestion.Shared;
@@ -14,10 +15,11 @@ public sealed class PokemonCardsCatalogueImportJob(
     VirtualEconomyIndexDbContext database,
     [FromKeyedServices("TcgCsv")] TcgCsvSnapshot snapshot,
     ExchangeCatalogueWriter writer,
+    ITradingCardSetStore setStore,
     IOptionsMonitor<ConnectorOptions> connectorOptions,
     IOptionsMonitor<TradingCardsCatalogueImportJobOptions> options,
     TimeProvider timeProvider)
-    : TradingCardsCatalogueImportJobBase(TcgCsvConnector.StaticConnectorName, database, snapshot, writer, connectorOptions, options, timeProvider)
+    : TradingCardsCatalogueImportJobBase(TcgCsvConnector.StaticConnectorName, database, snapshot, writer, setStore, connectorOptions, options, timeProvider)
 {
     public override string Name => nameof(PokemonCardsCatalogueImportJob);
 
