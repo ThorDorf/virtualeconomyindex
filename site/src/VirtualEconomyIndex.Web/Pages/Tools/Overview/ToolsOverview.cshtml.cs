@@ -59,6 +59,7 @@ public sealed class ToolsOverviewModel(
         Metadata.StructuredData.Add(context.WebPageNodeBuilder.Build(Metadata, description: Metadata.Description));
         ViewData[LayoutViewDataKeys.Title] = Metadata.Title;
 
+        Metadata.OpenGraph.Card = new PageShareCard(text["ShareCardTitle"].Value, OfOneGame.SelectMany(game => game.Cards).Select(card => new PageShareCardTile(card.ImageKey)));
         return Page();
     }
 

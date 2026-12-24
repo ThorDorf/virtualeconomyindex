@@ -13,6 +13,12 @@ internal sealed class ItemPictureReader(IHttpClientFactory clients) : IItemPictu
 
     public async Task<ItemPicture?> ReadAsync(string? address, int side, int largestPixelStep, CancellationToken cancellationToken)
     {
+        using var picture = await DownloadAsync(address, cancellationToken).ConfigureAwait(false) is { } bytes ? SKBitmap.Decode(bytes) : null;
+        return picture is null ? null : CutOut(picture, side, largestPixelStep);
+    }
+
+    public async Task<byte[]?> DownloadAsync(string? address, CancellationToken cancellationToken)
+    {
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
         {
             return null;
@@ -24,18 +30,15 @@ internal sealed class ItemPictureReader(IHttpClientFactory clients) : IItemPictu
         }
 
         using var client = clients.CreateClient(HttpClientName);
-        byte[] bytes;
         try
         {
-            bytes = await client.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
+            var bytes = await client.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
+            return SKBitmap.DecodeBounds(bytes).IsEmpty ? null : bytes;
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
             return null;
         }
-
-        using var picture = SKBitmap.Decode(bytes);
-        return picture is null ? null : CutOut(picture, side, largestPixelStep);
     }
 
     private static ItemPicture? CutOut(SKBitmap picture, int side, int largestPixelStep)

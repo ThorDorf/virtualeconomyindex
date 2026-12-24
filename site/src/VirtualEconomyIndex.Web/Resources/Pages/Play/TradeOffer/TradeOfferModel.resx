@@ -47,4 +47,5 @@
   <data name="YourFriendDeclined" xml:space="preserve"><value>Your friend declined</value></data>
   <data name="YourFriendAccepted" xml:space="preserve"><value>Your friend accepted</value></data>
   <data name="DeclinedShort" xml:space="preserve"><value>Declined</value></data>
+  <data name="ShareCardTitle" xml:space="preserve"><value>Would you take this trade?</value></data>
 </root>

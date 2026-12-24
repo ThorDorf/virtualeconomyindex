@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Html;
 using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 
 namespace VirtualEconomyIndex.Web.Seo.OpenGraph;
@@ -30,8 +31,11 @@ public sealed class OpenGraphHeadContributor : ISeoHeadContributor
 
     private readonly IAbsoluteUrlBuilder absoluteUrlBuilder;
     private readonly IOptions<SeoOptions> options;
-    public OpenGraphHeadContributor(IAbsoluteUrlBuilder absoluteUrlBuilder, IOptions<SeoOptions> options)
+    private readonly PageShareCardStore shareCards;
+
+    public OpenGraphHeadContributor(IAbsoluteUrlBuilder absoluteUrlBuilder, IOptions<SeoOptions> options, PageShareCardStore shareCards)
     {
+        this.shareCards = shareCards ?? throw new ArgumentNullException(nameof(shareCards));
         this.absoluteUrlBuilder = absoluteUrlBuilder ?? throw new ArgumentNullException(nameof(absoluteUrlBuilder));
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
@@ -55,14 +59,18 @@ public sealed class OpenGraphHeadContributor : ISeoHeadContributor
             WriteProperty(output, "og:description", metadata.Description);
         }
 
-        WriteProperty(output, "og:url", absoluteUrlBuilder.Build(ResolveCanonicalPath(metadata, httpContext)));
+        var canonicalPath = ResolveCanonicalPath(metadata, httpContext);
+        var cardPath = openGraph.ImagePath is null && openGraph.Card is { } card
+            ? shareCards.Keep(canonicalPath, card, isWholePage: !httpContext.Request.QueryString.HasValue)
+            : null;
+        WriteProperty(output, "og:url", absoluteUrlBuilder.Build(canonicalPath));
         WriteProperty(
             output,
             "og:image",
-            absoluteUrlBuilder.Build(openGraph.ImagePath ?? seoOptions.DefaultSocialImagePath));
+            absoluteUrlBuilder.Build(openGraph.ImagePath ?? cardPath ?? seoOptions.DefaultSocialImagePath));
         WriteProperty(output, "og:image:width", SocialImageWidth.ToString(CultureInfo.InvariantCulture));
         WriteProperty(output, "og:image:height", SocialImageHeight.ToString(CultureInfo.InvariantCulture));
-        WriteProperty(output, "og:image:alt", openGraph.ImageAlternativeText ?? seoOptions.SiteName);
+        WriteProperty(output, "og:image:alt", openGraph.ImageAlternativeText ?? (cardPath is null ? null : openGraph.Card?.Title) ?? seoOptions.SiteName);
         WriteProperty(output, "og:locale", Locale);
         WriteName(output, "twitter:card", TwitterCard);
 

@@ -11,7 +11,9 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.ItemLists.List;
+using VirtualEconomyIndex.Web.Seo.Metadata;
 
 namespace VirtualEconomyIndex.Web.Pages.TradingCardSets;
 
@@ -20,6 +22,7 @@ public sealed class TradingCardSetPageBuilder(
     ITradingCardSetStore store,
     IItemListQuery query,
     IItemPictureColour pictureColour,
+    IItemImageUrlProvider imageUrls,
     IDisplayFormatter formatter,
     IOptions<TradingCardSetOptions> options,
     IOptions<ItemListOptions> listOptions,
@@ -29,6 +32,9 @@ public sealed class TradingCardSetPageBuilder(
     public const string NumberOrder = "number";
     private const string CardsEnding = " Cards";
     private const string NoFollow = "nofollow";
+
+    /// <summary>The picture size for a browser that does not choose one itself.</summary>
+    private const int PictureSize = 256;
 
     private static readonly ItemListFilter NoFilter = new(null, null, null);
 
@@ -93,6 +99,12 @@ public sealed class TradingCardSetPageBuilder(
             CategoryPath = categoryPath,
             ListHeading = text[isComplete ? "AllCards" : "CardCount", cards.Count].Value,
             Title = text[hasAllPrices ? "PageTitle" : "PageTitleOfCollection", listName, prices.Count].Value,
+            ShareCard = new PageShareCard(
+                hasAllPrices ? text["ShareCardTitle", listName, cards.Count, formatter.FormatCardPrice(total)].Value : text["Heading", listName].Value,
+                byPrice
+                    .Where(entry => PictureOf(entry.Card.ProductIdentifier) is not null)
+                    .Take(PageShareCard.DefaultTileCount * 2)
+                    .Select(entry => formatter.Priced(AddressOf(entry.Card.ProductIdentifier), entry.Card.Price))),
             Description = text[hasAllPrices ? "PageDescription" : "PageDescriptionOfCollection", set.Name, prices.Count, formatter.FormatPrice(total), byPrice[0].Card.Name, formatter.FormatPrice(prices[0])].Value,
         };
     }
@@ -139,22 +151,16 @@ public sealed class TradingCardSetPageBuilder(
         HueOf(set.TopProductIdentifier),
         PictureOf(set.TopProductIdentifier));
 
-    private int? HueOf(int productIdentifier) => pictureColour.GetHueStep(AddressOf(productIdentifier, options.Value.PictureWidths.MaxBy(size => size.Value).Key));
+    private int? HueOf(int productIdentifier) => pictureColour.GetHueStep(AddressOf(productIdentifier));
 
     /// <summary>The picture, or null when the source has none.</summary>
     private TradingCardPicture? PictureOf(int productIdentifier)
     {
-        if (options.Value.ProductsWithoutPicture.Contains(productIdentifier))
-        {
-            return null;
-        }
-
-        var sizes = options.Value.PictureWidths.OrderBy(size => size.Value).ToList();
-        return new TradingCardPicture(
-            AddressOf(productIdentifier, sizes[sizes.Count / 2].Key),
-            string.Join(", ", sizes.Select(size => string.Create(CultureInfo.InvariantCulture, $"{AddressOf(productIdentifier, size.Key)} {size.Value}w"))));
+        var address = AddressOf(productIdentifier);
+        return imageUrls.GetUrl(address, PictureSize) is { } url && imageUrls.GetCardSourceSet(address) is { } sourceSet
+            ? new TradingCardPicture(url, sourceSet)
+            : null;
     }
 
-    private string AddressOf(int productIdentifier, string sizeName) =>
-        string.Format(CultureInfo.InvariantCulture, options.Value.PictureAddress, productIdentifier, sizeName);
+    private string AddressOf(int productIdentifier) => string.Format(CultureInfo.InvariantCulture, options.Value.PictureAddress, productIdentifier);
 }

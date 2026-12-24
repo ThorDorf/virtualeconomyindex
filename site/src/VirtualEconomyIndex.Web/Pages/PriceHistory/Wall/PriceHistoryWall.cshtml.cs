@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Pages.PriceHistory.Analysis;
 using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Patterns;
@@ -84,6 +85,7 @@ public sealed class PriceHistoryWallModel(
             new BreadcrumbEntry(text["LinkText"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+        Metadata.OpenGraph.Card = new PageShareCard(text["Wall.ShareCardTitle"].Value, Ahead.Concat(Behind).Select(result => ShareCardTiles.Moved(result.Item.PictureKey, (decimal)(result.Factor - 1) * 100m)));
         return Page();
     }
 

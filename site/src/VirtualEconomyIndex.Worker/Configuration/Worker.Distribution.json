@@ -123,7 +123,7 @@
         {
           "Name": "christmas-day-dinner-2025",
           "Kind": "Counted",
-          "Text": "Only 11 roast birds were sold in Old School RuneScape last Christmas Day.",
+          "Text": "What Old School RuneScape players bought for dinner last Christmas.",
           "First": {
             "Game": "osrs",
             "Name": "Lobster",
@@ -151,30 +151,24 @@
           "Until": "2026-12-26"
         },
         {
-          "Name": "quote-dust",
-          "Kind": "Quote",
-          "Text": "Current price of worthless: {price}.",
+          "Name": "crown-sticker-knives",
+          "Kind": "SideBySide",
+          "Text": "One of these is a sticker.",
           "First": {
-            "Game": "osrs",
-            "Name": "Dust",
-            "Quote": "What you have here is some totally worthless dust. Excellent stuff!"
+            "Game": "cs2",
+            "Name": "Sticker | Crown (Foil)",
+            "Label": "Crown (Foil)"
           },
-          "MinimumTimes": 500,
-          "Grounds": [
-            "#d9dfe8"
-          ]
-        },
-        {
-          "Name": "gold-rock",
-          "Kind": "OneItem",
-          "Text": "You start Rust with a free rock. This one costs {price}.",
-          "First": {
-            "Game": "rust",
-            "Name": "Gold Rock"
+          "Second": {
+            "Game": "cs2",
+            "Name": "★ Shadow Daggers | Black Laminate",
+            "Variant": "Field-Tested",
+            "Label": "Shadow Daggers"
           },
-          "MinimumTimes": 50,
+          "MinimumTimes": 4,
           "Grounds": [
-            "#24303d"
+            "#3a2c6b",
+            "#e4ddd2"
           ]
         },
         {
@@ -213,27 +207,6 @@
           "Until": "2026-12-26"
         },
         {
-          "Name": "crown-sticker-knives",
-          "Kind": "SideBySide",
-          "Text": "One of these is a sticker.",
-          "First": {
-            "Game": "cs2",
-            "Name": "Sticker | Crown (Foil)",
-            "Label": "Crown (Foil)"
-          },
-          "Second": {
-            "Game": "cs2",
-            "Name": "★ Shadow Daggers | Black Laminate",
-            "Variant": "Field-Tested",
-            "Label": "Shadow Daggers, Field-Tested"
-          },
-          "MinimumTimes": 4,
-          "Grounds": [
-            "#3a2c6b",
-            "#e4ddd2"
-          ]
-        },
-        {
           "Name": "banana-twisted-bow",
           "Kind": "YearRace",
           "Text": "Should have bought bananas.",
@@ -248,6 +221,19 @@
           "MinimumTimes": 1.3,
           "Grounds": [
             "#1f6b50"
+          ]
+        },
+        {
+          "Name": "gold-rock",
+          "Kind": "OneItem",
+          "Text": "You start Rust with a free rock. This skin for it costs {price}.",
+          "First": {
+            "Game": "rust",
+            "Name": "Gold Rock"
+          },
+          "MinimumTimes": 50,
+          "Grounds": [
+            "#24303d"
           ]
         },
         {
@@ -345,20 +331,6 @@
           ]
         },
         {
-          "Name": "quote-soaked-page",
-          "Kind": "Quote",
-          "Text": "{price} each in Old School RuneScape. Second-hand.",
-          "First": {
-            "Game": "osrs",
-            "Name": "Soaked page",
-            "Quote": "It feels clammy, like second-hand toilet paper."
-          },
-          "MinimumTimes": 500,
-          "Grounds": [
-            "#f2ead9"
-          ]
-        },
-        {
           "Name": "mp9-or-asiimovs",
           "Kind": "Heap",
           "Text": "One MP9. Or {count} AWP Asiimovs.",
@@ -378,6 +350,38 @@
           "MaximumTimes": 40,
           "Grounds": [
             "#ffd9e4",
+            "#e4ddd2"
+          ]
+        },
+        {
+          "Name": "quote-soaked-page",
+          "Kind": "Quote",
+          "Text": "{price} each in Old School RuneScape. Second-hand.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Soaked page",
+            "Quote": "It feels clammy, like second-hand toilet paper."
+          },
+          "MinimumTimes": 500,
+          "Grounds": [
+            "#f2ead9"
+          ]
+        },
+        {
+          "Name": "garage-door-any-ak",
+          "Kind": "SideBySide",
+          "Text": "This garage door costs more than any AK skin in Rust.",
+          "First": {
+            "Game": "rust",
+            "Name": "Neon Dragon Garage Door"
+          },
+          "Second": {
+            "Game": "rust",
+            "DearestContaining": "AK47"
+          },
+          "MinimumTimes": 1.1,
+          "Grounds": [
+            "#2b0d12",
             "#e4ddd2"
           ]
         },
@@ -413,24 +417,6 @@
           ]
         },
         {
-          "Name": "garage-door-any-ak",
-          "Kind": "SideBySide",
-          "Text": "This garage door costs more than any AK skin in Rust.",
-          "First": {
-            "Game": "rust",
-            "Name": "Neon Dragon Garage Door"
-          },
-          "Second": {
-            "Game": "rust",
-            "DearestContaining": "AK47"
-          },
-          "MinimumTimes": 1.1,
-          "Grounds": [
-            "#2b0d12",
-            "#e4ddd2"
-          ]
-        },
-        {
           "Name": "unicorn-horn-year",
           "Kind": "YearChange",
           "Text": "{start} a year ago. {price} now. It's a unicorn horn.",
@@ -441,6 +427,20 @@
           "MinimumTimes": 5,
           "Grounds": [
             "#d9ccff"
+          ]
+        },
+        {
+          "Name": "quote-dust",
+          "Kind": "Quote",
+          "Text": "Old School RuneScape, on an item that sells for {price}.",
+          "First": {
+            "Game": "osrs",
+            "Name": "Dust",
+            "Quote": "What you have here is some totally worthless dust. Excellent stuff!"
+          },
+          "MinimumTimes": 500,
+          "Grounds": [
+            "#4b3a78"
           ]
         },
         {

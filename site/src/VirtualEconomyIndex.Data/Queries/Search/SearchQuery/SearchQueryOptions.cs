@@ -13,5 +13,11 @@ public sealed class SearchQueryOptions
     /// </summary>
     public Dictionary<string, Dictionary<string, string>> Nicknames { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The slugs of the items everybody knows, by the slug of the game, best known first: "charizard" is the one of the Base Set. They come before equally good titles.</summary>
+    public Dictionary<string, List<string>> WellKnownItems { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>The slugs of the item categories that come after equally good titles, by the slug of the game: a card before the boxes with its name.</summary>
+    public Dictionary<string, List<string>> CategoriesShownLast { get; } = new(StringComparer.Ordinal);
+
     public SearchWeightOptions Weights { get; } = new();
 }

@@ -46,6 +46,9 @@ public sealed class ItemImageOptions
     /// <summary>The width in pixels of a card in the picture with each ending.</summary>
     public Dictionary<string, int> TcgPlayerWidths { get; } = [];
 
+    /// <summary>The products whose picture that host does not have, as found by asking for each on 24 December 2026. They show their name and price only.</summary>
+    public HashSet<int> TcgPlayerProductsWithoutPicture { get; } = [];
+
     /// <summary>The beginnings of picture addresses that are shown as they are stored, in one file for every size. Their hosts are in <c>Security:ImageSources</c> too.</summary>
     public List<string> WholePictureBaseUrls { get; } = [];
 

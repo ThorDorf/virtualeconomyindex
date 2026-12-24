@@ -156,6 +156,11 @@ public sealed class TradeOfferModel(
             NextRoundPath = await rounds.GetNextAsync(Round, cancellationToken) is { } next ? $"{PagePath}?{RoundParameter}={next}" : null;
         }
 
+        // The smallest offer of the round: one item against one says it all in two pictures.
+        Metadata.OpenGraph.Card = Questions.MinBy(question => question.Given.Items.Count + question.Received.Items.Count) is not { } offer ? null : new PageShareCard(
+            text["ShareCardTitle"].Value,
+            [new PageShareCardTile(offer.Given.Items[0].Item.ImageSourceUrl), new PageShareCardTile(offer.Received.Items[0].Item.ImageSourceUrl)],
+            2);
         FillMetadata(isStart);
         return Page();
     }

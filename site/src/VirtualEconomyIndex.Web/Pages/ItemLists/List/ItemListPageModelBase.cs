@@ -15,9 +15,10 @@ using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.TradingCardBinder;
 using VirtualEconomyIndex.Web.Components.TradingCardFan;
+using VirtualEconomyIndex.Web.Features.ShareCards;
+using VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
-using VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Patterns;
@@ -203,6 +204,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             SetName = request.IsFiltered || request.PageNumber > 1 ? null : list.Category.Name,
         };
 
+        Metadata.OpenGraph.Card = new PageShareCard(heading, rows.Select(row => services.Formatter.Priced(row.ImageSourceUrl, row.ReferencePrice?.Amount)));
         return Page();
     }
 

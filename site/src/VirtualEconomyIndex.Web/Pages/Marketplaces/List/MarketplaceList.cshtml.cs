@@ -164,6 +164,7 @@ public sealed class MarketplaceListModel(
         ComparedGames = await BuildComparedGamesAsync(games, cancellationToken);
         Comparisons = await BuildComparisonsAsync(rows, cancellationToken);
 
+        Metadata.OpenGraph.Card = new PageShareCard(Heading, ComparedGames.Select(game => new PageShareCardTile(game.ImageKey)));
         return Page();
     }
 

@@ -26,4 +26,34 @@ public sealed class HistoryBackcastSeriesTests
 
         Assert.Equal(prices[^7..], days.Select(day => day.Price).TakeLast(7));
     }
+
+    /// <summary>Real sales of Exalted Fractal Horns of Inner Abysm: two copies with rare gems just before our first close halved its whole history to 23.</summary>
+    [Fact]
+    public void TwoDearSalesBeforeTheFirstOwnCloseDoNotLowerTheHistory()
+    {
+        decimal[] prices = [50.98m, 50.89m, 50.05m, 50.75m, 49.31m, 50.75m, 51.30m, 50.73m, 52.07m, 43.04m, 48.69m, 51.76m, 157.42m, 177.73m];
+        var firstDay = new DateOnly(2026, 12, 9);
+        var options = new HistoryBackcastJobOptions
+        {
+            OutlierNeighbourPrices = 5,
+            MinimumPriceDays = 10,
+            MedianSaleWindowDays = 5,
+            MinimumNeighbourPrices = 3,
+            MaximumAnchorDistanceDays = 7,
+            MaximumScaleFactor = 5,
+        };
+        options.SourcePriority.Add("SteamListingHistory");
+        options.SourceRules["SteamListingHistory"] = new HistoryBackcastSourceRule { MaximumOutlierFactor = 2 };
+
+        var days = HistoryBackcastSeries.Create(
+            1,
+            prices.Select((price, index) => new BackcastSourcePoint(1, "SteamListingHistory", firstDay.AddDays(index), SourcePriceKind.MedianSale, price, "USD", 1)),
+            new FirstOwnClose(firstDay.AddDays(prices.Length), 47.62m),
+            firstDay.AddDays(prices.Length),
+            new Dictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>>(),
+            options,
+            out _);
+
+        Assert.All(days, day => Assert.InRange(day.Price, 40m, 55m));
+    }
 }

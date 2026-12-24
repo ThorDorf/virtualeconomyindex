@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
-using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
@@ -12,17 +12,18 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Containers.Contents;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
+using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Engine;
 using VirtualEconomyIndex.Web.Seo.DescriptiveText.Group;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.ItemList;
-using VirtualEconomyIndex.Web.Seo;
 
 namespace VirtualEconomyIndex.Web.Pages.Collections.Collection;
 
@@ -155,6 +156,7 @@ public sealed class CollectionModel(
             Metadata.StructuredData.Add(node);
         }
 
+        Metadata.OpenGraph.Card = new PageShareCard(Heading, items.OrderByDescending(item => item.ReferencePrice?.Amount).Select(item => formatter.Priced(item.ImageSourceUrl, item.ReferencePrice?.Amount)));
         return Page();
     }
 

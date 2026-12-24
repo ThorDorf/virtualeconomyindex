@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Web.Components.PriceTape;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
+using VirtualEconomyIndex.Web.Seo.Metadata;
 using VirtualEconomyIndex.Web.Seo.Patterns;
 using VirtualEconomyIndex.Web.Seo.StructuredData.Organization;
 
@@ -88,6 +89,7 @@ public sealed class HomeModel(
             Metadata.StructuredData.Add(node);
         }
 
+        Metadata.OpenGraph.Card = new PageShareCard(text["ShareCardTitle"].Value, Games.Select(game => game.Star).OfType<HomeStar>().Select(star => new PageShareCardTile(star.ImageKey, star.CardPriceText)));
         return Page();
     }
 

@@ -63,6 +63,7 @@ public sealed class LearnHubModel(
             new BreadcrumbEntry(text["Heading"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+        Metadata.OpenGraph.Card = new PageShareCard(text["ShareCardTitle"].Value, Tiles.Select(tile => new PageShareCardTile(tile.Content.ImageKey)));
         return Page();
     }
 }

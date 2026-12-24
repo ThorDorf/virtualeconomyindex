@@ -168,11 +168,11 @@ public static class PriceCardSvg
         var second = Smooth(loserPrices);
         var highest = Math.Max(first.Max(), second.Max());
         var lowest = Math.Min(first.Min(), second.Min());
-        AppendLine(svg, Points(second, lowest, highest, 660), ink, 10, 0.6);
-        AppendLine(svg, Points(first, lowest, highest, 660), WinnerColour, 16, 1);
+        AppendLine(svg, Points(second, lowest, highest, 730), ink, 10, 0.85);
+        AppendLine(svg, Points(first, lowest, highest, 730), WinnerColour, 16, 1);
         AppendRacer(svg, winner, Half / 2, WinnerColour);
         AppendRacer(svg, loser, Half + Half / 2, ink);
-        AppendText(svg, Width - 50, 1160, NameSize, 600, ink, period, "end");
+        AppendText(svg, Half, 660, NameSize, 600, ink, period, "middle");
         return End(svg);
     }
 

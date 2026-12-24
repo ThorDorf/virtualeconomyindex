@@ -11,6 +11,9 @@ public interface IItemPictureReader
     /// <param name="largestPixelStep">How many times larger pixel art may become, in whole steps so that it stays sharp; 0 for other pictures.</param>
     /// <param name="cancellationToken">Stops the reading.</param>
     Task<ItemPicture?> ReadAsync(string? address, int side, int largestPixelStep, CancellationToken cancellationToken);
+
+    /// <summary>The file as the source gives it; null when there is none or it is no picture.</summary>
+    Task<byte[]?> DownloadAsync(string? address, CancellationToken cancellationToken);
 }
 
 /// <param name="Address">The picture itself as a data address for an SVG.</param>

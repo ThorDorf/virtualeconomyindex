@@ -38,7 +38,7 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
         if (IsTcgPlayerPicture(imageKey))
         {
-            return options.TcgPlayerEndings.TryGetValue(widthPixels, out var ending) ? TcgPlayerUrl(imageKey, ending) : null;
+            return HasTcgPlayerPicture(imageKey) && options.TcgPlayerEndings.TryGetValue(widthPixels, out var ending) ? TcgPlayerUrl(imageKey, ending) : null;
         }
 
         if (StoredPictureFolder(imageKey) is { } folder)
@@ -80,7 +80,7 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
     public string? GetCardSourceSet(string? imageKey) =>
         imageKey is null || options.Mode == ItemImageMode.Placeholder ? null
         : IsCard(imageKey) ? SourceSet(options.ScryfallWidths, sizeName => CardUrl(imageKey, sizeName))
-        : IsTcgPlayerPicture(imageKey) ? SourceSet(options.TcgPlayerWidths, ending => TcgPlayerUrl(imageKey, ending))
+        : IsTcgPlayerPicture(imageKey) && HasTcgPlayerPicture(imageKey) ? SourceSet(options.TcgPlayerWidths, ending => TcgPlayerUrl(imageKey, ending))
         : null;
 
     private static string? SourceSet(Dictionary<string, int> widths, Func<string, string> addressOf) => widths.Count == 0
@@ -88,6 +88,8 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
         : string.Join(", ", widths
             .OrderBy(size => size.Value)
             .Select(size => string.Create(CultureInfo.InvariantCulture, $"{addressOf(size.Key)} {size.Value}w")));
+
+    public bool IsAlwaysCard(string? imageKey) => imageKey is not null && IsCard(imageKey);
 
     public bool IsPixelPicture(string? imageKey) => imageKey is not null && StoredPictureFolder(imageKey) is not null;
 
@@ -104,6 +106,10 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
     private bool IsTcgPlayerPicture(string imageKey) => options.TcgPlayerBaseUrl.Length > 0
         && imageKey.StartsWith(options.TcgPlayerBaseUrl, StringComparison.Ordinal)
         && imageKey.EndsWith(options.TcgPlayerStoredEnding, StringComparison.Ordinal);
+
+    private bool HasTcgPlayerPicture(string imageKey) =>
+        !int.TryParse(imageKey.AsSpan()[options.TcgPlayerBaseUrl.Length..^options.TcgPlayerStoredEnding.Length], NumberStyles.None, CultureInfo.InvariantCulture, out var product)
+        || !options.TcgPlayerProductsWithoutPicture.Contains(product);
 
     private string TcgPlayerUrl(string imageKey, string ending) => imageKey[..^options.TcgPlayerStoredEnding.Length] + ending;
 
