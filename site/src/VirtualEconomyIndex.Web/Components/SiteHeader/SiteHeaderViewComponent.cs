@@ -6,6 +6,7 @@ using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Components.TagHelpers;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Games.Markets;
+using VirtualEconomyIndex.Web.Pages.Marketplaces.Profile;
 using VirtualEconomyIndex.Web.Pages.Movers.Overview;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 
@@ -29,12 +30,14 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
 
     private const string HomePath = "/";
     private const string SignInPath = "/account/sign-in/";
+    private const int SearchItemCount = 5;
 
     private readonly INavigationService navigationService;
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IStringLocalizer<SiteHeaderViewComponent> localizer;
     private readonly IStringLocalizer<Shared> sharedLocalizer;
     private readonly GameFaces gameFaces;
+    private readonly GameHubItemReader itemReader;
     private readonly IConfiguration configuration;
     private readonly ILogger<SiteHeaderViewComponent> logger;
 
@@ -44,6 +47,7 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
         IStringLocalizer<SiteHeaderViewComponent> localizer,
         IStringLocalizer<Shared> sharedLocalizer,
         GameFaces gameFaces,
+        GameHubItemReader itemReader,
         IConfiguration configuration,
         ILogger<SiteHeaderViewComponent> logger)
     {
@@ -52,6 +56,7 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
         this.localizer = localizer ?? throw new ArgumentNullException(nameof(localizer));
         this.sharedLocalizer = sharedLocalizer ?? throw new ArgumentNullException(nameof(sharedLocalizer));
         this.gameFaces = gameFaces ?? throw new ArgumentNullException(nameof(gameFaces));
+        this.itemReader = itemReader ?? throw new ArgumentNullException(nameof(itemReader));
         this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
         this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
@@ -74,16 +79,17 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
             Games: games,
             CurrentGame: games.Find(game => game.Path == hub),
             NavigationLabel: localizer["PrimaryNavigationLabel"].Value,
-            MainLinks: hub is null ? BuildSiteLinks(headerEntries, requestPath) : BuildGameLinks(hub, gamePages, requestPath),
-            MoreLinks: hub is null ? [] : BuildMoreLinks(hub, headerEntries, gamePages, requestPath),
+            HomeLink: new SiteHeaderLink(localizer["GameHome"].Value, hub ?? HomePath, requestPath == (hub ?? HomePath), IconNames.Home),
+            MainLinks: BuildMainLinks(hub, headerEntries, gamePages, requestPath),
+            MoreLinks: BuildMoreLinks(hub, headerEntries, gamePages, requestPath),
             MoreLabel: localizer["More"].Value,
+            SearchItems: hub is null ? [] : await ReadSearchItemsAsync(hub.Trim('/'), cancellationToken),
             SignInPath: configuration.GetValue<bool>(AccountsEnabledKey) ? SignInPath : null,
-            SearchPath: Pages.Search.Results.SearchModel.SearchPath,
             SearchLabel: localizer["Search"].Value,
             ProfileLabel: localizer["Profile"].Value);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
-        return View(requestPath == HomePath ? "/Components/SiteHeader/Landing.cshtml" : "/Components/SiteHeader/Default.cshtml", model);
+        return View("/Components/SiteHeader/Default.cshtml", model);
     }
 
     /// <summary>The header stands on the error pages too, so a failure costs the pictures and not the page.</summary>
@@ -105,49 +111,81 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
         }
     }
 
+    /// <summary>The items every player of the game knows, for the search before anything is typed; none after a failure.</summary>
+    private async Task<IReadOnlyList<GameHubItem>> ReadSearchItemsAsync(string gameSlug, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return [.. (await itemReader.ReadKnownAsync(gameSlug, null, cancellationToken)).Take(SearchItemCount)];
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogSearchItemsMissing(exception);
+            return [];
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The items in the search of the header could not be read.")]
+    private partial void LogSearchItemsMissing(Exception exception);
+
     [LoggerMessage(Level = LogLevel.Warning, Message = "The pictures of the games in the menu could not be read.")]
     private partial void LogPicturesMissing(Exception exception);
 
-    /// <summary>The words of the bar outside a game. A word is current on every page of its section.</summary>
-    private List<SiteHeaderLink> BuildSiteLinks(IReadOnlyList<NavigationEntry> headerEntries, string requestPath) =>
-        [.. headerEntries.Select(entry => new SiteHeaderLink(
-            NavigationLabel.Resolve(entry, localizerFactory), entry.Path, requestPath.StartsWith(SectionOf(entry.Path, 1), StringComparison.Ordinal), entry.Icon))];
-
-    /// <summary>The words of the bar in a game; one whose page the game does not have is left out.</summary>
-    private List<SiteHeaderLink> BuildGameLinks(string hub, IReadOnlyList<NavigationEntry> gamePages, string requestPath)
+    /// <summary>
+    /// The three words of the bar. In a game its database, its markets, or what moved in a game without a comparison of markets,
+    /// and its games to play. Outside a game what moved, the marketplaces and the games to play stand in the same places. A page the
+    /// game does not have is that of the whole site.
+    /// </summary>
+    private List<SiteHeaderLink> BuildMainLinks(string? hub, IReadOnlyList<NavigationEntry> headerEntries, IReadOnlyList<NavigationEntry> gamePages, string requestPath)
     {
-        var links = new List<SiteHeaderLink> { new(localizer["GameHome"].Value, hub, requestPath == hub, IconNames.Home) };
-        if (DatabaseOf(hub, gamePages) is { } database)
+        var database = hub is null ? null : DatabaseOf(hub, gamePages);
+        var movers = LinkTo("Movers", MoversOverviewModel.PagePath, IconNames.TrendingUp);
+        var markets = PageInPlaceOf(MarketsPaths.Section, gamePages) is { } ofGame
+            ? new SiteHeaderLink(localizer["Markets"].Value, ofGame.Path, IsInSectionOf(ofGame, requestPath), IconNames.Scale)
+            : LinkTo("Markets", MarketplaceProfileModel.MarketplaceListPath, IconNames.Scale);
+        var play = LinkTo("Play", HigherOrLowerPaths.Default, IconNames.Gamepad);
+        if (hub is null || database is null)
         {
-            links.Add(new SiteHeaderLink(localizer["Database"].Value, database.Path, IsInDatabase(hub, requestPath), IconNames.List));
+            return [.. new[] { movers, hub is null ? markets : null, play }.OfType<SiteHeaderLink>()];
         }
 
-        if (PageInPlaceOf(MarketsPaths.Section, gamePages) is { } markets)
-        {
-            links.Add(new SiteHeaderLink(localizer["Markets"].Value, markets.Path, IsInSectionOf(markets, requestPath), IconNames.Scale));
-        }
+        var first = new SiteHeaderLink(localizer["Database"].Value, database.Path, IsInDatabase(hub, requestPath), IconNames.List);
+        var hasMarkets = PageInPlaceOf(MarketsPaths.Section, gamePages) is not null;
+        return [.. new[] { first, hasMarkets ? markets : movers, play }.OfType<SiteHeaderLink>()];
 
-        if (PageInPlaceOf(MoversOverviewModel.PagePath, gamePages) is { } movers)
+        SiteHeaderLink? LinkTo(string word, string sitePath, string icon)
         {
-            links.Add(new SiteHeaderLink(localizer["Movers"].Value, movers.Path, IsInSectionOf(movers, requestPath), IconNames.TrendingUp));
-        }
+            if (PageInPlaceOf(sitePath, gamePages) is { } page)
+            {
+                return new SiteHeaderLink(localizer[word].Value, page.Path, IsInSectionOf(page, requestPath), icon);
+            }
 
-        if (PageInPlaceOf(HigherOrLowerPaths.Default, gamePages) is { } play)
-        {
-            links.Add(new SiteHeaderLink(localizer["Play"].Value, play.Path, IsInSectionOf(play, requestPath), IconNames.Gamepad));
+            return headerEntries.FirstOrDefault(entry => entry.Path == sitePath) is { } site
+                ? new SiteHeaderLink(localizer[word].Value, site.Path, requestPath.StartsWith(SectionOf(site.Path, 1), StringComparison.Ordinal), icon)
+                : null;
         }
-
-        return links;
     }
 
-    /// <summary>The other pages of the game, then what the site offers for every game.</summary>
-    private List<SiteHeaderLink> BuildMoreLinks(string hub, IReadOnlyList<NavigationEntry> headerEntries, IReadOnlyList<NavigationEntry> gamePages, string requestPath)
+    /// <summary>
+    /// What the menu holds beside the games: the other pages of the game, then what the site offers for every game. The comparison
+    /// of marketplaces is left out in a game, because it says nothing about a game that has no page of its own there.
+    /// </summary>
+    private List<SiteHeaderLink> BuildMoreLinks(string? hub, IReadOnlyList<NavigationEntry> headerEntries, IReadOnlyList<NavigationEntry> gamePages, string requestPath)
     {
-        string[] inTheBar = [MarketsPaths.Section, MoversOverviewModel.PagePath, HigherOrLowerPaths.Default];
-        var database = DatabaseOf(hub, gamePages);
-        var ofGame = gamePages.Where(entry => entry.Path != hub && entry != database && !inTheBar.Contains(entry.InPlaceOf, StringComparer.Ordinal));
-        var ofSite = headerEntries.Where(entry => PageInPlaceOf(entry.Path, gamePages) is null);
-        return BuildLinks([.. ofGame, .. ofSite], requestPath);
+        var database = hub is null ? null : DatabaseOf(hub, gamePages);
+        var hasMarkets = PageInPlaceOf(MarketsPaths.Section, gamePages) is not null;
+        var ofGame = gamePages.Where(entry => entry.Path != hub && entry != database && !IsInTheBar(entry.InPlaceOf));
+        var ofSite = headerEntries.Where(entry => PageInPlaceOf(entry.Path, gamePages) is null
+            && !IsInTheBar(entry.Path)
+            && entry.Path != MarketplaceProfileModel.MarketplaceListPath);
+        return BuildLinks([.. ofGame.Concat(ofSite).OrderBy(entry => (entry.InPlaceOf ?? entry.Path) != MoversOverviewModel.PagePath)], requestPath);
+
+        bool IsInTheBar(string? sitePath) => sitePath switch
+        {
+            MarketsPaths.Section or HigherOrLowerPaths.Default => true,
+            MoversOverviewModel.PagePath => !hasMarkets,
+            _ => false,
+        };
     }
 
     /// <summary>The page of another game that is like the one the visitor is on, so that a change of game keeps the section.</summary>

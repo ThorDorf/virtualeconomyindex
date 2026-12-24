@@ -330,7 +330,7 @@
   .price-game__result--tomorrow .price-game__score + .price-game__tomorrow {
     grid-area: 1 / 2 / 3 / 3;
     height: 100%;
-    min-height: calc(100svh - 56px);
+    min-height: calc(100svh - var(--header-height));
     margin-inline: 0;
   }
 

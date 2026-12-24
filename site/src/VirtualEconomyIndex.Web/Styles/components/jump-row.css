@@ -3,7 +3,7 @@
 /* Stays below the header of the site, from edge to edge. */
 .jump-row {
   position: sticky;
-  inset-block-start: 56px;
+  inset-block-start: var(--header-height);
   z-index: var(--layer-sticky);
   margin-inline: calc(50% - 50vw);
   overflow-x: auto;
