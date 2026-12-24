@@ -1,7 +1,7 @@
 ---
 title: "Reference price: methodology"  # H1 of the page; 28 characters, kept as the task fixes it (content/README.md asks for 30 to 60)
 slug: "reference-price"  # lowercase, hyphenated, equals the file name, never changes after publication
-description: "The reference price is the one price shown for an item: the median of the lowest asks across marketplaces, or the price of the game's own exchange."
+description: "The reference price is the one price shown for an item: the median of the lowest asks, the price of the game's own exchange, or what players paid."
 type: methodology  # content type of this template
 status: published
 game: all
@@ -9,10 +9,12 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-23
+updated: 2026-12-24
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: reference-price  # metric key of the derived metric
 changelog:  # list of date and change
+  - date: 2026-12-24
+    change: "What players paid lately is the price in Final Fantasy XIV, and in EVE Online and Albion Online when every offer is far above it"
   - date: 2026-12-23
     change: "The cheapest offer leads, one seller on several marketplaces counts once, and a price without support is not shown"
   - date: 2026-12-22
@@ -53,6 +55,7 @@ A marketplace counts when:
 
 - **Asks far apart.** Nothing costs more than its cheapest offer. An ask above twice the cheapest one is left out.
 - **A game's own exchanges.** Their markets are closed to each other, so there an ask below half or above twice the median is left out. Of two asks more than three times apart, the lower one counts.
+- **What players paid.** In Final Fantasy XIV the price is the middle of the latest sales. In EVE Online and Albion Online it is too when the offers are more than one and a half times those sales. The page then says so.
 - **One seller on several marketplaces.** Bots offer the same item on Market.CSGO, Waxpeer and White.market. Together they count as one seller.
 - **Sales say otherwise.** A price above three times what the item recently sold for needs three sellers. Otherwise we show no price.
 - **A single copy.** In Counter-Strike 2 and Rust, one copy from the only seller is no price, unless sales support it. The page then names the offer.

@@ -141,6 +141,12 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
             daily.open_price = IF(daily.open_price > corrected.highest_price, daily.close_price, daily.open_price)
         """;
 
+    private const string CopyHourly = """
+        INSERT INTO reference_price_hourly_before_rule_2 (removed_at_utc, variant_identifier, bucket_start_utc, price, marketplace_count, total_quantity)
+        SELECT @nowUtc, hourly.variant_identifier, hourly.bucket_start_utc, hourly.price, hourly.marketplace_count, hourly.total_quantity
+        FROM 
+        """;
+
     private const string CopyDaily = """
         INSERT INTO reference_price_daily_before_rule_2 (removed_at_utc, variant_identifier, price_date, open_price, high_price, low_price, close_price,
             marketplace_count, total_quantity, listed_value, history_basis)
@@ -152,14 +158,58 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
     /// <summary>Each copy and the change it belongs to.</summary>
     private static readonly (string Copy, string Change)[] RemovalStatements =
     [
-        ("""
-        INSERT INTO reference_price_hourly_before_rule_2 (removed_at_utc, variant_identifier, bucket_start_utc, price, marketplace_count, total_quantity)
-        SELECT @nowUtc, hourly.variant_identifier, hourly.bucket_start_utc, hourly.price, hourly.marketplace_count, hourly.total_quantity
-        FROM 
-        """ + HourlyToRemove, "DELETE hourly FROM " + HourlyToRemove),
+        (CopyHourly + HourlyToRemove, "DELETE hourly FROM " + HourlyToRemove),
         (CopyDaily + DailyToRemove, "DELETE daily FROM " + DailyToRemove),
         (CopyDaily + DailyToTrim, TrimStatement),
     ];
+
+    /// <summary>The medians of the latest sales that the marketplaces report, newer than any import.</summary>
+    private const string LatestSalesStatement = """
+        SELECT summary.variant_identifier, game.slug, summary.median_price
+        FROM marketplace_listing_summaries AS summary
+        INNER JOIN marketplaces AS marketplace ON marketplace.identifier = summary.marketplace_identifier
+        INNER JOIN item_variants AS variant ON variant.identifier = summary.variant_identifier
+        INNER JOIN games AS game ON game.identifier = variant.game_identifier
+        WHERE summary.variant_identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
+            AND FIND_IN_SET(game.slug, @gameSlugs) > 0
+            AND marketplace.includes_in_reference_price = 1
+            AND summary.median_price > 0
+            AND summary.last_seen_at_utc >= @oldestSeenAtUtc
+        """;
+
+    private const string ImportedSalesStatement = """
+        SELECT sale.variant_identifier, game.slug, sale.price_amount
+        FROM games AS game
+        INNER JOIN JSON_TABLE(@saleDays, '$[*]' COLUMNS (slug VARCHAR(100) PATH '$[0]', since DATE PATH '$[1]')) AS rule ON rule.slug = game.slug
+        STRAIGHT_JOIN item_variants AS variant ON variant.game_identifier = game.identifier
+        STRAIGHT_JOIN source_price_daily AS sale ON sale.variant_identifier = variant.identifier
+        WHERE variant.identifier BETWEEN @firstVariantIdentifier AND @lastVariantIdentifier
+            AND sale.price_date >= rule.since
+            AND sale.price_amount > 0
+        """;
+
+    /// <summary>The <c>job_state</c> row that says that the own prices from before the sales counted are gone.</summary>
+    private const string SalesCleaningName = "ReferencePriceSalesCleaning";
+
+    private const string OffSalesStatement = """
+        SELECT corrected.identifier
+        FROM JSON_TABLE(@corrected, '$[*]' COLUMNS (identifier INT PATH '$[0]', price DECIMAL(18,4) PATH '$[1]')) AS corrected
+        STRAIGHT_JOIN reference_prices AS current_price ON current_price.variant_identifier = corrected.identifier
+        WHERE current_price.is_from_sales = 0
+            AND (current_price.price > corrected.price * (100 + @limitPercent) / 100 OR corrected.price > current_price.price * (100 + @limitPercent) / 100)
+        """;
+
+    private const string OffSalesVariants = "JSON_TABLE(@variants, '$[*]' COLUMNS (identifier INT PATH '$')) AS corrected";
+
+    private const string OffSalesHourly = OffSalesVariants + """
+
+        STRAIGHT_JOIN reference_price_hourly AS hourly FORCE INDEX (PRIMARY) ON hourly.variant_identifier = corrected.identifier
+        """;
+
+    private const string OffSalesDaily = OffSalesVariants + """
+
+        STRAIGHT_JOIN reference_price_daily AS daily FORCE INDEX (PRIMARY) ON daily.variant_identifier = corrected.identifier
+        """;
 
     private const string WriteRuleVersionStatement = """
         INSERT INTO job_state (job_name, saved_state, has_pending_work, consecutive_failure_count, created_at_utc, updated_at_utc)
@@ -168,7 +218,7 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         """;
 
     private const string UpsertPrefix = """
-        INSERT INTO reference_prices (variant_identifier, price, lowest_price, highest_price, lowest_marketplace_identifier,
+        INSERT INTO reference_prices (variant_identifier, price, is_from_sales, lowest_price, highest_price, lowest_marketplace_identifier,
             marketplace_count, spread_percent, total_quantity, listed_value, price_changed_at_utc, calculated_at_utc)
         VALUES 
         """;
@@ -182,6 +232,7 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         ON DUPLICATE KEY UPDATE
             price_changed_at_utc = IF(reference_prices.price <=> incoming.price, reference_prices.price_changed_at_utc, incoming.price_changed_at_utc),
             price = incoming.price,
+            is_from_sales = incoming.is_from_sales,
             lowest_price = incoming.lowest_price,
             highest_price = incoming.highest_price,
             lowest_marketplace_identifier = incoming.lowest_marketplace_identifier,
@@ -370,23 +421,139 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         }
     }
 
-    public async Task<int> ReadRuleVersionAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<int, SalePrice>> ReadSalePricesAsync(
+        int firstVariantIdentifier,
+        int lastVariantIdentifier,
+        DateTime oldestSeenAtUtc,
+        DateOnly today,
+        CancellationToken cancellationToken)
+    {
+        var rules = options.Value.SalePrices;
+        if (rules.Count == 0)
+        {
+            return new Dictionary<int, SalePrice>();
+        }
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = ImportedSalesStatement;
+        command.Parameters.AddWithValue("@firstVariantIdentifier", firstVariantIdentifier);
+        command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
+        command.Parameters.AddWithValue("@oldestSeenAtUtc", oldestSeenAtUtc);
+        command.Parameters.AddWithValue("@gameSlugs", string.Join(',', rules.Keys));
+        command.Parameters.AddWithValue("@saleDays", JsonSerializer.Serialize(rules.Select(rule => new object[] { rule.Key, today.AddDays(-rule.Value.SaleDays) })));
+
+        var sales = new Dictionary<int, SalePrice>();
+        await ReadMediansAsync(command, sales, cancellationToken).ConfigureAwait(false);
+        command.CommandText = LatestSalesStatement;
+        await ReadMediansAsync(command, sales, cancellationToken).ConfigureAwait(false);
+        return sales;
+    }
+
+    private static async Task ReadMediansAsync(MySqlCommand command, Dictionary<int, SalePrice> sales, CancellationToken cancellationToken)
+    {
+        var rows = new List<(int Variant, string GameSlug, decimal Price)>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            rows.Add((reader.GetInt32(0), reader.GetString(1), reader.GetDecimal(2)));
+        }
+
+        foreach (var variant in rows.GroupBy(row => (row.Variant, row.GameSlug)))
+        {
+            sales[variant.Key.Variant] = new SalePrice(variant.Key.GameSlug, SalePrice.Median(variant.Select(row => row.Price)));
+        }
+    }
+
+    public async Task RemoveOwnPricesOffSalesAsync(
+        IReadOnlyDictionary<int, decimal> salePrices, int limitPercent, DateTime nowUtc, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(salePrices);
+        if (salePrices.Count == 0)
+        {
+            return;
+        }
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        var variants = new List<int>();
+        await using (var command = connection.CreateCommand())
+        {
+            command.CommandText = OffSalesStatement;
+            command.Parameters.AddWithValue("@corrected", JsonSerializer.Serialize(salePrices.Select(pair => new object[] { pair.Key, pair.Value })));
+            command.Parameters.AddWithValue("@limitPercent", limitPercent);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+            while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            {
+                variants.Add(reader.GetInt32(0));
+            }
+        }
+
+        if (variants.Count == 0)
+        {
+            return;
+        }
+
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        await CopyAndDeleteAsync(CopyHourly + OffSalesHourly, "DELETE hourly FROM " + OffSalesHourly).ConfigureAwait(false);
+        await CopyAndDeleteAsync(
+            CopyDaily + OffSalesDaily + " AND daily.history_basis = 'Archive'",
+            "DELETE daily FROM " + OffSalesDaily + " AND daily.history_basis = 'Archive'").ConfigureAwait(false);
+        await ExecuteAsync("DELETE daily FROM " + OffSalesDaily).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+
+        async Task CopyAndDeleteAsync(string copy, string delete)
+        {
+            var copiedCount = await ExecuteAsync(copy).ConfigureAwait(false);
+            var deletedCount = await ExecuteAsync(delete).ConfigureAwait(false);
+            if (copiedCount != deletedCount)
+            {
+                // The transaction is not committed, so nothing is changed.
+                throw new InvalidOperationException(string.Create(
+                    CultureInfo.InvariantCulture, $"Copied {copiedCount} earlier prices but would delete {deletedCount}: nothing was changed."));
+            }
+        }
+
+        async Task<int> ExecuteAsync(string statement)
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+#pragma warning disable CA2100 // One of the constant statements above.
+            command.CommandText = statement;
+#pragma warning restore CA2100
+            command.Parameters.AddWithValue("@variants", JsonSerializer.Serialize(variants));
+            command.Parameters.AddWithValue("@nowUtc", nowUtc);
+            return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    public async Task<bool> HasRemovedOwnPricesOffSalesAsync(CancellationToken cancellationToken) =>
+        await ReadVersionAsync(SalesCleaningName, cancellationToken).ConfigureAwait(false) > 0;
+
+    public Task WriteRemovedOwnPricesOffSalesAsync(DateTime nowUtc, CancellationToken cancellationToken) =>
+        WriteVersionAsync(SalesCleaningName, 1, nowUtc, cancellationToken);
+
+    public Task<int> ReadRuleVersionAsync(CancellationToken cancellationToken) => ReadVersionAsync(RuleVersionName, cancellationToken);
+
+    public Task WriteRuleVersionAsync(int version, DateTime nowUtc, CancellationToken cancellationToken) =>
+        WriteVersionAsync(RuleVersionName, version, nowUtc, cancellationToken);
+
+    private async Task<int> ReadVersionAsync(string name, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT saved_state FROM job_state WHERE job_name = @jobName AND saved_state IS NOT NULL";
-        command.Parameters.AddWithValue("@jobName", RuleVersionName);
+        command.Parameters.AddWithValue("@jobName", name);
         return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) is string version
             ? int.Parse(version, CultureInfo.InvariantCulture)
             : 0;
     }
 
-    public async Task WriteRuleVersionAsync(int version, DateTime nowUtc, CancellationToken cancellationToken)
+    private async Task WriteVersionAsync(string name, int version, DateTime nowUtc, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = WriteRuleVersionStatement;
-        command.Parameters.AddWithValue("@jobName", RuleVersionName);
+        command.Parameters.AddWithValue("@jobName", name);
         command.Parameters.AddWithValue("@version", version.ToString(CultureInfo.InvariantCulture));
         command.Parameters.AddWithValue("@nowUtc", nowUtc);
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
@@ -471,6 +638,8 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
             AppendParameter(command, text, "variant", position, row.VariantIdentifier, MySqlDbType.Int32);
             text.Append(", ");
             AppendParameter(command, text, "price", position, row.Price, MySqlDbType.NewDecimal);
+            text.Append(", ");
+            AppendParameter(command, text, "isFromSales", position, row.IsFromSales, MySqlDbType.Bool);
             text.Append(", ");
             AppendParameter(command, text, "lowest", position, row.LowestPrice, MySqlDbType.NewDecimal);
             text.Append(", ");

@@ -4107,6 +4107,12 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnType("decimal(18,4)")
                         .HasColumnName("highest_price");
 
+                    b.Property<bool>("IsFromSales")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_from_sales");
+
                     b.Property<sbyte?>("LiquidityScore")
                         .HasColumnType("tinyint")
                         .HasColumnName("liquidity_score");

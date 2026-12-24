@@ -14,7 +14,7 @@ updated:
 machine-assisted: true
 takeaways:
   - "Prices come from the game's own data interface, not from players or guesses."
-  - "We read the main stations of five trade hubs. The main figure is the median of the hubs."
+  - "We read the main stations of five trade hubs. The main figure is the lowest sell order in Jita, or what players lately paid when that order is far above it."
   - "Everything is shown in ISK. The price is what a buyer pays, without any extra."
 related-tools: []
 related-items: [tritanium, plex]
@@ -32,7 +32,7 @@ sources:
 disclosure: none
 ---
 
-Every EVE Online price here is the cheapest sell order in a big trade hub, in ISK. We read five hubs every two hours and show the middle of their prices.
+Every EVE Online price here is the cheapest sell order in a big trade hub, in ISK. We read five hubs every two hours, and Jita gives the main figure. When its cheapest order is more than one and a half times what players paid in the last week, we show what they paid.
 
 {{items:pick:tritanium:large-skill-injector:plex}}
 
@@ -49,7 +49,7 @@ Cheaper orders elsewhere in the region are left out, because you would have to f
 ## When should you be careful?
 
 - **An order is not a sale.** Compare with the buy orders and the graph.
-- **Bought-out goods** jump at once. A price more than twice the last daily close, or less than half of it, is not used right away.
+- **Bought-out goods** can cost far more than the main figure until somebody sells again.
 - **Contracts and stations of players** are not included.
 
 If the source stops, we stop showing its prices as current after 6 hours.

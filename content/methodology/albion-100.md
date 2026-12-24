@@ -53,7 +53,7 @@ The formula and the daily close are those of the [index rules](/methodology/inde
 
 ## Inputs and sources
 
-Prices and trades come from the [Albion Online Data Project](https://www.albion-online-data.com/), where players share what they see on the market. The reference price is the median of the lowest sell orders for normal quality in seven cities of the European server. How we read them is described in [How we measure Albion Online prices](/learn/how-we-measure-albion-online-prices/).
+Prices and trades come from the [Albion Online Data Project](https://www.albion-online-data.com/), where players share what they see on the market. The reference price is the median of the lowest sell orders for normal quality in seven cities of the European server. When that is more than one and a half times what players lately paid, it is what they paid. How we read them is described in [How we measure Albion Online prices](/learn/how-we-measure-albion-online-prices/).
 
 Values before the base date are calculated from daily average prices in the seven cities, with the constituents and weights of the first selection. Because the items were chosen afterwards, those values describe today's leading items and not the market as it was seen at the time.
 

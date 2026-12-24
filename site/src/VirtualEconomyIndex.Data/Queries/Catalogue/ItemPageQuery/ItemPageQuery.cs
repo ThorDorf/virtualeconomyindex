@@ -192,6 +192,7 @@ internal sealed class ItemPageQuery(
                     HasReferencePriceRow = referencePrice != null,
                     ReferencePrice = referencePrice!.Price,
                     CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
+                    IsPriceFromSales = (bool?)referencePrice.IsFromSales,
                     LowestPrice = referencePrice.LowestPrice,
                     LowestMarketplaceName = referencePrice.LowestMarketplace!.Name,
                     LowestMarketplaceSlug = referencePrice.LowestMarketplace.Slug,
@@ -252,6 +253,7 @@ internal sealed class ItemPageQuery(
             row.HasReferencePriceRow ? row.TotalQuantity ?? 0 : 0,
             row.HasReferencePriceRow ? row.ListedValue ?? 0m : 0m)
         {
+            IsPriceFromSales = row.IsPriceFromSales ?? false,
             HistoryDays = row.HistoryDays,
             HistoryLowPrice = row.HistoryLowPrice,
             HistoryHighPrice = row.HistoryHighPrice,

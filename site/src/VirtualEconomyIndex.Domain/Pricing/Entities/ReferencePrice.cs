@@ -10,6 +10,9 @@ public class ReferencePrice
 
     public decimal? Price { get; set; }
 
+    /// <summary>Whether <see cref="Price"/> is what players lately paid, not what sellers ask (decision PROD-4).</summary>
+    public bool IsFromSales { get; set; }
+
     public decimal? LowestPrice { get; set; }
 
     public decimal? HighestPrice { get; set; }

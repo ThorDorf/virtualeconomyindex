@@ -43,6 +43,8 @@ internal sealed class ItemPageVariantRow
 
     public decimal? ListedValue { get; init; }
 
+    public bool? IsPriceFromSales { get; init; }
+
     public int HistoryDays { get; init; }
 
     public decimal? HistoryLowPrice { get; init; }

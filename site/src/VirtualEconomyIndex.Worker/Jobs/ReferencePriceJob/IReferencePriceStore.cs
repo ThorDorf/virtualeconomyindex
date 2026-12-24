@@ -39,6 +39,29 @@ public interface IReferencePriceStore
     /// <param name="cancellationToken">Cancels the work.</param>
     Task RemoveOwnPricesAsync(IReadOnlyDictionary<int, decimal> highestPrices, DateTime nowUtc, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// What players lately paid for the variants of the range, in the games of <c>ReferencePrice:SalePrices</c>: the middle of the medians that the
+    /// marketplaces report, or else of the imported daily sales.
+    /// </summary>
+    Task<IReadOnlyDictionary<int, SalePrice>> ReadSalePricesAsync(
+        int firstVariantIdentifier,
+        int lastVariantIdentifier,
+        DateTime oldestSeenAtUtc,
+        DateOnly today,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Removes all own hourly prices and daily closes of the variants whose stored price is more than <paramref name="limitPercent"/> away from the
+    /// new one, after copying them to the tables <c>reference_price_hourly_before_rule_2</c> and <c>reference_price_daily_before_rule_2</c> in the same
+    /// transaction. Their imported days go too, uncopied: HistoryBackcastJob calculates them again from the stored sales.
+    /// </summary>
+    Task RemoveOwnPricesOffSalesAsync(IReadOnlyDictionary<int, decimal> salePrices, int limitPercent, DateTime nowUtc, CancellationToken cancellationToken);
+
+    /// <summary>Whether <see cref="RemoveOwnPricesOffSalesAsync"/> has been done for every variant.</summary>
+    Task<bool> HasRemovedOwnPricesOffSalesAsync(CancellationToken cancellationToken);
+
+    Task WriteRemovedOwnPricesOffSalesAsync(DateTime nowUtc, CancellationToken cancellationToken);
+
     /// <summary>The version of the price rule that the stored prices follow; 0 when none was written.</summary>
     Task<int> ReadRuleVersionAsync(CancellationToken cancellationToken);
 

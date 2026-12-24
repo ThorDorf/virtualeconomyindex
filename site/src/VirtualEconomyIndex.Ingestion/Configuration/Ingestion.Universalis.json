@@ -8,6 +8,8 @@
     },
     "MarketableItemsPath": "api/v2/marketable",
     "PricesPath": "api/v2/aggregated/{0}/{1}",
+    "LatestSalesPath": "api/v2/{0}/{1}?listings=0&entries=40&fields=items.recentHistory.pricePerUnit%2Citems.recentHistory.hq",
+    "MinimumLatestSales": 3,
     "SalesPath": "api/v2/history/{0}/{1}?entriesWithin={2}&entriesToReturn=9999",
     "ItemUrlTemplate": "https://universalis.app/market/{0}",
     "ItemsPerRequest": 50,

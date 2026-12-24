@@ -17,7 +17,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 /// <c>ReferencePrice:FullRecalculationMinutes</c>, recomputes every variant with a summary, which is what notices a price going
 /// stale. Variants are walked in key order in batches of <c>ReferencePrice:BatchSize</c>; a step stops at its deadline and the
 /// next call resumes after the last variant written. The formulas are calls of <see cref="ReferencePriceCalculator"/> and
-/// <see cref="SpreadCalculator"/> (rule 10); <see cref="PriceEvidenceFilter"/> then leaves out prices without evidence. After each batch's write the registered <see cref="IReferencePriceStep"/>s run.
+/// <see cref="SpreadCalculator"/> (rule 10); <see cref="PriceEvidenceFilter"/> then leaves out prices without evidence, and where <c>ReferencePrice:SalePrices</c> says so the price is what players lately paid. After each batch's write the registered <see cref="IReferencePriceStep"/>s run.
 /// The last step writes the cache invalidation events of the run. Every write is an upsert, so a repeated step leaves the same
 /// rows; a failure is thrown, so the runner records <c>Failed</c> and the next call retries.
 /// </summary>
@@ -70,7 +70,11 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
 
         var settings = options.Value;
         var state = context.SavedState is null
-            ? StartRun(context, settings, await store.ReadRuleVersionAsync(cancellationToken).ConfigureAwait(false) < RuleVersion)
+            ? StartRun(
+                context,
+                settings,
+                await store.ReadRuleVersionAsync(cancellationToken).ConfigureAwait(false) < RuleVersion,
+                settings.RemoveOwnPricesOffSalesPercent is not null && !await store.HasRemovedOwnPricesOffSalesAsync(cancellationToken).ConfigureAwait(false))
             : JsonSerializer.Deserialize<ReferencePriceJobState>(context.SavedState)
                 ?? throw new InvalidOperationException("The saved state of ReferencePriceJob is empty.");
 
@@ -115,6 +119,11 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
         if (state.IsFirstRunOfRule)
         {
             await store.WriteRuleVersionAsync(RuleVersion, timeProvider.GetUtcNow().UtcDateTime, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (state.IsFirstRunOfSales)
+        {
+            await store.WriteRemovedOwnPricesOffSalesAsync(timeProvider.GetUtcNow().UtcDateTime, cancellationToken).ConfigureAwait(false);
         }
 
         var changedCount = await store.CountChangedVariantsAsync(state.CalculatedAtUtc, cancellationToken).ConfigureAwait(false);
@@ -187,13 +196,13 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
     private static bool HasSeveralOffers(IEnumerable<ReferencePriceAskRow> asks) =>
         asks.Any(ask => ask.IsSharedOffer) || (!asks.Any(ask => ask.IsInGameExchange) && asks.Skip(1).Any());
 
-    private ReferencePriceJobState StartRun(JobStepContext context, ReferencePriceJobOptions settings, bool isFirstRunOfRule)
+    private ReferencePriceJobState StartRun(JobStepContext context, ReferencePriceJobOptions settings, bool isFirstRunOfRule, bool isFirstRunOfSales)
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var calculatedAtUtc = new DateTime(now.Ticks - (now.Ticks % TimeSpan.TicksPerSecond), DateTimeKind.Utc);
-        var isFullRun = isFirstRunOfRule || IsFullRun(calculatedAtUtc, context.PreviousSuccessStartedAtUtc, settings.FullRecalculationMinutes);
+        var isFullRun = isFirstRunOfRule || isFirstRunOfSales || IsFullRun(calculatedAtUtc, context.PreviousSuccessStartedAtUtc, settings.FullRecalculationMinutes);
         DateTime? changedSinceUtc = isFullRun ? null : context.PreviousSuccessStartedAtUtc!.Value - ChangedSinceOverlap;
-        return new ReferencePriceJobState(calculatedAtUtc, isFullRun, changedSinceUtc, 0, 0, isFirstRunOfRule);
+        return new ReferencePriceJobState(calculatedAtUtc, isFullRun, changedSinceUtc, 0, 0, isFirstRunOfRule, isFirstRunOfSales);
     }
 
     private async Task RecomputeBatchAsync(
@@ -219,7 +228,14 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
             rows.Add(Calculate(variant, [.. asksByVariant[variant]], rule, state.CalculatedAtUtc, close));
         }
 
-        var believable = await evidenceFilter.FilterAsync(rows, asksByVariant, closes, cancellationToken).ConfigureAwait(false);
+        var sales = await store
+            .ReadSalePricesAsync(first, last, state.CalculatedAtUtc - rule.MaximumAge, DateOnly.FromDateTime(state.CalculatedAtUtc), cancellationToken)
+            .ConfigureAwait(false);
+        rows = [.. rows.Select(row => sales.TryGetValue(row.VariantIdentifier, out var sale) ? sale.ApplyTo(row, options.Value.SalePrices[sale.GameSlug]) : row)];
+
+        // A price that players paid needs no further evidence.
+        var fromSales = rows.Where(row => row.IsFromSales).ToList();
+        var believable = await evidenceFilter.FilterAsync([.. rows.Where(row => !row.IsFromSales)], asksByVariant, closes, cancellationToken).ConfigureAwait(false);
         if (state.IsFirstRunOfRule && options.Value.RemoveOwnPricesAbovePercent is { } limit)
         {
             // What the old rule made of an item changed with the marketplaces that offered it, so its last price says nothing about the ones before.
@@ -231,7 +247,13 @@ public sealed partial class ReferencePriceJob : IBackgroundJob
                 cancellationToken).ConfigureAwait(false);
         }
 
-        await store.UpsertAsync(believable, cancellationToken).ConfigureAwait(false);
+        if (state.IsFirstRunOfSales && options.Value.RemoveOwnPricesOffSalesPercent is { } salesLimit)
+        {
+            await store.RemoveOwnPricesOffSalesAsync(
+                fromSales.ToDictionary(row => row.VariantIdentifier, row => row.Price!.Value), salesLimit, state.CalculatedAtUtc, cancellationToken).ConfigureAwait(false);
+        }
+
+        await store.UpsertAsync([.. believable, .. fromSales], cancellationToken).ConfigureAwait(false);
 
         foreach (var step in steps)
         {

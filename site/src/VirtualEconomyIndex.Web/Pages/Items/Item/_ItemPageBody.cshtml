@@ -22,7 +22,8 @@
   var marketCount = Model.Context.SelectedVariant?.MarketplaceCount ?? 0;
   var ofItem = Text["PriceBasis." + item.Game.Slug + "." + item.Item.Slug];
   var oneMarketBasis = ofItem.ResourceNotFound ? Text["PriceBasisOneMarket." + item.Game.Slug] : ofItem;
-  var priceBasis = Model.PriceSourceUrl is null ? Text.ForGame("PriceBasis", wording)
+  var priceBasis = Model.Context.SelectedVariant?.IsPriceFromSales == true ? Text["PriceBasisSales"].Value
+    : Model.PriceSourceUrl is null ? Text.ForGame("PriceBasis", wording)
     : marketCount == 1 && !oneMarketBasis.ResourceNotFound ? oneMarketBasis.Value
     : Text.ForGame("PriceBasis", GameText.WordingOf(item.Game.Slug, item.Item.AttributesJson), marketCount);
   if (Model.ShownVariantLabel is { } variantLabel)

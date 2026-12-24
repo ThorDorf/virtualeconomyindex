@@ -7,10 +7,12 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 /// <param name="LastVariantIdentifier">The last variant written; the next batch starts after it.</param>
 /// <param name="RecomputedCount">Variants recomputed so far in this run.</param>
 /// <param name="IsFirstRunOfRule">True: our own earlier prices were not yet compared with this version of the price rule.</param>
+/// <param name="IsFirstRunOfSales">True: our own earlier prices were not yet compared with what players paid.</param>
 public sealed record ReferencePriceJobState(
     DateTime CalculatedAtUtc,
     bool IsFullRun,
     DateTime? ChangedSinceUtc,
     int LastVariantIdentifier,
     int RecomputedCount,
-    bool IsFirstRunOfRule = false);
+    bool IsFirstRunOfRule = false,
+    bool IsFirstRunOfSales = false);

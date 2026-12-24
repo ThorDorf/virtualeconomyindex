@@ -38,7 +38,7 @@ internal sealed partial class MarketplaceListingSummaryWriter(
         + "ON DUPLICATE KEY UPDATE "
         + "lowest_price = IF(incoming.has_changed = 1, incoming.lowest_price, marketplace_listing_summaries.lowest_price), "
         + "quantity = IF(incoming.has_changed = 1, incoming.quantity, marketplace_listing_summaries.quantity), "
-        + "median_price = IF(incoming.has_changed = 1, incoming.median_price, marketplace_listing_summaries.median_price), "
+        + "median_price = incoming.median_price, "
         + "highest_buy_order_price = incoming.highest_buy_order_price, "
         + "sales_count_last_24_hours = IF(incoming.has_changed = 1, incoming.sales_count_last_24_hours, COALESCE(marketplace_listing_summaries.sales_count_last_24_hours, incoming.sales_count_last_24_hours)), "
         + "listing_url = IF(incoming.has_changed = 1, incoming.listing_url, marketplace_listing_summaries.listing_url), "

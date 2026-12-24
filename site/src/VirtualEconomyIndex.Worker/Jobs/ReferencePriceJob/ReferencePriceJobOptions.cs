@@ -39,6 +39,16 @@ public sealed class ReferencePriceJobOptions
     [Range(1, 1000)]
     public int? RemoveOwnPricesAbovePercent { get; set; }
 
+    /// <summary><c>ReferencePrice:SalePrices</c>: by game slug, when sales take the place of offers. A game that is not named has the price of its offers.</summary>
+    public Dictionary<string, SalePriceRuleOptions> SalePrices { get; init; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// <c>ReferencePrice:RemoveOwnPricesOffSalesPercent</c>: when <see cref="SalePrices"/> first applies, our own earlier prices of an item whose
+    /// price it changes by more than this are copied and removed once, so that the correction is no jump in a graph or a list. Empty: they stay.
+    /// </summary>
+    [Range(1, 1000)]
+    public int? RemoveOwnPricesOffSalesPercent { get; set; }
+
     /// <summary>
     /// <c>ReferencePrice:GamesComparedWithDailyClose</c>: slugs of games with exchanges of their own whose prices are the offers of single
     /// players, read from one offer at a time. One absurd offer can stand alone there, so a lone ask is compared with the last daily close

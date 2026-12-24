@@ -64,6 +64,35 @@ internal static class UniversalisResponseParser
         return prices;
     }
 
+    /// <summary>The middle price per unit of the latest sales, for each item and quality with at least <paramref name="minimumSales"/> of them.</summary>
+    public static async Task<IReadOnlyDictionary<UniversalisItemKey, decimal>> ParseLatestSalesAsync(Stream body, int minimumSales, CancellationToken cancellationToken)
+    {
+        using JsonDocument document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
+        Dictionary<UniversalisItemKey, decimal> medians = [];
+        if (Child(document.RootElement, "items") is not { ValueKind: JsonValueKind.Object } items)
+        {
+            return medians;
+        }
+
+        foreach (JsonProperty item in items.EnumerateObject())
+        {
+            if (!UniversalisItemKey.TryParse(item.Name, out UniversalisItemKey key) || Child(item.Value, "recentHistory") is not { ValueKind: JsonValueKind.Array } sales)
+            {
+                continue;
+            }
+
+            foreach (IGrouping<bool, decimal> quality in sales.EnumerateArray()
+                .Where(sale => ReadNumber(sale, "pricePerUnit") > 0m)
+                .GroupBy(sale => Child(sale, "hq") is { ValueKind: JsonValueKind.True }, sale => ReadNumber(sale, "pricePerUnit")!.Value)
+                .Where(quality => quality.Count() >= minimumSales))
+            {
+                medians[new UniversalisItemKey(key.ItemIdentifier, quality.Key)] = Median([.. quality]);
+            }
+        }
+
+        return medians;
+    }
+
     /// <summary>
     /// The sales of every finished day by item and quality: the median price per unit, which one absurd sale does not move, and the
     /// units sold. A response for one item has no list around it.
@@ -119,14 +148,14 @@ internal static class UniversalisResponseParser
                 .Select(day => new SourceDailyPoint(
                     day.Key,
                     "MedianSale",
-                    Median(day.Value),
+                    Median([.. day.Value.Select(sale => sale.Price)]),
                     currencyCode,
                     (int)Math.Min(day.Value.Sum(sale => sale.Quantity), int.MaxValue)))]);
     }
 
-    private static decimal Median(List<(decimal Price, decimal Quantity)> sales)
+    private static decimal Median(List<decimal> prices)
     {
-        List<decimal> prices = [.. sales.Select(sale => sale.Price).Order()];
+        prices.Sort();
         int middle = prices.Count / 2;
         return prices.Count % 2 == 1 ? prices[middle] : (prices[middle - 1] + prices[middle]) / 2m;
     }

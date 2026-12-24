@@ -1,7 +1,7 @@
 ---
 title: "VEI FFXIV Treasure Map Index: methodology"
 slug: "ffxiv-treasure-maps"
-description: "How the VEI FFXIV Treasure Map Index works: one of each of seven treasure maps in Final Fantasy XIV, at the lowest offers on the market board."
+description: "How the VEI FFXIV Treasure Map Index works: one of each of seven treasure maps in Final Fantasy XIV, at what players lately paid on the market board."
 type: methodology
 status: published
 game: ffxiv

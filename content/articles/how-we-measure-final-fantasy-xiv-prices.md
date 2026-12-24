@@ -2,7 +2,7 @@
 title: "How we measure Final Fantasy XIV prices"
 working-title: ""
 slug: "how-we-measure-final-fantasy-xiv-prices"
-description: "Our Final Fantasy XIV prices are the lowest offers in four data centers, collected by players through Universalis and shown in gil, never in dollars."
+description: "Our Final Fantasy XIV prices are what players paid in four data centers, collected by players through Universalis and shown in gil, never in dollars."
 type: article
 status: draft
 game: ffxiv
@@ -13,8 +13,8 @@ published:
 updated: 
 machine-assisted: true
 takeaways:
-  - "Prices are offers on the market board in four data centers, one in each region."
-  - "Players collect them through Universalis. A price that nobody has seen for 72 hours is left out."
+  - "Prices are what players lately paid in four data centers, one in each region."
+  - "Players collect them through Universalis. An offer that nobody has seen for 72 hours is left out."
   - "Everything is shown in gil, before the 5 percent that a buyer pays on top."
 related-tools: []
 related-items: [general-purpose-jet-black-dye]
@@ -30,15 +30,15 @@ sources:
 disclosure: none
 ---
 
-Every Final Fantasy XIV price here is an offer on the market board, in gil. We take the lowest offer in four data centers, one for each region, and show the middle of them. We read them every two hours.
+Every Final Fantasy XIV price here is what players lately paid on the market board, in gil. We take the middle of the latest sales in four data centers, one for each region, and show the middle of them. The lowest offer in each data center stands below it. We read them every two hours.
 
 {{items:most-expensive:dyes:3}}
 
 | Question | Answer |
 |---|---|
 | Source | [Universalis](https://universalis.app/), where thousands of players share what they see on the board. Thank you to them |
-| Data centers | Aether, Light, Mana and Materia, the lowest offer on any of their Worlds |
-| Oldest price we show | 72 hours |
+| Data centers | Aether, Light, Mana and Materia, the latest sales and the lowest offer on any of their Worlds |
+| Oldest offer we show | 72 hours |
 | Quality | Normal first, [high quality](/glossary/high-quality-item/) with its own price |
 | Tax | Not included. A buyer pays [5 percent more](/glossary/market-board-tax/) |
 | History | Our own closing prices. Before we began, sales on Light up to 90 days back, adjusted to our first price |
@@ -47,7 +47,7 @@ Every Final Fantasy XIV price here is an offer on the market board, in gil. We t
 ## When should you be careful?
 
 - **An offer is not a sale.** Somebody can ask 50 million for a loaf of bread. Compare with the graph.
-- **Bought-out items** jump at once. A price more than twice the last daily close, or less than half of it, is not used right away.
+- **Items hardly anyone sells** have few sales, and the last ones may be weeks old.
 - **Quiet data centers** such as Materia have older prices.
 
 If the source stops, we stop showing its prices as current after 6 hours.

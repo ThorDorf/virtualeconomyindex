@@ -43,6 +43,9 @@
     }
   },
   "ReferencePrice": {
+    "SalePrices": {
+      "eve": { "OffersCountUpToTimesSales": 1.5, "SaleDays": 8 }
+    },
     "ChangeRules": {
       "eve": { "MinimumTradedDays": 20, "MinimumMarketplaces": 1, "MaximumChangePercent": 200 }
     }

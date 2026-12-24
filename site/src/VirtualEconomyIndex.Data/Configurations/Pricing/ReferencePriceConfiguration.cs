@@ -16,6 +16,7 @@ internal sealed class ReferencePriceConfiguration : IEntityTypeConfiguration<Ref
 
         builder.Property(referencePrice => referencePrice.VariantIdentifier).ValueGeneratedNever();
         builder.Property(referencePrice => referencePrice.Price).HasPrecision(18, 4);
+        builder.Property(referencePrice => referencePrice.IsFromSales).HasDefaultValue(false);
         builder.Property(referencePrice => referencePrice.LowestPrice).HasPrecision(18, 4);
         builder.Property(referencePrice => referencePrice.HighestPrice).HasPrecision(18, 4);
         builder.Property(referencePrice => referencePrice.MarketplaceCount).HasColumnType("tinyint");

@@ -12,6 +12,7 @@
     "TwoAskFactor": 3.0,
     "MarketplacesWithSharedOffers": [ "market-csgo", "waxpeer", "white-market" ],
     "RemoveOwnPricesAbovePercent": 50,
+    "RemoveOwnPricesOffSalesPercent": 20,
     "FullRecalculationMinutes": 30,
     "BatchSize": 1000
   },
