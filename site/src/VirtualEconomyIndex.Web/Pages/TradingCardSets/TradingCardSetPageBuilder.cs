@@ -20,6 +20,7 @@ public sealed class TradingCardSetPageBuilder(
     ITradingCardSetStore store,
     IItemListQuery query,
     IItemPictureColour pictureColour,
+    IItemImageUrlProvider imageUrls,
     IDisplayFormatter formatter,
     IOptions<TradingCardSetOptions> options,
     IOptions<ItemListOptions> listOptions,
@@ -29,6 +30,9 @@ public sealed class TradingCardSetPageBuilder(
     public const string NumberOrder = "number";
     private const string CardsEnding = " Cards";
     private const string NoFollow = "nofollow";
+
+    /// <summary>The picture size for a browser that does not choose one itself.</summary>
+    private const int PictureSize = 256;
 
     private static readonly ItemListFilter NoFilter = new(null, null, null);
 
@@ -139,22 +143,16 @@ public sealed class TradingCardSetPageBuilder(
         HueOf(set.TopProductIdentifier),
         PictureOf(set.TopProductIdentifier));
 
-    private int? HueOf(int productIdentifier) => pictureColour.GetHueStep(AddressOf(productIdentifier, options.Value.PictureWidths.MaxBy(size => size.Value).Key));
+    private int? HueOf(int productIdentifier) => pictureColour.GetHueStep(AddressOf(productIdentifier));
 
     /// <summary>The picture, or null when the source has none.</summary>
     private TradingCardPicture? PictureOf(int productIdentifier)
     {
-        if (options.Value.ProductsWithoutPicture.Contains(productIdentifier))
-        {
-            return null;
-        }
-
-        var sizes = options.Value.PictureWidths.OrderBy(size => size.Value).ToList();
-        return new TradingCardPicture(
-            AddressOf(productIdentifier, sizes[sizes.Count / 2].Key),
-            string.Join(", ", sizes.Select(size => string.Create(CultureInfo.InvariantCulture, $"{AddressOf(productIdentifier, size.Key)} {size.Value}w"))));
+        var address = AddressOf(productIdentifier);
+        return imageUrls.GetUrl(address, PictureSize) is { } url && imageUrls.GetTradingCardSourceSet(address) is { } sourceSet
+            ? new TradingCardPicture(url, sourceSet)
+            : null;
     }
 
-    private string AddressOf(int productIdentifier, string sizeName) =>
-        string.Format(CultureInfo.InvariantCulture, options.Value.PictureAddress, productIdentifier, sizeName);
+    private string AddressOf(int productIdentifier) => string.Format(CultureInfo.InvariantCulture, options.Value.PictureAddress, productIdentifier);
 }

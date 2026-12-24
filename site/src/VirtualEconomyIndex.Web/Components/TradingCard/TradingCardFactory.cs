@@ -45,6 +45,10 @@ public sealed class TradingCardFactory(IOptions<TradingCardOptions> options, IIt
         return new TradingCardContent(name, edition, facts.Number, facts.SetName, dailyCloses, LookOf(facts, game), url);
     }
 
+    /// <summary>The colours of a card that names itself in its attributes, also when it has no picture; null for any other item.</summary>
+    public TradingCardLook? LookOf(string gameSlug, string? attributesJson) =>
+        options.Value.Games.TryGetValue(gameSlug, out var game) && Read(attributesJson) is { CardName: not null } facts ? LookOf(facts, game) : null;
+
     /// <summary>"Umbreon VMAX (Alternate Art Secret)" is the name and, below it, the edition.</summary>
     internal static (string Name, string? Edition) SplitName(string fullName)
     {
@@ -55,7 +59,7 @@ public sealed class TradingCardFactory(IOptions<TradingCardOptions> options, IIt
     }
 
     private TradingCardPicture? PictureOf(string? imageSourceUrl) =>
-        imageUrls.GetUrl(imageSourceUrl, PictureSize) is { } url && imageUrls.GetCardSourceSet(imageSourceUrl) is { } sourceSet
+        imageUrls.GetUrl(imageSourceUrl, PictureSize) is { } url && imageUrls.GetTradingCardSourceSet(imageSourceUrl) is { } sourceSet
             ? new TradingCardPicture(url, sourceSet)
             : null;
 

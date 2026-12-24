@@ -65,6 +65,7 @@
 }
 
 .statistic-tile__value {
+  white-space: normal;
   font-size: var(--text-heading-3);
   line-height: var(--text-heading-3--line-height);
   font-weight: 600;

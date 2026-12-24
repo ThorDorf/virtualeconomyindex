@@ -34,7 +34,7 @@ public sealed class TradingCardListsSection(
             }
 
             var cards = list.Cards
-                .Select(item => (Item: item, Card: tradingCards.Create(gameSlug, item.AttributesJson, [])))
+                .Select(item => (Item: item, Card: tradingCards.Create(gameSlug, item.AttributesJson, [], itemName: item.Name, imageSourceUrl: item.ImageSourceUrl)))
                 .Where(entry => entry.Card is not null)
                 .Take(FanCardCount)
                 .ToList();

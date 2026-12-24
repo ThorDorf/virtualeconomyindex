@@ -32,6 +32,10 @@ public sealed class ItemImageOptions
     [Required]
     public string ScryfallExtension { get; set; } = string.Empty;
 
+    /// <summary>The pictures of the card games whose cards come from TCGplayer.</summary>
+    [Required]
+    public ProductPictureOptions ProductPictures { get; set; } = new();
+
     /// <summary>The beginnings of picture addresses that are shown as they are stored, in one file for every size. Their hosts are in <c>Security:ImageSources</c> too.</summary>
     public List<string> WholePictureBaseUrls { get; } = [];
 

@@ -36,6 +36,11 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
             return options.ScryfallSizeNames.TryGetValue(widthPixels, out var sizeName) ? CardUrl(imageKey, sizeName) : null;
         }
 
+        if (ProductOf(imageKey) is { } product)
+        {
+            return options.ProductPictures.SizeNames.TryGetValue(widthPixels, out var sizeName) ? ProductUrl(product, sizeName) : null;
+        }
+
         if (StoredPictureFolder(imageKey) is { } folder)
         {
             return sizes.Contains(widthPixels) ? $"{StoredPictureModule.BasePath}{folder}/{imageKey[options.StoredPictures[folder].Length..]}.gif" : null;
@@ -79,6 +84,15 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
                 .OrderBy(size => size.Value)
                 .Select(size => string.Create(CultureInfo.InvariantCulture, $"{CardUrl(imageKey, size.Key)} {size.Value}w")));
 
+    public string? GetTradingCardSourceSet(string? imageKey) =>
+        imageKey is null || options.Mode == ItemImageMode.Placeholder || ProductOf(imageKey) is not { } product
+            ? GetCardSourceSet(imageKey)
+            : HasProductPicture(product)
+                ? string.Join(", ", options.ProductPictures.CardWidths
+                    .OrderBy(size => size.Value)
+                    .Select(size => string.Create(CultureInfo.InvariantCulture, $"{ProductUrl(product, size.Key)} {size.Value}w")))
+                : null;
+
     public bool IsPixelPicture(string? imageKey) => imageKey is not null && StoredPictureFolder(imageKey) is not null;
 
     public bool IsSmallPicture(string? imageKey) => imageKey is not null
@@ -90,6 +104,27 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
         options.StoredPictures.FirstOrDefault(stored => imageKey.StartsWith(stored.Value, StringComparison.Ordinal)).Key;
 
     private bool IsCard(string imageKey) => options.ScryfallBaseUrl.Length > 0 && imageKey.StartsWith(options.ScryfallBaseUrl, StringComparison.Ordinal);
+
+    /// <summary>The number of the product in an address at TCGplayer, or null for any other address.</summary>
+    private int? ProductOf(string imageKey)
+    {
+        var baseUrl = options.ProductPictures.BaseUrl;
+        if (!imageKey.StartsWith(baseUrl, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var name = imageKey.AsSpan(baseUrl.Length);
+        var end = name.IndexOf('_');
+        return end > 0 && int.TryParse(name[..end], NumberStyles.None, CultureInfo.InvariantCulture, out var product) ? product : null;
+    }
+
+    private bool HasProductPicture(int product) => !options.ProductPictures.ProductsWithoutPicture.Contains(product);
+
+    /// <summary>The address of the picture in a size, or null when the source has none.</summary>
+    private string? ProductUrl(int product, string sizeName) => HasProductPicture(product)
+        ? string.Create(CultureInfo.InvariantCulture, $"{options.ProductPictures.BaseUrl}{product}_in_{sizeName}.jpg")
+        : null;
 
     /// <summary>The stored address is {host}/{size}/front/7/1/{identifier}.jpg.</summary>
     private string CardUrl(string imageKey, string sizeName)
