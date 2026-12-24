@@ -20,6 +20,20 @@
       "https://images.pokemontcg.io",
       "https://tcgplayer-cdn.tcgplayer.com"
     ],
+    "Frames": {
+      "Paths": [
+        "/play/this-or-that/",
+        "/play/one-price-is-a-lie/",
+        "/osrs/live/"
+      ],
+      "Ancestors": [
+        "https://boredbutton.com",
+        "https://www.boredbutton.com",
+        "https://viralwalk.com",
+        "https://www.viralwalk.com",
+        "https://cloudhiker.net"
+      ]
+    },
     "ContentSecurityPolicy": {
       "ScriptHashes": [
         "sha256-20Mc+H5vN1O6AlnF3crFNL4d7k3yyKiksT5Na2hV/tc="
