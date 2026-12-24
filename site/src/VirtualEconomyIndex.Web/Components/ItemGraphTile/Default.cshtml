@@ -32,7 +32,7 @@
     }
     else
     {
-        <span class="item-graph-tile__price numeric">@Model.PriceText</span>
+        <span class="item-graph-tile__price@(Model.PriceText.Length > 12 ? " item-graph-tile__price--long" : null) numeric">@Model.PriceText</span>
         @if (Model.ChangeText is not null)
         {
             <span class="numeric">@Model.ChangeText</span>
