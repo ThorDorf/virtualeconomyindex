@@ -23,10 +23,19 @@ curl https://virtualeconomyindex.com/api/v1/games/cs2/items/kilowatt-case
     "variants": [{
       "slug": "standard",
       "name": "Standard",
-      "referencePrice": { "amount": 0.08, "calculatedAtUtc": "2026-12-24T11:06:21Z", "isCurrent": true, "marketplaceCount": 4 }
+      "referencePrice": {
+        "amount": 0.08,
+        "calculatedAtUtc": "2026-12-24T11:06:21Z",
+        "isCurrent": true,
+        "marketplaceCount": 4
+      }
     }]
   },
-  "meta": { "generatedAtUtc": "2026-12-24T11:10:05.5361293Z", "attribution": "Data: virtualeconomyindex.com", "currencyCode": "USD" }
+  "meta": {
+    "generatedAtUtc": "2026-12-24T11:10:05.5361293Z",
+    "attribution": "Data: virtualeconomyindex.com",
+    "currencyCode": "USD"
+  }
 }
 ```
 
