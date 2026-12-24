@@ -23,4 +23,5 @@
   <data name="PageTitleOfCollection" xml:space="preserve"><value>{0} Card List: {1} Cards With Prices</value></data>
   <data name="PageDescriptionOfCollection" xml:space="preserve"><value>Pokémon {0}: {1} cards with pictures and prices, {2} together, from {3} at {4} to the cheapest.</value></data>
   <data name="PageDescription" xml:space="preserve"><value>The complete Pokémon {0} set costs {2} today. See all {1} cards with pictures and prices, from {3} at {4} to the cheapest.</value></data>
+  <data name="ShareCardTitle" xml:space="preserve"><value>{0}: all {1} cards for {2}</value></data>
 </root>

@@ -11,7 +11,9 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.ItemLists.List;
+using VirtualEconomyIndex.Web.Seo.Metadata;
 
 namespace VirtualEconomyIndex.Web.Pages.TradingCardSets;
 
@@ -93,6 +95,12 @@ public sealed class TradingCardSetPageBuilder(
             CategoryPath = categoryPath,
             ListHeading = text[isComplete ? "AllCards" : "CardCount", cards.Count].Value,
             Title = text[hasAllPrices ? "PageTitle" : "PageTitleOfCollection", listName, prices.Count].Value,
+            ShareCard = new PageShareCard(
+                hasAllPrices ? text["ShareCardTitle", listName, cards.Count, formatter.FormatCardPrice(total)].Value : text["Heading", listName].Value,
+                byPrice
+                    .Where(entry => PictureOf(entry.Card.ProductIdentifier) is not null)
+                    .Take(PageShareCard.DefaultTileCount * 2)
+                    .Select(entry => formatter.Priced(AddressOf(entry.Card.ProductIdentifier, options.Value.PictureWidths.MaxBy(size => size.Value).Key), entry.Card.Price))),
             Description = text[hasAllPrices ? "PageDescription" : "PageDescriptionOfCollection", set.Name, prices.Count, formatter.FormatPrice(total), byPrice[0].Card.Name, formatter.FormatPrice(prices[0])].Value,
         };
     }

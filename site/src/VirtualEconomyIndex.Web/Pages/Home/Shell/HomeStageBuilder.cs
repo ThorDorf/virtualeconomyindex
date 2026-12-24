@@ -6,6 +6,7 @@ using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Components.PriceTape;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 
 namespace VirtualEconomyIndex.Web.Pages.Home.Shell;
@@ -117,7 +118,10 @@ public sealed class HomeStageBuilder(
             formatter.FormatPrice(showpiece.Price, showpiece.CurrencyCode),
             weekAgo > 0m ? (showpiece.Price - weekAgo) / weekAgo * 100m : null,
             moved ? [.. days.Select(price => (int)Math.Round((price - lowest) / (highest - lowest) * 100m))] : [],
-            moved ? [.. days.Select(price => formatter.FormatPrice(price, showpiece.CurrencyCode))] : []);
+            moved ? [.. days.Select(price => formatter.FormatPrice(price, showpiece.CurrencyCode))] : [])
+        {
+            CardPriceText = formatter.FormatCardPrice(showpiece.Price, showpiece.CurrencyCode),
+        };
     }
 
     /// <summary>One price for every day: a day without a close keeps the price of the day before.</summary>

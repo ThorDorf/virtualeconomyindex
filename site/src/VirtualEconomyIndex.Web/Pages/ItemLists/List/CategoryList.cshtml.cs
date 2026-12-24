@@ -33,6 +33,7 @@ public sealed class CategoryListModel(ItemListPageServices services, TradingCard
         if (CardSet is not null)
         {
             Metadata.Title = services.Patterns.FinishHandWrittenTitle(CardSet.Title);
+            Metadata.OpenGraph.Card = CardSet.ShareCard;
             Metadata.Description = CardSet.Description;
         }
 

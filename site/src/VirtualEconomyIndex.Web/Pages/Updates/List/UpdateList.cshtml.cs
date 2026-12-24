@@ -81,6 +81,7 @@ public sealed class UpdateListModel(
         }
 
         Stage = await BuildStageAsync(heading, cancellationToken);
+        Metadata.OpenGraph.Card = new PageShareCard(heading, Updates.Select(update => new PageShareCardTile(update.Content.ImageKey)));
         return Page();
     }
 

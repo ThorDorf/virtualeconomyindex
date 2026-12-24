@@ -72,6 +72,7 @@ public sealed class ToolsHubModel(ToolPageContext context, AnsweredToolCards ans
             Lead: text["Purpose"].Value,
             Tint: Cards.FirstOrDefault(card => card.Tint is not null)?.Tint,
             Trail: Trail);
+        Metadata.OpenGraph.Card = new PageShareCard(Stage.Name, Cards.Select(card => new PageShareCardTile(card.ImageKey)));
         return Page();
     }
 }

@@ -65,6 +65,7 @@ public sealed class MarketsModel(
             new BreadcrumbEntry(text["LinkText"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+        Metadata.OpenGraph.Card = new PageShareCard(text["Heading"].Value, (Gaps?.Trades ?? []).Concat(Gaps?.Differences ?? []).Select(gap => new PageShareCardTile(gap.ImageKey, gap.Gap)));
         return Page();
     }
 

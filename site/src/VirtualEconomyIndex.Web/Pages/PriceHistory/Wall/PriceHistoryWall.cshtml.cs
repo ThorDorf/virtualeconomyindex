@@ -84,6 +84,7 @@ public sealed class PriceHistoryWallModel(
             new BreadcrumbEntry(text["LinkText"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+        Metadata.OpenGraph.Card = new PageShareCard(text["Wall.Heading"].Value, Ahead.Select(result => new PageShareCardTile(result.Item.PictureKey, PriceHistoryFormat.Change(result.Factor))));
         return Page();
     }
 

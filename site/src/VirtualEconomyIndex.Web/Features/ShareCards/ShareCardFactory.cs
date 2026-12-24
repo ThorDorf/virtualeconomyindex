@@ -6,6 +6,7 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.ShareCard;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Features.ImportedHistory;
@@ -15,6 +16,7 @@ using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 using VirtualEconomyIndex.Web.Pages.Play.OnePriceIsALie;
 using VirtualEconomyIndex.Web.Pages.Play.ThisOrThat;
 using VirtualEconomyIndex.Web.Pages.Play.TradeOffer;
+using VirtualEconomyIndex.Web.Seo.Metadata;
 
 namespace VirtualEconomyIndex.Web.Features.ShareCards;
 
@@ -33,6 +35,7 @@ public sealed class ShareCardFactory(
     IndexChartDataFactory indexChartDataFactory,
     IndexPageBodyBuilder indexPageBodyBuilder,
     IItemPictureColour pictureColour,
+    ShareCardPictureReader pictureReader,
     ImportedHistoryRules importedHistory,
     IDisplayFormatter formatter,
     IStringLocalizer<ShareCardFactory> text,
@@ -181,6 +184,41 @@ public sealed class ShareCardFactory(
                 TradeOfferHueStep,
                 marks);
 
+    /// <summary>The panels of the card of a page, or null when none of the pictures can be read.</summary>
+    public async Task<IReadOnlyList<ShareCardPanel>?> ForPageAsync(PageShareCard card, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(card);
+        var panels = new List<ShareCardPanel>(card.TileCount);
+
+        // One after the other: a server with little memory holds one unpacked picture at a time.
+        foreach (var tile in card.Tiles)
+        {
+            if (await pictureReader.ReadAsync(tile.ImageKey, ItemShareCardSvgRenderer.PictureSide, cancellationToken) is not { } picture)
+            {
+                continue;
+            }
+
+            var hue = pictureColour.GetHueStep(tile.ImageKey) ?? 0;
+            panels.Add(new ShareCardPanel(picture, tile.Caption, tile.HasRisen, panels.Count == 0 ? hue : ApartFrom(panels[^1].HueStep, hue)));
+            if (panels.Count == card.TileCount)
+            {
+                break;
+            }
+        }
+
+        return panels.Count == 0 ? null : panels;
+    }
+
+    /// <summary>The hue moved on until two panels side by side never look alike.</summary>
+    private static int ApartFrom(int neighbour, int hue)
+    {
+        const int SmallestDistance = 2;
+        var distance = (hue - neighbour + ItemTintColour.HueCount) % ItemTintColour.HueCount;
+        return distance < SmallestDistance ? (neighbour + SmallestDistance) % ItemTintColour.HueCount
+            : distance > ItemTintColour.HueCount - SmallestDistance ? (neighbour - SmallestDistance + ItemTintColour.HueCount) % ItemTintColour.HueCount
+            : hue;
+    }
+
     private async Task<ShareCardModel> ForVariantAsync(
         string gameSlug,
         string name,
@@ -194,7 +232,7 @@ public sealed class ShareCardFactory(
     {
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var history = await priceHistoryQuery.GetAsync(variantIdentifier, null, now.Date.AddDays(-HistoryDays), now, PriceHistoryGranularity.Daily, cancellationToken);
-        return Create(
+        var card = Create(
             name,
             formatter.FormatPrice(price),
             changePercent,
@@ -202,6 +240,7 @@ public sealed class ShareCardFactory(
             observedAtUtc,
             string.IsNullOrWhiteSpace(label) ? text["PriceNote"].Value : text["PriceNoteWithLabel", label].Value,
             pictureColour.GetHueStep(imageSourceUrl));
+        return card with { Picture = await pictureReader.ReadAsync(imageSourceUrl, ItemShareCardSvgRenderer.PictureSide, cancellationToken) };
     }
 
     private ShareCardModel Create(

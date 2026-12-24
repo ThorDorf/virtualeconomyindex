@@ -13,10 +13,21 @@ internal sealed class SkiaSvgRasteriser(IOptions<ShareCardOptions> options) : IS
 {
     private const int PngQuality = 100;
 
+    /// <summary>No visible loss at the edges of an object on one flat colour.</summary>
+    private const int JpegQuality = 88;
+
     private readonly SemaphoreSlim turns = new(options.Value.MaximumConcurrentRenders);
     private readonly Lazy<InterTypefaceProvider> typefaces = new();
 
-    public async Task<byte[]> RenderPngAsync(string svgDocument, int widthPixels, int heightPixels, CancellationToken cancellationToken)
+    public Task<byte[]> RenderPngAsync(string svgDocument, int widthPixels, int heightPixels, CancellationToken cancellationToken) =>
+        RenderAsync(svgDocument, widthPixels, heightPixels, SKEncodedImageFormat.Png, PngQuality, cancellationToken);
+
+    public Task<byte[]> RenderJpegAsync(string svgDocument, int widthPixels, int heightPixels, CancellationToken cancellationToken) =>
+        RenderAsync(svgDocument, widthPixels, heightPixels, SKEncodedImageFormat.Jpeg, JpegQuality, cancellationToken);
+
+    public void Dispose() => turns.Dispose();
+
+    private async Task<byte[]> RenderAsync(string svgDocument, int widthPixels, int heightPixels, SKEncodedImageFormat format, int quality, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrEmpty(svgDocument);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(widthPixels);
@@ -29,7 +40,7 @@ internal sealed class SkiaSvgRasteriser(IOptions<ShareCardOptions> options) : IS
 
         try
         {
-            return Render(svgDocument, widthPixels, heightPixels);
+            return Render(svgDocument, widthPixels, heightPixels, format, quality);
         }
         finally
         {
@@ -37,9 +48,7 @@ internal sealed class SkiaSvgRasteriser(IOptions<ShareCardOptions> options) : IS
         }
     }
 
-    public void Dispose() => turns.Dispose();
-
-    private byte[] Render(string svgDocument, int widthPixels, int heightPixels)
+    private byte[] Render(string svgDocument, int widthPixels, int heightPixels, SKEncodedImageFormat format, int quality)
     {
         using var svg = new SKSvg();
         svg.Settings.TypefaceProviders = [typefaces.Value];
@@ -66,7 +75,7 @@ internal sealed class SkiaSvgRasteriser(IOptions<ShareCardOptions> options) : IS
             canvas.DrawPicture(picture);
         }
 
-        using var data = bitmap.Encode(SKEncodedImageFormat.Png, PngQuality);
+        using var data = bitmap.Encode(format, quality);
         return data.ToArray();
     }
 }

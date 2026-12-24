@@ -5,6 +5,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.PriceHistory.Analysis;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -22,6 +24,7 @@ public sealed class PriceHistoryDetailModel(
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IItemPictureColour pictureColour,
+    IDisplayFormatter formatter,
     IStringLocalizer<PriceHistoryTexts> text) : PublicPageModel
 {
     public const string UnitQueryName = "in";
@@ -140,6 +143,7 @@ public sealed class PriceHistoryDetailModel(
         FirstWeek = Period.FirstWeek(Series.FirstWeek, Series.LastWeek)!.Value;
         Updates = PriceHistoryCalculator.Updates(Series, settings);
         SetMetadata(snapshot);
+        Metadata.OpenGraph.Card = new PageShareCard(Name, Pictures.Select(item => formatter.Priced(item.PictureKey, (decimal)item.Prices.Last)));
         return Page();
     }
 

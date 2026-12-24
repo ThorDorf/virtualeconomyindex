@@ -11,4 +11,10 @@ public static class ShareCardPaths
     public const string OnePriceIsALieRoute = "/images/share-cards/one-price-is-a-lie/{result}.png";
     public const string TradeOfferRoute = "/images/share-cards/trade-offer/{result}.png";
     public const string IndexRoute = "/images/share-cards/indexes/{indexSlug}.png";
+
+    /// <summary>The card of a page that shows items: the path of the page between the two, or <see cref="HomeName"/> for the front page.</summary>
+    public const string PagePrefix = "/images/share-cards/pages/";
+    public const string PageEnding = ".jpg";
+    public const string HomeName = "home";
+    public const string PageRoute = PagePrefix + "{**page}";
 }

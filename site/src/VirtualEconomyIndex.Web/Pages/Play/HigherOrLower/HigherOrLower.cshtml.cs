@@ -232,6 +232,11 @@ public sealed class HigherOrLowerModel(
             })];
         }
 
+        // Both prices of the first question of a round: the second one is what the player guesses.
+        Metadata.OpenGraph.Card = Progress is null ? null : new PageShareCard(
+            text["ShareCardTitle"].Value,
+            Progress.Items.Take(2).Select((item, position) => new PageShareCardTile(item.ImageSourceUrl, position == 0 ? displayFormatter.FormatCardPrice(item.ClosePrice) : "?")),
+            2);
         FillMetadata(isStart, shortName, gameName);
         return Page();
     }

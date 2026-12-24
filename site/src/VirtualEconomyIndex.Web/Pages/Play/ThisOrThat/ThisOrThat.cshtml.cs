@@ -153,6 +153,10 @@ public sealed class ThisOrThatModel(
             NextRoundPath = await rounds.GetNextAsync(Round, cancellationToken) is { } next ? $"{PagePath}?{RoundParameter}={next}" : null;
         }
 
+        Metadata.OpenGraph.Card = Questions.Count == 0 ? null : new PageShareCard(
+            text["Name"].Value,
+            [new PageShareCardTile(Questions[0].First.Item.ImageSourceUrl), new PageShareCardTile(Questions[0].Second.Item.ImageSourceUrl)],
+            2);
         FillMetadata(isStart);
         return Page();
     }

@@ -14,6 +14,7 @@ using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.TradingCardBinder;
 using VirtualEconomyIndex.Web.Components.TradingCardFan;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -107,6 +108,7 @@ public sealed class TradingCardListModel(
         }
 
         Stage = BuildStage(gameSlug, listSlug, heading, text[listSlug + ".Introduction", values].Value, updatedAt, cards[0].Item, [.. cards.Select(entry => entry.Card!)]);
+        Metadata.OpenGraph.Card = new PageShareCard(heading, cards.Select(entry => formatter.Priced(entry.Item.ImageSourceUrl, entry.Item.ReferencePrice!.Amount)));
         return Page();
     }
 

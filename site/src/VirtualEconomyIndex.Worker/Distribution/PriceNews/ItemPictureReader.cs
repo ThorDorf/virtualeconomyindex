@@ -35,11 +35,16 @@ internal sealed class ItemPictureReader(IHttpClientFactory clients) : IItemPictu
             return null;
         }
 
-        using var picture = SKBitmap.Decode(bytes);
-        return picture is null ? null : CutOut(picture, side, hasPixels);
+        return Read(bytes, side, hasPixels ? LargestPixelStep : null);
     }
 
-    private static ItemPicture? CutOut(SKBitmap picture, int side, bool hasPixels)
+    public ItemPicture? Read(byte[] picture, int side, int? largestPixelStep)
+    {
+        using var bitmap = SKBitmap.Decode(picture);
+        return bitmap is null ? null : CutOut(bitmap, side, largestPixelStep);
+    }
+
+    private static ItemPicture? CutOut(SKBitmap picture, int side, int? largestPixelStep)
     {
         var (left, top, right, bottom) = (picture.Width, picture.Height, -1, -1);
         for (var y = 0; y < picture.Height; y++)
@@ -61,9 +66,9 @@ internal sealed class ItemPictureReader(IHttpClientFactory clients) : IItemPictu
         using var part = new SKBitmap();
         picture.ExtractSubset(part, new SKRectI(left, top, right + 1, bottom + 1));
         var scale = (double)side / Math.Max(part.Width, part.Height);
-        scale = hasPixels ? Math.Clamp(Math.Floor(scale), 1, LargestPixelStep) : scale;
+        scale = largestPixelStep is { } largest ? Math.Clamp(Math.Floor(scale), 1, largest) : scale;
         var size = new SKImageInfo((int)(part.Width * scale), (int)(part.Height * scale));
-        using var enlarged = part.Resize(size, hasPixels ? new SKSamplingOptions(SKFilterMode.Nearest) : new SKSamplingOptions(SKCubicResampler.Mitchell));
+        using var enlarged = part.Resize(size, largestPixelStep is not null ? new SKSamplingOptions(SKFilterMode.Nearest) : new SKSamplingOptions(SKCubicResampler.Mitchell));
         using var encoded = enlarged.Encode(SKEncodedImageFormat.Png, 100);
         return new ItemPicture("data:image/png;base64," + Convert.ToBase64String(encoded.AsSpan()), size.Width, size.Height);
     }

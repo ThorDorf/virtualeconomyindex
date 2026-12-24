@@ -126,6 +126,7 @@ public sealed class AllItemsModel(
             Metadata.StructuredData.Add(node);
         }
 
+        Metadata.OpenGraph.Card = new PageShareCard(TextOf("Heading"), Groups.SelectMany(group => group.Tiles).Select(tile => new PageShareCardTile(tile.ImageKey, tile.PriceUnit is null ? tile.PriceText : $"{tile.PriceText} {tile.PriceUnit}")));
         return Page();
     }
 }

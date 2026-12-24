@@ -5,6 +5,7 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 
 namespace VirtualEconomyIndex.Web.Pages.Games.Hub;
@@ -44,7 +45,7 @@ public sealed class GameHubItemReader(
                     ItemPageBodyBuilder.ItemPath(gameSlug, item.Slug),
                     item.ImageSourceUrl,
                     formatter.FormatPrice(item.ReferencePrice!.Amount),
-                    Believable(item.ChangePercent7Days)))
+                    Believable(item.ChangePercent7Days)) { CardPriceText = formatter.FormatCardPrice(item.ReferencePrice.Amount) })
                 .Where(item => item.Path != pathOnStage)
                 .Take(options.Value.KnownItemCount),
         ];
@@ -81,7 +82,7 @@ public sealed class GameHubItemReader(
                     row.ContainerUrlPath ?? ItemPageBodyBuilder.ItemPath(gameSlug, row.ItemSlug),
                     row.ImageSourceUrl,
                     formatter.FormatPrice(row.Price.Amount),
-                    row.ChangePercent)),
+                    row.ChangePercent) { CardPriceText = formatter.FormatCardPrice(row.Price.Amount) }),
         ];
     }
 

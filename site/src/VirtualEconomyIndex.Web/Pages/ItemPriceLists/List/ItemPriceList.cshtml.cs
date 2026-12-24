@@ -6,13 +6,14 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.Breadcrumb;
-using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemShowroom;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -152,6 +153,7 @@ public sealed class ItemPriceListModel(
             Showroom = await showroomBuilder.BuildAsync(gameSlug, new StageContent(string.Empty, Kind: View.Stage.Name, Trail: View.Stage.Trail, Choices: View.Stage.Choices, ChoicesLabel: View.Stage.ChoicesLabel), cancellationToken);
         }
 
+        Metadata.OpenGraph.Card = new PageShareCard(Heading, list.Rows.Select(row => formatter.Priced(row.ImageSourceUrl, row.Price)));
         return Page();
     }
 

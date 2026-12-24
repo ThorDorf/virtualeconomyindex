@@ -118,6 +118,7 @@ public sealed class StatisticsTopicModel(
             Metadata.StructuredData.Add(node);
         }
 
+        Metadata.OpenGraph.Card = new PageShareCard(frontMatter.Title, [new PageShareCardTile(Stage.ImageKey, Stage.Number)]);
         return Page();
     }
 
