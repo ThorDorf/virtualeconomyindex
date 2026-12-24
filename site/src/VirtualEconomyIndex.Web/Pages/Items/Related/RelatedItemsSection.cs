@@ -2,6 +2,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.TradingCard;
@@ -44,12 +45,33 @@ public sealed class RelatedItemsSection(
             BuildGroup(item, ItemPageRelatedItemGroup.MaterialOrProduct, "MaterialsAndProducts", text["MaterialsAndProductsHeading"].Value),
             BuildGroup(item, ItemPageRelatedItemGroup.SameCollection, "SameCollection", CollectionHeading(item)),
         };
+        var ladder = BuildLadder(context);
+        var shown = groups.OfType<RelatedItemsGroup>().SelectMany(group => group.Items).Select(entry => entry.Url)
+            .Concat(ladder?.Steps.Select(step => (string?)step.Url) ?? [])
+            .ToHashSet(StringComparer.Ordinal);
         return ValueTask.FromResult<object?>(new RelatedItemsModel(
             item.Game.Slug,
             text.ForGame("Heading", wording),
             text.ForGame("HeadingWithoutItems", wording),
             [.. groups.OfType<RelatedItemsGroup>()],
-            BuildLadder(context)));
+            ladder,
+            BuildMore(context, shown)));
+    }
+
+    /// <summary>The related items that are in no other part, as short links: pages that only their likes link to must not lose those links.</summary>
+    private List<ChoiceItem> BuildMore(ItemPageContext context, HashSet<string?> shown)
+    {
+        var item = context.Item;
+        var price = context.SelectedVariant?.ReferencePrice?.Amount;
+        return
+        [
+            .. Links(item, ItemPageRelatedItemGroup.SameKind, "SameKind")
+                .Concat(Links(item, ItemPageRelatedItemGroup.SimilarName, "SimilarNames"))
+                .Concat(Links(item, ItemPageRelatedItemGroup.SameCategory, "SameWeapon"))
+                .Concat(Links(item, ItemPageRelatedItemGroup.NearestPrice, "SamePriceBand", candidate => IsSimilarPrice(candidate, price)))
+                .Where(link => shown.Add(link.Entry.Path))
+                .Select(link => new ChoiceItem(link.Entry.Text, link.Entry.Path)),
+        ];
     }
 
     /// <summary>The nearest relation that has items: the same kind by the data of the game, the same category, a similar name, or at last a similar price.</summary>

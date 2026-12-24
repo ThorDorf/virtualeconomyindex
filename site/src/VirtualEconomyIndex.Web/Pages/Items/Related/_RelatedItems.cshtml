@@ -42,5 +42,9 @@
       <vc:item-grid items="@group.Items" heading="@group.Heading" heading-level="3" maximum-columns="4" />
     }
   }
+  @if (Model.More.Count > 0)
+  {
+    <div class="item-next__more"><vc:choice-control label="@Text["More"].Value" items="@Model.More" /></div>
+  }
   <partial name="~/Pages/Items/Surprise/_SurpriseMeLink.cshtml" model="Model.GameSlug" />
 </section>

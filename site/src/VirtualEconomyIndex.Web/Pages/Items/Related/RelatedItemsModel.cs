@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.TradingCardBinder;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
@@ -5,8 +6,8 @@ using VirtualEconomyIndex.Web.Seo.LinkModules;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.Related;
 
-/// <summary>The model of <c>_RelatedItems.cshtml</c>.</summary>
-public sealed record RelatedItemsModel(string GameSlug, string HeadingWithItems, string HeadingWithoutItems, IReadOnlyList<RelatedItemsGroup> Groups, RelatedItemsLadder? Ladder)
+/// <summary>The model of <c>_RelatedItems.cshtml</c>. <c>More</c> holds the related items that stand in no other part of the page, so that each stays linked.</summary>
+public sealed record RelatedItemsModel(string GameSlug, string HeadingWithItems, string HeadingWithoutItems, IReadOnlyList<RelatedItemsGroup> Groups, RelatedItemsLadder? Ladder, IReadOnlyList<ChoiceItem> More)
 {
     public string Heading => Ladder is null && Groups.Count == 0 ? HeadingWithoutItems : HeadingWithItems;
 

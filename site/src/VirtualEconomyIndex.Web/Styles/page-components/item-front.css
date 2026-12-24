@@ -18,13 +18,15 @@
 .item-front {
   --front-bleed: calc(50% - 50vw);
   --shelf-height: 9.5rem;
+  /* The question about cookies stands at the foot of the window on a first visit. The button ends above it, whether it is open or not, so nothing moves. */
+  --front-foot: 6.25rem;
 
   position: relative;
   isolation: isolate;
   container: item-front / inline-size;
   display: flex;
   flex-direction: column;
-  min-height: min(calc(100svh - 7.25rem), 50rem);
+  min-height: min(calc(100svh - 3.75rem - var(--front-foot)), 50rem);
 }
 
 .item-front__ground {
@@ -646,11 +648,18 @@
   }
 }
 
+@media (48rem <= width < 64rem) {
+  .item-front {
+    --front-foot: 14rem;
+  }
+}
+
 @media (width >= 64rem) {
   .item-front {
     --shelf-height: 14rem;
     --front-name: 2.25rem;
-    min-height: clamp(40rem, calc(100svh - 3.75rem), 58rem);
+    --front-foot: 5rem;
+    min-height: clamp(38rem, calc(100svh - 3.75rem - var(--front-foot)), 58rem);
   }
 
   .item-front--without-picture {
@@ -665,11 +674,38 @@
 /* A phone with the bars of its browser: picture and graph give way, so that the button still fits. */
 @media (width < 64rem) and (height < 46rem) {
   .item-front {
-    --shelf-height: 6.75rem;
+    --shelf-height: 6rem;
   }
 
   .item-front:has(.item-front__card) {
     --shelf-height: 10rem;
+  }
+
+  .item-front__graph {
+    flex-basis: 4.25rem;
+    min-height: 4.25rem;
+    padding-block-start: calc(var(--spacing) * 5);
+  }
+
+  .item-front__action {
+    padding-block-start: calc(var(--spacing) * 1);
+  }
+}
+
+/* A low window on a laptop. */
+@media (width >= 64rem) and (height < 52rem) {
+  .item-front {
+    --shelf-height: 8.5rem;
+    min-height: 34rem;
+  }
+
+  /* Above the picture of the neighbour, which stands higher here. */
+  .item-front .breadcrumb {
+    margin-block-start: calc(var(--spacing) * -4);
+  }
+
+  .item-front:has(.item-front__card) {
+    --shelf-height: 12rem;
   }
 
   .item-front__graph {

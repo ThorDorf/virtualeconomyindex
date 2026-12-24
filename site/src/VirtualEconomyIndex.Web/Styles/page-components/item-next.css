@@ -192,3 +192,7 @@
     break-inside: avoid;
   }
 }
+
+.item-next__more {
+  margin-block-start: calc(var(--spacing) * 6);
+}
