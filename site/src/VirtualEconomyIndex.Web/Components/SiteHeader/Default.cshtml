@@ -9,6 +9,7 @@
     var light = Model.CurrentGame?.LightHue ?? GameFace.NeutralLightHue;
 }
 <require-script name="header-menu" />
+<require-script name="missing-picture" />
 <header class="site-header" data-light="@light">
   <a class="site-header__logo" href="@Model.HomePath"><img class="site-header__logo-mark" src="@Model.MarkLogoPath" alt="" width="28" height="28"><span class="visually-hidden">@Model.SiteName</span></a>
   @await Component.InvokeAsync("GamesMenu", new { games = Model.Games, currentGame = Model.CurrentGame })

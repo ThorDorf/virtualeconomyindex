@@ -84,7 +84,7 @@ public sealed class TradingCardListModel(
         ];
         var updatedAt = cards.Max(entry => entry.Item.ReferencePrice!.ObservedAtUtc);
         var heading = text[listSlug + ".Heading", values].Value;
-        Pockets = [.. cards.Select(entry => new TradingCardPocket(entry.Card!, entry.Item.ReferencePrice!.Amount, entry.Item.ChangePercent30Days, PictureName: entry.Card!.PictureName))];
+        Pockets = [.. cards.Select(entry => new TradingCardPocket(entry.Card!, entry.Item.ReferencePrice!.Amount, entry.Item.ChangePercent30Days, Label: entry.Card!.PictureName))];
         Notes = [text[listSlug + ".Note", values].Value, text["NotePrices", values].Value];
         HubPath = "/" + gameSlug + "/";
         HubLinkText = text["HubLink", values].Value;

@@ -192,6 +192,7 @@
   .games-menu__others {
     flex: 0 1 auto;
     flex-wrap: wrap;
+    row-gap: 10px;
     min-width: 0;
     height: 30px;
     padding: 3px;

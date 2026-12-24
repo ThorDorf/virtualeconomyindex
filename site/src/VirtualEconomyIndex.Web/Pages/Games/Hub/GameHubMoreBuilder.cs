@@ -7,13 +7,14 @@ using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Cards;
 using VirtualEconomyIndex.Web.Pages.Items.Surprise;
 using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Pages.TradingCardLists.List;
 using VirtualEconomyIndex.Web.Pages.Updates.List;
 
 namespace VirtualEconomyIndex.Web.Pages.Games.Hub;
 
 /// <summary>
-/// Gathers the other pages of a game into one row. Two kinds of section only lead to pages, the price brackets and the price
-/// lists; their links move here, and the page keeps every link it had.
+/// Gathers the other pages of a game into one row. Three kinds of section only lead to pages, the price brackets, the price
+/// lists and the lists of cards; their links move here, and the page keeps every link it had.
 /// </summary>
 public sealed class GameHubMoreBuilder(
     IDisplayFormatter formatter,
@@ -25,7 +26,7 @@ public sealed class GameHubMoreBuilder(
     public static bool IsListOfPages(RenderedPageSection section)
     {
         ArgumentNullException.ThrowIfNull(section);
-        return section.Model is IReadOnlyList<ItemGraphTileContent> or IReadOnlyList<PriceListCardGroup>;
+        return section.Model is IReadOnlyList<ItemGraphTileContent> or IReadOnlyList<PriceListCardGroup> or TradingCardListsSectionModel;
     }
 
     public async Task<IReadOnlyList<GameHubMoreTile>> BuildAsync(
@@ -70,6 +71,11 @@ public sealed class GameHubMoreBuilder(
                         card.Name, card.Url, card.ImageKey, group.Key == PriceListCardsSection.TrainingKey || card.ImageKey is null ? card.Figure : null)));
                     break;
             }
+        }
+
+        if (sections.Select(section => section.Model).OfType<TradingCardListsSectionModel>().FirstOrDefault() is { } cardLists)
+        {
+            tiles.AddRange(cardLists.Tiles.Select(tile => Tile(tile.Name, tile.Path, tile.ImageKey)));
         }
 
         var updates = await updateTiles.ReadAsync(slug, cancellationToken);

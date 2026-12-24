@@ -6,7 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Heading" xml:space="preserve"><value>Where to go next</value></data>
   <data name="Game.Title" xml:space="preserve"><value>Higher or lower?</value></data>
-  <data name="Game.Text" xml:space="preserve"><value>Guess the dearer item, ten times.</value></data>
+  <data name="Game.Text" xml:space="preserve"><value>Which one costs more? Ten rounds.</value></data>
   <data name="Movers.Title" xml:space="preserve"><value>What moved</value></data>
   <data name="Movers.Text" xml:space="preserve"><value>The biggest rises and falls.</value></data>
   <data name="Indexes.Title" xml:space="preserve"><value>A whole market in one number</value></data>
