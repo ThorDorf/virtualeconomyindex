@@ -1,0 +1,4 @@
+@* Decoration for the sentence beside it, which says the same in words. *@
+@model VirtualEconomyIndex.Web.Pages.Items.LastingFlips.FlipHours
+<svg class="flip-hours" viewBox="0 0 24 @FlipHours.Height" preserveAspectRatio="none" aria-hidden="true" focusable="false">@foreach (var bar in Model.Bars)
+  {<g><title>@bar.Text</title><rect class="flip-hours__reach" x="@bar.Hour" width="1" height="@FlipHours.Height" /><rect class="@(bar.IsProfit ? "flip-hours__gain" : "flip-hours__loss")" x="@(bar.Hour).15" y="@bar.Top" width="0.7" height="@bar.Length" /></g>}<line class="flip-hours__zero" x1="0" x2="24" y1="@Model.ZeroLine" y2="@Model.ZeroLine" /></svg>

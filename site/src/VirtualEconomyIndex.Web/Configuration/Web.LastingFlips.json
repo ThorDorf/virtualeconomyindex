@@ -1,0 +1,18 @@
+{
+  "LastingFlips": {
+    "GameSlug": "osrs",
+    "ConnectorName": "RuneScapeWiki",
+    "MarketplaceSlug": "grand-exchange",
+    "MinimumPricedHours": 12,
+    "MinimumProfitableHours": 20,
+    "MinimumProfit": 3,
+    "MinimumDailyBuyLimits": 6,
+    "ListedCount": 20,
+    "ExcerptCount": 5,
+    "LeftOutItems": [ "old-school-bond" ],
+    "PublishDelaySeconds": 90,
+    "RetrySeconds": 60,
+    "FirstVisitWaitSeconds": 5,
+    "MaximumAgeHours": 3
+  }
+}

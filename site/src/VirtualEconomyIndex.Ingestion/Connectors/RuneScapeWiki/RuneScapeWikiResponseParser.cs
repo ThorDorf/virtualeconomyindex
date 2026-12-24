@@ -77,6 +77,28 @@ internal static class RuneScapeWikiResponseParser
         return new RuneScapeWikiRecentTrades(start, trades);
     }
 
+    /// <summary>The average prices of one hour. A side without a trade is null.</summary>
+    public static async Task<IReadOnlyDictionary<int, RuneScapeWikiHourPrices>> ParseHourPricesAsync(Stream body, DateTime hourStartUtc, CancellationToken cancellationToken)
+    {
+        using JsonDocument document = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
+        if (ReadTime(document.RootElement, "timestamp") is { } start && start != hourStartUtc)
+        {
+            throw new HttpRequestException("The RuneScape wiki answered with the prices of another hour.");
+        }
+
+        Dictionary<int, RuneScapeWikiHourPrices> prices = [];
+        foreach ((int identifier, JsonElement row) in ReadItemRows(document.RootElement))
+        {
+            prices[identifier] = new RuneScapeWikiHourPrices(
+                ReadPrice(row, "avgHighPrice"),
+                ReadNumber(row, "highPriceVolume") ?? 0m,
+                ReadPrice(row, "avgLowPrice"),
+                ReadNumber(row, "lowPriceVolume") ?? 0m);
+        }
+
+        return prices;
+    }
+
     /// <summary>The item list; a row without an identifier or a name is left out.</summary>
     public static async Task<IReadOnlyList<RuneScapeWikiItem>> ParseItemsAsync(Stream body, CancellationToken cancellationToken)
     {
