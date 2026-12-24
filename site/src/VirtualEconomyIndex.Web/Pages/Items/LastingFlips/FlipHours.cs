@@ -1,5 +1,4 @@
 using System.Globalization;
-using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Domain.Calculators.PlayerExchange;
 using VirtualEconomyIndex.Web.Components.Formatting;
 
