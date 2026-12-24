@@ -63,8 +63,10 @@ public sealed class SteamTradingCardsModel(
 
     public int BadgeExperience => options.Value.BadgeExperience;
 
-    /// <summary>The first and the last day of a sale on which the cards of an earlier sale cost most.</summary>
-    public (int First, int Last) BestDays { get; private set; }
+    /// <summary>The sales that have ended, and in how many of them a full set cost most in the first days.</summary>
+    public (int Early, int All) EndedSales { get; private set; }
+
+    public int EarlyDays => options.Value.EarlyDays;
 
     public static string PathOf(SteamSaleOptions sale, SteamTradingCardOptions options)
     {
@@ -99,8 +101,8 @@ public sealed class SteamTradingCardsModel(
         UpdatedAt = new DateTimeOffset(DateTime.SpecifyKind(sale.Cards.Min(card => store.Find(sale.MarketNameOf(card))!.ReadAtUtc), DateTimeKind.Utc));
         var longest = all.Max(series => series.DayNumberOf(series.Last));
         Sales = [.. all.Select(series => new SteamSaleRow(series, PathOf(series.Sale, options.Value), LineOf(series, longest), ReferenceEquals(series, shown)))];
-        var bestDays = all.Where(series => series.EndOfSale is not null).Select(series => series.DayNumberOf(series.Best)).DefaultIfEmpty(1).ToList();
-        BestDays = (bestDays.Min(), bestDays.Max());
+        var ended = all.Where(series => series.EndOfSale is not null).ToList();
+        EndedSales = (ended.Count(series => series.DayNumberOf(series.Best) <= EarlyDays), ended.Count);
         FillMetadata(sale);
         return Page();
     }

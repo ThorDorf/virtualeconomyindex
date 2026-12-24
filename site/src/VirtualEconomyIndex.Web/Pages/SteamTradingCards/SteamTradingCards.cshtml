@@ -46,7 +46,7 @@
 </section>
 <section class="page-section exchange-board steam-sales" aria-labelledby="steam-sales-heading" data-enhance="exchange-board" data-ground="board" data-item-tint="8">
   <h2 id="steam-sales-heading">@text["SalesHeading"]</h2>
-  <p class="exchange-board__note">@text["SalesNote", Model.BestDays.First, Model.BestDays.Last, Model.Sales.Count(row => row.Series.EndOfSale is not null)]</p>
+  <p class="exchange-board__note">@text["SalesNote", Model.EndedSales.Early, Model.EndedSales.All, Model.EarlyDays]</p>
   <table class="exchange-board__table numeric">
     <caption class="visually-hidden">@text["SalesCaption"]</caption>
     <thead>

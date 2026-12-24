@@ -23,6 +23,10 @@ public sealed class SteamTradingCardOptions
     [Range(1, 10000)]
     public int BadgeExperience { get; set; }
 
+    /// <summary>How many days count as the beginning of a sale.</summary>
+    [Range(1, 14)]
+    public int EarlyDays { get; set; }
+
     /// <summary>The newest sale first.</summary>
     [MinLength(1)]
     public List<SteamSaleOptions> Sales { get; set; } = [];

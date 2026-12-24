@@ -19,7 +19,7 @@
   <data name="Source" xml:space="preserve"><value>What buyers paid on the Steam Community Market. Not affiliated with Valve.</value></data>
   <data name="UpdatedPrefix" xml:space="preserve"><value>Read</value></data>
   <data name="SalesHeading" xml:space="preserve"><value>When to sell your cards</value></data>
-  <data name="SalesNote" xml:space="preserve"><value>Early. In the last {2} sales a full set cost most between day {0} and day {1}, and less when the sale ended.</value></data>
+  <data name="SalesNote" xml:space="preserve"><value>In {0} of the last {1} sales, a full set was worth most in the first {2} days.</value></data>
   <data name="SalesCaption" xml:space="preserve"><value>The price of a full set of cards of each Steam sale</value></data>
   <data name="ColumnSale" xml:space="preserve"><value>Newest</value></data>
   <data name="ColumnLine" xml:space="preserve"><value>Price line</value></data>

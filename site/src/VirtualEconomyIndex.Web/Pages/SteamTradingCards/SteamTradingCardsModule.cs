@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Composition;
 using VirtualEconomyIndex.Data.Queries.Pricing;
-using VirtualEconomyIndex.Ingestion.History.SteamListingHistory;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 using VirtualEconomyIndex.Worker.Scheduling;
