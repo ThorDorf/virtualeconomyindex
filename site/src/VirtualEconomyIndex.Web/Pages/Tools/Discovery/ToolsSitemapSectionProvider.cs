@@ -7,7 +7,7 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.Discovery;
 
 /// <summary>
 /// The <c>tools</c> sitemap section (decision SEO-5). Tools are cohort 0 (decision SEO-2), so every tool of
-/// a released game is listed, together with the tools hub of each such game. The file is named <c>tools.xml</c>
+/// a released game is listed, together with the tools hub of each such game that has several. The file is named <c>tools.xml</c>
 /// because the sitemap endpoint serves only names ending in <c>.xml</c>.
 /// </summary>
 public sealed class ToolsSitemapSectionProvider(IEnumerable<IToolDescriptor> descriptors, IGameListQuery gameListQuery) : ISitemapSectionProvider
@@ -55,7 +55,12 @@ public sealed class ToolsSitemapSectionProvider(IEnumerable<IToolDescriptor> des
             .OrderBy(group => group.Key, StringComparer.Ordinal);
         foreach (var gameGroup in gameGroups)
         {
-            urls.Add(new SitemapUrl(ToolsDiscoveryPaths.HubPath(gameGroup.Key), ToUtc(gameGroup.Max(descriptor => descriptor.LastModifiedOn))));
+            // The hub of a game with one tool only leads to that tool.
+            if (gameGroup.Count() > 1)
+            {
+                urls.Add(new SitemapUrl(ToolsDiscoveryPaths.HubPath(gameGroup.Key), ToUtc(gameGroup.Max(descriptor => descriptor.LastModifiedOn))));
+            }
+
             foreach (var descriptor in gameGroup.OrderBy(tool => tool.Order).ThenBy(tool => tool.ToolSlug, StringComparer.Ordinal))
             {
                 urls.Add(new SitemapUrl(ToolsDiscoveryPaths.ToolPagePath(descriptor), ToUtc(descriptor.LastModifiedOn)));

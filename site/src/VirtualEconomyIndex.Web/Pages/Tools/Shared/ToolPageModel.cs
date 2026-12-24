@@ -6,6 +6,7 @@ using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Layout;
+using VirtualEconomyIndex.Web.Pages.Tools.Discovery;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 
@@ -73,7 +74,7 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
         [
             new BreadcrumbEntry(Context.SharedLocalizer["BreadcrumbHome"].Value, "/"),
             new BreadcrumbEntry(game.Name, $"/{GameSlug}/"),
-            new BreadcrumbEntry(Context.SharedLocalizer["BreadcrumbTools"].Value, $"/{GameSlug}/tools/"),
+            new BreadcrumbEntry(Context.SharedLocalizer["BreadcrumbTools"].Value, Context.Catalogue.GetTools(GameSlug).Count > 1 ? ToolsDiscoveryPaths.HubPath(GameSlug) : ToolsDiscoveryPaths.OverviewPath),
             new BreadcrumbEntry(toolLocalizer[descriptor.TitleResourceKey].Value, null),
         ];
         var cards = await Context.Cards.GetAsync(GameSlug, exceptToolSlug: null, cancellationToken);

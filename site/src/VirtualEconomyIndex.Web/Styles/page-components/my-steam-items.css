@@ -11,7 +11,7 @@
   justify-items: center;
   gap: 16px;
   box-sizing: border-box;
-  min-height: calc(100svh - 56px);
+  min-height: calc(100svh - var(--header-height));
   padding: 16px 16px 28px;
   background: oklch(0.84 0.105 var(--tint-hue));
   color: var(--my-items-ink);
@@ -35,7 +35,7 @@
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: calc(100svh - 56px - 152px);
+  max-height: calc(100svh - var(--header-height) - 152px);
   border-radius: 24px;
   box-shadow: 0 18px 50px rgb(0 0 0 / 0.22);
 }
@@ -147,6 +147,31 @@
   font-size: 1.0625rem;
 }
 
+.my-items__field--text {
+  height: 120px;
+  padding-block: 16px;
+  border-radius: 24px;
+  font-size: 1rem;
+  resize: none;
+}
+
+.my-items__steps {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+
+.my-items__games {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
 .my-items__field::placeholder {
   color: #63636b;
   opacity: 1;
@@ -219,6 +244,10 @@
   padding: 0;
 }
 
+.my-items--waiting:has(.my-items__game:not([hidden])):has([data-own]:not([hidden])) {
+  --my-items-line: 116px;
+}
+
 .my-items--waiting:has(.my-items__game:not([hidden])) .my-items__line {
   display: grid;
   align-content: center;
@@ -242,7 +271,7 @@
 }
 
 .my-items__game .price-game {
-  height: calc(100svh - 56px - var(--my-items-line));
+  height: calc(100svh - var(--header-height) - var(--my-items-line));
 }
 
 @media (width >= 56rem) {
@@ -254,7 +283,7 @@
   }
 
   .my-items__example .my-items__picture {
-    max-height: calc(100svh - 56px - 130px);
+    max-height: calc(100svh - var(--header-height) - 130px);
   }
 }
 

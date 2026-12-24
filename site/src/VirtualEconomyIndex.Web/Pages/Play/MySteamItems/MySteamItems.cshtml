@@ -12,14 +12,15 @@
 <section class="my-items@(Model.Read is { State: MySteamItemsState.Reading } ? " my-items--waiting" : null)" data-item-tint="@Model.Hue">
     @if (summary is not null)
     {
-        var picture = $"{MySteamItemsPaths.Picture(Model.Read!.Token)}?games={Model.Read.Games.Count}";
+        var picture = MySteamItemsPaths.Picture(Model.CardCode!);
         <require-script name="share-picture" />
-        <h1 class="visually-hidden">@text["Heading"], @summary.Year</h1>
-        <img class="my-items__picture" src="@picture" width="@MySteamItemsPicture.Width" height="@MySteamItemsPicture.Height" alt="@text["PictureAlternative", Count(summary.PieceCount), MySteamItemsPicture.Money(summary.Total)]" />
-        <div class="my-items__actions" data-enhance="share-picture" data-picture="@picture" data-share-text="@text["ShareText"]" data-share-url="@MySteamItemsPaths.Page">
+        <h1 class="visually-hidden">@text["Heading"]</h1>
+        <img class="my-items__picture" src="@picture" width="@MySteamItemsPicture.Width" height="@MySteamItemsPicture.Height" alt="@text["PictureAlternative", Count(summary.PieceCount), MySteamItemsPicture.Money(summary.Cash)]" />
+        <div class="my-items__actions" data-enhance="share-picture" data-picture="@picture" data-share-text="@text["ShareText"]" data-share-url="@MySteamItemsPaths.Shared(Model.CardCode!)">
             <button type="button" class="my-items__button" data-send hidden>@text["Send"]</button>
+            <button type="button" class="my-items__button" data-copy-link data-copied-text="@text["Copied"]" hidden>@text["CopyLink"]</button>
             <button type="button" class="my-items__button" data-copy data-copied-text="@text["Copied"]" hidden>@text["CopyPicture"]</button>
-            <a class="my-items__button" href="@picture" download="my-steam-items-@(summary.Year).png">@text["Save"]</a>
+            <a class="my-items__button" href="@picture" download="my-steam-items.png">@text["Save"]</a>
         </div>
         <require-script name="watch-button" />
         <require-script name="keep-items" />
@@ -27,18 +28,52 @@
             <button type="button" class="my-items__button" data-keep>@text["Keep"]</button>
             <p class="my-items__note">@text["KeepNote"]</p>
         </div>
-        @if (Model.HasMoreGames)
+        @if (Model.MissingGames.Count > 0)
         {
-            <a class="my-items__link" href="?result=@Model.Read.Token&amp;all=1" rel="nofollow">@text["EveryGame"]</a>
+            <a class="my-items__link" href="?result=@Model.Read!.Token&amp;own=1" rel="nofollow">@text["AddGame"]</a>
         }
+    }
+    else if (Model.IsBringing && Model.Read is { } bringing)
+    {
+        <require-script name="bring-items" />
+        <div class="my-items__words">
+            <h1 class="my-items__heading">@text["BringHeading"]</h1>
+            @if (Model.Problem is { } bringProblem)
+            {
+                <p class="my-items__problem" role="alert">@text["Problem." + bringProblem]</p>
+            }
+            <ol class="my-items__steps">
+                <li>
+                    @text[bringing.SteamIdentifier is null ? "BringNumber" : "BringOpen"]
+                    <span class="my-items__games">
+                        @if (bringing.SteamIdentifier is null)
+                        {
+                            <a class="my-items__button" href="@Model.NumberAddress" rel="noopener noreferrer" target="_blank">@text["BringNumberLink"]</a>
+                        }
+                        else foreach (var game in Model.MissingGames)
+                        {
+                            <a class="my-items__button" href="@Model.AddressOf(game)" rel="noopener noreferrer" target="_blank">@text["Game." + game]</a>
+                        }
+                    </span>
+                </li>
+                <li>@text["BringCopy"]</li>
+                <li><label for="my-items-text">@text["BringPaste"]</label></li>
+            </ol>
+            <form class="my-items__form" method="post" action="@MySteamItemsPaths.Page?result=@bringing.Token&amp;own=1" data-enhance="bring-items">
+                <textarea class="my-items__field my-items__field--text" id="my-items-text" name="@MySteamItemsModel.TextField" autocomplete="off" spellcheck="false" required></textarea>
+                <button class="my-items__button" type="submit">@text[bringing.SteamIdentifier is null ? "Next" : "Submit"]</button>
+            </form>
+            <p class="my-items__note">@text["BringPrivacy"]</p>
+        </div>
     }
     else if (Model.Read is { State: MySteamItemsState.Reading } read)
     {
         <require-script name="steam-line" />
         <noscript><meta http-equiv="refresh" content="@Model.AskSeconds" /></noscript>
-        <div class="my-items__line" data-enhance="steam-line" data-place-url="@MySteamItemsPaths.Place(read.Token)" data-result-url="@(MySteamItemsPaths.Page)?result=@read.Token" data-ask-seconds="@Model.AskSeconds" data-game-from-seconds="@Model.GameFromSeconds" data-game-url="@HigherOrLowerPaths.Default" data-next="@text["PlaceNext"]" data-nth="@text["PlaceNth"]" data-soon="@text["WaitSoon"]" data-minute="@text["WaitMinute"]" data-minutes="@text["WaitMinutes"]">
+        <div class="my-items__line" data-enhance="steam-line" data-place-url="@MySteamItemsPaths.Place(read.Token)" data-result-url="@(MySteamItemsPaths.Page)?result=@read.Token" data-ask-seconds="@Model.AskSeconds" data-game-from-seconds="@Model.GameFromSeconds" data-game-url="@HigherOrLowerPaths.Default" data-next="@text["PlaceNext"]" data-nth="@text["PlaceNth"]" data-soon="@text["WaitSoon"]" data-minute="@text["WaitMinute"]" data-minutes="@text["WaitMinutes"]" data-own-from-seconds="@Model.OwnItemsFromSeconds">
             <h1 class="my-items__heading" data-place>@(Model.Place == 1 ? text["PlaceNext"] : text["PlaceNth", Model.Place])</h1>
             <p class="my-items__lead" data-wait role="status">@(Model.Seconds < 45 ? text["WaitSoon"] : Model.Seconds < 90 ? text["WaitMinute"] : text["WaitMinutes", (int)Math.Ceiling(Model.Seconds / 60.0)])</p>
+            <p data-own hidden="@(Model.Seconds < Model.OwnItemsFromSeconds)"><a class="my-items__link" href="?result=@read.Token&amp;own=1" rel="nofollow">@text["Bring"]</a></p>
             <noscript><p><a class="my-items__link" href="@HigherOrLowerPaths.Default" target="_blank">@text["PlayMeanwhile"]</a></p></noscript>
         </div>
         <div class="my-items__game" data-game hidden></div>
@@ -54,10 +89,14 @@
                 {
                     <p><a class="my-items__link" href="https://steamcommunity.com/my/edit/settings" rel="noopener" target="_blank">@text["PrivacySettings"]</a></p>
                 }
+                @if (problem is nameof(MySteamItemsState.LineFull) or nameof(MySteamItemsState.SteamUnavailable) && Model.MissingGames.Count > 0)
+                {
+                    <p><a class="my-items__link" href="?result=@Model.Read!.Token&amp;own=1" rel="nofollow">@text["Bring"]</a></p>
+                }
             }
             else
             {
-                <p class="my-items__lead">@text["Lead", Model.Year]</p>
+                <p class="my-items__lead">@text["Lead"]</p>
             }
             <form class="my-items__form" method="post" action="@MySteamItemsPaths.Page">
                 <label class="my-items__label" for="my-items-profile">@text["ProfileLabel"]</label>
@@ -78,7 +117,15 @@
     <section class="page-section" aria-labelledby="my-items-list">
         <h2 id="my-items-list">@text["ItemsHeading"]</h2>
         <p class="my-items__basis">
-            @(summary.ChangePercent is null ? text["NotCompared"] : text["Compared", Math.Round(summary.ComparedPercent)])
+            @text["Basis", Model.Fees]
+            @if (summary.UnsoldPieceCount > 0)
+            {
+                @text[summary.UnsoldPieceCount == 1 ? "UnsoldOne" : "Unsold", Count(summary.UnsoldPieceCount)]
+            }
+            @if (summary.ChangePercent is not null)
+            {
+                @text["Compared", Math.Round(summary.ComparedPercent)]
+            }
             @if (Model.Read!.IsIncomplete)
             {
                 @text["Incomplete"]
@@ -88,7 +135,10 @@
             @foreach (var item in summary.Items.Take(Model.MaximumListedItems))
             {
                 var name = item.Kind.Length == 0 ? item.Title : $"{item.Title}, {item.Kind}";
-                <li><vc:item-card name="@name" url="@item.PagePath" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.ChangePercent" change-window="@text["SinceJanuary"].Value" note="@(item.Quantity > 1 ? text["Pieces", Count(item.Quantity), MySteamItemsPicture.Money(item.Value)].Value : null)" /></li>
+                var note = item.Marketplace is null ? text["NoCash"].Value
+                    : item.Quantity > 1 ? text["PiecesAt", Count(item.Quantity), MySteamItemsPicture.Money(item.CashValue!.Value), item.Marketplace].Value
+                    : text["At", item.Marketplace].Value;
+                <li><vc:item-card name="@name" url="@item.PagePath" image-key="@item.ImageKey" price="@(item.Cash ?? item.Price)" change-percent="@item.ChangePercent" change-window="@text["SinceJanuary"].Value" note="@note" /></li>
             }
         </ul>
         <p><a class="my-items__link" href="@MySteamItemsPaths.Page">@text["Again"]</a></p>

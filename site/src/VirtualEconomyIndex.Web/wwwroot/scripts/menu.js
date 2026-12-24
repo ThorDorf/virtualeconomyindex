@@ -9,6 +9,9 @@ document.addEventListener("click", (event) => {
   }
 });
 
+// The open search is ready to type in.
+document.querySelector(".header-search")?.addEventListener("toggle", ({ target }) => target.open && target.querySelector("input").focus());
+
 // Escape closes the open menu and gives the focus back to its summary.
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;

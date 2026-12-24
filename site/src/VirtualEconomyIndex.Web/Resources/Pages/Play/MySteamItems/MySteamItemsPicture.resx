@@ -5,12 +5,12 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Heading" xml:space="preserve"><value>My Steam items</value></data>
-  <data name="OneItem" xml:space="preserve"><value>One item</value></data>
-  <data name="ItemCount" xml:space="preserve"><value>{0} items</value></data>
   <data name="Up" xml:space="preserve"><value>up {0} in {1}</value></data>
   <data name="Down" xml:space="preserve"><value>down {0} in {1}</value></data>
   <data name="BestKeep" xml:space="preserve"><value>Best keep</value></data>
   <data name="HeldUpBest" xml:space="preserve"><value>Held up best</value></data>
   <data name="MakeYours" xml:space="preserve"><value>Make yours</value></data>
   <data name="Address" xml:space="preserve"><value>virtualeconomyindex.com/my-steam-items</value></data>
+  <data name="Cash" xml:space="preserve"><value>cash after fees</value></data>
+  <data name="Yours" xml:space="preserve"><value>What are yours worth?</value></data>
 </root>

@@ -62,7 +62,7 @@
   display: grid;
   gap: 20px;
   align-items: center;
-  padding: 34px 18px 30px;
+  padding: calc(34px + var(--header-room, 0px)) 18px 30px;
   background: radial-gradient(ellipse 80% 40% at 50% 80%, oklch(0.72 0.14 var(--light-hue)), transparent), var(--ground);
   color: #fff;
 }
@@ -226,7 +226,7 @@
 
   .markets__lead {
     grid-template-columns: 1.1fr 1fr;
-    padding: 56px 4vw;
+    padding: calc(40px + var(--header-room, 0px)) 4vw 56px;
     background: radial-gradient(ellipse 40% 70% at 74% 48%, oklch(0.74 0.14 var(--light-hue)), oklch(0.5 0.15 var(--light-hue)) 45%, transparent), var(--ground);
   }
 

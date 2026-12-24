@@ -72,6 +72,11 @@
   animation: guide-arrives 0.5s cubic-bezier(0.2, 0.9, 0.25, 1.2) backwards;
 }
 
+/* An open sheet of the bar is what the visitor asked for. */
+body:has(.site-header details[open]) .guide--offer {
+  display: none;
+}
+
 .guide--offer strong {
   margin-inline-end: auto;
   font-size: min(1.0625rem, 4.3vw);
@@ -107,7 +112,7 @@
 
 @media (width >= 50rem) {
   .guide--offer {
-    inset: 84px 24px auto auto;
+    inset: calc(var(--header-height) + var(--tape-height, 0px) + 16px) 24px auto auto;
     padding: 12px 12px 12px 26px;
   }
 

@@ -196,7 +196,7 @@ a.this-or-that__question:hover {
   .this-or-that button.price-game__panel:first-of-type,
   .this-or-that button.price-game__panel:last-of-type {
     grid-template-rows: minmax(0, 1fr) auto auto auto auto;
-    padding: 88px 40px clamp(20px, 4vh, 40px);
+    padding: calc(88px + var(--header-room, 0px)) 40px clamp(20px, 4vh, 40px);
   }
 
   .this-or-that button .price-game__picture {
@@ -211,14 +211,14 @@ a.this-or-that__question:hover {
   }
 
   .this-or-that__pair--taken .this-or-that__tags {
-    inset: 84px auto auto 32px;
+    inset: calc(84px + var(--header-room, 0px)) auto auto 32px;
   }
 }
 
 /* A phone on its side. */
 @media (min-aspect-ratio: 1/1) and (max-height: 520px) {
   .this-or-that button.price-game__panel:nth-of-type(n) {
-    padding: 40px 16px 8px;
+    padding: calc(40px + var(--header-room, 0px)) 16px 8px;
   }
 
   .this-or-that .price-game__panel .price-game__name {

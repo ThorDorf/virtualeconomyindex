@@ -9,14 +9,18 @@ public enum MySteamItemsState
     PrivateInventory,
     NotFound,
     SteamUnavailable,
+
+    /// <summary>Not read by us: too many are waiting.</summary>
+    LineFull,
 }
 
-/// <summary>One profile that is being read or was read. It lives in memory only and is changed by the one reader.</summary>
-public sealed class MySteamItemsRead(string token, SteamProfileReference profile, long number, DateTimeOffset now)
+/// <summary>One profile that is being read or was read, or the inventories a visitor brought along. It lives in memory only and is changed by the one reader.</summary>
+public sealed class MySteamItemsRead(string token, SteamProfileReference? profile, long number, DateTimeOffset now)
 {
     public string Token => token;
 
-    public SteamProfileReference Profile => profile;
+    /// <summary>Null when the visitor brought the items along.</summary>
+    public SteamProfileReference? Profile => profile;
 
     /// <summary>Who came first is read first.</summary>
     public long Number => number;
@@ -33,19 +37,19 @@ public sealed class MySteamItemsRead(string token, SteamProfileReference profile
     public MySteamItemsState State { get; set; } = MySteamItemsState.Reading;
 
     /// <summary>The 17 digits, once they are known.</summary>
-    public string? SteamIdentifier { get; set; } = profile.SteamIdentifier;
+    public string? SteamIdentifier { get; set; } = profile?.SteamIdentifier;
+
+    /// <summary>The games the player has items of, once Steam has said so; one request each.</summary>
+    public IReadOnlyList<string>? GameSlugs { get; set; }
 
     /// <summary>The pieces of each game read so far, in the order of the games.</summary>
     public IReadOnlyList<MySteamItemsGameRead> Games { get; set; } = [];
 
-    /// <summary>The visitor asked for the other games too. Without it the reading ends at the first game with a price: every request counts against Steam's limit.</summary>
-    public bool IsEveryGameWanted { get; set; }
-
-    /// <summary>Steam stopped answering after the first game, so the others are missing.</summary>
+    /// <summary>Not everything was read: Steam stopped answering, or an inventory is larger than one page of text.</summary>
     public bool IsIncomplete { get; set; }
 
     public MySteamItemsSummary? Summary { get; set; }
 }
 
 /// <summary>What was found in one game.</summary>
-public sealed record MySteamItemsGameRead(string GameSlug, int PieceCount, IReadOnlyList<MySteamItemsItem> Items);
+public sealed record MySteamItemsGameRead(string GameSlug, IReadOnlyList<MySteamItemsItem> Items);

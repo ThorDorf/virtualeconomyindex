@@ -1,24 +1,54 @@
 /*
-  The bar of every page (design document section 3.2), in the dark colour of the game of the page: the menu of games, the words,
-  the search, the watchlist and the profile. It looks the same in both themes. Breakpoint: large 64rem (media queries cannot read
-  custom properties). Below 64rem the words stand at the foot of the window.
+  The bar of every page (design document section 3.2): the mark, the name of the game with the one menu behind it, three words, the
+  search and the profile. It has no colour of its own: over a stage it is clear with white words, elsewhere it is the page.
+  Breakpoint: large 64rem (media queries cannot read custom properties). Below it the words stand at the foot of the window.
 */
+
+:root {
+  --header-height: 60px;
+  --foot-bar-height: 56px;
+}
 
 .site-header,
 .foot-bar {
-  --color-canvas: oklch(0.155 0.035 var(--light-hue));
-  --color-raised: rgb(255 255 255 / 0.13);
-  --color-surface: oklch(0.21 0.04 var(--light-hue));
-  --color-overlay: oklch(0.25 0.05 var(--light-hue));
-  --color-gain: #7ff0ad;
-  --color-loss: #ffaaa0;
-  --color-ink: #fff;
-  --color-ink-secondary: rgb(255 255 255 / 0.76);
-  --color-ink-muted: rgb(255 255 255 / 0.7);
-  --color-border: rgb(255 255 255 / 0.14);
-  --color-accent-hover: #fff;
-  --color-focus: #fff;
+  --color-ink-secondary: color-mix(in srgb, var(--color-ink) 72%, transparent);
   color: var(--color-ink);
+}
+
+/* A page that opens with a stage: the bar stands on it. The stages leave this much room at their top. */
+body:has(:is(.home-stage, .database__head, .markets__lead, .item-front, .price-game)) {
+  --header-room: var(--header-height);
+
+  & :is(.site-header, .foot-bar) {
+    --color-canvas: oklch(0.16 0.012 var(--light-hue));
+    --color-raised: rgb(255 255 255 / 0.13);
+    --color-surface: oklch(0.21 0.02 var(--light-hue));
+    --color-overlay: oklch(0.25 0.02 var(--light-hue));
+    --color-gain: #7ff0ad;
+    --color-loss: #ffaaa0;
+    --color-ink: #fff;
+    --color-ink-secondary: rgb(255 255 255 / 0.84);
+    --color-ink-muted: rgb(255 255 255 / 0.7);
+    --color-border: rgb(255 255 255 / 0.14);
+    --color-accent-hover: #fff;
+    --color-focus: #fff;
+  }
+
+  & .site-header {
+    margin-block-end: calc(-1 * var(--header-height) - var(--tape-height, 0px));
+  }
+
+  /* Without its script the clear bar scrolls away, so that it never stands white on white. */
+  html:not([data-header-script]) & .site-header {
+    position: relative;
+  }
+}
+
+/* The moving prices are the first thing on their stage; the bar stands below them. */
+body:has(.price-tape) {
+  --tape-height: 40px;
+
+  padding-block-start: var(--tape-height);
 }
 
 .site-header {
@@ -26,12 +56,42 @@
   inset-block-start: 0;
   z-index: var(--layer-header);
   box-sizing: border-box;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 6px;
-  height: 60px;
-  padding-inline: 16px 6px;
+  height: var(--header-height);
+  padding-inline: 18px 8px;
+}
+
+/* The ground of the bar, once there is something under it, and the page made darker behind an open sheet. */
+.site-header::before,
+.site-header:has(details[open])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--color-canvas);
+}
+
+.site-header:has(details[open])::after {
+  position: fixed;
+  z-index: -2;
+  background: rgb(0 0 0 / 0.5);
+}
+
+body:has(:is(.home-stage, .database__head, .markets__lead, .item-front, .price-game)) .site-header::before {
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+[data-header-scrolled] body .site-header:not(:has(details[open]))::before {
+  background: color-mix(in srgb, var(--color-canvas) 86%, transparent);
+  backdrop-filter: blur(20px) saturate(1.5);
+}
+
+[data-header-scrolled] body .site-header::before,
+body .site-header:has(details[open])::before {
+  opacity: 1;
 }
 
 .site-header a,
@@ -40,106 +100,93 @@
   text-decoration: none;
 }
 
-.site-header a:focus-visible,
-.site-header summary:focus-visible,
-.foot-bar :is(a, summary):focus-visible {
+.site-header :is(a, summary):focus-visible,
+.foot-bar a:focus-visible {
   outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
+  outline-offset: 2px;
   border-radius: 6px;
 }
 
-.site-header__navigation,
-.site-header__search {
-  display: none;
+.site-header summary {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
 }
 
-/* The mark and the name of the site, here and on the front page. */
+.site-header__place {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .site-name {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 10px;
   min-height: 44px;
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: 1.3125rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
 
-/* What serves the visitor on every page, always in the same place at the end. */
-.site-header__actions {
-  display: flex;
-  flex: none;
-  align-items: center;
-  margin-inline-start: auto;
+.site-name svg {
+  width: min(30px, 7vw);
 }
 
-.site-header__search-link,
-.site-header__account a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 40px;
-  height: 44px;
-}
-
-.site-header .site-header__link {
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  height: 100%;
-  color: var(--color-ink-secondary);
-  font-size: var(--text-data);
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  list-style: none;
-}
-
-.site-header .site-header__link:is([aria-current], :hover) {
-  color: var(--color-ink);
-}
-
-.site-header .site-header__link[aria-current] {
-  box-shadow: inset 0 -3px #fff;
-}
-
-.more-links summary::-webkit-details-marker {
+.site-name__text,
+.site-header__navigation {
   display: none;
 }
 
-.more-links__panel {
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline-start: -24px;
-  z-index: 1;
-  min-width: 220px;
-  margin: 0;
-  padding: 10px;
-  border-radius: 0 0 16px 16px;
-  background: var(--color-canvas);
-  box-shadow: var(--shadow-overlay);
-  list-style: none;
-}
-
-.more-links__panel a {
+.site-header__actions {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding-inline: 14px;
-  border-radius: 10px;
-  font-size: var(--text-body);
-  font-weight: 600;
 }
 
-.more-links__panel a:is(:hover, [aria-current]) {
-  background: var(--color-raised);
+.site-header__account a,
+.header-search summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
 }
 
-.foot-bar .more-links__panel {
-  inset-block: auto 100%;
-  inset-inline: auto 0;
-  border-radius: 16px 0 0;
+.header-search summary span {
+  display: none;
+}
+
+/* What opens under the bar: the games and pages, or the search. */
+.site-header__sheet {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  height: calc(100dvh - var(--header-height));
+  padding: 14px 18px calc(24px + var(--foot-inset, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-canvas);
+  animation: sheet-opens 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes sheet-opens {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header__sheet {
+    animation: none;
+  }
 }
 
 /* Below 48rem the header slides out of view on scroll down (transform only); header-menu.js sets the attribute. */
@@ -153,63 +200,108 @@
   }
 }
 
-/* On a narrow screen the picture and name of the game say where the visitor is, outside a game the mark does. */
 @media (width < 64rem) {
-  .site-header--game .site-name,
-  .site-header .site-name__text {
-    display: none;
+  /* The page behind the open sheet stays where it is, and what is fixed to the foot stands above the bar there. */
+  html:has(.site-header details[open]) {
+    overflow: hidden;
+  }
+
+  body:has(.foot-bar) {
+    --foot-inset: calc(var(--foot-bar-height) + env(safe-area-inset-bottom, 0px));
+
+    padding-block-end: var(--foot-inset);
   }
 }
 
-/* The bar reaches both edges of the window on every page, and its words follow the game, so nothing moves from page to page. */
 @media (width >= 64rem) {
+  :root {
+    --header-height: 68px;
+  }
+
   .site-header {
-    gap: 24px;
-    height: 64px;
-    padding-inline: 4vw calc(4vw - 8px);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    padding-inline: 4vw calc(4vw - 10px);
   }
 
   .site-header__navigation {
     display: flex;
-    align-self: stretch;
-    gap: 24px;
+    gap: 40px;
+
+    & a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 44px;
+      color: var(--color-ink-secondary);
+      font-size: 1rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    & a:is(:hover, [aria-current]) {
+      color: var(--color-ink);
+    }
+
+    & a[aria-current]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 6px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentcolor;
+    }
   }
 
-  .site-header .more-links {
-    position: relative;
+  .site-header__place {
+    gap: 14px;
+  }
+
+  .site-header__actions {
+    justify-content: end;
+    gap: 12px;
+  }
+
+  .header-search summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 172px;
+    padding-inline: 14px;
+    border-radius: var(--radius-full);
+    background: var(--color-raised);
+    color: var(--color-ink-secondary);
+    font-size: 0.9375rem;
+    font-weight: 500;
+
+    & span {
+      display: inline;
+    }
+
+    &:hover {
+      color: var(--color-ink);
+    }
+
+    & .icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .site-header__sheet {
+    height: auto;
+    max-height: calc(100dvh - var(--header-height));
+    padding: 20px 4vw 44px;
   }
 }
 
-@media (width < 100rem) {
-  .site-header--game .site-name__text {
-    display: none;
-  }
-}
-
-@media (64rem <= width < 80rem) {
-  .site-header .site-name__text {
-    display: none;
-  }
-
-  .site-header,
-  .site-header__navigation {
-    gap: 18px;
-  }
-}
-
+/* Outside a game the name of the site stands beside the mark, where there is room for it. */
 @media (width >= 80rem) {
-  .site-header .site-header__link {
-    font-size: 1rem;
-  }
-
-  .site-header__search {
-    display: block;
-    width: 200px;
-    margin-inline-end: 8px;
-  }
-
-  .site-header__search-link {
-    display: none;
+  .site-header:not(.site-header--game) {
+    & .site-name__text {
+      display: inline;
+      margin-inline-start: 12px;
+    }
   }
 }
 
@@ -218,48 +310,31 @@
   position: fixed;
   inset-inline: 0;
   inset-block-end: 0;
-  z-index: var(--layer-sticky);
+  z-index: calc(var(--layer-header) + 1);
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   padding-block-end: env(safe-area-inset-bottom, 0);
   border-block-start: var(--border-width) solid var(--color-border);
-  background: var(--color-canvas);
-}
+  background: color-mix(in srgb, var(--color-canvas) 92%, transparent);
+  backdrop-filter: blur(20px) saturate(1.5);
 
-.foot-bar__link,
-.foot-bar .site-header__link {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  height: var(--foot-bar-height);
-  color: var(--color-ink-secondary);
-  font-size: 0.6875rem;
-  line-height: 1;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  white-space: nowrap;
-}
+  & a {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 4px;
+    height: var(--foot-bar-height);
+    color: var(--color-ink-secondary);
+    font-size: 0.75rem;
+    font-weight: 550;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
 
-.foot-bar__link[aria-current] {
-  color: var(--color-ink);
-  font-weight: 600;
-  box-shadow: inset 0 3px #fff;
-}
-
-:root {
-  --foot-bar-height: 56px;
-}
-
-/* What is fixed to the foot of the window stands above the bar, and the page ends above it. */
-@media (width < 64rem) {
-  body:has(.foot-bar) {
-    --foot-inset: calc(var(--foot-bar-height) + env(safe-area-inset-bottom, 0px));
-
-    padding-block-end: var(--foot-inset);
+  & a[aria-current] {
+    color: var(--color-ink);
   }
 }
 

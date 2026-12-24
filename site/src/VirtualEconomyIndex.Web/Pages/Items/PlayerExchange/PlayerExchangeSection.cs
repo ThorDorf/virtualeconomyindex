@@ -51,9 +51,9 @@ public sealed class PlayerExchangeSection(
 
         // Two single trades change the sign of a flip within minutes; where the hours are known, only they speak.
         FlipRecordContent? flip = null;
-        if (item.Game.Slug == flipOptions.Value.GameSlug)
+        if (flipOptions.Value.Games.ContainsKey(item.Game.Slug))
         {
-            if (await flipsFeed.GetAsync(cancellationToken) is { } snapshot
+            if (await flipsFeed.GetAsync(item.Game.Slug, cancellationToken) is { } snapshot
                 && snapshot.ByPagePath.TryGetValue(ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug), out var record)
                 && record.TypicalProfit is { } typical)
             {

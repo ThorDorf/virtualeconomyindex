@@ -4,11 +4,6 @@
   padding: 0;
 }
 
-/* The search of the head is the search of this page. */
-body:has(.database) :is(.site-header__search, .site-header__search-link) {
-  display: none;
-}
-
 .database__head {
   --color-ink: #fff;
   --color-ink-secondary: rgb(255 255 255 / 0.72);
@@ -16,7 +11,7 @@ body:has(.database) :is(.site-header__search, .site-header__search-link) {
   z-index: 2;
   display: grid;
   gap: 18px;
-  padding: 20px 18px 24px;
+  padding: calc(20px + var(--header-room, 0px)) 18px 24px;
   background: oklch(0.27 0.09 var(--light-hue));
   color: #fff;
 }
@@ -284,7 +279,7 @@ body:has(.database) :is(.site-header__search, .site-header__search-link) {
   .database__head {
     grid-template-columns: 1fr minmax(320px, 420px);
     align-items: end;
-    padding: 30px 4vw 34px;
+    padding: calc(20px + var(--header-room, 0px)) 4vw 34px;
   }
 
   .database__body {
@@ -349,5 +344,22 @@ body:has(.database) :is(.site-header__search, .site-header__search-link) {
       content-visibility: visible;
       block-size: auto;
     }
+  }
+}
+
+/* On a phone the name gets the room: a smaller picture and price. */
+@media (width < 40rem) {
+  .database__rows a {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    padding-inline-end: 40px;
+  }
+
+  .database__rows .item-image {
+    width: 52px;
+  }
+
+  .database__rows strong {
+    font-size: 0.9375rem;
   }
 }

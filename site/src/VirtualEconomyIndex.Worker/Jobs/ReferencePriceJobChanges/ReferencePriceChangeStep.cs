@@ -42,7 +42,8 @@ public sealed partial class ReferencePriceChangeStep(
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var batchSize = jobOptions.Value.BatchSize;
-        var handled = await RefreshAsync([.. recomputedVariantIdentifiers], now, batchSize, cancellationToken).ConfigureAwait(false);
+        var gamesWithNewMethod = await ReadGamesWithNewMethodAsync(now, cancellationToken).ConfigureAwait(false);
+        var handled = await RefreshAsync([.. recomputedVariantIdentifiers], gamesWithNewMethod, now, batchSize, cancellationToken).ConfigureAwait(false);
 
         var refreshAll = isFullRun;
         if (!refreshAll)
@@ -61,7 +62,7 @@ public sealed partial class ReferencePriceChangeStep(
                         break;
                     }
 
-                    handled += await RefreshAsync(page, now, batchSize, cancellationToken).ConfigureAwait(false);
+                    handled += await RefreshAsync(page, gamesWithNewMethod, now, batchSize, cancellationToken).ConfigureAwait(false);
                     after = page[^1];
                 }
             }
@@ -104,6 +105,9 @@ public sealed partial class ReferencePriceChangeStep(
             checked((byte)score));
     }
 
+    /// <summary>Whether the price of 24 hours ago was already chosen by the method that went live at <paramref name="sinceUtc"/>.</summary>
+    internal static bool IsSameMethodForDay(DateTime nowUtc, DateTime sinceUtc, TimeSpan settling) => nowUtc - HourlyLookBack >= sinceUtc + settling;
+
     /// <summary>The changes of a card without those that one odd sale made.</summary>
     internal static ReferencePriceChangeRow OnlyConfirmed(ReferencePriceChangeRow row, IReadOnlyList<decimal> closes, PriceConfirmationRule rule)
     {
@@ -133,20 +137,44 @@ public sealed partial class ReferencePriceChangeStep(
     /// <summary>A change that does not fit the column <c>DECIMAL(9,4)</c> comes from a wrong price, not from the market: it is not shown.</summary>
     private static decimal? Storable(decimal? percent) => percent < 99_999m ? percent : null;
 
-    private async Task<int> RefreshAsync(IReadOnlyList<int> variantIdentifiers, DateTime now, int batchSize, CancellationToken cancellationToken)
+    /// <summary>The games whose prices of 24 hours ago were not all chosen the way they are now.</summary>
+    private async Task<IReadOnlyCollection<string>> ReadGamesWithNewMethodAsync(DateTime now, CancellationToken cancellationToken)
+    {
+        var settling = TimeSpan.FromMinutes(changesOptions.Value.PriceMethodSettlingMinutes);
+        var games = new List<string>();
+        foreach (var (gameSlug, method) in changesOptions.Value.PriceMethods)
+        {
+            var since = await store
+                .RecordPriceMethodAsync(gameSlug, method.Version, method.SinceUtc?.UtcDateTime ?? now, cancellationToken)
+                .ConfigureAwait(false);
+            if (!IsSameMethodForDay(now, since, settling))
+            {
+                games.Add(gameSlug);
+            }
+        }
+
+        return games;
+    }
+
+    private async Task<int> RefreshAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        IReadOnlyCollection<string> gamesWithNewMethod,
+        DateTime now,
+        int batchSize,
+        CancellationToken cancellationToken)
     {
         var handled = 0;
         for (var offset = 0; offset < variantIdentifiers.Count; offset += batchSize)
         {
             var chunk = variantIdentifiers.Skip(offset).Take(batchSize).ToArray();
-            await RefreshChunkAsync(chunk, now, cancellationToken).ConfigureAwait(false);
+            await RefreshChunkAsync(chunk, gamesWithNewMethod, now, cancellationToken).ConfigureAwait(false);
             handled += chunk.Length;
         }
 
         return handled;
     }
 
-    private async Task RefreshChunkAsync(int[] chunk, DateTime now, CancellationToken cancellationToken)
+    private async Task RefreshChunkAsync(int[] chunk, IReadOnlyCollection<string> gamesWithNewMethod, DateTime now, CancellationToken cancellationToken)
     {
         var today = DateOnly.FromDateTime(now);
         var currentRows = (await store.ReadCurrentRowsAsync(chunk, cancellationToken).ConfigureAwait(false))
@@ -159,6 +187,11 @@ public sealed partial class ReferencePriceChangeStep(
         var oldestSeenAtUtc = now - TimeSpan.FromMinutes(jobOptions.Value.MaximumAgeMinutes);
         var volumes = (await store.ReadVolumesAsync(chunk, oldestSeenAtUtc, cancellationToken).ConfigureAwait(false))
             .ToDictionary(row => row.VariantIdentifier, row => row.SalesCountLast24Hours);
+
+        foreach (var variant in await store.ReadVariantsOfGamesAsync(chunk, gamesWithNewMethod, cancellationToken).ConfigureAwait(false))
+        {
+            hourly.Remove(variant);
+        }
 
         var largestChanges = new Dictionary<int, decimal>();
         foreach (var (gameSlug, rule) in changesOptions.Value.ChangeRules)

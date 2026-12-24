@@ -1,12 +1,17 @@
 /* size-budget-bytes: 512 */
-// Below 48rem the header hides on scroll down and shows on scroll up, never while its menu is open.
+// The bar over a stage is clear until the page moves under it. Below 48rem it hides on scroll down and shows on scroll up,
+// never while something in it is open.
 const root = document.documentElement;
-const menu = document.querySelector(".site-header .games-menu");
+const header = document.querySelector(".site-header");
 const narrow = matchMedia("(width < 48rem)");
 let lastPosition = scrollY;
-addEventListener("scroll", () => {
+const follow = () => {
   const position = scrollY;
-  if (!narrow.matches || menu?.open) root.removeAttribute("data-header-hidden");
+  root.toggleAttribute("data-header-scrolled", position > 44);
+  if (!narrow.matches || header?.querySelector("details[open]")) root.removeAttribute("data-header-hidden");
   else if (Math.abs(position - lastPosition) > 4) root.toggleAttribute("data-header-hidden", position > lastPosition && position > 60);
   lastPosition = position;
-}, { passive: true });
+};
+root.toggleAttribute("data-header-script", true);
+follow();
+addEventListener("scroll", follow, { passive: true });

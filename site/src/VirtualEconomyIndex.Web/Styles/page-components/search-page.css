@@ -1,7 +1,7 @@
 /* SearchPage: one large field, the best result large on its own colour, the others as pictures beside it. */
 
 /* This page has the field itself. */
-body:has(.search-page) :is(.site-header__search, .site-header__search-link) {
+body:has(.search-page) .header-search {
   display: none;
 }
 
@@ -343,8 +343,8 @@ body:has(.search-page) :is(.site-header__search, .site-header__search-link) {
   /* Stays while the others scroll. */
   .search-best {
     position: sticky;
-    inset-block-start: calc(56px + var(--spacing) * 4);
-    height: calc(100svh - 56px - 6rem - var(--spacing) * 8);
+    inset-block-start: calc(var(--header-height) + var(--spacing) * 4);
+    height: calc(100svh - var(--header-height) - 6rem - var(--spacing) * 8);
     min-height: 28rem;
     margin-inline: 0;
     padding: calc(var(--spacing) * 6) calc(var(--spacing) * 8) calc(var(--spacing) * 10);
