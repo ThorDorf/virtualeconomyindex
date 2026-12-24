@@ -6,6 +6,7 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Search;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ItemTint;
+using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -56,7 +57,7 @@ public sealed class SearchModel(
 
     public IReadOnlyList<SearchTextLink> TextLinks { get; private set; } = [];
 
-    public async Task<IActionResult> OnGetAsync(string? q, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(string? q, string? game, CancellationToken cancellationToken)
     {
         SearchText = q?.Trim() ?? string.Empty;
         var query = SearchText.Length is >= MinimumQueryLength and <= MaximumQueryLength ? SearchText : string.Empty;
@@ -67,10 +68,16 @@ public sealed class SearchModel(
         Metadata.CanonicalPath = SearchPath;
         Metadata.RobotsDirectiveOverride = "noindex, nofollow";
 
-        games = (await gameListQuery.GetAsync(cancellationToken)).Games.ToDictionary(game => game.Slug, StringComparer.Ordinal);
+        games = (await gameListQuery.GetAsync(cancellationToken)).Games.ToDictionary(entry => entry.Slug, StringComparer.Ordinal);
+        if (GameOf(game) is { } searchedGame)
+        {
+            // A search from a page of a game stays in that game.
+            ViewData[LayoutViewDataKeys.CurrentGameSlug] = searchedGame.Slug;
+        }
+
         var results = query.Length == 0
             ? []
-            : (await searchQuery.GetAsync(query, null, null, options.Value.MaximumResults, cancellationToken)).Results;
+            : await searchQuery.GetOfGameFirstAsync(query, game, options.Value.MaximumResults, cancellationToken);
         if (results.Count == 0)
         {
             await ShowFamousItemsAsync(query, cancellationToken);

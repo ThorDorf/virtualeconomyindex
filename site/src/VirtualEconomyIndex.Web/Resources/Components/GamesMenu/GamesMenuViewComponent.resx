@@ -8,4 +8,5 @@
   <data name="Choose" xml:space="preserve"><value>Choose a game</value></data>
   <data name="More" xml:space="preserve"><value>{0} more games</value></data>
   <data name="AllGames" xml:space="preserve"><value>All games on one page</value></data>
+  <data name="ChooseAnother" xml:space="preserve"><value>Choose another game</value></data>
 </root>

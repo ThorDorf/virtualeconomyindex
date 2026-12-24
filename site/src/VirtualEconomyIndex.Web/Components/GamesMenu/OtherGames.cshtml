@@ -1,0 +1,17 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@addTagHelper *, VirtualEconomyIndex.Web
+@model (int Light, List<VirtualEconomyIndex.Web.Components.GamesMenu.GamesMenuGame> Games)
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.GamesMenu.GamesMenuViewComponent> Text
+@if (Model.Games.Count > 0)
+{
+    <require-style name="other-games" />
+    <nav class="other-games" data-light="@Model.Light" aria-labelledby="other-games-heading">
+        <h2 id="other-games-heading">@Text["ChooseAnother"]</h2>
+        <ul>
+            @foreach (var game in Model.Games)
+            {
+                <li><a href="@game.Path"><partial name="/Components/GamesMenu/_GameIcon.cshtml" model="game" /><span>@game.Name</span></a></li>
+            }
+        </ul>
+    </nav>
+}

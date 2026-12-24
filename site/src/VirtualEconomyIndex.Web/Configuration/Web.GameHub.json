@@ -1,7 +1,7 @@
 {
   "GameHub": {
-    "DeckOrdinaryVariantLabels": ["Normal quality"],
-    "DeckItemSlugs": {
+    "OrdinaryVariantLabels": ["Normal quality"],
+    "KnownItemSlugs": {
       "cs2": ["awp-dragon-lore", "butterfly-knife-fade", "ak-47-fire-serpent", "sport-gloves-vice", "m4a4-howl", "ak-47-case-hardened", "awp-asiimov", "desert-eagle-blaze", "karambit-doppler", "ak-47-redline"],
       "osrs": ["twisted-bow", "abyssal-whip", "scythe-of-vitur-uncharged", "blue-partyhat", "old-school-bond", "tumekens-shadow-uncharged", "3rd-age-pickaxe", "santa-hat", "voidwaker", "elysian-spirit-shield"],
       "rs3": ["blue-partyhat", "christmas-cracker", "santa-hat", "bond", "green-halloween-mask", "bow-of-the-last-guardian", "hazelmeres-signet-ring", "black-santa-hat", "seren-godbow", "noxious-scythe"],

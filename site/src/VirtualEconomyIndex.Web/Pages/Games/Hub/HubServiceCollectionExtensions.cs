@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using VirtualEconomyIndex.Data.Pricing.PriceConfirmation;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 
@@ -18,12 +17,11 @@ public static class HubServiceCollectionExtensions
             .Bind(configuration.GetSection(GameHubOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
-        services.AddPriceConfirmation(configuration);
         services.AddLocalization();
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<IndexChartDataFactory>();
-        services.TryAddScoped<MarketMapBuilder>();
-        services.TryAddScoped<GameDeckBuilder>();
+        services.TryAddScoped<GameHubItemReader>();
+        services.TryAddScoped<GameHubPlayBuilder>();
         services.TryAddScoped<GameHubMoreBuilder>();
         services.AddScoped<INavigationEntryProvider, GameHubNavigationEntryProvider>();
         services.AddScoped<IStaticSitemapPathSource, GameHubStaticSitemapPathSource>();
