@@ -5,6 +5,8 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -24,6 +26,7 @@ public sealed class LiveExchangeModel(
     IGameListQuery gameListQuery,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
+    IDisplayFormatter formatter,
     IOptions<LiveExchangeOptions> options,
     IStringLocalizer<LiveExchangeModel> text) : PublicPageModel
 {
@@ -60,6 +63,7 @@ public sealed class LiveExchangeModel(
             new BreadcrumbEntry(text["LinkText"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
+        Metadata.OpenGraph.Card = new PageShareCard(text["Name"].Value, Listed.Select(sale => formatter.Priced(sale.ImageSourceUrl, sale.Price)));
         return Page();
     }
 

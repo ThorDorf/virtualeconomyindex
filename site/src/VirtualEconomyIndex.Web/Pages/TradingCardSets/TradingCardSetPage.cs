@@ -1,6 +1,7 @@
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCard;
+using VirtualEconomyIndex.Web.Seo.Metadata;
 
 namespace VirtualEconomyIndex.Web.Pages.TradingCardSets;
 
@@ -28,6 +29,9 @@ public sealed record TradingCardSetPage(
     public string Title { get; init; } = string.Empty;
 
     public string Description { get; init; } = string.Empty;
+
+    /// <summary>The picture of a link to the page: its most valuable cards and what the whole set costs.</summary>
+    public PageShareCard? ShareCard { get; init; }
 }
 
 /// <summary>One amount with the words for it.</summary>

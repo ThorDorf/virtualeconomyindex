@@ -37,4 +37,5 @@
   <data name="VerdictGood" xml:space="preserve"><value>Sharp eye.</value></data>
   <data name="VerdictFair" xml:space="preserve"><value>Not bad at all.</value></data>
   <data name="VerdictPoor" xml:space="preserve"><value>The market won this one.</value></data>
+  <data name="ShareCardTitle" xml:space="preserve"><value>Higher or lower?</value></data>
 </root>

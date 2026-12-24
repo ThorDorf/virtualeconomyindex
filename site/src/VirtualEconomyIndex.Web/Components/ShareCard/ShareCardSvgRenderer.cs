@@ -58,7 +58,7 @@ public sealed class ShareCardSvgRenderer(IWebHostEnvironment environment) : ISha
     /// <summary>At most two lines, broken at a space; a longer name ends in an ellipsis. Characters the font lacks are left out: the star of knives and gloves and Chinese names, which have an English one beside them.</summary>
     internal static IReadOnlyList<string> BreakTitle(string title)
     {
-        var text = string.Join(' ', string.Concat(title.Where(IsInFont)).Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        var text = InFont(title);
         if (text.Length <= TitleLineLength)
         {
             return [text];
@@ -69,6 +69,9 @@ public sealed class ShareCardSvgRenderer(IWebHostEnvironment environment) : ISha
         var second = text[first.Length..].TrimStart();
         return [first, second.Length <= TitleLineLength ? second : second[..(TitleLineLength - 1)].TrimEnd() + "…"];
     }
+
+    /// <summary>The text without the characters the font lacks.</summary>
+    internal static string InFont(string text) => string.Join(' ', string.Concat(text.Where(IsInFont)).Split(' ', StringSplitOptions.RemoveEmptyEntries));
 
     private static bool IsInFont(char character) => character is >= ' ' and < LastLatinCharacter or '™' or '’' or '–' or '…';
 

@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -69,6 +70,13 @@ public sealed class MoversOverviewModel(
 
         Games = games;
         Heading = text[HeadingKey(overview)].Value;
+        Metadata.OpenGraph.Card = new PageShareCard(
+            Heading,
+            overview.Games
+                .Select(game => ShownItemsOf(game).Where(item => imageUrls.HasPicture(item.ImageSourceUrl)).MaxBy(item => Math.Abs(item.ChangePercent)))
+                .OfType<MoversOverviewItemReadModel>()
+                .OrderByDescending(item => Math.Abs(item.ChangePercent))
+                .Select(item => ShareCardTiles.Moved(item.ImageSourceUrl, item.ChangePercent)));
         FillMetadata(overview);
     }
 

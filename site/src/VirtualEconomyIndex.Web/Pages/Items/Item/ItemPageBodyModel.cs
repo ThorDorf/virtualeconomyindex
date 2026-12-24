@@ -57,8 +57,8 @@ public sealed record ItemPageBodyModel(
 {
     private const string Bar = " | ";
 
-    /// <summary>False when the item has no picture address: the stage then shows no empty frame.</summary>
-    public bool HasPicture => !string.IsNullOrWhiteSpace(Context.Item.Item.ImageSourceUrl);
+    /// <summary>False when there is no picture of the item: the stage then shows no empty frame.</summary>
+    public required bool HasPicture { get; init; }
 
     /// <summary>Where the item itself stands on the shelf.</summary>
     public int ShelfPlace => Shelf.TakeWhile(entry => !entry.IsCurrent).Count();

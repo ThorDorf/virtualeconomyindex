@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.PriceHistory.Analysis;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -140,6 +141,9 @@ public sealed class PriceHistoryDetailModel(
         FirstWeek = Period.FirstWeek(Series.FirstWeek, Series.LastWeek)!.Value;
         Updates = PriceHistoryCalculator.Updates(Series, settings);
         SetMetadata(snapshot);
+        Metadata.OpenGraph.Card = new PageShareCard(
+            text["Detail.ShareCardTitle", Name, PriceHistoryFormat.Month(Series.FirstWeek)].Value,
+            Pictures.Select(item => ShareCardTiles.Moved(item.PictureKey, (decimal)(item.Prices.Last / item.Prices.Values[0] - 1) * 100m)));
         return Page();
     }
 

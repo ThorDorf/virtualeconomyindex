@@ -53,6 +53,7 @@ public sealed class IndexListModel(
             new BreadcrumbEntry(text["BreadcrumbIndexes"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata, description: Metadata.Description));
+        Metadata.OpenGraph.Card = new PageShareCard(text["Heading"].Value, Panels.SelectMany(panel => panel.Pictures.Take(1).Select(picture => new PageShareCardTile(picture, panel.Number))));
         return Page();
     }
 }

@@ -16,6 +16,7 @@ using VirtualEconomyIndex.Web.Components.Pagination;
 using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
@@ -116,6 +117,7 @@ public sealed class CaseListModel(
             Note: container.ExpectedValue is { } value ? text["CardNote", formatter.FormatPrice(value)].Value : null)).ToList();
         FillMetadata(read, pageNumber);
         Stage = await BuildStageAsync(read, chartRange, cancellationToken);
+        Metadata.OpenGraph.Card = new PageShareCard(Heading, formatter.Priced(Cards));
         return Page();
     }
 

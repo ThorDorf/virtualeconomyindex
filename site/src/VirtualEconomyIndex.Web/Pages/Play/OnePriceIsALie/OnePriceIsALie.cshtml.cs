@@ -152,6 +152,10 @@ public sealed class OnePriceIsALieModel(
             NextRoundPath = await rounds.GetNextAsync(Round, cancellationToken) is { } next ? $"{PagePath}?{RoundParameter}={next}" : null;
         }
 
+        Metadata.OpenGraph.Card = Questions.Count == 0 ? null : new PageShareCard(
+            text["Name"].Value,
+            Questions[0].Select(choice => displayFormatter.Priced(choice.Item.ImageSourceUrl, choice.ShownPrice, choice.CurrencyCode)),
+            Questions[0].Count);
         FillMetadata(isStart);
         return Page();
     }

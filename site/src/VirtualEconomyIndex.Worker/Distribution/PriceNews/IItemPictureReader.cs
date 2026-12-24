@@ -11,6 +11,9 @@ public interface IItemPictureReader
     /// <param name="hasPixels">True for pixel art, which is enlarged by whole steps so that it stays sharp.</param>
     /// <param name="cancellationToken">Stops the reading.</param>
     Task<ItemPicture?> ReadAsync(string? address, int side, bool hasPixels, CancellationToken cancellationToken);
+
+    /// <summary>The file as the source gives it; null when there is none or it is no picture.</summary>
+    Task<byte[]?> DownloadAsync(string? address, CancellationToken cancellationToken);
 }
 
 /// <param name="Address">The picture itself as a data address for an SVG.</param>

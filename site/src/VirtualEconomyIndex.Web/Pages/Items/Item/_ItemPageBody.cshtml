@@ -134,6 +134,7 @@
     {
       <a class="item-front__button" href="@Model.EbayLink.Url" rel="@Model.EbayLink.Rel" target="_blank">@Text["FindOnEbay"]@if (Model.EbayLink.LabelText is not null)
         {<span class="affiliate-label">@Model.EbayLink.LabelText</span>}<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
+      <p class="item-front__partner-note">@Text["EbayPartnerNote"]</p>
     }
     else if (Model.CheapestLink is not null)
     {

@@ -32,8 +32,16 @@ public sealed partial class EbaySearchLinkBuilder(IOptions<EbaySearchOptions> op
     {
         var isSealed = SealedTradingCardProduct.TryRead(attributesJson) is not null;
         var card = isSealed ? null : GameAttributeSerializer.Deserialize<PokemonCard>(attributesJson);
-        var words = card is { CardName.Length: > 0, Number.Length: > 0 } ? $"{card.CardName} {card.Number}" : itemName;
-        return RepeatedSpace().Replace(Remark().Replace(words, " "), " ").Trim();
+        var words = card is { CardName.Length: > 0, Number.Length: > 0 } ? card.CardName : itemName;
+        var number = card is { CardName.Length: > 0, Number.Length: > 0 } ? " " + EitherNumber(card.Number) : string.Empty;
+        return RepeatedSpace().Replace(Remark().Replace(words, " "), " ").Trim() + number;
+    }
+
+    /// <summary>Older cards have 32/144 printed where our source writes 032/144. Words in brackets with a comma mean "either" to eBay.</summary>
+    private static string EitherNumber(string number)
+    {
+        var withoutZeros = number.TrimStart('0');
+        return withoutZeros.Length == number.Length || !withoutZeros.Contains('/', StringComparison.Ordinal) || withoutZeros[0] == '/' ? number : $"({number},{withoutZeros})";
     }
 
     [GeneratedRegex(@"\([^)]*\)|[\[\]""]")]

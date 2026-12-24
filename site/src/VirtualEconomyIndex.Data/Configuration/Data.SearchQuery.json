@@ -5,6 +5,68 @@
       "DollarPrice": 5,
       "GameCurrencyPrice": 2
     },
+    "WellKnownItems": {
+      "pokemon": [
+        "charizard-004-102-base-set",
+        "charizard-ex-199-165-scarlet-and-violet-151",
+        "pikachu-with-grey-felt-hat-085-scarlet-and-violet-promo-cards",
+        "umbreon-vmax-alternate-art-secret-215-203-evolving-skies",
+        "umbreon-ex-161-131-prismatic-evolutions",
+        "rayquaza-vmax-alternate-art-secret-218-203-evolving-skies",
+        "lugia-009-111-neo-genesis",
+        "gengar-vmax-alternate-art-secret-271-264-fusion-strike",
+        "blastoise-002-102-base-set",
+        "venusaur-015-102-base-set",
+        "mewtwo-010-102-base-set",
+        "mew-vmax-alternate-art-secret-269-264-fusion-strike",
+        "giratina-v-alternate-full-art-186-196-lost-origin",
+        "sylveon-vmax-alternate-art-secret-212-203-evolving-skies",
+        "leafeon-vmax-alternate-art-secret-205-203-evolving-skies",
+        "glaceon-vmax-alternate-art-secret-209-203-evolving-skies",
+        "espeon-vmax-alternate-art-secret-270-264-fusion-strike",
+        "eevee-ex-167-131-prismatic-evolutions",
+        "dragonite-v-alternate-full-art-192-203-evolving-skies",
+        "snorlax-11-64-jungle",
+        "gyarados-006-102-base-set",
+        "alakazam-001-102-base-set",
+        "raichu-014-102-base-set",
+        "zapdos-016-102-base-set",
+        "chansey-003-102-base-set",
+        "ho-oh-07-64-neo-revelation",
+        "vaporeon-12-64-jungle",
+        "jolteon-04-64-jungle",
+        "flareon-03-64-jungle",
+        "bulbasaur-166-165-scarlet-and-violet-151",
+        "charmander-168-165-scarlet-and-violet-151",
+        "squirtle-170-165-scarlet-and-violet-151",
+        "greninja-ex-214-167-twilight-masquerade",
+        "magikarp-203-193-paldea-evolved"
+      ],
+      "yu-gi-oh": [
+        "blue-eyes-white-dragon-lob-001",
+        "dark-magician-lob-005",
+        "dark-magician-girl-mfc-000",
+        "red-eyes-b-dragon-lob-070",
+        "exodia-the-forbidden-one-lob-124",
+        "black-luster-soldier-envoy-of-the-beginning-ioc-025",
+        "mirror-force-mrd-138",
+        "jinzo-psv-000"
+      ]
+    },
+    "CategoriesShownLast": {
+      "pokemon": [
+        "booster-boxes",
+        "elite-trainer-boxes",
+        "booster-bundles",
+        "build-and-battle-boxes",
+        "blister-packs",
+        "tins",
+        "decks-and-kits",
+        "collection-boxes",
+        "booster-packs",
+        "cases-and-displays"
+      ]
+    },
     "Nicknames": {
       "cs2": {
         "ak": "AK-47",
