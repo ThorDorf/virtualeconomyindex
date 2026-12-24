@@ -37,7 +37,7 @@
 .loadout__stage {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  height: calc(100svh - 60px - var(--foot-inset, 0px));
+  height: calc(100svh - var(--header-height) - var(--foot-inset, 0px));
   min-height: 33rem;
   overflow: clip;
   padding: 12px 16px 16px;
@@ -46,7 +46,7 @@
 }
 
 body:has(.consent-banner:not([hidden])) .loadout__stage {
-  height: calc(100svh - 60px - 9.5rem);
+  height: calc(100svh - var(--header-height) - 9.5rem);
 }
 
 .loadout__head {
@@ -403,11 +403,11 @@ body:has(.consent-banner:not([hidden])) .loadout__stage {
   }
 
   .loadout__stage {
-    height: calc(100svh - 64px - var(--foot-inset, 0px));
+    height: calc(100svh - var(--header-height) - var(--foot-inset, 0px));
   }
 
   body:has(.consent-banner:not([hidden])) .loadout__stage {
-    height: calc(100svh - 64px - 5rem);
+    height: calc(100svh - var(--header-height) - 5rem);
   }
 
   .loadout__stage {

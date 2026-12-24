@@ -30,7 +30,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 20px;
-  padding: 18px 16px;
+  padding: calc(18px + var(--header-room, 0px)) 16px 18px;
 }
 
 .play-overview__head h1 {
@@ -219,7 +219,7 @@
 /* Two large stages, then three: all games on one screen. */
 @media (min-width: 50rem) {
   .play-overview__head {
-    padding: 22px 32px;
+    padding: calc(22px + var(--header-room, 0px)) 32px 22px;
   }
 
   .play-overview__games {

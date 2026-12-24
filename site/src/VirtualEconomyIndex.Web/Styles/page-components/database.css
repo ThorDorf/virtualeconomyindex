@@ -4,11 +4,6 @@
   padding: 0;
 }
 
-/* The search of the head is the search of this page. */
-body:has(.database) :is(.site-header__search, .site-header__search-link) {
-  display: none;
-}
-
 .database__head {
   --color-ink: #fff;
   --color-ink-secondary: rgb(255 255 255 / 0.72);
@@ -16,7 +11,7 @@ body:has(.database) :is(.site-header__search, .site-header__search-link) {
   z-index: 2;
   display: grid;
   gap: 18px;
-  padding: 20px 18px 24px;
+  padding: calc(20px + var(--header-room, 0px)) 18px 24px;
   background: oklch(0.27 0.09 var(--light-hue));
   color: #fff;
 }
@@ -284,7 +279,7 @@ body:has(.database) :is(.site-header__search, .site-header__search-link) {
   .database__head {
     grid-template-columns: 1fr minmax(320px, 420px);
     align-items: end;
-    padding: 30px 4vw 34px;
+    padding: calc(20px + var(--header-room, 0px)) 4vw 34px;
   }
 
   .database__body {

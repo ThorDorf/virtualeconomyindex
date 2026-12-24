@@ -26,7 +26,8 @@
   container: item-front / inline-size;
   display: flex;
   flex-direction: column;
-  min-height: min(calc(100svh - 3.75rem - var(--front-foot)), 50rem);
+  min-height: min(calc(100svh - var(--front-foot)), 54rem);
+  padding-block-start: var(--header-room, 0px);
 }
 
 .item-front__ground {
@@ -55,7 +56,7 @@
 
 .item-front > .watch-button {
   position: absolute;
-  inset-block-start: calc(var(--spacing) * 1.5);
+  inset-block-start: calc(var(--spacing) * 1.5 + var(--header-room, 0px));
   inset-inline-end: calc(var(--spacing) * -2);
   z-index: 2;
   width: 44px;
@@ -622,7 +623,7 @@
   .item-front .breadcrumb {
     display: block;
     position: absolute;
-    inset: calc(var(--spacing) * 5) auto auto 0;
+    inset: calc(var(--spacing) * 5 + var(--header-room, 0px)) auto auto 0;
     z-index: 2;
   }
 
@@ -694,7 +695,7 @@
     --shelf-height: 14rem;
     --front-name: 2.25rem;
     --front-foot: 5rem;
-    min-height: clamp(38rem, calc(100svh - 3.75rem - var(--front-foot)), 58rem);
+    min-height: clamp(38rem, calc(100svh - var(--front-foot)), 58rem);
   }
 
   .item-front--without-picture {

@@ -240,7 +240,7 @@
 
   .trade-offer__side.price-game__panel,
   .trade-offer__side + .trade-offer__side.price-game__panel {
-    padding: 84px 56px var(--choices);
+    padding: calc(84px + var(--header-room, 0px)) 56px var(--choices);
   }
 
   .trade-offer__items {
@@ -301,7 +301,7 @@
 
   .trade-offer__side.price-game__panel,
   .trade-offer__side + .trade-offer__side.price-game__panel {
-    padding: 34px 32px var(--choices);
+    padding: calc(34px + var(--header-room, 0px)) 32px var(--choices);
   }
 
   .trade-offer__title {

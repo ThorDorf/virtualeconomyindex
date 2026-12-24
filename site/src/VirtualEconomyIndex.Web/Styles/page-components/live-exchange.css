@@ -14,7 +14,7 @@
 
 .live-exchange {
   /* The height of the bar of the site. */
-  --bar: 60px;
+  --bar: var(--header-height);
 
   position: relative;
   display: grid;
@@ -210,7 +210,7 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
 
 @media (min-width: 64rem) {
   .live-exchange {
-    --bar: 64px;
+    --bar: var(--header-height);
   }
 }
 
