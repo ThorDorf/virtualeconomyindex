@@ -6,14 +6,16 @@ namespace VirtualEconomyIndex.Worker.Distribution.Channels.Bluesky;
 /// <summary>A text with its clickable parts. Bluesky counts positions in UTF-8 bytes, not in characters.</summary>
 internal sealed partial record BlueskyRichText(string Text, IReadOnlyList<BlueskyFacet> Facets)
 {
-    /// <summary>Makes the hashtags in the text clickable; the link is in the card below it.</summary>
+    /// <summary>Makes the hashtags in the text clickable.</summary>
     public static BlueskyRichText Create(string text)
     {
-        var facets = Hashtag().Matches(text)
+        var facets = HashtagsOf(text)
             .Select(match => FacetOf(text, match.Index, match.Value, new BlueskyFacetFeature("app.bsky.richtext.facet#tag", Tag: match.Value[1..])))
             .ToList();
         return new BlueskyRichText(text, facets);
     }
+
+    public static IEnumerable<Match> HashtagsOf(string text) => Hashtag().Matches(text);
 
     private static BlueskyFacet FacetOf(string text, int start, string part, BlueskyFacetFeature feature)
     {

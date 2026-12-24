@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -16,7 +17,12 @@ public sealed class BlueskyChannelAdapter(IHttpClientFactory clients, IOptions<B
 {
     public const string Name = "Bluesky";
 
+    /// <summary>The limit of Bluesky.</summary>
+    private const int MostHiddenHashtags = 8;
+
     private const string PostCollection = "app.bsky.feed.post";
+
+    private static readonly string[] Languages = ["en"];
 
     public string ChannelName => Name;
 
@@ -49,18 +55,50 @@ public sealed class BlueskyChannelAdapter(IHttpClientFactory clients, IOptions<B
         }
 
         var uploaded = (await upload.Content.ReadFromJsonAsync<UploadedPicture>(cancellationToken).ConfigureAwait(false))!;
-        using var create = await client.PostAsJsonAsync(
-            "xrpc/com.atproto.repo.createRecord",
-            new Dictionary<string, object> { ["repo"] = session.Identifier, ["collection"] = PostCollection, ["record"] = RecordOf(post, uploaded.Blob) },
-            cancellationToken).ConfigureAwait(false);
+        using var create = await CreateAsync(client, session, RecordOf(post, uploaded.Blob), cancellationToken).ConfigureAwait(false);
         if (!create.IsSuccessStatusCode)
         {
             return ChannelSendResult.Refused(Name, create.StatusCode);
         }
 
         var created = await create.Content.ReadFromJsonAsync<CreatedRecord>(cancellationToken).ConfigureAwait(false);
+        if (created is { Address: not null, ContentIdentifier: not null })
+        {
+            try
+            {
+                using var link = await CreateAsync(client, session, LinkRecordOf(post, uploaded.Blob, created), cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
+            {
+                // The post itself is out, and a second try would send it twice.
+            }
+        }
+
         return ChannelSendResult.Sent(created?.Address);
     }
+
+    private static Task<HttpResponseMessage> CreateAsync(HttpClient client, Session session, Dictionary<string, object> record, CancellationToken cancellationToken) =>
+        client.PostAsJsonAsync(
+            "xrpc/com.atproto.repo.createRecord",
+            new Dictionary<string, object> { ["repo"] = session.Identifier, ["collection"] = PostCollection, ["record"] = record },
+            cancellationToken);
+
+    /// <summary>The way to the page stands in our own reply: a link in every post reads as an advert.</summary>
+    private Dictionary<string, object> LinkRecordOf(ChannelPost post, JsonElement blob, CreatedRecord parent) => new()
+    {
+        ["$type"] = PostCollection,
+        ["text"] = string.Empty,
+        ["createdAt"] = Now(),
+        ["langs"] = Languages,
+        ["reply"] = new { root = parent, parent },
+        ["embed"] = new Dictionary<string, object>
+        {
+            ["$type"] = "app.bsky.embed.external",
+            ["external"] = new { uri = post.TargetUrl, title = options.Value.LinkTitle, description = string.Empty, thumb = blob },
+        },
+    };
+
+    private string Now() => timeProvider.GetUtcNow().UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
 
     private Dictionary<string, object> RecordOf(ChannelPost post, JsonElement blob)
     {
@@ -69,21 +107,29 @@ public sealed class BlueskyChannelAdapter(IHttpClientFactory clients, IOptions<B
         {
             ["$type"] = PostCollection,
             ["text"] = richText.Text,
-            ["createdAt"] = timeProvider.GetUtcNow().UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture),
-            ["langs"] = new[] { "en" },
+            ["createdAt"] = Now(),
+            ["langs"] = Languages,
             ["facets"] = richText.Facets,
-            // A link card: the whole picture opens the page. An attached picture would only open itself.
+            ["tags"] = BlueskyRichText.HashtagsOf(post.Text).SelectMany(match => options.Value.HiddenHashtags.GetValueOrDefault(match.Value[1..]) ?? []).Distinct().Take(MostHiddenHashtags),
+            // A picture and no link card: it stands whole in the feed, and feeds that collect pictures take it.
             ["embed"] = new Dictionary<string, object>
             {
-                ["$type"] = "app.bsky.embed.external",
-                ["external"] = new { uri = post.TargetUrl, title = options.Value.LinkTitle, description = string.Empty, thumb = blob },
+                ["$type"] = "app.bsky.embed.images",
+                ["images"] = new[] { new { image = blob, alt = post.AlternativeText, aspectRatio = SizeOf(post.ImagePng) } },
             },
         };
     }
+
+    /// <summary>A PNG names its width and height at a fixed place; without them the feed jumps while the picture loads.</summary>
+    private static object SizeOf(byte[] png) => new
+    {
+        width = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16)),
+        height = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(20)),
+    };
 
     private sealed record Session([property: JsonPropertyName("accessJwt")] string AccessToken, [property: JsonPropertyName("did")] string Identifier);
 
     private sealed record UploadedPicture([property: JsonPropertyName("blob")] JsonElement Blob);
 
-    private sealed record CreatedRecord([property: JsonPropertyName("uri")] string? Address);
+    private sealed record CreatedRecord([property: JsonPropertyName("uri")] string? Address, [property: JsonPropertyName("cid")] string? ContentIdentifier);
 }
