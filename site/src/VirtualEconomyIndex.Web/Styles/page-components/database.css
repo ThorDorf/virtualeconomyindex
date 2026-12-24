@@ -9,12 +9,6 @@ body:has(.database) :is(.site-header__search, .site-header__search-link) {
   display: none;
 }
 
-@media (width < 64rem) {
-  body:has(.database) .site-header .watchlist-link {
-    margin-inline-start: auto;
-  }
-}
-
 .database__head {
   --color-ink: #fff;
   --color-ink-secondary: rgb(255 255 255 / 0.72);
@@ -355,5 +349,22 @@ body:has(.database) :is(.site-header__search, .site-header__search-link) {
       content-visibility: visible;
       block-size: auto;
     }
+  }
+}
+
+/* On a phone the name gets the room: a smaller picture and price. */
+@media (width < 40rem) {
+  .database__rows a {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    padding-inline-end: 40px;
+  }
+
+  .database__rows .item-image {
+    width: 52px;
+  }
+
+  .database__rows strong {
+    font-size: 0.9375rem;
   }
 }

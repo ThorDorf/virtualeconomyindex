@@ -1,4 +1,5 @@
 using VirtualEconomyIndex.Web.Components.Stage;
+using VirtualEconomyIndex.Web.Features.Accounts.MoveEmails;
 
 namespace VirtualEconomyIndex.Web.Pages.Account.Watchlist;
 
@@ -17,4 +18,8 @@ public sealed record WatchlistView(
     IReadOnlyList<WatchlistTile> OwnedTiles,
     IReadOnlyList<WatchlistTile> OwnedRows,
     IReadOnlyList<WatchlistTile> Tiles,
-    IReadOnlyList<MissingWatchedItem> Missing);
+    IReadOnlyList<MissingWatchedItem> Missing)
+{
+    /// <summary>The emails about the list, or null while there are none to offer.</summary>
+    public MoveEmailState? MoveEmails { get; init; }
+}

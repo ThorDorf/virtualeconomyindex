@@ -9,17 +9,32 @@ namespace VirtualEconomyIndex.Web.Features.Affiliates.EbaySearch;
 /// <summary>Makes the labelled link that searches eBay for one card or sealed product.</summary>
 public sealed partial class EbaySearchLinkBuilder(IOptions<EbaySearchOptions> options, IStringLocalizer<Links.Links> localizer)
 {
+    /// <summary>False for a game that is not sold there, and for every game while we have no campaign.</summary>
+    public bool IsSoldThere(string gameSlug) =>
+        options.Value.CampaignIdentifier.Length > 0 && options.Value.Games.Contains(gameSlug, StringComparer.Ordinal);
+
     /// <summary>The link, or null for a game that is not sold there and while we have no campaign.</summary>
     public OutboundMarketplaceLink? Build(string gameSlug, string itemName, string? attributesJson)
+        => BuildSearch(gameSlug, () => SearchWords(itemName, attributesJson));
+
+    /// <summary>The link for a whole set or a kind of box, or null for a game that is not sold there and while we have no campaign.</summary>
+    public OutboundMarketplaceLink? BuildForList(string gameSlug, string categoryPath, string name)
     {
         var settings = options.Value;
-        if (settings.CampaignIdentifier.Length == 0 || !settings.Games.Contains(gameSlug, StringComparer.Ordinal))
+        return BuildSearch(gameSlug, () =>
+            $"{settings.GameWords.GetValueOrDefault(gameSlug)} {settings.CategoryWords.GetValueOrDefault(categoryPath) ?? Bracket().Replace(name, " ")}");
+    }
+
+    private OutboundMarketplaceLink? BuildSearch(string gameSlug, Func<string> words)
+    {
+        if (!IsSoldThere(gameSlug))
         {
             return null;
         }
 
+        var settings = options.Value;
         var url = settings.UrlTemplate
-            .Replace("{query}", Uri.EscapeDataString(SearchWords(itemName, attributesJson)), StringComparison.Ordinal)
+            .Replace("{query}", Uri.EscapeDataString(RepeatedSpace().Replace(words(), " ").Trim()), StringComparison.Ordinal)
             .Replace("{campaign}", Uri.EscapeDataString(settings.CampaignIdentifier), StringComparison.Ordinal);
         return new OutboundMarketplaceLink(url, true, OutboundMarketplaceLinkBuilder.AffiliateRelationship, localizer[OutboundMarketplaceLinkBuilder.AffiliateLabelKey].Value);
     }
@@ -46,6 +61,10 @@ public sealed partial class EbaySearchLinkBuilder(IOptions<EbaySearchOptions> op
 
     [GeneratedRegex(@"\([^)]*\)|[\[\]""]")]
     private static partial Regex Remark();
+
+    /// <summary>"Base Set (Shadowless)" is searched as "Base Set Shadowless": to eBay, brackets mean a choice of words.</summary>
+    [GeneratedRegex(@"[()\[\]""]")]
+    private static partial Regex Bracket();
 
     [GeneratedRegex(@"\s+")]
     private static partial Regex RepeatedSpace();

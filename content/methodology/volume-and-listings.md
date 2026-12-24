@@ -25,9 +25,11 @@ Volume is how many of an item were sold in the last 24 hours. Listings is how ma
 
 ## Formula
 
-`Volume = units sold in 24 hours, summed over marketplaces that report sales`
+```
+Volume = units sold in 24 hours, summed over marketplaces that report sales
 
-`Listings = units for sale, summed over eligible marketplaces`
+Listings = units for sale, summed over eligible marketplaces
+```
 
 ## Inputs and sources
 

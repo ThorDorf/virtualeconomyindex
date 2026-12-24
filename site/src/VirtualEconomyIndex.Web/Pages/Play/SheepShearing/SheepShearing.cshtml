@@ -1,0 +1,49 @@
+@page "/play/{name:regex(^(hitsuji|sheep)$)}/"
+@model VirtualEconomyIndex.Web.Pages.Play.SheepShearing.SheepShearingModel
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@using VirtualEconomyIndex.Web.Pages.Play.SheepShearing
+@inject IFileVersionProvider FileVersions
+@inject VirtualEconomyIndex.Web.Seo.Metadata.IAbsoluteUrlBuilder AbsoluteUrls
+@{
+    Layout = null;
+    string Versioned(string path) => FileVersions.AddFileVersionToPath(HttpContext.Request.PathBase, path);
+}
+<!DOCTYPE html>
+<html lang="@Model.Language">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1d3a22">
+    <link rel="stylesheet" href="~/styles/sheep-shearing.css" asp-append-version="true">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="alternate" hreflang="ja" href="@AbsoluteUrls.Build(SheepShearingModel.JapanesePath)">
+    <link rel="alternate" hreflang="en" href="@AbsoluteUrls.Build(SheepShearingModel.EnglishPath)">
+    <seo-head />
+</head>
+<body class="sheep-shearing-page">
+    <main class="sheep-shearing" data-enhance="sheep-shearing" data-state="loading" data-address="@AbsoluteUrls.Build(Model.Metadata.CanonicalPath!)" data-field="@Versioned("/images/sheep-shearing/field.webp")" data-body="@Versioned("/images/sheep-shearing/body.webp")" data-head="@Versioned("/images/sheep-shearing/head.webp")" data-wool="@Versioned("/images/sheep-shearing/wool.webp")">
+        <canvas class="sheep-shearing__sheep" data-part="sheep"></canvas>
+        <canvas class="sheep-shearing__falling" data-part="falling"></canvas>
+        <h1 class="sheep-shearing__name">@Model["Name"]</h1>
+        <button class="sheep-shearing__button sheep-shearing__done" type="button" data-part="done" hidden>@Model["Done"]</button>
+        <div class="sheep-shearing__result">
+            <img class="sheep-shearing__picture" data-part="picture" alt="" width="1080" height="1350">
+            <div class="sheep-shearing__title">
+                <input data-part="wish" type="text" maxlength="40" aria-label="@Model["Wish"]" autocomplete="off" enterkeyhint="done">
+                <button type="button" data-part="suggest">@Model["OtherWish"]</button>
+            </div>
+            <div class="sheep-shearing__buttons">
+                <button class="sheep-shearing__button" type="button" data-part="share">@Model["ShareButton"]</button>
+                <button class="sheep-shearing__button" type="button" data-part="again">@Model["Again"]</button>
+            </div>
+            <p class="sheep-shearing__save"><button type="button" data-part="save">@Model["Save"]</button><span>@Model["SaveByHand"]</span></p>
+            <a class="sheep-shearing__site" href="/">Virtual Economy Index</a>
+        </div>
+        <noscript><p class="sheep-shearing__impossible">@Model["NoScript"]</p></noscript>
+        <p class="sheep-shearing__impossible" data-part="impossible" hidden>@Model["NoDrawing"]</p>
+        <script type="application/json" data-part="texts">@Html.Raw(Model.ScriptTexts)</script>
+    </main>
+    <script type="module" src="~/scripts/sheep-shearing.js" asp-append-version="true"></script>
+</body>
+</html>

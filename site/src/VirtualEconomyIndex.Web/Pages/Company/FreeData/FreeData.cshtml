@@ -1,5 +1,6 @@
 @page "/api/docs/"
 @model VirtualEconomyIndex.Web.Pages.Company.FreeData.FreeDataModel
+@using VirtualEconomyIndex.Api.Composition
 @using VirtualEconomyIndex.Web.Components.Breadcrumb
 @using VirtualEconomyIndex.Web.Components.Stage
 @using VirtualEconomyIndex.Web.Features.Accounts
@@ -21,72 +22,84 @@
     ActionText: Model.OffersKey ? Text["GetKey"].Value : Text["OpenExample"].Value,
     ActionUrl: Model.OffersKey ? AccountPaths.DataKey : Model.ExamplePath,
     Trail: Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
-  var addresses = new List<(string Address, string Answer)>
+  const string prefix = ApiRouteGroups.VersionOnePrefix;
+  var addresses = new List<(string Address, string Example, string Answer)>
   {
-    ("/indexes", Text["AddressIndexes"].Value),
-    ("/indexes/{index}", Text["AddressIndex"].Value),
-    ("/indexes/{index}/values", Text["AddressIndexValues"].Value),
-    ("/indexes/{index}/history.csv", Text["AddressIndexFile"].Value),
-    ("/games", Text["AddressGames"].Value),
-    ("/games/{game}/items", Text["AddressItems", limits.DefaultPageSize, limits.MaximumPageSize].Value),
-    ("/games/{game}/items/{item}", Text["AddressItem"].Value),
-    ("/games/{game}/items/{item}/variants/{variant}/history", Text["AddressHistory", limits.ItemHistoryDays].Value),
+    ("/games", $"{prefix}/games", Text["AddressGames"].Value),
+    ("/games/{game}/items", $"{prefix}/games/cs2/items", Text["AddressItems", limits.DefaultPageSize, limits.MaximumPageSize].Value),
+    ("/games/{game}/items/{item}", $"{prefix}/games/cs2/items/ak-47-redline", Text["AddressItem"].Value),
+    ("/games/{game}/items/{item}/variants/{variant}/history", $"{prefix}/games/cs2/items/ak-47-redline/variants/field-tested/history", Text["AddressHistory", limits.ItemHistoryDays].Value),
+    ("/indexes", $"{prefix}/indexes", Text["AddressIndexes"].Value),
+    ("/indexes/{index}", $"{prefix}/indexes/cs2-100", Text["AddressIndex"].Value),
+    ("/indexes/{index}/values", $"{prefix}/indexes/cs2-100/values", Text["AddressIndexValues"].Value),
+    ("/indexes/{index}/history.csv", $"{prefix}/indexes/cs2-100/history.csv", Text["AddressIndexFile"].Value),
   };
   if (Model.OffersKey)
   {
-    addresses.Insert(5, ("/games/{game}/prices", Text["AddressPrices"].Value));
+    addresses.Insert(1, ("/games/{game}/prices", "#every-price", Text["AddressPrices"].Value));
   }
 }
+<require-style name="reading" />
 <vc:stage content="@stage" />
 <section class="page-section prose">
   <h2>@Text["StartHeading"]</h2>
-  <p>@Text["StartText"]</p>
-  <h3>@Text["CommandLineLabel"]</h3>
-  <pre tabindex="0"><code>@Model.CommandLineExample</code></pre>
-  <h3>@Text["BrowserLabel"]</h3>
-  <pre tabindex="0"><code>@Model.BrowserExample</code></pre>
+  <p>@Text["StartText"] <a href="@Model.ExamplePath">@Text["OpenExample"]</a></p>
+  <partial name="_CodeExample" model="@(new CodeExample("first-request", Text["CommandLineLabel"].Value, null, Model.CommandLineExample))" />
+  @if (Model.LiveAnswer is { } liveAnswer)
+  {
+    <h3>@Text["AnswerLabel"]</h3>
+    <pre class="code-answer" tabindex="0"><code>@liveAnswer</code></pre>
+  }
+  <p>@Text["PriceText", limits.MinimumMarketplaces, Model.PriceExpiryDays]</p>
 
   @if (Model.OffersKey)
   {
-    <h2>@Text["KeyHeading"]</h2>
-    <p>@Text["KeyText"]</p>
-    <pre tabindex="0"><code>@Model.KeyExample</code></pre>
-    <p><a href="@AccountPaths.DataKey">@Text["GetKey"]</a></p>
-
     <h2 id="every-price">@Text["FileHeading"]</h2>
-    <p>@Text["FileText", Model.PriceFileMinutes]</p>
-    <pre tabindex="0"><code>@Model.PriceFileCommand</code></pre>
-    <h3>@Text["FileCodeLabel"]</h3>
-    <pre tabindex="0"><code>@Model.PriceFileExample</code></pre>
-    <h3>@Text["FileAnswerLabel"]</h3>
-    <pre tabindex="0"><code>@FreeDataExamples.Prices</code></pre>
+    <p>@Text["FileText", Model.PriceFileMinutes] <a href="@AccountPaths.DataKey">@Text["GetKey"]</a></p>
+    @foreach (var program in FreeDataExamples.Programs(Model.BaseAddress, FreeDataExamples.KeyPlaceholder))
+    {
+      <partial name="_CodeExample" model="program" />
+    }
     <p>@Text["FileNote", limits.MinimumMarketplaces]</p>
+    <p>@Text["KeyText"]</p>
   }
+
+  <h2 id="build">@Text["BuildHeading"]</h2>
+  <p>@Text["BuildText"]</p>
+  <partial name="_CodeExample" model="@FreeDataExamples.PriceBoard(Model.BaseAddress, Model.PublicOrigin)" />
 
   <h2>@Text["AddressesHeading"]</h2>
   <p>@Text["AddressesText", Model.BaseAddress]</p>
   <table>
     <thead><tr><th scope="col">@Text["AddressColumn"]</th><th scope="col">@Text["AnswerColumn"]</th></tr></thead>
     <tbody>
-      @foreach (var (address, answer) in addresses)
+      @foreach (var (address, example, answer) in addresses)
       {
-        <tr><td><code>@address</code></td><td>@answer</td></tr>
+        <tr><td><a class="code-address" href="@example"><code>@foreach (var part in address.Split('/', StringSplitOptions.RemoveEmptyEntries)){<text>/@part</text><wbr>}</code></a></td><td>@answer</td></tr>
       }
     </tbody>
   </table>
   <p>@Text["NamesText"]</p>
   <p>@Text["DatesText"]</p>
-
-  <h2>@Text["AnswersHeading"]</h2>
-  <p>@Text["AnswersText"]</p>
-  <h3>@Text["ItemExampleLabel"]</h3>
-  <pre tabindex="0"><code>@FreeDataExamples.Item</code></pre>
-  <p>@Text["PriceText", limits.MinimumMarketplaces, Model.PriceExpiryDays]</p>
-  <h3>@Text["HistoryExampleLabel"]</h3>
-  <pre tabindex="0"><code>@FreeDataExamples.ItemHistory</code></pre>
-  <h3>@Text["IndexExampleLabel"]</h3>
-  <pre tabindex="0"><code>@FreeDataExamples.IndexValues</code></pre>
   <p>@Text["DaysText"]</p>
+  <p>@Text["DescriptionFileText"] <a href="@(ApiRouteGroups.VersionOnePrefix)/openapi.json">openapi.json</a></p>
+
+  <h2>@Text["ErrorsHeading"]</h2>
+  <p>@Text["ErrorsText"]</p>
+  <pre class="code-answer" tabindex="0"><code>{
+  "status": 404,
+  "detail": "There is no such item.
+    Did you mean: ak-47-redline?"
+}</code></pre>
+  <table>
+    <tbody>
+      <tr><th scope="row">400</th><td>@Text["Error400"]</td></tr>
+      <tr><th scope="row">401</th><td>@Text["Error401"]</td></tr>
+      <tr><th scope="row">404</th><td>@Text["Error404"]</td></tr>
+      <tr><th scope="row">429</th><td>@Text["Error429"]</td></tr>
+      <tr><th scope="row">503</th><td>@Text["Error503"]</td></tr>
+    </tbody>
+  </table>
 
   <h2>@Text["CreditHeading"]</h2>
   <p>@Text["CreditText"]</p>
@@ -106,7 +119,6 @@
     <p>@Text["KeyLimitsText", Model.KeyLimits.RequestsPerDay.ToString("N0"), Model.KeyLimits.RequestsPerMinute]</p>
   }
   <p>@Text["LaunchText", Model.KeyLimits.NoticeDays]</p>
-  <p>@Text["ErrorsText"]</p>
 
   <h2>@Text["MissingHeading"]</h2>
   <p>@Text["MissingText"]</p>

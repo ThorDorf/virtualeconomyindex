@@ -40,6 +40,14 @@ public sealed class SealedBoxListModel(
 {
     private const int DaysOfYear = 365;
 
+    public string GameSlug { get; private set; } = string.Empty;
+
+    /// <summary>The kind of box, such as "elite-trainer-boxes".</summary>
+    public string CategorySlug { get; private set; } = string.Empty;
+
+    /// <summary>The kind of box in words, such as "Elite Trainer Boxes".</summary>
+    public string CategoryName { get; private set; } = string.Empty;
+
     public string Heading { get; private set; } = string.Empty;
 
     /// <summary>The newest box in one sentence: what it costs today and what it cost in shops.</summary>
@@ -104,6 +112,9 @@ public sealed class SealedBoxListModel(
         UpdatedAt = new DateTimeOffset(DateTime.SpecifyKind(main.Max(entry => entry.Item.ReferencePrice!.ObservedAtUtc), DateTimeKind.Utc));
 
         var game = list.Game;
+        GameSlug = gameSlug;
+        CategorySlug = categorySlug;
+        CategoryName = list.Category.Name;
         Heading = text[categorySlug + ".Heading", game.ShortName].Value;
         var newest = main[0];
         Note = newest.Box.ShopPrice is { } shopPrice

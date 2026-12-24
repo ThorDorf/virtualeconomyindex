@@ -28,7 +28,7 @@ public sealed class ResendEmailTransport(HttpClient httpClient, IOptions<EmailOp
         using var request = new HttpRequestMessage(HttpMethod.Post, EmailsPath)
         {
             Content = JsonContent.Create(new ResendEmail(
-                $"{settings.FromName} <{(message.UnsubscribeUrl is null ? settings.FromAddress : settings.MarketingFromAddress)}>",
+                $"{settings.FromName} <{(message.IsNewsletter ? settings.MarketingFromAddress : settings.FromAddress)}>",
                 [message.RecipientAddress],
                 message.Subject,
                 message.HtmlBody,

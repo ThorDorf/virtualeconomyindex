@@ -3,7 +3,7 @@
 // The quantity is how many the visitor owns; an item that is only followed has none.
 // This script shows the stars, marks what is watched and keeps the count in the header. Nothing is stored before a star is pressed.
 const link = document.querySelector("[data-watchlist]");
-const { maximum, address, textWatch, textWatching, textCard, textAdded, textRemoved, textFull, textBlocked } = link.dataset;
+const { maximum, address, textWatch, textWatching, textCard, textAdded, textRemoved, textFull, textBlocked, accountScript } = link.dataset;
 const count = link.querySelector("[data-watchlist-count]");
 const region = document.getElementById("toast-region");
 const canBeWatched = new RegExp(address);
@@ -28,6 +28,8 @@ const write = (entries) => {
   }
   paint();
   document.dispatchEvent(new Event("watchlist-changed"));
+  // A browser that shares its list with an account saves a star at once, so that the emails about the list know it.
+  if (localStorage.getItem("watchlist-account")) import(accountScript);
   return true;
 };
 

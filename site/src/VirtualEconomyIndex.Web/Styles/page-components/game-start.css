@@ -11,12 +11,6 @@ body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
   display: none;
 }
 
-@media (width < 64rem) {
-  body:has(.game-start) .site-header .watchlist-link {
-    margin-inline-start: auto;
-  }
-}
-
 .game-start.home-stage {
   --light-x: 74%;
   --light-y: 68%;
@@ -77,6 +71,8 @@ body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
 
 /* In the dark of the game, like the stage it lies on. */
 .game-start .search-suggestions {
+  --color-gain: #7ff0ad;
+  --color-loss: #ffb0a6;
   --color-raised: rgb(255 255 255 / 0.1);
   --color-hover: rgb(255 255 255 / 0.1);
   --color-border: rgb(255 255 255 / 0.16);

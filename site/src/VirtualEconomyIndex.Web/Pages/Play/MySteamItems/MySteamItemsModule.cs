@@ -1,16 +1,18 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Composition;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
+using VirtualEconomyIndex.Web.Features.ShareCards;
+using VirtualEconomyIndex.Web.Seo.Caching.Policies;
+using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 
 namespace VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
 
-/// <summary>Registers "My Steam items" and its two pictures.</summary>
+/// <summary>Registers "My Steam items" and its pictures.</summary>
 public sealed class MySteamItemsModule : IFeatureModule, IEndpointModule
 {
-    private const string PictureType = "image/png";
-
     public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         services
@@ -23,6 +25,8 @@ public sealed class MySteamItemsModule : IFeatureModule, IEndpointModule
         services.AddSingleton<MySteamItemsLine>();
         services.AddHostedService(provider => provider.GetRequiredService<MySteamItemsLine>());
         services.AddSingleton<MySteamItemsExample>();
+        services.AddSingleton<MySteamItemsLinkKey>();
+        services.AddSingleton<MySteamItemsCardCode>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<INavigationEntryProvider, MySteamItemsNavigationEntryProvider>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, MySteamItemsSitemapPathSource>());
         services.AddScoped<MySteamItemsPrices>();
@@ -37,17 +41,11 @@ public sealed class MySteamItemsModule : IFeatureModule, IEndpointModule
             return;
         }
 
-        endpoints.MapGet(MySteamItemsPaths.ExamplePicture, async (
-            HttpContext context, MySteamItemsExample example, MySteamItemsPrices prices, MySteamItemsPicture picture) =>
-        {
-            if (await example.GetPictureAsync(prices, picture, context.RequestAborted) is not { } drawn)
-            {
-                return Results.NotFound();
-            }
-
-            context.Response.Headers.CacheControl = "public, max-age=3600";
-            return Results.Bytes(drawn, PictureType);
-        }).AllowAnonymous().WithDisplayName("My Steam items: example");
+        var pictures = new ShareCardCachePolicy(endpoints.ServiceProvider.GetRequiredService<IOptions<CachingOptions>>().Value.Policies[OutputCachePolicyNames.ShareCard]);
+        MapPicture(MySteamItemsPaths.ExamplePicture, isWide: false, ReadExampleAsync);
+        MapPicture(MySteamItemsPaths.ExampleLinkPicture, isWide: true, ReadExampleAsync);
+        MapPicture(MySteamItemsPaths.PictureRoute, isWide: false, ReadShared);
+        MapPicture(MySteamItemsPaths.LinkPictureRoute, isWide: true, ReadShared);
 
         endpoints.MapGet(MySteamItemsPaths.PlaceRoute, (string token, HttpContext context, MySteamItemsStore store, MySteamItemsLine line) =>
         {
@@ -61,23 +59,40 @@ public sealed class MySteamItemsModule : IFeatureModule, IEndpointModule
             return Results.Json(new { isReady = false, place, seconds });
         }).AllowAnonymous().WithDisplayName("My Steam items: place in the line");
 
-        endpoints.MapGet(MySteamItemsPaths.PictureRoute, async (
-            string token, HttpContext context, MySteamItemsStore store, MySteamItemsPicture picture, IRateLimitGate limits) =>
+        void MapPicture(string route, bool isWide, Func<HttpContext, Task<MySteamItemsCard?>> read) => endpoints
+            .MapGet(route, context => AnswerPictureAsync(context, isWide, read))
+            .AllowAnonymous()
+            .CacheOutput(pictures)
+            .WithDisplayName("My Steam items: picture");
+    }
+
+    private static Task<MySteamItemsCard?> ReadExampleAsync(HttpContext context) => context.RequestServices
+        .GetRequiredService<MySteamItemsExample>()
+        .GetAsync(context.RequestServices.GetRequiredService<MySteamItemsPrices>(), context.RequestAborted);
+
+    private static Task<MySteamItemsCard?> ReadShared(HttpContext context) =>
+        Task.FromResult(context.RequestServices.GetRequiredService<MySteamItemsCardCode>().Read(context.Request.RouteValues["code"] as string));
+
+    /// <summary>A picture that is already drawn comes from the output cache and does not count against the limit.</summary>
+    private static async Task AnswerPictureAsync(HttpContext context, bool isWide, Func<HttpContext, Task<MySteamItemsCard?>> read)
+    {
+        var services = context.RequestServices;
+        if (await read(context) is not { } card)
         {
-            if (store.Find(token)?.Summary is not { Items.Count: > 0 } summary)
-            {
-                return Results.NotFound();
-            }
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
 
-            var address = context.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
-            if (!await limits.TryAcquireAsync(RateLimitingPolicyNames.ShareCard, address, context.RequestAborted))
-            {
-                return Results.StatusCode(StatusCodes.Status429TooManyRequests);
-            }
+        var address = context.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
+        if (!await services.GetRequiredService<IRateLimitGate>().TryAcquireAsync(RateLimitingPolicyNames.ShareCard, address, context.RequestAborted))
+        {
+            context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            return;
+        }
 
-            context.Response.Headers.CacheControl = "private, max-age=3600";
-            context.Response.Headers["X-Robots-Tag"] = "noindex";
-            return Results.Bytes(await picture.DrawAsync(summary, context.RequestAborted), PictureType);
-        }).AllowAnonymous().WithDisplayName("My Steam items: picture");
+        var drawn = await services.GetRequiredService<MySteamItemsPicture>().DrawAsync(card, isWide, context.RequestAborted);
+        context.Response.Headers["X-Robots-Tag"] = "noindex";
+        context.Response.ContentType = isWide ? "image/jpeg" : "image/png";
+        await context.Response.Body.WriteAsync(drawn, context.RequestAborted);
     }
 }

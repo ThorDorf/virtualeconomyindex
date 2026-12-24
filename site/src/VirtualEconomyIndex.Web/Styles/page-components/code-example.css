@@ -1,0 +1,55 @@
+/* A program to copy, on the documentation and the key page of the data interface. */
+.code-example {
+  margin-block: calc(var(--spacing) * 10);
+}
+
+.code-example__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+}
+
+.code-example__head h3 {
+  margin: 0;
+}
+
+.code-example p {
+  margin-block: calc(var(--spacing) * 2) 0;
+}
+
+.code-example pre,
+.code-answer {
+  max-width: 100%;
+  margin: calc(var(--spacing) * 4) 0 0;
+  padding: calc(var(--spacing) * 5);
+  overflow-x: auto;
+  border-radius: calc(var(--spacing) * 5);
+  background: oklch(0.17 0.06 260);
+  color: #fff;
+  font: 500 0.8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.code-example pre code,
+.code-answer code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.code-answer b {
+  color: oklch(0.87 0.16 152);
+}
+
+/* An address breaks at its slashes, not inside a word. */
+.code-address code {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* The account page already leaves room between its parts. */
+.account-page .code-example {
+  margin-block: 0;
+}

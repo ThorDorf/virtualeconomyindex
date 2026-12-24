@@ -35,7 +35,9 @@ The reference price is the one price we show for an item. It is the median of th
 
 ## Formula
 
-`Reference price = median of the lowest asks across eligible marketplaces`
+```
+Reference price = median of the lowest asks across eligible marketplaces
+```
 
 - Each version of an item, such as a wear or a quality, has its own.
 - With an even number of marketplaces, it is the mean of the two middle asks.

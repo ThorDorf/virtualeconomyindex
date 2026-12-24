@@ -9,7 +9,7 @@
   height: 40px;
   overflow: hidden;
   border-block-end: 1px solid rgb(255 255 255 / 0.12);
-  background: oklch(0.17 0.06 var(--light-hue));
+  background: oklch(0.155 0.035 var(--light-hue));
   color: #fff;
 }
 
@@ -80,8 +80,8 @@
   display: grid;
   place-items: center;
   width: 46px;
-  background: oklch(0.17 0.06 var(--light-hue));
-  box-shadow: -12px 0 14px oklch(0.17 0.06 var(--light-hue));
+  background: oklch(0.155 0.035 var(--light-hue));
+  box-shadow: -12px 0 14px oklch(0.155 0.035 var(--light-hue));
   cursor: pointer;
 }
 

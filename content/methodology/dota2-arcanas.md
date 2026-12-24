@@ -25,7 +25,9 @@ This index is the cost of ten Arcanas, the rarest kind of Dota 2 hero item that 
 
 ## Formula
 
-`Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date`
+```
+Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date
+```
 
 The set holds one of each:
 

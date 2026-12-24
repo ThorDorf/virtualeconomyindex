@@ -26,7 +26,8 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
     public string? GetUrl(string? imageKey, int widthPixels, ItemImageFormat format = ItemImageFormat.Default)
     {
-        if (string.IsNullOrWhiteSpace(imageKey) || options.Mode == ItemImageMode.Placeholder)
+        if (string.IsNullOrWhiteSpace(imageKey) || options.Mode == ItemImageMode.Placeholder
+            || options.PictureEndingsOfUnknownItems.Exists(ending => imageKey.EndsWith(ending, StringComparison.Ordinal)))
         {
             return null;
         }

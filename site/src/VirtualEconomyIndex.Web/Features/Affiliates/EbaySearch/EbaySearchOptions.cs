@@ -13,4 +13,10 @@ public sealed class EbaySearchOptions
 
     /// <summary>The slugs of the games whose items are sold on eBay.</summary>
     public IReadOnlyList<string> Games { get; set; } = [];
+
+    /// <summary>The words sellers use for a game, by its slug. They go before the name of a set or a kind of box.</summary>
+    public IReadOnlyDictionary<string, string> GameWords { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    /// <summary>The words sellers use for a kind of box, by the path of its list, such as "elite trainer box" for "elite-trainer-boxes". Any other list is searched by its name.</summary>
+    public IReadOnlyDictionary<string, string> CategoryWords { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
 }

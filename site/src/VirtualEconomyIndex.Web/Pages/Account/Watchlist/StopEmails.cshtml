@@ -1,0 +1,24 @@
+@page "/account/watchlist/stop-emails/"
+@model VirtualEconomyIndex.Web.Pages.Account.Watchlist.StopEmailsModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.Watchlist.StopEmailsModel> Text
+<require-style name="account-page" />
+<div class="account-page account-page--middle">
+  @if (!Model.IsValid)
+  {
+    <h1>@Text["UnknownHeading"]</h1>
+    <p class="account-split__lead">@Text["UnknownLead"]</p>
+  }
+  else if (Model.IsDone)
+  {
+    <h1>@Text["DoneHeading"]</h1>
+    <p class="account-split__lead">@Text["DoneLead"]</p>
+    <p><a button-variant="Secondary" button-size="Large" href="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.PagePath">@Text["DoneLink"]</a></p>
+  }
+  else
+  {
+    <h1>@Text["Heading"]</h1>
+    <form class="account-form" method="post" asp-antiforgery="false" action="@Model.FormAddress">
+      <button type="submit" button-variant="Primary" button-size="Large">@Text["Submit"]</button>
+    </form>
+  }
+</div>

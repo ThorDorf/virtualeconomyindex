@@ -1572,6 +1572,14 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("is_default");
 
+                    b.Property<DateTime?>("LastMoveEmailAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_move_email_at_utc");
+
+                    b.Property<DateTime?>("MoveEmailsSinceUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("move_emails_since_utc");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(60)

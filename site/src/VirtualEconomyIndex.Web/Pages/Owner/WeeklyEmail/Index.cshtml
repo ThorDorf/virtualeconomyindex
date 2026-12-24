@@ -4,7 +4,11 @@
 @using VirtualEconomyIndex.Domain.Distribution
 @using VirtualEconomyIndex.Web.Features.Accounts.Newsletter
 <require-style name="account-page" />
-<div class="account-page">
+<div class="account-page owner-page">
+  @if (Model.IsSignedIn)
+  {
+    <partial name="~/Pages/Owner/_OwnerNavigation.cshtml" model="@VirtualEconomyIndex.Web.Pages.Owner.OwnerNavigation.WeeklyEmailPath" />
+  }
   <header class="page-header">
     <h1>@Text["Title"]</h1>
     @if (Model.IsSignedIn)

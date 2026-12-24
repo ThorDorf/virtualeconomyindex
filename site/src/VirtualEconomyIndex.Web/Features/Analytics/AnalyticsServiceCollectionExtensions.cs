@@ -42,6 +42,7 @@ public static class AnalyticsServiceCollectionExtensions
         services.AddSingleton<VisitorCheck>();
         services.AddSingleton<VisitSourceReader>();
         services.AddSingleton<MorningEmailAddressStore>();
+        services.AddScoped<VisitedPageNamer>();
         services.AddScoped<VisitorReportReader>();
         services.AddScoped<VisitorReportComposer>();
         services.AddScoped<MorningEmailSender>();

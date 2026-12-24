@@ -6,9 +6,12 @@
 
 .site-header,
 .foot-bar {
-  --color-canvas: oklch(0.17 0.06 var(--light-hue));
+  --color-canvas: oklch(0.155 0.035 var(--light-hue));
   --color-raised: rgb(255 255 255 / 0.13);
-  --color-overlay: oklch(0.25 0.07 var(--light-hue));
+  --color-surface: oklch(0.21 0.04 var(--light-hue));
+  --color-overlay: oklch(0.25 0.05 var(--light-hue));
+  --color-gain: #7ff0ad;
+  --color-loss: #ffaaa0;
   --color-ink: #fff;
   --color-ink-secondary: rgb(255 255 255 / 0.76);
   --color-ink-muted: rgb(255 255 255 / 0.7);
@@ -25,9 +28,9 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   height: 60px;
-  padding-inline: 14px 10px;
+  padding-inline: 16px 6px;
   background: var(--color-canvas);
 }
 
@@ -45,14 +48,30 @@
   border-radius: 6px;
 }
 
-.site-header__logo,
 .site-header__navigation,
 .site-header__search {
   display: none;
 }
 
-.site-header__logo-mark {
-  display: block;
+/* The mark and the name of the site, here and on the front page. */
+.site-name {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+/* What serves the visitor on every page, always in the same place at the end. */
+.site-header__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
 }
 
 .site-header__search-link,
@@ -60,22 +79,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   min-width: 40px;
   height: 44px;
-  font-size: var(--text-data);
-  font-weight: 600;
-}
-
-.site-header__search-link {
-  margin-inline-start: auto;
 }
 
 .site-header .site-header__link {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 7px;
   height: 100%;
   color: var(--color-ink-secondary);
   font-size: var(--text-data);
@@ -93,11 +104,6 @@
   box-shadow: inset 0 -3px #fff;
 }
 
-.site-header .more-links .icon {
-  width: 20px;
-  height: 20px;
-}
-
 .more-links summary::-webkit-details-marker {
   display: none;
 }
@@ -105,7 +111,7 @@
 .more-links__panel {
   position: absolute;
   inset-block-start: 100%;
-  inset-inline-end: 0;
+  inset-inline-start: -24px;
   z-index: 1;
   min-width: 220px;
   margin: 0;
@@ -132,6 +138,7 @@
 
 .foot-bar .more-links__panel {
   inset-block: auto 100%;
+  inset-inline: auto 0;
   border-radius: 16px 0 0;
 }
 
@@ -146,53 +153,63 @@
   }
 }
 
+/* On a narrow screen the picture and name of the game say where the visitor is, outside a game the mark does. */
 @media (width < 64rem) {
-  .site-header__account span {
+  .site-header--game .site-name,
+  .site-header .site-name__text {
     display: none;
   }
 }
 
+/* The bar reaches both edges of the window on every page, and its words follow the game, so nothing moves from page to page. */
 @media (width >= 64rem) {
   .site-header {
-    gap: 20px;
+    gap: 24px;
     height: 64px;
-    padding-inline: max(24px, calc((100% - var(--container-page)) / 2 + var(--spacing) * 8));
-  }
-
-  .site-header__logo {
-    display: block;
+    padding-inline: 4vw calc(4vw - 8px);
   }
 
   .site-header__navigation {
     display: flex;
     align-self: stretch;
     gap: 24px;
-    margin-inline-start: auto;
   }
 
   .site-header .more-links {
     position: relative;
   }
+}
 
-  .site-header__search {
-    display: block;
-    flex: 0 1 220px;
-    min-width: 130px;
-  }
-
-  .site-header__search-link {
+@media (width < 100rem) {
+  .site-header--game .site-name__text {
     display: none;
   }
 }
 
-@media (64rem <= width < 85rem) {
-  .site-header__link > .icon,
-  .site-header__account span {
+@media (64rem <= width < 80rem) {
+  .site-header .site-name__text {
     display: none;
   }
 
+  .site-header,
   .site-header__navigation {
     gap: 18px;
+  }
+}
+
+@media (width >= 80rem) {
+  .site-header .site-header__link {
+    font-size: 1rem;
+  }
+
+  .site-header__search {
+    display: block;
+    width: 200px;
+    margin-inline-end: 8px;
+  }
+
+  .site-header__search-link {
+    display: none;
   }
 }
 

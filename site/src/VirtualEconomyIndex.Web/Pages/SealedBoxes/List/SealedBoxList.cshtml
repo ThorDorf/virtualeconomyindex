@@ -10,7 +10,10 @@
   <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
   <h1 id="sealed-box-list-heading">@Model.Heading</h1>
   <p class="exchange-board__note">@Model.Note</p>
-  <vc:choice-control label="@Model.Text["KindsLabel"].Value" items="@Model.Kinds" />
+  <div class="sealed-box-list__head">
+    <vc:choice-control label="@Model.Text["KindsLabel"].Value" items="@Model.Kinds" />
+    <vc:ebay-list-link game-slug="@Model.GameSlug" category-path="@Model.CategorySlug" name="@Model.CategoryName" />
+  </div>
   <partial name="~/Pages/SealedBoxes/List/_SealedBoxTable.cshtml" model='new SealedBoxTable(Model.Heading, Model.ChangeHeading, Model.Rows)' />
   <p class="exchange-board__note sealed-box-list__sources">@Model.Text["Prices"] <time relative-prefix="@Model.Text["UpdatedPrefix"].Value" relative-to="@Model.UpdatedAt"></time>
     @if (Model.Sources.Count > 0)

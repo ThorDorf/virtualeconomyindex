@@ -23,6 +23,10 @@ else
     }
   </div>
 }
+@if (Model.MoveEmails is not null && (Model.StageItem is not null || Model.Totals.Count > 0))
+{
+  <partial name="_MoveEmails" model="Model.MoveEmails" />
+}
 @if (Model.OwnedTiles.Count > 0)
 {
   <section class="page-section" aria-labelledby="watchlist-owned-heading">

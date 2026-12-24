@@ -16,4 +16,7 @@ public interface IOwnedItemsQuery
         DateOnly startFrom,
         DateOnly startUntil,
         CancellationToken cancellationToken);
+
+    /// <summary>The names and pictures of a few variants, by identifier; an unknown one is left out.</summary>
+    Task<IReadOnlyDictionary<int, OwnedItemPictureReadModel>> GetPicturesAsync(IReadOnlyCollection<int> variantIdentifiers, CancellationToken cancellationToken);
 }

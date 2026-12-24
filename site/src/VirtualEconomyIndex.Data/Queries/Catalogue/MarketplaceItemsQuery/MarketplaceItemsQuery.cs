@@ -24,13 +24,13 @@ internal sealed class MarketplaceItemsQuery(VirtualEconomyIndexDbContext context
                 where game.Slug == gameSlug && marketplace.Slug == marketplaceSlug
                     && externalItemIdentifiers.Contains(mapping.ExternalItemIdentifier)
                     && state.PageType == PageType.Item && state.State != IndexState.Hidden
-                select new { mapping.ExternalItemIdentifier, item.Name, item.ImageSourceUrl, state.UrlPath })
+                select new { mapping.ExternalItemIdentifier, item.Name, item.ImageSourceUrl, state.UrlPath, item.Slug, item.AttributesJson })
             .ToListAsync(cancellationToken);
 
         var items = new Dictionary<string, MarketplaceItemReadModel>(StringComparer.Ordinal);
         foreach (var row in rows)
         {
-            items.TryAdd(row.ExternalItemIdentifier, new MarketplaceItemReadModel(row.Name, row.ImageSourceUrl, row.UrlPath));
+            items.TryAdd(row.ExternalItemIdentifier, new MarketplaceItemReadModel(row.Name, row.ImageSourceUrl, row.UrlPath, row.Slug, row.AttributesJson));
         }
 
         return items;

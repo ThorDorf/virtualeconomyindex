@@ -15,6 +15,7 @@ using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board;
+using VirtualEconomyIndex.Web.Pages.Items.LastingFlips;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -32,6 +33,7 @@ public sealed class ItemPriceListModel(
     ItemPriceListReader reader,
     ItemPriceListViewBuilder viewBuilder,
     ExchangeBoardBuilder boardBuilder,
+    LastingFlipsBuilder flipsBuilder,
     ItemPriceListMethodComparer methodComparer,
     ItemPriceListRecipeComparisonBuilder recipeComparisonBuilder,
     ItemPriceListShowroomBuilder showroomBuilder,
@@ -48,6 +50,9 @@ public sealed class ItemPriceListModel(
 
     /// <summary>The most traded items as a board in place of the table; null for a list of named items.</summary>
     public ExchangeBoardContent? Board { get; private set; }
+
+    /// <summary>The flips that held, below the board; null for another list or game.</summary>
+    public LastingFlipsContent? Flips { get; private set; }
 
     /// <summary>The training methods side by side; null for a list without them.</summary>
     public ItemPriceListMethodComparison? Methods { get; private set; }
@@ -98,6 +103,7 @@ public sealed class ItemPriceListModel(
 
         View = viewBuilder.Build(gameSlug, listSlug, list);
         Board = boardBuilder.Build(gameSlug, listSlug, list);
+        Flips = Board is null ? null : await flipsBuilder.BuildAsync(gameSlug, isExcerpt: false, cancellationToken);
         Methods = await methodComparer.CompareAsync(gameSlug, listSlug, list, cancellationToken);
         if (Methods?.Lead is { } lead)
         {

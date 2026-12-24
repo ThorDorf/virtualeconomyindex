@@ -21,6 +21,7 @@ namespace VirtualEconomyIndex.Web.Pages.Search.Results;
 /// </summary>
 [EnableRateLimiting(RateLimitingPolicyNames.Search)]
 public sealed class SearchModel(
+    IItemImageUrlProvider imageUrls,
     ISearchQuery searchQuery,
     ISearchNeighbourQuery neighbourQuery,
     IGameListQuery gameListQuery,
@@ -104,8 +105,10 @@ public sealed class SearchModel(
         }
         else if (showpieces.Count > 0)
         {
-            // Another game every day.
-            var today = showpieces[timeProvider.GetUtcNow().DayOfYear % showpieces.Count];
+            // Another game every day. A small picture would be blurred at this size.
+            var large = showpieces.Where(showpiece => !imageUrls.IsSmallPicture(showpiece.ImageSourceUrl)).ToList();
+            var choice = large.Count > 0 ? large : showpieces;
+            var today = choice[timeProvider.GetUtcNow().DayOfYear % choice.Count];
             Best = ToTile(today, true);
             showpieces.Remove(today);
         }

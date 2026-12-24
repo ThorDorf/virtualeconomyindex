@@ -27,9 +27,11 @@ The spread is the gap between the cheapest offer and the best bid. A narrow spre
 
 ## Formula
 
-`Spread = lowest ask − highest bid`
+```
+Spread = lowest ask − highest bid
 
-`Spread percent = spread ÷ lowest ask × 100`
+Spread percent = spread ÷ lowest ask × 100
+```
 
 ## Inputs and sources
 

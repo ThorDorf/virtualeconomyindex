@@ -13,6 +13,8 @@
   <data name="VoteShare" xml:space="preserve"><value>{0}% of all guesses</value></data>
   <data name="You" xml:space="preserve"><value>You</value></data>
   <data name="YourFriend" xml:space="preserve"><value>Your friend</value></data>
+  <data name="This" xml:space="preserve"><value>This</value></data>
+  <data name="That" xml:space="preserve"><value>That</value></data>
   <data name="Next" xml:space="preserve"><value>Next</value></data>
   <data name="Right" xml:space="preserve"><value>Right.</value></data>
   <data name="Wrong" xml:space="preserve"><value>Wrong.</value></data>
