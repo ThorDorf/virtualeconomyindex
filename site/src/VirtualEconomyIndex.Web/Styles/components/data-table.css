@@ -17,6 +17,7 @@
 }
 
 .data-table__scroll {
+  scroll-margin-block-start: calc(var(--spacing) * 20);
   /* Holds the visually hidden texts inside the table, which would otherwise widen the page. */
   position: relative;
   max-width: 100%;

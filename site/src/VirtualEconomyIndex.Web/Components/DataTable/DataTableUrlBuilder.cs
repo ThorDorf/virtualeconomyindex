@@ -37,9 +37,9 @@ public static class DataTableUrlBuilder
         return Build(path, query, [SortParameter, DirectionParameter], [(SortParameter, columnKey), (DirectionParameter, DirectionValue(direction))]);
     }
 
-    /// <summary>The "Show all columns" link: the current URL with <c>columns=all</c>.</summary>
-    public static string AllColumnsUrl(string path, QueryString query) =>
-        Build(path, query, [ColumnsParameter], [(ColumnsParameter, AllColumnsValue)]);
+    /// <summary>The "Show all columns" link: the current URL with <c>columns=all</c>, at the table itself and not at the top of the page.</summary>
+    public static string AllColumnsUrl(string path, QueryString query, string tableIdentifier) =>
+        Build(path, query, [ColumnsParameter], [(ColumnsParameter, AllColumnsValue)]) + "#" + tableIdentifier;
 
     /// <summary>The current URL without <c>sort</c>, <c>direction</c> and <c>columns</c>.</summary>
     public static string BareUrl(string path, QueryString query) =>

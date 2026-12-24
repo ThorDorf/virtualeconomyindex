@@ -44,6 +44,19 @@
     </nav>
 </div>
 <div class="home-below">
+    @if (Model.PlayItems.Count > 1)
+    {
+        <a class="home-play" href="@VirtualEconomyIndex.Web.Pages.Play.HigherOrLower.HigherOrLowerPaths.Default">
+            <h2>@Text["Play.Heading"]</h2>
+            <span class="home-play__items">
+                @foreach (var item in Model.PlayItems)
+                {
+                    <span><item-image image-key="@item.ImageKey" alt="" size="512" /><span>@item.Name</span></span>
+                }
+            </span>
+            <span class="home-play__button">@Text["Play.Button"]</span>
+        </a>
+    }
     <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
     @if (Model.Budget.Count > 1)
     {

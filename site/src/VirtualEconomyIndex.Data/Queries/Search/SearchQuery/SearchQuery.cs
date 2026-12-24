@@ -179,7 +179,9 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNi
         // Compared without spaces, so "ak 47" is the start of "AK-47 | Redline".
         var joinedTitle = $"REPLACE({title}, ' ', '')";
         var joinedText = EscapeLikePattern(string.Concat(searchText.Words));
-        var start = parameters.Add(joinedText + "%");
+        // A card says "4/102" where its title says "004/102": the start of the title in every way to write the number.
+        var writtenTexts = searchText.Words.Aggregate(new[] { string.Empty }, (texts, word) => [.. texts.SelectMany(_ => SearchText.CardNumberForms(word), (text, form) => text + form)]);
+        var startsWithText = $"({string.Join(" OR ", writtenTexts.Select(text => $"{joinedTitle} LIKE {parameters.Add(EscapeLikePattern(text) + "%")}"))})";
         // "glock" is a whole word of "Glock-18 | Fade", so a hyphen ends a word here.
         // With more than one word the game may be one of them: "tf2 key". The slug has a binary collation,
         // which would make the whole comparison case-sensitive.
@@ -193,9 +195,10 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNi
         foreach (var word in searchText.Words)
         {
             // "sharks" means "Shark", and "case" means "CS2 Cases".
-            var stem = SearchText.Stem(word);
+            var numberForms = SearchText.CardNumberForms(word);
+            var stem = SearchText.Stem(numberForms[0]);
             var escaped = EscapeLikePattern(stem);
-            var forms = new[] { word, stem, stem + "s" }.Distinct(StringComparer.Ordinal);
+            var forms = new[] { word, stem, stem + "s" }.Concat(numberForms).Distinct(StringComparer.Ordinal);
             wholeWords.Add($"({string.Join(" OR ", forms.Select(form => $"{titleWords} LIKE {parameters.Add("% " + EscapeLikePattern(form) + " %")}"))})");
             startsOfWords.Add($"CONCAT(' ', {title}) LIKE {parameters.Add("% " + escaped + "%")}");
             partsOfTitle.Add($"{title} LIKE {parameters.Add("%" + escaped + "%")}");
@@ -225,12 +228,12 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNi
 
         var tier = $"""
             CASE
-                    WHEN {wellKnown} > 0 AND {joinedTitle} LIKE {start} AND {string.Join(" AND ", wholeWords)} THEN -1
+                    WHEN {wellKnown} > 0 AND {startsWithText} AND {string.Join(" AND ", wholeWords)} THEN -1
                     WHEN document.document_type = 'Game' AND {isGame} THEN 0
                     WHEN document.document_type = 'ItemList' AND {string.Join(" AND ", wholeWords)} THEN 0
                     WHEN document.document_type <> 'Content' AND {wholeTitle} THEN 1
                     WHEN {string.Join(" AND ", wholeWords)} THEN 2
-                    WHEN {joinedTitle} LIKE {start} THEN 3
+                    WHEN {startsWithText} THEN 3
                     WHEN {string.Join(" AND ", startsOfWords)} THEN 4
                     WHEN {string.Join(" AND ", partsOfTitle)} THEN 5
                     ELSE 6
@@ -240,7 +243,7 @@ internal sealed class SearchQuery(VirtualEconomyIndexDbContext context, SearchNi
         return new Statement(
             $"""
             {SelectDocuments}
-                ({joinedTitle} LIKE {start}) AS IsPrefixMatch,
+                ({startsWithText}) AS IsPrefixMatch,
                 {tier} AS Tier,
                 {weight} AS Weight
             {FromDocuments}
