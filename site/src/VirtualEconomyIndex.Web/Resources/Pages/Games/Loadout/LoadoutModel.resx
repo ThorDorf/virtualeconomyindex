@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Name" xml:space="preserve"><value>{0} loadout</value></data>
+  <data name="LinkText" xml:space="preserve"><value>Loadouts</value></data>
+  <data name="TileName" xml:space="preserve"><value>A loadout in one colour</value></data>
+  <data name="Loadout" xml:space="preserve"><value>loadout</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>{0} CS2 Loadout: Knife, Gloves and Skins for Any Budget</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>Set your budget and see a full {0} CS2 loadout: matching knife, gloves, AK-47, AWP, M4 and pistols, with real pictures and today's prices.</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Colours" xml:space="preserve"><value>Colour</value></data>
+  <data name="Budget" xml:space="preserve"><value>Budget</value></data>
+  <data name="Show" xml:space="preserve"><value>Show</value></data>
+  <data name="ListHeading" xml:space="preserve"><value>loadouts by budget</value></data>
+  <data name="Source" xml:space="preserve"><value>Colours are read from the picture of each skin. Worn skins can look darker.</value></data>
+  <data name="Swap" xml:space="preserve"><value>Swap it</value></data>
+  <data name="SeePrices" xml:space="preserve"><value>See prices</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>No loadouts right now</value></data>
+  <data name="EmptyText" xml:space="preserve"><value>Our prices are being updated. Come back in a few minutes.</value></data>
+  <data name="EmptyAction" xml:space="preserve"><value>Back to Counter-Strike 2</value></data>
+  <data name="Colour.red" xml:space="preserve"><value>Red</value></data>
+  <data name="Colour.orange" xml:space="preserve"><value>Orange</value></data>
+  <data name="Colour.gold" xml:space="preserve"><value>Gold</value></data>
+  <data name="Colour.lime" xml:space="preserve"><value>Lime</value></data>
+  <data name="Colour.green" xml:space="preserve"><value>Green</value></data>
+  <data name="Colour.blue" xml:space="preserve"><value>Blue</value></data>
+  <data name="Colour.purple" xml:space="preserve"><value>Purple</value></data>
+  <data name="Colour.pink" xml:space="preserve"><value>Pink</value></data>
+  <data name="Colour.black" xml:space="preserve"><value>Black</value></data>
+  <data name="Colour.white" xml:space="preserve"><value>White</value></data>
+</root>
