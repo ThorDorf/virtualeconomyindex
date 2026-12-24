@@ -69,9 +69,17 @@ body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
   color: #fff;
 }
 
+/* In the dark of the game, like the stage it lies on. */
+.game-start .search-suggestions {
+  --color-raised: rgb(255 255 255 / 0.1);
+  --color-hover: rgb(255 255 255 / 0.1);
+  --color-border: rgb(255 255 255 / 0.16);
+  background: oklch(0.23 0.06 var(--light-hue));
+}
+
 .game-start .home-star__item {
-  inset: auto 4px 34px auto;
-  width: 54%;
+  inset: auto 16px 34px auto;
+  width: 50%;
   height: 210px;
 }
 
@@ -175,6 +183,10 @@ body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
   font-size: min(1.4375rem, 5.2vw);
   font-weight: 700;
   letter-spacing: -0.03em;
+}
+
+.game-start__shelf strong[data-long] {
+  font-size: min(1.25rem, 4.3vw);
 }
 
 .game-start__change {
@@ -306,7 +318,9 @@ body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
 }
 
 .game-start__pages strong {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
+  line-height: 1.1;
+  text-wrap: balance;
   letter-spacing: -0.03em;
 }
 
@@ -409,7 +423,7 @@ body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
     height: 184px;
   }
 
-  .game-start__shelf strong {
+  .game-start__shelf :is(strong, strong[data-long]) {
     font-size: min(1.75rem, 2vw);
   }
 

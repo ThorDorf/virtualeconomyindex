@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Search;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
@@ -68,6 +69,12 @@ public sealed class SearchModel(
         Metadata.RobotsDirectiveOverride = "noindex, nofollow";
 
         games = (await gameListQuery.GetAsync(cancellationToken)).Games.ToDictionary(entry => entry.Slug, StringComparer.Ordinal);
+        if (GameOf(game) is { } searchedGame)
+        {
+            // A search from a page of a game stays in that game.
+            ViewData[LayoutViewDataKeys.CurrentGameSlug] = searchedGame.Slug;
+        }
+
         var results = query.Length == 0
             ? []
             : await searchQuery.GetOfGameFirstAsync(query, game, options.Value.MaximumResults, cancellationToken);

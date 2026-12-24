@@ -1,7 +1,11 @@
 @model VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubItem
 @using VirtualEconomyIndex.Web.Components.Formatting
 @inject IDisplayFormatter Format
-<strong class="numeric">@Model.PriceText</strong>
+@functions {
+    /// <summary>"193,135,000,000 gp" is wider than half a phone in the usual size.</summary>
+    private const int LongPriceLength = 15;
+}
+<strong class="numeric" data-long="@(Model.PriceText.Length > LongPriceLength)">@Model.PriceText</strong>
 @if (Model.ChangePercent is { } change)
 {
   <span class="game-start__change numeric" data-direction="@(change < 0 ? "loss" : "gain")"><icon name="@(change < 0 ? "arrow-down" : "arrow-up")" size="16" />@Format.FormatChangePercent(change)</span>
