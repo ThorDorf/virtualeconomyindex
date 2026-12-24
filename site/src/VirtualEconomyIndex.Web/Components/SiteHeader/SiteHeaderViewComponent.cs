@@ -71,7 +71,6 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
         var model = new SiteHeaderViewModel(
             SiteName: sharedLocalizer["SiteName"].Value,
             HomePath: HomePath,
-            MarkLogoPath: "/images/logo-mark.svg",
             Games: games,
             CurrentGame: games.Find(game => game.Path == hub),
             NavigationLabel: localizer["PrimaryNavigationLabel"].Value,

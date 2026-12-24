@@ -52,6 +52,11 @@ const refresh = async () => {
     }
     amounts = amountsOf(entries);
     failed.hidden = true;
+    // Back from switching the emails on or off: show that it worked.
+    if (/[?&]emails=/.test(location.search)) {
+      list.querySelector("[data-move-emails]")?.scrollIntoView({ block: "center" });
+      history.replaceState(null, "", location.pathname);
+    }
     list.dispatchEvent(new Event("stage-added", { bubbles: true }));
   } catch {
     if (request === latest) failed.hidden = false;
@@ -93,6 +98,11 @@ list.addEventListener("change", ({ target }) => {
 });
 list.addEventListener("keydown", ({ key, target }) => {
   if (key === "Enter" && target.matches("[data-quantity] input")) target.blur();
+});
+
+// The server learns what is on the list only when the visitor asks for emails about it.
+list.addEventListener("submit", ({ target }) => {
+  if (target.elements.paths) target.elements.paths.value = read().map(({ path }) => path).join(" ");
 });
 
 // Pressing plus ten times asks once.

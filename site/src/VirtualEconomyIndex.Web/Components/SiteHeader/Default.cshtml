@@ -10,15 +10,15 @@
 }
 <require-script name="header-menu" />
 <require-script name="missing-picture" />
-<header class="site-header" data-light="@light">
-  <a class="site-header__logo" href="@Model.HomePath"><img class="site-header__logo-mark" src="@Model.MarkLogoPath" alt="" width="28" height="28"><span class="visually-hidden">@Model.SiteName</span></a>
+<header class="site-header@(Model.CurrentGame is null ? null : " site-header--game")" data-light="@light">
+  <partial name="/Components/SiteHeader/_SiteName.cshtml" model="Model" />
   @await Component.InvokeAsync("GamesMenu", new { games = Model.Games, currentGame = Model.CurrentGame })
   @if (Model.MainLinks.Count > 0)
   {
       <nav class="site-header__navigation" aria-label="@Model.NavigationLabel">
         @foreach (var link in Model.MainLinks)
         {
-            <a class="site-header__link" href="@link.Path" aria-current="@CurrentOf(link)">@if (link.Icon is not null){<icon name="@link.Icon" size="20" />}@link.Text</a>
+            <a class="site-header__link" href="@link.Path" aria-current="@CurrentOf(link)">@link.Text</a>
         }
         @if (Model.MoreLinks.Count > 0)
         {
@@ -26,13 +26,15 @@
         }
       </nav>
   }
-  <div class="site-header__search">@await Component.InvokeAsync("SearchBox", new { shortPlaceholder = true })</div>
-  <a class="site-header__search-link" href="@Model.SearchPath"><icon name="search" size="24" /><span class="visually-hidden">@Model.SearchLabel</span></a>
-  @await Component.InvokeAsync("WatchlistLink")
-  @if (Model.SignInPath is not null)
-  {
-      <div class="site-header__account" data-account-region><a href="@Model.SignInPath" data-sign-in-link><icon name="user" size="24" /><span>@Model.ProfileLabel</span></a></div>
-  }
+  <div class="site-header__actions">
+    <div class="site-header__search">@await Component.InvokeAsync("SearchBox", new { shortPlaceholder = true })</div>
+    <a class="site-header__search-link" href="@Model.SearchPath"><icon name="search" size="24" /><span class="visually-hidden">@Model.SearchLabel</span></a>
+    @await Component.InvokeAsync("WatchlistLink")
+    @if (Model.SignInPath is not null)
+    {
+        <div class="site-header__account" data-account-region><a href="@Model.SignInPath" data-sign-in-link><icon name="user" size="24" /><span class="visually-hidden">@Model.ProfileLabel</span></a></div>
+    }
+  </div>
 </header>
 @if (Model.MainLinks.Count > 0)
 {
