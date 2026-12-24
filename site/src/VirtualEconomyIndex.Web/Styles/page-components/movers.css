@@ -37,6 +37,13 @@
   filter: none;
 }
 
+/* An icon can be a square with its own background. */
+.mover .item-image--small {
+  width: auto;
+  max-width: 100%;
+  border-radius: 16px;
+}
+
 .mover__name {
   font-weight: 600;
   line-height: 1.2;

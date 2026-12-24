@@ -89,6 +89,20 @@
   min-width: 0;
 }
 
+/* The gaps between the parts are those of the body. */
+.markets__body > .page-section {
+  margin-block: 0;
+}
+
+.markets__body .data-table__scroll {
+  margin-block-start: 20px;
+}
+
+/* A single article has the whole row, its picture at the end. */
+.markets__body .editorial-tiles > li:only-child {
+  grid-column: 1 / -1;
+}
+
 /* A part begins below the bar when it is opened by its address. */
 .markets [id] {
   scroll-margin-block-start: 88px;
@@ -163,6 +177,7 @@
   flex-direction: column;
   align-self: end;
   gap: 4px;
+  min-width: 0;
   height: 100%;
 }
 
@@ -186,6 +201,7 @@
   line-height: 1.1;
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 /* Two marketplaces of one pair, one on each side. */
@@ -308,6 +324,10 @@
 }
 
 /* The example of the picture a visitor can make, held at an angle. */
+.tools-lead {
+  overflow: clip;
+}
+
 .overview-poster {
   width: auto;
   height: min(34vh, 300px);
