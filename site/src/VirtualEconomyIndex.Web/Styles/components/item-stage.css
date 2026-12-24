@@ -394,8 +394,8 @@
   }
 }
 
-/* Neither picture nor line: only as tall as its words. */
-.item-stage--without-picture:not(:has(.stage-graph)) {
+/* Neither picture, cards nor line: only as tall as its words. */
+.item-stage--without-picture:not(:has(.stage-graph, .item-stage__cards)) {
   gap: calc(var(--spacing) * 10);
   min-height: 0;
   padding-block-end: calc(var(--spacing) * 12);

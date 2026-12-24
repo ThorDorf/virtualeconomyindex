@@ -76,7 +76,10 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
             new BreadcrumbEntry(Context.SharedLocalizer["BreadcrumbTools"].Value, $"/{GameSlug}/tools/"),
             new BreadcrumbEntry(toolLocalizer[descriptor.TitleResourceKey].Value, null),
         ];
-        OtherTools = await Context.Cards.GetAsync(GameSlug, ToolSlug, cancellationToken);
+        var cards = await Context.Cards.GetAsync(GameSlug, exceptToolSlug: null, cancellationToken);
+        var own = cards.FirstOrDefault(card => card.Url == Metadata.CanonicalPath);
+        OtherTools = [.. cards.Where(card => card != own)];
+        Metadata.OpenGraph.Card = new PageShareCard(toolLocalizer["Heading"].Value, [new PageShareCardTile(own?.ImageKey)]);
         return null;
     }
 

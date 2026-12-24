@@ -126,6 +126,7 @@ public sealed class MarketplaceComparisonModel(
         SecondStage = BuildStage(comparison, comparison.Second, comparison.CheaperCountSecond, CheaperOnSecond is [var secondGap, ..] ? secondGap : null, secondHue == firstHue ? null : secondHue);
 
         FillMetadata(comparison, updatedAtUtc, indexState);
+        Metadata.OpenGraph.Card = new PageShareCard(Heading, CheaperOnFirst.Take(1).Concat(CheaperOnSecond.Take(1)).Concat(CheaperOnFirst.Skip(1)).Select(item => new PageShareCardTile(item.ImageKey)), 2);
         return Page();
     }
 

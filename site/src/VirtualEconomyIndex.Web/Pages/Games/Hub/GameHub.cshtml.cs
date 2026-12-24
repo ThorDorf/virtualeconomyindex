@@ -146,6 +146,9 @@ public sealed class GameHubModel(
         Sections = [.. sections.Where(section => !GameHubMoreBuilder.IsListOfPages(section))];
         More = await moreBuilder.BuildAsync(
             hub, sections, Moves is null ? MoversPath : null, await ReadIndexAsync(hub, cancellationToken), KnownItems.Count > 0 ? KnownItems[^1].ImageKey : null, cancellationToken);
+        Metadata.OpenGraph.Card = new PageShareCard(
+            Heading,
+            KnownItems.Select(item => new PageShareCardTile(item.ImageKey, item.CardPriceText)).Prepend(new PageShareCardTile(Game?.Star?.ImageKey, Game?.Star?.CardPriceText)));
         return Page();
     }
 

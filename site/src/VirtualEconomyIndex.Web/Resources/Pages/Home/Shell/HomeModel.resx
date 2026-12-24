@@ -17,4 +17,5 @@
   <data name="Return.Heading" xml:space="preserve"><value>Welcome back</value></data>
   <data name="Return.DaysInARow" xml:space="preserve"><value>{0} days in a row</value></data>
   <data name="Return.Play" xml:space="preserve"><value>Play</value></data>
+  <data name="ShareCardTitle" xml:space="preserve"><value>What are game items worth?</value></data>
 </root>

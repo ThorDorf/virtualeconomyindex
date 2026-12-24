@@ -8,6 +8,7 @@ using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -134,6 +135,7 @@ public sealed class SealedBoxListModel(
             Metadata.StructuredData.Add(node);
         }
 
+        Metadata.OpenGraph.Card = new PageShareCard(Heading, main.Select(entry => formatter.Priced(entry.Item.ImageSourceUrl, entry.Item.ReferencePrice!.Amount)));
         return Page();
     }
 }

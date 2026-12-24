@@ -140,6 +140,9 @@ public sealed class ArticleModel(
             Document.ModifiedAtUtc,
             personAuthor?.Title,
             personAuthor is null ? null : LayoutData.AuthorUrl)));
+        Metadata.OpenGraph.Card = new PageShareCard(
+            frontMatter.Title,
+            Items.Select(item => new PageShareCardTile(item.ImageKey)).Prepend(new PageShareCardTile(showcase.ImageKey)));
         return Page();
     }
 

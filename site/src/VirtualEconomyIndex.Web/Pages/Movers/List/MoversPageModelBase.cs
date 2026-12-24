@@ -12,6 +12,7 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -209,6 +210,7 @@ public abstract class MoversPageModelBase(
         }
 
         Stage = BuildStage(windowText);
+        Metadata.OpenGraph.Card = new PageShareCard(Heading, Rows.Select(row => ShareCardTiles.Moved(row.ImageSourceUrl, row.ChangePercent)));
         return Page();
     }
 

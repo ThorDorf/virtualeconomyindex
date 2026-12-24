@@ -10,6 +10,7 @@ using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -126,6 +127,7 @@ public sealed class AllItemsModel(
             Metadata.StructuredData.Add(node);
         }
 
+        Metadata.OpenGraph.Card = new PageShareCard(TextOf("Heading"), page.Items.Select(item => formatter.Priced(item.ImageSourceUrl, item.Price)));
         return Page();
     }
 }

@@ -129,6 +129,7 @@ public sealed class MarketplaceProfileModel(
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata, description: Metadata.Description));
         Stage = BuildStage(page);
 
+        Metadata.OpenGraph.Card = new PageShareCard(Heading, CheapestItems.Select(item => new PageShareCardTile(item.ImageKey)));
         return Page();
     }
 

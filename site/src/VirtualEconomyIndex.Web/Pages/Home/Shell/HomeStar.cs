@@ -15,4 +15,8 @@ public sealed record HomeStar(
     string PriceText,
     decimal? ChangePercent,
     IReadOnlyList<int> Line,
-    IReadOnlyList<string> DayPrices);
+    IReadOnlyList<string> DayPrices)
+{
+    /// <summary>The price as the picture of a link prints it.</summary>
+    public required string CardPriceText { get; init; }
+}
