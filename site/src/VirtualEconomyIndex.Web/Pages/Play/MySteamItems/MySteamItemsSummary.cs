@@ -1,30 +1,32 @@
 namespace VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
 
 /// <summary>What the picture and the page say about an inventory.</summary>
-/// <param name="Year">The year the change belongs to.</param>
-/// <param name="Items">The items with a price, the most valuable line first.</param>
-/// <param name="PieceCount">All pieces with a price.</param>
-/// <param name="Total">What they are worth today.</param>
-/// <param name="Change">What the items gained or lost since the start of the year; null when not nearly all of them had a price then.</param>
-/// <param name="ChangePercent">The same in percent, measured on the items that had a price then; null when too few of them had one.</param>
-/// <param name="ComparedPercent">The share of the total that had a price at the start of the year.</param>
+/// <param name="Items">The items with a price: those that bring the most cash first, those that no marketplace buys last.</param>
+/// <param name="PieceCount">All pieces that bring cash.</param>
+/// <param name="Cash">What is left when all of them are sold for real money.</param>
+/// <param name="UnsoldPieceCount">The pieces with a price but without a marketplace whose fee is known. They are not in <paramref name="Cash"/>.</param>
+/// <param name="ChangePercent">What the prices did since the start of the year, measured on the items that had a price then; null when too few of them had one.</param>
+/// <param name="ComparedPercent">The share of the value that had a price at the start of the year.</param>
 /// <param name="BestKeep">The item whose price did best; null when fewer than two can be compared.</param>
 public sealed record MySteamItemsSummary(
-    int Year,
     IReadOnlyList<MySteamItemsItem> Items,
     int PieceCount,
-    decimal Total,
-    decimal? Change,
+    decimal Cash,
+    int UnsoldPieceCount,
     decimal? ChangePercent,
     decimal ComparedPercent,
     MySteamItemsItem? BestKeep)
 {
-    public static MySteamItemsSummary Create(int year, IEnumerable<MySteamItemsItem> items, MySteamItemsOptions options)
+    public static MySteamItemsSummary Create(IEnumerable<MySteamItemsItem> items, MySteamItemsOptions options)
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(options);
 
-        var sorted = items.OrderByDescending(item => item.Value).ThenBy(item => item.Title, StringComparer.Ordinal).ToList();
+        var sorted = items
+            .OrderByDescending(item => item.CashValue ?? -1m)
+            .ThenByDescending(item => item.Value)
+            .ThenBy(item => item.Title, StringComparer.Ordinal)
+            .ToList();
         var total = sorted.Sum(item => item.Value);
         var compared = sorted.Where(item => item.StartPrice is > 0m).ToList();
         var comparedValue = compared.Sum(item => item.Value);
@@ -41,11 +43,10 @@ public sealed record MySteamItemsSummary(
             .MaxBy(item => item.ChangePercent);
 
         return new MySteamItemsSummary(
-            year,
             sorted,
-            sorted.Sum(item => item.Quantity),
-            total,
-            comparedPercent >= options.MinimumPercentForAmount ? comparedValue - startValue : null,
+            sorted.Where(item => item.Cash is not null).Sum(item => item.Quantity),
+            sorted.Sum(item => item.CashValue ?? 0m),
+            sorted.Where(item => item.Cash is null).Sum(item => item.Quantity),
             comparedPercent >= options.MinimumComparedPercent && startValue > 0m ? (comparedValue - startValue) / startValue * 100m : null,
             comparedPercent,
             bestKeep);
