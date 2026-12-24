@@ -42,6 +42,10 @@ public sealed class ItemPageOptions
     [Range(1.0, 100.0)]
     public decimal SimilarPriceMaximumRatio { get; set; } = 2m;
 
+    /// <summary>How many of the famous items of the game are shown below the similar ones; a phone shows the first three.</summary>
+    [Range(0, 12)]
+    public int FamousCount { get; set; } = 6;
+
     /// <summary>The slugs of the games whose related items with a similar name stand before those of the same category, because their categories are wide and their names tell the set, the card or the hero.</summary>
     public IReadOnlyList<string> GamesWithSimilarNamesFirst { get; set; } = [];
 }

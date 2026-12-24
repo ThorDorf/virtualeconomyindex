@@ -19,6 +19,7 @@
       "pokemon": "https://www.tcgplayer.com/"
     },
     "SimilarPriceMaximumRatio": 2,
+    "FamousCount": 6,
     "GamesWithSimilarNamesFirst": [ "dota2", "tf2", "gw2", "mtg", "pokemon", "yu-gi-oh" ]
   }
 }

@@ -27,4 +27,5 @@
   <data name="About.decks-and-kits" xml:space="preserve"><value>Ready to play from the box, with the same cards in every copy.</value></data>
   <data name="About.collection-boxes" xml:space="preserve"><value>A promo card or figure with a few booster packs.</value></data>
   <data name="About.booster-packs" xml:space="preserve"><value>A few random cards. A loose pack can have been weighed or searched by its seller.</value></data>
+  <data name="Year" xml:space="preserve"><value>From a set of {0}</value></data>
 </root>

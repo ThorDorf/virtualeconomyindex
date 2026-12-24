@@ -111,10 +111,17 @@
   font-weight: 400;
 }
 
+.price-ladder > li {
+  container-type: inline-size;
+}
+
+/* "1,388,878,296 gp" stays inside its tile. */
 .price-ladder__step strong {
-  font-size: 1.0625rem;
+  display: block;
+  font-size: min(1.0625rem, 11.5cqi);
+  line-height: 1.4;
   font-weight: 680;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .price-ladder__step[aria-current] .price-ladder__picture {
@@ -160,6 +167,10 @@
 }
 
 @media (width < 48rem) {
+  ul.price-ladder > li:nth-child(n + 4) {
+    display: none;
+  }
+
   :is(.item-next .item-grid, .item-page .editorial-tiles) {
     display: flex;
     gap: calc(var(--spacing) * 3);
@@ -193,7 +204,7 @@
   }
 
   .price-ladder {
-    grid-template-columns: repeat(9, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: calc(var(--spacing) * 4);
   }
 

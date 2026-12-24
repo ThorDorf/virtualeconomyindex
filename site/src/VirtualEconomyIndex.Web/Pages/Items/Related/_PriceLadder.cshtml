@@ -1,7 +1,4 @@
 @model VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsModel
-@inject VirtualEconomyIndex.Web.Features.Images.IItemPictureColour PictureColour
-@inject VirtualEconomyIndex.Web.Features.Images.IItemImageUrlProvider ImageUrls
-@using VirtualEconomyIndex.Web.Components.ItemTint
 @{
   // Where every step is an AK-47, the heading says so.
   var hasKinds = Model.Shelf.Select(step => step.Kind).Distinct().Count() > 1;
@@ -15,15 +12,19 @@
     <ol class="price-ladder">
       @foreach (var step in Model.Ladder.Steps)
       {
-        <li><a class="price-ladder__step" href="@step.Url" aria-current="@(step.IsCurrent ? "page" : null)">
-          <span class="price-ladder__picture" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(step.ImageKey, Model.GameSlug))">@if (ImageUrls.HasPicture(step.ImageKey))
-            {<item-image image-key="@step.ImageKey" alt="" size="256" />}</span>
-          <span class="price-ladder__name">@if (step.Kind is not null)
-            {<span class="@(hasKinds ? "price-ladder__kind" : "visually-hidden")">@step.Kind </span>}@step.Name</span>
-          <strong class="numeric">@step.PriceText</strong>
-        </a></li>
+        <partial name="~/Pages/Items/Related/_PriceLadderStep.cshtml" model="(step, hasKinds, Model.GameSlug)" />
       }
     </ol>
+    @if (Model.Famous.Count > 0)
+    {
+      <h3 class="item-grid-section__heading">@Model.FamousHeading</h3>
+      <ul class="price-ladder">
+        @foreach (var step in Model.Famous)
+        {
+          <partial name="~/Pages/Items/Related/_PriceLadderStep.cshtml" model="(step, false, Model.GameSlug)" />
+        }
+      </ul>
+    }
     <div class="price-ladder__on">
       @if (Model.Ladder.All is not null)
       {

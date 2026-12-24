@@ -1,5 +1,7 @@
+using System.Globalization;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Data.Writers;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Domain.Slugs;
@@ -18,6 +20,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.TradingCardDetails;
 public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetailsSection> text,
     IPageIndexStateResolver indexStates,
     SealedBoxReader boxes,
+    ITradingCardSetStore sets,
     IDisplayFormatter formatter) : IPageSection<ItemPageContext>
 {
     public int Order => 350;
@@ -33,7 +36,7 @@ public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetail
             return await CreateSealedModelAsync(item, product, cancellationToken);
         }
 
-        object? model = item.Game.Slug switch
+        TradingCardDetailsModel? model = item.Game.Slug switch
         {
             TradingCardGames.Pokemon when GameAttributeSerializer.Deserialize<PokemonCard>(item.Item.AttributesJson) is { } card =>
                 CreateModel(TradingCardGames.Pokemon, card.SetName, card.Number, card.Rarity, card.CardType),
@@ -41,7 +44,19 @@ public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetail
                 CreateModel(TradingCardGames.YuGiOh, card.SetName, card.Number, card.Rarity, card.CardType),
             _ => null,
         };
-        return model;
+        return model is null ? null : model with { StageLead = await ReadYearAsync(item, cancellationToken) };
+    }
+
+    /// <summary>"From a set of 1999", so that whoever has a box of old cards knows whether this one can be in it.</summary>
+    private async Task<string?> ReadYearAsync(ItemPageReadModel item, CancellationToken cancellationToken)
+    {
+        var gamePath = "/" + item.Game.Slug + "/";
+        return item.Breadcrumb.Count > 1
+            && item.Breadcrumb[^2].Path is { } setPath
+            && setPath.StartsWith(gamePath, StringComparison.Ordinal)
+            && await sets.GetReleasedOnAsync(item.Game.Slug, setPath[gamePath.Length..].TrimEnd('/'), cancellationToken) is { } releasedOn
+            ? text["Year", releasedOn.Year.ToString(CultureInfo.InvariantCulture)].Value
+            : null;
     }
 
     /// <summary>The words about a sealed product: what its kind is, its set and the way to the cards that can be inside.</summary>
@@ -100,4 +115,4 @@ public sealed class TradingCardDetailsSection(IStringLocalizer<TradingCardDetail
 public sealed record TradingCardFact(string Label, string Value);
 
 /// <summary>The model of <c>_TradingCardDetails.cshtml</c>.</summary>
-public sealed record TradingCardDetailsModel(string Heading, string PriceText, IReadOnlyList<TradingCardFact> Facts, string SourceNotice, string? About = null, string? SetPath = null, string? SetLinkText = null);
+public sealed record TradingCardDetailsModel(string Heading, string PriceText, IReadOnlyList<TradingCardFact> Facts, string SourceNotice, string? About = null, string? SetPath = null, string? SetLinkText = null, string? StageLead = null) : IItemStageLead;

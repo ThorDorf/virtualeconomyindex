@@ -19,6 +19,14 @@ internal sealed class TradingCardSetStore(VirtualEconomyIndexDbContext context) 
         return row is null ? null : new TradingCardSetReadModel(row.Name, GameAttributeSerializer.Deserialize<List<TradingCardSetCard>>(row.Set.Cards) ?? [], row.Set);
     }
 
+    public async Task<DateOnly?> GetReleasedOnAsync(string gameSlug, string categoryPath, CancellationToken cancellationToken) => await (
+            from set in context.Set<TradingCardSet>().AsNoTracking()
+            join category in context.Set<ItemCategory>().AsNoTracking() on set.CategoryIdentifier equals category.Identifier
+            join game in context.Set<Game>().AsNoTracking() on category.GameIdentifier equals game.Identifier
+            where game.Slug == gameSlug && category.Path == categoryPath
+            select (DateOnly?)set.ReleasedOn)
+        .SingleOrDefaultAsync(cancellationToken);
+
     public async Task<IReadOnlyList<TradingCardSetSummary>> GetSummariesAsync(string gameSlug, CancellationToken cancellationToken) => await (
             from set in context.Set<TradingCardSet>().AsNoTracking()
             join category in context.Set<ItemCategory>().AsNoTracking() on set.CategoryIdentifier equals category.Identifier

@@ -1,0 +1,12 @@
+@* One item of the ladder: picture, name and price. *@
+@model (VirtualEconomyIndex.Web.Pages.Items.Item.ItemShelfEntry Step, bool HasKinds, string GameSlug)
+@inject VirtualEconomyIndex.Web.Features.Images.IItemPictureColour PictureColour
+@inject VirtualEconomyIndex.Web.Features.Images.IItemImageUrlProvider ImageUrls
+@using VirtualEconomyIndex.Web.Components.ItemTint
+<li><a class="price-ladder__step" href="@Model.Step.Url" aria-current="@(Model.Step.IsCurrent ? "page" : null)">
+  <span class="price-ladder__picture" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(Model.Step.ImageKey, Model.GameSlug))">@if (ImageUrls.HasPicture(Model.Step.ImageKey))
+    {<item-image image-key="@Model.Step.ImageKey" alt="" size="256" />}</span>
+  <span class="price-ladder__name">@if (Model.Step.Kind is not null)
+    {<span class="@(Model.HasKinds ? "price-ladder__kind" : "visually-hidden")">@Model.Step.Kind </span>}@Model.Step.Name</span>
+  <strong class="numeric">@Model.Step.PriceText</strong>
+</a></li>

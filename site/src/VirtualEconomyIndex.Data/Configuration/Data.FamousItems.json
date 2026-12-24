@@ -1,0 +1,17 @@
+{
+  // Chosen by hand and each opened on the live site, 24 December 2026. Those among the similar items of a page are left out there.
+  "FamousItems": {
+    "ItemSlugs": {
+      "cs2": [ "awp-dragon-lore", "m4a4-howl", "ak-47-wild-lotus", "sport-gloves-pandoras-box", "butterfly-knife-fade", "karambit-fade", "ak-47-fire-serpent" ],
+      "osrs": [ "twisted-bow", "scythe-of-vitur-uncharged", "elysian-spirit-shield", "dragon-claws", "old-school-bond", "abyssal-whip", "santa-hat" ],
+      "rs3": [ "christmas-cracker", "blue-partyhat", "red-partyhat", "green-partyhat", "santa-hat", "noxious-scythe", "bond" ],
+      "rust": [ "big-grin", "glory-ak47", "alien-red", "gold-rock", "whiteout-kilt", "hamster-rock", "tempered-ak47" ],
+      "dota2": [ "dragonclaw-hook", "blades-of-voth-domosh", "fractal-horns-of-inner-abysm", "manifold-paradox" ],
+      "poe": [ "mirror-of-kalandra", "hinekoras-lock", "the-apothecary", "divine-orb" ],
+      "poe2": [ "mirror-of-kalandra", "hinekoras-lock", "divine-orb", "perfect-jewellers-orb" ],
+      "gw2": [ "eternity", "twilight", "kudzu", "sunrise", "the-bifrost", "bolt", "the-dreamer" ],
+      "eve": [ "machariel", "large-skill-injector", "raven", "federation-navy-comet", "plex", "rifter" ],
+      "pokemon": [ "umbreon-vmax-alternate-art-secret-215-203-evolving-skies", "rayquaza-vmax-alternate-art-secret-218-203-evolving-skies", "charizard-004-102-base-set", "gengar-vmax-alternate-art-secret-271-264-fusion-strike", "pikachu-with-grey-felt-hat-085-scarlet-and-violet-promo-cards", "lugia-009-111-neo-genesis", "blastoise-002-102-base-set" ]
+    }
+  }
+}

@@ -7,7 +7,7 @@ using VirtualEconomyIndex.Web.Seo.LinkModules;
 namespace VirtualEconomyIndex.Web.Pages.Items.Related;
 
 /// <summary>The model of <c>_RelatedItems.cshtml</c>. <c>More</c> holds the related items that stand in no other part of the page, so that each stays linked.</summary>
-public sealed record RelatedItemsModel(string GameSlug, string HeadingWithItems, string HeadingWithoutItems, IReadOnlyList<RelatedItemsGroup> Groups, RelatedItemsLadder? Ladder, IReadOnlyList<ChoiceItem> More)
+public sealed record RelatedItemsModel(string GameSlug, string HeadingWithItems, string HeadingWithoutItems, IReadOnlyList<RelatedItemsGroup> Groups, RelatedItemsLadder? Ladder, IReadOnlyList<ChoiceItem> More, string FamousHeading, IReadOnlyList<ItemShelfEntry> Famous)
 {
     public string Heading => Ladder is null && Groups.Count == 0 ? HeadingWithoutItems : HeadingWithItems;
 

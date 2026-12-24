@@ -9,6 +9,9 @@ public interface ITradingCardSetStore
     /// <summary>The set of a category, or null when its cards are not stored.</summary>
     Task<TradingCardSetReadModel?> GetAsync(string gameSlug, string categoryPath, CancellationToken cancellationToken);
 
+    /// <summary>The day a set came out, or null when it is not stored.</summary>
+    Task<DateOnly?> GetReleasedOnAsync(string gameSlug, string categoryPath, CancellationToken cancellationToken);
+
     /// <summary>The sets of a game without their cards, the newest first.</summary>
     Task<IReadOnlyList<TradingCardSetSummary>> GetSummariesAsync(string gameSlug, CancellationToken cancellationToken);
 

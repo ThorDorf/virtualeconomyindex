@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.TradingCardBinder;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Items.Worth;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.LinkModules;
 
@@ -21,6 +22,7 @@ namespace VirtualEconomyIndex.Web.Pages.Items.Related;
 /// </summary>
 public sealed class RelatedItemsSection(
     ILinkModuleBuilder linkModules,
+    IFamousItemsQuery famousItems,
     IStringLocalizer<RelatedItemsSection> text,
     IItemPictureColour pictureColour,
     TradingCardFactory tradingCards,
@@ -34,7 +36,7 @@ public sealed class RelatedItemsSection(
 
     public string PartialPath => "~/Pages/Items/Related/_RelatedItems.cshtml";
 
-    public ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
+    public async ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -49,13 +51,28 @@ public sealed class RelatedItemsSection(
         var shown = groups.OfType<RelatedItemsGroup>().SelectMany(group => group.Items).Select(entry => entry.Url)
             .Concat(ladder?.Steps.Select(step => (string?)step.Url) ?? [])
             .ToHashSet(StringComparer.Ordinal);
-        return ValueTask.FromResult<object?>(new RelatedItemsModel(
+        return new RelatedItemsModel(
             item.Game.Slug,
             text.ForGame("Heading", wording),
             text.ForGame("HeadingWithoutItems", wording),
             [.. groups.OfType<RelatedItemsGroup>()],
             ladder,
-            BuildMore(context, shown)));
+            BuildMore(context, shown),
+            text["Famous", item.Game.ShortName].Value,
+            await BuildFamousAsync(item, ladder, cancellationToken));
+    }
+
+    /// <summary>Famous items of the game that are not beside this one: something to look at for whoever came out of curiosity.</summary>
+    private async Task<IReadOnlyList<ItemShelfEntry>> BuildFamousAsync(ItemPageReadModel item, RelatedItemsLadder? ladder, CancellationToken cancellationToken)
+    {
+        var beside = (ladder?.Steps ?? []).Select(step => step.Url).Append(ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug)).ToHashSet(StringComparer.Ordinal);
+        return
+        [
+            .. (await famousItems.GetAsync(item.Game.Slug, cancellationToken))
+                .Select(famous => new ItemShelfEntry(null, KnownItemName.Of(famous.Name), ItemPageBodyBuilder.ItemPath(item.Game.Slug, famous.Slug), famous.ImageSourceUrl, formatter.FormatPrice(famous.Price), IsCurrent: false))
+                .Where(famous => !beside.Contains(famous.Url))
+                .Take(options.Value.FamousCount),
+        ];
     }
 
     /// <summary>The related items that are in no other part, as short links: pages that only their likes link to must not lose those links.</summary>

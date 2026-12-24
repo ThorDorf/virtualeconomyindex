@@ -22,4 +22,5 @@
   <data name="FromCheapToExpensive" xml:space="preserve"><value>{0} from cheap to expensive</value></data>
   <data name="All" xml:space="preserve"><value>All {0}</value></data>
   <data name="More" xml:space="preserve"><value>More similar items</value></data>
+  <data name="Famous" xml:space="preserve"><value>Famous in {0}</value></data>
 </root>
