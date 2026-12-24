@@ -1,6 +1,6 @@
 {
   "PageCompression": {
-    "Enabled": true,
+    "Enabled": false,
     "BrotliQuality": 5
   }
 }
