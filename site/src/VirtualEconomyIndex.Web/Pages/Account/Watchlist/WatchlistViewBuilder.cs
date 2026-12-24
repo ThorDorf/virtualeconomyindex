@@ -281,7 +281,7 @@ public sealed class WatchlistViewBuilder(
     }
 
     /// <summary>The daily closes and, as the last point, the price now, so that the line ends where the number says.</summary>
-    private static List<ChartPoint> BuildPoints(WatchedItemReadModel item, DateOnly today)
+    internal static List<ChartPoint> BuildPoints(WatchedItemReadModel item, DateOnly today)
     {
         var points = item.Closes.Select(close => new ChartPoint(close.Date, close.Value)).ToList();
         if (item.Price is { } price)
@@ -293,7 +293,7 @@ public sealed class WatchlistViewBuilder(
     }
 
     /// <summary>A version opens on the page of its item, which is always served; the page of the version may not be (decision URL-2).</summary>
-    private static string PageUrl(WatchedItemReadModel item) =>
+    internal static string PageUrl(WatchedItemReadModel item) =>
         item.VersionSlug is null ? item.PagePath : item.PagePath + "?variant=" + item.VersionSlug;
 
     private string WithoutSign(decimal change) => formatter.FormatChangePercent(Math.Abs(change)).TrimStart('+');

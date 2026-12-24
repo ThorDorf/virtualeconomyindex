@@ -44,6 +44,7 @@
     </nav>
 </div>
 <div class="home-below">
+    <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, HomeModel.FirstSectionOrder, 0)" />
     @if (Model.PlayItems.Count > 1)
     {
         <a class="home-play" href="@VirtualEconomyIndex.Web.Pages.Play.HigherOrLower.HigherOrLowerPaths.Default">

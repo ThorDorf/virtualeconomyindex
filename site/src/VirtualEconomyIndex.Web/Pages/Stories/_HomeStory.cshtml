@@ -1,0 +1,11 @@
+@model VirtualEconomyIndex.Web.Pages.Stories.PricedStory
+@using VirtualEconomyIndex.Web.Components.Formatting
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Stories.StoriesModel> Text
+@inject IDisplayFormatter Format
+@inject VirtualEconomyIndex.Web.Features.Images.IItemPictureColour PictureColour
+<require-style name="home-story" />
+<a class="home-story" href="@VirtualEconomyIndex.Web.Pages.Stories.StoryPaths.Newest" data-item-tint="@PictureColour.GetHueStep(Model.Item.ImageSourceUrl, Model.Item.GameSlug)">
+  <item-image image-key="@Model.Item.ImageSourceUrl" alt="" size="256" />
+  <span class="home-story__words"><span>@Text["HomeLabel"]</span><strong>@Model.Story.Title</strong><span class="numeric">@Format.FormatCompactPrice(Model.Item.Price!.Value, Model.Item.CurrencyCode)</span></span>
+  <icon name="chevron-right" size="24" />
+</a>
