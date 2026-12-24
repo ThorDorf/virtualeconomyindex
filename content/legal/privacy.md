@@ -65,7 +65,7 @@ We rely on legitimate interest, article 6(1)(f), for three things. The first is 
 |---|---|---|
 | simply.com (hosting of the application and its web space, database, backups, DNS, mailboxes) | Processor | Everything the site stores: web space, server logs with IP addresses, the database including account data, backups of both, and email correspondence |
 | Google Search Console | Independent controller | No visitor data from us. Google's own search data about the site |
-| Resend (Plus Five Five, Inc., United States), which sends our email | Processor | Your email address and the content of the sign-in links, price alerts and weekly emails you ask for |
+| Resend (Plus Five Five, Inc., United States), which sends our email | Processor | Your email address and the content of the sign-in links, price alerts, emails about your watchlist and weekly emails you ask for |
 | Merchant of record (named here when paid plans launch) | Independent controller for the sale | Billing data, which we never hold |
 | Valve (Steam sign-in; item images loaded from its network) | Independent controller | Your IP address reaches Valve's image hosts on every page with item images |
 | Google Analytics | Processor | Only after you accept: the data in the table above. Your IP address reaches Google, which says it does not store it |

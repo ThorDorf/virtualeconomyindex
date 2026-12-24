@@ -17,9 +17,8 @@ body:has(.home-stage) {
   z-index: 4;
   display: flex;
   align-items: center;
-  gap: 18px;
-  height: 58px;
-  padding-inline: 18px;
+  height: 60px;
+  padding-inline: 16px 6px;
   color: #fff;
   font-weight: 600;
 }
@@ -29,17 +28,15 @@ body:has(.home-stage) {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 44px;
+  min-width: 40px;
   min-height: 44px;
   color: inherit;
   text-decoration: none;
 }
 
-.landing-header .landing-header__name {
+.landing-header .site-name {
+  gap: 10px;
   margin-inline-end: auto;
-  font-size: 1.1875rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
 }
 
 .landing-header a:focus-visible,
@@ -278,9 +275,8 @@ body:has(.home-stage) {
 
 @media (width >= 50rem) {
   .landing-header {
-    gap: 26px;
-    height: 68px;
-    padding-inline: 4vw;
+    height: 64px;
+    padding-inline: 4vw calc(4vw - 8px);
   }
 
   .home-stage {

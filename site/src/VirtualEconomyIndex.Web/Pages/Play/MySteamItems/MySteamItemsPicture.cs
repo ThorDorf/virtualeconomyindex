@@ -61,7 +61,7 @@ public sealed class MySteamItemsPicture(
         var shown = summary.Items.Where(item => !string.IsNullOrEmpty(item.ImageKey)).DistinctBy(item => item.ImageKey).Take(options.Value.MaximumPictures).ToList();
         var best = summary.BestKeep;
         var loaded = await Task.WhenAll(shown.Append(best).Select(async item =>
-            item is null ? null : await pictures.ReadAsync(item.ImageKey, SourceSide, hasPixels: false, cancellationToken)));
+            item is null ? null : await pictures.ReadAsync(item.ImageKey, SourceSide, largestPixelStep: 0, cancellationToken)));
         var tiles = shown.Zip(loaded, (item, picture) => (Item: item, Picture: picture)).Where(tile => tile.Picture is not null).ToList();
 
         var svg = new StringBuilder(1024 * 1024);

@@ -1,8 +1,8 @@
 /* SearchPage: one large field, the best result large on its own colour, the others as pictures beside it. */
 
 /* This page has the field itself. */
-body:has(.search-page) .site-header__search {
-  visibility: hidden;
+body:has(.search-page) :is(.site-header__search, .site-header__search-link) {
+  display: none;
 }
 
 /* Stronger grounds than elsewhere, with ink on them in both themes. */
