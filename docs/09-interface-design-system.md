@@ -243,16 +243,15 @@ Classes: `page` (centred, `max-width: var(--container-page)`, side padding), `pa
 
 ### 3.2 Global header (`Pages/Shared/_Header.cshtml`)
 
-One bar for every page except the front page, which has its own short one (section 11.2). 64 px high (60 px below 1024 px), `position: sticky; top: 0`, layer `--layer-header`, in the dark colour of the game of the page (`data-light`, the hue `LightHue` of the game in `Web.GamesMenu.json`; blue outside a game), the same in both themes. Desktop order, left to right:
+One bar for every page. The front page has a short form of it (section 11.2) with the same name, places and edges. 64 px high (60 px below 1024 px), `position: sticky; top: 0`, layer `--layer-header`, nearly black with a touch of the colour of the game of the page (`data-light`, the hue `LightHue` of the game in `Web.GamesMenu.json`; blue outside a game), so that it stands well over the colour of any item; the same in both themes. It reaches both edges of the window with 4 % on each side, like the stages. Nothing in it may move from page to page: the words follow the game from the left, and what serves every page stands at the right. Desktop order, left to right:
 
 1. Skip link "Skip to main content" (first focusable element, visible on focus).
-2. Logo link to `/`: the mark; the name of the site is its accessible name.
-3. The games menu (section 4.6): picture and name of the game of the page, with the pictures of other games peeking out behind it; outside a game "Choose a game".
-4. `<nav aria-label="Primary">`, each word with an icon. In a game: Home, Database, Up and down, Play, and "More" with everything else: the other pages of the game (cases, price lists, tools), marketplaces and articles. A word whose page the game does not have is left out. Outside a game: Up and down, Marketplaces, Tools, Play, Articles.
-5. Search box, 220 px, and the star of the watchlist.
-6. Profile; absent while accounts are off.
+2. Link to `/`: the mark as a white line, never on a tile of its own, and the name of the site as live text (in a game only from 1600 px; the name stays for screen readers).
+3. The games menu (section 4.6): picture and name of the game of the page, from 1360 px with the pictures of other games peeking out behind it; outside a game "Choose a game".
+4. `<nav aria-label="Primary">`, words without icons. In a game: Home, Database, Markets, Up and down, Play, and "More" with everything else: the other pages of the game (cases, price lists, tools), marketplaces and articles. A word whose page the game does not have is left out. Outside a game: Up and down, Marketplaces, Tools, Play, Articles.
+5. At the right edge: the search box, 200 px (an icon below 1280 px; absent on pages with a large search of their own), the star of the watchlist, and the profile as an icon; the profile is absent while accounts are off.
 
-Below 1024 px: the games menu, the search as an icon that leads to `/search/`, the star, the profile as an icon. The words stand in a bar fixed to the foot of the window (`foot-bar`); everything else that is fixed to the foot stands above it (`--foot-inset`). Nothing needs JavaScript. `header-menu.js` (0.5 KB) hides the header on scroll down and shows it on scroll up below 768 px (transform only), never while the menu is open.
+Below 1024 px: the games menu (outside a game after the mark), the search as an icon that leads to `/search/`, the star, the profile. The words stand with icons in a bar fixed to the foot of the window (`foot-bar`); everything else that is fixed to the foot stands above it (`--foot-inset`). Nothing needs JavaScript. `header-menu.js` (0.5 KB) hides the header on scroll down and shows it on scroll up below 768 px (transform only), never while the menu is open.
 
 ### 3.3 Footer (`Pages/Shared/_Footer.cshtml`)
 
