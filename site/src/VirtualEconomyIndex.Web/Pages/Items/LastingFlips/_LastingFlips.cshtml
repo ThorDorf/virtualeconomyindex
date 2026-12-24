@@ -1,0 +1,44 @@
+@* The look and the sorting of the exchange board above it. *@
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Items.LastingFlips
+@model VirtualEconomyIndex.Web.Pages.Items.LastingFlips.LastingFlipsContent
+@inject IDisplayFormatter Format
+@inject Microsoft.Extensions.Localization.IStringLocalizer<LastingFlipsSection> Text
+<require-style name="exchange-board" />
+<require-style name="flip-hours" />
+<require-script name="exchange-board" />
+<section class="page-section exchange-board" id="@LastingFlipsBuilder.Anchor" aria-labelledby="lasting-flips-heading" data-enhance="exchange-board" data-ground="board" data-item-tint="@Model.Tint">
+  <h2 id="lasting-flips-heading">@Text["Heading"]</h2>
+  <p class="exchange-board__note">@Text["Note", Model.MinimumProfitableHours, Model.EndText]</p>
+  <table class="exchange-board__table numeric">
+    <caption class="visually-hidden">@Text["Heading"]</caption>
+    <thead>
+      <tr>
+        <th scope="col">@Text["ColumnItem"]</th>
+        <th scope="col"><span class="visually-hidden">@Text["ColumnHours"]</span></th>
+        <th scope="col" data-sort>@Text["ColumnProfit"]</th>
+        <th scope="col" data-sort>@Text["ColumnHeld"]</th>
+        <th scope="col" data-sort class="exchange-board__wide">@Text["ColumnLimit"]</th>
+        <th scope="col" data-sort aria-sort="descending">@Text["ColumnLimitProfit"]</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var (flip, hours) in Model.Rows)
+      {
+        <tr>
+          <th scope="row"><a href="@flip.PagePath">@flip.Name</a></th>
+          <td><partial name="~/Pages/Items/LastingFlips/_FlipHours.cshtml" model="hours" /></td>
+          <td data-value="@flip.Profit.ToString(CultureInfo.InvariantCulture)"><span class="exchange-board__flap"><span>+@flip.Profit.ToString("N0", CultureInfo.InvariantCulture)</span></span></td>
+          <td data-value="@flip.Record.ProfitableHours">@Text["Held", flip.Record.ProfitableHours, flip.Record.HourlyProfits.Count]</td>
+          <td data-value="@flip.BuyLimit" class="exchange-board__wide">@Format.FormatCount(flip.BuyLimit, CountContext.Table)</td>
+          <td data-value="@flip.ProfitPerBuyLimit.ToString(CultureInfo.InvariantCulture)">@Format.FormatCount((long)flip.ProfitPerBuyLimit, CountContext.Table)</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  @if (Model.LinkUrl is not null)
+  {
+    <a class="item-stage__button exchange-board__link" href="@Model.LinkUrl">@Text["Link"]</a>
+  }
+</section>

@@ -2,23 +2,20 @@
 @model VirtualEconomyIndex.Web.Pages.Owner.Status.IndexModel
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Owner.Status.IndexModel> Text
 @using VirtualEconomyIndex.Web.Pages.Owner.Status
-<div class="page-header">
-    <h1>@Text["Title"]</h1>
-</div>
 @if (!Model.IsSignedIn || Model.Report is null)
 {
-    <section class="page-section" aria-labelledby="sign-in-heading">
-        <h2 id="sign-in-heading">@Text["SignInHeading"]</h2>
+    <require-style name="account-page" />
+    <require-style name="owner-pages" />
+    <section class="owner-page owner-page--sign-in" aria-labelledby="sign-in-heading">
+        <h1 id="sign-in-heading">@Text["SignInHeading"]</h1>
         @if (Model.KeyRejected)
         {
             <p role="alert">@Text["KeyRejected"]</p>
         }
-        <form method="post" action="/owner/status/" asp-antiforgery="true">
-            <p>
+        <form class="account-form" method="post" action="/owner/status/" asp-antiforgery="true">
                 <label for="owner-key-field">@Text["KeyLabel"]</label>
                 <input id="owner-key-field" name="key" type="password" autocomplete="current-password" required maxlength="512">
-            </p>
-            <button type="submit" class="button button--primary button--medium">@Text["SignInButton"]</button>
+            <button type="submit" button-variant="Primary" button-size="Large">@Text["SignInButton"]</button>
         </form>
     </section>
     return;
@@ -28,12 +25,40 @@
     var evaluator = Model.Evaluator;
     var now = report.ReadAtUtc;
     var databaseBytes = report.TableSizes.Sum(table => table.TotalBytes);
+    var problems = new List<(string Name, StatusLevel Level, string? Detail)> { (Text["JobRunCallHeading"].Value, evaluator.JobRunCall(report.JobRunCall, now), null) };
+    problems.AddRange(report.Jobs.Select(job => (job.JobName, evaluator.Job(job, now), job.LastStepSummary)));
+    problems.AddRange(report.Connectors.Select(connector => (connector.ConnectorName, evaluator.Connector(connector, now), connector.LastError)));
+    problems.AddRange(report.FreshShares.Select(share => (share.MarketplaceName, evaluator.FreshShare(share), (string?)Text["FreshDetail", Model.FormatPercent(share.FreshPercent)].Value)));
+    problems.Add((Text["DatabaseSizeHeading"].Value, evaluator.DatabaseSize(databaseBytes), Model.FormatPercent(evaluator.DatabaseSizePercent(databaseBytes))));
+    problems.Add((Text["ProcessWorkingSet"].Value, evaluator.WorkingSet(report.Process.WorkingSetBytes), Model.FormatMegabytes(report.Process.WorkingSetBytes)));
+    problems = [.. problems.Where(problem => problem.Level != StatusLevel.Ok).OrderByDescending(problem => problem.Level)];
 }
-<p><a button-variant="Primary" button-size="Large" href="/owner/visitors/">@Text["Visitors"]</a></p>
+<div class="owner-page">
+<partial name="~/Pages/Owner/_OwnerNavigation.cshtml" model="@VirtualEconomyIndex.Web.Pages.Owner.OwnerNavigation.StatusPath" />
+<h1>@(problems.Count == 0 ? Text["AllWell"] : problems.Count == 1 ? Text["OneProblem"] : Text["Problems", problems.Count])</h1>
+@if (problems.Count > 0)
+{
+    <ul class="owner-problems">
+        @foreach (var problem in problems)
+        {
+            <li>
+                <strong>@problem.Name</strong>
+                <span class="owner-problems__level owner-problems__level--@(problem.Level == StatusLevel.Error ? "error" : "warning")">@Model.LevelLabel(problem.Level)</span>
+                @if (!string.IsNullOrEmpty(problem.Detail))
+                {
+                    <small>@Model.Truncate(problem.Detail, false)</small>
+                }
+            </li>
+        }
+    </ul>
+}
+<h2 class="owner-page__part-heading">@Text["DetailsHeading"]</h2>
 <p>@Text["ReadAt", Model.FormatTime(now)]</p>
 
-<section class="page-section" aria-labelledby="job-run-call-heading">
-    <h2 id="job-run-call-heading">@Text["JobRunCallHeading"]</h2>
+
+<section class="owner-part">
+  <details>
+    <summary><h2 id="job-run-call-heading">@Text["JobRunCallHeading"]</h2></summary>
     <div class="prose__table-scroll">
         <table>
             <thead>
@@ -54,10 +79,12 @@
             </tbody>
         </table>
     </div>
+  </details>
 </section>
 
-<section class="page-section" aria-labelledby="jobs-heading">
-    <h2 id="jobs-heading">@Text["JobsHeading"]</h2>
+<section class="owner-part">
+  <details>
+    <summary><h2 id="jobs-heading">@Text["JobsHeading"]</h2></summary>
     @if (report.Jobs.Count == 0)
     {
         <p>@Text["NoRows"]</p>
@@ -104,10 +131,12 @@
             </table>
         </div>
     }
+  </details>
 </section>
 
-<section class="page-section" aria-labelledby="connectors-heading">
-    <h2 id="connectors-heading">@Text["ConnectorsHeading"]</h2>
+<section class="owner-part">
+  <details>
+    <summary><h2 id="connectors-heading">@Text["ConnectorsHeading"]</h2></summary>
     @if (report.Connectors.Count == 0)
     {
         <p>@Text["NoRows"]</p>
@@ -154,10 +183,12 @@
             </table>
         </div>
     }
+  </details>
 </section>
 
-<section class="page-section" aria-labelledby="fresh-heading">
-    <h2 id="fresh-heading">@Text["FreshHeading"]</h2>
+<section class="owner-part">
+  <details>
+    <summary><h2 id="fresh-heading">@Text["FreshHeading"]</h2></summary>
     @if (report.FreshShares.Count == 0)
     {
         <p>@Text["NoRows"]</p>
@@ -190,10 +221,12 @@
             </table>
         </div>
     }
+  </details>
 </section>
 
-<section class="page-section" aria-labelledby="log-heading">
-    <h2 id="log-heading">@Text["LogHeading"]</h2>
+<section class="owner-part">
+  <details>
+    <summary><h2 id="log-heading">@Text["LogHeading"]</h2></summary>
     @if (report.LogRows.Count == 0)
     {
         <p>@Text["NoRows"]</p>
@@ -264,10 +297,12 @@
             </table>
         </div>
     }
+  </details>
 </section>
 
-<section class="page-section" aria-labelledby="page-views-heading">
-    <h2 id="page-views-heading">@Text["PageViewsHeading"]</h2>
+<section class="owner-part">
+  <details>
+    <summary><h2 id="page-views-heading">@Text["PageViewsHeading"]</h2></summary>
     @if (report.PageViews is null)
     {
         <p>@Text["PageViewsUnavailable"]</p>
@@ -305,10 +340,12 @@
         </div>
         <p>@Text["VisitEstimateNote"]</p>
     }
+  </details>
 </section>
 
-<section class="page-section" aria-labelledby="visit-page-types-heading">
-    <h2 id="visit-page-types-heading">@Text["VisitPageTypesHeading", report.PageViews?.Count ?? 0]</h2>
+<section class="owner-part">
+  <details>
+    <summary><h2 id="visit-page-types-heading">@Text["VisitPageTypesHeading", report.PageViews?.Count ?? 0]</h2></summary>
     <div class="prose__table-scroll">
         <table>
             <thead>
@@ -332,10 +369,12 @@
             </tbody>
         </table>
     </div>
+  </details>
 </section>
 
-<section class="page-section" aria-labelledby="outbound-clicks-heading">
-    <h2 id="outbound-clicks-heading">@Text["OutboundClicksHeading", Model.PageViewDays]</h2>
+<section class="owner-part">
+  <details>
+    <summary><h2 id="outbound-clicks-heading">@Text["OutboundClicksHeading", Model.PageViewDays]</h2></summary>
     @if (report.OutboundClicks.Count == 0)
     {
         <p>@Text["NoRows"]</p>
@@ -364,6 +403,7 @@
             </table>
         </div>
     }
+  </details>
 </section>
 
 @{
@@ -371,8 +411,9 @@
     var activeSince = DateOnly.FromDateTime(now).AddDays(-6);
     var busyKeys = report.DataKeys.Count(key => key.BusyDays >= keyLimits.BusyDays);
 }
-<section class="page-section" aria-labelledby="data-keys-heading">
-    <h2 id="data-keys-heading">@Text["DataKeysHeading"]</h2>
+<section class="owner-part">
+  <details>
+    <summary><h2 id="data-keys-heading">@Text["DataKeysHeading"]</h2></summary>
     <p>@Text["DataKeysTotal", Model.FormatNumber(report.DataKeys.Count), Model.FormatNumber(report.DataKeys.Count(key => key.LastUsedOn >= activeSince))]</p>
     <p>@Text["DataKeysBusy", Model.FormatNumber(busyKeys), keyLimits.PaidPlanBusyKeys, keyLimits.BusyRequestsPerDay, keyLimits.BusyDays, keyLimits.BusyWindowDays]</p>
     <p>@Text["DataWithoutKey", Model.FormatNumber(report.DataRequestsWithoutKey), Model.FormatNumber(report.DataRequestsWithoutKeyRefused), Model.PageViewDays]</p>
@@ -406,10 +447,12 @@
             </table>
         </div>
     }
+  </details>
 </section>
 
-<section class="page-section" aria-labelledby="database-size-heading">
-    <h2 id="database-size-heading">@Text["DatabaseSizeHeading"]</h2>
+<section class="owner-part">
+  <details>
+    <summary><h2 id="database-size-heading">@Text["DatabaseSizeHeading"]</h2></summary>
     <p>@Text["DatabaseSizeTotal", Model.LevelLabel(evaluator.DatabaseSize(databaseBytes)), Model.FormatMegabytes(databaseBytes), Model.FormatPercent(evaluator.DatabaseSizePercent(databaseBytes))]</p>
     <div class="prose__table-scroll">
         <table>
@@ -436,10 +479,12 @@
             </tbody>
         </table>
     </div>
+  </details>
 </section>
 
-<section class="page-section" aria-labelledby="database-facts-heading">
-    <h2 id="database-facts-heading">@Text["DatabaseFactsHeading"]</h2>
+<section class="owner-part">
+  <details>
+    <summary><h2 id="database-facts-heading">@Text["DatabaseFactsHeading"]</h2></summary>
     <div class="prose__table-scroll">
         <table>
             <tbody>
@@ -451,10 +496,12 @@
             </tbody>
         </table>
     </div>
+  </details>
 </section>
 
-<section class="page-section" aria-labelledby="process-heading">
-    <h2 id="process-heading">@Text["ProcessHeading"]</h2>
+<section class="owner-part">
+  <details>
+    <summary><h2 id="process-heading">@Text["ProcessHeading"]</h2></summary>
     <div class="prose__table-scroll">
         <table>
             <tbody>
@@ -463,4 +510,6 @@
             </tbody>
         </table>
     </div>
+  </details>
 </section>
+</div>

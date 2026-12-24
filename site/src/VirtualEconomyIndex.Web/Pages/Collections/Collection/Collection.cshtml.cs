@@ -229,7 +229,9 @@ public sealed class CollectionModel(
         var dearest = page.MostExpensiveItem is { } most ? items.FirstOrDefault(item => item.Slug == most.Slug) : null;
         var lead = new[]
         {
-            page is { CheapestItem: { } low, MostExpensiveItem: { } high }
+            page is { ItemCount: 1, CheapestItem: { } only }
+                ? text["LeadOne", formatter.FormatPrice(only.Price.Amount)].Value
+                : page is { CheapestItem: { } low, MostExpensiveItem: { } high }
                 ? text["LeadRange", page.ItemCount, formatter.FormatPrice(low.Price.Amount), formatter.FormatPrice(high.Price.Amount)].Value
                 : text["LeadCount", page.ItemCount].Value,
             page.Collection.ReleasedOn is { } releasedOn
@@ -314,6 +316,9 @@ public sealed class CollectionModel(
         var cases = (list?.Containers ?? []).ToDictionary(container => container.Slug, StringComparer.Ordinal);
         return page.Containers
             .Select(container => (Container: container, Listed: cases.GetValueOrDefault(container.Slug)))
+
+            // Only a name on an empty box says nothing.
+            .Where(pair => pair.Listed is { } listed && (listed.ReferencePrice is not null || listed.ImageSourceUrl is not null))
             .Select(pair => new ItemGridEntry(
                 pair.Container.Name,
 

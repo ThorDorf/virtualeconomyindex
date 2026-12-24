@@ -378,6 +378,21 @@
   background: color-mix(in oklch, var(--color-ink) 12%, transparent);
 }
 
+/* An item in a table: its picture before its name. */
+.picture-name {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.picture-name .item-image {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: none;
+  object-fit: contain;
+}
+
 .tool-rows__detail {
   font-size: var(--text-data);
 }
@@ -583,7 +598,7 @@
 
   .tool__strip {
     position: sticky;
-    bottom: 0;
+    bottom: var(--foot-inset, 0px);
     z-index: 2;
     margin-inline: calc(50% - 50vw);
     padding: var(--spacing) calc(50vw - 50%) calc(var(--spacing) * 2);
@@ -651,6 +666,18 @@
 
   .tool-rows-pair {
     gap: calc(var(--spacing) * 5);
+  }
+
+  /* Two columns of names and prices are too narrow side by side: the price stands below the name. */
+  .tool-rows-pair .tool-rows__line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .tool-rows-pair .tool-rows__detail {
+    display: inline;
+    white-space: normal;
+    color: var(--color-ink-secondary);
   }
 
   .tool__strip .tool-strip__items {

@@ -30,6 +30,7 @@ public sealed record ItemPageBodyModel(
     decimal? ChangePercent7Days,
     string? CheapestMarketplaceName,
     decimal? CheapestPrice,
+    int? SavingPercent,
     DateTimeOffset? CheapestObservedAt,
     bool IsLowConfidence,
     DateTime? DataUpdatedAtUtc,

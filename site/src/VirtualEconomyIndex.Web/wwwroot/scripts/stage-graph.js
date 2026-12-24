@@ -44,7 +44,7 @@ const enhance = (graph) => {
   };
 
   // The whole ground answers, not only the thin line; the text and the buttons on it do not.
-  const ground = graph.parentElement;
+  const ground = stage.querySelector(".item-stage__ground") ?? graph.parentElement;
   ground.addEventListener("pointermove", (event) => {
     const box = graph.getBoundingClientRect();
     const share = ((event.clientX - box.left) / box.width) * (100 / right);

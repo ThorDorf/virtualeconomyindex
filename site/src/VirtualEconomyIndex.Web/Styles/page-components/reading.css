@@ -87,7 +87,7 @@
 }
 
 /* Everything that is looked at instead of read is wider than the text. */
-.prose > :is(table, figure, div, section, aside, .prose__table-scroll) {
+.prose > :is(table, pre, figure, div, section, aside, .prose__table-scroll) {
   max-width: var(--reading-wide);
   margin-block: calc(var(--spacing) * 10);
 }
@@ -436,4 +436,36 @@
 /* A term: the definition is on the stage, the text stands in the reading column. */
 .glossary-term.glossary-term > section {
   max-width: var(--container-prose);
+}
+
+/* On a phone a row of a wide table becomes a block: its first cell as the title, the others below it, each with its column's name. */
+@media (width < 48rem) {
+  .prose > table:has(td:nth-child(4)[data-column]) {
+    overflow: visible;
+
+    :is(tbody, tr, td) {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tr {
+      padding-block: calc(var(--spacing) * 4);
+      border-block-end: var(--border-width) solid var(--color-border);
+    }
+
+    td {
+      min-width: 0;
+      padding: calc(var(--spacing) * 1) 0;
+      border: 0;
+      text-align: start;
+    }
+
+    td:not(:first-child, :empty)::before {
+      content: attr(data-column) ": ";
+      color: var(--color-ink-muted);
+    }
+  }
 }

@@ -49,6 +49,9 @@ public sealed class ItemImageOptions
     /// <summary>The products whose picture that host does not have, as found by asking for each on 24 December 2026. They show their name and price only.</summary>
     public HashSet<int> TcgPlayerProductsWithoutPicture { get; } = [];
 
+    /// <summary>The endings of picture addresses behind which the host has only a question mark, for each item it has no picture of. They show their name and price only.</summary>
+    public List<string> PictureEndingsOfUnknownItems { get; } = [];
+
     /// <summary>The beginnings of picture addresses that are shown as they are stored, in one file for every size. Their hosts are in <c>Security:ImageSources</c> too.</summary>
     public List<string> WholePictureBaseUrls { get; } = [];
 

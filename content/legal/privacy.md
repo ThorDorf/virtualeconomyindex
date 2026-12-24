@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-23
+updated: 2026-12-24
 machine-assisted: true
 related-tools: []
 related-items: []
@@ -65,7 +65,7 @@ We rely on legitimate interest, article 6(1)(f), for three things. The first is 
 |---|---|---|
 | simply.com (hosting of the application and its web space, database, backups, DNS, mailboxes) | Processor | Everything the site stores: web space, server logs with IP addresses, the database including account data, backups of both, and email correspondence |
 | Google Search Console | Independent controller | No visitor data from us. Google's own search data about the site |
-| Resend (Plus Five Five, Inc., United States), which sends our email | Processor | Your email address and the content of the sign-in links, price alerts and weekly emails you ask for |
+| Resend (Plus Five Five, Inc., United States), which sends our email | Processor | Your email address and the content of the sign-in links, price alerts, emails about your watchlist and weekly emails you ask for |
 | Merchant of record (named here when paid plans launch) | Independent controller for the sale | Billing data, which we never hold |
 | Valve (Steam sign-in; item images loaded from its network) | Independent controller | Your IP address reaches Valve's image hosts on every page with item images |
 | Google Analytics | Processor | Only after you accept: the data in the table above. Your IP address reaches Google, which says it does not store it |
@@ -102,7 +102,7 @@ No. We make no automated decisions that have legal effect on you or similarly af
 
 If you sign in with Steam or connect your inventory, we store your Steam identifier, display name and avatar URL, and the contents of your inventory with its value history. We store nothing else from Steam. Display name and avatar are refreshed, not archived.
 
-On the page "My Steam items" you enter a profile without signing in. We ask Steam for its public inventory, keep the result in memory for up to one hour and then forget it. We write neither the profile nor its items to a disk or a database.
+On the page "My Steam items" you enter a profile without signing in. We ask Steam for its public inventory, keep the result in memory for up to one hour and then forget it. We write neither the profile nor its items to a database. If you open your items on Steam yourself and paste them in, we read them from what you pasted in the same way. The link to your picture holds the total, the day and up to ten of the items in its address, never your name or profile. Whoever has the link can see them, and it keeps working after we have forgotten the rest.
 
 ## Where do item images come from?
 

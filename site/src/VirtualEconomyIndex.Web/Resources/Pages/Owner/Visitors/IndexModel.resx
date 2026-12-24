@@ -5,7 +5,6 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>Visitors</value></data>
-  <data name="SignIn" xml:space="preserve"><value>Sign in on the status page first</value></data>
   <data name="Period.Today" xml:space="preserve"><value>Today</value></data>
   <data name="Period.Yesterday" xml:space="preserve"><value>Yesterday</value></data>
   <data name="Period.Week" xml:space="preserve"><value>7 days</value></data>
@@ -13,7 +12,17 @@
   <data name="AddressLabel" xml:space="preserve"><value>Your email address</value></data>
   <data name="Save" xml:space="preserve"><value>Save and send one now</value></data>
   <data name="Stop" xml:space="preserve"><value>Stop the emails</value></data>
-  <data name="Saved" xml:space="preserve"><value>Saved. The first email is on its way.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved. One email is on its way.</value></data>
   <data name="Stopped" xml:space="preserve"><value>No more morning emails.</value></data>
   <data name="NotAnAddress" xml:space="preserve"><value>That is not an email address.</value></data>
+  <data name="GraphLabel" xml:space="preserve"><value>Visits of the last {0} days</value></data>
+  <data name="GraphNote" xml:space="preserve"><value>Pale days also counted programs and our own visits.</value></data>
+  <data name="NoVisits" xml:space="preserve"><value>Nobody yet. The first visitor shows up here within a minute or two.</value></data>
+  <data name="NoSources" xml:space="preserve"><value>Sources are counted from 24 December 2026 on.</value></data>
+  <data name="NoClicks" xml:space="preserve"><value>No clicks to a shop.</value></data>
+  <data name="CountingHeading" xml:space="preserve"><value>How it is counted</value></data>
+  <data name="Reason.NamesItself" xml:space="preserve"><value>say they are a program</value></data>
+  <data name="Reason.NoLanguage" xml:space="preserve"><value>do not say which language they read</value></data>
+  <data name="Reason.NoBrand" xml:space="preserve"><value>claim to be Chrome but lack its mark</value></data>
+  <data name="Reason.WrongBrand" xml:space="preserve"><value>claim one browser and carry the mark of another</value></data>
 </root>

@@ -41,6 +41,7 @@
       710121, 710125, 710131, 710145, 710160, 710171, 710181, 711447, 724479, 724493, 724497, 724499,
       724525, 724531, 731109, 731110, 731111, 731112, 731113, 731114, 731124, 731129, 731143
     ],
+    "PictureEndingsOfUnknownItems": [ ".a81cadf3c1f6e67c92c188534ced77b2.webp" ],
     "WholePictureBaseUrls": [
       "https://web.poecdn.com/image/",
       "https://repoe-fork.github.io/poe2/Art/",

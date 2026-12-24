@@ -5,7 +5,6 @@ namespace VirtualEconomyIndex.Web.Components.SiteHeader;
 /// <summary>The data the header view prints (design document section 3.2).</summary>
 /// <param name="SiteName">The name of the site.</param>
 /// <param name="HomePath">The start page.</param>
-/// <param name="MarkLogoPath">The mark beside the name.</param>
 /// <param name="Games">The released games.</param>
 /// <param name="CurrentGame">The game of the page, one of <paramref name="Games"/>, or null.</param>
 /// <param name="NavigationLabel">The accessible name of the links in the bar.</param>
@@ -19,7 +18,6 @@ namespace VirtualEconomyIndex.Web.Components.SiteHeader;
 public sealed record SiteHeaderViewModel(
     string SiteName,
     string HomePath,
-    string MarkLogoPath,
     IReadOnlyList<GamesMenuGame> Games,
     GamesMenuGame? CurrentGame,
     string NavigationLabel,

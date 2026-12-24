@@ -21,8 +21,8 @@
   <data name="No" xml:space="preserve"><value>no</value></data>
   <data name="NoRows" xml:space="preserve"><value>No rows.</value></data>
   <data name="LevelOk" xml:space="preserve"><value>OK</value></data>
-  <data name="LevelWarning" xml:space="preserve"><value>Warning</value></data>
-  <data name="LevelError" xml:space="preserve"><value>Error</value></data>
+  <data name="LevelWarning" xml:space="preserve"><value>Look at it</value></data>
+  <data name="LevelError" xml:space="preserve"><value>Broken</value></data>
   <data name="JobRunCallHeading" xml:space="preserve"><value>Last call of the job runner</value></data>
   <data name="JobsHeading" xml:space="preserve"><value>Jobs</value></data>
   <data name="ConnectorsHeading" xml:space="preserve"><value>Connector health</value></data>
@@ -112,5 +112,9 @@
   <data name="ColumnBusyDays" xml:space="preserve"><value>Busy days</value></data>
   <data name="ColumnLastUsed" xml:space="preserve"><value>Last used</value></data>
   <data name="ColumnSince" xml:space="preserve"><value>Key since</value></data>
-  <data name="Visitors" xml:space="preserve"><value>Who visits and what they do</value></data>
+  <data name="AllWell" xml:space="preserve"><value>Everything works</value></data>
+  <data name="OneProblem" xml:space="preserve"><value>One thing needs a look</value></data>
+  <data name="Problems" xml:space="preserve"><value>{0} things need a look</value></data>
+  <data name="FreshDetail" xml:space="preserve"><value>{0} of its prices are fresh</value></data>
+  <data name="DetailsHeading" xml:space="preserve"><value>Details</value></data>
 </root>

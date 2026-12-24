@@ -9,10 +9,15 @@
   <data name="Name" xml:space="preserve"><value>This or that</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="Question" xml:space="preserve"><value>Which sold more?</value></data>
+  <data name="TimesAsMany" xml:space="preserve"><value>{0} times as many</value></data>
+  <data name="PercentMore" xml:space="preserve"><value>{0}% more</value></data>
+  <data name="Sold" xml:space="preserve"><value>{0} sold</value></data>
   <data name="SoldInDays" xml:space="preserve"><value>sold on Steam in {0} days</value></data>
   <data name="VoteShare" xml:space="preserve"><value>{0}% of all guesses</value></data>
   <data name="You" xml:space="preserve"><value>You</value></data>
   <data name="YourFriend" xml:space="preserve"><value>Your friend</value></data>
+  <data name="This" xml:space="preserve"><value>This</value></data>
+  <data name="That" xml:space="preserve"><value>That</value></data>
   <data name="Next" xml:space="preserve"><value>Next</value></data>
   <data name="Right" xml:space="preserve"><value>Right.</value></data>
   <data name="Wrong" xml:space="preserve"><value>Wrong.</value></data>
@@ -30,7 +35,7 @@
   <data name="ShareText" xml:space="preserve"><value>Which sold more? I got {0} of {1}. Your turn.</value></data>
   <data name="AskFriend" xml:space="preserve"><value>Ask a friend</value></data>
   <data name="LinkCopied" xml:space="preserve"><value>Link copied</value></data>
-  <data name="TenMore" xml:space="preserve"><value>Ten more</value></data>
+  <data name="TenMore" xml:space="preserve"><value>Play again</value></data>
   <data name="HigherOrLower" xml:space="preserve"><value>Higher or lower</value></data>
   <data name="SalesUntil" xml:space="preserve"><value>Sales on the Steam market in the {0} days to {1}</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No round today</value></data>

@@ -31,6 +31,9 @@ public sealed class HigherOrLowerGameOptions
     /// <summary>Whether an item without a picture is left out. False for a game whose pictures the site does not show.</summary>
     public bool RequiresPicture { get; set; } = true;
 
+    /// <summary>Whether the pictures of the game have a background of their own, 3 to 2 in the middle of their 4 to 3 box.</summary>
+    public bool PicturesHaveBackground { get; set; }
+
     /// <summary>The sources of daily trades that choose the items, most traded value first. Empty when listed value chooses them.</summary>
     public IList<string> TradeSourceNames { get; } = [];
 

@@ -33,6 +33,8 @@ internal sealed class ConfigurationMarketplaceFeeScheduleProvider : IMarketplace
         DateOnly? verifiedOn = ReadDate(fees, prefix, "VerifiedOnDate");
         string? sourceUrl = ReadText(fees, "SourceUrl");
 
+        decimal? highestSellerFeePercent = ReadPercent(fees, prefix, "HighestSellerFeePercent") ?? sellerFeePercent;
+
         bool isConfirmed = verifiedOn.HasValue && sourceUrl is not null;
         MarketplaceFeeSchedule schedule = isConfirmed
             ? new(feeModel, buyerFeePercent, sellerFeePercent, depositFeePercent, withdrawalFeePercent)
@@ -40,7 +42,7 @@ internal sealed class ConfigurationMarketplaceFeeScheduleProvider : IMarketplace
         MarketplaceFeeNotes notes = isConfirmed
             ? new(ReadText(fees, "SellerFeeNote"), ReadText(fees, "BuyerFeeNote"), ReadText(fees, "DepositFeeNote"), ReadText(fees, "WithdrawalFeeNote"))
             : MarketplaceFeeNotes.None;
-        return new MarketplaceFeeSettings(connectorName, schedule, notes, verifiedOn, sourceUrl, isConfirmed);
+        return new MarketplaceFeeSettings(connectorName, schedule, notes, verifiedOn, sourceUrl, isConfirmed, isConfirmed ? highestSellerFeePercent : null);
     }
 
     public IReadOnlyList<MarketplaceFeeSettings> GetAll()

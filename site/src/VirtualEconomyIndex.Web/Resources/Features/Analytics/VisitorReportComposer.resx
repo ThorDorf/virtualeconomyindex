@@ -11,20 +11,26 @@
   <data name="Heading.Week.One" xml:space="preserve"><value>visit in 7 days</value></data>
   <data name="Heading.Week.Many" xml:space="preserve"><value>visits in 7 days</value></data>
   <data name="SubjectWithSource" xml:space="preserve"><value>{0} {1}, most from: {2} ({3})</value></data>
-  <data name="Lead.Yesterday" xml:space="preserve"><value>{0} the day before. Not counted: {1} by programs posing as a visitor, {2} by ourselves.</value></data>
-  <data name="Lead.Today" xml:space="preserve"><value>{0} in all of yesterday. Not counted: {1} by programs posing as a visitor, {2} by ourselves.</value></data>
-  <data name="Lead.Week" xml:space="preserve"><value>{0} in the 7 days before. Not counted: {1} by programs posing as a visitor, {2} by ourselves.</value></data>
   <data name="Section.Sources" xml:space="preserve"><value>Where they came from</value></data>
-  <data name="Section.Landings" xml:space="preserve"><value>The first page they saw</value></data>
-  <data name="Section.Next" xml:space="preserve"><value>Where they went from there</value></data>
   <data name="Section.Actions" xml:space="preserve"><value>What they did</value></data>
   <data name="MostTo" xml:space="preserve"><value>mostly to {0}</value></data>
   <data name="AllTo" xml:space="preserve"><value>to {0}</value></data>
-  <data name="FrontPage" xml:space="preserve"><value>Front page</value></data>
   <data name="PagesPerVisit" xml:space="preserve"><value>Pages in a visit</value></data>
   <data name="GamesStarted" xml:space="preserve"><value>Price games started</value></data>
   <data name="QuestionsAnswered" xml:space="preserve"><value>{0} questions answered</value></data>
-  <data name="MarketplaceClicks" xml:space="preserve"><value>Clicks to a marketplace</value></data>
   <data name="NewAccounts" xml:space="preserve"><value>New accounts</value></data>
-  <data name="Footer" xml:space="preserve"><value>An estimate, because nobody is followed: someone who comes back is a new visit, and a program that behaves exactly like a browser still counts. Days run from 01:00 to 01:00 Danish winter time.</value></data>
+  <data name="Before.Yesterday" xml:space="preserve"><value>{0} the day before</value></data>
+  <data name="Before.Today" xml:space="preserve"><value>{0} in all of yesterday</value></data>
+  <data name="Before.Week" xml:space="preserve"><value>{0} in the 7 days before</value></data>
+  <data name="Trend.Up" xml:space="preserve"><value>Up {0}%, from {1}</value></data>
+  <data name="Trend.Down" xml:space="preserve"><value>Down {0}%, from {1}</value></data>
+  <data name="Trend.Same" xml:space="preserve"><value>The same as {1}</value></data>
+  <data name="NotComparable" xml:space="preserve"><value>Nothing to compare with yet: days before {0} also counted programs and our own visits.</value></data>
+  <data name="Section.Opened" xml:space="preserve"><value>What they looked at</value></data>
+  <data name="Section.Clicks" xml:space="preserve"><value>Clicks to shops</value></data>
+  <data name="CanEarn" xml:space="preserve"><value>can earn us money</value></data>
+  <data name="CannotEarn" xml:space="preserve"><value>earns nothing: no referral code</value></data>
+  <data name="SomeCanEarn" xml:space="preserve"><value>{0} can earn us money</value></data>
+  <data name="LeftOut" xml:space="preserve"><value>Left out: {0} visits by programs and {1} by ourselves.</value></data>
+  <data name="Footer" xml:space="preserve"><value>Nobody is followed, so someone who comes back is a new visit, and a program that behaves exactly like a browser still counts. A day starts at 01:00 Danish winter time.</value></data>
 </root>

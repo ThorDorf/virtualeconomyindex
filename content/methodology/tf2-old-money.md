@@ -25,7 +25,9 @@ Before most trading in Team Fortress 2 was counted in keys alone, large trades w
 
 ## Formula
 
-`Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date`
+```
+Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date
+```
 
 The set holds:
 

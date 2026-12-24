@@ -9,6 +9,8 @@ using VirtualEconomyIndex.Data.Composition;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Data.Queries.Search;
+using VirtualEconomyIndex.Domain.Site;
 
 namespace VirtualEconomyIndex.Api.Endpoints.Items;
 
@@ -18,7 +20,7 @@ namespace VirtualEconomyIndex.Api.Endpoints.Items;
 /// </summary>
 public sealed class ItemEndpointModule : IEndpointModule
 {
-    private const string UnknownItem = "There is no such item. GET /api/v1/games/{game}/items lists them.";
+    private const int SuggestedItems = 3;
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
@@ -60,7 +62,7 @@ public sealed class ItemEndpointModule : IEndpointModule
 
         if (!options.Value.GameSlugs.Contains(gameSlug))
         {
-            return UnknownGame();
+            return answers.UnknownGame();
         }
 
         var list = await query.GetItemsAsync(gameSlug, new PagedRequest(number, size), options.Value.MinimumMarketplaces, cancellationToken);
@@ -81,23 +83,20 @@ public sealed class ItemEndpointModule : IEndpointModule
         string gameSlug,
         string itemSlug,
         IPublicPriceQuery query,
+        ISearchQuery search,
         ApiAnswers answers,
         IOptions<ApiOptions> options,
         CancellationToken cancellationToken)
     {
         if (!options.Value.GameSlugs.Contains(gameSlug))
         {
-            return UnknownGame();
+            return answers.UnknownGame();
         }
 
         var item = await query.GetItemAsync(gameSlug, itemSlug, options.Value.MinimumMarketplaces, cancellationToken);
         return item is null
-            ? ApiAnswers.NotFound(UnknownItem)
-            : answers.Prices(new ItemAnswer(
-                item.Slug,
-                item.Name,
-                answers.PageAddress(item.PagePath),
-                item.Versions.Select(version => new ItemVariantAnswer(version.Slug, version.Label, ToPrice(version))).ToList()));
+            ? await UnknownItemAsync(search, gameSlug, itemSlug, cancellationToken)
+            : answers.Prices(ToAnswer(item, answers));
     }
 
     private static async Task<IResult> GetHistoryAsync(
@@ -107,6 +106,7 @@ public sealed class ItemEndpointModule : IEndpointModule
         string? from,
         string? to,
         IPublicPriceQuery query,
+        ISearchQuery search,
         ApiAnswers answers,
         IOptions<ApiOptions> options,
         TimeProvider timeProvider,
@@ -121,13 +121,18 @@ public sealed class ItemEndpointModule : IEndpointModule
 
         if (!options.Value.GameSlugs.Contains(gameSlug))
         {
-            return UnknownGame();
+            return answers.UnknownGame();
         }
 
         var item = await query.GetItemAsync(gameSlug, itemSlug, options.Value.MinimumMarketplaces, cancellationToken);
-        if (item?.Versions.FirstOrDefault(candidate => candidate.Slug == variantSlug) is not { } version)
+        if (item is null)
         {
-            return ApiAnswers.NotFound(item is null ? UnknownItem : "The item has no such variant. The answer for the item lists them.");
+            return await UnknownItemAsync(search, gameSlug, itemSlug, cancellationToken);
+        }
+
+        if (item.Versions.FirstOrDefault(candidate => candidate.Slug == variantSlug) is not { } version)
+        {
+            return ApiAnswers.NotFound($"The item has no such variant. Its variants are: {string.Join(", ", item.Versions.Select(candidate => candidate.Slug))}.");
         }
 
         var closes = await query.GetClosesAsync(version.VariantIdentifier, range.From, range.To, options.Value.MinimumMarketplaces, cancellationToken);
@@ -140,7 +145,32 @@ public sealed class ItemEndpointModule : IEndpointModule
             closes.Select(close => new DailyCloseAnswer(Day(close.Date), close.Close)).ToList()));
     }
 
-    private static IResult UnknownGame() => ApiAnswers.NotFound("There are no figures for this game. GET /api/v1/games lists the games.");
+    /// <summary>The answer for one item, which the documentation shows too.</summary>
+    public static ItemAnswer ToAnswer(PublicItemReadModel item, ApiAnswers answers)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(answers);
+        return new ItemAnswer(
+            item.Slug,
+            item.Name,
+            answers.PageAddress(item.PagePath),
+            item.Versions.Select(version => new ItemVariantAnswer(version.Slug, version.Label, ToPrice(version))).ToList());
+    }
+
+    /// <summary>Names the items that were probably meant: most mistakes are a name from Steam in place of ours, or a small slip.</summary>
+    private static async Task<IResult> UnknownItemAsync(ISearchQuery search, string gameSlug, string itemSlug, CancellationToken cancellationToken)
+    {
+        // Steam writes the version behind the name: "AK-47 | Redline (Field-Tested)".
+        var name = itemSlug.Split('(')[0].Replace('-', ' ').Replace('|', ' ');
+        var found = await search.GetAsync(name, gameSlug, null, SuggestedItems, cancellationToken);
+        var slugs = found.Results
+            .Where(result => result.DocumentType is SearchDocumentType.Item or SearchDocumentType.Container)
+            .Select(result => result.UrlPath.Trim('/').Split('/')[^1])
+            .ToList();
+        return ApiAnswers.NotFound(slugs.Count > 0
+            ? $"There is no such item. Did you mean: {string.Join(", ", slugs)}?"
+            : $"There is no such item. GET {ApiRouteGroups.VersionOnePrefix}/games/{gameSlug}/items lists them.");
+    }
 
     private static ReferencePriceAnswer? ToPrice(PublicVersionReadModel? version) => version is { Price: { } amount, CalculatedAtUtc: { } calculatedAtUtc }
         ? new ReferencePriceAnswer(amount, calculatedAtUtc, version.IsPriceCurrent, version.MarketplaceCount)

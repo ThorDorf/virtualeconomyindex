@@ -167,3 +167,8 @@
 .price-history-table [open] > summary .icon {
   transform: rotate(180deg);
 }
+
+/* Every row says what matters in its own words on a phone, and this table has no wider form to switch to. */
+.marketplace-comparison-table .data-table__all-columns {
+  display: none;
+}

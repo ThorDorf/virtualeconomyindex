@@ -32,7 +32,9 @@ The liquidity score says how easy an item is to buy and sell, from 0 to 100.
 
 ## Formula
 
-`Score = round(100 × (0.40·V + 0.30·L + 0.20·M + 0.10·S))`
+```
+Score = round(100 × (0.40·V + 0.30·L + 0.20·M + 0.10·S))
+```
 
 - **V**, sales = min(1, log10(1 + units sold in the last 24 hours) ÷ log10(101))
 - **L**, listings = min(1, log10(1 + listings) ÷ log10(501))

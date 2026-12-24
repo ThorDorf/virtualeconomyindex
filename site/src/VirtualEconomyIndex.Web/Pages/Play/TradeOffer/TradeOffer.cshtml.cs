@@ -196,6 +196,9 @@ public sealed class TradeOfferModel(
     /// <summary>An amount without its sign, for texts that say whether it was won or lost.</summary>
     public string AmountOf(decimal amount) => displayFormatter.FormatPrice(Math.Abs(amount));
 
+    /// <summary>What the accepted offers have brought so far, as the bar shows it; nothing before the first.</summary>
+    public string PurseOf(decimal amount) => amount == 0m ? string.Empty : SignedAmountOf(amount);
+
     public string SignedAmountOf(decimal amount) => displayFormatter.FormatSignedAmount(amount);
 
     /// <summary>The words between the two sides after an answer.</summary>

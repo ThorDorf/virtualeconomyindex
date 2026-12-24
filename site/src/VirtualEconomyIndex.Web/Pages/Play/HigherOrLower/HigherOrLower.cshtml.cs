@@ -8,12 +8,13 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Features.ShareCards;
+using VirtualEconomyIndex.Web.Pages.Play.Overview;
 using VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -33,7 +34,7 @@ public sealed class HigherOrLowerModel(
     HigherOrLowerRoundReader roundReader,
     HigherOrLowerGames games,
     IGameListQuery gameListQuery,
-    IGameShowpieceQuery gameShowpieceQuery,
+    GameFaces gameFaces,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter displayFormatter,
@@ -94,8 +95,8 @@ public sealed class HigherOrLowerModel(
     /// <summary>The other games that can be played.</summary>
     public IReadOnlyList<HigherOrLowerPlayableGame> OtherGames { get; private set; } = [];
 
-    /// <summary><see cref="OtherGames"/> as tiles, each with an item of its game; only filled where they are shown, before and after a round.</summary>
-    public IReadOnlyList<ItemGraphTileContent> OtherGameTiles { get; private set; } = [];
+    /// <summary><see cref="OtherGames"/> with their faces; only filled where they are shown, before and after a round.</summary>
+    public IReadOnlyList<PlayEconomy> OtherEconomies { get; private set; } = [];
 
     /// <summary>The name of the game in the heading; null on the page of the default game.</summary>
     public string? GameName { get; private set; }
@@ -224,12 +225,8 @@ public sealed class HigherOrLowerModel(
         OtherGames = [.. playableGames.Where(playable => playable.GameSlug != GameSlug)];
         if (OtherGames.Count > 0 && Progress is { AnswerCount: 0 } or { IsFinished: true })
         {
-            var pictures = (await gameShowpieceQuery.GetAsync(cancellationToken)).ToDictionary(showpiece => showpiece.GameSlug, showpiece => showpiece.ImageSourceUrl);
-            OtherGameTiles = [.. OtherGames.Select(other =>
-            {
-                var picture = pictures.GetValueOrDefault(other.GameSlug);
-                return new ItemGraphTileContent(other.Name, other.Path, picture, pictureColour.GetHueStep(picture, other.GameSlug), Caption: string.Empty);
-            })];
+            var faces = await gameFaces.GetAsync(cancellationToken);
+            OtherEconomies = [.. OtherGames.Select(other => new PlayEconomy(other.Name, other.Path, faces.GetValueOrDefault(other.GameSlug, GameFace.None)))];
         }
 
         // Both prices of the first question of a round: the second one is what the player guesses.
@@ -275,7 +272,7 @@ public sealed class HigherOrLowerModel(
     public HigherOrLowerPicture CreatePicture(int position, int size)
     {
         var item = Progress!.Items[position];
-        return new HigherOrLowerPicture(item.ImageSourceUrl, pictureEdges.GetBox(item.ImageSourceUrl).ToViewBox(size), size);
+        return new HigherOrLowerPicture(item.ImageSourceUrl, pictureEdges.GetBox(item.ImageSourceUrl).ToViewBox(size), size, options.Value.Games[GameSlug].PicturesHaveBackground);
     }
 
     /// <summary>The price as the panel prints it.</summary>

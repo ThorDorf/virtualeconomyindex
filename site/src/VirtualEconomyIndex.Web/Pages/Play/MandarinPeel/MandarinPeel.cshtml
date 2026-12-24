@@ -1,0 +1,49 @@
+@page "/play/{name:regex(^(mikan|mandarin)$)}/"
+@model VirtualEconomyIndex.Web.Pages.Play.MandarinPeel.MandarinPeelModel
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@using VirtualEconomyIndex.Web.Pages.Play.MandarinPeel
+@inject IFileVersionProvider FileVersions
+@inject VirtualEconomyIndex.Web.Seo.Metadata.IAbsoluteUrlBuilder AbsoluteUrls
+@{
+    Layout = null;
+    string Versioned(string path) => FileVersions.AddFileVersionToPath(HttpContext.Request.PathBase, path);
+}
+<!DOCTYPE html>
+<html lang="@Model.Language">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#22120c">
+    <link rel="stylesheet" href="~/styles/mandarin-peel.css" asp-append-version="true">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="alternate" hreflang="ja" href="@AbsoluteUrls.Build(MandarinPeelModel.JapanesePath)">
+    <link rel="alternate" hreflang="en" href="@AbsoluteUrls.Build(MandarinPeelModel.EnglishPath)">
+    <seo-head />
+</head>
+<body class="mandarin-peel-page">
+    <main class="mandarin-peel" data-enhance="mandarin-peel" data-state="loading" data-address="@AbsoluteUrls.Build(Model.Metadata.CanonicalPath!)" data-table="@Versioned("/images/mandarin-peel/table.webp")" data-skin="@Versioned("/images/mandarin-peel/skin.webp")">
+        <canvas class="mandarin-peel__table"></canvas>
+        <h1 class="mandarin-peel__name">@Model["NameFirst"]<br>@Model["NameSecond"]</h1>
+        <p class="mandarin-peel__left">@Model["Peel"] <span data-part="left">100</span>%</p>
+        <button class="mandarin-peel__button mandarin-peel__done" type="button" data-part="done" hidden>@Model["Done"]</button>
+        <div class="mandarin-peel__result">
+            <img class="mandarin-peel__picture" data-part="picture" alt="" width="1080" height="1350">
+            <div class="mandarin-peel__title">
+                <input data-part="title" type="text" maxlength="24" aria-label="@Model["Title"]" autocomplete="off" enterkeyhint="done">
+                <button type="button" data-part="suggest">@Model["OtherTitle"]</button>
+            </div>
+            <div class="mandarin-peel__buttons">
+                <button class="mandarin-peel__button" type="button" data-part="share">@Model["ShareButton"]</button>
+                <button class="mandarin-peel__button" type="button" data-part="again">@Model["Again"]</button>
+            </div>
+            <p class="mandarin-peel__save"><button type="button" data-part="save">@Model["Save"]</button><span>@Model["SaveByHand"]</span></p>
+            <a class="mandarin-peel__site" href="/">Virtual Economy Index</a>
+        </div>
+        <noscript><p class="mandarin-peel__impossible">@Model["NoScript"]</p></noscript>
+        <p class="mandarin-peel__impossible" data-part="impossible" hidden>@Model["NoDrawing"]</p>
+        <script type="application/json" data-part="texts">@Html.Raw(Model.ScriptTexts)</script>
+    </main>
+    <script type="module" src="~/scripts/mandarin-peel.js" asp-append-version="true"></script>
+</body>
+</html>

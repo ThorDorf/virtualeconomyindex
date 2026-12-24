@@ -309,7 +309,7 @@ Every image has explicit `width` and `height`. Alt text patterns:
 - Every `Indexable` page has a self-referencing absolute canonical: `https://virtualeconomyindex.com` plus the lowercase path with trailing slash.
 - A URL with `sort`, filter, `window`, `range` or tracking parameters has its canonical set to the bare URL (URL-4). A URL whose only parameter is `page` with a value of 2 or more is self-canonical. `?page=1` redirects with 301 to the bare URL.
 - Variant pages of an item with several versions are self-canonical, never canonical to the parent. While `NoIndex` they carry `noindex, follow` (URL-2).
-- The variant page of an item with only one version repeats the item page. It never enters a sitemap, and while the item page is `Indexable` it carries `index, follow` and a canonical to the item page.
+- The variant page of an item with only one version, and in a game with its own currency the page of the version the item page shows, repeats the item page. It never enters a sitemap, and while the item page is `Indexable` it carries `index, follow` and a canonical to the item page.
 - A `noindex` page keeps a self-canonical. Never combine `noindex` with a canonical that points elsewhere.
 - `/account/` and `/search/` send `noindex, nofollow`. There is no staging host (MIN-3).
 - Never use `nosnippet`, `max-snippet` or `noarchive`. Pages must be snippet-eligible to appear in artificial intelligence features.

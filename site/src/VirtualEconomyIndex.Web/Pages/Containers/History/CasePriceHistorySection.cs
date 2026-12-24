@@ -5,6 +5,7 @@ using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Features.PublicData.ChartSeries;
 using VirtualEconomyIndex.Web.Pages.Containers.Case;
+using VirtualEconomyIndex.Web.Pages.Indexes.Index;
 using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Pages.Support;
 
@@ -47,6 +48,13 @@ public sealed class CasePriceHistorySection(
             .Where(point => point.Date >= window.FirstDay)
             .OrderBy(point => point.Date)
             .ToList();
+        if (comparison.Rows.Count > 0)
+        {
+            // The close of today is hours old: the page says one price, and the line and its change end there.
+            var price = context.Container.ReferencePrice;
+            points = [.. IndexPageBodyBuilder.EndAtCurrentValue(points, price?.Amount, price?.ObservedAtUtc)];
+        }
+
         if (points.Count < SvgChartRenderer.MinimumPoints)
         {
             return null;

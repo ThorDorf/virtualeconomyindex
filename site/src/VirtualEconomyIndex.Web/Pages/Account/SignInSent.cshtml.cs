@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
+using VirtualEconomyIndex.Web.Features.Accounts.MoveEmails;
 using VirtualEconomyIndex.Web.Features.Accounts.Scene;
 using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
 
@@ -24,7 +25,9 @@ public sealed class SignInSentModel(SignInRequestCookie cookie, SignInLinkSender
 
     public Mailbox? Mailbox => Mailbox.Of(request?.Address);
 
-    public bool IsForAlert => AlertDraft.FromReturnPath(request?.ReturnPath ?? string.Empty) is not null;
+    public bool IsForAlert => AlertDraft.FromReturnPath(request?.ReturnPath ?? string.Empty) is not null || IsForMoveEmails;
+
+    private bool IsForMoveEmails => MoveEmailRequest.FromReturnPath(request?.ReturnPath ?? string.Empty) is not null;
 
     public bool CanSendAgain => request is not null && !IsSentAgain && !HasTooMany;
 
@@ -33,7 +36,7 @@ public sealed class SignInSentModel(SignInRequestCookie cookie, SignInLinkSender
     public bool HasTooMany { get; private set; }
 
     /// <summary>The form that the visitor came from, as it was filled in.</summary>
-    public string ChangePath => request is null ? AccountPaths.SignIn : IsForAlert ? request.ReturnPath : AccountPaths.SignInWithReturn(request.ReturnPath);
+    public string ChangePath => request is null ? AccountPaths.SignIn : IsForAlert && !IsForMoveEmails ? request.ReturnPath : AccountPaths.SignInWithReturn(request.ReturnPath);
 
     protected override string PageTitle => text["Title"].Value;
 

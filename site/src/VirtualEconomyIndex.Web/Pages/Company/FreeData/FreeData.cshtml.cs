@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Api.Composition;
+using VirtualEconomyIndex.Api.Endpoints.Items;
 using VirtualEconomyIndex.Api.Keys;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -28,11 +30,16 @@ public sealed class FreeDataModel(
     IOptions<ApiKeyOptions> keyOptions,
     IOptions<SeoOptions> seoOptions,
     IOptions<FreshnessOptions> freshnessOptions,
+    IPublicPriceQuery priceQuery,
+    ApiAnswers apiAnswers,
     IConfiguration configuration) : PublicPageModel
 {
     public const string PagePath = "/api/docs/";
 
-    private const string ExampleIndexPath = "/indexes/cs2-100";
+    /// <summary>An item with one version, so that the whole answer fits on a phone.</summary>
+    private const string ExampleGame = "cs2";
+    private const string ExampleItem = "kilowatt-case";
+    private const string ExampleItemPath = $"/games/{ExampleGame}/items/{ExampleItem}";
 
     public ApiOptions Limits => apiOptions.Value;
 
@@ -47,30 +54,15 @@ public sealed class FreeDataModel(
 
     public string BaseAddress => PublicOrigin + ApiRouteGroups.VersionOnePrefix;
 
-    public string ExamplePath => ApiRouteGroups.VersionOnePrefix + ExampleIndexPath;
+    public string ExamplePath => ApiRouteGroups.VersionOnePrefix + ExampleItemPath;
 
-    public string CommandLineExample => $"curl {BaseAddress}{ExampleIndexPath}";
-
-    public string KeyExample => $"curl -H \"Authorization: Bearer YOUR_KEY\" {BaseAddress}{ExampleIndexPath}";
+    public string CommandLineExample => $"curl {BaseAddress}{ExampleItemPath}";
 
     /// <summary>How often the file with every price is made.</summary>
     public int PriceFileMinutes => configuration.GetValue<int>("Jobs:PriceFileJob:IntervalSeconds") / 60;
 
-    public string PriceFileCommand => $"curl -H \"Authorization: Bearer YOUR_KEY\" -o cs2-prices.json {PriceFileAddress}";
-
-    public string PriceFileExample => $$"""
-        const response = await fetch("{{PriceFileAddress}}", {
-          headers: { Authorization: "Bearer YOUR_KEY" }
-        });
-        const { data } = await response.json();
-        console.log(data["AK-47 | Redline (Field-Tested)"].amount);
-        """;
-
-    public string BrowserExample => $$"""
-        const response = await fetch("{{BaseAddress}}{{ExampleIndexPath}}");
-        const { data } = await response.json();
-        console.log(data.name, data.currentValue);
-        """;
+    /// <summary>What the first request answers right now, or null when it cannot be read.</summary>
+    public string? LiveAnswer { get; private set; }
 
     /// <summary>The credit line as the visitor pastes it.</summary>
     public string CreditExample
@@ -83,13 +75,16 @@ public sealed class FreeDataModel(
         }
     }
 
-    private string PriceFileAddress => BaseAddress + "/games/cs2/prices";
-
-    public IActionResult OnGet()
+    public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
         if (!configuration.GetValue<bool>(ApiOptions.EnabledKey))
         {
             return NotFound();
+        }
+
+        if (await priceQuery.GetItemAsync(ExampleGame, ExampleItem, Limits.MinimumMarketplaces, cancellationToken) is { } item)
+        {
+            LiveAnswer = apiAnswers.ReadablePrices(ItemEndpointModule.ToAnswer(item, apiAnswers));
         }
 
         this.SetPageType(WebPageTypes.Company);

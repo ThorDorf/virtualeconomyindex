@@ -29,19 +29,7 @@ else
     <section class="price-game this-or-that one-price-is-a-lie" id="play" aria-labelledby="play-heading" data-new-round-hour="@Model.NewRoundHourUtc">
         <div class="price-game__bar@(Model.IsFinished ? " price-game__bar--result" : null)">
             <h1 class="price-game__heading" id="play-heading">@text["Name"]</h1>
-            <ol class="price-game__marks" aria-label="@text["TrackLabel"]">
-                @for (var question = 0; question < Model.Questions.Count; question++)
-                {
-                    if (question >= outcomes.Count)
-                    {
-                        <li class="price-game__mark@(question == outcomes.Count ? " price-game__mark--now" : null)"><span class="visually-hidden">@text["TrackOpen"]</span></li>
-                    }
-                    else
-                    {
-                        <li class="price-game__mark price-game__mark--@(outcomes[question] ? "right" : "wrong")"><icon name="@(outcomes[question] ? "check" : "x")" size="16" /><span class="visually-hidden">@text[outcomes[question] ? "Right" : "Wrong"]</span></li>
-                    }
-                }
-            </ol>
+            <partial name="~/Pages/Play/_GameMarks.cshtml" model="@(new VirtualEconomyIndex.Web.Pages.Play.GameMarks(outcomes, Model.Questions.Count, text))" />
         </div>
         <div class="price-game__stage">
             @if (!Model.IsFinished)
@@ -49,7 +37,7 @@ else
                 var question = Model.Questions[Model.Position];
                 var hues = Model.HuesOf(question);
                 var lie = question.Single(choice => choice.IsLie);
-                <form class="price-game__track@(Model.IsShown ? " this-or-that__pair--taken" : null)" method="post" asp-antiforgery="false" action="@Model.AddressOf(Model.Answers)" aria-label="@text["Question"]" data-answer="@text["LieIs", HigherOrLowerItemName.Of(lie.Item).Full, Model.TruePriceOf(lie)]">
+                <form class="price-game__track@(Model.IsShown ? " this-or-that__pair--taken" : null)" method="post" asp-antiforgery="false" action="@Model.AddressOf(Model.Answers)" aria-label="@text["Question"]" data-answer="@text["LieIs", HigherOrLowerItemName.Of(lie.Item).Full, Model.TruePriceOf(lie)]" data-right="@OnePriceIsALieModel.LetterOf(Enumerable.Range(0, question.Count).First(slot => question[slot].IsLie))">
                     @for (var slot = 0; slot < question.Count; slot++)
                     {
                         var choice = question[slot];
@@ -59,7 +47,7 @@ else
                             <partial name="../HigherOrLower/_HigherOrLowerPicture" model="@Model.PictureOf(choice, 512)" />
                             <span class="price-game__name">@name.Title</span>
                             <span class="price-game__kind">@choice.GameName@(name.Kind.Length == 0 ? null : ", " + name.Kind)</span>
-                            <span class="price-game__price">@Model.ShownPriceOf(choice)</span>
+                            <span class="price-game__button one-price-is-a-lie__price"><span>@Model.ShownPriceOf(choice)</span></span>
                             @if (choice.IsLie)
                             {
                                 <span class="one-price-is-a-lie__truth"><span>@text["Really"]</span> @Model.TruePriceOf(choice)</span>
@@ -69,7 +57,7 @@ else
                                 <span class="one-price-is-a-lie__share">@text["VoteShare", share]</span>
                             }
                             <span class="this-or-that__tags">
-                                <span class="this-or-that__tag this-or-that__tag--@(choice.IsLie ? "right" : "wrong")" data-you><icon name="@(choice.IsLie ? "check" : "x")" size="16" />@text["You"]</span>
+                                <span class="this-or-that__tag this-or-that__tag--@(choice.IsLie ? "right" : "wrong")" data-you><partial name="~/Pages/Play/_GameSign.cshtml" model="@(choice.IsLie)" />@text["You"]</span>
                                 @if (Model.Friend?[Model.Position] == letter)
                                 {
                                     <span class="this-or-that__tag">@text["YourFriend"]</span>
@@ -96,20 +84,20 @@ else
                             <p>@Model.Verdict</p>
                             <partial name="~/Pages/Play/TomorrowPrice/_DaysInARow.cshtml" />
                             <div class="price-game__actions">
+                                @if (Model.NextRoundPath is { } next)
+                                {
+                                    <a class="price-game__button" href="@next" rel="nofollow">@text["TenMore"]</a>
+                                }
+                                else
+                                {
+                                    <a class="price-game__button" href="@HigherOrLowerPaths.Default">@text["HigherOrLower"]</a>
+                                }
                                 <form method="get" action="@OnePriceIsALieModel.PagePath">
                                     <input type="hidden" name="@HigherOrLowerModel.SourceParameter" value="@HigherOrLowerModel.SharedResultSource" />
                                     <input type="hidden" name="@OnePriceIsALieModel.RoundParameter" value="@Model.Round" />
                                     <input type="hidden" name="@OnePriceIsALieModel.FriendParameter" value="@Model.Answers" />
-                                    <button type="button" class="price-game__button" data-enhance="copy-link" data-share-text="@Model.ShareText" data-copied-text="@text["LinkCopied"]" hidden>@text["AskFriend"]</button>
+                                    <button type="button" class="price-game__button price-game__button--quiet" data-enhance="copy-link" data-share-text="@Model.ShareText" data-copied-text="@text["LinkCopied"]" hidden>@text["AskFriend"]</button>
                                 </form>
-                                @if (Model.NextRoundPath is { } next)
-                                {
-                                    <a class="price-game__button price-game__button--quiet" href="@next" rel="nofollow">@text["TenMore"]</a>
-                                }
-                                else
-                                {
-                                    <a class="price-game__button price-game__button--quiet" href="@HigherOrLowerPaths.Default">@text["HigherOrLower"]</a>
-                                }
                             </div>
                             @if (Model.Daily?.Question is null)
                             {
@@ -132,7 +120,7 @@ else
                                         <a class="price-game__tile" href="@lie.Item.ItemPagePath" title="@name.Full">
                                             <span class="price-game__tile-ground" data-item-tint="@Model.HuesOf(question)[slot]">
                                                 <partial name="../HigherOrLower/_HigherOrLowerPicture" model="@Model.PictureOf(lie, 256)" />
-                                                <span class="price-game__mark price-game__mark--@(outcomes[position] ? "right" : "wrong")"><icon name="@(outcomes[position] ? "check" : "x")" size="16" /><span class="visually-hidden">@text[outcomes[position] ? "Right" : "Wrong"]</span></span>
+                                                <span class="price-game__mark price-game__mark--@(outcomes[position] ? "right" : "wrong")"><partial name="~/Pages/Play/_GameSign.cshtml" model="@(outcomes[position])" /><span class="visually-hidden">@text[outcomes[position] ? "Right" : "Wrong"]</span></span>
                                             </span>
                                             <span class="visually-hidden">@name.Full</span>
                                             <s class="one-price-is-a-lie__shown">@Model.ShownPriceOf(lie)</s> @Model.TruePriceOf(lie)

@@ -1,0 +1,20 @@
+@model VirtualEconomyIndex.Web.Pages.Play.GameMarks
+@* The mark of the question on the screen has both signs: the script shows one of them at the answer. *@
+<ol class="price-game__marks" aria-label="@Model.Text["TrackLabel"]">
+    @for (var question = 0; question < Model.QuestionCount; question++)
+    {
+        if (question < Model.Outcomes.Count)
+        {
+            var isRight = Model.Outcomes[question];
+            <li class="price-game__mark price-game__mark--@(isRight ? "right" : "wrong")"><partial name="~/Pages/Play/_GameSign.cshtml" model="@(isRight)" /><span class="visually-hidden">@Model.Text[isRight ? "Right" : "Wrong"]</span></li>
+        }
+        else if (question == Model.Outcomes.Count)
+        {
+            <li class="price-game__mark price-game__mark--now"><partial name="~/Pages/Play/_GameSign.cshtml" model="true" /><partial name="~/Pages/Play/_GameSign.cshtml" model="false" /><span class="visually-hidden">@Model.Text["TrackOpen"]</span></li>
+        }
+        else
+        {
+            <li class="price-game__mark"><span class="visually-hidden">@Model.Text["TrackOpen"]</span></li>
+        }
+    }
+</ol>

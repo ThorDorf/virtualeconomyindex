@@ -27,9 +27,10 @@
   <data name="EmptyActionText" xml:space="preserve"><value>Go to the home page</value></data>
   <data name="TrackLabel" xml:space="preserve"><value>Your answers so far</value></data>
   <data name="TrackOpen" xml:space="preserve"><value>Not answered yet</value></data>
+  <data name="AllGames" xml:space="preserve"><value>All games</value></data>
   <data name="OtherGamesHeading" xml:space="preserve"><value>Play with another game</value></data>
   <data name="FriendChallenge" xml:space="preserve"><value>Beat {0} of {1}</value></data>
-  <data name="ShareButton" xml:space="preserve"><value>Share</value></data>
+  <data name="ShareButton" xml:space="preserve"><value>Ask a friend</value></data>
   <data name="PlayAgain" xml:space="preserve"><value>Play again</value></data>
   <data name="ScoreOf" xml:space="preserve"><value>of {0}</value></data>
   <data name="PricesOf" xml:space="preserve"><value>Prices of {0}</value></data>

@@ -19,4 +19,11 @@ public sealed class ReferencePriceChangesOptions
 
     /// <summary><c>ReferencePrice:ChangeRules</c>: by game slug, what an item needs before its change is shown; other games have no such rule.</summary>
     public Dictionary<string, ReferencePriceChangeRuleOptions> ChangeRules { get; } = new(StringComparer.Ordinal);
+
+    /// <summary><c>ReferencePrice:PriceMethods</c>: by game slug, the present way of choosing a price; the changes of other games are always shown.</summary>
+    public Dictionary<string, PriceMethodOptions> PriceMethods { get; } = new(StringComparer.Ordinal);
+
+    /// <summary><c>ReferencePrice:PriceMethodSettlingMinutes</c>: how long a new method needs until every price is chosen by it, whole hours of the archive included.</summary>
+    [Range(0, 1440)]
+    public int PriceMethodSettlingMinutes { get; set; } = 120;
 }

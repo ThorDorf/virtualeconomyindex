@@ -4,6 +4,7 @@ using VirtualEconomyIndex.Data.Queries.Home;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
+using VirtualEconomyIndex.Web.Features.Accounts.MoveEmails;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Home.Shell;
 
@@ -17,6 +18,7 @@ public sealed class AccountSceneBuilder(
     IPriceTextFormatter priceFormatter,
     IItemPictureColour pictureColour,
     IHomePageQuery homePageQuery,
+    MoveEmailService moveEmailService,
     IStringLocalizer<AccountSceneBuilder> text)
 {
     /// <summary>How many of the best-known items are tried for one with a line.</summary>
@@ -40,7 +42,9 @@ public sealed class AccountSceneBuilder(
 
     /// <summary>The item that the return path sets an alert for, otherwise a well-known one that moved.</summary>
     public async Task<AccountScene?> ForReturnPathAsync(string returnPath, CancellationToken cancellationToken) =>
-        AlertDraft.FromReturnPath(returnPath) is { } draft && await alertService.FindItemAsync(draft.ItemPath, cancellationToken) is { } item
+        await moveEmailService.FindAskAsync(returnPath, cancellationToken) is { } ask
+            ? await ForItemAsync(ask.FirstItem, target: null, canSetPrice: false, cancellationToken)
+        : AlertDraft.FromReturnPath(returnPath) is { } draft && await alertService.FindItemAsync(draft.ItemPath, cancellationToken) is { } item
             ? await ForItemAsync(item, draft.Choice is { IsPercentage: false } && draft.TryReadThreshold(out var threshold) ? threshold : null, canSetPrice: false, cancellationToken)
             : await FeaturedAsync(cancellationToken);
 

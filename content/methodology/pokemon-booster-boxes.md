@@ -25,7 +25,9 @@ This index is the cost of nine sealed Pokémon booster boxes, the way many colle
 
 ## Formula
 
-`Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date`
+```
+Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date
+```
 
 The set holds:
 

@@ -11,7 +11,7 @@
 .this-or-that button.price-game__panel {
   position: relative;
   flex: var(--share, 1) 1 0;
-  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  grid-template-rows: minmax(0, 1fr) auto auto auto auto;
   align-content: stretch;
   width: 100%;
   border: 0;
@@ -42,12 +42,13 @@
 }
 
 .this-or-that button .price-game__picture {
+  transition: scale 200ms;
   animation: this-or-that-arrive 380ms cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
 }
 
 .this-or-that button.price-game__panel .price-game__price.this-or-that__price {
-  margin-block-start: 6px;
-  font-size: clamp(1.375rem, 2.4vw, 2rem);
+  margin-block-start: 4px;
+  font-size: clamp(1.25rem, 2.2vw, 1.875rem);
   letter-spacing: -0.03em;
 }
 
@@ -58,9 +59,10 @@
   box-sizing: border-box;
   padding: 13px 22px;
   border-radius: var(--radius-full);
-  background: var(--game-ink);
+  background: #0c0e16;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
   color: #fff;
-  font-size: clamp(1.0625rem, 1.7vw, 1.5rem);
+  font-size: clamp(1.125rem, 1.9vw, 1.75rem);
   font-weight: 650;
   line-height: 1.2;
   letter-spacing: -0.015em;
@@ -86,9 +88,50 @@ a.this-or-that__question:hover {
   display: none;
 }
 
+/* The whole half answers; the button on it says so. */
+.this-or-that__choice {
+  width: min(100%, 220px);
+  height: 48px;
+  margin-block: 10px 4px;
+}
+
+@media (hover: hover) {
+  .price-game__panel:hover > .this-or-that__choice {
+    translate: 0 -2px;
+    box-shadow: 0 6px 0 var(--game-button-edge), 0 16px 28px rgb(0 0 0 / 0.4);
+  }
+
+  .price-game__panel:hover > .price-game__picture {
+    scale: 1.04;
+  }
+}
+
+.price-game__panel:active > .price-game__button.price-game__button {
+  translate: 0 4px;
+  box-shadow: 0 0 0 var(--game-button-edge), 0 4px 10px rgb(0 0 0 / 0.35);
+}
+
+.this-or-that__pair--taken .this-or-that__choice,
 .this-or-that__pair--taken .this-or-that__price,
 .this-or-that__pair--taken .price-game__kind {
   display: none;
+}
+
+/* What sold more turns green, the wrong choice red. */
+.this-or-that__pair--taken .this-or-that__panel--more::before,
+.this-or-that:not(.one-price-is-a-lie) .price-game__panel.this-or-that__panel--yours:not(.this-or-that__panel--more)::after {
+  opacity: 1;
+}
+
+.this-or-that__more {
+  margin-block: 8px 6px;
+  padding: 6px 18px;
+  border-radius: var(--radius-full);
+  background: var(--game-mark-right);
+  font-size: clamp(1.125rem, 1.8vw, 1.625rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  animation: price-game-pop 360ms 500ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 }
 
 .this-or-that__pair--taken .price-game__name {
@@ -119,7 +162,7 @@ a.this-or-that__question:hover {
 
 .this-or-that__pair--taken .this-or-that__tags {
   position: absolute;
-  inset: 14px auto auto 14px;
+  inset: 14px 14px auto;
   display: grid;
   justify-items: start;
   gap: 6px;
@@ -132,7 +175,7 @@ a.this-or-that__question:hover {
   padding: 7px 14px;
   border-radius: var(--radius-full);
   background: #fff;
-  color: var(--game-ink);
+  color: var(--game-button-ink);
   font-size: 1rem;
   font-weight: 650;
   line-height: 1.3;
@@ -169,8 +212,8 @@ a.this-or-that__question:hover {
   .this-or-that button.price-game__panel,
   .this-or-that button.price-game__panel:first-of-type,
   .this-or-that button.price-game__panel:last-of-type {
-    grid-template-rows: minmax(0, 1fr) auto auto auto;
-    padding: 88px 40px clamp(20px, 6vh, 56px);
+    grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+    padding: 88px 40px clamp(20px, 4vh, 40px);
   }
 
   .this-or-that button .price-game__picture {
@@ -178,8 +221,47 @@ a.this-or-that__question:hover {
     align-self: center;
   }
 
+  .this-or-that__choice {
+    height: 64px;
+    margin-block-start: 16px;
+    font-size: 1.375rem;
+  }
+
   .this-or-that__pair--taken .this-or-that__tags {
-    inset: 84px auto auto 32px;
+    inset: 84px 0 auto;
+    justify-items: center;
+  }
+}
+
+/* A phone on its side. */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .this-or-that button.price-game__panel:nth-of-type(n) {
+    padding: 40px 16px 8px;
+  }
+
+  .this-or-that .price-game__panel .price-game__name {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .this-or-that .price-game__panel .price-game__kind,
+  .this-or-that .price-game__panel .this-or-that__price {
+    display: none;
+  }
+
+  .this-or-that .price-game__panel .price-game__button {
+    height: 40px;
+    margin-block: 4px;
+    font-size: 1.0625rem;
+  }
+
+  .this-or-that__question {
+    padding: 8px 14px;
+    font-size: 0.9375rem;
+  }
+
+  .this-or-that__answer .price-game__price {
+    font-size: 2.5rem;
   }
 }
 
