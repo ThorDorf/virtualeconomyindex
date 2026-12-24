@@ -14,7 +14,6 @@ public static class VariantServiceCollectionExtensions
 
         services.AddLocalization();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<ItemPageContext>, ParentItemLinkSection>());
-        services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<ItemPageContext>, OtherVariantsSection>());
         return services;
     }
 }

@@ -52,13 +52,6 @@ const enhance = (shelf) => {
     if (index !== own) resting = setTimeout(() => places[index].click(), 220);
   }, { passive: true });
 
-  // The pages on both sides are fetched while the finger is down.
-  shelf.addEventListener("pointerdown", () => {
-    for (const place of [places[own - 1], places[own + 1]]) {
-      if (place) document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: place.href }));
-    }
-  }, { once: true, passive: true });
-
   addEventListener("resize", rest);
   addEventListener("pageshow", (event) => event.persisted && rest());
 

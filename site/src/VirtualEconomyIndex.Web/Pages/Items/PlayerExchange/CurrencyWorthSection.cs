@@ -51,7 +51,8 @@ public sealed class CurrencyWorthSection(
         var lines = currencies.Select(currency => Line(price / currency.Price.Amount, currency.Name, ladder.Plurals[currency.Name], 2))
             .Append(new PieceReckonerLine(ladder.Plurals.GetValueOrDefault(ladder.Unit, ladder.Unit), price, formatter.FormatPrice(price), null, formatter.PageNumberFormat))
             .ToList();
-        var facts = lines.Take(MaximumFacts).Select(line => new ItemFrontFact(line.Label, line.Text)).ToList();
+        // The last line is the large price again.
+        var facts = lines.SkipLast(1).Take(MaximumFacts).Select(line => new ItemFrontFact(line.Label, line.Text)).ToList();
         return new PieceReckonerModel(text["WorthHeading"].Value, options.Value.MaximumPieces, null, lines, facts);
     }
 

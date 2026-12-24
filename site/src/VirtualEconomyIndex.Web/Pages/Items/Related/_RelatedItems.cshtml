@@ -3,7 +3,7 @@
 @inject VirtualEconomyIndex.Web.Features.Images.IItemPictureColour PictureColour
 @using VirtualEconomyIndex.Web.Components.ItemTint
 @{
-  // Every item of the ladder is a card, or none is.
+  // Where every step is an AK-47, the heading says so.
   var hasKinds = Model.Shelf.Select(step => step.Kind).Distinct().Count() > 1;
 }
 <section class="page-section item-next" aria-labelledby="related-items-heading">
@@ -19,8 +19,7 @@
             <span class="price-ladder__picture" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(step.ImageKey, Model.GameSlug))"><item-image image-key="@step.ImageKey" alt="" size="128" /></span>
           }
           <span class="price-ladder__name">@if (step.Kind is not null)
-            {<span class="@(hasKinds ? "price-ladder__kind" : "visually-hidden")">@step.Kind </span>}@step.Name@if (step.Card?.Edition is { } edition)
-            {<span class="price-ladder__kind">@edition</span>}</span>
+            {<span class="@(hasKinds ? "price-ladder__kind" : "visually-hidden")">@step.Kind </span>}@step.Name</span>
           <strong class="numeric">@step.PriceText</strong>
         </a></li>
       }

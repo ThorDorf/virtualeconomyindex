@@ -71,6 +71,8 @@
 
 /* The shelf: this item in the middle, the cheaper one looks in from the left and the dearer one from the right. */
 .item-shelf {
+  --shelf-place: 50%;
+
   position: relative;
   flex: 2 1 var(--shelf-height);
   height: var(--shelf-height);
@@ -89,10 +91,10 @@
 
   position: absolute;
   inset-block: 0;
-  inset-inline-start: 25%;
+  inset-inline-start: calc((100% - var(--shelf-place)) / 2);
   display: grid;
   place-items: center;
-  width: 50%;
+  width: var(--shelf-place);
 }
 
 .item-shelf__place[data-place="current"] {
@@ -114,7 +116,6 @@
 /* item-shelf.js turns the same picture into a row to swipe through. */
 .item-shelf[data-live] {
   display: flex;
-  padding-inline: 25%;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
@@ -124,10 +125,19 @@
   position: relative;
   inset: auto;
   display: grid;
-  flex: 0 0 100%;
+  flex: 0 0 var(--shelf-place);
   translate: none;
   scroll-snap-align: center;
   scroll-snap-stop: always;
+}
+
+/* Room beside the ends, so that the first and the last can stand in the middle too. */
+.item-shelf[data-live] .item-shelf__place:first-child {
+  margin-inline-start: calc((100% - var(--shelf-place)) / 2);
+}
+
+.item-shelf[data-live] .item-shelf__place:last-child {
+  margin-inline-end: calc((100% - var(--shelf-place)) / 2);
 }
 
 .item-shelf[data-live] .item-shelf__place:focus-visible {
@@ -209,6 +219,7 @@
 /* Without a picture the name takes its place. */
 .item-front--without-picture {
   --front-name: 2.25rem;
+  justify-content: center;
   padding-block-start: calc(var(--spacing) * 10);
 }
 
@@ -219,11 +230,6 @@
   align-items: center;
   width: 100%;
   text-align: center;
-}
-
-.item-front--without-picture .item-front__words {
-  flex: 1 1 auto;
-  justify-content: center;
 }
 
 .item-front h1 {
@@ -457,8 +463,12 @@
   stroke: var(--color-item-line);
 }
 
-.item-front[data-colour-ink] .stage-graph__line {
+.item-front:is([data-colour-ink="light"], [data-colour-ink="dark"]) .stage-graph__line {
   stroke: var(--color-ink);
+}
+
+.item-front:is([data-colour-ink="light"], [data-colour-ink="dark"]) {
+  --color-item-ground: var(--color-tint-ground);
 }
 
 .item-front .stage-graph__marker {
@@ -588,13 +598,8 @@
     z-index: 2;
   }
 
-  .item-shelf__place {
-    inset-inline-start: 36%;
-    width: 28%;
-  }
-
-  .item-shelf[data-live] {
-    padding-inline: 36%;
+  .item-shelf {
+    --shelf-place: 32%;
   }
 
   .item-front h1 {

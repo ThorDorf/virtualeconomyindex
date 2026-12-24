@@ -11,11 +11,15 @@ public sealed class ItemWorthOptions
     [Range(10, 1000)]
     public int CandidateCount { get; set; } = 250;
 
+    /// <summary>The same for a game with a currency of its own, which finds its matches among its own items only.</summary>
+    [Range(10, 2000)]
+    public int OwnCurrencyCandidateCount { get; set; } = 800;
+
     /// <summary>How far a whole number of the other item may be from the price, in percent.</summary>
     [Range(0.1, 20)]
     public decimal MaximumDifferencePercent { get; set; } = 5m;
 
-    /// <summary>The largest number of pieces that is still easy to picture; a larger one is only taken when nothing else fits.</summary>
+    /// <summary>The largest number of pieces that is still easy to picture; a larger one is only taken when nothing else fits. A smaller part than one of so many is never shown.</summary>
     [Range(1, 1000)]
     public int EasyPieceCount { get; set; } = 25;
 

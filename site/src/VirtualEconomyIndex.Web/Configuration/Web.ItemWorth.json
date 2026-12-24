@@ -1,6 +1,7 @@
 {
   "ItemWorth": {
     "CandidateCount": 250,
+    "OwnCurrencyCandidateCount": 800,
     "MaximumDifferencePercent": 5,
     "EasyPieceCount": 25,
     "MaximumPieceCount": 5000,

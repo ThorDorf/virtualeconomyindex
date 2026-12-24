@@ -44,6 +44,7 @@ public sealed class ItemWorthSection(
             .OrderBy(match => match.Pieces < 0)
             .ThenBy(match => Math.Abs(match.Pieces!.Value) > options.Value.EasyPieceCount)
             .ThenBy(match => match.Rank)
+            .DistinctBy(match => match.Item.Name)
             .ToList();
 
         // One from each game first; a second of the same game only when there are too few games.
@@ -68,7 +69,7 @@ public sealed class ItemWorthSection(
     {
         var buysSeveral = price >= other;
         var ratio = buysSeveral ? price / other : other / price;
-        if (ratio > options.Value.MaximumPieceCount)
+        if (ratio > (buysSeveral ? options.Value.MaximumPieceCount : options.Value.EasyPieceCount))
         {
             return null;
         }

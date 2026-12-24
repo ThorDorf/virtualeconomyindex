@@ -43,7 +43,7 @@ public sealed partial class KnownItems(IServiceScopeFactory scopes, TimeProvider
             var found = new List<KnownItem>();
             foreach (var game in games)
             {
-                found.AddRange((await marketMap.GetAsync(game.Slug, options.Value.CandidateCount, CancellationToken.None))
+                found.AddRange((await marketMap.GetAsync(game.Slug, key == Dollars ? options.Value.CandidateCount : options.Value.OwnCurrencyCandidateCount, CancellationToken.None))
                     .Where(item => (key != Dollars || item.Price.Amount >= options.Value.MinimumPrice) && KnownItemName.Of(item.Name).Length <= options.Value.NameMaximumLength)
                     .Select(item => new KnownItem(game.Slug, game.Name, KnownItemName.Of(item.Name), item.PagePath, item.ImageSourceUrl, item.Price.Amount)));
             }
