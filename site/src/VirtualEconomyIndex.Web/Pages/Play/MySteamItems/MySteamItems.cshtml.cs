@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.AccountServices.InventoryRequests;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Ingestion.SteamInventory;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Features.RateLimiting;
 using VirtualEconomyIndex.Web.Pages.Account.Watchlist;
@@ -14,15 +16,21 @@ using VirtualEconomyIndex.Web.Seo.Metadata;
 namespace VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
 
 /// <summary>
-/// <c>/my-steam-items/</c>: a player enters a Steam profile and gets one picture of what they own and what the year did to it.
+/// <c>/my-steam-items/</c>: a player enters a Steam profile and gets one picture of what they own and the cash it brings.
 /// The profile is posted, so it stays in no address and no server log; the result has an address nobody can guess and is gone after an hour.
+/// Who does not want to wait for Steam brings the text of the own inventory along.
 /// </summary>
 [IgnoreAntiforgeryToken]
+[RequestFormLimits(ValueLengthLimit = MaximumTextLength, KeyLengthLimit = 1024)]
+[RequestSizeLimit(2 * MaximumTextLength)]
 public sealed class MySteamItemsModel(
     MySteamItemsStore store,
     MySteamItemsLine line,
     MySteamItemsPrices prices,
     MySteamItemsPicture picture,
+    MySteamItemsReader reader,
+    MySteamItemsCardCode code,
+    SteamInventoryText inventoryText,
     IRateLimitGate rateLimitGate,
     IOptions<MySteamItemsOptions> options,
     IOptions<WatchlistOptions> watchlistOptions,
@@ -30,7 +38,11 @@ public sealed class MySteamItemsModel(
     IStringLocalizer<MySteamItemsModel> text) : PublicPageModel
 {
     public const string ProfileField = "profile";
+    public const string TextField = "text";
     public const string PageType = "Play";
+
+    /// <summary>The text of 2,000 pieces, the most Steam puts on one page, is up to about 5 million characters.</summary>
+    private const int MaximumTextLength = 8 * 1024 * 1024;
 
     /// <summary>A violet, the ground of the page while there is no item to take a colour from.</summary>
     private const int DefaultHue = 9;
@@ -42,11 +54,34 @@ public sealed class MySteamItemsModel(
     [BindProperty(SupportsGet = true, Name = "result")]
     public string? Result { get; set; }
 
-    /// <summary>Present when the visitor wants the other games in the picture too.</summary>
-    [BindProperty(SupportsGet = true, Name = "all")]
-    public string? EveryGame { get; set; }
+    /// <summary>Present when the visitor wants to bring the items along.</summary>
+    [BindProperty(SupportsGet = true, Name = "own")]
+    public string? Own { get; set; }
 
-    public bool HasMoreGames => Read!.Games.Count < options.Value.GameSlugs.Count;
+    [BindProperty(Name = TextField)]
+    public string? InventoryText { get; set; }
+
+    public bool IsBringing { get; private set; }
+
+    /// <summary>The picture as an address; null while there is no result.</summary>
+    public string? CardCode { get; private set; }
+
+    /// <summary>What each marketplace in the sum takes, such as "CSFloat 2%".</summary>
+    public string Fees => string.Join(", ", prices.GetCashFees()
+        .Select(fee => (Name: configuration[$"Marketplaces:{fee.ConnectorName}:Name"] ?? fee.ConnectorName, Percent: fee.HighestSellerFeePercent!.Value))
+        .Where(fee => Read!.Summary!.Items.Any(item => item.Marketplace == fee.Name))
+        .OrderBy(fee => fee.Percent)
+        .Select(fee => string.Create(CultureInfo.InvariantCulture, $"{fee.Name} {fee.Percent:0.##}%")));
+
+    /// <summary>The games that are not in the picture yet: all of a player who brings the items, none of one who was read whole.</summary>
+    public IReadOnlyList<string> MissingGames => Read is null || Read.SteamIdentifier is null
+        ? []
+        : [.. (Read.GameSlugs ?? [.. options.Value.GameSlugs]).Except(Read.Games.Select(game => game.GameSlug))];
+
+    public int OwnItemsFromSeconds => options.Value.OwnItemsFromSeconds;
+
+    /// <summary>Where the player sees the own inventory as text.</summary>
+    public string AddressOf(string gameSlug) => inventoryText.Address(Read!.SteamIdentifier!, gameSlug);
 
     public MySteamItemsRead? Read { get; private set; }
 
@@ -103,10 +138,10 @@ public sealed class MySteamItemsModel(
             return Page();
         }
 
-        if (EveryGame is not null && Read.State == MySteamItemsState.Done && HasMoreGames)
+        if (Own is not null && MissingGames.Count > 0)
         {
-            (Read.IsEveryGameWanted, Read.IsIncomplete, Read.Refusals, Read.State) = (true, false, 0, MySteamItemsState.Reading);
-            return SeeOther($"{MySteamItemsPaths.Page}?result={Read.Token}");
+            IsBringing = true;
+            return Page();
         }
 
         if (Read.State == MySteamItemsState.Reading)
@@ -119,13 +154,15 @@ public sealed class MySteamItemsModel(
         {
             Problem = Read.State.ToString();
         }
-        else if (Read.Summary!.Items.Count == 0)
+        else if (Read.Summary!.Cash <= 0m)
         {
-            Problem = "NothingPriced";
+            Problem = Read.GameSlugs is { Count: 0 } ? "NoItems" : "NothingPriced";
         }
         else
         {
-            Hue = ItemTintColour.AttributeValue(picture.HueOf(Read.Summary));
+            var card = MySteamItemsCard.Create(prices.Today, Read.Summary, options.Value);
+            CardCode = code.Write(card);
+            Hue = ItemTintColour.AttributeValue(picture.HueOf(Read.Summary.Items.Take(options.Value.MaximumPictures).Select(item => item.ImageKey)));
         }
 
         return Page();
@@ -140,6 +177,11 @@ public sealed class MySteamItemsModel(
 
         Describe();
         Response.Headers.CacheControl = "no-store";
+        if (InventoryText is not null)
+        {
+            return await AddOwnAsync(cancellationToken);
+        }
+
         if (SteamProfileReference.Parse(Profile) is not { } profile)
         {
             Problem = "ProfileInvalid";
@@ -160,11 +202,48 @@ public sealed class MySteamItemsModel(
 
         if (line.IsFull)
         {
+            // Who gave the 17 digits can still bring the items along.
             Problem = "LineFull";
+            Read = profile.SteamIdentifier is null ? null : store.Add(profile, MySteamItemsState.LineFull);
             return Page();
         }
 
         return SeeOther($"{MySteamItemsPaths.Page}?result={store.Add(profile).Token}");
+    }
+
+    /// <summary>Adds the game in the text to what the visitor brought before, as a result of its own: the line may be reading the old one.</summary>
+    private async Task<IActionResult> AddOwnAsync(CancellationToken cancellationToken)
+    {
+        Metadata.IndexState = IndexState.NoIndex;
+        Read = store.Find(Result);
+        if (Read is null)
+        {
+            Problem = "Expired";
+            return Page();
+        }
+
+        IsBringing = true;
+        var address = HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
+        if (!await rateLimitGate.TryAcquireAsync(RateLimitingPolicyNames.InventoryText, address, cancellationToken))
+        {
+            Problem = "VisitorLimitReached";
+            return Page();
+        }
+
+        if (inventoryText.Read(InventoryText) is not { } brought)
+        {
+            Problem = "TextInvalid";
+            return Page();
+        }
+
+        var items = await prices.GetAsync(brought.GameSlug, [.. brought.Lines.Select(line => (line.MarketHashName, line.Quantity))], cancellationToken);
+        var added = store.Add(null, MySteamItemsState.Done);
+        added.SteamIdentifier = Read.SteamIdentifier;
+        added.GameSlugs = Read.GameSlugs;
+        added.IsIncomplete = !brought.IsWhole || (Read.Profile is null && Read.IsIncomplete);
+        added.Games = [.. Read.Games.Where(game => game.GameSlug != brought.GameSlug), new MySteamItemsGameRead(brought.GameSlug, items)];
+        reader.Finish(added);
+        return SeeOther($"{MySteamItemsPaths.Page}?result={added.Token}");
     }
 
     private bool IsEnabled => configuration.GetValue<bool>(MySteamItemsOptions.EnabledKey);
@@ -184,7 +263,7 @@ public sealed class MySteamItemsModel(
         Metadata.Description = text["PageDescription"].Value;
         Metadata.CanonicalPath = MySteamItemsPaths.Page;
         Metadata.IndexState = options.Value.IsListed ? IndexState.Indexable : IndexState.NoIndex;
-        Metadata.OpenGraph.ImagePath = MySteamItemsPaths.ExamplePicture;
+        Metadata.OpenGraph.ImagePath = MySteamItemsPaths.ExampleLinkPicture;
         Metadata.OpenGraph.ImageAlternativeText = text["ExampleAlternative"].Value;
         Metadata.Breadcrumb = [new BreadcrumbEntry(text["Home"].Value, "/"), new BreadcrumbEntry(text["Heading"].Value, null)];
     }

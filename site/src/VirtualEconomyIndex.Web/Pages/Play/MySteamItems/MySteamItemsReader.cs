@@ -4,7 +4,7 @@ using VirtualEconomyIndex.Ingestion.SteamInventory;
 
 namespace VirtualEconomyIndex.Web.Pages.Play.MySteamItems;
 
-/// <summary>Reads one inventory from Steam, one game per call, and stops at the first game with a price unless the visitor wants them all.</summary>
+/// <summary>Reads one player from Steam, one request per call: first which games there are, then each of them.</summary>
 /// <remarks>Only <see cref="MySteamItemsLine"/> calls it, for one visitor at a time.</remarks>
 public sealed class MySteamItemsReader(
     ISteamInventoryClient client,
@@ -18,62 +18,65 @@ public sealed class MySteamItemsReader(
         ArgumentNullException.ThrowIfNull(read);
         ArgumentNullException.ThrowIfNull(prices);
 
-        if (read.SteamIdentifier is null)
+        if (read.GameSlugs is null)
         {
-            var profile = await client.ResolveProfileNameAsync(read.Profile.ProfileName!, cancellationToken);
-            if (MayBeAskedAgain(read, profile.Status))
+            var overview = await client.ReadOverviewAsync(read.SteamIdentifier, read.Profile?.ProfileName, cancellationToken);
+            if (MayBeAskedAgain(read, overview.Status))
             {
                 return;
             }
 
-            if (profile.SteamIdentifier is null)
+            if (overview.Status != SteamInventoryStatus.Done)
             {
-                read.State = ToState(profile.Status);
+                read.State = ToState(overview.Status);
                 return;
             }
 
-            read.SteamIdentifier = profile.SteamIdentifier;
+            (read.SteamIdentifier, read.GameSlugs) = (overview.SteamIdentifier, overview.GameSlugs);
+        }
+        else
+        {
+            await ReadNextGameAsync(read, prices, cancellationToken);
         }
 
-        await ReadNextGameAsync(read, read.SteamIdentifier, prices, cancellationToken);
-        var isEnough = read.IsIncomplete
-            || read.Games.Count == options.Value.GameSlugs.Count
-            || (!read.IsEveryGameWanted && read.Games.Any(game => game.Items.Count > 0));
-        if (read.State == MySteamItemsState.Reading && isEnough)
+        if (read.State == MySteamItemsState.Reading && (read.IsIncomplete || read.Games.Count == read.GameSlugs.Count))
         {
-            read.Summary = MySteamItemsSummary.Create(prices.Year, read.Games.SelectMany(game => game.Items), options.Value);
-            read.ExpiresAt = timeProvider.GetUtcNow().AddMinutes(options.Value.KeepMinutes);
-            read.State = MySteamItemsState.Done;
+            Finish(read);
         }
     }
 
-    private async Task ReadNextGameAsync(MySteamItemsRead read, string steamIdentifier, MySteamItemsPrices prices, CancellationToken cancellationToken)
+    /// <summary>Adds up what was read. From here on the result is kept for a while.</summary>
+    public void Finish(MySteamItemsRead read)
     {
-        var gameSlug = options.Value.GameSlugs[read.Games.Count];
-        var inventory = await client.FetchAsync(steamIdentifier, gameSlug, cancellationToken);
+        ArgumentNullException.ThrowIfNull(read);
+        read.Summary = MySteamItemsSummary.Create(read.Games.SelectMany(game => game.Items), options.Value);
+        read.ExpiresAt = timeProvider.GetUtcNow().AddMinutes(options.Value.KeepMinutes);
+        read.State = MySteamItemsState.Done;
+    }
+
+    private async Task ReadNextGameAsync(MySteamItemsRead read, MySteamItemsPrices prices, CancellationToken cancellationToken)
+    {
+        var gameSlug = read.GameSlugs![read.Games.Count];
+        var inventory = await client.FetchAsync(read.SteamIdentifier!, gameSlug, cancellationToken);
         if (MayBeAskedAgain(read, inventory.Status))
         {
             return;
         }
 
-        if (inventory.Status != SteamInventoryStatus.Done && read.Games.Count == 0)
-        {
-            read.State = ToState(inventory.Status);
-            return;
-        }
-
-        if (inventory.Status == SteamInventoryStatus.SourceUnavailable)
+        if (inventory.Status != SteamInventoryStatus.Done)
         {
             // What is there already is worth showing; the page says that the rest is missing.
             read.IsIncomplete = true;
+            if (read.Games.Count == 0)
+            {
+                read.State = ToState(inventory.Status);
+            }
+
             return;
         }
 
-        // The first game proved that the inventory is public. A refusal after that means that the player has nothing in this game.
-        var items = inventory.Lines.Count == 0
-            ? []
-            : await prices.GetAsync(gameSlug, [.. inventory.Lines.Select(line => (line.MarketHashName, line.Quantity))], cancellationToken);
-        read.Games = [.. read.Games, new MySteamItemsGameRead(gameSlug, inventory.Lines.Sum(line => line.Quantity), items)];
+        var items = await prices.GetAsync(gameSlug, [.. inventory.Lines.Select(line => (line.MarketHashName, line.Quantity))], cancellationToken);
+        read.Games = [.. read.Games, new MySteamItemsGameRead(gameSlug, items)];
     }
 
     /// <summary>Whether Steam refused because of its limit: the visitor then keeps the place and is read after the pause.</summary>

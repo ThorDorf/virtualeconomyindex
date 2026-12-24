@@ -147,6 +147,30 @@
   font-size: 1.0625rem;
 }
 
+.my-items__field--text {
+  height: 120px;
+  padding-block: 16px;
+  border-radius: 24px;
+  font-size: 1rem;
+  resize: none;
+}
+
+.my-items__steps {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 1.4em;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+
+.my-items__games {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
 .my-items__field::placeholder {
   color: #63636b;
   opacity: 1;
@@ -217,6 +241,10 @@
   align-content: start;
   gap: 0;
   padding: 0;
+}
+
+.my-items--waiting:has(.my-items__game:not([hidden])):has([data-own]:not([hidden])) {
+  --my-items-line: 116px;
 }
 
 .my-items--waiting:has(.my-items__game:not([hidden])) .my-items__line {

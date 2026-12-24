@@ -35,10 +35,7 @@ public sealed class MySteamItemsStore(IOptions<MySteamItemsOptions> options, Tim
         }
     }
 
-    /// <summary>
-    /// The visitors who are waiting and still there, in the order they are read. Who wants more games for a finished picture comes
-    /// after everybody who has none yet.
-    /// </summary>
+    /// <summary>The visitors who are waiting and still there, in the order they are read.</summary>
     public IReadOnlyList<MySteamItemsRead> GetLine()
     {
         var now = timeProvider.GetUtcNow();
@@ -47,17 +44,17 @@ public sealed class MySteamItemsStore(IOptions<MySteamItemsOptions> options, Tim
         {
             return [.. reads.Values
                 .Where(read => read.State == MySteamItemsState.Reading && read.ExpiresAt > now && read.LastSeenAt >= seenSince)
-                .OrderBy(read => read.IsEveryGameWanted)
-                .ThenBy(read => read.Number)];
+                .OrderBy(read => read.Number)];
         }
     }
 
-    public MySteamItemsRead Add(SteamProfileReference profile)
+    public MySteamItemsRead Add(SteamProfileReference? profile, MySteamItemsState state = MySteamItemsState.Reading)
     {
         var now = timeProvider.GetUtcNow();
         var read = new MySteamItemsRead(RandomNumberGenerator.GetString(TokenAlphabet, TokenLength), profile, Interlocked.Increment(ref lastNumber), now)
         {
             ExpiresAt = now.AddMinutes(options.Value.KeepMinutes),
+            State = state,
         };
         lock (changes)
         {
