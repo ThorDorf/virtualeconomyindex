@@ -16,7 +16,7 @@ public sealed class HomeLadderSection(MarketsReader reader, IMarketplaceComparis
 
     public async ValueTask<object?> BuildModelAsync(HomePageContext context, CancellationToken cancellationToken)
     {
-        if ((await reader.GetGamesAsync(cancellationToken)).FirstOrDefault() is not { } game
+        if (await reader.GetGamesAsync(cancellationToken) is not [var game, ..]
             || await reader.ReadAsync(game.Slug, cancellationToken) is not { } content)
         {
             return null;
