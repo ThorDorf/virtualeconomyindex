@@ -5,8 +5,8 @@ namespace VirtualEconomyIndex.Web.Features.Analytics;
 
 /// <summary>
 /// Works out from one request which visit counters it adds to. Nothing is stored on the visitor's device and nothing about the
-/// request is kept, so the numbers are an estimate: a page shown from the browser's own cache is not seen, a reloaded first
-/// page counts as another visit, and a program that behaves exactly like a browser is counted.
+/// request is kept, so the numbers are an estimate: a page shown from the browser's own cache is not seen, someone who
+/// comes back later counts as another visit, and a program that behaves exactly like a browser is counted.
 /// </summary>
 public static class VisitEstimator
 {
@@ -46,7 +46,7 @@ public static class VisitEstimator
             return context.Items[EventItemsKey] is List<string> shown && !visitorCheck.IsProgram(request) && !OwnVisitCookie.IsSet(request) ? shown : [];
         }
 
-        if (!IsOpenedInBrowser(request, frames) || IsReloadOfUnchangedPage(context))
+        if (!IsOpenedInBrowser(request, frames) || (IsReload(request) && context.Response.StatusCode == StatusCodes.Status304NotModified))
         {
             return [];
         }
@@ -54,6 +54,11 @@ public static class VisitEstimator
         var path = request.Path.Value ?? "/";
         var previousPath = PreviousPathOnThisSite(request);
         var isVisitStart = previousPath is null && !IsFetchSite(request, "same-origin");
+        if (isVisitStart && IsReload(request))
+        {
+            return [];
+        }
+
         if (visitorCheck.IsProgram(request) || OwnVisitCookie.IsSet(request))
         {
             return !isVisitStart ? [] : [OwnVisitCookie.IsSet(request) ? VisitCounterKeys.LeftOutOwn : VisitCounterKeys.LeftOutPrograms];
@@ -110,12 +115,11 @@ public static class VisitEstimator
         string.Equals(request.Headers["Sec-Fetch-Site"].ToString(), site, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// An unchanged page that the browser asked for again answers 304. Someone coming back to it is a visit; someone reloading
-    /// it is not, and a reload says so in <c>Cache-Control</c>.
+    /// A reload says so in <c>Cache-Control</c>, which a browser does not send when it opens a page by a link or an address.
+    /// Prices change all the time, so a reloaded page is often a new answer with status 200, and still no other visit.
+    /// The page after a sent form carries the header too, so on later pages only an unchanged answer is taken for a reload.
     /// </summary>
-    private static bool IsReloadOfUnchangedPage(HttpContext context) =>
-        context.Response.StatusCode == StatusCodes.Status304NotModified
-        && !string.IsNullOrEmpty(context.Request.Headers.CacheControl.ToString());
+    private static bool IsReload(HttpRequest request) => !string.IsNullOrEmpty(request.Headers.CacheControl.ToString());
 
     /// <summary>The path of the page the visitor came from, or null when it is not a page of this site.</summary>
     private static string? PreviousPathOnThisSite(HttpRequest request) =>
