@@ -19,7 +19,7 @@ namespace VirtualEconomyIndex.Data.Migrations
                 {
                     category_identifier = table.Column<int>(type: "int", nullable: false),
                     cards = table.Column<string>(type: "json", nullable: false),
-                    released_on = table.Column<DateOnly>(type: "date", nullable: false),
+                    released_on = table.Column<DateTime>(type: "date", nullable: false),
                     every_version_price = table.Column<decimal>(type: "decimal(18,4)", precision: 18, scale: 4, nullable: false),
                     version_count = table.Column<int>(type: "int", nullable: false),
                     priced_at_utc = table.Column<DateTime>(type: "datetime", nullable: false)

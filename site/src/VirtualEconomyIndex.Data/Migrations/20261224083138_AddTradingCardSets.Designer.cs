@@ -2526,7 +2526,7 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnType("datetime")
                         .HasColumnName("priced_at_utc");
 
-                    b.Property<DateOnly>("ReleasedOn")
+                    b.Property<DateTime>("ReleasedOn")
                         .HasColumnType("date")
                         .HasColumnName("released_on");
 

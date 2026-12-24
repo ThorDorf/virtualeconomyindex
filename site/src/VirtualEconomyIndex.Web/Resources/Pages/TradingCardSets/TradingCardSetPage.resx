@@ -6,6 +6,7 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Heading" xml:space="preserve"><value>{0} card list</value></data>
   <data name="AllCards" xml:space="preserve"><value>All {0} cards</value></data>
+  <data name="AllCardsTogether" xml:space="preserve"><value>All {0} cards together</value></data>
   <data name="CardsWithPrice" xml:space="preserve"><value>{0} of {1} cards; the others have no price today</value></data>
   <data name="TopCards" xml:space="preserve"><value>The top {0} cards</value></data>
   <data name="CheapCards" xml:space="preserve"><value>The {0} cards under ${1}</value></data>

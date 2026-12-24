@@ -64,7 +64,7 @@ public sealed class TradingCardSetPageBuilder(
             text["Heading", set.Name].Value,
             Tint: hue,
             Number: formatter.FormatPrice(total),
-            Note: prices.Count == cards.Count ? text["AllCards", cards.Count].Value : text["CardsWithPrice", prices.Count, cards.Count].Value,
+            Note: prices.Count == cards.Count ? text["AllCardsTogether", cards.Count].Value : text["CardsWithPrice", prices.Count, cards.Count].Value,
             UpdatedAt: new DateTimeOffset(DateTime.SpecifyKind(set.Facts.PricedAtUtc, DateTimeKind.Utc)),
             Trail: trail,
             Cards: [.. top.Select(entry => new TradingCardContent(
