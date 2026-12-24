@@ -9,7 +9,7 @@ using VirtualEconomyIndex.Web.Pages.Account.Watchlist;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Games.Markets;
 using VirtualEconomyIndex.Web.Pages.Home.Shell;
-using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
+using VirtualEconomyIndex.Web.Pages.Play.Overview;
 
 namespace VirtualEconomyIndex.Web.Components.Guide;
 
@@ -68,7 +68,7 @@ public sealed partial class GuideViewComponent(
                 Add("Item", itemPath, "[data-enhance~=stage-graph]|.item-front");
             }
 
-            Add("Play", InPlaceOf(HigherOrLowerPaths.Default), ".price-game__choices|main h1");
+            Add("Play", InPlaceOf(PlayOverviewModel.PagePath), ".price-game__choices|main h1");
             Add("Keep", IndexModel.PagePath, ".watchlist__head");
             return View("/Components/Guide/Guide.cshtml", new GuideViewModel(stops, path == "/" || path == hub, options.Value.OfferCount, fileVersions.AddFileVersionToPath(HttpContext.Request.PathBase, StyleSheetPath)));
         }

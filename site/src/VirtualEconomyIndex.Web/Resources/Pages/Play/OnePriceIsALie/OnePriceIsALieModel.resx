@@ -30,7 +30,7 @@
   <data name="ShareText" xml:space="preserve"><value>One price is a lie. I found {0} of {1}. Your turn.</value></data>
   <data name="AskFriend" xml:space="preserve"><value>Ask a friend</value></data>
   <data name="LinkCopied" xml:space="preserve"><value>Link copied</value></data>
-  <data name="TenMore" xml:space="preserve"><value>Ten more</value></data>
+  <data name="TenMore" xml:space="preserve"><value>Play again</value></data>
   <data name="HigherOrLower" xml:space="preserve"><value>Higher or lower</value></data>
   <data name="PricesOf" xml:space="preserve"><value>Real prices of {0}</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>No round today</value></data>
