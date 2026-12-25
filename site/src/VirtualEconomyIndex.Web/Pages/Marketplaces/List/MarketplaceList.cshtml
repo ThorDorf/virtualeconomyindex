@@ -37,10 +37,15 @@
   ]);
 
   var hasUnknownFee = Model.Rows.Any(row =>
-    (hasSellerFee && row.Marketplace.Fees is not { IsConfirmed: true, Schedule.SellerFeePercent: not null })
-    || (hasBuyerFee && row.Marketplace.Fees is not { IsConfirmed: true, Schedule.BuyerFeePercent: not null }));
-  IHtmlContent Fee(MarketplaceListRow row, decimal? percent) =>
-    row.Marketplace.Fees.IsConfirmed && percent is { } known ? new StringHtmlContent(Formatter.FormatSharePercent(known)) : Formatter.MissingValueHtml();
+    (hasSellerFee && row.Marketplace.Fees is not ({ IsConfirmed: true, Schedule.SellerFeePercent: not null } or { IsConfirmed: true, Notes.Seller: not null }))
+    || (hasBuyerFee && row.Marketplace.Fees is not ({ IsConfirmed: true, Schedule.BuyerFeePercent: not null } or { IsConfirmed: true, Notes.Buyer: not null })));
+  // A fee with steps has no single number; the page of the marketplace has it in words.
+  IHtmlContent Fee(MarketplaceListRow row, decimal? percent, string? inWords) => row.Marketplace.Fees.IsConfirmed switch
+  {
+    true when percent is { } known => new StringHtmlContent(Formatter.FormatSharePercent(known)),
+    true when inWords is not null => new StringHtmlContent(Text["FeeVaries"].Value),
+    _ => Formatter.MissingValueHtml(),
+  };
 
   var rows = new List<DataTableRow>();
   foreach (var row in Model.Rows)
@@ -66,8 +71,8 @@
     {
       ["name"] = name,
       ["type"] = new StringHtmlContent(Text["Type." + marketplace.MarketplaceType].Value),
-      ["seller-fee"] = Fee(row, marketplace.Fees.Schedule.SellerFeePercent),
-      ["buyer-fee"] = Fee(row, marketplace.Fees.Schedule.BuyerFeePercent),
+      ["seller-fee"] = Fee(row, marketplace.Fees.Schedule.SellerFeePercent, marketplace.Fees.Notes.Seller),
+      ["buyer-fee"] = Fee(row, marketplace.Fees.Schedule.BuyerFeePercent, marketplace.Fees.Notes.Buyer),
       ["items"] = new StringHtmlContent(Formatter.FormatCount(marketplace.ItemCoverage, CountContext.Table)),
       ["updated"] = updated,
     }));
@@ -134,6 +139,7 @@
             </ol>
           </section>
         }
+        <p class="markets__note">@Model.SharesNote</p>
       </div>
     }
     <section aria-labelledby="marketplace-list-heading">

@@ -1,8 +1,10 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
@@ -14,6 +16,7 @@ using VirtualEconomyIndex.Web.Components.ShareBars;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
+using VirtualEconomyIndex.Web.Pages.Games.Markets;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Marketplaces.Comparison;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -34,6 +37,8 @@ namespace VirtualEconomyIndex.Web.Pages.Marketplaces.Profile;
 public sealed class MarketplaceProfileModel(
     IMarketplacePageQuery marketplacePageQuery,
     IMarketplaceListQuery marketplaceListQuery,
+    IGameListQuery gameListQuery,
+    MarketsReader marketsReader,
     IPageSectionLoader<MarketplaceProfileContext> sectionLoader,
     IPageIndexStateResolver indexStates,
     IPagePatternBuilder pagePatternBuilder,
@@ -56,6 +61,12 @@ public sealed class MarketplaceProfileModel(
 
     /// <summary>The opening of the page; the view adds the button to the marketplace.</summary>
     public StageContent Stage { get; private set; } = null!;
+
+    /// <summary>The share of items that cost least here, in whole percent.</summary>
+    public int CheapestPercent { get; private set; }
+
+    /// <summary>Which items the shares count.</summary>
+    public string? SharesNote { get; private set; }
 
     /// <summary>The other marketplaces by the share of items that are cheapest there; each leads to the comparison with this one.</summary>
     public IReadOnlyList<ShareBar> Bars { get; private set; } = [];
@@ -108,8 +119,12 @@ public sealed class MarketplaceProfileModel(
             .ToList();
         VisitLink = linkBuilder.Build(marketplace.Slug, null, null, AffiliatePlacement.MarketplaceProfile);
         CheapestItems = BuildCheapestItems(page);
+        var mainGame = (await gameListQuery.GetAsync(cancellationToken)).Games is [var first, ..] ? first : null;
+        var shares = mainGame is null ? null : await marketsReader.ReadCheapestSharesAsync(mainGame.Slug, cancellationToken);
+        CheapestPercent = PercentOf(marketplace.Name, page.CheapestShare);
+        SharesNote = shares is null ? null : text["SharesNote", marketsReader.SmallestPriceText].Value;
         var others = (await marketplaceListQuery.GetAsync(cancellationToken)).Marketplaces.Where(other => other.MarketplaceIdentifier != marketplace.Identifier && other.ItemCoverage > 0);
-        Bars = await BuildBarsAsync(page, others, cancellationToken);
+        Bars = await BuildBarsAsync(page, others.Select(other => (other, PercentOf(other.Name, other.CheapestShare))), cancellationToken);
         Sections = await sectionLoader.LoadAsync(new MarketplaceProfileContext(page), cancellationToken);
 
         this.SetPageType(WebPageTypes.MarketplaceProfile);
@@ -127,33 +142,37 @@ public sealed class MarketplaceProfileModel(
         Metadata.CacheTags.Add(CacheTags.Marketplace(marketplace.Identifier));
         Metadata.ContentModifiedAtUtc = DataUpdatedAtUtc;
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata, description: Metadata.Description));
-        Stage = BuildStage(page);
+        Stage = BuildStage(page, mainGame?.Name ?? string.Empty);
 
         Metadata.OpenGraph.Card = new PageShareCard(Heading, CheapestItems.Select(item => new PageShareCardTile(item.ImageKey)));
         return Page();
+
+        int PercentOf(string name, decimal shareOfAll) => shares is null ? (int)Math.Round(shareOfAll * Hundred) : shares.GetValueOrDefault(name);
     }
 
-    private StageContent BuildStage(MarketplacePageReadModel page) => new(
+    private static string PercentText(int percent) => string.Create(CultureInfo.InvariantCulture, $"{percent}%");
+
+    private StageContent BuildStage(MarketplacePageReadModel page, string gameName) => new(
         Heading,
         Tint: options.Value.StageHue(page.Marketplace.Slug),
-        Number: page.CheapestShare > 0m ? formatter.FormatSharePercent(page.CheapestShare * Hundred) : null,
-        Note: text[page.CheapestShare > 0m ? "ShareNote" : "NoShareNote"].Value,
+        Number: CheapestPercent > 0 ? PercentText(CheapestPercent) : null,
+        Note: CheapestPercent > 0 ? text["ShareNote", gameName].Value : text["NoShareNote"].Value,
         UpdatedAt: DataUpdatedAtUtc is { } updatedAt ? new DateTimeOffset(DateTime.SpecifyKind(updatedAt, DateTimeKind.Utc)) : null,
         Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
 
     /// <summary>The other marketplaces with current prices; each leads to its comparison with this one, once that page is served.</summary>
     private async Task<IReadOnlyList<ShareBar>> BuildBarsAsync(
-        MarketplacePageReadModel page, IEnumerable<MarketplaceListEntryReadModel> others, CancellationToken cancellationToken)
+        MarketplacePageReadModel page, IEnumerable<(MarketplaceListEntryReadModel Marketplace, int Percent)> others, CancellationToken cancellationToken)
     {
         var bars = new List<ShareBar>();
-        foreach (var other in others.OrderByDescending(other => other.CheapestShare).ThenBy(other => other.Name, StringComparer.Ordinal))
+        foreach (var (other, percent) in others.OrderByDescending(other => other.Percent).ThenBy(other => other.Marketplace.Name, StringComparer.Ordinal))
         {
             var path = MarketplaceComparisonModel.ComparisonPath(page.Marketplace.Slug, other.Slug);
             var isServed = await indexStates.ResolveAsync(path, cancellationToken) != IndexState.Hidden;
             bars.Add(new ShareBar(
                 other.Name,
-                other.CheapestShare * Hundred,
-                formatter.FormatSharePercent(other.CheapestShare * Hundred),
+                percent,
+                PercentText(percent),
                 isServed ? path : null,
                 isServed ? text["CompareWith", page.Marketplace.Name].Value : null));
         }

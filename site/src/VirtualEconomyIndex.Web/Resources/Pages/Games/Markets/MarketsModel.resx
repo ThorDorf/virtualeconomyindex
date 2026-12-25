@@ -27,4 +27,5 @@
   <data name="TradesNote" xml:space="preserve"><value>After the seller fee, if it sells at today's lowest price. Trade locks are not counted.</value></data>
   <data name="YouSave" xml:space="preserve"><value>You save</value></data>
   <data name="EveryGap" xml:space="preserve"><value>See every price gap</value></data>
+  <data name="SharesNote" xml:space="preserve"><value>Traded items from {0} that two or more marketplaces offer, known buyer fees included.</value><comment>{0} the smallest price</comment></data>
 </root>
