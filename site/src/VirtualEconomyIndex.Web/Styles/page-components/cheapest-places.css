@@ -23,6 +23,11 @@
   outline-offset: 2px;
 }
 
+.cheapest-places .markets__note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 /* The share of all items: an empty bar is none of them, a full bar all. */
 .cheapest-places svg {
   border-radius: 8px;

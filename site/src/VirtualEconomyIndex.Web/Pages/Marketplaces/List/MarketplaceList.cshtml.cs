@@ -99,6 +99,9 @@ public sealed class MarketplaceListModel(
 
     public string Heading { get; private set; } = string.Empty;
 
+    /// <summary>Which items the shares count.</summary>
+    public string SharesNote => text["SharesNote", marketsReader.SmallestPriceText].Value;
+
     public string FeeMethodologyPath => profileOptions.Value.FeeMethodologyPath;
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
@@ -112,6 +115,11 @@ public sealed class MarketplaceListModel(
         var mainGame = (await gameListQuery.GetAsync(cancellationToken)).Games is [var first, ..] ? first : null;
         MainGameName = mainGame?.Name ?? string.Empty;
         var read = SelectMarketplaces(await marketplaceListQuery.GetAsync(cancellationToken), games, mainGame?.Slug);
+        if (mainGame is not null && await marketsReader.ReadCheapestSharesAsync(mainGame.Slug, cancellationToken) is { } shares)
+        {
+            read = new MarketplaceListReadModel([.. read.Marketplaces.Select(entry => entry with { CheapestShare = shares.GetValueOrDefault(entry.Name) / Hundred })]);
+        }
+
         Sort = sort;
 
         // The read model is ordered by name, and these orders are stable.
@@ -188,9 +196,9 @@ public sealed class MarketplaceListModel(
         foreach (var game in games)
         {
             // A game with a Markets page has the shares of that page, so that one marketplace never has two figures.
-            var compared = (await marketsReader.ReadAsync(game.GameSlug, cancellationToken))?.Cheapest.ToDictionary(place => place.Name, place => (decimal)place.Percent, StringComparer.Ordinal);
+            var shares = await marketsReader.ReadCheapestSharesAsync(game.GameSlug, cancellationToken);
             var ranked = game.Marketplaces
-                .Select(place => (Place: place, Percent: compared is null ? place.CheapestShare * Hundred : compared.GetValueOrDefault(place.Name)))
+                .Select(place => (Place: place, Percent: shares is null ? place.CheapestShare * Hundred : shares.GetValueOrDefault(place.Name)))
                 .Where(entry => entry.Percent > 0m)
                 .OrderByDescending(entry => entry.Percent).ThenBy(entry => entry.Place.Name, StringComparer.Ordinal).ToList();
 

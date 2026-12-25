@@ -32,4 +32,6 @@
   <data name="ListHeading" xml:space="preserve"><value>{0} marketplaces and their fees</value></data>
   <data name="Excluded" xml:space="preserve"><value>No gambling, case-opening or betting sites.</value></data>
   <data name="FeeMethodology" xml:space="preserve"><value>How we record fees</value></data>
+  <data name="SharesNote" xml:space="preserve"><value>In the Steam games: traded items from {0} that two or more marketplaces offer, known buyer fees included.</value><comment>{0} the smallest price</comment></data>
+  <data name="FeeVaries" xml:space="preserve"><value>Varies</value></data>
 </root>
