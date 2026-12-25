@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
@@ -7,7 +8,6 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.DataTable;
-using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Pages.Games.Markets;
 using VirtualEconomyIndex.Web.Pages.Marketplaces.Comparison;
@@ -35,15 +35,15 @@ public sealed record MarketplaceListGame(string Slug, string Name, GamesMenuGame
 /// <summary>One marketplace of a game.</summary>
 /// <param name="Name">The name.</param>
 /// <param name="ShareText">The share of items that are cheapest there, as printed.</param>
-/// <param name="BarPercent">The length of its bar: 100 for the first of the game.</param>
+/// <param name="SharePercent">The same share, which is the length of its bar.</param>
 /// <param name="Path">Its profile, or null while that is not served.</param>
-public sealed record MarketplaceListPlace(string Name, string ShareText, decimal BarPercent, string? Path);
+public sealed record MarketplaceListPlace(string Name, string ShareText, decimal SharePercent, string? Path);
 
 /// <summary>One link to the comparison of two marketplaces, drawn as its two halves.</summary>
 public sealed record MarketplaceListComparison(MarketplaceListComparisonHalf First, MarketplaceListComparisonHalf Second, string Path);
 
-/// <summary>One marketplace of a pair, with the share of items that are cheapest there.</summary>
-public sealed record MarketplaceListComparisonHalf(string Name, string ShareText);
+/// <summary>One marketplace of a pair, with the share of items that are cheapest there, or null where it has none.</summary>
+public sealed record MarketplaceListComparisonHalf(string Name, string? ShareText);
 
 /// <summary>
 /// The marketplace list <c>/marketplaces/</c> (task WEB-035): which marketplace has the lowest prices of each
@@ -54,12 +54,12 @@ public sealed record MarketplaceListComparisonHalf(string Name, string ShareText
 public sealed class MarketplaceListModel(
     IMarketplaceListQuery marketplaceListQuery,
     IGameMarketplacesQuery gameMarketplacesQuery,
+    MarketsReader marketsReader,
     GameFaces gameFaces,
     IGameListQuery gameListQuery,
     IPageIndexStateResolver indexStates,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
-    IDisplayFormatter formatter,
     IOptions<MarketplaceProfileOptions> profileOptions,
     IStringLocalizer<MarketplaceListModel> text) : PublicPageModel
 {
@@ -162,7 +162,7 @@ public sealed class MarketplaceListModel(
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata, description: Metadata.Description));
 
         ComparedGames = await BuildComparedGamesAsync(games, cancellationToken);
-        Comparisons = await BuildComparisonsAsync(rows, cancellationToken);
+        Comparisons = await BuildComparisonsAsync(rows, ComparedGames.FirstOrDefault(game => game.Slug == mainGame?.Slug), cancellationToken);
 
         Metadata.OpenGraph.Card = new PageShareCard(Heading, ComparedGames.Select(game => new PageShareCardTile(game.Icon.ImageKey)));
         return Page();
@@ -184,31 +184,36 @@ public sealed class MarketplaceListModel(
     private async Task<IReadOnlyList<MarketplaceListGame>> BuildComparedGamesAsync(IReadOnlyList<GameMarketplacesReadModel> games, CancellationToken cancellationToken)
     {
         var faces = await gameFaces.GetAsync(cancellationToken);
-        var compared = new List<MarketplaceListGame>();
+        var comparedGames = new List<MarketplaceListGame>();
         foreach (var game in games)
         {
+            // A game with a Markets page has the shares of that page, so that one marketplace never has two figures.
+            var compared = (await marketsReader.ReadAsync(game.GameSlug, cancellationToken))?.Cheapest.ToDictionary(place => place.Name, place => (decimal)place.Percent, StringComparer.Ordinal);
+            var ranked = game.Marketplaces
+                .Select(place => (Place: place, Percent: compared is null ? place.CheapestShare * Hundred : compared.GetValueOrDefault(place.Name)))
+                .Where(entry => entry.Percent > 0m)
+                .OrderByDescending(entry => entry.Percent).ThenBy(entry => entry.Place.Name, StringComparer.Ordinal).ToList();
+
             // Where one place has every lowest price there is nothing to compare.
-            var ranked = game.Marketplaces.Where(place => place.CheapestCount > 0)
-                .OrderByDescending(place => place.CheapestShare).ThenBy(place => place.Name, StringComparer.Ordinal).ToList();
             if (ranked.Count < 2)
             {
                 continue;
             }
 
             var places = new List<MarketplaceListPlace>();
-            foreach (var place in ranked)
+            foreach (var (place, percent) in ranked)
             {
                 var path = MarketplaceProfileModel.MarketplaceListPath + place.Slug + "/";
                 places.Add(new MarketplaceListPlace(
                     place.Name,
-                    formatter.FormatSharePercent(place.CheapestShare * Hundred),
-                    place.CheapestShare / ranked[0].CheapestShare * Hundred,
+                    string.Create(CultureInfo.InvariantCulture, $"{Math.Round(percent)}%"),
+                    percent,
                     place.HasProfile && await indexStates.ResolveAsync(path, cancellationToken) != IndexState.Hidden ? path : null));
             }
 
             var face = faces.GetValueOrDefault(game.GameSlug) ?? GameFace.None;
             var gapsPath = MarketsPaths.Of(game.GameSlug);
-            compared.Add(new MarketplaceListGame(
+            comparedGames.Add(new MarketplaceListGame(
                 game.GameSlug,
                 game.GameName,
                 new GamesMenuGame(game.GameName, "#" + game.GameSlug, face.ImageKey, face.Tint, face.FillsTile, face.LightHue, "#" + game.GameSlug),
@@ -216,11 +221,11 @@ public sealed class MarketplaceListModel(
                 places));
         }
 
-        return compared;
+        return comparedGames;
     }
 
     /// <summary>Pairs in the order of the smaller coverage of the two, so that the pairs with the most to compare come first.</summary>
-    private async Task<IReadOnlyList<MarketplaceListComparison>> BuildComparisonsAsync(List<MarketplaceListRow> rows, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<MarketplaceListComparison>> BuildComparisonsAsync(List<MarketplaceListRow> rows, MarketplaceListGame? mainGame, CancellationToken cancellationToken)
     {
         var priced = rows.Where(row => row.Marketplace.ItemCoverage > 0)
             .Select(row => row.Marketplace)
@@ -249,6 +254,6 @@ public sealed class MarketplaceListModel(
         return comparisons;
 
         MarketplaceListComparisonHalf HalfOf(MarketplaceListEntryReadModel marketplace) =>
-            new(marketplace.Name, formatter.FormatSharePercent(marketplace.CheapestShare * Hundred));
+            new(marketplace.Name, mainGame?.Places.FirstOrDefault(place => place.Name == marketplace.Name)?.ShareText);
     }
 }

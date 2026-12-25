@@ -23,6 +23,12 @@
   outline-offset: 2px;
 }
 
+/* The share of all items: an empty bar is none of them, a full bar all. */
+.cheapest-places svg {
+  border-radius: 8px;
+  background: var(--color-raised);
+}
+
 /* The winner is the one to see. */
 .cheapest-places li:first-child :is(a, span, strong) {
   font-size: 1.25rem;
@@ -45,4 +51,17 @@
   .cheapest-places h2 {
     font-size: 2.25rem;
   }
+}
+
+/* Fees are read, not searched: a table of six rows has room for the size of the text. */
+.markets__body .data-table {
+  font-size: 1.0625rem;
+}
+
+.markets__body .data-table :is(th, td) {
+  height: 56px;
+}
+
+.markets__body .data-table tbody :is(th, td):first-child {
+  font-weight: 600;
 }

@@ -167,9 +167,16 @@
   filter: drop-shadow(0 18px 16px rgb(0 0 0 / 0.45));
 }
 
+/* A picture with its own background fills the head of the card and fades into its light. */
 .overview-card .item-image--framed {
-  border-radius: 14px;
+  width: calc(100% + 32px);
+  max-width: none;
+  height: 120px;
+  margin: -16px -16px 0;
+  border-radius: 24px 24px 0 0;
   filter: none;
+  mix-blend-mode: hard-light;
+  mask-image: linear-gradient(#000 45%, transparent);
 }
 
 .overview-card__words {
@@ -303,6 +310,33 @@
     height: 200px;
   }
 
+  /* A single article: large words on the left, its picture on the right. */
+  .markets__body .editorial-tiles > li:only-child .item-graph-tile {
+    padding: 28px 36px;
+  }
+
+  .markets__body .editorial-tiles > li:only-child .item-graph-tile__name {
+    max-width: 50%;
+    font-size: 2.25rem;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+
+  .markets__body .editorial-tiles > li:only-child .item-graph-tile__image {
+    position: absolute;
+    inset: 24px 36px 24px 55%;
+    width: 41%;
+    height: calc(100% - 48px);
+    margin: 0;
+  }
+
+  .overview-card .item-image--framed {
+    width: calc(100% + 52px);
+    height: 226px;
+    margin: -26px -26px 0;
+    border-radius: 28px 28px 0 0;
+  }
+
   .overview-card h3 {
     font-size: 1.625rem;
   }
@@ -313,6 +347,13 @@
 
   .overview-card strong {
     font-size: 2rem;
+  }
+}
+
+/* Between a phone and a computer two pairs in a row, so that a long name stays whole. */
+@media (50rem <= width < 64rem) {
+  .overview-cards.overview-cards--pairs > li:nth-child(n) {
+    grid-column: span 3;
   }
 }
 

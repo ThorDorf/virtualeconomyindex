@@ -33,7 +33,6 @@
   columns.AddRange(
   [
     new("items", Text["ColumnItems"].Value, Numeric: true, Sortable: true),
-    new("cheapest", Text["ColumnCheapest"].Value, Numeric: true, Sortable: true, Priority: 2),
     new("updated", Text["ColumnUpdated"].Value, Priority: 3),
   ]);
 
@@ -70,7 +69,6 @@
       ["seller-fee"] = Fee(row, marketplace.Fees.Schedule.SellerFeePercent),
       ["buyer-fee"] = Fee(row, marketplace.Fees.Schedule.BuyerFeePercent),
       ["items"] = new StringHtmlContent(Formatter.FormatCount(marketplace.ItemCoverage, CountContext.Table)),
-      ["cheapest"] = new StringHtmlContent(Formatter.FormatSharePercent(marketplace.CheapestShare * 100m)),
       ["updated"] = updated,
     }));
   }
@@ -129,7 +127,7 @@
                   {
                     <a href="@place.Path">@place.Name</a>
                   }
-                  <svg aria-hidden="true" height="16" width="100%"><rect height="16" rx="8" width="@(place.BarPercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%" /></svg>
+                  <svg aria-hidden="true" height="16" width="100%"><rect height="16" rx="8" width="@(place.SharePercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%" /></svg>
                   <strong class="numeric">@place.ShareText</strong>
                 </li>
               }
