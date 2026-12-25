@@ -33,6 +33,10 @@ public sealed class PriceNewsOptions
     [Range(1, 366)]
     public int YearDays { get; set; } = 355;
 
+    /// <summary>The words on the link to the item, whose name takes the place of {0}.</summary>
+    [Required(AllowEmptyStrings = false)]
+    public string LinkTitle { get; set; } = "{0}: price today";
+
     /// <summary>The games by their slug; ideas may only name items of these.</summary>
     public Dictionary<string, PriceNewsGameOptions> Games { get; set; } = new(StringComparer.Ordinal);
 
@@ -94,6 +98,9 @@ public sealed class PriceIdeaOptions
     /// <summary>The post. {price}, {start}, {other}, {times} and {count} (whole times) become the prices of the moment.</summary>
     [Required(AllowEmptyStrings = false)]
     public string Text { get; set; } = string.Empty;
+
+    /// <summary>What stands in our own reply below the post, such as the end of a story, with the same places for prices as the text.</summary>
+    public string Reply { get; set; } = string.Empty;
 
     /// <summary>The post leads to the page of this one.</summary>
     public PriceIdeaItemOptions First { get; set; } = new();

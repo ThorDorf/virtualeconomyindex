@@ -27,6 +27,8 @@ public sealed partial class DistributionDispatchJob(
 
     private const int MaximumErrorLength = 500;
 
+    private const string DefaultLinkTitle = "See the live price";
+
     public string Name => nameof(DistributionDispatchJob);
 
     public async Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken)
@@ -143,7 +145,7 @@ public sealed partial class DistributionDispatchJob(
                 return ChannelSendResult.NotYet($"The page answered {(int)status}");
             }
 
-            return await adapter.SendAsync(new ChannelPost(post.Text, post.TargetUrl!, image, post.AlternativeText ?? string.Empty), cancellationToken).ConfigureAwait(false);
+            return await adapter.SendAsync(new ChannelPost(post.Text, post.TargetUrl!, image, post.AlternativeText ?? string.Empty, post.ReplyText ?? string.Empty, post.LinkTitle ?? DefaultLinkTitle), cancellationToken).ConfigureAwait(false);
         }
         catch (HttpRequestException exception)
         {

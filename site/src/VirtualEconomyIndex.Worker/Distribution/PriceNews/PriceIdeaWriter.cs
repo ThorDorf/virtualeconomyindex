@@ -56,7 +56,7 @@ public sealed class PriceIdeaWriter(
             return null;
         }
 
-        var sentence = card.Text;
+        var sentence = card.Words(idea.Text);
         var whole = $"{sentence} {HashtagsOf(idea)}";
         return new DistributionPostContent(
             PostType,
@@ -64,7 +64,9 @@ public sealed class PriceIdeaWriter(
             maximumLength => whole.Length <= maximumLength ? whole : sentence,
             first.PagePath,
             await rasteriser.RenderPngAsync(card.Svg, PriceCardSvg.Width, PriceCardSvg.Height, cancellationToken).ConfigureAwait(false),
-            card.Description);
+            card.Description,
+            card.Words(idea.Reply),
+            string.Format(CultureInfo.InvariantCulture, options.Value.LinkTitle, PriceCardSvg.Shorten(first.Name)));
     }
 
     public static string KeyOf(PriceIdeaOptions idea) => $"{PostType}:{idea?.Name}";
@@ -88,14 +90,14 @@ public sealed class PriceIdeaWriter(
 
         return new Card(
             isOneItem ? PriceCardSvg.TwoStates(firstCard, secondCard, idea.Grounds) : PriceCardSvg.SideBySide(firstCard, secondCard, idea.Grounds),
-            Fill(idea.Text, firstCard.Statement, string.Empty, secondCard.Statement, times),
+            Words(PriceOf(first, first.Price), string.Empty, PriceOf(second, second.Price), times),
             $"{firstCard.Label}: {firstCard.Statement}. {secondCard.Label}: {secondCard.Statement}.");
     }
 
     private async Task<Card?> OneItemAsync(PriceIdeaOptions idea, PricedItem item, CancellationToken cancellationToken) =>
         PriceIdeaCheck.Times(idea, item.Price, idea.ComparedWith) is { } times
         && await CardItemAsync(idea.First, item, PriceOf(item, item.Price), LargeSide, cancellationToken).ConfigureAwait(false) is { } card
-            ? new Card(PriceCardSvg.OneItem(card, idea.Grounds), Fill(idea.Text, card.Statement, string.Empty, string.Empty, times), $"{card.Label}: {card.Statement}.")
+            ? new Card(PriceCardSvg.OneItem(card, idea.Grounds), Words(PriceOf(item, item.Price), string.Empty, string.Empty, times), $"{card.Label}: {card.Statement}.")
             : null;
 
     private async Task<Card?> QuoteAsync(PriceIdeaOptions idea, PricedItem first, PricedItem? second, CancellationToken cancellationToken)
@@ -111,7 +113,7 @@ public sealed class PriceIdeaWriter(
         {
             return new Card(
                 PriceCardSvg.Quote(firstCard, idea.First.Quote, idea.Grounds),
-                Fill(idea.Text, firstCard.Statement, string.Empty, string.Empty, times),
+                Words(firstCard.Statement, string.Empty, string.Empty, times),
                 QuoteDescription(firstCard, idea.First));
         }
 
@@ -119,7 +121,7 @@ public sealed class PriceIdeaWriter(
             && await CardItemAsync(idea.Second, second, PriceOf(second, second.Price), side, cancellationToken).ConfigureAwait(false) is { } secondCard
             ? new Card(
                 PriceCardSvg.TwoQuotes(firstCard, idea.First.Quote, secondCard, idea.Second.Quote, idea.Grounds),
-                Fill(idea.Text, firstCard.Statement, string.Empty, secondCard.Statement, times),
+                Words(firstCard.Statement, string.Empty, secondCard.Statement, times),
                 $"{QuoteDescription(firstCard, idea.First)} {QuoteDescription(secondCard, idea.Second)}")
             : null;
     }
@@ -138,7 +140,7 @@ public sealed class PriceIdeaWriter(
         var total = PriceOf(others[0].Item, others.Sum(other => other.Item.Price));
         return new Card(
             PriceCardSvg.Basket(idea.Caption, total, [.. others.Select(other => other.Card.Picture)], card, idea.Grounds),
-            Fill(idea.Text, card.Statement, string.Empty, total, times),
+            Words(card.Statement, string.Empty, total, times),
             $"{idea.Caption} ({string.Join(", ", others.Select(other => other.Card.Label))}): {total}. {card.Label}: {card.Statement}.");
     }
 
@@ -147,7 +149,7 @@ public sealed class PriceIdeaWriter(
         && await OthersAsync(idea, SmallSide, cancellationToken).ConfigureAwait(false) is { } others
             ? new Card(
                 PriceCardSvg.Counted([card, .. others.Select(other => other.Card)], idea.Caption, idea.Grounds),
-                idea.Text,
+                text => text,
                 $"{idea.Caption}. {string.Join(", ", others.Select(other => other.Card).Prepend(card).Select(item => $"{item.Label}: {item.Statement}"))}.")
             : null;
 
@@ -163,7 +165,7 @@ public sealed class PriceIdeaWriter(
 
         return new Card(
             PriceCardSvg.Heap(firstCard, secondCard, (int)times, idea.Grounds),
-            Fill(idea.Text, firstCard.Statement, string.Empty, secondCard.Statement, times),
+            Words(firstCard.Statement, string.Empty, secondCard.Statement, times),
             $"One {firstCard.Label} for {firstCard.Statement}, or {(int)times} times {secondCard.Label} for {secondCard.Statement} each.");
     }
 
@@ -198,7 +200,7 @@ public sealed class PriceIdeaWriter(
 
         return new Card(
             PriceCardSvg.YearRace(firstCard, firstYear, secondCard, secondYear, Period, idea.Grounds),
-            Fill(idea.Text, firstCard.Statement, string.Empty, secondCard.Statement, times),
+            Words(firstCard.Statement, string.Empty, secondCard.Statement, times),
             $"{firstCard.Label} {firstCard.Statement}, {secondCard.Label} {secondCard.Statement} {Period}.");
     }
 
@@ -219,7 +221,7 @@ public sealed class PriceIdeaWriter(
         var (start, price) = (PriceOf(item, year[0]), PriceOf(item, item.Price));
         return new Card(
             PriceCardSvg.YearChange(card, year, Period, idea.Grounds),
-            Fill(idea.Text, price, start, string.Empty, times),
+            Words(price, start, string.Empty, times),
             $"{card.Label}: {start} a year ago, {price} now.");
     }
 
@@ -251,7 +253,8 @@ public sealed class PriceIdeaWriter(
         return (change < 0 ? "−" : "+") + Math.Abs(change).ToString("0", CultureInfo.InvariantCulture) + "%";
     }
 
-    private static string Fill(string text, string price, string start, string other, decimal times) => text
+    /// <summary>Puts the prices of the moment into the post and into our reply.</summary>
+    private static Func<string, string> Words(string price, string start, string other, decimal times) => text => text
         .Replace("{price}", price, StringComparison.Ordinal)
         .Replace("{start}", start, StringComparison.Ordinal)
         .Replace("{other}", other, StringComparison.Ordinal)
@@ -262,5 +265,5 @@ public sealed class PriceIdeaWriter(
         ? (times / 1_000_000).ToString("0.#", CultureInfo.InvariantCulture) + " million"
         : (times < 10 ? Math.Floor(times * 10) / 10 : Math.Floor(times)).ToString("#,0.#", CultureInfo.InvariantCulture);
 
-    private sealed record Card(string Svg, string Text, string Description);
+    private sealed record Card(string Svg, Func<string, string> Words, string Description);
 }
