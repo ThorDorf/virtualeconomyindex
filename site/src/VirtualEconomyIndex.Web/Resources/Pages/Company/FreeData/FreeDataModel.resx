@@ -15,8 +15,8 @@
   <data name="StartHeading" xml:space="preserve"><value>Your first price</value></data>
   <data name="StartText" xml:space="preserve"><value>No key needed.</value></data>
   <data name="CommandLineLabel" xml:space="preserve"><value>In a terminal</value></data>
-  <data name="AddressesHeading" xml:space="preserve"><value>Addresses</value></data>
-  <data name="AddressesText" xml:space="preserve"><value>Each one starts with {0}. Press one to see a real answer.</value></data>
+  <data name="AddressesHeading" xml:space="preserve"><value>Addresses that work without a key</value></data>
+  <data name="AddressesText" xml:space="preserve"><value>Each one is complete. Press it, or read it from your program, and you get a real answer.</value></data>
   <data name="AddressColumn" xml:space="preserve"><value>Address</value></data>
   <data name="AnswerColumn" xml:space="preserve"><value>What you get</value></data>
   <data name="AddressIndexes" xml:space="preserve"><value>Every index with its value now and its change</value></data>
@@ -27,7 +27,7 @@
   <data name="AddressItems" xml:space="preserve"><value>Every item with the price of its main version now, {0} to a page and at most {1}. Add ?page=2&amp;pageSize={1} for more.</value></data>
   <data name="AddressItem" xml:space="preserve"><value>One item with the price of every version, such as Field-Tested</value></data>
   <data name="AddressHistory" xml:space="preserve"><value>Daily closes of one version, up to {0} days back</value></data>
-  <data name="NamesText" xml:space="preserve"><value>The names in braces are the ones in the web address of the page on this site. The AK-47 | Redline page ends in /cs2/items/ak-47-redline/, so its item is ak-47-redline. The names of its versions, the variants, are in the answer for the item.</value></data>
+  <data name="NamesText" xml:space="preserve"><value>Put your own game, item, version or index in its place. The games are cs2, rust, dota2 and tf2. The name of an item is the end of its page on this site: the AK-47 | Redline page is /cs2/items/ak-47-redline/, so its item is ak-47-redline. The answer for an item names its versions.</value></data>
   <data name="DatesText" xml:space="preserve"><value>Add ?from=2026-12-01&amp;to=2026-12-07 to daily closes to pick the days. Both are optional.</value></data>
   <data name="PriceText" xml:space="preserve"><value>Prices are in United States dollars, worked out by us from at least {0} marketplaces. With fewer, "referencePrice" is null. "isCurrent" is false after {1} days without an offer.</value></data>
   <data name="DaysText" xml:space="preserve"><value>An index counts in points, except the listed market capitalisation, which is in United States dollars. Days follow Coordinated Universal Time. Today has no close until the day is over.</value></data>
@@ -50,7 +50,6 @@
   <data name="KeyUseText" xml:space="preserve"><value>With a free key you may also use current prices in a product that makes money, such as a paid bot or a site with advertising. You may not sell the prices themselves or pass them on as a price list or data interface of your own.</value></data>
   <data name="KeyLimitsText" xml:space="preserve"><value>With a free key you can make {0} requests a day and {1} a minute. The day starts at 00:00 UTC. The RateLimit-Remaining header says how many are left.</value></data>
   <data name="LaunchText" xml:space="preserve"><value>These are launch limits and they can get smaller. We say so here at least {0} days before, and email everyone with a key. Index values and daily closes stay free.</value></data>
-  <data name="AddressPrices" xml:space="preserve"><value>Every price of a game now, by Steam name. Needs a free key</value></data>
   <data name="FileHeading" xml:space="preserve"><value>Every price in one request</value></data>
   <data name="FileText" xml:space="preserve"><value>Pick your language, put your key in and run it. You get every price of a game under its name on Steam. For the other games, write rust, dota2 or tf2 instead of cs2. A new file is made about every {0} minutes.</value></data>
   <data name="FileNote" xml:space="preserve"><value>A name is missing when fewer than {0} marketplaces sell it now. All phases of a Doppler knife share one name on Steam, so they have one price here.</value></data>

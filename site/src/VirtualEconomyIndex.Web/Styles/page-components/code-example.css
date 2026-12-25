@@ -55,6 +55,26 @@
   word-break: normal;
 }
 
+/* On a phone what you get stands under its address, because the two do not fit beside each other. */
+@media (width < 48rem) {
+  .code-addresses thead {
+    display: none;
+  }
+
+  .code-addresses :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .prose .code-addresses td:first-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .prose .code-addresses td:last-child {
+    padding-top: calc(var(--spacing) * 2);
+  }
+}
+
 /* The account page already leaves room between its parts. */
 .account-page .code-example {
   margin-block: 0;
