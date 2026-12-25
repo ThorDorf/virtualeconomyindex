@@ -40,8 +40,12 @@
     }
   },
   "Movers": {
-    "MinimumTradedDays": {
-      "albion": 25
+    "Games": {
+      "albion": {
+        "MinimumTradedDays": 25,
+        "MinimumDailyTradedValue": 5000000,
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysBeforeDayStart": 3, "DaysAroundOlderStarts": 1 }
+      }
     }
   },
   "HistoryBackcast": {
