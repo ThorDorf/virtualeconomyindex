@@ -11,7 +11,6 @@
   <data name="ColumnSellerFee" xml:space="preserve"><value>Seller fee</value></data>
   <data name="ColumnBuyerFee" xml:space="preserve"><value>Buyer fee</value></data>
   <data name="ColumnItems" xml:space="preserve"><value>Prices tracked</value></data>
-  <data name="ColumnCheapest" xml:space="preserve"><value>Has lowest price</value></data>
   <data name="ColumnUpdated" xml:space="preserve"><value>Updated</value></data>
   <data name="Type.PeerToPeer" xml:space="preserve"><value>Player to player</value></data>
   <data name="Type.OperatorStock" xml:space="preserve"><value>Sells its own stock</value></data>
@@ -27,9 +26,10 @@
   <data name="Description" xml:space="preserve"><value>See where the items of every game are traded, which marketplace has the lowest prices most often, and what each one takes when you sell.</value></data>
   <data name="Heading" xml:space="preserve"><value>Who is cheapest?</value></data>
   <data name="GamesLabel" xml:space="preserve"><value>Go to a game</value></data>
-  <data name="LeaderNote" xml:space="preserve"><value>cheapest for {0} of items, before fees</value></data>
+  <data name="LeaderNote" xml:space="preserve"><value>Cheapest for</value></data>
+  <data name="LeaderShare" xml:space="preserve"><value>{0} of items</value></data>
+  <data name="Gaps" xml:space="preserve"><value>See every price gap</value></data>
   <data name="ListHeading" xml:space="preserve"><value>{0} marketplaces and their fees</value></data>
   <data name="Excluded" xml:space="preserve"><value>No gambling, case-opening or betting sites.</value></data>
   <data name="FeeMethodology" xml:space="preserve"><value>How we record fees</value></data>
-  <data name="Versus" xml:space="preserve"><value>vs</value></data>
 </root>
