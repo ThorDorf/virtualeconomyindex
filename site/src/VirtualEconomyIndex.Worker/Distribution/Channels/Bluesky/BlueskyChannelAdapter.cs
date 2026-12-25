@@ -66,7 +66,7 @@ public sealed class BlueskyChannelAdapter(IHttpClientFactory clients, IOptions<B
         {
             try
             {
-                using var link = await CreateAsync(client, session, LinkRecordOf(post, uploaded.Blob, created), cancellationToken).ConfigureAwait(false);
+                using var link = await CreateAsync(client, session, LinkRecordOf(post, created), cancellationToken).ConfigureAwait(false);
             }
             catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
             {
@@ -84,7 +84,7 @@ public sealed class BlueskyChannelAdapter(IHttpClientFactory clients, IOptions<B
             cancellationToken);
 
     /// <summary>The way to the page stands in our own reply: a link in every post reads as an advert.</summary>
-    private Dictionary<string, object> LinkRecordOf(ChannelPost post, JsonElement blob, CreatedRecord parent) => new()
+    private Dictionary<string, object> LinkRecordOf(ChannelPost post, CreatedRecord parent) => new()
     {
         ["$type"] = PostCollection,
         ["text"] = string.Empty,
@@ -94,7 +94,7 @@ public sealed class BlueskyChannelAdapter(IHttpClientFactory clients, IOptions<B
         ["embed"] = new Dictionary<string, object>
         {
             ["$type"] = "app.bsky.embed.external",
-            ["external"] = new { uri = post.TargetUrl, title = options.Value.LinkTitle, description = string.Empty, thumb = blob },
+            ["external"] = new { uri = post.TargetUrl, title = options.Value.LinkTitle, description = string.Empty },
         },
     };
 

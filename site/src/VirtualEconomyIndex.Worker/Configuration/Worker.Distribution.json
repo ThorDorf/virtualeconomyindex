@@ -64,9 +64,9 @@
     },
     "PriceNews": {
       "MaximumAgeHours": 6,
-      "PostsPerDay": 3,
-      "MinutesBetweenPosts": 240,
-      "FirstHourUtc": 12,
+      "PostsPerDay": 6,
+      "MinutesBetweenPosts": 140,
+      "FirstHourUtc": 11,
       "DaysBetweenRepeats": 120,
       "YearDays": 355,
       "Games": {
