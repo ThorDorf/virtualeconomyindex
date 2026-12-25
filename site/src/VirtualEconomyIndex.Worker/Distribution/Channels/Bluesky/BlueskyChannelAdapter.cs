@@ -87,14 +87,14 @@ public sealed class BlueskyChannelAdapter(IHttpClientFactory clients, IOptions<B
     private Dictionary<string, object> LinkRecordOf(ChannelPost post, CreatedRecord parent) => new()
     {
         ["$type"] = PostCollection,
-        ["text"] = string.Empty,
+        ["text"] = post.ReplyText,
         ["createdAt"] = Now(),
         ["langs"] = Languages,
         ["reply"] = new { root = parent, parent },
         ["embed"] = new Dictionary<string, object>
         {
             ["$type"] = "app.bsky.embed.external",
-            ["external"] = new { uri = post.TargetUrl, title = options.Value.LinkTitle, description = string.Empty },
+            ["external"] = new { uri = post.TargetUrl, title = post.LinkTitle, description = string.Empty },
         },
     };
 

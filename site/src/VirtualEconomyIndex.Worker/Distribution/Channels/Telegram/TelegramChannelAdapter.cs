@@ -22,7 +22,7 @@ public sealed class TelegramChannelAdapter(IHttpClientFactory clients, IOptions<
         using var form = new MultipartFormDataContent
         {
             { new StringContent(options.Value.ChannelIdentifier), "chat_id" },
-            { new StringContent($"{WebUtility.HtmlEncode(post.Text)}\n\n<a href=\"{WebUtility.HtmlEncode(post.TargetUrl)}\">{WebUtility.HtmlEncode(options.Value.LinkTitle)}</a>"), "caption" },
+            { new StringContent($"{WebUtility.HtmlEncode(string.Join("\n\n", new[] { post.Text, post.ReplyText }.Where(part => part.Length > 0)))}\n\n<a href=\"{WebUtility.HtmlEncode(post.TargetUrl)}\">{WebUtility.HtmlEncode(post.LinkTitle)}</a>"), "caption" },
             { new StringContent("HTML"), "parse_mode" },
             { new ByteArrayContent(post.ImagePng), "photo", "prices.png" },
         };
