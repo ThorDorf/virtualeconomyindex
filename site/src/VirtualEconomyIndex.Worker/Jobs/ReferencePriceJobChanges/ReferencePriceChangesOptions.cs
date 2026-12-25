@@ -26,4 +26,11 @@ public sealed class ReferencePriceChangesOptions
     /// <summary><c>ReferencePrice:PriceMethodSettlingMinutes</c>: how long a new method needs until every price is chosen by it, whole hours of the archive included.</summary>
     [Range(0, 1440)]
     public int PriceMethodSettlingMinutes { get; set; } = 120;
+
+    /// <summary>
+    /// <c>ReferencePrice:PriceMethodGraphsMinutes</c>: how long after a new method no change of 7 or 30 days is shown, because
+    /// HistoryBackcastJob first has to bring the imported prices to the level of the new ones.
+    /// </summary>
+    [Range(0, 10_080)]
+    public int PriceMethodGraphsMinutes { get; set; } = 360;
 }

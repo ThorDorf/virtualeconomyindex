@@ -196,7 +196,15 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         FROM JSON_TABLE(@corrected, '$[*]' COLUMNS (identifier INT PATH '$[0]', price DECIMAL(18,4) PATH '$[1]')) AS corrected
         STRAIGHT_JOIN reference_prices AS current_price ON current_price.variant_identifier = corrected.identifier
         WHERE current_price.is_from_sales = 0
-            AND (current_price.price > corrected.price * (100 + @limitPercent) / 100 OR corrected.price > current_price.price * (100 + @limitPercent) / 100)
+            AND (current_price.price > corrected.price * (100 + @limitPercent) / 100 OR corrected.price > current_price.price * (100 + @limitPercent) / 100
+                OR EXISTS (
+                    SELECT 1 FROM reference_price_daily AS daily
+                    WHERE daily.variant_identifier = corrected.identifier AND daily.history_basis = 'Archive'
+                        AND (daily.close_price > corrected.price * (100 + @limitPercent) / 100 OR corrected.price > daily.close_price * (100 + @limitPercent) / 100))
+                OR EXISTS (
+                    SELECT 1 FROM reference_price_hourly AS hourly
+                    WHERE hourly.variant_identifier = corrected.identifier
+                        AND (hourly.price > corrected.price * (100 + @limitPercent) / 100 OR corrected.price > hourly.price * (100 + @limitPercent) / 100)))
         """;
 
     private const string OffSalesVariants = "JSON_TABLE(@variants, '$[*]' COLUMNS (identifier INT PATH '$')) AS corrected";

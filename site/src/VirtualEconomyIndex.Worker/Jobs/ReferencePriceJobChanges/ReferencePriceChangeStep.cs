@@ -42,8 +42,8 @@ public sealed partial class ReferencePriceChangeStep(
 
         var now = timeProvider.GetUtcNow().UtcDateTime;
         var batchSize = jobOptions.Value.BatchSize;
-        var gamesWithNewMethod = await ReadGamesWithNewMethodAsync(now, cancellationToken).ConfigureAwait(false);
-        var handled = await RefreshAsync([.. recomputedVariantIdentifiers], gamesWithNewMethod, now, batchSize, cancellationToken).ConfigureAwait(false);
+        var (gamesWithNewMethod, gamesWithOldGraphs) = await ReadGamesWithNewMethodAsync(now, cancellationToken).ConfigureAwait(false);
+        var handled = await RefreshAsync([.. recomputedVariantIdentifiers], gamesWithNewMethod, gamesWithOldGraphs, now, batchSize, cancellationToken).ConfigureAwait(false);
 
         var refreshAll = isFullRun;
         if (!refreshAll)
@@ -62,7 +62,7 @@ public sealed partial class ReferencePriceChangeStep(
                         break;
                     }
 
-                    handled += await RefreshAsync(page, gamesWithNewMethod, now, batchSize, cancellationToken).ConfigureAwait(false);
+                    handled += await RefreshAsync(page, gamesWithNewMethod, gamesWithOldGraphs, now, batchSize, cancellationToken).ConfigureAwait(false);
                     after = page[^1];
                 }
             }
@@ -137,11 +137,16 @@ public sealed partial class ReferencePriceChangeStep(
     /// <summary>A change that does not fit the column <c>DECIMAL(9,4)</c> comes from a wrong price, not from the market: it is not shown.</summary>
     private static decimal? Storable(decimal? percent) => percent < 99_999m ? percent : null;
 
-    /// <summary>The games whose prices of 24 hours ago were not all chosen the way they are now.</summary>
-    private async Task<IReadOnlyCollection<string>> ReadGamesWithNewMethodAsync(DateTime now, CancellationToken cancellationToken)
+    /// <summary>
+    /// The games whose prices of 24 hours ago were not all chosen the way they are now, and those whose graphs of imported prices may
+    /// still stand at the level of the earlier prices.
+    /// </summary>
+    private async Task<(IReadOnlyCollection<string> NewMethod, IReadOnlyCollection<string> OldGraphs)> ReadGamesWithNewMethodAsync(DateTime now, CancellationToken cancellationToken)
     {
         var settling = TimeSpan.FromMinutes(changesOptions.Value.PriceMethodSettlingMinutes);
+        var graphsSettling = TimeSpan.FromMinutes(changesOptions.Value.PriceMethodGraphsMinutes);
         var games = new List<string>();
+        var gamesWithOldGraphs = new List<string>();
         foreach (var (gameSlug, method) in changesOptions.Value.PriceMethods)
         {
             var since = await store
@@ -151,14 +156,20 @@ public sealed partial class ReferencePriceChangeStep(
             {
                 games.Add(gameSlug);
             }
+
+            if (now < since + graphsSettling)
+            {
+                gamesWithOldGraphs.Add(gameSlug);
+            }
         }
 
-        return games;
+        return (games, gamesWithOldGraphs);
     }
 
     private async Task<int> RefreshAsync(
         IReadOnlyList<int> variantIdentifiers,
         IReadOnlyCollection<string> gamesWithNewMethod,
+        IReadOnlyCollection<string> gamesWithOldGraphs,
         DateTime now,
         int batchSize,
         CancellationToken cancellationToken)
@@ -167,14 +178,19 @@ public sealed partial class ReferencePriceChangeStep(
         for (var offset = 0; offset < variantIdentifiers.Count; offset += batchSize)
         {
             var chunk = variantIdentifiers.Skip(offset).Take(batchSize).ToArray();
-            await RefreshChunkAsync(chunk, gamesWithNewMethod, now, cancellationToken).ConfigureAwait(false);
+            await RefreshChunkAsync(chunk, gamesWithNewMethod, gamesWithOldGraphs, now, cancellationToken).ConfigureAwait(false);
             handled += chunk.Length;
         }
 
         return handled;
     }
 
-    private async Task RefreshChunkAsync(int[] chunk, IReadOnlyCollection<string> gamesWithNewMethod, DateTime now, CancellationToken cancellationToken)
+    private async Task RefreshChunkAsync(
+        int[] chunk,
+        IReadOnlyCollection<string> gamesWithNewMethod,
+        IReadOnlyCollection<string> gamesWithOldGraphs,
+        DateTime now,
+        CancellationToken cancellationToken)
     {
         var today = DateOnly.FromDateTime(now);
         var currentRows = (await store.ReadCurrentRowsAsync(chunk, cancellationToken).ConfigureAwait(false))
@@ -191,6 +207,12 @@ public sealed partial class ReferencePriceChangeStep(
         foreach (var variant in await store.ReadVariantsOfGamesAsync(chunk, gamesWithNewMethod, cancellationToken).ConfigureAwait(false))
         {
             hourly.Remove(variant);
+        }
+
+        foreach (var variant in await store.ReadVariantsOfGamesAsync(chunk, gamesWithOldGraphs, cancellationToken).ConfigureAwait(false))
+        {
+            week.Remove(variant);
+            month.Remove(variant);
         }
 
         var largestChanges = new Dictionary<int, decimal>();
