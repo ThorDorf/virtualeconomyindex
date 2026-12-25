@@ -1,0 +1,49 @@
+/* The newest story of our videos, one flat band right below the opening of the home page. */
+.home-story {
+  --home-story-ground: oklch(0.86 0.09 var(--tint-hue));
+
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  margin-block-start: 18px;
+  padding: 12px 18px 12px 12px;
+  border-radius: 28px;
+  background: var(--home-story-ground);
+  color: #17171a;
+  text-decoration: none;
+}
+
+.home-story[data-item-tint="none"] {
+  --home-story-ground: oklch(0.88 0.01 250);
+}
+
+.home-story .item-image {
+  width: 104px;
+  height: 104px;
+  border: 0;
+  background: none;
+  object-fit: contain;
+}
+
+.home-story__words {
+  display: grid;
+  gap: 2px;
+}
+
+.home-story__words strong {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@media (width >= 48rem) {
+  .home-story {
+    width: fit-content;
+    min-width: 30rem;
+    margin-inline: auto;
+    padding-inline-end: 28px;
+  }
+}

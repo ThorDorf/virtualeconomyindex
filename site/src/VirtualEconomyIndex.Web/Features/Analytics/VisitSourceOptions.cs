@@ -10,4 +10,7 @@ public sealed class VisitSourceOptions
 
     /// <summary>Values of <c>utm_source</c> on our own links, for apps that name no page.</summary>
     public List<string> Campaigns { get; set; } = [];
+
+    /// <summary>What the browser inside the app writes in its user agent, for apps that often name no page before.</summary>
+    public List<string> AppTokens { get; set; } = [];
 }

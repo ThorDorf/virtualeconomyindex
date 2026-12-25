@@ -47,7 +47,7 @@ public sealed class ToolsOverviewModel(
                 context.LocalizerFactory.Create(group.First().ResourceType)[group.First().TitleResourceKey].Value,
                 [.. group.Select(tool => LinkOf(games.First(game => game.Slug == tool.GameSlug), ToolsDiscoveryPaths.ToolPagePath(tool), faces))])),
         ];
-        OfOneGame = await ReadToolsOfOneGameAsync(games, cancellationToken);
+        OfOneGame = await ReadToolsOfOneGameAsync(games, faces, cancellationToken);
 
         Metadata.CacheTags.Add(CacheTags.PricesAll);
         Metadata.Title = text["Title"].Value;
@@ -63,27 +63,30 @@ public sealed class ToolsOverviewModel(
         return Page();
     }
 
-    private async Task<IReadOnlyList<ToolsOfOneGame>> ReadToolsOfOneGameAsync(IReadOnlyList<GameListEntryReadModel> games, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<ToolsOfOneGame>> ReadToolsOfOneGameAsync(IReadOnlyList<GameListEntryReadModel> games, IReadOnlyDictionary<string, GameFace> faces, CancellationToken cancellationToken)
     {
         var sharedPaths = InEveryGame.SelectMany(tool => tool.Games).Select(game => game.Path).ToHashSet(StringComparer.Ordinal);
         var groups = new List<ToolsOfOneGame>();
         var single = new List<ToolCard>();
+        var singleLights = new List<int>();
         foreach (var game in games)
         {
             var cards = (await answeredCards.GetAsync(game.Slug, cancellationToken)).Where(card => !sharedPaths.Contains(card.Url)).ToList();
+            var light = (faces.GetValueOrDefault(game.Slug) ?? GameFace.None).LightHue;
             if (cards is [var only])
             {
+                singleLights.Add(light);
                 single.Add(only with { Title = text["TitleWithGame", game.Name, only.Title].Value });
             }
             else if (cards.Count > 0)
             {
-                groups.Add(new ToolsOfOneGame(game.Slug, game.Name, cards));
+                groups.Add(new ToolsOfOneGame(game.Slug, game.Name, light, cards, [.. cards.Select(_ => light)]));
             }
         }
 
         if (single.Count > 0)
         {
-            groups.Add(new ToolsOfOneGame("more-games", text["MoreHeading"].Value, single));
+            groups.Add(new ToolsOfOneGame("more-games", text["MoreHeading"].Value, GameFace.NeutralLightHue, single, singleLights));
         }
 
         return groups;

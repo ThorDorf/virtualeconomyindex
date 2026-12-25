@@ -2800,6 +2800,12 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnType("varchar(500)")
                         .HasColumnName("last_error");
 
+                    b.Property<string>("LinkTitle")
+                        .HasMaxLength(200)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("link_title");
+
                     b.Property<string>("PostType")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -2816,6 +2822,12 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .IsUnicode(true)
                         .HasColumnType("varchar(32)")
                         .HasColumnName("related_entity_type");
+
+                    b.Property<string>("ReplyText")
+                        .HasMaxLength(500)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("reply_text");
 
                     b.Property<DateTime>("ScheduledAtUtc")
                         .HasColumnType("datetime")

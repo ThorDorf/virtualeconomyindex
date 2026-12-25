@@ -57,9 +57,9 @@ public static class PriceCardSvg
         var ink = InkOn(grounds[0]);
         AppendPicture(svg, dearer.Picture, Half, 340, 1000, 560);
         AppendText(svg, Half / 2, NameLine, NameSize, 600, ink, cheaper.Label, "middle");
-        AppendText(svg, Half / 2, PriceLine, Fit(cheaper.Statement, Half - 60, 140), 700, ink, cheaper.Statement, "middle");
+        AppendText(svg, Half / 2, PriceLine, Fit(cheaper.Statement, Half - 60, PriceSize), 700, ink, cheaper.Statement, "middle");
         AppendText(svg, Half + Half / 2, NameLine, NameSize, 600, ink, dearer.Label, "middle");
-        AppendText(svg, Half + Half / 2, PriceLine, Fit(dearer.Statement, Half - 60, 200), 700, "#c81e10", dearer.Statement, "middle");
+        AppendText(svg, Half + Half / 2, PriceLine, Fit(dearer.Statement, Half - 60, PriceSize), 700, "#c81e10", dearer.Statement, "middle");
         return End(svg);
     }
 

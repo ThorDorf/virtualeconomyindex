@@ -20,7 +20,7 @@ public sealed class OrganizationOptions
     /// <summary>A path on the public origin, starting with <c>/</c>.</summary>
     [Required(AllowEmptyStrings = false)]
     [RegularExpression(@"^/\S*$")]
-    public string LogoPath { get; set; } = "/images/logo-512.png";
+    public string LogoPath { get; set; } = "/apple-touch-icon.png";
 
     /// <summary>Absolute URLs of the official social profiles. Empty means no <c>sameAs</c> property.</summary>
     public IList<string> SocialProfileUrls { get; set; } = [];

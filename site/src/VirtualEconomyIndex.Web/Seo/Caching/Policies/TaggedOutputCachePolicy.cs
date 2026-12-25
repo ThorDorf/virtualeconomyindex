@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.OutputCaching;
+using VirtualEconomyIndex.Web.Features.PageCompression;
 
 namespace VirtualEconomyIndex.Web.Seo.Caching.Policies;
 
@@ -38,6 +39,11 @@ public sealed class TaggedOutputCachePolicy : IOutputCachePolicy
 
         context.ResponseExpirationTimeSpan = TimeSpan.FromSeconds(options.DurationSeconds);
         context.CacheVaryByRules.QueryKeys = "*";
+        if (PageEncoding.Settle(request) is { } encoding)
+        {
+            context.CacheVaryByRules.VaryByValues["encoding"] = encoding;
+        }
+
         return ValueTask.CompletedTask;
     }
 

@@ -13,8 +13,10 @@ updated: 2026-12-24
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: reference-price  # metric key of the derived metric
 changelog:  # list of date and change
-  - date: 2026-12-24
+  - date: 2026-12-25
     change: "What players paid lately is the price in Final Fantasy XIV, and in EVE Online and Albion Online when every offer is far above it"
+  - date: 2026-12-24
+    change: "A graffiti colour priced far above the other colours needs sales or three sellers"
   - date: 2026-12-23
     change: "The cheapest offer leads, one seller on several marketplaces counts once, and a price without support is not shown"
   - date: 2026-12-22
@@ -61,6 +63,7 @@ A marketplace counts when:
 - **One seller on several marketplaces.** Bots offer the same item on Market.CSGO, Waxpeer and White.market. Together they count as one seller.
 - **Sales say otherwise.** A price above three times what the item recently sold for needs three sellers. Otherwise we show no price.
 - **A single copy.** In Counter-Strike 2 and Rust, one copy from the only seller is no price, unless sales support it. The page then names the offer.
+- **One colour far above the others.** The colours of one Counter-Strike 2 graffiti cost about the same. A price above twice the middle colour needs sales or three sellers. Otherwise the page names the offer only.
 - **Fewer than three marketplaces.** An ask above twice the last daily close is left out, unless two marketplaces agree on it. On a game's own exchange every trade counts.
 - **One or two marketplaces.** Where a game has several marketplaces, the price then carries a low-confidence badge.
 - **None.** There is no reference price.

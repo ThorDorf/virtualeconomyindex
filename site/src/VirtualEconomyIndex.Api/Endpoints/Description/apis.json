@@ -1,0 +1,42 @@
+{
+  "aid": "virtualeconomyindex.com",
+  "name": "Virtual Economy Index",
+  "type": "Index",
+  "description": "Prices, daily closes and price indexes for items in Counter-Strike 2, Rust, Dota 2 and Team Fortress 2, worked out from several marketplaces. Free.",
+  "image": "https://virtualeconomyindex.com/apple-touch-icon.png",
+  "url": "https://virtualeconomyindex.com/apis.json",
+  "tags": ["Games", "Prices", "Counter-Strike 2", "Rust", "Dota 2", "Team Fortress 2", "Steam"],
+  "created": "2026-12-25",
+  "modified": "2026-12-25",
+  "specificationVersion": "0.26",
+  "accessModel": {
+    "pricing": "free",
+    "onboarding": "open",
+    "public": true,
+    "label": "Most addresses need no key. A free key gives every price of a game in one file."
+  },
+  "apis": [
+    {
+      "aid": "virtualeconomyindex.com:prices",
+      "name": "Virtual Economy Index",
+      "description": "Item prices in United States dollars, each from at least two marketplaces, with daily closes and price indexes, as JSON and CSV.",
+      "image": "https://virtualeconomyindex.com/apple-touch-icon.png",
+      "humanURL": "https://virtualeconomyindex.com/api/docs/",
+      "baseURL": "https://virtualeconomyindex.com/api/v1",
+      "version": "1",
+      "tags": ["Games", "Prices", "Indexes", "Steam"],
+      "properties": [
+        { "type": "Documentation", "url": "https://virtualeconomyindex.com/api/docs/" },
+        { "type": "OpenAPI", "url": "https://virtualeconomyindex.com/api/v1/openapi.json", "mediaType": "application/json" },
+        { "type": "TermsOfService", "url": "https://virtualeconomyindex.com/legal/terms/" }
+      ]
+    }
+  ],
+  "maintainers": [
+    {
+      "FN": "Virtual Economy Index",
+      "url": "https://virtualeconomyindex.com/",
+      "email": "contact@virtualeconomyindex.com"
+    }
+  ]
+}

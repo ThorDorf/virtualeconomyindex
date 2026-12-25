@@ -28,6 +28,22 @@ public sealed class MoverCandidateTests
     }
 
     [Theory]
+    [InlineData(23_282_473, 89_558_307, 23_009_460, false)] // Drygore rapier on 25 December 2026: an odd price stood for a day and ended.
+    [InlineData(3_500, 4_898, 4_703, true)] // Mechanised chinchompa: a real fall.
+    [InlineData(28_000_000, 19_900_002, 20_500_000, true)] // Invoke Lord of Bones codex: a real rise, though it cost more a week before.
+    [InlineData(3_743, 3_036, 4_493, false)] // Onyx bolt tips: the end of a dip is no rise.
+    [InlineData(3_500, 4_898, null, false)] // Nobody knows the days before.
+    public void A_day_that_starts_from_an_odd_price_does_not_count(int price, int dayBefore, int? typicalBefore, bool counts)
+    {
+        var change = ((decimal)price / dayBefore - 1m) * 100m;
+        var before = new MoverPriceRange(dayBefore, dayBefore);
+        var ranges = new MoverPriceRanges(7, new MoverPriceRange(price, price), before, null, null, typicalBefore);
+        var candidate = new MoverCandidate(22, 7, price, change, null, null, ranges, new MoversRules(1_000m, 1, 40));
+
+        Assert.Equal(counts ? change : null, candidate.ChangeFor(MoversWindowKeys.Hours24));
+    }
+
+    [Theory]
     [InlineData(41.82, 6.17, 11.00, 6.50, false)] // CZ75-Auto | Silver on 23 December 2026: called a rise of 578% while it was for sale at 11 dollars.
     [InlineData(8.54, 36.50, 8.00, 8.60, false)] // An odd price stood for a day and went away: no fall.
     [InlineData(20.00, 10.00, 18.00, 9.50, true)] // The offers follow, and the week before was as cheap: a real rise.

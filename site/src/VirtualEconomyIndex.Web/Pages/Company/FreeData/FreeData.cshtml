@@ -22,22 +22,17 @@
     ActionText: Model.OffersKey ? Text["GetKey"].Value : Text["OpenExample"].Value,
     ActionUrl: Model.OffersKey ? AccountPaths.DataKey : Model.ExamplePath,
     Trail: Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
-  const string prefix = ApiRouteGroups.VersionOnePrefix;
-  var addresses = new List<(string Address, string Example, string Answer)>
+  var addresses = new (string Path, string Answer)[]
   {
-    ("/games", $"{prefix}/games", Text["AddressGames"].Value),
-    ("/games/{game}/items", $"{prefix}/games/cs2/items", Text["AddressItems", limits.DefaultPageSize, limits.MaximumPageSize].Value),
-    ("/games/{game}/items/{item}", $"{prefix}/games/cs2/items/ak-47-redline", Text["AddressItem"].Value),
-    ("/games/{game}/items/{item}/variants/{variant}/history", $"{prefix}/games/cs2/items/ak-47-redline/variants/field-tested/history", Text["AddressHistory", limits.ItemHistoryDays].Value),
-    ("/indexes", $"{prefix}/indexes", Text["AddressIndexes"].Value),
-    ("/indexes/{index}", $"{prefix}/indexes/cs2-100", Text["AddressIndex"].Value),
-    ("/indexes/{index}/values", $"{prefix}/indexes/cs2-100/values", Text["AddressIndexValues"].Value),
-    ("/indexes/{index}/history.csv", $"{prefix}/indexes/cs2-100/history.csv", Text["AddressIndexFile"].Value),
+    ("/games", Text["AddressGames"].Value),
+    ("/games/cs2/items", Text["AddressItems", limits.DefaultPageSize, limits.MaximumPageSize].Value),
+    ("/games/cs2/items/ak-47-redline", Text["AddressItem"].Value),
+    ("/games/cs2/items/ak-47-redline/variants/field-tested/history", Text["AddressHistory", limits.ItemHistoryDays].Value),
+    ("/indexes", Text["AddressIndexes"].Value),
+    ("/indexes/cs2-100", Text["AddressIndex"].Value),
+    ("/indexes/cs2-100/values", Text["AddressIndexValues"].Value),
+    ("/indexes/cs2-100/history.csv", Text["AddressIndexFile"].Value),
   };
-  if (Model.OffersKey)
-  {
-    addresses.Insert(1, ("/games/{game}/prices", "#every-price", Text["AddressPrices"].Value));
-  }
 }
 <require-style name="reading" />
 <vc:stage content="@stage" />
@@ -51,6 +46,25 @@
     <pre class="code-answer" tabindex="0"><code>@liveAnswer</code></pre>
   }
   <p>@Text["PriceText", limits.MinimumMarketplaces, Model.PriceExpiryDays]</p>
+
+  <h2 id="addresses">@Text["AddressesHeading"]</h2>
+  <p>@Text["AddressesText"]</p>
+  <table class="code-addresses">
+    <thead><tr><th scope="col">@Text["AddressColumn"]</th><th scope="col">@Text["AnswerColumn"]</th></tr></thead>
+    <tbody>
+      @foreach (var (path, answer) in addresses)
+      {
+        <tr>
+          <td><a class="code-address" href="@Model.BaseAddress@path"><code>@Model.BaseAddress@foreach (var part in path.Split('/', StringSplitOptions.RemoveEmptyEntries)){<wbr><text>/@part</text>}</code></a></td>
+          <td>@answer</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <p>@Text["NamesText"]</p>
+  <p>@Text["DatesText"]</p>
+  <p>@Text["DaysText"]</p>
+  <p>@Text["DescriptionFileText"] <a href="@(ApiRouteGroups.VersionOnePrefix)/openapi.json">openapi.json</a></p>
 
   @if (Model.OffersKey)
   {
@@ -67,22 +81,7 @@
   <h2 id="build">@Text["BuildHeading"]</h2>
   <p>@Text["BuildText"]</p>
   <partial name="_CodeExample" model="@FreeDataExamples.PriceBoard(Model.BaseAddress, Model.PublicOrigin)" />
-
-  <h2>@Text["AddressesHeading"]</h2>
-  <p>@Text["AddressesText", Model.BaseAddress]</p>
-  <table>
-    <thead><tr><th scope="col">@Text["AddressColumn"]</th><th scope="col">@Text["AnswerColumn"]</th></tr></thead>
-    <tbody>
-      @foreach (var (address, example, answer) in addresses)
-      {
-        <tr><td><a class="code-address" href="@example"><code>@foreach (var part in address.Split('/', StringSplitOptions.RemoveEmptyEntries)){<text>/@part</text><wbr>}</code></a></td><td>@answer</td></tr>
-      }
-    </tbody>
-  </table>
-  <p>@Text["NamesText"]</p>
-  <p>@Text["DatesText"]</p>
-  <p>@Text["DaysText"]</p>
-  <p>@Text["DescriptionFileText"] <a href="@(ApiRouteGroups.VersionOnePrefix)/openapi.json">openapi.json</a></p>
+  <partial name="_CodeExample" model="@FreeDataExamples.DiscordMessage(Model.BaseAddress, Model.PublicOrigin)" />
 
   <h2>@Text["ErrorsHeading"]</h2>
   <p>@Text["ErrorsText"]</p>

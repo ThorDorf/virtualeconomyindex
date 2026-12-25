@@ -7,10 +7,14 @@ namespace VirtualEconomyIndex.Worker.Distribution.Core;
 /// <param name="TargetPath">The page the post leads to, with leading and trailing slash.</param>
 /// <param name="ImagePng">The picture.</param>
 /// <param name="AlternativeText">What the picture says, for readers who cannot see it.</param>
+/// <param name="ReplyText">What we answer below our own post; empty for none.</param>
+/// <param name="LinkTitle">The words on the link.</param>
 public sealed record DistributionPostContent(
     string PostType,
     string DeduplicationKey,
     Func<int, string> Text,
     string TargetPath,
     byte[] ImagePng,
-    string AlternativeText);
+    string AlternativeText,
+    string ReplyText,
+    string LinkTitle);

@@ -24,6 +24,8 @@ public sealed class MarketsModel(
     IWebPageNodeBuilder webPageNodeBuilder,
     IStringLocalizer<MarketsModel> text) : PublicPageModel
 {
+    public string SmallestPriceText => reader.SmallestPriceText;
+
     public IStringLocalizer<MarketsModel> Text => text;
 
     /// <summary>Null while there is no gap to show.</summary>

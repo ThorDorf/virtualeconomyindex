@@ -6,11 +6,6 @@
   padding-block-end: 0;
 }
 
-/* The search of the stage is the search of this page. */
-body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
-  display: none;
-}
-
 .game-start.home-stage {
   --light-x: 74%;
   --light-y: 68%;
@@ -22,7 +17,7 @@ body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
 }
 
 .game-start .home-stage__scene {
-  padding-block-start: 14px;
+  padding-block-start: calc(14px + var(--header-room, 0px));
 }
 
 .game-start .home-stage__text {
@@ -369,11 +364,11 @@ body:has(.game-start) :is(.site-header__search, .site-header__search-link) {
   .game-start.home-stage {
     --light-x: 69%;
     --light-y: 38%;
-    min-height: clamp(540px, calc(100svh - 64px), 800px);
+    min-height: clamp(540px, 100svh, 868px);
   }
 
   .game-start .home-stage__scene {
-    padding-block-start: 3.4vh;
+    padding-block-start: calc(3.4vh + var(--header-room, 0px));
   }
 
   .game-start .home-stage__text {

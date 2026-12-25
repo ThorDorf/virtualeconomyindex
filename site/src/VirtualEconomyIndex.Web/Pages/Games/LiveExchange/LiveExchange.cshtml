@@ -22,7 +22,7 @@ else
     <section class="live-exchange" id="live" aria-labelledby="live-heading" data-item-tint="@Model.Settings.Tint" data-enhance="live-exchange" data-large="@LiveExchangeModel.PlainNumberOf(Model.Settings.LargeSalePrice)" data-start="@(new DateTimeOffset(snapshot.StartUtc, TimeSpan.Zero).ToUnixTimeSeconds())">
         <div class="live-exchange__bar">
             <h1 class="live-exchange__heading" id="live-heading">@text["Name"]</h1>
-            <button class="live-exchange__sound" type="button" aria-pressed="false" hidden>@text["Sound"]</button>
+            <button class="live-exchange__sound" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path class="live-exchange__waves" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11" /><path class="live-exchange__silent" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>@text["Sound"]</button>
         </div>
         <ul class="live-exchange__field" data-coins="@LiveExchangeModel.PlainNumberOf(snapshot.CoinCount)">
             @foreach (var sale in snapshot.Sales)

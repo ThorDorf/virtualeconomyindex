@@ -53,6 +53,17 @@ public sealed class MarketsReader(
             [.. gaps.Cheapest.Where(place => !place.IsBuyerFeeKnown).Select(place => place.Name)]);
     }
 
+    /// <summary>
+    /// Per name of a marketplace the share of items that cost least there, in whole percent: the one figure of every page that names
+    /// such a share. It counts what a buyer can compare, items above the smallest price that are traded and offered in two places or
+    /// more. Null for a game without this comparison.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, int>?> ReadCheapestSharesAsync(string gameSlug, CancellationToken cancellationToken) =>
+        (await ReadAsync(gameSlug, cancellationToken))?.Cheapest.ToDictionary(place => place.Name, place => place.Percent, StringComparer.Ordinal);
+
+    /// <summary>The smallest price of an item that is compared, as printed.</summary>
+    public string SmallestPriceText => formatter.FormatPrice(options.Value.MinimumPrice);
+
     private MarketGap ToGap(PriceGapReadModel gap, bool isTrade) => new(
         gap.VariantIdentifier,
         GameHubItemReader.ShortName(gap.ItemName),

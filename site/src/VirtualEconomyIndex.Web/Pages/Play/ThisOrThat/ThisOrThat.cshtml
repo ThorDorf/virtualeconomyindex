@@ -40,13 +40,17 @@ else
                     {
                         var name = HigherOrLowerItemName.Of(side.Item);
                         var isMore = ThisOrThatModel.IsFirstSoldMore(question) == (letter == ThisOrThatModel.First);
-                        <button class="price-game__panel@(Model.IsShown && Model.Answers[^1] == letter ? " this-or-that__panel--yours" : null)" type="submit" name="@ThisOrThatModel.ChoiceParameter" value="@letter" data-item-tint="@hue" data-sold="@side.SaleCount" disabled="@Model.IsShown">
+                        <button class="price-game__panel@(isMore ? " this-or-that__panel--more" : null)@(Model.IsShown && Model.Answers[^1] == letter ? " this-or-that__panel--yours" : null)" type="submit" name="@ThisOrThatModel.ChoiceParameter" value="@letter" data-item-tint="@hue" data-sold="@side.SaleCount" disabled="@Model.IsShown">
                             <partial name="../HigherOrLower/_HigherOrLowerPicture" model="@Model.PictureOf(side, 512)" />
                             <span class="price-game__name">@name.Title</span>
                             <span class="price-game__kind">@side.GameName@(name.Kind.Length == 0 ? null : ", " + name.Kind)</span>
                             <span class="price-game__price this-or-that__price">@Model.PriceOf(side)</span>
                             <span class="price-game__button this-or-that__choice" aria-hidden="true">@text[letter == ThisOrThatModel.First ? "This" : "That"]</span>
                             <span class="this-or-that__answer">
+                                @if (isMore)
+                                {
+                                    <span class="this-or-that__more">@Model.HowMuchMore(question)</span>
+                                }
                                 <span class="price-game__price" data-count>@side.SaleCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span>
                                 <span class="this-or-that__unit">@text["SoldInDays", Model.SaleDayCount]</span>
                                 @if (Model.VoteShareOf(question, side) is { } share)
@@ -82,20 +86,20 @@ else
                             <p>@Model.Verdict</p>
                             <partial name="~/Pages/Play/TomorrowPrice/_DaysInARow.cshtml" />
                             <div class="price-game__actions">
+                                @if (Model.NextRoundPath is { } next)
+                                {
+                                    <a class="price-game__button" href="@next" rel="nofollow">@text["TenMore"]</a>
+                                }
+                                else
+                                {
+                                    <a class="price-game__button" href="@HigherOrLowerPaths.Default">@text["HigherOrLower"]</a>
+                                }
                                 <form method="get" action="@ThisOrThatModel.PagePath">
                                     <input type="hidden" name="@HigherOrLowerModel.SourceParameter" value="@HigherOrLowerModel.SharedResultSource" />
                                     <input type="hidden" name="@ThisOrThatModel.RoundParameter" value="@Model.Round" />
                                     <input type="hidden" name="@ThisOrThatModel.FriendParameter" value="@Model.Answers" />
-                                    <button type="button" class="price-game__button" data-enhance="copy-link" data-share-text="@Model.ShareText" data-copied-text="@text["LinkCopied"]" hidden>@text["AskFriend"]</button>
+                                    <button type="button" class="price-game__button price-game__button--quiet" data-enhance="copy-link" data-share-text="@Model.ShareText" data-copied-text="@text["LinkCopied"]" hidden>@text["AskFriend"]</button>
                                 </form>
-                                @if (Model.NextRoundPath is { } next)
-                                {
-                                    <a class="price-game__button price-game__button--quiet" href="@next" rel="nofollow">@text["TenMore"]</a>
-                                }
-                                else
-                                {
-                                    <a class="price-game__button price-game__button--quiet" href="@HigherOrLowerPaths.Default">@text["HigherOrLower"]</a>
-                                }
                             </div>
                             @if (Model.Daily?.Question is null)
                             {
@@ -122,7 +126,7 @@ else
                                                 <span class="price-game__mark price-game__mark--@(outcomes[position] ? "right" : "wrong")"><partial name="~/Pages/Play/_GameSign.cshtml" model="@(outcomes[position])" /><span class="visually-hidden">@text[outcomes[position] ? "Right" : "Wrong"]</span></span>
                                             </span>
                                             <span class="visually-hidden">@name.Full</span>
-                                            @Model.PriceOf(side)
+                                            @text["Sold", side.SaleCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)]
                                         </a>
                                     </li>
                                 }

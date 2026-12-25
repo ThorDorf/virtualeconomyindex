@@ -5,7 +5,7 @@ using Microsoft.Net.Http.Headers;
 namespace VirtualEconomyIndex.Web.Features.Analytics;
 
 /// <summary>
-/// Names where a visit came from: our own mark on the link, else the site of the page before. Only the name of the site is
+/// Names where a visit came from: our own mark on the link, else the site of the page before, else the app whose browser it is. Only the name of the site is
 /// used, never the address of the page or words searched for.
 /// </summary>
 public sealed class VisitSourceReader(IOptions<VisitorOptions> options)
@@ -28,6 +28,12 @@ public sealed class VisitSourceReader(IOptions<VisitorOptions> options)
 
         if (!Uri.TryCreate(request.Headers[HeaderNames.Referer].ToString(), UriKind.Absolute, out var referrer) || referrer.Host.Length == 0)
         {
+            var userAgent = request.Headers.UserAgent.ToString();
+            if (settings.Sources.Find(source => source.AppTokens.Exists(token => userAgent.Contains(token, StringComparison.OrdinalIgnoreCase))) is { } app)
+            {
+                return app.Name;
+            }
+
             return string.Equals(request.Headers["Sec-Fetch-Site"].ToString(), "cross-site", StringComparison.OrdinalIgnoreCase)
                 ? settings.HiddenAddressSource
                 : settings.NoAddressSource;

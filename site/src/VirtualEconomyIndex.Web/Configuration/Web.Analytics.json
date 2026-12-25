@@ -42,10 +42,10 @@
         { "Name": "Discord", "Hosts": ["discord.com", "*.discord.com"], "Campaigns": ["discord", "discord-bot"] },
         { "Name": "Reddit", "Hosts": ["reddit.com", "*.reddit.com", "com.reddit.frontpage"], "Campaigns": ["reddit"] },
         { "Name": "X", "Hosts": ["t.co", "x.com", "twitter.com"], "Campaigns": ["x"] },
-        { "Name": "TikTok", "Hosts": ["tiktok.com", "*.tiktok.com"], "Campaigns": ["tiktok"] },
-        { "Name": "YouTube", "Hosts": ["youtube.com", "*.youtube.com"], "Campaigns": ["youtube"] },
+        { "Name": "TikTok", "Hosts": ["tiktok.com", "*.tiktok.com", "com.zhiliaoapp.musically", "com.ss.android.ugc.trill"], "Campaigns": ["tiktok"], "AppTokens": ["musical_ly", "BytedanceWebview", "ByteLocale"] },
+        { "Name": "YouTube", "Hosts": ["youtube.com", "*.youtube.com", "youtu.be", "com.google.android.youtube"], "Campaigns": ["youtube"] },
         { "Name": "Facebook", "Hosts": ["facebook.com", "*.facebook.com"], "Campaigns": ["facebook"] },
-        { "Name": "Instagram", "Hosts": ["instagram.com", "*.instagram.com"], "Campaigns": ["instagram"] },
+        { "Name": "Instagram", "Hosts": ["instagram.com", "*.instagram.com", "com.instagram.android"], "Campaigns": ["instagram", "ig"], "AppTokens": ["Instagram "] },
         { "Name": "Steam", "Hosts": ["steamcommunity.com", "*.steampowered.com"] },
         { "Name": "GitHub", "Hosts": ["github.com"], "Campaigns": ["github"] },
         { "Name": "Hacker News", "Hosts": ["news.ycombinator.com"] },
@@ -60,6 +60,7 @@
     },
     "MorningEmail": {
       "SendAtUtc": "05:30",
+      "RepeatAfterMinutes": 5,
       "Rows": 8,
       "AddressFile": "App_Data/morning-email.json"
     }

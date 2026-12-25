@@ -45,7 +45,8 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
             MAX(IF(hourly.range_name = 'recent', hourly.price, NULL)),
             MIN(IF(hourly.range_name = 'day', hourly.price, NULL)),
             MAX(IF(hourly.range_name = 'day', hourly.price, NULL)),
-            MIN(week.lowest), MAX(week.highest), MIN(month.lowest), MAX(month.highest)
+            MIN(week.lowest), MAX(week.highest), MIN(month.lowest), MAX(month.highest),
+            MIN(before_day_start.closes)
         FROM JSON_TABLE(@variantIdentifiers, '$[*]' COLUMNS (identifier INT PATH '$')) AS variants
         LEFT JOIN LATERAL (
             SELECT 'recent' AS range_name, price FROM reference_price_hourly
@@ -69,6 +70,10 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
             SELECT MIN(daily.close_price) AS lowest, MAX(daily.close_price) AS highest FROM reference_price_daily AS daily
             WHERE daily.variant_identifier = variants.identifier
                 AND daily.price_date BETWEEN @monthStart AND @monthEnd) AS month ON TRUE
+        LEFT JOIN LATERAL (
+            SELECT JSON_ARRAYAGG(daily.close_price) AS closes FROM reference_price_daily AS daily
+            WHERE daily.variant_identifier = variants.identifier AND daily.close_price IS NOT NULL
+                AND daily.price_date >= @beforeDayStart AND daily.price_date < @dayStartDate) AS before_day_start ON TRUE
         GROUP BY variants.identifier
         """;
 
@@ -154,6 +159,8 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
         command.Parameters.AddWithValue("@recentUtc", nowUtc.AddHours(-steadyPrices.RecentHours));
         command.Parameters.AddWithValue("@dayStartUtc", nowUtc.AddHours(-HoursPerDay - steadyPrices.HoursAroundDayStart));
         command.Parameters.AddWithValue("@dayStartEndUtc", nowUtc.AddHours(-HoursPerDay + steadyPrices.HoursAroundDayStart));
+        command.Parameters.AddWithValue("@dayStartDate", nowUtc.AddHours(-HoursPerDay).Date);
+        command.Parameters.AddWithValue("@beforeDayStart", nowUtc.AddHours(-HoursPerDay).Date.AddDays(-steadyPrices.DaysBeforeDayStart));
         command.Parameters.AddWithValue("@weekStart", nowUtc.Date.AddDays(-DaysPerWeek - steadyPrices.DaysAroundOlderStarts));
         command.Parameters.AddWithValue("@weekEnd", nowUtc.Date.AddDays(-DaysPerWeek + steadyPrices.DaysAroundOlderStarts));
         command.Parameters.AddWithValue("@monthStart", nowUtc.Date.AddDays(-DaysPerMonth - steadyPrices.DaysAroundOlderStarts));
@@ -162,13 +169,19 @@ internal sealed class MoversStore(MySqlDataSource dataSource) : IMoversStore
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
         {
-            ranges.Add(new MoverPriceRanges(reader.GetInt32(0), RangeAt(1), RangeAt(3), RangeAt(5), RangeAt(7)));
+            ranges.Add(new MoverPriceRanges(reader.GetInt32(0), RangeAt(1), RangeAt(3), RangeAt(5), RangeAt(7), reader.IsDBNull(9) ? null : Median(JsonSerializer.Deserialize<decimal[]>(reader.GetString(9))!)));
         }
 
         return ranges;
 
         MoverPriceRange? RangeAt(int column) =>
             reader.IsDBNull(column) ? null : new MoverPriceRange(reader.GetDecimal(column), reader.GetDecimal(column + 1));
+    }
+
+    private static decimal Median(decimal[] prices)
+    {
+        Array.Sort(prices);
+        return (prices[(prices.Length - 1) / 2] + prices[prices.Length / 2]) / 2m;
     }
 
     public async Task<bool> ReplaceAsync(MoversList list, DateTime calculatedAtUtc, CancellationToken cancellationToken)

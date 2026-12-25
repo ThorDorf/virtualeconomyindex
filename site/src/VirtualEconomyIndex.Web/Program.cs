@@ -2,6 +2,7 @@ using VirtualEconomyIndex.Data.Composition;
 using VirtualEconomyIndex.Data.Composition.Commands;
 using VirtualEconomyIndex.Data.Composition.Hosting;
 using VirtualEconomyIndex.Data.Composition.Migration;
+using VirtualEconomyIndex.Web.Features.PageCompression;
 using VirtualEconomyIndex.Web.Hosting;
 
 // The one Program.cs of the site (architecture section 2.3). Features register themselves through module discovery;
@@ -34,6 +35,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
 app.UseOutputCache();
+app.UsePageCompression();
 
 app.MapRazorPages();
 app.MapVirtualEconomyIndexEndpoints();

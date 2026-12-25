@@ -10,7 +10,7 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # slug of a file in content/authors/, differs from author for machine-drafted text; filled by the review pass
 reviewed: ""  # YYYY-MM-DD of the review pass; required before status published
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-23
+updated: 2026-12-25
 machine-assisted: true  # true for machine-drafted text, otherwise false
 metric: movers  # metric key of the derived metric
 changelog:  # list of date and change
@@ -20,6 +20,8 @@ changelog:  # list of date and change
     change: "Some games have limits of their own, and all games share the page What moved today"
   - date: 2026-12-23
     change: "Every move needs the cheapest offer to follow in games with several marketplaces"
+  - date: 2026-12-25
+    change: "In games with one price source, a move of 24 hours must start from the usual price of the three days before"
 related-tools: []  # optional list of tool slugs, unknown slug fails the build
 related-items: []  # optional list of item slugs, unknown slug fails the build
 related-terms:  # optional list of glossary slugs, unknown slug fails the build
@@ -49,6 +51,7 @@ A game with a single price source has limits of its own, because there one carel
 ## Edge cases
 
 - **One odd offer.** With several marketplaces, a rise or fall counts when the cheapest offer moved along and the price does not merely return to that of the week or month before.
+- **An odd price that ends.** Where one price source counts, a rise or fall of 24 hours must start near the usual price of the three days before. Otherwise a strange price that stood for a day would look like a crash when it ends.
 - **No earlier price.** The item is left out.
 - **Impossible changes.** Where an exchange gives no trade counts for past days, a rise to more than about five times the price and a fall of the same size are left out. They usually come from one odd trade.
 - **Your own filters.** They shorten the list and never change its order.

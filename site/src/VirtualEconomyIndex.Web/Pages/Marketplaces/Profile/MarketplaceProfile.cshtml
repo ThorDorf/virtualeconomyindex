@@ -16,6 +16,10 @@
 }
 <vc:stage content="@(Model.Stage with { Extra = visitButton })" />
 <vc:share-bars label="@Text["BarsLabel"].Value" tint="@Model.Stage.Tint" bars="@Model.Bars" />
+@if (Model.SharesNote is not null)
+{
+  <p class="mt-3 text-data text-ink-secondary">@Model.SharesNote</p>
+}
 @if (Model.VisitLink.IsAffiliate)
 {
   <affiliate-disclosure />

@@ -141,6 +141,10 @@
       @* The price of a game with one source is no offer, so its button does not say "buy". *@
       <a class="item-front__button" href="@Model.CheapestLink.Url" rel="@Model.CheapestLink.Rel" target="_blank">@(Model.HasMarketplaceComparison ? Text["BuyAt", Format.FormatPrice(Model.CheapestPrice), Model.CheapestMarketplaceName!].Value : Text.ForGame("ViewOffer", wording, Format.FormatPrice(Model.CheapestPrice), Model.CheapestMarketplaceName!).ToString())@if (Model.CheapestLink.LabelText is not null)
         {<span class="affiliate-label">@Model.CheapestLink.LabelText</span>}<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>
+      @if (Model.SavingPercent is { } saving)
+      {
+        <p class="item-front__partner-note">@Text["BelowTypicalPrice", saving]</p>
+      }
     }
     <vc:alert-link path="@(Model.ShownVariantUrl ?? ViewContext.HttpContext.Request.Path.Value!)" />
   </div>

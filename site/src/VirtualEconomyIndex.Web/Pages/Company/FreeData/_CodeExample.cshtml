@@ -11,5 +11,15 @@
   {
     <p>@Text[Model.NoteKey]</p>
   }
+  @if (Model.FilePath is not null)
+  {
+    <p class="code-example__links">
+      @if (Model.OpensInBrowser)
+      {
+        <a href="@Model.FilePath">@Text["SeeLive"]</a>
+      }
+      <a href="@Model.FilePath" download="@Model.Title">@Text["Download", Model.Title]</a>
+    </p>
+  }
   <pre tabindex="0"><code id="@(Model.Identifier)-code">@Model.Code</code></pre>
 </div>

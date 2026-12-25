@@ -1,0 +1,21 @@
+@page "/stories/{storySlug?}/"
+@model VirtualEconomyIndex.Web.Pages.Stories.StoriesModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.ItemGraphTile
+<vc:stage content="@Model.Stage" />
+@foreach (var (heading, tiles) in new (string, IReadOnlyList<ItemGraphTileContent>)[] { ("NextHeading", Model.NextItems), ("OtherHeading", Model.OtherStories) })
+{
+  @if (tiles.Count > 0)
+  {
+    <section class="page-section">
+      <h2>@Model.Text[heading]</h2>
+      <ul class="editorial-tiles">
+        @foreach (var tile in tiles)
+        {
+          <li><vc:item-graph-tile content="@tile" /></li>
+        }
+      </ul>
+    </section>
+  }
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

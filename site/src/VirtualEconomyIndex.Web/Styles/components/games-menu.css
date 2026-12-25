@@ -1,6 +1,6 @@
 /*
-  GamesMenu (design document section 4.6): the menu of games in the header. Closed it names the game of the page, with the other games
-  peeking out behind it; open it shows an icon for every game.
+  GamesMenu (design document section 4.6): the one menu of the header. Closed it names the game of the page; open it shows a picture for
+  every game and the pages that have no word in the bar.
 */
 
 /* A real picture of the game on a tile in its light. */
@@ -41,197 +41,178 @@
 .games-menu__trigger {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 48px;
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  gap: 7px;
+  height: 44px;
+  font-size: min(1.25rem, 4.75vw);
+  font-weight: 650;
+  letter-spacing: -0.025em;
   white-space: nowrap;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
 
-.games-menu__trigger::-webkit-details-marker {
-  display: none;
-}
+  & span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
-.games-menu__trigger > .icon {
-  flex: none;
-  transition: rotate var(--duration-fast) var(--ease-standard);
-}
+  & .icon {
+    flex: none;
+    transition: rotate var(--duration-fast) var(--ease-standard);
+  }
 
-.games-menu[open] .games-menu__trigger > .icon {
-  rotate: 180deg;
-}
-
-.games-menu__current {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.games-menu__others {
-  display: flex;
-}
-
-.games-menu__others .game-icon {
-  width: 28px;
-  height: 28px;
-  margin-inline-start: -9px;
-  box-shadow: 0 0 0 2.5px var(--color-canvas);
-  transition: margin 0.3s;
-}
-
-.games-menu__others .game-icon:first-child {
-  margin-inline-start: 0;
-}
-
-.games-menu__trigger:hover .game-icon + .game-icon {
-  margin-inline-start: -4px;
-}
-
-.games-menu__count {
-  display: none;
-  color: var(--color-ink-secondary);
-  font-size: var(--text-data);
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.games-menu__panel {
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline: 0;
-  box-sizing: border-box;
-  max-height: calc(100dvh - 60px);
-  padding: 14px 14px 24px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--color-canvas);
-  box-shadow: var(--shadow-overlay);
+  .games-menu[open] & .icon {
+    rotate: 180deg;
+  }
 }
 
 .games-menu__all {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px 6px;
-  max-width: var(--container-page);
-  margin: 0 auto;
+  gap: 14px 12px;
+  margin: 0;
   padding: 0;
   list-style: none;
+
+  & a {
+    display: block;
+    font-size: 0.78125rem;
+    font-weight: 550;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* Each tile is a small stage in the light of its game. */
+  & .game-icon {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 0.9;
+    margin-block-end: 6px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 50% 42%, oklch(0.72 0.15 var(--light-hue)), oklch(0.42 0.13 var(--light-hue)) 78%);
+  }
+
+  & .item-image {
+    width: 76%;
+    height: 76%;
+    filter: drop-shadow(0 7px 9px rgb(0 0 0 / 0.35));
+    transition: scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  & a:hover .item-image {
+    scale: 1.07;
+  }
+
+  /* The grey behind these pictures takes the colour of the tile. */
+  & .game-icon--filled .item-image {
+    width: 100%;
+    height: 100%;
+    filter: none;
+    mix-blend-mode: hard-light;
+  }
+
+  & [aria-current] .game-icon {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
 }
 
-.games-menu__all a {
+.games-menu__pages {
   display: grid;
-  justify-items: center;
-  gap: 7px;
-  font-size: var(--text-caption);
-  font-weight: 600;
-  line-height: 1.15;
-  text-align: center;
-}
-
-.games-menu__all .game-icon {
-  width: 60px;
-  height: 60px;
-  transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
-}
-
-.games-menu__all a:hover .game-icon {
-  scale: 1.1;
-}
-
-.games-menu__all [aria-current] .game-icon {
-  box-shadow: 0 0 0 3px var(--color-canvas), 0 0 0 5.5px #fff;
-}
-
-.site-header .games-menu__home {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
   margin-block-start: 16px;
-  color: var(--color-ink-secondary);
-  font-weight: 600;
-}
+  padding-block-start: 8px;
+  border-block-start: var(--border-width) solid var(--color-border);
 
-@media (width < 64rem) {
-  /* The page behind the open menu stays where it is, and the bar at the foot stands under it. */
-  html:has(.site-header .games-menu[open]) {
-    overflow: hidden;
+  & a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 1.0625rem;
+    font-weight: 550;
+    letter-spacing: -0.015em;
   }
 
-  .games-menu__panel {
-    height: calc(100dvh - 60px);
+  & a:is(:hover, [aria-current]) {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
   }
 
-  html:has(.site-header .games-menu[open]) .foot-bar {
+  /* The foot of the window has it. */
+  & .games-menu__home {
     display: none;
   }
 }
 
-@media (width < 30rem) {
-  .games-menu__trigger {
-    gap: 6px;
-    font-size: 0.9375rem;
+@media (width >= 44rem) {
+  .games-menu__all {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
-
-  .games-menu__trigger > .game-icon {
-    width: 32px;
-    height: 32px;
-  }
-}
-
-/* The word "More": lines at the foot of a phone, an arrow in the bar at the top. */
-.foot-bar .more-links__arrow,
-.site-header .more-links__sign {
-  display: none;
-}
-
-.more-links__arrow {
-  margin-inline-start: 4px;
-  transition: rotate var(--duration-fast) var(--ease-standard);
-}
-
-.more-links[open] .more-links__arrow {
-  rotate: 180deg;
 }
 
 @media (width >= 64rem) {
-  .games-menu {
-    flex: none;
+  .games-menu__trigger {
+    font-size: 1.3125rem;
   }
 
   .games-menu__panel {
-    max-height: calc(100dvh - 64px);
-    padding: 26px 4vw 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(40px, 6vw, 104px);
   }
 
   .games-menu__all {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: 22px 6px;
+    gap: 24px 12px;
+
+    & a {
+      font-size: 0.8125rem;
+    }
+
+    & .game-icon {
+      aspect-ratio: 1;
+      margin-block-end: 10px;
+      border-radius: 18px;
+    }
   }
 
-  .games-menu__all a {
-    font-size: var(--text-data);
-  }
+  .games-menu__pages {
+    display: block;
+    min-width: 150px;
+    margin: 0;
+    padding: 0;
+    border: 0;
 
-  .games-menu__all .game-icon {
-    width: 72px;
-    height: 72px;
+    & a {
+      min-height: 40px;
+    }
+
+    & .games-menu__home {
+      display: flex;
+    }
   }
 }
 
-/* The other games peek out only where there is room for all of them. */
-@media (width < 85rem) {
-  .games-menu__others {
-    display: none;
+@media (width >= 80rem) {
+  .games-menu__all {
+    gap: 26px 16px;
+
+    & a {
+      font-size: 0.9375rem;
+    }
+  }
+
+  .games-menu__pages {
+    min-width: 210px;
   }
 }
 
-@media (width >= 100rem) {
-  .games-menu__count {
-    display: inline;
+/* Outside a game the name of the site stands before it. */
+@media (width >= 80rem) {
+  .site-header:not(.site-header--game) .games-menu__trigger {
+    margin-inline-start: 12px;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: -0.011em;
   }
 }

@@ -213,6 +213,21 @@
   background: var(--game-mark-right);
 }
 
+@media (max-aspect-ratio: 1/1) {
+  .price-game__result:has(.trade-offer__winnings) h2 {
+    font-size: 4rem;
+  }
+
+  .price-game__result .trade-offer__winnings {
+    margin-block: -2px 14px;
+    padding-block: 5px;
+  }
+
+  .price-game__result:has(.trade-offer__winnings) .price-game__tomorrow {
+    height: 22.75rem;
+  }
+}
+
 .price-game__score .trade-offer__winnings--lost {
   background: var(--game-mark-wrong);
 }
@@ -225,7 +240,7 @@
 
   .trade-offer__side.price-game__panel,
   .trade-offer__side + .trade-offer__side.price-game__panel {
-    padding: 84px 56px var(--choices);
+    padding: calc(84px + var(--header-room, 0px)) 56px var(--choices);
   }
 
   .trade-offer__items {
@@ -286,7 +301,7 @@
 
   .trade-offer__side.price-game__panel,
   .trade-offer__side + .trade-offer__side.price-game__panel {
-    padding: 34px 32px var(--choices);
+    padding: calc(34px + var(--header-room, 0px)) 32px var(--choices);
   }
 
   .trade-offer__title {

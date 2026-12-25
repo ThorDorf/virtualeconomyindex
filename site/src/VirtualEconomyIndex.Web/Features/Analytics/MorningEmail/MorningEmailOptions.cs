@@ -9,6 +9,10 @@ public sealed class MorningEmailOptions
 
     public TimeOnly SendAtUtc { get; set; }
 
+    /// <summary>For so long a second press on the send button sends nothing.</summary>
+    [Range(1, 1440)]
+    public int RepeatAfterMinutes { get; set; }
+
     /// <summary>The most rows of one list.</summary>
     [Range(1, 100)]
     public int Rows { get; set; }

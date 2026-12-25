@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Endpoints/Description/openapi.json" LogicalName="openapi.json" />
+    <EmbeddedResource Include="Endpoints/Description/apis.json" LogicalName="apis.json" />
   </ItemGroup>
 
   <ItemGroup>

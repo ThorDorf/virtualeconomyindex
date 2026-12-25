@@ -52,7 +52,7 @@
         "MinimumLiquidityScore": 0,
         "MinimumTradedDays": 25,
         "MinimumDailyTradedValue": 250000,
-        "SteadyPrices": { "RecentHours": 12, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+        "SteadyPrices": { "RecentHours": 12, "HoursAroundDayStart": 6, "DaysBeforeDayStart": 3, "DaysAroundOlderStarts": 1 }
       }
     }
   },

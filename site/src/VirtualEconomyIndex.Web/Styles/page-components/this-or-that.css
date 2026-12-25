@@ -117,6 +117,23 @@ a.this-or-that__question:hover {
   display: none;
 }
 
+/* What sold more turns green, the wrong choice red. */
+.this-or-that__pair--taken .this-or-that__panel--more::before,
+.this-or-that:not(.one-price-is-a-lie) .price-game__panel.this-or-that__panel--yours:not(.this-or-that__panel--more)::after {
+  opacity: 1;
+}
+
+.this-or-that__more {
+  margin-block: 8px 6px;
+  padding: 6px 18px;
+  border-radius: var(--radius-full);
+  background: var(--game-mark-right);
+  font-size: clamp(1.125rem, 1.8vw, 1.625rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  animation: price-game-pop 360ms 500ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
 .this-or-that__pair--taken .price-game__name {
   font-size: clamp(1.125rem, 2vw, 1.75rem);
 }
@@ -145,7 +162,7 @@ a.this-or-that__question:hover {
 
 .this-or-that__pair--taken .this-or-that__tags {
   position: absolute;
-  inset: 14px auto auto 14px;
+  inset: 14px 14px auto;
   display: grid;
   justify-items: start;
   gap: 6px;
@@ -196,7 +213,7 @@ a.this-or-that__question:hover {
   .this-or-that button.price-game__panel:first-of-type,
   .this-or-that button.price-game__panel:last-of-type {
     grid-template-rows: minmax(0, 1fr) auto auto auto auto;
-    padding: 88px 40px clamp(20px, 4vh, 40px);
+    padding: calc(88px + var(--header-room, 0px)) 40px clamp(20px, 4vh, 40px);
   }
 
   .this-or-that button .price-game__picture {
@@ -211,14 +228,15 @@ a.this-or-that__question:hover {
   }
 
   .this-or-that__pair--taken .this-or-that__tags {
-    inset: 84px auto auto 32px;
+    inset: calc(84px + var(--header-room, 0px)) 0 auto;
+    justify-items: center;
   }
 }
 
 /* A phone on its side. */
 @media (min-aspect-ratio: 1/1) and (max-height: 520px) {
   .this-or-that button.price-game__panel:nth-of-type(n) {
-    padding: 40px 16px 8px;
+    padding: calc(40px + var(--header-room, 0px)) 16px 8px;
   }
 
   .this-or-that .price-game__panel .price-game__name {

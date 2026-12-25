@@ -75,7 +75,7 @@ const run = (stage) => {
     if (kind === "large") {
       sale.style.setProperty("--live-size", `${Math.round(Math.min(width * 0.68, height * 0.58, 380))}px`);
     } else {
-      const size = Math.round(Math.min(120, Math.max(48, 16 * (Math.log10(price) - 1.5))) * (wide ? 1.6 : 1));
+      const size = Math.round(Math.min(120, Math.max(56, 17 * (Math.log10(price) - 1.5))) * (wide ? 1.7 : 1));
       const halfWidth = Math.max(size, wide ? 196 : 132) / 2 + 6;
       const halfHeight = size / 2 + (wide ? 44 : 36);
       spots = spots.filter((spot) => spot.end > played);
@@ -86,7 +86,7 @@ const run = (stage) => {
         if (spots.every((spot) => Math.abs(spot.x - x) > spot.halfWidth + halfWidth || Math.abs(spot.y - y) > spot.halfHeight + halfHeight)) place = { x, y };
       }
       if (!place) return false;
-      spots.push({ ...place, halfWidth, halfHeight, end: played + (wide ? 9000 : 5600) });
+      spots.push({ ...place, halfWidth, halfHeight, end: played + (wide ? 13000 : 8000) });
       sale.style.setProperty("--live-size", `${size}px`);
       sale.style.left = `${place.x}px`;
       sale.style.top = `${place.y}px`;
@@ -140,7 +140,7 @@ const run = (stage) => {
         if (!show(sale, "small")) small.push(sale);
         prepare();
         // An empty field fills quickly.
-        nextSmall = played + (spots.length < 4 ? 350 : small.pause);
+        nextSmall = played + (spots.length < (field.clientWidth >= 800 ? 9 : 5) ? 350 : small.pause);
       }
     } else if (played >= fetchAt) {
       fetchAt = played + 20000;
