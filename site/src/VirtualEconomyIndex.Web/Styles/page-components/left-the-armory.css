@@ -1,0 +1,241 @@
+/* LeftTheArmory: one item on one flat colour with its graph along the lower edge, and below it a tile for every item. */
+.left-the-armory,
+.left-the-armory-tile {
+  --armory-colour: oklch(0.86 0.085 var(--tint-hue));
+  --armory-ground: oklch(0.79 0.1 var(--tint-hue));
+}
+
+:is(.left-the-armory, .left-the-armory-tile)[data-item-tint="none"] {
+  --armory-colour: oklch(0.88 0 0);
+  --armory-ground: oklch(0.81 0 0);
+}
+
+.left-the-armory {
+  --armory-bleed: calc(50% - 50vw);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  grid-template-rows: auto auto auto minmax(8.5rem, 1fr);
+  min-height: min(52rem, calc(100svh - 10.25rem));
+  padding-block-start: calc(var(--spacing) * 2);
+  text-align: center;
+}
+
+.left-the-armory::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: var(--armory-bleed);
+  z-index: -1;
+  background: var(--armory-colour);
+}
+
+.left-the-armory .breadcrumb {
+  justify-self: start;
+  margin: 0;
+}
+
+.left-the-armory .left-the-armory__picture {
+  width: min(100%, 20rem, 38svh);
+  height: auto;
+  background: transparent;
+  object-fit: contain;
+}
+
+.left-the-armory h1 {
+  margin: 0;
+}
+
+.left-the-armory__number {
+  display: block;
+  margin: 0;
+  font-size: clamp(3.5rem, 9vw, 7rem);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.left-the-armory__sentence {
+  display: block;
+  max-width: 24rem;
+  margin: calc(var(--spacing) * 2) auto 0;
+  font-size: var(--text-lead);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.left-the-armory__name {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1.1;
+}
+
+.left-the-armory__example {
+  margin: calc(var(--spacing) * 3) 0 0;
+}
+
+.left-the-armory__links {
+  margin: calc(var(--spacing) * 6) 0 0;
+}
+
+.left-the-armory__graph {
+  position: relative;
+  align-self: stretch;
+  justify-self: stretch;
+  margin-inline: var(--armory-bleed);
+  margin-block-start: calc(var(--spacing) * 16);
+}
+
+.left-the-armory__graph svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.left-the-armory__plot polygon,
+.left-the-armory-tile polygon {
+  fill: var(--armory-ground);
+}
+
+:is(.left-the-armory__plot, .left-the-armory-tile) polyline {
+  fill: none;
+  stroke: #17171a;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+:is(.left-the-armory__marks, .left-the-armory-tile) line {
+  stroke: #17171a;
+  stroke-dasharray: 2 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.left-the-armory__marks :is(circle, text) {
+  fill: #17171a;
+}
+
+.left-the-armory__marks text {
+  font-size: var(--text-data);
+}
+
+.left-the-armory__marks .left-the-armory__price {
+  font-size: var(--text-lead);
+  font-weight: 700;
+}
+
+.left-the-armory__marks .left-the-armory__end {
+  text-anchor: end;
+}
+
+.left-the-armory-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: calc(var(--spacing) * 5);
+  margin: calc(var(--spacing) * 8) 0 0;
+}
+
+.left-the-armory-steps dd {
+  margin: 0;
+  font-size: var(--text-heading-1);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.left-the-armory-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 30%), 1fr));
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.left-the-armory-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block-start: calc(var(--spacing) * 3);
+  background: var(--armory-colour);
+  color: #17171a;
+  text-align: center;
+}
+
+.left-the-armory-tile .item-image {
+  width: min(100%, 8rem);
+  height: auto;
+  background: transparent;
+}
+
+.left-the-armory-tile a {
+  display: grid;
+  min-height: 2.6em;
+  align-items: center;
+  padding-inline: calc(var(--spacing) * 1);
+  color: inherit;
+  font-size: var(--text-data);
+  line-height: 1.3;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* The whole tile is the link. */
+.left-the-armory-tile a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.left-the-armory-tile small {
+  line-height: 1.35;
+  white-space: normal;
+  padding-inline: calc(var(--spacing) * 2);
+}
+
+.left-the-armory-tile strong {
+  font-size: var(--text-heading-2);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.left-the-armory-tile svg {
+  width: 100%;
+  height: 3.5rem;
+  margin-block-start: auto;
+  padding-block-start: calc(var(--spacing) * 2);
+  box-sizing: content-box;
+}
+
+.left-the-armory-source {
+  margin-block-start: calc(var(--spacing) * 8);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+@media (width >= 64rem) {
+  .left-the-armory {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto minmax(14rem, 1fr);
+    align-items: center;
+    min-height: min(52rem, calc(100svh - 6.75rem));
+  }
+
+  .left-the-armory > :is(.breadcrumb, .left-the-armory__graph) {
+    grid-column: 1 / -1;
+  }
+
+  .left-the-armory .left-the-armory__picture {
+    width: min(100%, 32rem);
+  }
+
+  .left-the-armory__sentence {
+    font-size: var(--text-heading-2);
+  }
+}
