@@ -1,8 +1,6 @@
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
-using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
-using VirtualEconomyIndex.Web.Pages.EditorialSupport;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 
 namespace VirtualEconomyIndex.Web.Pages.Glossary.Wears;
