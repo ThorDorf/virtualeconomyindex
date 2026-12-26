@@ -18,6 +18,8 @@ for (const section of document.querySelectorAll('[data-enhance="currency-exchang
       const image = side.querySelector("img");
       // The two grounds never have the same colour.
       side.dataset.itemTint = select === want && tint === chosen(have).tint && tint !== "none" ? (Number(tint) + 6) % 12 : tint;
+      // Without a picture of its own a currency must not keep that of the one before.
+      if (image) image.style.visibility = picture ? "" : "hidden";
       if (image && picture && image.getAttribute("src") !== picture) {
         image.removeAttribute("srcset");
         image.src = picture;
