@@ -1,5 +1,4 @@
 using VirtualEconomyIndex.Web.Pages.Games.CurrencyExchange;
-using Xunit;
 
 namespace VirtualEconomyIndex.Web.Tests.Pages.Games.CurrencyExchange;
 
