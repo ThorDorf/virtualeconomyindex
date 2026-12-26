@@ -47,7 +47,7 @@
       "eve": { "Version": 1 }
     },
     "SalePrices": {
-      "eve": { "OffersCountUpToTimesSales": 1.5, "SaleDays": 8 }
+      "eve": { "OffersCountUpToTimesSales": 1.5, "SaleDays": 8, "MinimumSaleDays": 7, "OldestSaleDays": 30 }
     },
     "ChangeRules": {
       "eve": { "MinimumTradedDays": 20, "MinimumMarketplaces": 1, "MaximumChangePercent": 200 }

@@ -40,6 +40,21 @@ public sealed class SalePriceTests
     public void One_absurd_sale_does_not_move_the_median() =>
         Assert.Equal(105m, SalePrice.Median([110m, 1m, 100m, 999_999_999m]));
 
+    [Fact]
+    public void Two_cheap_sales_are_not_the_price_of_an_item_that_is_seldom_sold()
+    {
+        // Blood Gamma M in EVE Online on 26 December 2026.
+        var today = new DateOnly(2026, 12, 26);
+        (DateOnly, decimal)[] sales =
+        [
+            (new(2026, 12, 24), 85_400m), (new(2026, 12, 23), 85_400m), (new(2026, 12, 22), 4_830_000m), (new(2026, 12, 16), 3_510_000m),
+            (new(2026, 12, 11), 4_650_000m), (new(2026, 12, 10), 4_650_000m), (new(2026, 12, 8), 4_650_000m), (new(2026, 12, 5), 3_760_000m),
+        ];
+
+        Assert.Equal(4_650_000m, SalePrice.Median(SalePrice.OfDays(sales, new() { SaleDays = 8, MinimumSaleDays = 7, OldestSaleDays = 30 }, today)));
+        Assert.Equal(3, SalePrice.OfDays(sales, new() { SaleDays = 8 }, today).Count);
+    }
+
     private static ReferencePriceRow Offered(decimal? price) =>
         new(7, price, price, price, 1, 1, null, 1, price ?? 0m, new DateTime(2026, 12, 24, 9, 0, 0, DateTimeKind.Utc));
 }

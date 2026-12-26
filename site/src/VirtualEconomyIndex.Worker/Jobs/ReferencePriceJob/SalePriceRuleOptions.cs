@@ -15,4 +15,15 @@ public sealed class SalePriceRuleOptions
     /// <summary>The days whose imported sales count, for an item without a median of its latest sales from the marketplaces themselves.</summary>
     [Range(1, 90)]
     public int SaleDays { get; set; } = 14;
+
+    /// <summary>
+    /// With imported sales on fewer days than this, older days count too, the newest first: one cheap sale is not the price of an item
+    /// that is sold once a week.
+    /// </summary>
+    [Range(1, 90)]
+    public int MinimumSaleDays { get; set; } = 1;
+
+    /// <summary>How far back <see cref="MinimumSaleDays"/> may reach. At or below <see cref="SaleDays"/> it reaches no further than those.</summary>
+    [Range(0, 90)]
+    public int OldestSaleDays { get; set; }
 }

@@ -178,7 +178,7 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         """;
 
     private const string ImportedSalesStatement = """
-        SELECT sale.variant_identifier, game.slug, sale.price_amount
+        SELECT sale.variant_identifier, game.slug, sale.price_amount, sale.price_date
         FROM games AS game
         INNER JOIN JSON_TABLE(@saleDays, '$[*]' COLUMNS (slug VARCHAR(100) PATH '$[0]', since DATE PATH '$[1]')) AS rule ON rule.slug = game.slug
         STRAIGHT_JOIN item_variants AS variant ON variant.game_identifier = game.identifier
@@ -449,13 +449,37 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
         command.Parameters.AddWithValue("@oldestSeenAtUtc", oldestSeenAtUtc);
         command.Parameters.AddWithValue("@gameSlugs", string.Join(',', rules.Keys));
-        command.Parameters.AddWithValue("@saleDays", JsonSerializer.Serialize(rules.Select(rule => new object[] { rule.Key, today.AddDays(-rule.Value.SaleDays) })));
+        command.Parameters.AddWithValue("@saleDays", JsonSerializer.Serialize(rules.Select(rule => new object[] { rule.Key, today.AddDays(-Math.Max(rule.Value.SaleDays, rule.Value.OldestSaleDays)) })));
 
         var sales = new Dictionary<int, SalePrice>();
-        await ReadMediansAsync(command, sales, cancellationToken).ConfigureAwait(false);
+        await ReadImportedSalesAsync(command, sales, rules, today, cancellationToken).ConfigureAwait(false);
         command.CommandText = LatestSalesStatement;
         await ReadMediansAsync(command, sales, cancellationToken).ConfigureAwait(false);
         return sales;
+    }
+
+    private static async Task ReadImportedSalesAsync(
+        MySqlCommand command,
+        Dictionary<int, SalePrice> sales,
+        Dictionary<string, SalePriceRuleOptions> rules,
+        DateOnly today,
+        CancellationToken cancellationToken)
+    {
+        var rows = new List<(int Variant, string GameSlug, decimal Price, DateOnly Day)>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            rows.Add((reader.GetInt32(0), reader.GetString(1), reader.GetDecimal(2), DateOnly.FromDateTime(reader.GetDateTime(3))));
+        }
+
+        foreach (var variant in rows.GroupBy(row => (row.Variant, row.GameSlug)))
+        {
+            var prices = SalePrice.OfDays(variant.Select(row => (row.Day, row.Price)), rules[variant.Key.GameSlug], today);
+            if (prices.Count > 0)
+            {
+                sales[variant.Key.Variant] = new SalePrice(variant.Key.GameSlug, SalePrice.Median(prices));
+            }
+        }
     }
 
     private static async Task ReadMediansAsync(MySqlCommand command, Dictionary<int, SalePrice> sales, CancellationToken cancellationToken)
