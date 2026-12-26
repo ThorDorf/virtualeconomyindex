@@ -25,6 +25,10 @@
       </nav>
       <h1><span class="owner-visitors__number">@report.Visits.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</span> @composer.Heading(report, Model.Period)</h1>
       <p>@composer.Trend(report, Model.Period)</p>
+      @if (composer.PageListNote(report) is { } pageListNote)
+      {
+        <p>@pageListNote</p>
+      }
     </div>
     <figure class="owner-days">
       <ol aria-label="@Text["GraphLabel", Model.Days.Count]">

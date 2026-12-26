@@ -31,6 +31,7 @@
   <data name="CanEarn" xml:space="preserve"><value>can earn us money</value></data>
   <data name="CannotEarn" xml:space="preserve"><value>earns nothing: no referral code</value></data>
   <data name="SomeCanEarn" xml:space="preserve"><value>{0} can earn us money</value></data>
+  <data name="PageList" xml:space="preserve"><value>{0} more are not in this number. They named no source and were spread over {1} different pages, which is how a program reads a site. A few may be people.</value></data>
   <data name="LeftOut" xml:space="preserve"><value>Left out: {0} visits by programs and {1} by ourselves.</value></data>
-  <data name="Footer" xml:space="preserve"><value>Nobody is followed, so someone who comes back is a new visit, and a program that behaves exactly like a browser still counts. A day starts at 01:00 Danish winter time.</value></data>
+  <data name="Footer" xml:space="preserve"><value>Nobody is followed, so someone who comes back is a new visit, and a program that behaves exactly like a browser can still count. A day starts at 01:00 Danish winter time.</value></data>
 </root>

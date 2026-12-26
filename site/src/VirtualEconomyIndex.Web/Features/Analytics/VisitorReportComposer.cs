@@ -32,7 +32,7 @@ public sealed class VisitorReportComposer(
             sources.Count == 0 ? $"{number} {heading}" : text["SubjectWithSource", number, heading, sources[0].Name, sources[0].Value].Value,
             number,
             heading,
-            Trend(report, period),
+            PageListNote(report) is { } note ? Trend(report, period) + " " + note : Trend(report, period),
             sections,
             LeftOut(report) + " " + text["Footer"].Value,
             UrlOf(VirtualEconomyIndex.Web.Pages.Owner.Visitors.IndexModel.PagePath));
@@ -71,6 +71,13 @@ public sealed class VisitorReportComposer(
         var percent = Math.Round(100.0 * (report.Visits - before) / before);
         var direction = percent > 0 ? "Up" : percent < 0 ? "Down" : "Same";
         return text[$"Trend.{direction}", Math.Abs(percent).ToString("N0", CultureInfo.InvariantCulture), text["Before." + period, Number(before)].Value].Value;
+    }
+
+    /// <summary>The visits that look like a program reading page after page, which are not in the number; null when there are none.</summary>
+    public string? PageListNote(VisitorReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        return report.PageListVisits == 0 ? null : text["PageList", Number(report.PageListVisits), Number(report.PageListPages)].Value;
     }
 
     public IReadOnlyList<VisitorReportLine> Sources(VisitorReport report)

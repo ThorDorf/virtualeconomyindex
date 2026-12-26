@@ -9,8 +9,8 @@ public sealed class VisitorReportReader(MySqlDataSource dataSource, VisitedPageN
     private const string CountStatement =
         "SELECT source_key, CAST(SUM(visit_count) AS SIGNED) FROM visit_counters WHERE visit_date BETWEEN @firstDay AND @lastDay GROUP BY source_key";
 
-    private const string VisitsStatement =
-        "SELECT CAST(COALESCE(SUM(visit_count), 0) AS SIGNED) FROM visit_counters WHERE visit_date BETWEEN @firstDay AND @lastDay AND source_key = @sourceKey";
+    private const string LandingStatement =
+        "SELECT visit_date, source_key, visit_count FROM visit_counters WHERE visit_date BETWEEN @firstDay AND @lastDay AND source_key LIKE '" + VisitCounterKeys.LandedPrefix + "%'";
 
     private const string ClickStatement =
         "SELECT m.name, COUNT(*), CAST(COALESCE(SUM(c.is_affiliate_link), 0) AS SIGNED) FROM affiliate_clicks c JOIN marketplaces m ON m.identifier = c.marketplace_identifier "
@@ -37,9 +37,9 @@ public sealed class VisitorReportReader(MySqlDataSource dataSource, VisitedPageN
 
         var dayCount = lastDay.DayNumber - firstDay.DayNumber + 1;
         var firstDayBefore = firstDay.AddDays(-dayCount);
-        await using var before = CreateCommand(connection, VisitsStatement, firstDayBefore, firstDay.AddDays(-1));
-        before.Parameters.AddWithValue("@sourceKey", VisitCounterKeys.Entries);
-        long? visitsBefore = firstDayBefore < options.Value.ComparableFrom ? null : await CountAsync(before, cancellationToken);
+        long? visitsBefore = firstDayBefore < options.Value.ComparableFrom
+            ? null
+            : (await ReadDaysAsync(connection, firstDayBefore, firstDay.AddDays(-1), cancellationToken)).Sum(day => day.Visits);
         var clicks = new List<MarketplaceClicks>();
         await using (var command = CreateCommand(connection, ClickStatement, firstDay, lastDay))
         await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
@@ -53,7 +53,16 @@ public sealed class VisitorReportReader(MySqlDataSource dataSource, VisitedPageN
         await using var accounts = CreateCommand(connection, AccountStatement, firstDay, lastDay);
         var accountCount = await CountAsync(accounts, cancellationToken);
 
-        List<VisitorLanding> landings = [.. counts.Where(count => count.Key.StartsWith(VisitCounterKeys.LandedPrefix, StringComparison.Ordinal)).Select(ReadLanding)];
+        // Day by day, because a program that reads page after page shows in one day and fades in a week.
+        var landingsOfDays = await ReadLandingsAsync(connection, firstDay, lastDay, cancellationToken);
+        List<VisitorLanding> pageListVisits = [.. landingsOfDays.Values.SelectMany(day => PageListReading.Find(day, options.Value))];
+        var pageListCount = pageListVisits.Sum(landing => landing.Count);
+        List<VisitorLanding> landings =
+        [
+            .. landingsOfDays.Values.SelectMany(day => day.Except(PageListReading.Find(day, options.Value)))
+                .GroupBy(landing => (landing.Source, landing.Path))
+                .Select(landing => new VisitorLanding(landing.Key.Source, landing.Key.Path, landing.Sum(visited => visited.Count))),
+        ];
         List<VisitedPage> nextPages =
         [
             .. counts
@@ -62,15 +71,17 @@ public sealed class VisitorReportReader(MySqlDataSource dataSource, VisitedPageN
         ];
         var pageNames = await pageNamer.NameAsync(landings.Select(landing => landing.Path).Concat(nextPages.Select(page => page.Path)), cancellationToken);
         return new VisitorReport(
-            counts.GetValueOrDefault(VisitCounterKeys.Entries),
+            counts.GetValueOrDefault(VisitCounterKeys.Entries) - pageListCount,
             visitsBefore,
-            counts.GetValueOrDefault(VisitCounterKeys.Pages),
+            counts.GetValueOrDefault(VisitCounterKeys.Pages) - pageListCount,
             counts.GetValueOrDefault(VisitCounterKeys.LeftOutPrograms),
             Enum.GetValues<ProgramReason>()
                 .Select(reason => (Reason: reason, Count: counts.GetValueOrDefault(VisitCounterKeys.LeftOutProgramsBy(reason))))
                 .Where(reason => reason.Count > 0)
                 .ToDictionary(reason => reason.Reason, reason => reason.Count),
             counts.GetValueOrDefault(VisitCounterKeys.LeftOutOwn),
+            pageListCount,
+            pageListVisits.Select(landing => landing.Path).Distinct(StringComparer.Ordinal).Count(),
             landings,
             nextPages,
             counts.GetValueOrDefault(VisitCounterKeys.GamesStarted),
@@ -84,6 +95,12 @@ public sealed class VisitorReportReader(MySqlDataSource dataSource, VisitedPageN
     public async Task<IReadOnlyList<VisitDay>> ReadDaysAsync(DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        return await ReadDaysAsync(connection, firstDay, lastDay, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<VisitDay>> ReadDaysAsync(MySqlConnection connection, DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken)
+    {
+        var landingsOfDays = await ReadLandingsAsync(connection, firstDay, lastDay, cancellationToken);
         await using var command = CreateCommand(connection, DayStatement, firstDay, lastDay);
         command.Parameters.AddWithValue("@sourceKey", VisitCounterKeys.Entries);
         var visits = new Dictionary<DateOnly, long>();
@@ -93,14 +110,35 @@ public sealed class VisitorReportReader(MySqlDataSource dataSource, VisitedPageN
             visits[DateOnly.FromDateTime(reader.GetDateTime(0))] = reader.GetInt64(1);
         }
 
-        return [.. Enumerable.Range(0, lastDay.DayNumber - firstDay.DayNumber + 1).Select(firstDay.AddDays).Select(day => new VisitDay(day, visits.GetValueOrDefault(day)))];
+        return [.. Enumerable.Range(0, lastDay.DayNumber - firstDay.DayNumber + 1).Select(firstDay.AddDays).Select(day => new VisitDay(day, visits.GetValueOrDefault(day) - PageListCount(day)))];
+
+        long PageListCount(DateOnly day) => landingsOfDays.TryGetValue(day, out var landings) ? PageListReading.Find(landings, options.Value).Sum(landing => landing.Count) : 0;
     }
 
-    private static VisitorLanding ReadLanding(KeyValuePair<string, long> count)
+    private static async Task<Dictionary<DateOnly, List<VisitorLanding>>> ReadLandingsAsync(MySqlConnection connection, DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken)
     {
-        var value = count.Key[VisitCounterKeys.LandedPrefix.Length..];
+        var landingsOfDays = new Dictionary<DateOnly, List<VisitorLanding>>();
+        await using var command = CreateCommand(connection, LandingStatement, firstDay, lastDay);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var day = DateOnly.FromDateTime(reader.GetDateTime(0));
+            if (!landingsOfDays.TryGetValue(day, out var landings))
+            {
+                landingsOfDays[day] = landings = [];
+            }
+
+            landings.Add(ReadLanding(reader.GetString(1), reader.GetInt64(2)));
+        }
+
+        return landingsOfDays;
+    }
+
+    private static VisitorLanding ReadLanding(string key, long count)
+    {
+        var value = key[VisitCounterKeys.LandedPrefix.Length..];
         var separator = value.IndexOf(VisitCounterKeys.SourceSeparator, StringComparison.Ordinal);
-        return new VisitorLanding(value[..separator], value[(separator + 1)..], count.Value);
+        return new VisitorLanding(value[..separator], value[(separator + 1)..], count);
     }
 
     private static MySqlCommand CreateCommand(MySqlConnection connection, string statement, DateOnly firstDay, DateOnly lastDay)

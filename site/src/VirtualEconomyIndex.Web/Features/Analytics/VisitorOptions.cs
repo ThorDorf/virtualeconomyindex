@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Options;
 
 namespace VirtualEconomyIndex.Web.Features.Analytics;
 
@@ -24,6 +25,10 @@ public sealed class VisitorOptions
     /// <summary>The days in the graph of <c>/owner/visitors/</c>.</summary>
     [Range(7, 60)]
     public int GraphDays { get; set; }
+
+    [Required]
+    [ValidateObjectMembers]
+    public PageListReadingOptions PageListReading { get; set; } = new();
 
     public List<VisitSourceOptions> Sources { get; set; } = [];
 }

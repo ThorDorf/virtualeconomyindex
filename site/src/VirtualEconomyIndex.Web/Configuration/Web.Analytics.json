@@ -24,6 +24,10 @@
       ],
       "ComparableFrom": "2026-12-25",
       "GraphDays": 14,
+      "PageListReading": {
+        "MinimumPages": 30,
+        "MaximumVisitsPerPage": 4
+      },
       "NoAddressSource": "Typed, bookmarked or from an app",
       "HiddenAddressSource": "A site that hides its address",
       "Sources": [

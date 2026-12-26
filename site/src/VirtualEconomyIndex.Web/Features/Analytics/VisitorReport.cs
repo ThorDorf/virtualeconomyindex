@@ -7,6 +7,8 @@ namespace VirtualEconomyIndex.Web.Features.Analytics;
 /// <param name="ProgramVisits">Visits left out because a program made them.</param>
 /// <param name="ProgramReasons">Those visits by what gave the program away.</param>
 /// <param name="OwnVisits">Visits left out because we made them.</param>
+/// <param name="PageListVisits">Visits left out because together they look like a program reading page after page (<see cref="PageListReading"/>).</param>
+/// <param name="PageListPages">The different pages those visits opened.</param>
 /// <param name="Landings">The visits by source and first page.</param>
 /// <param name="NextPages">The pages opened from another page of the site.</param>
 /// <param name="GamesStarted">Price games in which a first answer was given.</param>
@@ -21,6 +23,8 @@ public sealed record VisitorReport(
     long ProgramVisits,
     IReadOnlyDictionary<ProgramReason, long> ProgramReasons,
     long OwnVisits,
+    long PageListVisits,
+    int PageListPages,
     IReadOnlyList<VisitorLanding> Landings,
     IReadOnlyList<VisitedPage> NextPages,
     long GamesStarted,
