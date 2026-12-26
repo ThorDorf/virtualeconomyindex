@@ -1,14 +1,14 @@
 ---
 title: "Covert"  # H1 of the page, 30 to 60 characters
 slug: "covert"  # lowercase, hyphenated, equals the file name, never changes after publication
-description: "Covert is the top grade of ordinary weapon skins, shown in red. Learn its published drop chance from weapon cases and why trade-up contracts exclude it."  # 120 to 155 characters
+description: "Covert is the top grade of ordinary weapon skins, shown in red. Learn its published drop chance from weapon cases and how five of them become a knife."  # 120 to 155 characters
 type: glossary
 status: published
 game: cs2
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-26
 machine-assisted: true
 term: "Covert"
 short-definition: "Covert is the top grade of ordinary weapon skins, shown in red, which weapon cases drop at published odds of 0.64 percent per opening."
@@ -33,7 +33,7 @@ Covert is the top grade of ordinary weapon skins, shown in red, which weapon cas
 
 Covert is the highest rarity grade of ordinary weapon skins in Counter-Strike 2. It sits one grade above Classified and is shown in red. Of all the grades that weapon cases drop, Covert is among the rarest, and its published chance of 0.64 percent per opening is far below the chance of Mil-Spec or Restricted. The rare special item tier, which covers knives and gloves, has its own lower published chance of 0.26 percent.
 
-Covert skins cannot start a trade-up contract on the site. The calculator accepts only inputs below Covert, because a contract built from Covert skins would produce knives or gloves, which follow different rules. A Covert skin can still be bought and sold on a marketplace like any other item, and its price comes from marketplace listings.
+Since 22 October 2025, five Covert skins from weapon cases can be traded up to one knife or one pair of gloves from the same cases. The [trade up calculator](/cs2/tools/trade-up-calculator/) shows which ones, with the chance and price of each. A Covert skin can still be bought and sold on a marketplace like any other item, and its price comes from marketplace listings.
 
 A skin with StatTrak has a separate price from the normal version, so the site lists it as a separate variant. The same Covert skin therefore has more than one price, one for each variant.
 

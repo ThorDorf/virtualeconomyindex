@@ -11,10 +11,6 @@ public sealed class TradeUpCalculatorOptions
     /// <summary>True to scale each input float within its own range before the mean is taken.</summary>
     public bool NormaliseInputFloats { get; set; }
 
-    /// <summary>The name of the rarity from which inputs are refused. Its rank differs between catalogues, its name does not.</summary>
-    [Required]
-    public string CovertRarityName { get; set; } = string.Empty;
-
     /// <summary>The rarities a visitor can take skins from, lowest first, by their names in the catalogue.</summary>
     [MinLength(1)]
     public IList<string> Rarities { get; } = [];
@@ -31,6 +27,10 @@ public sealed class TradeUpCalculatorOptions
     [Range(typeof(decimal), "0", "1000")]
     public decimal MaximumOfferedReturnPercent { get; set; } = 40m;
 
+    /// <summary>How many contracts the list of the best ones shows.</summary>
+    [Range(1, 100)]
+    public int ListedContracts { get; set; } = 12;
+
     /// <summary>A contract the page recommends by itself uses only prices from at least this many marketplaces.</summary>
     [Range(1, 20)]
     public int MinimumMarketplaces { get; set; } = 2;
@@ -43,7 +43,7 @@ public sealed class TradeUpCalculatorOptions
     [Range(1, 720)]
     public int MaximumPriceAgeHours { get; set; } = 24;
 
-    /// <summary>The contracts the page opens with when no skin pays off, ten of one skin each; the first one with a price for everything is shown.</summary>
+    /// <summary>The contracts the page opens with when no skin pays off, each full of one skin; the first one with a price for everything is shown.</summary>
     [MaxLength(ITradeUpContractQuery.MaximumReferences)]
     public IList<TradeUpExampleOptions> Examples { get; } = [];
 }

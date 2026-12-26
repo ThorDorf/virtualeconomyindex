@@ -1,0 +1,34 @@
+@model VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator.TradeUpContractList
+@using VirtualEconomyIndex.Data.Queries.Catalogue
+@using VirtualEconomyIndex.Domain.Catalogue
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@using VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator
+@inject IDisplayFormatter Formatter
+@inject Microsoft.Extensions.Localization.IStringLocalizer<TradeUpCalculatorModel> Text
+@* Each line is a contract full of one skin; a tap opens it in the calculator above. *@
+<ol class="trade-up-list">
+  @foreach (var contract in Model.Contracts)
+  {
+    var offer = contract.Offer;
+    var best = offer.Best!;
+    var gain = offer.ReturnPercent!.Value;
+    var isForKnife = offer.Skin.RarityName == ITradeUpContractQuery.CovertRarityName;
+    <li>
+      <a class="trade-up-list__line" href="@contract.Url" rel="nofollow">
+        <item-image class="trade-up-list__image" image-key="@offer.Skin.ImageSourceUrl" alt="" size="128" />
+        <span class="trade-up-list__arrow" aria-hidden="true">&rarr;</span>
+        <item-image class="trade-up-list__image" image-key="@best.ImageKey" alt="" size="128" />
+        <span class="trade-up-list__names">
+          <strong>@Text["ListedInput", offer.InputCount, ToolItemName.Shown(offer.Skin.ItemName)]</strong>
+          <span>@ExteriorFloatBands.GetLabel(offer.Skin.Exterior), @(!isForKnife ? Text["ListedBest", best.Name].Value : contract.IsForGloves ? Text["ListedGloves", contract.Results.Count].Value : string.Join(", ", contract.ResultKinds))</span>
+        </span>
+        <span class="trade-up-list__money numeric">
+          <strong class="@(gain > 0m ? "tool__value--gain" : gain < 0m ? "tool__value--loss" : null)">@Formatter.FormatChangePercent(gain)</strong>
+          <span>@Text["ListedMoney", Formatter.FormatPrice(offer.CostCents / 100m), Formatter.FormatPrice(offer.ExpectedValueCents!.Value / 100m)]</span>
+        </span>
+        <span class="trade-up-list__chance numeric">@Text["ListedChance", Formatter.FormatSharePercent(offer.ChancePercent!.Value)]</span>
+      </a>
+    </li>
+  }
+</ol>

@@ -4,9 +4,9 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Title" xml:space="preserve"><value>CS2 Trade-Up Calculator: Odds, Float and Profit</value></data>
-  <data name="Heading" xml:space="preserve"><value>CS2 trade-up calculator</value></data>
-  <data name="Description" xml:space="preserve"><value>Pick ten skins and see every possible trade-up outcome with its odds, output float and exterior, plus expected value and chance of profit.</value></data>
+  <data name="Title" xml:space="preserve"><value>CS2 Trade Up Calculator: Knife Odds, Float and Profit</value></data>
+  <data name="Heading" xml:space="preserve"><value>CS2 trade up calculator</value></data>
+  <data name="Description" xml:space="preserve"><value>Free CS2 (CSGO) trade up calculator. Put in ten skins, or five reds for a knife or gloves, and see every result with its chance, float and profit after fees.</value></data>
   <data name="FillAllRows" xml:space="preserve"><value>Enter a skin in the first row.</value></data>
   <data name="ItemMissing" xml:space="preserve"><value>Row {0}: enter a skin.</value></data>
   <data name="ItemUnusable" xml:space="preserve"><value>Row {0}: this item cannot go into a trade-up, because it has no collection, no rarity or no float.</value></data>
@@ -17,8 +17,6 @@
   </data>
   <data name="MixedRarity" xml:space="preserve"><value>All ten items must have the same rarity.</value></data>
   <data name="MixedStatTrak" xml:space="preserve"><value>Use only StatTrak or only normal items.</value></data>
-  <data name="SouvenirNotAllowed" xml:space="preserve"><value>Souvenir items cannot be traded up.</value></data>
-  <data name="CovertNotSupported" xml:space="preserve"><value>Covert items are not supported yet: the 2025 trade-up rule for knives and gloves is not confirmed.</value></data>
   <data name="NoOutcomes" xml:space="preserve"><value>{0} has no skin one rarity higher, so its items cannot be traded up.</value></data>
   <data name="ChanceLabel" xml:space="preserve"><value>Chance of profit</value></data>
   <data name="Unpriced" xml:space="preserve"><value>We have no price for {0} of the possible results, so the expected value cannot be shown.</value></data>
@@ -28,8 +26,8 @@
   <data name="ProfitLabel" xml:space="preserve"><value>Average profit</value></data>
   <data name="CostLabel" xml:space="preserve"><value>Ten skins cost</value></data>
   <data name="ExpectedValueLabel" xml:space="preserve"><value>Result is worth</value></data>
-  <data name="FeeChoiceLabel" xml:space="preserve"><value>Selling fee</value></data>
-  <data name="SlotsLabel" xml:space="preserve"><value>The ten skins of the contract</value></data>
+  <data name="FeeChoiceLabel" xml:space="preserve"><value>Sold on</value></data>
+  <data name="SlotsLabel" xml:space="preserve"><value>The skins of the contract</value></data>
   <data name="OneLess" xml:space="preserve"><value>One less {0}</value></data>
   <data name="OneMore" xml:space="preserve"><value>One more {0}</value></data>
   <data name="WearAndFloat" xml:space="preserve"><value>{0}, {1}</value></data>
@@ -39,13 +37,133 @@
   <data name="SearchLabel" xml:space="preserve"><value>Find a skin</value></data>
   <data name="Rarity" xml:space="preserve"><value>{0}</value></data>
   <data name="CardNote" xml:space="preserve"><value>{0} chance</value></data>
-  <data name="Purpose" xml:space="preserve"><value>Ten skins in, one better skin out. Tap a skin to put it in.</value></data>
+  <data name="Purpose" xml:space="preserve"><value>See what comes out, how likely it is, and if it pays.</value></data>
   <data name="StatTrak" xml:space="preserve"><value>StatTrak</value></data>
-  <data name="WithSteamFee" xml:space="preserve"><value>After the Steam fee</value></data>
-  <data name="WithoutSteamFee" xml:space="preserve"><value>Before fees</value></data>
-  <data name="PriceNote" xml:space="preserve"><value>At today's typical price across marketplaces.</value></data>
   <data name="CardsHeadingOne" xml:space="preserve"><value>You get this</value></data>
   <data name="CardsHeading" xml:space="preserve"><value>You get one of these {0}</value></data>
   <data name="Surprise" xml:space="preserve"><value>Find me a good one</value></data>
   <data name="CardAnswer" xml:space="preserve"><value>A contract that pays off, on average</value></data>
+  <data name="CostLabelKnife" xml:space="preserve">
+    <value>Five skins cost</value>
+  </data>
+  <data name="WrongInputCount" xml:space="preserve">
+    <value>A contract takes ten skins, or five Covert skins.</value>
+  </data>
+  <data name="NoKnives" xml:space="preserve">
+    <value>{0} belongs to no case with knives or gloves, so its Covert skins cannot be traded up.</value>
+  </data>
+  <data name="SteamMarket" xml:space="preserve">
+    <value>Steam</value>
+  </data>
+  <data name="WithoutFee" xml:space="preserve">
+    <value>No fee</value>
+  </data>
+  <data name="CardNoteWithFloat" xml:space="preserve">
+    <value>{0} chance, {1} {2}</value>
+  </data>
+  <data name="GainLabel" xml:space="preserve">
+    <value>Against the cost:</value>
+  </data>
+  <data name="ChoiceLabel" xml:space="preserve">
+    <value>What you want</value>
+  </data>
+  <data name="ChoiceSkin" xml:space="preserve">
+    <value>Ten skins for a better one</value>
+  </data>
+  <data name="ChoiceKnife" xml:space="preserve">
+    <value>Five reds for a knife</value>
+  </data>
+  <data name="SurpriseKnife" xml:space="preserve">
+    <value>Show another case</value>
+  </data>
+  <data name="Souvenir" xml:space="preserve">
+    <value>Souvenir</value>
+  </data>
+  <data name="ChanceOf" xml:space="preserve">
+    <value>{0} for {1}</value>
+  </data>
+  <data name="HighestFloat" xml:space="preserve">
+    <value>Same results up to {0}</value>
+  </data>
+  <data name="OwnPrice" xml:space="preserve">
+    <value>You pay</value>
+  </data>
+  <data name="BestHeading" xml:space="preserve">
+    <value>Best trade ups today</value>
+  </data>
+  <data name="BestNote" xml:space="preserve">
+    <value>Average return {0}. Only prices that several marketplaces agree on.</value>
+  </data>
+  <data name="KnifeHeading" xml:space="preserve">
+    <value>Knife and glove trade ups from every case</value>
+  </data>
+  <data name="KnifeCheapest" xml:space="preserve">
+    <value>Cheapest today: five {0} ({1}) for {2}.</value>
+  </data>
+  <data name="KnifeNonePays" xml:space="preserve">
+    <value>On average every one of them loses money {0}.</value>
+  </data>
+  <data name="KnifeSomePay" xml:space="preserve">
+    <value>Sorted by average return {0}.</value>
+  </data>
+  <data name="ListedInput" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="ListedBest" xml:space="preserve">
+    <value>at best {0}</value>
+  </data>
+  <data name="ListedMoney" xml:space="preserve">
+    <value>{0} → {1}</value>
+  </data>
+  <data name="ListedChance" xml:space="preserve">
+    <value>{0} chance of profit</value>
+  </data>
+  <data name="RulesHeading" xml:space="preserve">
+    <value>How CS2 trade ups work</value>
+  </data>
+  <data name="RuleKnife" xml:space="preserve">
+    <value>How do I trade up to a knife or gloves?</value>
+  </data>
+  <data name="RuleKnifeText" xml:space="preserve">
+    <value>Put in five Covert skins, the reds, from a case. You get one knife or one pair of gloves from that case. Reds from map collections do not work.</value>
+  </data>
+  <data name="RuleOdds" xml:space="preserve">
+    <value>What are the odds?</value>
+  </data>
+  <data name="RuleOddsText" xml:space="preserve">
+    <value>Every skin you put in gives its collection an equal share, split evenly between what can come out of it. Seven of ten skins from a collection with two results: 35% each. Valve has not published the odds; this is what players have worked out.</value>
+  </data>
+  <data name="RuleFloat" xml:space="preserve">
+    <value>How worn is the result?</value>
+  </data>
+  <data name="RuleFloatText" xml:space="preserve">
+    <value>As worn as your skins on average, each measured within its own float range and moved to the range of the result. A little less wear can lift the result to the next exterior.</value>
+  </data>
+  <data name="RuleMix" xml:space="preserve">
+    <value>Can I mix StatTrak, Souvenir and normal skins?</value>
+  </data>
+  <data name="RuleMixText" xml:space="preserve">
+    <value>StatTrak skins only go with StatTrak skins, and five StatTrak reds never give gloves. Souvenir skins go in beside normal ones since May 2026, and the result is a normal skin.</value>
+  </data>
+  <data name="RulePay" xml:space="preserve">
+    <value>Do trade ups make money?</value>
+  </data>
+  <data name="RulePayText" xml:space="preserve">
+    <value>Most lose on average, because the seller fee comes on top. Look at the average profit and the chance of profit together: one rare, expensive result can hide many losses.</value>
+  </data>
+  <data name="RuleCsgo" xml:space="preserve">
+    <value>Does it work for CSGO skins?</value>
+  </data>
+  <data name="RuleCsgoText" xml:space="preserve">
+    <value>Yes. All CSGO skins are in CS2, and a CSGO trade up works the same way. Only the knife and glove trade up is new: Valve added it on 22 October 2025.</value>
+  </data>
+  <data name="AfterFee" xml:space="preserve">
+    <value>after the {0} fee</value>
+  </data>
+  <data name="BeforeFees" xml:space="preserve">
+    <value>before any fee</value>
+  </data>
+  <data name="ListedGloves" xml:space="preserve">
+    <value>one of {0} pairs of gloves</value>
+  </data>
 </root>

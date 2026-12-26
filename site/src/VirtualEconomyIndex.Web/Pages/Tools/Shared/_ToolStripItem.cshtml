@@ -9,6 +9,10 @@
   {
     <span class="tool-strip__price numeric">@Model.PriceText</span>
   }
+  @if (Model.Gain is { } gain)
+  {
+    <span class="numeric @(gain.Direction switch { > 0 => "tool__value--gain", < 0 => "tool__value--loss", _ => null })"><span class="visually-hidden">@gain.Label</span> @gain.Value</span>
+  }
   @if (Model.Detail is not null)
   {
     <span class="numeric">@Model.Detail</span>

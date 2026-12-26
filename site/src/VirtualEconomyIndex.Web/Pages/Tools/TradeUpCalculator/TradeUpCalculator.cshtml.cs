@@ -15,6 +15,7 @@ using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
+using VirtualEconomyIndex.Web.Pages.Tools.Shared.MarketplaceFees;
 using VirtualEconomyIndex.Web.Seo;
 using ContractCalculator = VirtualEconomyIndex.Domain.Calculators.TradeUpContract.TradeUpCalculator;
 
@@ -23,7 +24,9 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator;
 /// <summary>
 /// <c>/{gameSlug}/tools/trade-up-calculator/</c> (task TLS-018). The form sends three fields per row; a contract without
 /// errors is answered with a redirect to the compact form <c>i1={item}.{variant}:{float}:{price}:{count}</c>, which is the link
-/// people share. An empty price means the reference price at the time the link is opened. A link without counts has one row per skin.
+/// people share. An empty price means the reference price at the time the link is opened;
+/// a price in the link stands visibly in its field. A link without counts has one row per skin.
+/// Five Covert skins make a contract for a knife or gloves, ten of any other rarity one for a better skin.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Tool)]
 public sealed class TradeUpCalculatorModel(
@@ -34,16 +37,23 @@ public sealed class TradeUpCalculatorModel(
     IDisplayFormatter formatter,
     IOptions<TradeUpCalculatorOptions> options,
     IOptions<SteamMarketFeeOptions> steamMarketFeeOptions,
+    IToolMarketplaceFeeProvider marketplaceFees,
     IItemPictureColour pictureColour) : ToolPageModel(context)
 {
-    public const string SteamFeeField = "steam-fee";
+    /// <summary>How earlier links said that no fee is taken off.</summary>
+    private const string SteamFeeField = "steam-fee";
     public const string StatTrakField = "stattrak";
 
     public const string RarityField = "rarity";
     public const string KindField = "kind";
     public const string StatTrakKind = "stattrak";
+    public const string SouvenirKind = "souvenir";
+    public const string NormalKind = "normal";
 
-    private const int RowCount = TradeUpValidator.RequiredInputCount;
+    /// <summary>Where the result is sold.</summary>
+    public const string SaleField = "sell";
+
+    private const int RowCount = TradeUpValidator.InputCount;
     private const int FloatDecimals = 6;
     private const string Enabled = "1";
     private const string Disabled = "0";
@@ -55,7 +65,23 @@ public sealed class TradeUpCalculatorModel(
 
     public IReadOnlyList<TradeUpRow> Rows { get; private set; } = [];
 
-    public bool IsSteamFeeApplied { get; private set; }
+    /// <summary>Where the result is sold.</summary>
+    public TradeUpSale Sale { get; private set; } = TradeUpSale.Steam;
+
+    /// <summary>The places to choose from.</summary>
+    public IReadOnlyList<TradeUpSale> Sales { get; private set; } = [];
+
+    /// <summary>True when the contract gives a knife or gloves.</summary>
+    public bool IsForKnife => Groups.Count > 0 && Groups[0].Row.Item!.RarityName == ITradeUpContractQuery.CovertRarityName;
+
+    /// <summary>The best contracts for a better skin at confirmed prices, one per collection.</summary>
+    public TradeUpContractList? BestContracts { get; private set; }
+
+    /// <summary>The best contract for a knife or gloves from every case.</summary>
+    public TradeUpContractList? KnifeContracts { get; private set; }
+
+    /// <summary>The cheapest five skins that give a knife or gloves.</summary>
+    public TradeUpListedContract? CheapestKnifeContract { get; private set; }
 
     /// <summary>True when the request carries no row at all; the page then opens with an example.</summary>
     public bool IsBlank { get; private set; }
@@ -68,6 +94,12 @@ public sealed class TradeUpCalculatorModel(
 
     /// <summary>The contract behind "Find me a good one"; null when no skin pays off.</summary>
     public string? SurpriseAddress { get; private set; }
+
+    /// <summary>Opens the calculator with ten skins for a better one.</summary>
+    public string AddressForSkin { get; private set; } = "?";
+
+    /// <summary>Opens the calculator with five Covert skins.</summary>
+    public string AddressForKnife { get; private set; } = "?";
 
     /// <summary>The colour of the page: that of the most valuable result.</summary>
     public int? Tint => pictureColour.GetHueStep(Outcomes.MaxBy(row => row.Outcome.PriceCents)?.ImageKey);
@@ -87,7 +119,8 @@ public sealed class TradeUpCalculatorModel(
 
         var isFormSubmission = Enumerable.Range(1, RowCount).Any(number => Request.Query.ContainsKey(TradeUpRow.FieldName(number, "variant")));
         Rows = Enumerable.Range(1, RowCount).Select(number => ReadRow(number, isFormSubmission)).ToList();
-        IsSteamFeeApplied = Request.Query[SteamFeeField] != Disabled;
+        Sales = TradeUpSale.GetAll(marketplaceFees);
+        Sale = Request.Query[SteamFeeField] == Disabled ? TradeUpSale.WithoutFee : Sales.FirstOrDefault(sale => sale.Key == Request.Query[SaleField]) ?? TradeUpSale.Steam;
         IsBlank = !isFormSubmission && Rows.All(row => row.IsEmpty);
         if (IsBlank)
         {
@@ -96,6 +129,7 @@ public sealed class TradeUpCalculatorModel(
                 return NotFound();
             }
 
+            await ListContractsAsync(cancellationToken);
             await OfferSkinsAsync(cancellationToken);
             return Page();
         }
@@ -111,14 +145,15 @@ public sealed class TradeUpCalculatorModel(
             return NotFound();
         }
 
-        Rows = FindItems(Rows, contract);
+        Rows = Cut(FindItems(Rows, contract));
         Calculate(contract);
 
         if (ModelState.IsValid && isFormSubmission)
         {
-            return Redirect(Metadata.CanonicalPath + BuildAddress(Groups.Select(group => group.Compact), IsSteamFeeApplied));
+            return Redirect(Metadata.CanonicalPath + BuildAddress(Groups.Select(group => group.Compact), Sale));
         }
 
+        await ListContractsAsync(cancellationToken);
         await OfferSkinsAsync(cancellationToken);
         return Page();
     }
@@ -134,18 +169,19 @@ public sealed class TradeUpCalculatorModel(
     public string? AddressWithOneLess(TradeUpGroup group) =>
         Groups.FirstOrDefault(other => other != group) is { } taker ? AddressAfterMove(group, taker, 1) : null;
 
-    /// <summary>The same contract with or without the Steam Market fee on its results.</summary>
-    public string AddressWithSteamFee(bool isApplied) => BuildAddress(Groups.Select(group => group.Compact), isApplied);
+    /// <summary>The same contract with its result sold somewhere else.</summary>
+    public string AddressWithSale(TradeUpSale sale) => BuildAddress(Groups.Select(group => group.Compact), sale);
 
     private string AddressAfterMove(TradeUpGroup giver, TradeUpGroup taker, int count) => BuildAddress(
         Groups
             .Select(group => group == giver ? group with { Count = group.Count - count } : group == taker ? group with { Count = group.Count + count } : group)
             .Where(group => group.Count > 0)
             .Select(group => group.Compact),
-        IsSteamFeeApplied);
+        Sale);
 
     /// <summary>
-    /// Fills the strip: the skins of one rarity, the ones that return most when ten of them go in first. The search looks in every rarity.
+    /// Fills the strip: the skins of one rarity, the ones that return most when they fill the contract first.
+    /// The search looks in every rarity, and also for what can come out: then it shows the skins that can become it.
     /// </summary>
     private async Task OfferSkinsAsync(CancellationToken cancellationToken)
     {
@@ -155,79 +191,106 @@ public sealed class TradeUpCalculatorModel(
         var asked = rarities.FirstOrDefault(rarity => rarity.Slug == Request.Query[RarityField]).Name
             ?? rarities.FirstOrDefault(rarity => rarity.Name == current?.RarityName).Name
             ?? rarities[^1].Name;
-        var isStatTrak = Request.Query.ContainsKey(KindField) ? Request.Query[KindField] == StatTrakKind : current?.IsStatTrak == true;
+        var kind = Request.Query.ContainsKey(KindField)
+            ? Request.Query[KindField].ToString() switch { StatTrakKind => TradeUpInputKind.StatTrak, SouvenirKind => TradeUpInputKind.Souvenir, _ => TradeUpInputKind.Normal }
+            : current is { IsStatTrak: true } ? TradeUpInputKind.StatTrak : current is { IsSouvenir: true } ? TradeUpInputKind.Souvenir : TradeUpInputKind.Normal;
         var search = Request.Query[ToolStripSearch.FieldName].ToString().Trim();
         var isSearch = search.Length is > 1 and <= ToolStripSearch.MaximumLength;
 
-        var offers = new List<TradeUpOffer>();
+        var words = search.Split([' ', '|', '-', '★'], StringSplitOptions.RemoveEmptyEntries);
+        bool IsFound(string name) => Array.TrueForAll(words, word => name.Contains(word, StringComparison.OrdinalIgnoreCase));
+        var offers = new List<(TradeUpOffer Offer, string? Detail)>();
         foreach (var rarity in rarities.Where(rarity => isSearch || rarity.Name == asked))
         {
-            offers.AddRange((await skinOffers.GetAsync(GameSlug, rarity.Name, isStatTrak, OptionsFor(int.MaxValue), cancellationToken)).Skins);
+            var list = await skinOffers.GetAsync(GameSlug, rarity.Name, kind, Sale, cancellationToken);
+            foreach (var offer in list.Skins)
+            {
+                if (!isSearch || IsFound(offer.Skin.ItemName))
+                {
+                    offers.Add((offer, null));
+                }
+                else if (list.ResultsOf(offer) is var results && results.Count(result => IsFound(result.Name)) is > 0 and var count)
+                {
+                    offers.Add((offer, text["ChanceOf", formatter.FormatSharePercent(100m * count / results.Count), search].Value));
+                }
+            }
         }
 
-        var words = search.Split([' ', '|', '-'], StringSplitOptions.RemoveEmptyEntries);
         var shown = (isSearch
-                ? offers.Where(offer => Array.TrueForAll(words, word => offer.Skin.ItemName.Contains(word, StringComparison.OrdinalIgnoreCase)))
-                : offers.Where(offer => offer.ReturnPercent <= settings.MaximumOfferedReturnPercent))
-            .OrderByDescending(offer => offer.IsConfirmed)
-            .ThenByDescending(offer => offer.ReturnPercent)
+                ? offers.OrderBy(entry => entry.Detail is not null).ThenByDescending(entry => entry.Offer.IsConfirmed)
+                : offers.Where(entry => entry.Offer.ReturnPercent <= settings.MaximumOfferedReturnPercent).OrderByDescending(entry => entry.Offer.IsConfirmed))
+            .ThenByDescending(entry => entry.Offer.ReturnPercent)
             .Take(settings.OfferedSkins)
-            .Select(offer => new ToolStripItem(
-                offer.Skin.ItemSlug,
-                offer.Skin.ItemName,
-                AddressWith(offer),
-                offer.Skin.ImageSourceUrl,
-                formatter.FormatPrice(offer.Skin.ReferencePrice!.Amount),
-                Groups.Any(group => group.IsSameSkin(offer.Skin.ItemSlug) && group.Row.Item!.IsStatTrak == isStatTrak)))
+            .Select(entry => new ToolStripItem(
+                entry.Offer.Skin.ItemSlug,
+                entry.Offer.Skin.ItemName,
+                entry.Detail is null ? AddressWith(entry.Offer) : AddressFullOf(entry.Offer),
+                entry.Offer.Skin.ImageSourceUrl,
+                formatter.FormatPrice(entry.Offer.Skin.ReferencePrice!.Amount),
+                Groups.Any(group => group.IsSameSkin(entry.Offer.Skin)),
+                entry.Detail))
             .ToList();
 
         var contract = Groups.Select((group, index) => new KeyValuePair<string, string>(TradeUpRow.CompactName(index + 1), group.Compact)).ToList();
-        if (!IsSteamFeeApplied)
+        if (Sale != TradeUpSale.Steam)
         {
-            contract.Add(new(SteamFeeField, Disabled));
+            contract.Add(new(SaleField, Sale.Key));
         }
 
-        string StripAddress(string raritySlug, bool statTrak) => QueryHelpers.AddQueryString(
+        string StripAddress(string raritySlug, TradeUpInputKind askedKind) => QueryHelpers.AddQueryString(
             string.Empty,
-            [.. contract.Where(field => field.Key != KindField).Select(field => KeyValuePair.Create(field.Key, (string?)field.Value)), new(RarityField, raritySlug), new(KindField, statTrak ? StatTrakKind : "normal")]);
+            [.. contract.Where(field => field.Key != KindField).Select(field => KeyValuePair.Create(field.Key, (string?)field.Value)), new(RarityField, raritySlug), new(KindField, FieldOf(askedKind))]);
 
         SurpriseAddress = await FindSurpriseAsync(cancellationToken);
         var askedSlug = rarities.First(rarity => rarity.Name == asked).Slug;
-        contract.Add(new(KindField, isStatTrak ? StatTrakKind : "normal"));
+        contract.Add(new(KindField, FieldOf(kind)));
+        ChoiceItem KindChoice(string key, TradeUpInputKind choice) =>
+            new(text[key].Value, StripAddress(askedSlug, kind == choice ? TradeUpInputKind.Normal : choice), kind == choice, "nofollow");
+        // The knives stand first: on a phone the row begins with them.
         Strip = new ToolStrip(
             text["StripLabel"].Value,
             shown,
             [
-                .. rarities.Select(rarity => new ChoiceItem(text["Rarity", rarity.Name.Replace(" Grade", string.Empty, StringComparison.Ordinal)].Value, StripAddress(rarity.Slug, isStatTrak), !isSearch && rarity.Name == asked, "nofollow")),
-                new ChoiceItem(text["StatTrak"].Value, StripAddress(askedSlug, !isStatTrak), isStatTrak, "nofollow"),
+                .. rarities.AsEnumerable().Reverse().Select(rarity => new ChoiceItem(text["Rarity", rarity.Name.Replace(" Grade", string.Empty, StringComparison.Ordinal)].Value, StripAddress(rarity.Slug, kind), !isSearch && rarity.Name == asked, "nofollow")),
             ],
             new ToolStripSearch(text["SearchLabel"].Value, search, contract),
-            $"{askedSlug}:{isStatTrak}:{search}");
+            $"{askedSlug}:{kind}:{search}",
+            [KindChoice("StatTrak", TradeUpInputKind.StatTrak), KindChoice("Souvenir", TradeUpInputKind.Souvenir)]);
     }
 
     /// <summary>
-    /// The contract after a tap on a skin: ten of it when the contract is still our example or of another kind, otherwise one more
+    /// The contract after a tap on a skin: full of it when the contract is still our example or of another kind, otherwise one more
     /// of it in the place of the most frequent other skin.
     /// </summary>
     private string AddressWith(TradeUpOffer offer)
     {
         var first = Groups.Count > 0 ? Groups[0].Row.Item : null;
-        var compact = offer.Compact;
         if (IsBlank || first is null || first.RarityRank != offer.Skin.RarityRank || first.IsStatTrak != offer.Skin.IsStatTrak)
         {
-            return BuildAddress([compact + ":" + RowCount.ToString(CultureInfo.InvariantCulture)], IsSteamFeeApplied);
+            return AddressFullOf(offer);
         }
 
-        if (Groups.FirstOrDefault(group => group.IsSameSkin(offer.Skin.ItemSlug)) is { } present)
+        if (Groups.FirstOrDefault(group => group.IsSameSkin(offer.Skin)) is { } present)
         {
-            return AddressWithOneMore(present) ?? AddressWithSteamFee(IsSteamFeeApplied);
+            return AddressWithOneMore(present) ?? AddressWithSale(Sale);
         }
 
         var giver = Groups.MaxBy(group => group.Count)!;
         return BuildAddress(
-            [.. Groups.Select(group => group == giver ? group with { Count = group.Count - 1 } : group).Where(group => group.Count > 0).Select(group => group.Compact), compact + ":1"],
-            IsSteamFeeApplied);
+            [.. Groups.Select(group => group == giver ? group with { Count = group.Count - 1 } : group).Where(group => group.Count > 0).Select(group => group.Compact), offer.Compact + ":1"],
+            Sale);
     }
+
+    private string AddressFullOf(TradeUpOffer offer) => BuildAddress([FullOf(offer)], Sale);
+
+    private static string FullOf(TradeUpOffer offer) => string.Create(CultureInfo.InvariantCulture, $"{offer.Compact}:{offer.InputCount}");
+
+    private static string FieldOf(TradeUpInputKind kind) => kind switch
+    {
+        TradeUpInputKind.StatTrak => StatTrakKind,
+        TradeUpInputKind.Souvenir => SouvenirKind,
+        _ => NormalKind,
+    };
 
     /// <summary>
     /// Fills the page with a contract that pays off at confirmed prices, or with the first configured example that has a price for
@@ -258,7 +321,7 @@ public sealed class TradeUpCalculatorModel(
 
         foreach (var example in examples)
         {
-            Rows = FindItems([.. emptyRows.Select(row => row with { Variant = example.Name, FloatText = example.FloatValue })], contract);
+            Rows = Cut(FindItems([.. emptyRows.Select(row => row with { Variant = example.Name, FloatText = example.FloatValue })], contract));
             Calculate(contract);
             if (Result is { UnpricedOutcomeCount: 0 } result && (result.ProfitCents <= 0 || IsConfirmed(result, contract)))
             {
@@ -291,20 +354,70 @@ public sealed class TradeUpCalculatorModel(
     /// <summary>The next good contract after the shown one, for the button that surprises; null when there is none.</summary>
     private async Task<string?> FindSurpriseAsync(CancellationToken cancellationToken)
     {
+        if (IsForKnife && KnifeContracts is { Contracts: { Count: > 0 } knives })
+        {
+            var current = knives.ToList().FindIndex(contract => Groups[0].IsSameSkin(contract.Offer.Skin));
+            return knives[(current + 1) % knives.Count].Url;
+        }
+
         var mixes = await GetGoodMixesAsync(cancellationToken);
         if (mixes.Count == 0)
         {
             return null;
         }
 
-        var shown = Groups.Count > 0 ? mixes.ToList().FindIndex(mix => Groups[0].IsSameSkin(mix.Parts[0].Offer.Skin.ItemSlug)) : -1;
-        return BuildAddress(
-            mixes[(shown + 1) % mixes.Count].Parts.Select(part => string.Create(CultureInfo.InvariantCulture, $"{part.Offer.Compact}:{part.Count}")),
-            IsSteamFeeApplied);
+        var shown = Groups.Count > 0 ? mixes.ToList().FindIndex(mix => Groups[0].IsSameSkin(mix.Parts[0].Offer.Skin)) : -1;
+        return BuildAddress(mixes[(shown + 1) % mixes.Count].Compact, Sale);
+    }
+
+    /// <summary>The contracts below the calculator: they are the reason to come back tomorrow, and each opens in the calculator.</summary>
+    private async Task ListContractsAsync(CancellationToken cancellationToken)
+    {
+        var settings = options.Value;
+        var best = new List<TradeUpListedContract>();
+        foreach (var rarity in settings.Rarities)
+        {
+            var list = await skinOffers.GetAsync(GameSlug, rarity, TradeUpInputKind.Normal, Sale, cancellationToken);
+            var priced = list.Skins.Where(offer => offer is { ReturnPercent: { } returned, ExpectedValueCents: not null, Best: not null }
+                // A gain needs prices that several marketplaces confirm. A loss does not: nobody is tempted by it.
+                && (offer.IsConfirmed || (returned <= 0m && rarity == ITradeUpContractQuery.CovertRarityName))
+                && list.ResultsOf(offer).Count > 0);
+            var contracts = priced
+                .Where(offer => offer.ReturnPercent <= settings.MaximumOfferedReturnPercent)
+                .OrderByDescending(offer => offer.ReturnPercent)
+                .DistinctBy(offer => offer.Skin.CollectionIdentifier)
+                .Select(offer => new TradeUpListedContract(offer, list.ResultsOf(offer), AddressFullOf(offer)))
+                .ToList();
+            if (rarity == ITradeUpContractQuery.CovertRarityName)
+            {
+                KnifeContracts = new TradeUpContractList(contracts);
+                CheapestKnifeContract = contracts.MinBy(contract => contract.Offer.CostCents);
+            }
+            else
+            {
+                best.AddRange(contracts.Where(contract => contract.Offer.ReturnPercent > 0m));
+            }
+        }
+
+        if (await GetGoodMixesAsync(cancellationToken) is [var opening, ..])
+        {
+            AddressForSkin = BuildAddress(opening.Compact, Sale);
+        }
+        else if (best.Count > 0)
+        {
+            AddressForSkin = best[0].Url;
+        }
+
+        AddressForKnife = KnifeContracts is { Contracts: [var first, ..] } ? first.Url : AddressForSkin;
+        BestContracts = new TradeUpContractList([.. best.OrderByDescending(contract => contract.Offer.ReturnPercent).Take(settings.ListedContracts)]);
     }
 
     private Task<IReadOnlyList<TradeUpMix>> GetGoodMixesAsync(CancellationToken cancellationToken) =>
-        skinOffers.GetGoodMixesAsync(GameSlug, OptionsFor(int.MaxValue), cancellationToken);
+        skinOffers.GetGoodMixesAsync(GameSlug, Sale, cancellationToken);
+
+    /// <summary>The rows of the contract: only the first five when they are Covert.</summary>
+    private static List<TradeUpRow> Cut(List<TradeUpRow> rows) =>
+        rows[0].Item is { } first ? [.. rows.Take(TradeUpOffers.InputCountOf(first.RarityName))] : rows;
 
     /// <summary>A name without an exterior means the one its float falls in.</summary>
     private static List<TradeUpRow> FindItems(IReadOnlyList<TradeUpRow> rows, TradeUpContractReadModel contract) => rows
@@ -326,12 +439,12 @@ public sealed class TradeUpCalculatorModel(
     {
         if (isFormSubmission)
         {
-            return new TradeUpRow(number, WithTrademark(Field("variant")), ShortenFloat(Field("float")));
+            return new TradeUpRow(number, WithTrademark(Field("variant")), ShortenFloat(Field("float")), Field("price"));
         }
 
         var parts = Request.Query[TradeUpRow.CompactName(number)].ToString().Split(':', CompactParts);
         string Part(int index) => parts.Length > index ? parts[index].Trim() : string.Empty;
-        return new TradeUpRow(number, WithTrademark(Part(0)), ShortenFloat(Part(1)));
+        return new TradeUpRow(number, WithTrademark(Part(0)), ShortenFloat(Part(1)), Part(2));
 
         string Field(string part) => Request.Query[TradeUpRow.FieldName(number, part)].ToString().Trim();
     }
@@ -380,7 +493,7 @@ public sealed class TradeUpCalculatorModel(
         foreach (var row in rows)
         {
             filled.Add(row.Variant.Length == 0 && filled.Count > 0
-                ? row with { Variant = filled[^1].Variant, FloatText = row.FloatText.Length > 0 ? row.FloatText : filled[^1].FloatText }
+                ? row with { Variant = filled[^1].Variant, FloatText = row.FloatText.Length > 0 ? row.FloatText : filled[^1].FloatText, PriceText = row.PriceText.Length > 0 ? row.PriceText : filled[^1].PriceText }
                 : row);
         }
 
@@ -407,7 +520,7 @@ public sealed class TradeUpCalculatorModel(
         if (Rows.All(HasSlider))
         {
             Groups = Rows
-                .GroupBy(row => (row.Item!.ItemSlug, row.Item.VariantSlug, row.FloatText))
+                .GroupBy(row => (row.Item!.ItemSlug, row.Item.VariantSlug, row.FloatText, row.OwnPriceCents))
                 .Select((group, index) => new TradeUpGroup(group.First() with { Number = index + 1 }, group.Count()))
                 .ToList();
         }
@@ -420,16 +533,15 @@ public sealed class TradeUpCalculatorModel(
         var tradeUpInputs = inputs.Select(input => input!).ToList();
         var isStatTrak = tradeUpInputs[0].IsStatTrak;
         var candidates = ToCandidates(contract, isStatTrak);
-        var tradeUpOptions = OptionsFor(
-            Rows.FirstOrDefault(row => string.Equals(row.Item!.RarityName, options.Value.CovertRarityName, StringComparison.Ordinal))?.Item!.RarityRank ?? int.MaxValue);
+        var tradeUpOptions = Sale.ToOptions(TradeUpOffers.InputCountOf(Rows[0].Item!.RarityName), options.Value, steamMarketFeeOptions.Value);
 
         var errors = TradeUpValidator.Validate(tradeUpInputs, candidates, tradeUpOptions);
         foreach (var error in errors)
         {
-            // A Covert input never has a tier above it, so the missing outcomes would only repeat that message.
-            if (error != TradeUpValidationError.NoOutcomes || errors.Count == 1)
+            // Skins of two rarities make a contract of the wrong size as well; the first message says what to do.
+            if (error == errors[0])
             {
-                AddContractError(error, tradeUpInputs, candidates, tradeUpOptions);
+                AddContractError(error, tradeUpInputs, candidates);
             }
         }
 
@@ -445,6 +557,11 @@ public sealed class TradeUpCalculatorModel(
         }
 
         Result = ContractCalculator.Calculate(tradeUpInputs, candidates, tradeUpOptions);
+        var firstInputs = Groups.Select((_, index) => tradeUpInputs[Groups.Take(index).Sum(group => group.Count)]).ToList();
+        Groups = [.. Groups.Select((group, index) => group with
+        {
+            HighestFloat = ContractCalculator.HighestFloatWithSameOutcomes(firstInputs[index], tradeUpInputs, candidates, tradeUpOptions),
+        })];
         Outcomes = Result.Outcomes
             .Select(outcome =>
             {
@@ -499,7 +616,7 @@ public sealed class TradeUpCalculatorModel(
             return null;
         }
 
-        if (ToCents(item.ReferencePrice) is not { } priceCents)
+        if ((row.OwnPriceCents ?? ToCents(item.ReferencePrice)) is not { } priceCents)
         {
             AddRowError(row.VariantField, "PriceMissing", row.Number);
             return null;
@@ -529,32 +646,30 @@ public sealed class TradeUpCalculatorModel(
     private void AddContractError(
         TradeUpValidationError error,
         List<TradeUpInput> inputs,
-        List<TradeUpOutcomeCandidate> candidates,
-        TradeUpOptions tradeUpOptions)
+        List<TradeUpOutcomeCandidate> candidates)
     {
         // The message stands beside the first row that breaks the rule.
         var index = error switch
         {
             TradeUpValidationError.MixedRarity => inputs.FindIndex(input => input.RarityRank != inputs[0].RarityRank),
             TradeUpValidationError.MixedStatTrak => inputs.FindIndex(input => input.IsStatTrak != inputs[0].IsStatTrak),
-            TradeUpValidationError.SouvenirNotAllowed => inputs.FindIndex(input => input.IsSouvenir),
-            TradeUpValidationError.CovertNotSupported => inputs.FindIndex(input => input.RarityRank >= tradeUpOptions.CovertRarityRank),
             TradeUpValidationError.NoOutcomes => inputs.FindIndex(input =>
                 !candidates.Exists(candidate => string.Equals(candidate.CollectionKey, input.CollectionKey, StringComparison.Ordinal))),
             _ => 0,
         };
         var row = Rows[Math.Max(index, 0)];
-        ModelState.AddModelError(row.VariantField, text[error.ToString(), row.Item!.CollectionName].Value);
+        ModelState.AddModelError(row.VariantField, text[error == TradeUpValidationError.NoOutcomes && row.Item!.RarityName == ITradeUpContractQuery.CovertRarityName ? "NoKnives" : error.ToString(), row.Item!.CollectionName].Value);
     }
 
     private void AddRowError(string fieldName, string resourceKey, params object[] arguments) =>
         ModelState.AddModelError(fieldName, text[resourceKey, arguments].Value);
 
-    private TradeUpOptions OptionsFor(int covertRarityRank) =>
-        new(covertRarityRank, options.Value.NormaliseInputFloats, IsSteamFeeApplied, steamMarketFeeOptions.Value.ToRates());
-
     internal static List<TradeUpOutcomeCandidate> ToCandidates(TradeUpContractReadModel contract, bool isStatTrak) =>
-        contract.Candidates.Select(candidate => ToCandidate(candidate, isStatTrak)).ToList();
+        contract.Candidates
+            // Gloves do not exist as StatTrak, so they cannot come out of a StatTrak contract.
+            .Where(candidate => candidate.Variants.Any(variant => variant.IsStatTrak == isStatTrak))
+            .Select(candidate => ToCandidate(candidate, isStatTrak))
+            .ToList();
 
     private static TradeUpOutcomeCandidate ToCandidate(TradeUpContractCandidateReadModel candidate, bool isStatTrak) =>
         new(
@@ -564,17 +679,21 @@ public sealed class TradeUpCalculatorModel(
             candidate.MinimumFloat,
             candidate.MaximumFloat,
             candidate.Variants
-                .Where(variant => variant.IsStatTrak == isStatTrak)
-                .GroupBy(variant => (WearBand)variant.Exterior)
-                .ToDictionary(group => group.Key, group => ToCents(group.First().ReferencePrice)));
+                .Where(variant => variant.IsStatTrak == isStatTrak && variant.Exterior is not null)
+                .GroupBy(variant => (WearBand)variant.Exterior!.Value)
+                .ToDictionary(group => group.Key, group => ToCents(group.First().ReferencePrice)))
+        {
+            HasNoExterior = candidate.Variants.All(variant => variant.Exterior is null),
+            ReferencePriceCentsWithoutExterior = ToCents(candidate.Variants.FirstOrDefault(variant => variant.IsStatTrak == isStatTrak && variant.Exterior is null)?.ReferencePrice),
+        };
 
-    private static string CollectionKey(int collectionIdentifier) => collectionIdentifier.ToString(CultureInfo.InvariantCulture);
+    internal static string CollectionKey(int collectionIdentifier) => collectionIdentifier.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>The price in whole cents, or <c>null</c> when there is none or it is below one cent.</summary>
     internal static long? ToCents(PriceReadModel? price) =>
         price is { Amount: > 0m } && CentRounding.RoundHalfUp(price.Amount * 100m) is >= MoneyAmountParser.MinimumCents and var cents ? cents : null;
 
-    /// <summary>Only slugs, digits and separators reach this point, so nothing needs escaping.</summary>
-    private static string BuildAddress(IEnumerable<string> groups, bool isSteamFeeApplied) =>
-        "?" + string.Join('&', groups.Select((group, index) => $"{TradeUpRow.CompactName(index + 1)}={group}")) + (isSteamFeeApplied ? string.Empty : $"&{SteamFeeField}={Disabled}");
+    /// <summary>Only slugs, prices, digits and separators reach this point, so nothing needs escaping.</summary>
+    private static string BuildAddress(IEnumerable<string> groups, TradeUpSale sale) =>
+        "?" + string.Join('&', groups.Select((group, index) => $"{TradeUpRow.CompactName(index + 1)}={group}")) + (sale == TradeUpSale.Steam ? string.Empty : $"&{SaleField}={sale.Key}");
 }

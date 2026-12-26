@@ -10,13 +10,13 @@ author: editorial-team  # slug of a file in content/authors/
 reviewer: ""  # filled by the review pass
 reviewed: ""  # filled by the review pass
 published: 2026-12-18  # YYYY-MM-DD of first publication
-updated: 2026-12-23
+updated: 2026-12-26
 machine-assisted: true  # true for machine-drafted text
 takeaways:
   - "Five Covert skins give one knife or one pair of gloves. Ten skins of a lower grade give one of the next grade."
   - "The result comes from the collections of the skins you put in."
   - "It cannot be undone, and the result is often worth less than what you gave."
-related-tools: []
+related-tools: [trade-up-calculator]
 related-items: [ak-47-vulcan, m4a4-neo-noir, m4a1-s-cyrex]
 related-terms:  # optional list of glossary slugs, unknown slug fails the build
   - trade-up-contract
@@ -44,7 +44,7 @@ The same five skins can just as well turn into one of these. There is no way bac
 
 In November 2026 somebody worked out all 204 knife trade-ups. On average, every single one lost money.
 
-Which knife you can get depends on the case your skins come from. The P90 is from the Breakout case, and that case has the Butterfly Knife.
+[See today's knife trade ups from every case](/cs2/tools/trade-up-calculator/#knife-trade-ups). Which knife you can get depends on the case your skins come from. The P90 is from the Breakout case, and that case has the Butterfly Knife.
 
 ## The day an ugly red skin became gold
 
@@ -56,6 +56,6 @@ Until October 2025, no trade-up gave a knife. One well-worn P90 Asiimov cost abo
 
 Below red it takes ten skins, and you get one of the next colour. It comes from the same collections as the ten you gave. Clean skins in, clean skin out.
 
-Either all ten have StatTrak, or none.
+Either all ten have StatTrak, or none. Souvenir skins may go in too, but they come out as a normal skin.
 
-[Put in your ten skins and see every possible result](/cs2/tools/trade-up-calculator/)
+[Try your skins in the CS2 trade up calculator](/cs2/tools/trade-up-calculator/)

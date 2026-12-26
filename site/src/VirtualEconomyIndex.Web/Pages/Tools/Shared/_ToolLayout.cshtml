@@ -15,6 +15,12 @@
     <vc:breadcrumb trail="@frame.Trail" />
     <h1>@frame.Heading</h1>
     <p>@frame.Purpose</p>
+    @if (IsSectionDefined("Choice"))
+    {
+      <div class="tool__choice" id="tool-choice" data-part>
+        @RenderSection("Choice")
+      </div>
+    }
   </div>
   <div class="tool__answer" id="tool-answer" data-part>
     @RenderSection("Answer")

@@ -11,6 +11,11 @@
   Layout = "~/Pages/Tools/Shared/_ToolLayout.cshtml";
   string Dollars(long cents) => Formatter.FormatPrice(cents / 100m);
   var result = Model.Result;
+  var costLabel = Text[Model.IsForKnife ? "CostLabelKnife" : "CostLabel"].Value;
+  // Gains of a sale without a fee are not real gains, so they get no colour.
+  int Direction(long cents) => Model.Sale == TradeUpSale.WithoutFee ? 0 : Math.Sign(cents);
+  string SaleName(TradeUpSale sale) => sale == TradeUpSale.Steam ? Text["SteamMarket"].Value : sale == TradeUpSale.WithoutFee ? Text["WithoutFee"].Value : sale.Name!;
+  var fee = Text[Model.Sale == TradeUpSale.WithoutFee ? "BeforeFees" : "AfterFee", SaleName(Model.Sale)].Value;
   var answer = result switch
   {
     null => null,
@@ -18,13 +23,13 @@
       Text["ProfitLabel"].Value,
       Formatter.FormatSignedAmount(profit / 100m),
       [
-        new(Text["CostLabel"].Value, Dollars(result.CostCents)),
+        new(costLabel, Dollars(result.CostCents)),
         new(Text["ExpectedValueLabel"].Value, Dollars(result.ExpectedValueCents!.Value)),
         new(Text["ChanceLabel"].Value, Formatter.FormatSharePercent(result.ChanceOfProfitPercent!.Value)),
       ],
-      Text["PriceNote"].Value,
-      Math.Sign(profit)),
-    _ => new ToolAnswer(Text["CostLabel"].Value, Dollars(result.CostCents), [], Text["Unpriced", result.UnpricedOutcomeCount].Value),
+      null,
+      Direction(profit)),
+    _ => new ToolAnswer(costLabel, Dollars(result.CostCents), [], Text["Unpriced", result.UnpricedOutcomeCount].Value),
   };
   ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(Model.Tint, answer);
   var results = new ToolResults((Model.Outcomes.Count == 1 ? Text["CardsHeadingOne"] : Text["CardsHeading", Model.Outcomes.Count]).Value, Model.Outcomes
@@ -35,17 +40,24 @@
       $"/{Model.GameSlug}/items/{row.Outcome.ItemKey}/",
       row.ImageKey,
       row.Outcome.PriceCents is { } cents ? Dollars(cents) : null,
-      Detail: Text["CardNote", Formatter.FormatSharePercent(row.Outcome.ProbabilityPercent)].Value))
-    .ToList());
+      Detail: row.Outcome is { WearBand: { } wearBand, OutputFloat: { } outputFloat }
+        ? Text["CardNoteWithFloat", Formatter.FormatSharePercent(row.Outcome.ProbabilityPercent), ExteriorFloatBands.GetLabel((Exterior)(int)wearBand), Formatter.FormatFloatValue(Math.Round(outputFloat, 3))].Value
+        : Text["CardNote", Formatter.FormatSharePercent(row.Outcome.ProbabilityPercent)].Value,
+      Gain: row.Outcome.PriceCents is { } worth ? new(Text["GainLabel"].Value, Formatter.FormatSignedAmount((worth - result!.CostCents) / 100m), Direction(worth - result.CostCents)) : null))
+    .ToList(), IsWindow: true);
+}
+@section Choice {
+  <vc:choice-control label="@Text["ChoiceLabel"].Value" items="@(new List<ChoiceItem> { new(Text["ChoiceSkin"].Value, Model.AddressForSkin, !Model.IsForKnife, "nofollow"), new(Text["ChoiceKnife"].Value, Model.AddressForKnife, Model.IsForKnife, "nofollow") })" />
 }
 @section Answer {
   @if (answer is not null)
   {
     <partial name="~/Pages/Tools/Shared/_ToolAnswer.cshtml" model="answer" />
-    <vc:choice-control label="@Text["FeeChoiceLabel"].Value" items="@(new List<ChoiceItem> { new(Text["WithSteamFee"].Value, Model.AddressWithSteamFee(true), Model.IsSteamFeeApplied, "nofollow"), new(Text["WithoutSteamFee"].Value, Model.AddressWithSteamFee(false), !Model.IsSteamFeeApplied, "nofollow") })" />
+    <p class="trade-up__sale">@Text["FeeChoiceLabel"]</p>
+    <vc:choice-control label="@Text["FeeChoiceLabel"].Value" items="@Model.Sales.Select(sale => new ChoiceItem(SaleName(sale), Model.AddressWithSale(sale), sale == Model.Sale, "nofollow")).ToList()" />
     @if (Model.SurpriseAddress is not null)
     {
-      <p class="tool__action"><a class="item-stage__button" id="trade-up-surprise" href="@Model.SurpriseAddress" rel="nofollow">@Text["Surprise"]</a></p>
+      <p class="tool__action"><a class="item-stage__button" id="trade-up-surprise" href="@Model.SurpriseAddress" rel="nofollow">@Text[Model.IsForKnife ? "SurpriseKnife" : "Surprise"]</a></p>
     }
   }
   else
@@ -71,15 +83,15 @@
     }
   </ol>
   <form class="trade-up__skins" id="trade-up-skins" method="get" data-enhance="calculator" data-part>
-    @if (!Model.IsSteamFeeApplied)
+    @if (Model.Sale != TradeUpSale.Steam)
     {
-      <input type="hidden" name="@TradeUpCalculatorModel.SteamFeeField" value="0">
+      <input type="hidden" name="@TradeUpCalculatorModel.SaleField" value="@Model.Sale.Key">
     }
     @foreach (var group in Model.Groups)
     {
       var row = group.Row;
       var item = row.Item!;
-      var place = $"{item.ItemSlug}-{Model.Groups.TakeWhile(other => other != group).Count(other => other.IsSameSkin(item.ItemSlug))}";
+      var place = $"{item.ItemSlug}-{Model.Groups.TakeWhile(other => other != group).Count(other => other.IsSameSkin(item))}";
       <div class="trade-up__skin">
         <input type="hidden" name="@row.VariantField" value="@row.DisplayName">
         <input type="hidden" name="@row.CountField" value="@group.Count">
@@ -97,6 +109,13 @@
           <span class="numeric">@Text["WearAndFloat", ExteriorFloatBands.GetLabel(item.Exterior), row.FloatText]</span>
         </div>
         <partial name="~/Pages/Tools/Shared/_ToolWearSlider.cshtml" model="@(new ToolWearSlider(row.FloatField, Text["FloatLabel", row.DisplayName].Value, item.MinimumFloat, item.MaximumFloat, decimal.Parse(row.FloatText.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture)))" />
+        <div class="trade-up__below">
+          <span id="trade-up-limit-@row.Number" data-part>@if (group.HighestFloat is { } highest)
+          {
+            <text>@Text["HighestFloat", Formatter.FormatFloatValue(highest)]</text>
+          }</span>
+          <label class="trade-up__price">@Text["OwnPrice"] <span>$<input id="@row.PriceField" name="@row.PriceField" type="text" inputmode="decimal" autocomplete="off" maxlength="10" value="@(row.OwnPriceCents / 100m)" placeholder="@(item.ReferencePrice is { } price ? Formatter.FormatInvariantAmount(price.Amount) : null)"></span></label>
+        </div>
       </div>
     }
     <noscript><button class="item-stage__button" type="submit">@Text["Calculate"]</button></noscript>
@@ -114,3 +133,38 @@
     <partial name="~/Pages/Tools/Shared/_ToolStrip.cshtml" model="strip" />
   }
 }
+
+@if (Model.BestContracts is { Contracts.Count: > 0 } best)
+{
+  <section class="page-section" aria-labelledby="best-trade-ups">
+    <h2 id="best-trade-ups">@Text["BestHeading"]</h2>
+    <p>@Text["BestNote", fee]</p>
+    <partial name="_TradeUpContracts" model="best" />
+  </section>
+}
+@if (Model.KnifeContracts is { Contracts.Count: > 0 } knives)
+{
+  <section class="page-section" aria-labelledby="knife-trade-ups">
+    <h2 id="knife-trade-ups">@Text["KnifeHeading"]</h2>
+    <p>
+      @if (Model.CheapestKnifeContract is { } cheapest)
+      {
+        <text>@Text["KnifeCheapest", cheapest.Offer.Skin.ItemName, ExteriorFloatBands.GetLabel(cheapest.Offer.Skin.Exterior), Dollars(cheapest.Offer.CostCents)]</text>
+      }
+      @Text[knives.Contracts.Any(contract => contract.Offer.ReturnPercent > 0m) ? "KnifeSomePay" : "KnifeNonePays", fee]
+    </p>
+    <partial name="_TradeUpContracts" model="knives" />
+  </section>
+}
+<section class="page-section trade-up-rules" aria-labelledby="trade-up-rules">
+  <h2 id="trade-up-rules">@Text["RulesHeading"]</h2>
+  <div class="trade-up-rules__list">
+    @foreach (var rule in new[] { "Knife", "Odds", "Float", "Mix", "Pay", "Csgo" })
+    {
+      <div>
+        <h3>@Text["Rule" + rule]</h3>
+        <p>@Text["Rule" + rule + "Text"]</p>
+      </div>
+    }
+  </div>
+</section>

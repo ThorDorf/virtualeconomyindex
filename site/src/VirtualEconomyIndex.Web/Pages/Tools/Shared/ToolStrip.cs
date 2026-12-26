@@ -8,12 +8,14 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.Shared;
 /// <param name="Groups">The groups of items in words, such as "Rifles"; empty for none.</param>
 /// <param name="Search">The search field, or null for a short strip that needs none.</param>
 /// <param name="ListKey">Names the list; the strip keeps its place while this stays the same.</param>
+/// <param name="Kinds">A second choice beside the groups, such as "StatTrak"; null for none.</param>
 public sealed record ToolStrip(
     string Label,
     IReadOnlyList<ToolStripItem> Items,
     IReadOnlyList<ChoiceItem> Groups,
     ToolStripSearch? Search,
-    string ListKey);
+    string ListKey,
+    IReadOnlyList<ChoiceItem>? Kinds = null);
 
 /// <summary>One item: a link to the same tool with this item chosen, or to the page of the item.</summary>
 /// <param name="Key">Names the item within the strip.</param>
@@ -23,7 +25,8 @@ public sealed record ToolStrip(
 /// <param name="PriceText">The price as printed, or null.</param>
 /// <param name="IsCurrent">Whether the item is chosen now.</param>
 /// <param name="Detail">A few words below the price, such as the chance to get it, or null.</param>
-public sealed record ToolStripItem(string Key, string Name, string Url, string? ImageKey, string? PriceText, bool IsCurrent = false, string? Detail = null);
+/// <param name="Gain">What it wins or loses, in its colour, or null.</param>
+public sealed record ToolStripItem(string Key, string Name, string Url, string? ImageKey, string? PriceText, bool IsCurrent = false, string? Detail = null, ToolFact? Gain = null);
 
 /// <summary>The search field of a strip.</summary>
 /// <param name="Label">What it finds, such as "Find a skin".</param>
