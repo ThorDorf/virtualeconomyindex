@@ -141,9 +141,21 @@
   font-weight: 600;
 }
 
+/* The groups and the kinds beside them scroll sideways as one row. */
 .tool-strip__groups {
+  display: flex;
   min-width: 0;
   max-width: 100%;
+  margin-inline-start: calc(var(--spacing) * -2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tool .tool-strip__groups > .choice-control {
+  flex: none;
+  margin-inline-start: 0;
+  max-width: none;
+  overflow: visible;
 }
 
 .tool-strip__search input {
