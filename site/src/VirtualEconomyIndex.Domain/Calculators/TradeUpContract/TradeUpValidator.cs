@@ -5,12 +5,15 @@ namespace VirtualEconomyIndex.Domain.Calculators.TradeUpContract;
 /// <summary>Checks the rules a set of inputs must meet to be a trade-up contract (product specification section 5.6).</summary>
 public static class TradeUpValidator
 {
-    /// <summary>The number of inputs a trade-up contract takes.</summary>
-    public const int RequiredInputCount = 10;
+    /// <summary>The number of inputs of a contract below Covert.</summary>
+    public const int InputCount = 10;
+
+    /// <summary>The number of Covert inputs for a knife or gloves (Counter-Strike 2 update of 22 October 2025).</summary>
+    public const int CovertInputCount = 5;
 
     /// <summary>
     /// The rule violations of the inputs, each reported once, in the order of <see cref="TradeUpValidationError"/>; empty when valid.
-    /// Covert inputs are rejected: the 2025 rule for Covert inputs is not supported until verified.
+    /// Souvenir inputs count as normal ones (Counter-Strike 2 update of 22 May 2026).
     /// </summary>
     public static IReadOnlyList<TradeUpValidationError> Validate(IReadOnlyList<TradeUpInput> inputs, TradeUpOptions options)
     {
@@ -23,9 +26,9 @@ public static class TradeUpValidator
 
         List<TradeUpValidationError> errors = [];
 
-        if (inputs.Count != RequiredInputCount)
+        if (inputs.Count != options.RequiredInputCount)
         {
-            errors.Add(TradeUpValidationError.NotTenInputs);
+            errors.Add(TradeUpValidationError.WrongInputCount);
         }
 
         if (inputs.Select(input => input.RarityRank).Distinct().Count() > 1)
@@ -36,16 +39,6 @@ public static class TradeUpValidator
         if (inputs.Select(input => input.IsStatTrak).Distinct().Count() > 1)
         {
             errors.Add(TradeUpValidationError.MixedStatTrak);
-        }
-
-        if (inputs.Any(input => input.IsSouvenir))
-        {
-            errors.Add(TradeUpValidationError.SouvenirNotAllowed);
-        }
-
-        if (inputs.Any(input => input.RarityRank >= options.CovertRarityRank))
-        {
-            errors.Add(TradeUpValidationError.CovertNotSupported);
         }
 
         if (inputs.Any(input => !IsFloatInsideValidRange(input)))

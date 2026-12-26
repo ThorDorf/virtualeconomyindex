@@ -96,6 +96,9 @@ document.addEventListener("submit", (event) => {
   run({ form, field: document.activeElement });
 });
 
+// A page elsewhere links to a state behind #, so that search engines see one address.
+if (/^#i1=/.test(location.hash)) run({ href: "?" + location.hash.slice(1) });
+
 // On a phone the strip repeats the answer while the large one is out of view.
 const reminder = document.getElementById("tool-reminder");
 const heading = document.querySelector(".tool__heading");

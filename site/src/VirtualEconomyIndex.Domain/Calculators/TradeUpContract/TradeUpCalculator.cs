@@ -5,7 +5,7 @@ using VirtualEconomyIndex.Domain.Calculators.SteamMarketFee;
 namespace VirtualEconomyIndex.Domain.Calculators.TradeUpContract;
 
 /// <summary>
-/// Outcome odds, output float, expected value, profit and chance of profit of a ten-item trade-up contract
+/// Outcome odds, output float, expected value, profit and chance of profit of a trade-up contract
 /// (product specification section 5.6, with profit, return on investment and chance of profit as in section 4.1).
 /// </summary>
 public static class TradeUpCalculator
@@ -18,7 +18,7 @@ public static class TradeUpCalculator
 
     /// <summary>
     /// Calculates the contract. Each candidate of a collection with <c>n</c> inputs and <c>m</c> candidates has probability
-    /// <c>(n ÷ 10) × (1 ÷ m)</c>; its output float is <c>minimum + mean × (maximum − minimum)</c>.
+    /// <c>(n ÷ inputs) × (1 ÷ m)</c>; its output float is <c>minimum + mean × (maximum − minimum)</c>.
     /// A candidate without a known float range keeps its probability and counts as not priced, so that the others are not overstated.
     /// Expected value and chance of profit are computed over one common denominator, so they are exact before the final rounding.
     /// </summary>
@@ -56,7 +56,7 @@ public static class TradeUpCalculator
                 candidates.Where(candidate => string.Equals(candidate.CollectionKey, group.Key, StringComparison.Ordinal)).ToList()))
             .ToList();
 
-        // Probability of a candidate in collection c is n_c ÷ (10 × m_c) = weight_c ÷ commonDenominator.
+        // Probability of a candidate in collection c is n_c ÷ (inputs × m_c) = weight_c ÷ commonDenominator.
         long commonDenominator = collections.Aggregate(1L, (accumulated, collection) =>
             LeastCommonMultiple(accumulated, (long)inputs.Count * collection.Candidates.Count));
 
@@ -72,7 +72,10 @@ public static class TradeUpCalculator
                     ? FloatRangeCalculator.MapToRange(meanFloat, minimumFloat, maximumFloat)
                     : null;
                 WearBand? wearBand = outputFloat is { } knownFloat ? FloatRangeCalculator.GetWearBand(Math.Round(knownFloat, WearBandLookupDecimals)) : null;
-                long? priceCents = wearBand is { } knownWearBand ? OutcomePriceCents(candidate, knownWearBand, options) : null;
+                long? referencePriceCents = candidate.HasNoExterior ? candidate.ReferencePriceCentsWithoutExterior
+                    : wearBand is { } knownWearBand ? candidate.ReferencePriceCentsByWearBand.GetValueOrDefault(knownWearBand)
+                    : null;
+                long? priceCents = OutcomePriceCents(referencePriceCents, options);
 
                 weightedOutcomes.Add((
                     new TradeUpOutcome(
@@ -127,6 +130,66 @@ public static class TradeUpCalculator
             0);
     }
 
+    /// <summary>
+    /// The highest float, in steps of 0.001, that every input equal to <paramref name="input"/> can have while each outcome keeps its
+    /// exterior and the input its own. Null when the inputs are not a valid contract.
+    /// </summary>
+    public static decimal? HighestFloatWithSameOutcomes(
+        TradeUpInput input,
+        IReadOnlyList<TradeUpInput> inputs,
+        IReadOnlyList<TradeUpOutcomeCandidate> candidates,
+        TradeUpOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (TradeUpValidator.Validate(inputs, candidates, options).Count > 0)
+        {
+            return null;
+        }
+
+        decimal meanFloat = MeanFloat(inputs, options.NormaliseInputFloats);
+        HashSet<string> collectionKeys = [.. inputs.Select(other => other.CollectionKey)];
+        decimal? highestMean = null;
+        foreach (TradeUpOutcomeCandidate candidate in candidates.Where(candidate => collectionKeys.Contains(candidate.CollectionKey)))
+        {
+            if (candidate is not { MinimumFloat: { } minimumFloat, MaximumFloat: { } maximumFloat })
+            {
+                continue;
+            }
+
+            WearBand wearBand = FloatRangeCalculator.GetWearBand(Math.Round(FloatRangeCalculator.MapToRange(meanFloat, minimumFloat, maximumFloat), WearBandLookupDecimals));
+            if (UpperEdge(wearBand, minimumFloat, maximumFloat) is { } edge)
+            {
+                decimal mean = (edge - minimumFloat) / (maximumFloat - minimumFloat);
+                highestMean = highestMean is { } lowest && lowest < mean ? lowest : mean;
+            }
+        }
+
+        // The edge itself already belongs to the next exterior.
+        decimal? limit = UpperEdge(FloatRangeCalculator.GetWearBand(input.FloatValue), input.MinimumFloat, input.MaximumFloat);
+        if (highestMean is { } allowedMean)
+        {
+            int equalCount = inputs.Count(other => other == input);
+            decimal scale = options.NormaliseInputFloats ? input.MaximumFloat - input.MinimumFloat : 1m;
+            decimal byOutcomes = input.FloatValue + ((allowedMean - meanFloat) * inputs.Count / equalCount * scale);
+            limit = limit is { } ownEdge && ownEdge < byOutcomes ? ownEdge : byOutcomes;
+        }
+
+        if (limit is not { } firstTooHigh || firstTooHigh > input.MaximumFloat)
+        {
+            return input.MaximumFloat;
+        }
+
+        return Math.Max(input.FloatValue, (Math.Ceiling(Math.Round(firstTooHigh, WearBandLookupDecimals) * 1000m) - 1m) / 1000m);
+    }
+
+    /// <summary>Where the exterior ends and the next one begins; null for the last exterior of the range.</summary>
+    private static decimal? UpperEdge(WearBand wearBand, decimal minimumFloat, decimal maximumFloat)
+    {
+        IReadOnlyList<WearBandInterval> intervals = FloatRangeCalculator.GetIntervals(minimumFloat, maximumFloat);
+        WearBandInterval? interval = intervals.FirstOrDefault(entry => entry.WearBand == wearBand);
+        return interval is null || interval == intervals[^1] ? null : interval.UpperFloat;
+    }
+
     private static decimal MeanFloat(IReadOnlyList<TradeUpInput> inputs, bool normaliseInputFloats)
     {
         decimal sum = normaliseInputFloats
@@ -136,24 +199,25 @@ public static class TradeUpCalculator
         return sum / inputs.Count;
     }
 
-    private static long? OutcomePriceCents(TradeUpOutcomeCandidate candidate, WearBand wearBand, TradeUpOptions options)
+    private static long? OutcomePriceCents(long? referencePriceCents, TradeUpOptions options)
     {
-        if (!candidate.ReferencePriceCentsByWearBand.TryGetValue(wearBand, out long? referencePriceCents)
-            || referencePriceCents is not long priceCents)
+        if (referencePriceCents is not long priceCents)
         {
             return null;
         }
 
         if (priceCents < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(candidate), priceCents, "A reference price cannot be negative.");
+            throw new ArgumentOutOfRangeException(nameof(referencePriceCents), priceCents, "A reference price cannot be negative.");
         }
 
         if (!options.ApplySteamFeeToOutcomes)
         {
-            return priceCents;
+            // Rounded down: a marketplace never pays out a part of a cent.
+            return (long)Math.Floor(priceCents * (100m - options.SellerFeePercent) / 100m);
         }
 
+        priceCents = Math.Min(priceCents, options.SteamMaximumBuyerPriceCents ?? priceCents);
         if (priceCents < SteamMarketFeeCalculator.MinimumBuyerPriceCents(options.SteamRates))
         {
             return 0;

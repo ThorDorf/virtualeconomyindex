@@ -14,4 +14,8 @@
   <data name="Weight" xml:space="preserve"><value>{0} of the index</value></data>
   <data name="ChanceNote" xml:space="preserve"><value>The chance is that of one opening, in any wear.</value></data>
   <data name="HowWeCalculate" xml:space="preserve"><value>How we calculate this</value></data>
+  <data name="TradeUp" xml:space="preserve"><value>Trade up calculator</value></data>
+  <data name="TradeUpFromThis" xml:space="preserve"><value>What ten of these can become</value></data>
+  <data name="TradeUpToThis" xml:space="preserve"><value>Five red skins can become this</value></data>
+  <data name="TradeUpCovert" xml:space="preserve"><value>Which knife five of these can become</value></data>
 </root>

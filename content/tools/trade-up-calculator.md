@@ -1,8 +1,8 @@
 ---
-title: "CS2 Trade-Up Calculator: Odds, Float and Profit"
+title: "CS2 Trade Up Calculator: Knife Odds, Float and Profit"
 working-title: ""
 slug: "trade-up-calculator"
-description: "Work out the odds, output float and expected profit of a Counter-Strike 2 trade-up contract with ten inputs. It is free, and no sign-in is needed."
+description: "Work out the odds, float and expected profit of a CS2 trade up: ten skins for a better one, or five reds for a knife or gloves. Free, without sign-in."
 type: tool
 status: published
 game: cs2
@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-26
 machine-assisted: true
 related-tools:
   - float-ranges
@@ -23,24 +23,19 @@ related-terms:
 disclosure: none
 ---
 
-This calculator works out what a Counter-Strike 2 trade-up contract is worth before you make it. Enter ten inputs with their floats and prices, and it shows the odds of each outcome, the output float, the cost, the expected value and the profit. No sign-in is needed.
+This calculator works out what a Counter-Strike 2 trade up is worth before you make it. Tap the skins, slide their floats, and it shows every possible result with its odds, float and price, the cost, the average value and the profit after the seller fee. No sign-in is needed.
 
 ## How it works
 
-The calculator takes ten rows. Each row has an item variant, its float within the item's range, and its price, which defaults to the reference price.
+The inputs must meet these rules (Valve's update notes of 22 October 2025 and 22 May 2026):
 
-The ten inputs must meet these rules:
+- ten of the same rarity below Covert, or five Covert skins for a knife or gloves;
+- all are StatTrak, or none of them is;
+- Souvenir skins count as normal ones.
 
-- all ten have the same rarity;
-- all ten are StatTrak, or none of them is;
-- none is a Souvenir;
-- the rarity is below Covert.
+For each collection c, with n_c of the n inputs and m_c possible results, each of those results has the probability (n_c ÷ n) × (1 ÷ m_c). The results are the items one rarity above in the collection, or for Covert inputs the knives and gloves of its case. Valve has not published the odds; this is the rule players have worked out.
 
-Covert inputs (the 2025 rule that five Covert inputs give a knife or gloves) are rejected until that rule is verified, with an explanation on the page.
-
-For each collection c, with n_c inputs and m_c items one rarity above, each of those items has the probability (n_c ÷ 10) × (1 ÷ m_c).
-
-The output float is OutputMinimum + mean(input floats) × (OutputMaximum − OutputMinimum). The output exterior then follows the rules of the [float range lookup](/cs2/tools/float-ranges/).
+The output float is OutputMinimum + mean(input floats, each scaled within its own range) × (OutputMaximum − OutputMinimum). The output exterior then follows the rules of the [float range lookup](/cs2/tools/float-ranges/).
 
 The expected value is the sum, over the outcomes, of each probability multiplied by its reference price. The cost is the sum of the input prices. Profit, return on investment and chance of profit follow the [case expected value calculator](/cs2/tools/case-expected-value/).
 
@@ -56,14 +51,10 @@ The ten inputs cost 10 × $1.80 = $18.00. The profit is $2.00, the return on inv
 
 ## Questions and answers
 
-### Why must all ten inputs have the same rarity?
+### Does the calculator include fees?
 
-A trade-up contract takes inputs of one rarity and produces outputs one rarity higher. The calculator rejects any mix before it works out the odds.
+Yes. Choose where you sell: the Steam market with its exact fee, a marketplace with one fixed fee, or no fee.
 
-### Does the calculator include Steam fees?
+### Can five StatTrak Covert skins give gloves?
 
-Only if the Steam fee switch is on. Each outcome price then has the exact Steam fee applied.
-
-### Why are Covert inputs rejected?
-
-The rule for Covert inputs is still being verified, so the calculator does not calculate them yet.
+No. Gloves do not exist as StatTrak, so the result is always a StatTrak knife.

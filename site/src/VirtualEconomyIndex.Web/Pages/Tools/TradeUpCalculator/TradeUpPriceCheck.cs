@@ -25,6 +25,6 @@ public sealed record TradeUpPriceCheck(int MinimumMarketplaces, decimal MaximumS
         return result.UnpricedOutcomeCount == 0 && result.Outcomes.All(outcome => candidates
             .Where(candidate => candidate.ItemSlug == outcome.ItemKey)
             .SelectMany(candidate => candidate.Variants)
-            .Any(variant => variant.IsStatTrak == isStatTrak && (WearBand)variant.Exterior == outcome.WearBand && IsConfirmed(variant.ReferencePrice, variant.Evidence)));
+            .Any(variant => variant.IsStatTrak == isStatTrak && (WearBand?)variant.Exterior == outcome.WearBand && IsConfirmed(variant.ReferencePrice, variant.Evidence)));
     }
 }

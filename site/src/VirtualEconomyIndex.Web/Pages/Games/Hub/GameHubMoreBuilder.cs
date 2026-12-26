@@ -7,6 +7,8 @@ using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Cards;
 using VirtualEconomyIndex.Web.Pages.Items.Surprise;
 using VirtualEconomyIndex.Web.Pages.Support;
+using VirtualEconomyIndex.Web.Pages.Tools.Shared;
+using VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator;
 using VirtualEconomyIndex.Web.Pages.TradingCardLists.List;
 using VirtualEconomyIndex.Web.Pages.Updates.List;
 
@@ -19,6 +21,8 @@ namespace VirtualEconomyIndex.Web.Pages.Games.Hub;
 public sealed class GameHubMoreBuilder(
     IDisplayFormatter formatter,
     UpdateTiles updateTiles,
+    ToolCatalogue tools,
+    IOptions<PlacePictureOptions> placePictures,
     IStringLocalizer<GameHubModel> text,
     IOptions<GameHubOptions> options)
 {
@@ -56,6 +60,11 @@ public sealed class GameHubMoreBuilder(
         if (options.Value.GamesWithCases.Contains(slug, StringComparer.Ordinal) && hub.NewestContainers.Count > 0)
         {
             tiles.Add(Tile(text["MoreCases"].Value, GameHubPaths.Cases(slug), hub.NewestContainers.FirstOrDefault(container => container.ImageSourceUrl is not null)?.ImageSourceUrl));
+        }
+
+        if (tools.Find(slug, TradeUpCalculatorToolDescriptor.Slug) is not null)
+        {
+            tiles.Add(Tile(text["MoreTradeUp"].Value, $"/{slug}/tools/{TradeUpCalculatorToolDescriptor.Slug}/", placePictures.Value.Find(TradeUpCalculatorToolDescriptor.Slug)));
         }
 
         foreach (var section in sections)

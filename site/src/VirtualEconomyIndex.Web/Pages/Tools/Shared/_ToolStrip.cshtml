@@ -9,6 +9,12 @@
       <vc:choice-control label="@Model.Label" items="@Model.Groups" />
     </div>
   }
+  @if (Model.Kinds is { } kinds)
+  {
+    <div id="tool-strip-kinds" data-part>
+      <vc:choice-control label="@Model.Label" items="@kinds" />
+    </div>
+  }
   @if (Model.Search is { } search)
   {
     <form class="tool-strip__search" method="get" role="search">

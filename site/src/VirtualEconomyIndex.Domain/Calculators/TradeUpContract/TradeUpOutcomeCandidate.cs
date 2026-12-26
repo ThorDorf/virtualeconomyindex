@@ -2,7 +2,7 @@ using VirtualEconomyIndex.Domain.Calculators.FloatRange;
 
 namespace VirtualEconomyIndex.Domain.Calculators.TradeUpContract;
 
-/// <summary>An item one rarity above the inputs, of the same StatTrak kind, that a trade-up contract can produce.</summary>
+/// <summary>An item a trade-up contract can produce, of the same StatTrak kind: one rarity above the inputs, or a knife or gloves above Covert ones.</summary>
 /// <param name="ItemKey">Identifies the item, for example its slug.</param>
 /// <param name="Name">The item's display name, used to order outcomes of equal probability.</param>
 /// <param name="CollectionKey">The collection the item belongs to.</param>
@@ -15,4 +15,11 @@ public sealed record TradeUpOutcomeCandidate(
     string CollectionKey,
     decimal? MinimumFloat,
     decimal? MaximumFloat,
-    IReadOnlyDictionary<WearBand, long?> ReferencePriceCentsByWearBand);
+    IReadOnlyDictionary<WearBand, long?> ReferencePriceCentsByWearBand)
+{
+    /// <summary>True for a knife without a finish, which is sold without an exterior and so has one price.</summary>
+    public bool HasNoExterior { get; init; }
+
+    /// <summary>The reference price in cents of an item with <see cref="HasNoExterior"/>; null when not priced.</summary>
+    public long? ReferencePriceCentsWithoutExterior { get; init; }
+}

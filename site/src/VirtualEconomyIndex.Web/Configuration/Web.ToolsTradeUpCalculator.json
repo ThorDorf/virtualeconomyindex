@@ -2,10 +2,10 @@
   "Tools": {
     "TradeUpCalculator": {
       "NormaliseInputFloats": true,
-      "CovertRarityName": "Covert",
-      "Rarities": [ "Consumer Grade", "Industrial Grade", "Mil-Spec Grade", "Restricted", "Classified" ],
+      "Rarities": [ "Consumer Grade", "Industrial Grade", "Mil-Spec Grade", "Restricted", "Classified", "Covert" ],
       "ExampleCounts": [ 5, 3, 2 ],
       "OfferedSkins": 30,
+      "ListedContracts": 12,
       "MaximumOfferedReturnPercent": 40,
       "MinimumMarketplaces": 2,
       "MaximumPriceSpreadPercent": 30,
