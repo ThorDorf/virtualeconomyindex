@@ -55,7 +55,14 @@
     };
   }
 }
-<vc:stage content="@stage" />
+@if (Model.Exchange is not null)
+{
+  <partial name="~/Pages/Games/CurrencyExchange/_CurrencyExchange.cshtml" model="Model.Exchange" />
+}
+else
+{
+  <vc:stage content="@stage" />
+}
 @if (Model.ColourWall is not null)
 {
   <vc:colour-wall content="@Model.ColourWall" />

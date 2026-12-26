@@ -25,6 +25,13 @@ public sealed class CurrencyLadderGame
     [Required]
     public string Unit { get; set; } = string.Empty;
 
+    /// <summary>The picture of <see cref="Unit"/>, which is not in the catalogue because it has no price of its own.</summary>
+    public string? UnitPicture { get; set; }
+
+    /// <summary>The category whose list opens with the currency exchange.</summary>
+    [Required]
+    public string CategoryPath { get; set; } = "currency";
+
     /// <summary>The currency the most valuable one is compared with at first.</summary>
     [Required]
     public string ComparedWith { get; set; } = string.Empty;

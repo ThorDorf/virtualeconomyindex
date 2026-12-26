@@ -1,0 +1,70 @@
+@* An amount of one currency in any other. Without the script the form asks the server, and every rate is a link. *@
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Pages.Games.CurrencyExchange
+@model CurrencyExchangeModel
+@addTagHelper *, VirtualEconomyIndex.Web
+@inject Microsoft.Extensions.Localization.IStringLocalizer<CurrencyExchangeModel> Text
+<require-style name="currency-exchange" />
+<require-script name="currency-exchange" />
+@functions {
+  private static string Number(decimal number) => number.ToString("0.############################", CultureInfo.InvariantCulture);
+}
+@{
+  async Task Choices(string field, string label, ExchangeCurrency chosen)
+  {
+    <span class="currency-exchange__choice"><select class="currency-exchange__currency" name="@field" aria-label="@label">
+      @foreach (var (groupLabel, group) in new[] { (Text["WellKnown"].Value, Model.WellKnown), (Text["Others"].Value, Model.Others) })
+      {
+        <optgroup label="@groupLabel">
+          @foreach (var currency in group)
+          {
+            <option value="@currency.Name" selected="@(currency == chosen)" data-price="@Number(currency.Price)" data-picture="@currency.ImageKey" data-tint="@ItemTintColour.AttributeValue(currency.Tint)">@currency.Name</option>
+          }
+        </optgroup>
+      }
+    </select></span>
+    await Task.CompletedTask;
+  }
+}
+<section class="currency-exchange" data-enhance="currency-exchange">
+  <vc:breadcrumb trail="@Model.Trail" />
+  <div class="currency-exchange__heading">
+    <h1>@Model.Heading</h1>
+    @if (Model.Games.Count > 1)
+    {
+      <vc:choice-control label="@Text["Games"].Value" items="@Model.Games" />
+    }
+  </div>
+  <form class="currency-exchange__form" method="get" action="@Model.Path">
+    <div class="currency-exchange__side" data-item-tint="@ItemTintColour.AttributeValue(Model.Given.Tint)" data-side>
+      <item-image class="currency-exchange__picture" image-key="@Model.Given.ImageKey" alt="" size="256" priority="true" />
+      <input class="currency-exchange__amount numeric" name="@CurrencyExchangeModel.AmountField" value="@Number(Model.Amount)" inputmode="decimal" autocomplete="off" maxlength="10" aria-label="@Text["Amount"]">
+      @{ await Choices(CurrencyExchangeModel.GivenField, Text["Have"].Value, Model.Given); }
+    </div>
+    <a class="currency-exchange__swap" href="@Model.UrlOf(Model.Wanted, Model.Given)" rel="nofollow" aria-label="@Text["Swap"]" data-swap><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4" /></svg></a>
+    <div class="currency-exchange__side" data-item-tint="@ItemTintColour.AttributeValue(Model.WantedTint)" data-side>
+      <item-image class="currency-exchange__picture" image-key="@Model.Wanted.ImageKey" alt="" size="256" priority="true" />
+      <output class="currency-exchange__amount numeric" data-result>@Model.Result</output>
+      @{ await Choices(CurrencyExchangeModel.WantedField, Text["Want"].Value, Model.Wanted); }
+    </div>
+    <noscript><button class="currency-exchange__submit" type="submit">@Text["Submit"]</button></noscript>
+  </form>
+  <div class="currency-exchange__rates">
+    <h2>@Text["Rates", Model.Unit]</h2>
+    <p>@Text["League", Model.League], <time relative-prefix="@Text["Updated"].Value" relative-to="@Model.UpdatedAt"></time></p>
+    <ul>
+      @foreach (var currency in Model.WellKnown.Where(currency => currency.Path is not null))
+      {
+        <li>
+          <a href="@currency.Path">
+            <item-image image-key="@currency.ImageKey" alt="" size="64" />
+            <span>@currency.Name</span>
+            <strong class="numeric">@CurrencyExchangeBuilder.FormatAmount(currency.Price)</strong>
+            <span class="currency-exchange__change"><partial name="~/Pages/ItemLists/List/_ItemListChangeCell.cshtml" model="currency.ChangePercent7Days" /></span>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

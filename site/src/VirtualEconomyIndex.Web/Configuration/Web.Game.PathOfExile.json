@@ -14,6 +14,7 @@
     "Games": {
       "poe": {
         "Unit": "Chaos Orb",
+        "UnitPicture": "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyRerollRare.png",
         "ComparedWith": "Divine Orb",
         "Plurals": {
           "Mirror of Kalandra": "Mirrors of Kalandra",

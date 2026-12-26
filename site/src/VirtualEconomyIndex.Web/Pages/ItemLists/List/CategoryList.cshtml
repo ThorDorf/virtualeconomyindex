@@ -6,7 +6,7 @@
 }
 @if (Model.CardSet is null)
 {
-  <partial name="_ItemListBody" model="Model.Body" />
+  <partial name="_ItemListBody" model="Model.Body with { Exchange = Model.Exchange }" />
 }
 else
 {
