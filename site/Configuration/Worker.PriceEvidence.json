@@ -1,0 +1,316 @@
+{
+  "PriceEvidence": {
+    "JumpPercent": 50,
+    "JumpMinimumPrice": 1,
+    "ConfirmAfterMinutes": 30,
+    "EvidenceFactor": 3,
+    "SalesDays": 365,
+    "OffersOutweighSales": 3,
+    "MinimumSales": 2,
+    "OnlySellerMaximumRise": 2,
+    "Games": {
+      "cs2": {
+        "EvidenceNeededAbove": 1999,
+        "OnlySellerNeedsEvidence": true,
+        "SimilarItems": {
+          "Sealed Graffiti | ": { "MaximumFactor": 2, "MinimumPrice": 0.25, "MinimumOthers": 3 }
+        },
+        "KnownSales": {
+          "MP7 | Olive Plaid (Well-Worn)": {
+            "Price": 7.85,
+            "Date": "2026-12-22",
+            "Source": "CSFloat sales history"
+          },
+          "Souvenir Five-SeveN | Heat Treated (Field-Tested)": {
+            "Price": 45.68,
+            "Date": "2026-12-23",
+            "Source": "CSFloat sales history"
+          },
+          "Souvenir MP9 | Bee-Tron (Well-Worn)": {
+            "Price": 1.6,
+            "Date": "2026-12-22",
+            "Source": "CSFloat sales history"
+          },
+          "Souvenir Tec-9 | Blue Blast (Battle-Scarred)": {
+            "Price": 39.7,
+            "Date": "2026-11-30",
+            "Source": "CSFloat sales history"
+          },
+          "StatTrak™ R8 Revolver | Memento (Well-Worn)": {
+            "Price": 1.37,
+            "Date": "2026-10-24",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | 1eeR (Gold) | Austin 2025": {
+            "Price": 2.09,
+            "Date": "2026-12-11",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | Ax1Le (Gold) | Austin 2025": {
+            "Price": 3.48,
+            "Date": "2026-11-19",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | BELCHONOKK (Gold) | Budapest 2025": {
+            "Price": 2.87,
+            "Date": "2026-12-11",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | DENDELE (Foil) | Singapore 2026": {
+            "Price": 1.3,
+            "Date": "2026-12-13",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | EliGE (Gold) | Budapest 2025": {
+            "Price": 6.4,
+            "Date": "2026-12-02",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | Jame (Holo, Ranked) | Cologne 2026": {
+            "Price": 2.07,
+            "Date": "2026-12-20",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | Jimpphat (Holo, Ranked) | Cologne 2026": {
+            "Price": 2.16,
+            "Date": "2026-12-12",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | KSCERATO (Gold) | Paris 2023": {
+            "Price": 3.44,
+            "Date": "2026-12-17",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | KSCERATO (Gold, Ranked) | Cologne 2026": {
+            "Price": 8.25,
+            "Date": "2026-12-18",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | KSCERATO (Holo, Ranked) | Cologne 2026": {
+            "Price": 2.23,
+            "Date": "2026-11-05",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | MIBR (Holo) | Singapore 2026": {
+            "Price": 5.66,
+            "Date": "2026-12-01",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | NAF (Gold) | Budapest 2025": {
+            "Price": 2.0,
+            "Date": "2026-11-18",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | PGL (Gold) | Singapore 2026": {
+            "Price": 23.38,
+            "Date": "2026-12-04",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | Rainwaker (Gold) | Cologne 2026": {
+            "Price": 4.08,
+            "Date": "2026-12-22",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | Snax (Foil, Ranked) | Cologne 2026": {
+            "Price": 0.93,
+            "Date": "2026-12-22",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | Snax (Holo, Ranked) | Cologne 2026": {
+            "Price": 2.5,
+            "Date": "2026-11-16",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | Sonic (Gold) | Cologne 2026": {
+            "Price": 5.06,
+            "Date": "2026-11-02",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | TjP (Gold, Ranked) | Cologne 2026": {
+            "Price": 5.91,
+            "Date": "2026-12-19",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | WorldEdit | MLG Columbus 2016": {
+            "Price": 8.29,
+            "Date": "2026-12-19",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | aliStair (Gold, Ranked) | Cologne 2026": {
+            "Price": 4.49,
+            "Date": "2026-12-04",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | apEX (Holo, Ranked) | Cologne 2026": {
+            "Price": 5.25,
+            "Date": "2026-12-11",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | bondik (Foil) | MLG Columbus 2016": {
+            "Price": 10.15,
+            "Date": "2026-12-22",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | chayJESUS (Gold) | Budapest 2025": {
+            "Price": 3.0,
+            "Date": "2026-10-13",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | gafolo (Gold) | Cologne 2026": {
+            "Price": 3.5,
+            "Date": "2026-12-03",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | hades (Gold) | Copenhagen 2024": {
+            "Price": 3.05,
+            "Date": "2026-10-26",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | iM (Gold) | Budapest 2025": {
+            "Price": 3.13,
+            "Date": "2026-12-10",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | insani (Gold) | Cologne 2026": {
+            "Price": 4.76,
+            "Date": "2026-12-18",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | jL (Holo) | Singapore 2026": {
+            "Price": 4.8,
+            "Date": "2026-12-23",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | jeorge (Gold) | Austin 2025": {
+            "Price": 4.41,
+            "Date": "2026-09-04",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | k0nfig (Foil) | London 2018": {
+            "Price": 6.0,
+            "Date": "2026-12-11",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | luken (Gold, Ranked) | Cologne 2026": {
+            "Price": 6.77,
+            "Date": "2026-10-24",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | max (Gold) | Cologne 2026": {
+            "Price": 10.0,
+            "Date": "2026-10-31",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | nicx (Gold) | Budapest 2025": {
+            "Price": 2.9,
+            "Date": "2026-11-17",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | noway (Gold) | Budapest 2025": {
+            "Price": 1.49,
+            "Date": "2026-12-11",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | rdnzao (Gold) | Cologne 2026": {
+            "Price": 3.49,
+            "Date": "2026-12-02",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | s1n (Gold, Ranked) | Cologne 2026": {
+            "Price": 7.0,
+            "Date": "2026-11-29",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | snow (Holo, Ranked) | Cologne 2026": {
+            "Price": 1.78,
+            "Date": "2026-10-18",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | xertioN (Gold) | Cologne 2026": {
+            "Price": 3.34,
+            "Date": "2026-12-06",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | zont1x (Gold, Ranked) | Cologne 2026": {
+            "Price": 4.15,
+            "Date": "2026-10-28",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | zont1x | Singapore 2026": {
+            "Price": 0.12,
+            "Date": "2026-12-22",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | Titan (Holo) | Katowice 2014": {
+            "Price": 60000,
+            "Date": "2024-10-11",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | iBUYPOWER (Holo) | Katowice 2014": {
+            "Price": 60000,
+            "Date": "2023-08-24",
+            "Source": "CSFloat sales history"
+          },
+          "Sticker | Natus Vincere (Holo) | Katowice 2014": {
+            "Price": 6470.33,
+            "Date": "2026-12-13",
+            "Source": "CSFloat sales history"
+          },
+          "★ StatTrak™ Skeleton Knife | Crimson Web (Factory New)": {
+            "Price": 17499.99,
+            "Date": "2021-04-10",
+            "Source": "CSFloat sales history"
+          },
+          "★ StatTrak™ Butterfly Knife | Crimson Web (Factory New)": {
+            "Price": 8750,
+            "Date": "2025-04-08",
+            "Source": "CSFloat sales history"
+          },
+          "★ StatTrak™ M9 Bayonet | Crimson Web (Factory New)": {
+            "Price": 8080,
+            "Date": "2024-04-21",
+            "Source": "CSFloat sales history"
+          },
+          "★ StatTrak™ Huntsman Knife | Crimson Web (Factory New)": {
+            "Price": 2500,
+            "Date": "2026-05-19",
+            "Source": "CSFloat sales history"
+          },
+          "Souvenir AWP | Medusa (Minimal Wear)": {
+            "Price": 4936.16,
+            "Date": "2026-09-06",
+            "Source": "CSFloat sales history"
+          },
+          "Souvenir M4A4 | Howl (Factory New)": {
+            "Price": 4929.75,
+            "Date": "2026-12-10",
+            "Source": "CSFloat sales history"
+          },
+          "★ StatTrak™ Navaja Knife | Blue Steel (Factory New)": {
+            "Price": 249,
+            "Date": "2026-09-14",
+            "Source": "CSFloat sales history"
+          }
+        }
+      },
+      "rust": {
+        "EvidenceNeededAbove": 300,
+        "OnlySellerNeedsEvidence": true
+      },
+      "dota2": {
+        "EvidenceNeededAbove": 500
+      },
+      "tf2": {
+        "EvidenceNeededAbove": 300
+      },
+      "ffxiv": {
+        "EvidenceNeededAbove": 10000,
+        "MarketplacesAreEvidence": false
+      },
+      "eve": {
+        "EvidenceNeededAbove": 1000000000,
+        "MarketplacesAreEvidence": false
+      }
+    }
+  }
+}

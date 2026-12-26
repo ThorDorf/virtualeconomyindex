@@ -1,0 +1,10 @@
+{
+  "TomorrowPrice": {
+    "MovementDays": 7,
+    "MinimumMovePercent": 1.0,
+    "MaximumMovePercent": 25.0,
+    "LiveliestItemCount": 30,
+    "MaximumDaysToAnswer": 7,
+    "DefaultGameSlug": "cs2"
+  }
+}

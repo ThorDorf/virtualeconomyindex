@@ -1,0 +1,49 @@
+{
+  "Security": {
+    "StrictTransportSecurity": "max-age=31536000; includeSubDomains",
+    "ContentTypeOptions": "nosniff",
+    "ReferrerPolicy": "strict-origin-when-cross-origin",
+    "PermissionsPolicy": "geolocation=(), camera=(), microphone=()",
+    "ImageSources": [
+      "https://community.akamai.steamstatic.com",
+      "https://community.cloudflare.steamstatic.com",
+      "https://cards.scryfall.io",
+      "https://secure.runescape.com",
+      "https://web.poecdn.com",
+      "https://repoe-fork.github.io",
+      "https://render.guildwars2.com",
+      "https://render.albiononline.com",
+      "https://images.evetech.net",
+      "https://v2.xivapi.com",
+      "https://sky.coflnet.com",
+      "https://warframe.market",
+      "https://images.pokemontcg.io",
+      "https://tcgplayer-cdn.tcgplayer.com"
+    ],
+    "Frames": {
+      "Paths": [
+        "/play/this-or-that/",
+        "/play/one-price-is-a-lie/",
+        "/osrs/live/"
+      ],
+      "Ancestors": [
+        "https://boredbutton.com",
+        "https://www.boredbutton.com",
+        "https://viralwalk.com",
+        "https://www.viralwalk.com",
+        "https://cloudhiker.net"
+      ]
+    },
+    "ContentSecurityPolicy": {
+      "ScriptHashes": [
+        "sha256-20Mc+H5vN1O6AlnF3crFNL4d7k3yyKiksT5Na2hV/tc="
+      ],
+      "AdditionalScriptSources": [ "'unsafe-inline'", "'unsafe-eval'", "https:" ],
+      "AdditionalStyleSources": [ "'unsafe-inline'", "https:" ],
+      "AdditionalImageSources": [ "https:" ],
+      "AdditionalFontSources": [ "data:", "https:" ],
+      "AdditionalConnectSources": [ "https:" ],
+      "AdditionalFrameSources": [ "https:" ]
+    }
+  }
+}

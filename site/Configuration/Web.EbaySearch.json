@@ -1,0 +1,24 @@
+{
+  "EbaySearch": {
+    "CampaignIdentifier": "5339291152",
+    "UrlTemplate": "https://www.ebay.com/sch/i.html?_nkw={query}&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid={campaign}&toolid=10001&mkevt=1",
+    "Games": [ "pokemon", "yu-gi-oh", "mtg" ],
+    "GameWords": {
+      "pokemon": "pokemon",
+      "yu-gi-oh": "(yugioh,yu-gi-oh)",
+      "mtg": "(mtg,magic)"
+    },
+    "CategoryWords": {
+      "elite-trainer-boxes": "elite trainer box",
+      "booster-boxes": "booster box",
+      "booster-bundles": "booster bundle",
+      "booster-packs": "booster pack",
+      "build-and-battle-boxes": "build battle box",
+      "blister-packs": "blister pack",
+      "collection-boxes": "collection box",
+      "tins": "tin",
+      "decks-and-kits": "(deck,kit)",
+      "cases-and-displays": "sealed (case,display)"
+    }
+  }
+}

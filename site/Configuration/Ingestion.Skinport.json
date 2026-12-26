@@ -1,0 +1,56 @@
+{
+  "Connectors": {
+    "Skinport": {
+      "Enabled": true,
+      "DisplayEnabled": true,
+      "BaseAddress": "https://api.skinport.com/",
+      "PollingIntervalSeconds": 300,
+      "RateLimit": { "TokenLimit": 4, "TokensPerPeriod": 1, "PeriodSeconds": 100 },
+      "MaximumItemsPerCycle": 2000,
+      "IncludeInReferencePrice": true,
+      "PriceBasis": "BuyerPays",
+      "AttributionText": "Prices from Skinport",
+      "TermsUrl": "https://docs.skinport.com/items",
+      "Games": {
+        "rust": { "Enabled": true },
+        "dota2": { "Enabled": true },
+        "tf2": { "Enabled": true }
+      },
+      "TermsReviewedOnDate": "2026-12-17"
+    }
+  },
+  "Marketplaces": {
+    "Skinport": {
+      "Name": "Skinport",
+      "Slug": "skinport",
+      "WebsiteUrl": "https://skinport.com/",
+      "MarketplaceType": "PeerToPeer",
+      "QuoteCurrencyCode": "USD",
+      "Fees": {
+        "FeeModel": "Percentage",
+        "SellerFeePercent": null,
+        "HighestSellerFeePercent": 8,
+        "BuyerFeePercent": null,
+        "DepositFeePercent": null,
+        "WithdrawalFeePercent": 0,
+        "SellerFeeNote": "8% (6% on high-value items, 2% on private sales)",
+        "MinimumFeeAmount": null,
+        "VerifiedOnDate": "2026-12-22",
+        "SourceUrl": "https://skinport.com/faq"
+      },
+      "AffiliateUrlTemplate": "",
+      "AffiliateEnabled": false
+    }
+  },
+  "Jobs": {
+    "ConnectorPollingJob": {
+      "Skinport": {
+        "Enabled": true,
+        "IntervalSeconds": 300,
+        "rust": { "Enabled": true, "IntervalSeconds": 1800 },
+        "dota2": { "Enabled": true, "IntervalSeconds": 1800 },
+        "tf2": { "Enabled": true, "IntervalSeconds": 1800 }
+      }
+    }
+  }
+}

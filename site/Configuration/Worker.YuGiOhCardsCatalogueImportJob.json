@@ -1,0 +1,22 @@
+{
+  "Jobs": {
+    "YuGiOhCardsCatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 3600
+    }
+  },
+  "CatalogueImport": {
+    "YuGiOhCards": {
+      "GameSlug": "yu-gi-oh",
+      "PictureAddressPattern": "https://tcgplayer-cdn.tcgplayer.com/product/{0}_in_1000x1000.jpg",
+      "ItemClassKey": "Card",
+      "MarketplaceSlug": "tcgplayer-yu-gi-oh",
+      "BatchSize": 200,
+      "MaximumCardsPerSet": 10,
+      "MinimumCardsPerSet": 5,
+      "MinimumPriceUnitedStatesDollars": 3.00,
+      "DaysAfterRelease": 7,
+      "FinishOrder": [ "Unlimited", "Limited", "1st Edition" ]
+    }
+  }
+}

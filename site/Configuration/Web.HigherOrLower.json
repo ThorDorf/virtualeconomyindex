@@ -1,0 +1,108 @@
+{
+  "HigherOrLower": {
+    "GameSlug": "cs2",
+    "Games": {
+      "cs2": {
+        "MinimumPrice": 1.00,
+        "MinimumMarketplaceCount": 2,
+        "MinimumQuantity": 20,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 100
+      },
+      "osrs": {
+        "MinimumPrice": 100,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 0,
+        "MaximumItemCount": 300,
+        "FirstRoundMinimumItemCount": 100,
+        "RequiresPicture": true,
+        "TradeSourceNames": [ "RuneScapeWiki", "GrandExchangeDailyVolume" ],
+        "TradeDayCount": 7,
+        "MinimumTradesPerDay": 100
+      },
+      "poe": {
+        "MinimumPrice": 1,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 0,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 50,
+        "RequiresPicture": true
+      },
+      "poe2": {
+        "MinimumPrice": 1,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 0,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 50,
+        "RequiresPicture": true
+      },
+      "rust": {
+        "MinimumPrice": 1.00,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 20,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 50,
+        "RequiresPicture": true
+      },
+      "dota2": {
+        "PicturesHaveBackground": true,
+        "MinimumPrice": 1.00,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 20,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 50,
+        "RequiresPicture": true
+      },
+      "tf2": {
+        "MinimumPrice": 1.00,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 20,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 50,
+        "RequiresPicture": true
+      },
+      "rs3": {
+        "MinimumPrice": 100,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 0,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 50,
+        "RequiresPicture": true
+      },
+      "gw2": {
+        "MinimumPrice": 1,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 0,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 50,
+        "RequiresPicture": true
+      },
+      "ffxiv": {
+        "MinimumPrice": 100,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 0,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 50,
+        "RequiresPicture": true
+      },
+      "hypixel-skyblock": {
+        "MinimumPrice": 100,
+        "MinimumMarketplaceCount": 1,
+        "MinimumQuantity": 0,
+        "MaximumItemCount": 400,
+        "FirstRoundMinimumItemCount": 50,
+        "RequiresPicture": true
+      }
+    },
+    "QuestionCount": 10,
+    "Difficulty": {
+      "FirstMinimumRatio": 2.2,
+      "FirstMaximumRatio": 7,
+      "LastMinimumRatio": 1.18,
+      "LastMaximumRatio": 1.8,
+      "SameAnswerAtMost": 3
+    },
+    "NewPricesFromHourUtc": 3,
+    "MaximumPriceAgeDays": 14
+  }
+}

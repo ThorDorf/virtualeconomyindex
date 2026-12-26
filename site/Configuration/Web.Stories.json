@@ -1,0 +1,58 @@
+{
+  "Stories": {
+    "VideoSources": ["TikTok", "Instagram", "YouTube"],
+    "HistoryDays": 365,
+    "Items": {
+      "party-hat": {
+        "PublishedAt": "2026-12-24T12:04:30Z",
+        "Title": "The stolen party hat",
+        "Lead": "He killed a player for one in 2006, and his friend kept it.",
+        "ItemPath": "/rs3/items/green-partyhat/",
+        "PriceNote": "Green partyhat, RuneScape 3",
+        "NextItemPaths": ["/rs3/items/blue-partyhat/", "/osrs/items/green-partyhat/"]
+      },
+      "cave": {
+        "PublishedAt": "2026-12-24T12:04:00Z",
+        "Title": "The cave they fought over",
+        "Lead": "Its rarest finds still sell for millions. This bow is one of them.",
+        "ItemPath": "/osrs/items/craws-bow-u/",
+        "PriceNote": "Craw's bow (u), Old School RuneScape",
+        "NextItemPaths": ["/osrs/items/viggoras-chainmace-u/", "/osrs/items/thammarons-sceptre-u/"]
+      },
+      "charizard": {
+        "PublishedAt": "2026-12-24T12:52:00Z",
+        "Title": "The Charizard that led to prison",
+        "Lead": "He paid $57,789 for a graded first edition. This is the ordinary print.",
+        "ItemPath": "/pokemon/items/charizard-004-102-base-set/",
+        "IsCard": true,
+        "PriceNote": "Charizard, Base Set, not graded",
+        "NextItemPaths": ["/pokemon/items/blastoise-002-102-base-set/", "/pokemon/items/dark-charizard-04-82-team-rocket/"]
+      },
+      "stolen-rifle": {
+        "PublishedAt": "2026-12-24T16:00:00Z",
+        "Title": "The stolen Dragon Lore",
+        "Lead": "One rifle, reported to exist twice since the theft.",
+        "ItemPath": "/cs2/items/awp-dragon-lore/souvenir-factory-new/",
+        "PriceNote": "AWP Dragon Lore, Souvenir, Factory New",
+        "NextItemPaths": ["/cs2/items/awp-medusa/", "/cs2/items/m4a1-s-knight/"]
+      },
+      "kadabra": {
+        "PublishedAt": "2026-12-24T19:00:00Z",
+        "Title": "The card that vanished for 20 years",
+        "Lead": "Uri Geller sued over Kadabra. This is one of the first.",
+        "ItemPath": "/pokemon/items/kadabra-032-102-base-set-shadowless/",
+        "IsCard": true,
+        "PriceNote": "Kadabra, Base Set Shadowless, unlimited",
+        "NextItemPaths": ["/pokemon/items/alakazam-001-102-base-set-shadowless/", "/pokemon/items/mewtwo-010-102-base-set-shadowless/"]
+      },
+      "skadoodle": {
+        "PublishedAt": "2026-12-24T22:00:00Z",
+        "Title": "The one who said no",
+        "Lead": "With Skadoodle's autograph it sold for $61,052. This is the gun without it.",
+        "ItemPath": "/cs2/items/awp-dragon-lore/factory-new/",
+        "PriceNote": "AWP Dragon Lore, Factory New",
+        "NextItemPaths": ["/cs2/items/awp-gungnir/", "/cs2/items/m4a1-s-knight/"]
+      }
+    }
+  }
+}

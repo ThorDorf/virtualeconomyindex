@@ -1,0 +1,54 @@
+{
+  "Jobs": {
+    "TradingCardsHistoryImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 240,
+      "TimeoutSeconds": 120
+    }
+  },
+  "HistoryImport": {
+    "TradingCards": {
+      "Games": {
+        "mtg": {
+          "ConnectorName": "Scryfall",
+          "ProductAttribute": "tcgplayerProductIdentifier",
+          "Finish": "Normal",
+          "CategoryIdentifier": 1,
+          "CatalogueJobName": "MagicTheGatheringCatalogueImportJob",
+          "ProgressName": "MagicTheGatheringHistoryImportProgress",
+          "MinimumCards": 300
+        },
+        "pokemon": {
+          "ConnectorName": "TcgCsv",
+          "MarketplaceSlug": "tcgplayer",
+          "CatalogueJobName": "PokemonCardsCatalogueImportJob",
+          "ProgressName": "PokemonCardsAndSealedProductsHistoryImportProgress",
+          "MinimumCards": 5000,
+          "CardsWithFullHistory": 2543,
+          "LaterCardsMaximumDays": 90
+        },
+        "pokemon-boxes": {
+          "GameSlug": "pokemon",
+          "SealedKinds": [ "Booster Boxes", "Elite Trainer Boxes", "Booster Bundles" ],
+          "ConnectorName": "TcgCsv",
+          "MarketplaceSlug": "tcgplayer",
+          "CatalogueJobName": "PokemonCardsCatalogueImportJob",
+          "ProgressName": "PokemonBoxesYearOfHistoryImportProgress",
+          "MinimumCards": 200
+        },
+        "yu-gi-oh": {
+          "ConnectorName": "TcgCsvYuGiOh",
+          "MarketplaceSlug": "tcgplayer-yu-gi-oh",
+          "CatalogueJobName": "YuGiOhCardsCatalogueImportJob",
+          "ProgressName": "YuGiOhCardsHistoryImportProgress",
+          "MinimumCards": 500
+        }
+      },
+      "MaximumDays": 365,
+      "DaysPerRun": 10,
+      "SecondsBetweenDays": 1,
+      "HoursAfterRefusal": 24,
+      "MaximumAttemptsPerDay": 3
+    }
+  }
+}

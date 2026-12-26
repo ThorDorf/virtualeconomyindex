@@ -1,0 +1,22 @@
+{
+  "Jobs": {
+    "NotificationDispatchJob": {
+      "Enabled": true,
+      "IntervalSeconds": 15
+    }
+  },
+  "Notifications": {
+    "Dispatch": {
+      "BatchSize": 50,
+      "BackoffSeconds": [ 60, 300, 1800, 7200 ],
+      "MaximumAttempts": 5,
+      "StuckSendingMinutes": 10,
+      "ProviderPauseSeconds": 900,
+      "SignInLinkPauseSeconds": 30,
+      "MaximumAlertsPerDay": 70,
+      "MaximumWeeklyEmailsPerDay": 50,
+      "MaximumAlertsPerUserPerDay": 20,
+      "ChannelFailureLimit": 3
+    }
+  }
+}

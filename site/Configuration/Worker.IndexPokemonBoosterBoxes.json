@@ -1,0 +1,29 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "pokemon-booster-boxes": {
+        "Name": "VEI Pokémon Booster Box Index",
+        "GameSlug": "pokemon",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 9,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "242436": 1,
+            "247654": 1,
+            "277324": 1,
+            "256141": 1,
+            "283389": 1,
+            "236258": 1,
+            "493975": 1,
+            "624679": 1,
+            "565606": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2 @@
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer components{.pokemon-year-search{gap:calc(var(--spacing) * 2);flex-wrap:wrap;width:100%;max-width:26rem;display:flex}.pokemon-year-search .form-field__input{flex:10rem;width:auto;min-width:0;height:48px}.pokemon-year-search__unknown{color:var(--color-ink);flex-basis:100%;margin:0}.item-stage__foot:has(.pokemon-year-search){align-items:flex-start;gap:calc(var(--spacing) * 5);flex-direction:column}}

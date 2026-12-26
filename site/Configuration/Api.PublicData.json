@@ -1,0 +1,41 @@
+{
+  "Features": {
+    "PublicApi": true
+  },
+  "Jobs": {
+    "PriceFileJob": {
+      "Enabled": true,
+      "IntervalSeconds": 1800,
+      "RunAtStartup": true
+    }
+  },
+  "Api": {
+    "GameSlugs": [ "cs2", "rust", "dota2", "tf2" ],
+    "MinimumMarketplaces": 2,
+    "ItemHistoryDays": 90,
+    "DefaultPageSize": 100,
+    "MaximumPageSize": 500,
+    "RequestsPerWindow": 30,
+    "WindowSeconds": 3600,
+    "BrowserCacheSeconds": 60,
+    "AttributionText": "Data: virtualeconomyindex.com",
+    "PriceFile": {
+      "Directory": "App_Data/price-files",
+      "PricesPerStatement": 5000,
+      "MaximumAgeHours": 12
+    },
+    "FreeKey": {
+      "RequestsPerDay": 5000,
+      "RequestsPerMinute": 100,
+      "NoticeDays": 30,
+      "KeyListSeconds": 60,
+      "UsageFlushSeconds": 60,
+      "NewKeyVisibleMinutes": 10,
+      "BusyRequestsPerDay": 500,
+      "BusyDays": 7,
+      "BusyWindowDays": 30,
+      "PaidPlanBusyKeys": 10,
+      "OwnerListRows": 25
+    }
+  }
+}

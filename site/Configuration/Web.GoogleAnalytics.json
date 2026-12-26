@@ -1,0 +1,31 @@
+{
+  "Analytics": {
+    "GoogleAnalyticsEnabled": true,
+    "GoogleAnalyticsMeasurementIdentifier": "G-BFJH6QQPWR",
+    "GoogleAnalyticsHostName": "virtualeconomyindex.com",
+    "GoogleAnalyticsExcludedPathPrefixes": [
+      "/owner/",
+      "/account/sign-in/confirm/",
+      "/account/newsletter/confirm/",
+      "/account/newsletter/unsubscribe/",
+      "/embed/",
+      "/style-guide/"
+    ]
+  },
+  "Security": {
+    "ContentSecurityPolicy": {
+      "AnalyticsScriptSources": [
+        "https://www.googletagmanager.com"
+      ],
+      "AnalyticsImageSources": [
+        "https://www.googletagmanager.com",
+        "https://*.google-analytics.com"
+      ],
+      "AnalyticsConnectSources": [
+        "https://www.googletagmanager.com",
+        "https://*.google-analytics.com",
+        "https://*.google.com"
+      ]
+    }
+  }
+}

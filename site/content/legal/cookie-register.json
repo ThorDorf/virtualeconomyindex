@@ -1,0 +1,93 @@
+[
+  {
+    "name": "__Secure-virtualeconomyindex-session",
+    "purpose": "Keeps you signed in to your account. Set only when you sign in, and sent only to account pages.",
+    "duration": "30 days, renewed each time you use the account",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "__Secure-virtualeconomyindex-sign-in",
+    "purpose": "Remembers which sign-in link this browser asked for, so the link in the email works at once here and asks first anywhere else. Set only when you ask for a sign-in link, and sent only to the sign-in pages.",
+    "duration": "15 minutes",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "Form protection (set when accounts open)",
+    "purpose": "Protects account forms against cross-site request forgery.",
+    "duration": "Session",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "display-currency",
+    "purpose": "Remembers the currency you chose for prices. Set only when you choose a currency.",
+    "duration": "12 months",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "theme",
+    "purpose": "Remembers whether you chose the dark or the light theme. Set only when you choose a theme.",
+    "duration": "12 months",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "change-palette",
+    "purpose": "Remembers whether you chose the blue or the orange change colours. Set only when you choose them.",
+    "duration": "12 months",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "watchlist (browser storage, not a cookie)",
+    "purpose": "Keeps the addresses of the items you starred and when you starred them, so your watchlist works without an account. Set only when you press a star.",
+    "duration": "Until you clear your browser data",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "watchlist-account (browser storage, not a cookie)",
+    "purpose": "Remembers which entries of your watchlist were saved in your account and the number of that account, so the list is the same on all your devices. Set only when you are signed in and open your account or your watchlist.",
+    "duration": "Until you clear your browser data",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "daily-game (browser storage, not a cookie)",
+    "purpose": "Keeps your guess about tomorrow's price, the days you played a daily round and how many guesses were right, so you get the answer and your days in a row. Set only when you press a guess.",
+    "duration": "Until you clear your browser data",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "watchlist-seen (browser storage, not a cookie)",
+    "purpose": "Keeps the last two days you opened the front page, so it can show what changed on your watchlist since your last visit. Set only while you have starred something.",
+    "duration": "Until you clear your browser data",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "cookie-choice",
+    "purpose": "Records whether you accepted or declined statistics, the version of the text and the date, so the site does not ask on every page.",
+    "duration": "12 months",
+    "provider": "virtualeconomyindex.com (this site)",
+    "category": "necessary"
+  },
+  {
+    "name": "_ga",
+    "purpose": "Google Analytics: tells one browser from another, so visits can be counted. Set only after you accept.",
+    "duration": "12 months",
+    "provider": "Google, set on virtualeconomyindex.com",
+    "category": "consent"
+  },
+  {
+    "name": "_ga_BFJH6QQPWR",
+    "purpose": "Google Analytics: keeps the pages of one visit together. Set only after you accept.",
+    "duration": "12 months",
+    "provider": "Google, set on virtualeconomyindex.com",
+    "category": "consent"
+  }
+]

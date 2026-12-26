@@ -1,0 +1,23 @@
+{
+  "GamesMenu": {
+    "Games": {
+      "cs2": { "ShortName": "CS2", "Picture": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwiYbf_jdk4veqYaF7IfysCnWRxuF4j-B-Xxa_nBovp3Pdwtj9cC_GaAd0DZdwQu9fuhS4kNy0NePntVTbjYpCyyT_3CgY5i9j_a9cBkcCWUKV", "Tint": 3, "LightHue": 260 },
+      "osrs": { "ShortName": "OSRS", "Picture": "https://secure.runescape.com/m=itemdb_oldschool/obj_big.gif?id=20997", "Tint": 2, "LightHue": 160 },
+      "rs3": { "ShortName": "RS3", "Picture": "https://secure.runescape.com/m=itemdb_rs/obj_big.gif?id=1042", "Tint": 8, "LightHue": 300 },
+      "mtg": { "ShortName": "Magic", "Picture": "https://cards.scryfall.io/large/front/b/d/bd8fa327-dd41-4737-8f19-2cf5eb1f7cdd.jpg", "Tint": 0, "LightHue": 280 },
+      "pokemon": { "ShortName": "Pokémon", "Picture": "https://images.pokemontcg.io/base1/4_hires.png", "Tint": 6, "LightHue": 270 },
+      "yu-gi-oh": { "ShortName": "Yu-Gi-Oh!", "Tint": 9, "LightHue": 310 },
+      "poe": { "ShortName": "PoE", "Picture": "https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyModValues.png", "Tint": 1, "LightHue": 250 },
+      "poe2": { "ShortName": "PoE 2", "Picture": "https://repoe-fork.github.io/poe2/Art/2DItems/Currency/CurrencyModValues.webp", "Tint": 5, "LightHue": 0 },
+      "hypixel-skyblock": { "ShortName": "SkyBlock", "Picture": "https://sky.coflnet.com/static/icon/ENCHANTED_DIAMOND", "Tint": 5, "LightHue": 170 },
+      "albion": { "ShortName": "Albion", "Picture": "https://render.albiononline.com/v1/item/T8_2H_CLAYMORE.png", "Tint": 4, "LightHue": 150 },
+      "ffxiv": { "ShortName": "FFXIV", "Picture": "https://v2.xivapi.com/api/asset?path=ui/icon/065000/065002_hr1.tex&format=png", "Tint": 7, "LightHue": 290 },
+      "eve": { "ShortName": "EVE", "Picture": "https://images.evetech.net/types/40520/icon?size=512", "Tint": 9, "LightHue": 200 },
+      "gw2": { "ShortName": "GW2", "Picture": "https://render.guildwars2.com/file/AB0317DF5B0E1BA47436A5420248660765154C08/62864.png", "Tint": 0, "LightHue": 340, "FillsTile": true },
+      "warframe": { "ShortName": "Warframe", "Picture": "https://warframe.market/static/assets/items/images/en/secura_dual_cestra.3d47a4ec6675ff774bb0da9b16c53e0e.png", "Tint": 8, "LightHue": 230 },
+      "rust": { "ShortName": "Rust", "Picture": "https://community.akamai.steamstatic.com/economy/image/6TMcQ7eX6E0EZl2byXi7vaVKyDk_zQLX05x6eLCFM9neAckxGDf7qU2e2gu64OnAeQ7835Fe5GLEfCk4nReh8DEiv5daPq0_qrw_QfG9O-tu0Dw", "Tint": 1, "LightHue": 30 },
+      "dota2": { "ShortName": "Dota 2", "Picture": "https://community.akamai.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KW1Zwwo4NUX4oFJZEHLbXK9QlSPcU0qBhYQEnDVNu72MbXHFB1JgFoubyaKgJv3eCHfDxB6eO5kr-Kkvj6IITdl3lW7Yso07qR8I-li1K1_URrNz_3d46cegJvZVHQqwS_we_n18XousnAmiRjpGB8sm3z9h0H", "Tint": 0, "LightHue": 20, "FillsTile": true },
+      "tf2": { "ShortName": "TF2", "Picture": "https://community.akamai.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEAaR4uURrwvz0N252yVaDVWrRTno9m4ccG2GNqxlQoZrC2aG9hcVGUWflbX_drrVu5UGki5sAij6tOtQ", "Tint": 2, "LightHue": 210 }
+    }
+  }
+}

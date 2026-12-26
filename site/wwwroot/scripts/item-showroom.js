@@ -1,0 +1,60 @@
+/* size-budget-bytes: 1536 */
+// Choosing an item brings it onto the stage: the ground changes colour, the line moves to the new line and the price is
+// the new one at once. Choosing it once more, or with a modifier key, goes to its page.
+const duration = 700;
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const parse = (points) => points.split(" ").map((pair) => pair.split(",").map(Number));
+
+for (const room of document.querySelectorAll('[data-enhance="item-showroom"]')) {
+  const stage = room.querySelector("[data-stage]");
+  const links = [...room.querySelectorAll(".picture-navigation__link")];
+  const templates = room.querySelectorAll("template");
+  let frame;
+
+  const mark = (chosen) => links.forEach((link) => (link === chosen ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")));
+  const read = () => ({
+    line: stage.querySelector(".stage-graph__line"),
+    ground: stage.querySelector(".stage-graph__ground"),
+  });
+
+  const show = (index) => {
+    cancelAnimationFrame(frame);
+    const before = read();
+    const from = parse(before.line.getAttribute("points"));
+    const next = templates[index].content.firstElementChild.cloneNode(true);
+    stage.dataset.itemTint = next.dataset.itemTint;
+    stage.replaceChildren(...next.childNodes);
+    stage.dispatchEvent(new Event("stage-added", { bubbles: true }));
+    if (still.matches) return;
+
+    const { line, ground } = read();
+    const [linePoints, groundPoints] = [line.getAttribute("points"), ground.getAttribute("points")];
+    const to = parse(linePoints);
+    const corners = groundPoints.slice(linePoints.length);
+    let start;
+    stage.removeAttribute("data-arriving");
+    void stage.offsetWidth;
+    stage.setAttribute("data-arriving", "");
+    const step = (now) => {
+      start ??= now;
+      const time = Math.min((now - start) / duration, 1);
+      const share = 1 - (1 - time) ** 3;
+      const points = to.map(([x, y], position) => {
+        const old = from[Math.round((position * (from.length - 1)) / (to.length - 1))][1];
+        return x + "," + (old + (y - old) * share).toFixed(1);
+      }).join(" ");
+      line.setAttribute("points", time < 1 ? points : linePoints);
+      ground.setAttribute("points", time < 1 ? points + corners : groundPoints);
+      if (time < 1) frame = requestAnimationFrame(step);
+    };
+    step(performance.now());
+  };
+
+  mark(links[0]);
+  links.forEach((link, index) => link.addEventListener("click", (event) => {
+    if (link.hasAttribute("aria-current") || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    mark(link);
+    show(index);
+  }));
+}

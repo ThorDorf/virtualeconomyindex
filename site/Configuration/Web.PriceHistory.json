@@ -1,0 +1,336 @@
+{
+  "PriceHistory": {
+    "RequestSecondsBetweenItems": 1,
+    "Games": {
+      "osrs": {
+        "ConnectorName": "RuneScapeWiki",
+        "BondName": "Old school bond",
+        "FirstDay": "2015-06-30",
+        "FirstVolumeDay": "2018-09-25",
+        "SettlingWeeks": 4,
+        "SettledMovePercent": 10,
+        "SettledWeeks": 3,
+        "MaximumSettlingWeeks": 26,
+        "MinimumWeeks": 26,
+        "ItemsPerRun": 25,
+        "RefreshDays": 7,
+        "LatestPerRequest": 100,
+        "LatestIntervalHours": 12,
+        "SwingWeeks": 52,
+        "CompanionWeeks": 104,
+        "MinimumCompanionWeeks": 52,
+        "MinimumSameDirectionPercent": 60,
+        "MinimumCompanionCorrelation": 0.35,
+        "CompanionCount": 3,
+        "UpdateEffectWeeks": 4,
+        "UpdateCount": 5,
+        "OtherItemCount": 12,
+        "SourceUrl": "https://oldschool.runescape.wiki/w/RuneScape:Grand_Exchange_Market_Watch",
+        "Tint": 3,
+        "Groups": [
+          {
+            "Slug": "weapons",
+            "Items": [
+              "Twisted bow",
+              "Scythe of Vitur (uncharged)",
+              "Tumeken's shadow (uncharged)",
+              "Soulreaper axe",
+              "Zaryte crossbow",
+              "Inquisitor's mace",
+              "Voidwaker",
+              "Noxious halberd",
+              "Dragon hunter lance",
+              "Dragon hunter crossbow",
+              "Venator bow (uncharged)",
+              "Elder maul",
+              "Kodai wand",
+              "Osmumten's fang",
+              "Bow of Faerdhinen (inactive)",
+              "Blade of Saeldor (inactive)",
+              "Dragon claws",
+              "Harmonised orb",
+              "Eldritch orb",
+              "Volatile orb",
+              "Eye of Ayak (uncharged)",
+              "Tonalztics of Ralos (uncharged)",
+              "Ghrazi rapier",
+              "Sanguinesti staff (uncharged)",
+              "Nightmare staff",
+              "Webweaver bow (u)",
+              "Craw's bow (u)",
+              "Ursine chainmace (u)",
+              "Dragon hunter wand",
+              "Abyssal bludgeon",
+              "Dragon warhammer",
+              "Burning claws",
+              "Twinflame staff",
+              "Dual macuahuitl",
+              "Armadyl crossbow",
+              "Toxic blowpipe (empty)",
+              "Toxic staff (uncharged)",
+              "Abyssal whip",
+              "Armadyl godsword",
+              "Bandos godsword",
+              "Saradomin godsword",
+              "Zamorak godsword",
+              "Ancient godsword",
+              "Granite hammer",
+              "Rune 2h sword",
+              "Magic longbow"
+            ]
+          },
+          {
+            "Slug": "armour",
+            "Items": [
+              "Elysian spirit shield",
+              "Arcane spirit shield",
+              "Spectral spirit shield",
+              "Torva full helm",
+              "Torva platebody",
+              "Torva platelegs",
+              "Masori mask",
+              "Masori body",
+              "Masori chaps",
+              "Ancestral hat",
+              "Ancestral robe top",
+              "Ancestral robe bottom",
+              "Inquisitor's great helm",
+              "Inquisitor's hauberk",
+              "Inquisitor's plateskirt",
+              "Oathplate helm",
+              "Oathplate chest",
+              "Oathplate legs",
+              "Virtus robe top",
+              "Virtus robe bottom",
+              "Bandos chestplate",
+              "Bandos tassets",
+              "Armadyl chestplate",
+              "Armadyl chainskirt",
+              "Justiciar armour set",
+              "Dharok's armour set",
+              "Serpentine helm (uncharged)",
+              "Avernic defender hilt",
+              "Dragonfire shield",
+              "Dragonfire ward",
+              "Twisted buckler",
+              "Dinh's bulwark",
+              "Elidinis' ward",
+              "Rune platebody",
+              "Rune platelegs",
+              "Rune kiteshield",
+              "Adamant platebody",
+              "Dragon platelegs"
+            ]
+          },
+          {
+            "Slug": "jewellery-and-boots",
+            "Items": [
+              "Primordial boots",
+              "Pegasian boots",
+              "Eternal boots",
+              "Avernic treads",
+              "Ranger boots",
+              "Zaryte vambraces",
+              "Confliction gauntlets",
+              "Amulet of rancour",
+              "Amulet of torture",
+              "Necklace of anguish",
+              "Tormented bracelet",
+              "Ring of suffering",
+              "Amulet of fury",
+              "Amulet of eternal glory",
+              "Ultor ring",
+              "Venator ring",
+              "Magus ring",
+              "Bellator ring",
+              "Berserker ring",
+              "Lightbearer",
+              "Imbued heart",
+              "Saturated heart",
+              "Mage's book",
+              "Zenyte shard",
+              "Uncut diamond",
+              "Diamond"
+            ]
+          },
+          {
+            "Slug": "potions-and-food",
+            "Items": [
+              "Prayer potion(4)",
+              "Super restore(4)",
+              "Saradomin brew(4)",
+              "Super combat potion(4)",
+              "Divine super combat potion(4)",
+              "Sanfew serum(4)",
+              "Prayer regeneration potion(4)",
+              "Anglerfish",
+              "Ranarr weed",
+              "Ranarr seed",
+              "Snapdragon seed",
+              "Snapdragon potion (unf)",
+              "Crushed nest"
+            ]
+          },
+          {
+            "Slug": "runes",
+            "Items": [
+              "Blood rune",
+              "Death rune",
+              "Soul rune",
+              "Nature rune",
+              "Chaos rune",
+              "Law rune",
+              "Astral rune",
+              "Wrath rune",
+              "Aether rune"
+            ]
+          },
+          {
+            "Slug": "ammunition",
+            "Items": [
+              "Dragon arrow",
+              "Dragon arrowtips",
+              "Dragon dart",
+              "Dragon dart tip",
+              "Dragon bolts",
+              "Ruby dragon bolts (e)",
+              "Onyx bolts (e)",
+              "Steel cannonball",
+              "Black chinchompa",
+              "Red chinchompa",
+              "Zulrah's scales"
+            ]
+          },
+          {
+            "Slug": "skilling",
+            "Items": [
+              "Dragon bones",
+              "Superior dragon bones",
+              "Runite bar",
+              "Runite ore",
+              "Adamantite bar",
+              "Adamantite ore",
+              "Steel bar",
+              "Coal",
+              "Magic logs",
+              "Mahogany plank",
+              "Battlestaff",
+              "Air battlestaff",
+              "Black dragon leather",
+              "Red dragon leather",
+              "Hydra leather",
+              "Blood shard",
+              "Crystal armour seed",
+              "Enhanced crystal weapon seed",
+              "Enhanced crystal teleport seed",
+              "Oathplate shards",
+              "Sunfire splinters",
+              "Demon tear"
+            ]
+          }
+        ],
+        "Updates": [
+          {
+            "Name": "Chambers of Xeric",
+            "Day": "2017-01-05"
+          },
+          {
+            "Name": "The Inferno",
+            "Day": "2017-06-01"
+          },
+          {
+            "Name": "Dragon Slayer II",
+            "Day": "2018-01-04"
+          },
+          {
+            "Name": "Theatre of Blood",
+            "Day": "2018-06-07"
+          },
+          {
+            "Name": "The Kebos Lowlands",
+            "Day": "2019-01-10"
+          },
+          {
+            "Name": "Song of the Elves",
+            "Day": "2019-07-25"
+          },
+          {
+            "Name": "The Nightmare of Ashihama",
+            "Day": "2020-02-06"
+          },
+          {
+            "Name": "Grand Exchange tax",
+            "Day": "2021-12-09"
+          },
+          {
+            "Name": "Nex",
+            "Day": "2022-01-05"
+          },
+          {
+            "Name": "Tombs of Amascut",
+            "Day": "2022-08-24"
+          },
+          {
+            "Name": "Wilderness boss rework",
+            "Day": "2023-01-25"
+          },
+          {
+            "Name": "Desert Treasure II",
+            "Day": "2023-07-26"
+          },
+          {
+            "Name": "Varlamore",
+            "Day": "2024-03-20"
+          },
+          {
+            "Name": "Project Rebalance",
+            "Day": "2024-05-29"
+          },
+          {
+            "Name": "While Guthix Sleeps",
+            "Day": "2024-07-10"
+          },
+          {
+            "Name": "Araxxor",
+            "Day": "2024-08-28"
+          },
+          {
+            "Name": "Varlamore: The Rising Darkness",
+            "Day": "2024-09-25"
+          },
+          {
+            "Name": "Royal Titans",
+            "Day": "2025-02-05"
+          },
+          {
+            "Name": "Yama",
+            "Day": "2025-05-14"
+          },
+          {
+            "Name": "Varlamore: The Final Dawn",
+            "Day": "2025-07-23"
+          },
+          {
+            "Name": "Sailing",
+            "Day": "2025-11-19"
+          },
+          {
+            "Name": "The Blood Moon Rises",
+            "Day": "2026-06-30"
+          },
+          {
+            "Name": "The Fractured Archive",
+            "Day": "2026-10-20"
+          }
+        ]
+      }
+    }
+  },
+  "Jobs": {
+    "PriceHistoryJob": {
+      "Enabled": true,
+      "IntervalSeconds": 240,
+      "TimeoutSeconds": 60
+    }
+  }
+}
