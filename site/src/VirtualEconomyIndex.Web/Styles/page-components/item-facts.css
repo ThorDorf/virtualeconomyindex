@@ -8,6 +8,14 @@
   overflow: visible;
 }
 
+.wear-range__meaning {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink-secondary);
+  text-underline-offset: 0.25em;
+}
+
 .wear-range__scale {
   fill: var(--color-raised);
 }

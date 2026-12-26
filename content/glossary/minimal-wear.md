@@ -9,7 +9,7 @@ game: cs2
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-26
 machine-assisted: true
 term: "Minimal Wear"
 short-definition: "Minimal Wear is the second exterior of a Counter-Strike 2 skin, for float values from 0.07 up to but not including 0.15."  # at most 50 words
@@ -26,15 +26,17 @@ related-terms:
 
 Minimal Wear is the second exterior of a Counter-Strike 2 skin, for float values from 0.07 up to but not including 0.15.
 
-## Explanation
+## Almost Factory New
 
-A skin in Minimal Wear has a float value from 0.07 up to but not including 0.15. Its surface shows light signs of use, more than a Factory New skin and less than a Field-Tested one. The band is one of the five exteriors described in the [wear](/glossary/wear/) entry, and the [float value](/glossary/float-value/) decides which band a skin falls into.
+Minimal Wear, often written MW, covers floats from 0.07 up to but not including 0.15. On most skins you have to look closely to tell it from Factory New, and Steam shows the two with the same picture. The price is where they differ.
 
-The Minimal Wear band is narrow compared with the Field-Tested band that follows it, but the width of a band does not tell a buyer how much a skin costs. The price depends on the design, the exact float value, the variant and the marketplace. A skin at the top of the band, close to 0.15, sits next to Field-Tested, and a skin at the bottom sits next to Factory New. The exterior is set by the float value alone, so a small difference in float can change the exterior of a skin.
+The [float](/glossary/float-value/) is set once, when the skin is made. Playing with it, trading it or storing it changes nothing.
+
+Within the band a lower float is cleaner. At 0.08 a skin sits right next to Factory New, at 0.14 right next to Field-Tested. The [float range lookup](/cs2/tools/float-ranges/) shows which wears a skin can have.
 
 ## Example
 
-A skin with a float value of 0.1499 is Minimal Wear, and one with 0.1500 is Field-Tested. The two skins look nearly the same, but they are in different exteriors and each exterior has its own variant price.
+A skin with a float of 0.1499 is Minimal Wear, and one with 0.1500 is Field-Tested. The two look nearly the same, but each wear has its own price.
 
 ## Related terms
 

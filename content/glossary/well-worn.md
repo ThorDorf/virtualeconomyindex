@@ -9,7 +9,7 @@ game: cs2
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-26
 machine-assisted: true
 term: "Well-Worn"
 short-definition: "Well-Worn is the fourth exterior of a Counter-Strike 2 skin, for float values from 0.38 up to but not including 0.45."  # at most 50 words
@@ -25,15 +25,19 @@ related-terms:
 
 Well-Worn is the fourth exterior of a Counter-Strike 2 skin, for float values from 0.38 up to but not including 0.45.
 
-## Explanation
+## Why Well-Worn is hardly ever cheaper
 
-A skin in Well-Worn has a float value from 0.38 up to but not including 0.45. Its surface shows clear signs of use, more than a Field-Tested skin and less than a Battle-Scarred one. The band is the fourth of the five exteriors in the [wear](/glossary/wear/) scale, and the [float value](/glossary/float-value/) decides which band a skin falls into.
+Well-Worn, often written WW, covers floats from 0.38 up to but not including 0.45. No other band between clean and Battle-Scarred is as narrow, so few copies of a skin land in it.
 
-The Well-Worn band is narrow, and it lies between two wider bands. A skin close to 0.38 sits next to Field-Tested, and a skin close to 0.45 sits next to Battle-Scarred. Because the exterior depends on the float value alone, two skins that look alike can fall into different exteriors.
+That is why the price can surprise you. The skin has more scratches than a Field-Tested one, but fewer are for sale, and many cost just as much or more. Compare both before you buy. Steam even shows the two with the same picture.
+
+The [float](/glossary/float-value/) is set once, when the skin is made. Playing with it, trading it or storing it changes nothing.
+
+Close to 0.38 a skin sits right next to Field-Tested, close to 0.45 right next to Battle-Scarred. The [float range lookup](/cs2/tools/float-ranges/) shows which wears a skin can have.
 
 ## Example
 
-A skin with a float value of 0.4000 is Well-Worn, while one with a float value of 0.4500 is Battle-Scarred, because 0.45 is the first value of that band.
+A skin with a float of 0.4000 is Well-Worn. One with a float of 0.4500 is Battle-Scarred, because 0.45 is the first value of that band.
 
 ## Related terms
 

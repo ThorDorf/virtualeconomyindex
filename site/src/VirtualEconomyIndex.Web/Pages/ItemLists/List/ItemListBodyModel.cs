@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Pagination;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCardBinder;
+using VirtualEconomyIndex.Web.Pages.Games.CurrencyExchange;
 
 namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
 
@@ -39,6 +40,9 @@ public sealed record ItemListBodyModel(
 
     /// <summary>The price of an item in the second currency of its game; null when there is none.</summary>
     public Func<ItemListItemReadModel, string?> SecondPriceOf { get; init; } = _ => null;
+
+    /// <summary>Opens the page in place of the stage when the list is one of currencies.</summary>
+    public CurrencyExchangeModel? Exchange { get; init; }
 
     /// <summary>The filters above the list.</summary>
     public required ItemListFilterBar FilterBar { get; init; }

@@ -23,6 +23,11 @@ related-terms:
   - stattrak
   - reference-price
   - souvenir
+  - factory-new
+  - minimal-wear
+  - field-tested
+  - well-worn
+  - battle-scarred
 sources:
   - title: "Valve, Counter-Strike 2 release notes, 22 October 2025"
     url: "https://pricempire.com/cs2-updates/counter-strike-2-update-72662004"

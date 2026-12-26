@@ -7,4 +7,5 @@
   <data name="Heading" xml:space="preserve"><value>The currency ladder</value></data>
   <data name="IsWorth" xml:space="preserve"><value>is worth</value></data>
   <data name="Hint" xml:space="preserve"><value>Pick any two.</value></data>
+  <data name="Exchange" xml:space="preserve"><value>Exchange rates of every currency</value></data>
 </root>
