@@ -186,7 +186,7 @@ input.currency-exchange__amount {
 
 .currency-exchange__rates ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: 0 calc(var(--spacing) * 10);
   margin: 0;
   padding: 0;

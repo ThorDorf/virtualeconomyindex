@@ -6,12 +6,14 @@ namespace VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder;
 /// <param name="Lower">The other one.</param>
 /// <param name="AmountText">How many <paramref name="Lower"/> one <paramref name="Upper"/> is worth.</param>
 /// <param name="Tint">The value of <c>data-item-tint</c>.</param>
+/// <param name="ExchangePath">The page that turns any currency into any other.</param>
 public sealed record CurrencyLadderModel(
     IReadOnlyList<CurrencyLadderRung> Rungs,
     CurrencyLadderRung Upper,
     CurrencyLadderRung Lower,
     string AmountText,
-    string Tint);
+    string Tint,
+    string ExchangePath);
 
 /// <summary>One currency on the ladder.</summary>
 /// <param name="Name">The name of one.</param>

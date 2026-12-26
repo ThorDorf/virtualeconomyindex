@@ -96,8 +96,7 @@ public sealed class CurrencyExchangeBuilder(
             FormatAmount(exchange.Known.Price),
             exchange.Unit,
             exchange.League,
-            exchange.GameTag,
-            exchange.WellKnown.Count + exchange.Others.Count - 1].Value;
+            exchange.GameTag].Value;
     }
 
     /// <summary>Two decimals, none from a thousand on, and three figures of an amount below one; the script rounds the same way.</summary>

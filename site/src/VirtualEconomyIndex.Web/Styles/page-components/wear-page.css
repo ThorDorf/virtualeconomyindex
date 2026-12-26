@@ -1,0 +1,300 @@
+/* WearPage: one skin large on its ground, the five wears in five columns below it. The columns of the price table are the same five. */
+
+.wear-stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 4);
+}
+
+.wear-stage::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  z-index: -1;
+  background: var(--color-tint-stage);
+}
+
+.wear-stage .breadcrumb {
+  margin: 0;
+}
+
+.wear-stage h1 {
+  margin: calc(var(--spacing) * 3) 0 calc(var(--spacing) * 2);
+  font-size: clamp(2rem, 9vw, 3.5rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.wear-stage__lead {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.wear-stage__skin {
+  display: grid;
+  justify-items: center;
+  color: var(--color-ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.wear-stage__skin .wear-stage__picture {
+  width: min(100%, 40rem);
+  height: clamp(9rem, 27svh, 19rem);
+  margin-block: calc(var(--spacing) * 3);
+  aspect-ratio: auto;
+  background: transparent;
+  overflow: visible;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 16px rgb(0 0 0 / 0.26));
+}
+
+.wear-stage__name {
+  font-weight: 600;
+}
+
+.wear-stage__price {
+  font-size: clamp(2.75rem, 5vw, 4rem);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+
+.wear-stage__wears ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 56rem;
+  margin: calc(var(--spacing) * 3) auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wear-stage__wears a {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  height: 100%;
+  min-height: 48px;
+  padding: calc(var(--spacing) * 2) 2px;
+  border-radius: calc(var(--spacing) * 3);
+  color: var(--color-ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.wear-stage__wears a[aria-current] {
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.wear-stage__wear {
+  align-self: center;
+  font-size: 0.8125rem;
+  line-height: 1.15;
+}
+
+.wear-stage__float {
+  display: none;
+}
+
+.wear-stage__wear-price {
+  margin-block-start: calc(var(--spacing) * 1);
+  font-weight: 600;
+}
+
+.wear-text .prose {
+  margin-block: calc(var(--spacing) * 16) 0;
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+@media (hover: hover) {
+  .wear-stage__wears a:not([aria-current]):hover {
+    background: var(--color-tint-ground);
+  }
+}
+
+.wear-differences ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wear-differences li {
+  display: grid;
+}
+
+.wear-differences strong {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.wear-differences p {
+  max-width: 40rem;
+  margin: calc(var(--spacing) * 6) 0 0;
+  color: var(--color-ink-secondary);
+}
+
+.wear-table {
+  display: block;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.wear-table :is(thead, tbody) {
+  display: block;
+}
+
+.wear-table tr {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.wear-table thead tr {
+  position: sticky;
+}
+
+.wear-table :is(th, td) {
+  padding: 0;
+  border: 0;
+  font-weight: inherit;
+  text-align: center;
+}
+
+.wear-table thead th {
+  font-size: 0.8125rem;
+  line-height: 1.15;
+  color: var(--color-ink-secondary);
+}
+
+.wear-table thead th:first-child {
+  display: none;
+}
+
+/* On a phone the skin stands above its five prices. */
+.wear-table tbody th {
+  grid-column: 1 / -1;
+}
+
+.wear-table tbody tr {
+  padding-block: calc(var(--spacing) * 3);
+}
+
+.wear-table th a {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-height: 48px;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-align: start;
+  text-decoration: none;
+}
+
+.wear-table th .item-image {
+  flex: none;
+  width: 72px;
+  height: 54px;
+  background: transparent;
+  object-fit: contain;
+}
+
+.wear-table td > * {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--color-ink-secondary);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.wear-table [data-own="true"] {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.wear-table td[data-own="true"] > * {
+  border-radius: var(--radius-full);
+  background: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+.wear-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 calc(var(--spacing) * 6);
+  margin-block: calc(var(--spacing) * 6) 0;
+}
+
+.wear-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+
+:is(.wear-stage__skin, .wear-stage__wears a, .wear-table a, .wear-links a):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (width >= 48rem) {
+  .wear-stage__skin .wear-stage__picture {
+    height: clamp(12rem, 36svh, 24rem);
+    margin-block: 0 calc(var(--spacing) * 2);
+  }
+
+  .wear-differences,
+  .wear-table {
+    max-width: 64rem;
+  }
+
+  .wear-stage__float {
+    display: block;
+    font-size: var(--text-data);
+    opacity: 0.75;
+  }
+
+  .wear-stage__wear {
+    font-size: var(--text-body);
+    font-weight: 600;
+  }
+
+  .wear-differences ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .wear-table tr {
+    grid-template-columns: minmax(0, 2.2fr) repeat(5, minmax(0, 1fr));
+    align-items: center;
+  }
+
+  .wear-table tbody th {
+    grid-column: auto;
+  }
+
+  .wear-table thead th:first-child {
+    display: block;
+  }
+
+  .wear-table tbody tr {
+    padding-block: calc(var(--spacing) * 1);
+  }
+
+  .wear-table td > * {
+    font-size: var(--text-body);
+  }
+}

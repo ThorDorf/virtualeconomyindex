@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>{0} in CS2: Float Range, Meaning and Prices</value></data>
+  <data name="Description" xml:space="preserve"><value>{0} means a CS2 skin with a float from {1} to {2}. It usually costs {3}% of the Factory New price. See one skin in all five wears, with live prices.</value></data>
+  <data name="DescriptionOfCleanest" xml:space="preserve"><value>{0} means a CS2 skin with a float from {1} to {2}, the cleanest of the five wears. See one skin in all five, with live prices for each.</value></data>
+  <data name="Heading" xml:space="preserve"><value>{0} in CS2</value></data>
+  <data name="Float" xml:space="preserve"><value>Float {0} to {1}.</value></data>
+  <data name="Look.factory-new" xml:space="preserve"><value>As clean as a skin gets, and the most expensive.</value></data>
+  <data name="Look.minimal-wear" xml:space="preserve"><value>A few light scratches.</value></data>
+  <data name="Look.field-tested" xml:space="preserve"><value>Scratched, but the design is all there.</value></data>
+  <data name="Look.well-worn" xml:space="preserve"><value>Scratched like Field-Tested, sometimes a little more.</value></data>
+  <data name="Look.battle-scarred" xml:space="preserve"><value>Paint is gone in places.</value></data>
+  <data name="PercentOfCleanest" xml:space="preserve"><value>Usually {0}% of the Factory New price.</value></data>
+  <data name="Wears" xml:space="preserve"><value>The five wears</value></data>
+  <data name="DifferencesHeading" xml:space="preserve"><value>What {0} usually costs</value></data>
+  <data name="Same" xml:space="preserve"><value>Same</value></data>
+  <data name="ThanOther" xml:space="preserve"><value>next to {0}</value></data>
+  <data name="AsOther" xml:space="preserve"><value>as {0}</value></data>
+  <data name="DearerThanCleaner" xml:space="preserve"><value>In {0} of 100 skins, {1} costs more than {2}.</value></data>
+  <data name="DifferencesNote" xml:space="preserve"><value>The middle of {0} skins, prices today.</value></data>
+  <data name="SkinsHeading" xml:space="preserve"><value>{0} prices of skins you know</value></data>
+  <data name="Skin" xml:space="preserve"><value>Skin</value></data>
+  <data name="Category.rifles" xml:space="preserve"><value>{0} rifles</value></data>
+  <data name="Category.pistols" xml:space="preserve"><value>{0} pistols</value></data>
+  <data name="Category.knives" xml:space="preserve"><value>{0} knives</value></data>
+  <data name="Category.gloves" xml:space="preserve"><value>{0} gloves</value></data>
+  <data name="NextHeading" xml:space="preserve"><value>Read next</value></data>
+</root>

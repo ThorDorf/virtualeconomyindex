@@ -3,30 +3,37 @@
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Pages.EditorialSupport
 @using VirtualEconomyIndex.Web.Pages.Glossary.Terms
+@using VirtualEconomyIndex.Web.Pages.Glossary.Wears
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GlossaryTermModel> Text
-@{
-    Layout = "_GlossaryTermLayout";
-}
-<partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Parts.Explanation, 0)" />
-<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
-@section Example {
-    <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Parts.Example, 0)" />
-}
-@if (Model.Parts.LiveExample is not null)
+@if (Model.Wear is not null)
 {
-    @section LiveExample {
-        <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Parts.LiveExample, 0)" />
+    Layout = "_Layout";
+    <partial name="~/Pages/Glossary/Wears/_WearPage.cshtml" model="new WearPageViewModel(Model.Wear, Model.Parts.Explanation, Model.Articles)" />
+}
+else
+{
+    Layout = "_GlossaryTermLayout";
+    <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Parts.Explanation, 0)" />
+    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+    @section Example {
+        <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Parts.Example, 0)" />
     }
-}
-@section AfterContent {
-    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
-}
-@section Next {
-    @if (Model.Articles.Count > 0)
+    if (Model.Parts.LiveExample is not null)
     {
-        <section class="page-section" aria-labelledby="next-heading">
-            <h2 id="next-heading">@Text["NextHeading"]</h2>
-            <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.Articles" />
-        </section>
+        @section LiveExample {
+            <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Parts.LiveExample, 0)" />
+        }
+    }
+    @section AfterContent {
+        <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+    }
+    @section Next {
+        @if (Model.Articles.Count > 0)
+        {
+            <section class="page-section" aria-labelledby="next-heading">
+                <h2 id="next-heading">@Text["NextHeading"]</h2>
+                <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.Articles" />
+            </section>
+        }
     }
 }

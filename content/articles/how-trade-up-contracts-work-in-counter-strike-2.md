@@ -22,6 +22,11 @@ related-terms:  # optional list of glossary slugs, unknown slug fails the build
   - trade-up-contract
   - float-value
   - rarity-grade
+  - factory-new
+  - minimal-wear
+  - field-tested
+  - well-worn
+  - battle-scarred
 sources:
   - title: "Counter-Strike 2 update notes of October 2025 (Valve, Steam News)"
     url: "https://store.steampowered.com/news/app/730/view/516350567072662004"
