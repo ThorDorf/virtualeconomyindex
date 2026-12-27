@@ -28,9 +28,9 @@
         "PublishedAt": "2026-12-27T10:30:30Z",
         "Title": "This game banned presents",
         "Lead": "Today the game sells the ticket itself. This is its price in gold.",
-        "ItemPath": "/rs3/items/bond/",
-        "PriceNote": "Bond, RuneScape 3",
-        "NextItemPaths": ["/rs3/items/christmas-cracker/", "/osrs/items/old-school-bond/"]
+        "ItemPath": "/osrs/items/old-school-bond/",
+        "PriceNote": "Old school bond, 14 days of membership",
+        "NextItemPaths": ["/rs3/items/bond/", "/rs3/items/christmas-cracker/"]
       },
       "whip": {
         "PublishedAt": "2026-12-27T10:30:00Z",
