@@ -32,7 +32,7 @@
     "PictureAddressPattern": "https://warframe.market/static/assets/{0}",
     "ItemClassKey": "Item",
     "MarketplaceSlug": "warframe-market",
-    "MaximumItems": 1000,
+    "MaximumItems": 1120,
     "MinimumItems": 500,
     "BatchSize": 200,
     "SourceName": "RelicsRun",

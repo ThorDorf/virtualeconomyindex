@@ -228,7 +228,7 @@
   <data name="most-traded.Introduction.warframe" xml:space="preserve"><value>Ranked by the platinum players spend on an item in a day.</value></data>
   <data name="most-traded.PageTitle.warframe" xml:space="preserve"><value>Most Traded Warframe Items by Platinum</value></data>
   <data name="most-traded.PageDescription.warframe" xml:space="preserve"><value>The Warframe items players spend the most platinum on each day, with their prices and the change over a month and a year.</value></data>
-  <data name="most-traded.Note.warframe" xml:space="preserve"><value>Mods and arcanes count unranked.</value></data>
+  <data name="most-traded.Note.warframe" xml:space="preserve"><value>Mods count unranked, arcanes at their highest rank.</value></data>
   <data name="NotePrices.warframe" xml:space="preserve"><value>Prices are the lowest sell orders at the close of {0}.</value></data>
   <data name="NoteTrades.warframe" xml:space="preserve"><value>Trades are daily averages over {0} days, as players closed them on warframe.market.</value></data>
   <data name="SourceLink.warframe" xml:space="preserve"><value>Trades and price history from relics.run</value></data>

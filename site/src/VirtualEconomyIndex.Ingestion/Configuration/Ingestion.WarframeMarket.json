@@ -18,7 +18,7 @@
       "SetPath": "v2/item/{0}/set",
       "OrdersPath": "v2/orders/item/{0}/top",
       "RankQuery": "?rank={0}",
-      "ItemsPerPoll": 24,
+      "ItemsPerPoll": 28,
       "DailyTradesPath": "history/price_history_{0}.json",
       "CurrencyCode": "PLATINUM"
     },

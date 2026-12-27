@@ -22,6 +22,10 @@ public sealed class ItemPageOptions
     [Required]
     public IReadOnlyList<string> GamesWithOnePriceSource { get; set; } = ["mtg", "pokemon", "yu-gi-oh"];
 
+    /// <summary>The games whose items trade unranked and at their highest rank, so that item pages and lists tell both prices.</summary>
+    [Required]
+    public IReadOnlyList<string> GamesWithRanks { get; set; } = ["warframe"];
+
     /// <summary>The methodology page of the price after fees, linked under the comparison table.</summary>
     [Required]
     public string AfterFeesMethodologyPath { get; set; } = "/methodology/marketplace-fees/";

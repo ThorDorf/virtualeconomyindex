@@ -384,6 +384,13 @@
   <data name="ItemInGameCurrency.TitleShortest.Warframe" xml:space="preserve">
     <value>{item} Price (Warframe)</value>
   </data>
+  <data name="ItemInGameCurrency.Description.Warframe.Ranks" xml:space="preserve"><value>{item} costs {ranks} in Warframe. See {history}, day by day.</value></data>
+  <data name="ItemListInGameCurrency.Title.Warframe" xml:space="preserve"><value>Warframe {weapon}: {count} Prices in Platinum</value></data>
+  <data name="ItemListInGameCurrency.Title.Warframe.Ranks" xml:space="preserve"><value>Warframe {kind} Prices: Unranked and Max Rank</value></data>
+  <data name="ItemListInGameCurrency.TitleWithoutGameTag.Warframe.Ranks" xml:space="preserve"><value>Warframe {kind} Prices: All Ranks</value></data>
+  <data name="ItemListInGameCurrency.TitleShortest.Warframe.Ranks" xml:space="preserve"><value>Warframe {kind} Prices</value></data>
+  <data name="ItemListInGameCurrency.Heading.Warframe.Ranks" xml:space="preserve"><value>Warframe {kindLowerCase} prices</value></data>
+  <data name="ItemListInGameCurrency.Description.Warframe.Ranks" xml:space="preserve"><value>What {count} Warframe {kindLowerCase}s cost in platinum today, unranked and at max rank, with the change over a day, a week and a month.</value></data>
   <data name="GameHubInGameCurrency.Title.FFXIV" xml:space="preserve">
     <value>FFXIV Market Board Prices and Price History</value>
   </data>

@@ -17,6 +17,7 @@ namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
 /// <summary>Everything the two list page models use, so their constructors stay short.</summary>
 public sealed record ItemListPageServices(
     IItemListQuery Query,
+    IOtherRankQuery OtherRanks,
     IEnumerable<IItemListFilterDefinition> Filters,
     IPageIndexStateResolver IndexStates,
     IPagePatternBuilder Patterns,

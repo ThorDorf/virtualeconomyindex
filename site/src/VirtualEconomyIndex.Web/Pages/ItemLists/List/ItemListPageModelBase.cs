@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
@@ -34,6 +35,8 @@ namespace VirtualEconomyIndex.Web.Pages.ItemLists.List;
 public abstract class ItemListPageModelBase(ItemListPageServices services) : PublicPageModel
 {
     private const string NoFollow = "nofollow";
+
+    private static readonly Dictionary<string, OtherRankReadModel> EmptyRanks = [];
 
     public ItemListBodyModel Body { get; private set; } = null!;
 
@@ -94,6 +97,14 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var wording = GameText.WordingOf(list.Game.ShortName, list.Items.Count == 0 ? null : list.Items[0].AttributesJson);
         var league = services.Leagues.Of(list.Game.Slug);
         var kind = SingularOf(list.Category.Name);
+        var otherRanks = services.ItemPageOptions.Value.GamesWithRanks.Contains(list.Game.Slug, StringComparer.Ordinal)
+            ? await services.OtherRanks.GetAsync(list.Game.Identifier, list.Category.Path, cancellationToken)
+            : EmptyRanks;
+        if (otherRanks.Count > 0)
+        {
+            wording += GameText.RanksSuffix;
+        }
+
         var secondCurrency = await services.ComparedCurrencies.ReadAsync(list.Game.Slug, cancellationToken);
         var values = new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -109,6 +120,13 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
             ["kind"] = kind,
             ["kindLowerCase"] = kind.ToLowerInvariant(),
         };
+        var isUnrankedSecond = otherRanks.Values.FirstOrDefault()?.Label == WarframeVariant.GetLabel(0);
+
+        // The second price of an item: at its other rank, or in the second currency of the game.
+        string? SecondPriceOf(ItemListItemReadModel row) => otherRanks.TryGetValue(row.Slug, out var rank)
+            ? text["PriceAtRank", rank.Label, services.Formatter.FormatPrice(rank.Price)].Value
+            : WorthText(secondCurrency, row);
+
         var isInGameCurrency = !services.Formatter.PricesAreConvertible;
 
         // "AK-47 skins" is right for a weapon. A whole category holds stickers, keys or rifles, which "skins" does not fit.
@@ -117,6 +135,11 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         var textSuffix = isInGameCurrency ? ItemListText.InGameCurrencySuffix : string.Empty;
         var heading = services.Patterns.BuildHeading(pattern, values);
         var introduction = BuildIntroduction(ItemListFilterBarBuilder.RowsOf(family, categoryPath), wording, list.Category.Name, names.ListPhrase, league, textSuffix);
+        if (otherRanks.Count > 0)
+        {
+            introduction += " " + text[isUnrankedSecond ? "IntroductionHighestRankFirst" : "IntroductionUnrankedFirst"].Value;
+        }
+
         if (secondCurrency is not null)
         {
             introduction += " " + text["IntroductionSecondCurrency", secondCurrency.Name, services.Formatter.FormatPrice(secondCurrency.Price)].Value;
@@ -182,14 +205,14 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
                 isWeekShown ? row.ChangePercent7Days : row.ChangePercent24Hours,
                 text[isWeekShown ? "CardWindow7Days" : "CardWindow24Hours"].Value,
                 ItemPageBodyBuilder.ParseRarity(row.RarityName),
-                Note: WorthText(secondCurrency, row),
+                Note: SecondPriceOf(row),
                 Tint: services.PictureColour.GetHueStep(row.ImageSourceUrl, list.Game.Slug))).ToList(),
-            hasPictures || pockets.Count == rows.Count ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, list.Category?.Name, row, PathOf(row)) with { Note = WorthText(secondCurrency, row) }).ToList(),
+            hasPictures || pockets.Count == rows.Count ? [] : rows.Select(row => ItemGraphTileOf(list.Game.Slug, list.Category?.Name, row, PathOf(row)) with { Note = SecondPriceOf(row) }).ToList(),
 
             // A list holds cards or sealed products; only a list of nothing but cards is a binder.
             pockets.Count == rows.Count ? pockets : [],
             text[!hasPictures ? "CardPeriod30Days" : isWeekShown ? "CardPeriod7Days" : "CardPeriod24Hours"].Value,
-            BuildColumns(list.Game.Slug, isInGameCurrency, secondCurrency),
+            BuildColumns(list.Game.Slug, isInGameCurrency, secondCurrency is not null ? text["ColumnSecondPrice", secondCurrency.Plural].Value : otherRanks.Count > 0 ? text[isUnrankedSecond ? "ColumnUnranked" : "ColumnHighestRank"].Value : null),
             new PaginationModel(window.CurrentPage, window.TotalPages, request.BuildUrl(barePath, request.Sort), options.PageSize),
             list.Game.Name,
             await services.Neighbours.BuildAsync(list.Game.Slug, list.Category.Path, cancellationToken),
@@ -198,7 +221,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         {
             GameSlug = list.Game.Slug,
             ItemPathOf = PathOf,
-            SecondPriceOf = item => WorthText(secondCurrency, item),
+            SecondPriceOf = row => otherRanks.TryGetValue(row.Slug, out var rank) ? services.Formatter.FormatPrice(rank.Price) : WorthText(secondCurrency, row),
             CategoryPath = list.Category.Path,
             FilterBar = await services.FilterBars.BuildAsync(request, list.Game.Slug, list.Category.Path, family, list.TotalCount, cancellationToken),
             SetName = request.IsFiltered || request.PageNumber > 1 ? null : list.Category.Name,
@@ -346,7 +369,7 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         return trail;
     }
 
-    private List<ColumnDefinition> BuildColumns(string gameSlug, bool isInGameCurrency, ComparedCurrency? secondCurrency)
+    private List<ColumnDefinition> BuildColumns(string gameSlug, bool isInGameCurrency, string? secondPriceHeading)
     {
         var text = services.Text;
         List<ColumnDefinition> columns =
@@ -364,11 +387,11 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         // The exchange inside a game counts no listings, and its items have no rarity.
         if (isInGameCurrency)
         {
-            if (secondCurrency is not null)
+            if (secondPriceHeading is not null)
             {
                 columns.Insert(
                     columns.FindIndex(column => column.Key == "price") + 1,
-                    new("second-price", text["ColumnSecondPrice", secondCurrency.Plural].Value, Numeric: true, Priority: 2));
+                    new("second-price", secondPriceHeading, Numeric: true, Priority: 2));
             }
 
             return columns.Where(column => column.Key is not ("rarity" or "listings")).ToList();
