@@ -8,6 +8,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.ReferencePriceJob;
 /// <param name="RecomputedCount">Variants recomputed so far in this run.</param>
 /// <param name="IsFirstRunOfRule">True: our own earlier prices were not yet compared with this version of the price rule.</param>
 /// <param name="IsFirstRunOfSales">True: our own earlier prices were not yet compared with what players paid.</param>
+/// <param name="IsFirstRunOfFarOffers">True: our own earlier prices of items that still have the price of an offer were not yet compared with what players paid.</param>
 public sealed record ReferencePriceJobState(
     DateTime CalculatedAtUtc,
     bool IsFullRun,
@@ -15,4 +16,5 @@ public sealed record ReferencePriceJobState(
     int LastVariantIdentifier,
     int RecomputedCount,
     bool IsFirstRunOfRule = false,
-    bool IsFirstRunOfSales = false);
+    bool IsFirstRunOfSales = false,
+    bool IsFirstRunOfFarOffers = false);
