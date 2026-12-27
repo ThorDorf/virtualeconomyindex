@@ -44,6 +44,12 @@ public sealed class Story
     [Required]
     public string PriceNote { get; set; } = string.Empty;
 
+    /// <summary>What the button says when it leads to the page that answers the viewer's own question; without it the button leads to the item.</summary>
+    public string? ActionText { get; set; }
+
+    /// <summary>The address of that page. Both are given, or neither.</summary>
+    public string? ActionPath { get; set; }
+
     /// <summary>The addresses of the items to look at next.</summary>
     public List<string> NextItemPaths { get; set; } = [];
 }

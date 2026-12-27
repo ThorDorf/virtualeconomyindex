@@ -1,21 +1,47 @@
 @page "/stories/{storySlug?}/"
 @model VirtualEconomyIndex.Web.Pages.Stories.StoriesModel
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.ItemGraphTile
-<vc:stage content="@Model.Stage" />
-@foreach (var (heading, tiles) in new (string, IReadOnlyList<ItemGraphTileContent>)[] { ("NextHeading", Model.NextItems), ("OtherHeading", Model.OtherStories) })
+@using VirtualEconomyIndex.Web.Pages.Stories
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
+<require-style name="story-stills" />
+@if (Model.Stage is { } stage)
 {
-  @if (tiles.Count > 0)
-  {
-    <section class="page-section">
-      <h2>@Model.Text[heading]</h2>
-      <ul class="editorial-tiles">
-        @foreach (var tile in tiles)
-        {
-          <li><vc:item-graph-tile content="@tile" /></li>
-        }
-      </ul>
-    </section>
-  }
+  <vc:stage content="@stage" />
+}
+else
+{
+  <h1 class="story-stills__heading">@Model.Text["AllHeading"]</h1>
+}
+@if (Model.NextItems.Count > 0)
+{
+  <section class="page-section">
+    <h2>@Model.Text["NextHeading"]</h2>
+    <ul class="editorial-tiles">
+      @foreach (var tile in Model.NextItems)
+      {
+        <li><vc:item-graph-tile content="@tile" /></li>
+      }
+    </ul>
+  </section>
+}
+@if (Model.OtherStories.Count > 0)
+{
+  <section class="page-section story-stills">
+    @if (Model.Stage is not null)
+    {
+      <h2>@Model.Text["OtherHeading"]</h2>
+    }
+    <ul>
+      @foreach (var (story, index) in Model.OtherStories.Select((story, index) => (story, index)))
+      {
+        <li>
+          <a href="@story.Path">
+            <img src="@FileVersions.AddFileVersionToPath(HttpContext.Request.PathBase, StoryPaths.StillOf(story.Slug))" alt="@story.Story.Title" width="360" height="640" loading="@(Model.Stage is null && index < 4 ? "eager" : "lazy")" />
+            <span><span class="story-stills__item">@story.Item.ItemName</span><span class="numeric">@Model.PriceOf(story.Item)</span></span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
 }
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

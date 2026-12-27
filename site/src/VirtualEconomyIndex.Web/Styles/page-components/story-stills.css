@@ -1,0 +1,42 @@
+/* The videos as stills: a viewer finds the one they saw by its picture. Two across on a phone. */
+.story-stills ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 45%), 1fr));
+  gap: 20px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-stills h2 + ul {
+  margin-block-start: 24px;
+}
+
+.story-stills a {
+  display: grid;
+  gap: 8px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.story-stills img {
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+
+.story-stills a > span {
+  display: grid;
+  gap: 2px;
+  padding-inline: 4px;
+}
+
+.story-stills__item {
+  color: var(--color-ink-secondary);
+  font-weight: 400;
+}
+
+.story-stills__heading + .story-stills {
+  margin-block-start: 28px;
+}

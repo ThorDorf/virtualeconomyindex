@@ -18,6 +18,11 @@ public sealed class StoryOptionsValidator : IValidateOptions<StoryOptions>
             {
                 failures.AddRange(results.Select(result => $"{StoryOptions.SectionName}:{nameof(StoryOptions.Items)}:{slug}: {result.ErrorMessage}"));
             }
+
+            if (string.IsNullOrEmpty(story.ActionText) != string.IsNullOrEmpty(story.ActionPath))
+            {
+                failures.Add($"{StoryOptions.SectionName}:{nameof(StoryOptions.Items)}:{slug}: give both {nameof(Story.ActionText)} and {nameof(Story.ActionPath)}, or neither.");
+            }
         }
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);

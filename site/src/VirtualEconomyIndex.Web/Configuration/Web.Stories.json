@@ -3,6 +3,69 @@
     "VideoSources": ["TikTok", "Instagram", "YouTube"],
     "HistoryDays": 365,
     "Items": {
+      "ticket": {
+        "PublishedAt": "2026-12-27T16:00:00Z",
+        "Title": "He chopped for 14 days straight",
+        "Lead": "This is the ticket he was saving for, at today's price.",
+        "ItemPath": "/osrs/items/old-school-bond/",
+        "PriceNote": "Old school bond, 14 days of membership",
+        "ActionText": "See ten years of its price",
+        "ActionPath": "/osrs/price-history/old-school-bond/",
+        "NextItemPaths": ["/osrs/items/yew-logs/", "/osrs/items/magic-logs/"]
+      },
+      "binder": {
+        "PublishedAt": "2026-12-27T15:00:00Z",
+        "Title": "They print 300 Pokémon cards every second",
+        "Lead": "This one fell. Most old ones rose. Find your set and look up yours.",
+        "ItemPath": "/pokemon/items/pikachu-ex-238-191-surging-sparks/",
+        "IsCard": true,
+        "PriceNote": "Pikachu ex 238/191, Surging Sparks",
+        "ActionText": "Find your set",
+        "ActionPath": "/pokemon/",
+        "NextItemPaths": ["/pokemon/items/charizard-004-102-base-set/", "/pokemon/items/dark-charizard-04-82-team-rocket/"]
+      },
+      "presents": {
+        "PublishedAt": "2026-12-27T10:30:30Z",
+        "Title": "This game banned presents",
+        "Lead": "Today the game sells the ticket itself. This is its price in gold.",
+        "ItemPath": "/rs3/items/bond/",
+        "PriceNote": "Bond, RuneScape 3",
+        "NextItemPaths": ["/rs3/items/christmas-cracker/", "/osrs/items/old-school-bond/"]
+      },
+      "whip": {
+        "PublishedAt": "2026-12-27T10:30:00Z",
+        "Title": "You quit RuneScape for a year",
+        "Lead": "The whip lost half. Look up the other things in your bank.",
+        "ItemPath": "/osrs/items/abyssal-whip/",
+        "PriceNote": "Abyssal whip, Old School RuneScape",
+        "ActionText": "Look up your items",
+        "ActionPath": "/osrs/tools/what-if-you-had-bought/?item=abyssal-whip",
+        "NextItemPaths": ["/osrs/items/dragon-bones/", "/osrs/items/dragon-claws/"]
+      },
+      "gun": {
+        "PublishedAt": "2026-12-25T13:00:00Z",
+        "Title": "One dollar, fourteen bounces",
+        "Lead": "The gun it bought costs this much today.",
+        "ItemPath": "/cs2/items/m4a4-howl/stattrak-factory-new/",
+        "PriceNote": "M4A4 Howl, StatTrak, Factory New",
+        "NextItemPaths": ["/cs2/items/awp-asiimov/field-tested/", "/cs2/items/awp-dragon-lore/factory-new/"]
+      },
+      "dragons": {
+        "PublishedAt": "2026-12-25T12:00:00Z",
+        "Title": "This mother killed dragons to feed her baby",
+        "Lead": "This is what one dragon's bones sell for in the game today.",
+        "ItemPath": "/osrs/items/dragon-bones/",
+        "PriceNote": "Dragon bones, Old School RuneScape",
+        "NextItemPaths": ["/osrs/items/green-dragonhide/", "/osrs/items/coal/"]
+      },
+      "coal": {
+        "PublishedAt": "2026-12-25T11:00:00Z",
+        "Title": "He hired 20 children to dig coal",
+        "Lead": "He paid them five gold a piece. This is what one piece sells for today.",
+        "ItemPath": "/osrs/items/coal/",
+        "PriceNote": "Coal, Old School RuneScape",
+        "NextItemPaths": ["/osrs/items/iron-ore/", "/osrs/items/runite-ore/"]
+      },
       "party-hat": {
         "PublishedAt": "2026-12-24T12:04:30Z",
         "Title": "The stolen party hat",

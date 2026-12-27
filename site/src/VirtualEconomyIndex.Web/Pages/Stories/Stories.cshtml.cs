@@ -19,8 +19,8 @@ using VirtualEconomyIndex.Web.Seo.Patterns;
 namespace VirtualEconomyIndex.Web.Pages.Stories;
 
 /// <summary>
-/// <c>/stories/</c>: where viewers of our short videos land. It opens on the newest story, with what the thing in it costs today;
-/// <c>/stories/&lt;story&gt;/</c> opens on that one.
+/// <c>/stories/</c>: where viewers of our short videos land. It shows the thing of every video, so that they find theirs;
+/// <c>/stories/&lt;story&gt;/</c> opens on one, with what its thing costs today.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.ItemList)]
 public sealed class StoriesModel(
@@ -35,19 +35,21 @@ public sealed class StoriesModel(
     /// <summary>The picture size for a browser that does not choose one itself.</summary>
     private const int CardPictureSize = 512;
 
-    public StageContent Stage { get; private set; } = null!;
+    /// <summary>The story of the address, or null on the page of all stories.</summary>
+    public StageContent? Stage { get; private set; }
 
     /// <summary>The items to look at after this one.</summary>
     public IReadOnlyList<ItemGraphTileContent> NextItems { get; private set; } = [];
 
-    public IReadOnlyList<ItemGraphTileContent> OtherStories { get; private set; } = [];
+    /// <summary>All stories, without the one of the address.</summary>
+    public IReadOnlyList<PricedStory> OtherStories { get; private set; } = [];
 
     public IStringLocalizer<StoriesModel> Text => text;
 
     public async Task<IActionResult> OnGetAsync(string? storySlug, CancellationToken cancellationToken)
     {
         var stories = await reader.ReadAsync(cancellationToken);
-        var shown = stories.FirstOrDefault(story => storySlug is null || story.Slug == storySlug);
+        var shown = storySlug is null ? null : stories.FirstOrDefault(story => story.Slug == storySlug);
         if (shown is null && storySlug is not null)
         {
             return NotFound();
@@ -56,13 +58,18 @@ public sealed class StoriesModel(
         this.SetPageType(WebPageTypes.ItemList);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(storySlug is null ? text["PageTitle"].Value : shown!.Story.Title);
         Metadata.Description = storySlug is null ? text["PageDescription"].Value : shown!.Story.Lead;
-        Metadata.CanonicalPath = storySlug is null ? StoryPaths.Newest : shown!.Path;
+        Metadata.CanonicalPath = storySlug is null ? StoryPaths.All : shown!.Path;
         // The page of one story says little that the page of its item does not say.
         Metadata.IndexState = storySlug is null ? IndexState.Indexable : IndexState.NoIndex;
-        Metadata.Breadcrumb = [new BreadcrumbEntry(text["BreadcrumbHome"].Value, "/"), new BreadcrumbEntry(text["Heading"].Value, storySlug is null ? null : StoryPaths.Newest)];
+        Metadata.Breadcrumb = [new BreadcrumbEntry(text["BreadcrumbHome"].Value, "/"), new BreadcrumbEntry(text["Heading"].Value, storySlug is null ? null : StoryPaths.All)];
         if (shown is null)
         {
-            Stage = new StageContent(text["Heading"].Value, Lead: text["PageDescription"].Value);
+            OtherStories = stories;
+            if (stories is [var newest, ..])
+            {
+                Metadata.OpenGraph.Card = CardOf(newest);
+            }
+
             return Page();
         }
 
@@ -79,14 +86,17 @@ public sealed class StoriesModel(
             UpdatedAt: item is { IsPriceCurrent: true, PriceCalculatedAtUtc: { } calculated } ? new DateTimeOffset(calculated) : null,
             Points: PointsOf(item),
             PointFormat: WatchlistViewBuilder.FormatOf(formatter.FormatPrice(0m, item.CurrencyCode)),
-            ActionText: text["StageAction"].Value,
-            ActionUrl: WatchlistViewBuilder.PageUrl(item),
+            ActionText: shown.Story.ActionText ?? text["StageAction"].Value,
+            ActionUrl: shown.Story.ActionPath ?? WatchlistViewBuilder.PageUrl(item),
             Cards: card is null ? null : [card]);
         NextItems = [.. (await reader.ReadItemsAsync(shown.Story.NextItemPaths, cancellationToken)).Select(next => TileOf(next, next.ItemName, WatchlistViewBuilder.PageUrl(next)) with { Note = next.GameSlug == item.GameSlug ? null : next.GameName })];
-        OtherStories = [.. stories.Where(story => story != shown).Select(story => TileOf(story.Item, story.Story.Title, story.Path))];
-        Metadata.OpenGraph.Card = new PageShareCard(shown.Story.Title, [new PageShareCardTile(item.ImageSourceUrl, formatter.FormatCardPrice(item.Price!.Value, item.CurrencyCode))]);
+        OtherStories = [.. stories.Where(story => story != shown)];
+        Metadata.OpenGraph.Card = CardOf(shown);
         return Page();
     }
+
+    private PageShareCard CardOf(PricedStory story) =>
+        new(story.Story.Title, [new PageShareCardTile(story.Item.ImageSourceUrl, formatter.FormatCardPrice(story.Item.Price!.Value, story.Item.CurrencyCode))]);
 
     private ItemGraphTileContent TileOf(WatchedItemReadModel item, string name, string address) => new(
         name,
@@ -112,7 +122,7 @@ public sealed class StoriesModel(
             }
             : null;
 
-    private string PriceOf(WatchedItemReadModel item) => formatter.FormatPrice(item.Price, item.CurrencyCode);
+    public string PriceOf(WatchedItemReadModel item) => formatter.FormatPrice(item.Price, item.CurrencyCode);
 
     private List<ChartPoint> PointsOf(WatchedItemReadModel item) =>
         WatchlistViewBuilder.BuildPoints(item, DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime));

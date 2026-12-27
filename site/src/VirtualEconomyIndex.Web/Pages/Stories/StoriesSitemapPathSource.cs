@@ -7,5 +7,5 @@ namespace VirtualEconomyIndex.Web.Pages.Stories;
 public sealed class StoriesSitemapPathSource(TimeProvider timeProvider) : StaticSitemapPathSource
 {
     protected override ValueTask<IReadOnlyList<SitemapUrl>> GetPathsAsync(CancellationToken cancellationToken) =>
-        ValueTask.FromResult<IReadOnlyList<SitemapUrl>>([new SitemapUrl(StoryPaths.Newest, timeProvider.GetUtcNow().UtcDateTime.Date)]);
+        ValueTask.FromResult<IReadOnlyList<SitemapUrl>>([new SitemapUrl(StoryPaths.All, timeProvider.GetUtcNow().UtcDateTime.Date)]);
 }

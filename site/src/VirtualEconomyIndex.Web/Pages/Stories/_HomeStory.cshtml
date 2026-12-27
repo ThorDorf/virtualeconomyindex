@@ -4,7 +4,7 @@
 @inject IDisplayFormatter Format
 @inject VirtualEconomyIndex.Web.Features.Images.IItemPictureColour PictureColour
 <require-style name="home-story" />
-<a class="home-story" href="@VirtualEconomyIndex.Web.Pages.Stories.StoryPaths.Newest" data-item-tint="@PictureColour.GetHueStep(Model.Item.ImageSourceUrl, Model.Item.GameSlug)">
+<a class="home-story" href="@Model.Path" data-item-tint="@PictureColour.GetHueStep(Model.Item.ImageSourceUrl, Model.Item.GameSlug)">
   <item-image image-key="@Model.Item.ImageSourceUrl" alt="" size="256" />
   <span class="home-story__words"><span>@Text["HomeLabel"]</span><strong>@Model.Story.Title</strong><span class="numeric">@Format.FormatCompactPrice(Model.Item.Price!.Value, Model.Item.CurrencyCode)</span></span>
   <icon name="chevron-right" size="24" />
