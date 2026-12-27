@@ -40,6 +40,9 @@ public sealed class LiveExchangeModel(
     /// <summary>The most expensive items of the five minutes.</summary>
     public IReadOnlyList<LiveExchangeSale> Listed { get; private set; } = [];
 
+    /// <summary>The sale that opens the page.</summary>
+    public LiveExchangeSale? Largest { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(string gameSlug, CancellationToken cancellationToken)
     {
         if (gameSlug != Settings.GameSlug || (await gameListQuery.GetAsync(cancellationToken)).Games.FirstOrDefault(game => game.Slug == gameSlug) is not { } game)
@@ -48,6 +51,7 @@ public sealed class LiveExchangeModel(
         }
 
         Snapshot = await feed.GetAsync(cancellationToken) is { } snapshot && snapshot.Sales.Count >= Settings.MinimumSaleCount ? snapshot : null;
+        Largest = Snapshot?.Sales.MaxBy(sale => sale.Price);
         Listed = [.. (Snapshot?.Sales ?? []).OrderByDescending(sale => sale.Price).Take(Settings.ListedSaleCount)];
 
         this.SetPageType(WebPageTypes.ItemList);
@@ -63,7 +67,11 @@ public sealed class LiveExchangeModel(
             new BreadcrumbEntry(text["LinkText"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
-        Metadata.OpenGraph.Card = new PageShareCard(text["Name"].Value, Listed.Select(sale => formatter.Priced(sale.ImageSourceUrl, sale.Price)));
+        Metadata.OpenGraph.Card = new PageShareCard(
+            text["ShareCardTitle"].Value,
+            Listed.Select(sale => DollarsOf(sale.Price) is { } dollars
+                ? new PageShareCardTile(sale.ImageSourceUrl, dollars)
+                : formatter.Priced(sale.ImageSourceUrl, sale.Price)));
         return Page();
     }
 
@@ -71,6 +79,13 @@ public sealed class LiveExchangeModel(
     public static string NumberOf(decimal value) => Math.Round(value, MidpointRounding.AwayFromZero).ToString("N0", CultureInfo.InvariantCulture);
 
     public static string PlainNumberOf(decimal value) => Math.Round(value, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.InvariantCulture);
+
+    /// <summary>What the coins cost in bonds, such as $1,303 or $7.54; null while the price of a bond is unknown.</summary>
+    public string? DollarsOf(decimal coins) =>
+        DollarNumberOf(coins) is { } dollars ? dollars.ToString(dollars >= 100m ? "$#,##0" : "$0.00", CultureInfo.InvariantCulture) : null;
+
+    public decimal? DollarNumberOf(decimal coins) =>
+        Snapshot?.CoinsPerBond is { } coinsPerBond and > 0m ? Math.Round(coins / coinsPerBond * Settings.BondDollars, 2) : null;
 
     public string NameOf(LiveExchangeSale sale)
     {

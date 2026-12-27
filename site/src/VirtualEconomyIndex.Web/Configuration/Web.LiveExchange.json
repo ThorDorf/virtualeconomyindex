@@ -7,11 +7,13 @@
     "MaximumSaleCount": 220,
     "MinimumSaleCount": 20,
     "LargeSalePrice": 140000000,
+    "BondIdentifier": "13190",
+    "BondDollars": 9.99,
     "ListedSaleCount": 10,
     "PublishDelaySeconds": 45,
     "RetrySeconds": 30,
     "FetchTimeoutSeconds": 5,
-    "MaximumAgeMinutes": 60,
+    "MaximumAgeMinutes": 1440,
     "Tint": 3
   }
 }

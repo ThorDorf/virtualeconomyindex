@@ -65,7 +65,12 @@ public sealed partial class LiveExchangeFeed(
         {
             if (await itemClient.GetRecentTradesAsync(settings.ConnectorName, timeout.Token) is { } trades && trades.StartUtc != current?.StartUtc)
             {
-                current = await BuildAsync(trades, timeout.Token);
+                // While the game is down for an update hardly anything is traded: the minutes before stay.
+                var next = await BuildAsync(trades, timeout.Token);
+                if (current is null || next.Sales.Count >= settings.MinimumSaleCount)
+                {
+                    current = next;
+                }
             }
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
@@ -98,7 +103,8 @@ public sealed partial class LiveExchangeFeed(
             }
         }
 
-        return new LiveExchangeSnapshot(recent.StartUtc, trades.Sum(entry => entry.Trade.AveragePrice * entry.Trade.Volume), sales);
+        var bond = trades.FirstOrDefault(entry => entry.Identifier == settings.BondIdentifier).Trade;
+        return new LiveExchangeSnapshot(recent.StartUtc, trades.Sum(entry => entry.Trade.AveragePrice * entry.Trade.Volume), sales, bond?.AveragePrice ?? current?.CoinsPerBond);
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "The trades of the last five minutes could not be fetched; the page shows the ones before.")]
