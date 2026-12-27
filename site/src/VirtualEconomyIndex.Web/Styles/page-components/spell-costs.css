@@ -3,7 +3,7 @@
 .spell-costs__figures {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, max-content));
-  gap: calc(var(--spacing) * 6) clamp(2rem, 10vw, 6rem);
+  gap: calc(var(--spacing) * 6) clamp(1rem, 6vw, 6rem);
   margin: calc(var(--spacing) * 6) 0 calc(var(--spacing) * 8);
   padding: 0;
   list-style: none;
@@ -18,7 +18,7 @@
 }
 
 .spell-costs__number {
-  font-size: clamp(2.5rem, 12vw, 4rem);
+  font-size: clamp(2.25rem, 12vw, 4rem);
   line-height: 1.1;
   font-weight: 650;
   letter-spacing: -0.04em;

@@ -36,7 +36,7 @@ public sealed class SpellCostsBuilder(RuneMonthsStore store, IOptions<SpellCostO
         return new SpellCostsContent(
             [.. settings.Spells.Zip(costs, (spell, cost) => new SpellCostRow(
                 spell.Name,
-                string.Join(", ", spell.Runes.Select(rune => string.Create(CultureInfo.InvariantCulture, $"{rune.Count} {ShortName(rune.Name)}"))),
+                string.Join(", ", spell.Runes.Select(rune => string.Create(CultureInfo.InvariantCulture, $"{rune.Count}\u00a0{ShortName(rune.Name)}"))),
                 Print(InMillions(cost!.Now)),
                 Print(InMillions(cost.YearAgo)),
                 cost.Now.ToString("N0", CultureInfo.InvariantCulture),
