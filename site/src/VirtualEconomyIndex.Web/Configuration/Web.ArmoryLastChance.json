@@ -19,7 +19,7 @@
     "CaseSlugs": [ "fever-case" ],
     "MinimumItemsShare": 0.8,
     "MoverCount": 6,
-    "MoverMinimumPrice": 0.5,
+    "MoverMinimumPrice": 2,
     "MoverMinimumMarketplaces": 3,
     "MoverMinimumChangePercent": 5
   }
