@@ -12,6 +12,7 @@ public sealed class EbayListLinkViewComponent(EbaySearchLinkBuilder links) : Vie
     /// <param name="gameSlug">The game.</param>
     /// <param name="categoryPath">The path of the list, such as "elite-trainer-boxes".</param>
     /// <param name="name">The name of the set or the kind of box, as printed.</param>
-    public IViewComponentResult Invoke(string gameSlug, string categoryPath, string name) =>
-        links.BuildForList(gameSlug, categoryPath, name) is { } link ? View("/Components/EbayListLink/Default.cshtml", new EbayListLinkModel(name, link)) : Content(string.Empty);
+    /// <param name="pageKind">Given on a page that is no list: its kind. Then every card with <paramref name="name"/> on it is searched.</param>
+    public IViewComponentResult Invoke(string gameSlug, string categoryPath, string name, string? pageKind = null) =>
+        (pageKind is null ? links.BuildForList(gameSlug, categoryPath, name) : links.BuildForName(gameSlug, pageKind, name)) is { } link ? View("/Components/EbayListLink/Default.cshtml", new EbayListLinkModel(name, link)) : Content(string.Empty);
 }

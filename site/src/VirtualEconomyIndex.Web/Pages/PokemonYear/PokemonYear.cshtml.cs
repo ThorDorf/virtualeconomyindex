@@ -55,6 +55,9 @@ public sealed class PokemonYearModel(
     /// <summary>What the visitor typed when no Pokémon matches it.</summary>
     public string? Unknown { get; private set; }
 
+    /// <summary>The Pokémon on the stage.</summary>
+    public string ShownName { get; private set; } = string.Empty;
+
     public IStringLocalizer<PokemonYearModel> Text => text;
 
     public IActionResult OnGet([FromQuery(Name = PokemonParameter)] string? pokemon)
@@ -81,6 +84,7 @@ public sealed class PokemonYearModel(
             (chosen is null ? entries.Take(PageShareCard.DefaultTileCount * 2) : [chosen])
                 .Select(entry => new PageShareCardTile(AddressOf(entry), Times(entry))));
 
+        ShownName = shown.Name;
         Stage = StageOf(shown);
         Names = [.. entries.Select(entry => entry.Name).Order(StringComparer.Ordinal)];
         Rows =

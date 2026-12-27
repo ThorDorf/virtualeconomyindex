@@ -19,8 +19,10 @@
       <p class="pokemon-year-search__unknown" role="status">@Model.Text["Unknown", Model.Unknown]</p>
     }
   </form>;
+  var ebayLink = await Component.InvokeAsync("EbayListLink", new { gameSlug = "pokemon", categoryPath = string.Empty, name = Model.ShownName, pageKind = "year" });
+  Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> extra = @<text>@search(null)@ebayLink</text>;
 }
-<vc:stage content="@(Model.Stage with { Extra = search(null) })" />
+<vc:stage content="@(Model.Stage with { Extra = extra(null) })" />
 @foreach (var row in Model.Rows)
 {
   <section class="page-section" aria-labelledby="@(row.Identifier)-heading">

@@ -18,6 +18,9 @@ public static class VisitCounterKeys
     /// <summary>Questions of a game that were answered.</summary>
     public const string QuestionsAnswered = "QuestionsAnswered";
 
+    /// <summary>Presses on a link to eBay. It leads straight there and not through <c>/go/</c>, so the browser reports the press.</summary>
+    public const string EbayPresses = "ShopPressed:eBay";
+
     /// <summary>Visitors who guessed tomorrow's price and came back on a later day to see the answer, once per guess.</summary>
     public const string ReturnedForAnswer = "ReturnedForAnswer";
 

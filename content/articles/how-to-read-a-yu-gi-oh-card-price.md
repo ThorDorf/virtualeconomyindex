@@ -29,7 +29,7 @@ sources:
     url: "https://yugiohcardlist.com/guides/how-to-tell-yugioh-card-rarity"
   - title: "Misprint, 1st Edition vs Unlimited"
     url: "https://www.misprint.com/posts/1st-edition-vs-unlimited-yugioh-cards"
-disclosure: none
+disclosure: affiliate
 ---
 
 {{pair:stardust-dragon-ghost-tdgs-en040/unlimited:stardust-dragon-tdgs-en040/unlimited}}
@@ -59,5 +59,7 @@ Hold the card under a lamp. Is the name silver, gold or a rainbow? Does the pict
 Remember the lines you can feel with a fingernail? This is one of those. It is an Ultimate Rare, and most people would put it in the pile with the others.
 
 All prices here are for ungraded cards. Scratches and white edges cost you a lot.
+
+{{ebay:Stardust Dragon}}
 
 [See the most valuable cards today](/yu-gi-oh/prices/most-valuable-cards/)

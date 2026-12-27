@@ -85,6 +85,8 @@
   <data name="HighestFloat" xml:space="preserve">
     <value>Same results up to {0}</value>
   </data>
+  <data name="BuyAt" xml:space="preserve"><value>Buy for {0} at {1}</value></data>
+  <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="OwnPrice" xml:space="preserve">
     <value>You pay</value>
   </data>
