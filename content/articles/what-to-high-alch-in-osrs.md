@@ -42,6 +42,8 @@ The game itself pays more for this than other players do. So you buy it, destroy
 
 Items that hardly anybody sells are left out. Every item also has a [buy limit](/glossary/buy-limit/) for four hours, so take two or three of these.
 
+[Every item you can high alch at a profit](/osrs/tools/high-alchemy/)
+
 ## A film's worth of casting
 
 You can cast about 1,200 times an hour. With the best item that is {{alchemy-figure:hour}} an hour, plus 78,000 Magic experience, while you watch something else.

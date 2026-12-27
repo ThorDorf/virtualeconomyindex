@@ -2,6 +2,7 @@
   "TradingCards": {
     "Games": {
       "pokemon": {
+        "ShowsPictures": true,
         "Colours": {
           "Psychic": { "Hue": 10 },
           "Water": { "Hue": 8 },

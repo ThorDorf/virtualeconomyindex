@@ -6,4 +6,5 @@ public sealed record SearchBoxViewModel(
     string? Query,
     string InputLabel,
     string Placeholder,
-    string SubmitLabel);
+    string SubmitLabel,
+    string? GameSlug);

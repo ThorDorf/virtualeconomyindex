@@ -31,7 +31,7 @@ sources:
     url: "https://www.si.com/collectibles/the-pokemon-30th-celebration-reprints-vs-the-ogs-part-1"
   - title: "TCGplayer Help, What do the different price points on TCGplayer.com mean?"
     url: "https://help.tcgplayer.com/hc/en-us/articles/222376867-What-do-the-different-price-points-on-TCGplayer-com-mean"
-disclosure: none
+disclosure: affiliate
 ---
 
 {{pair:charizard-004-102-base-set:charizard-4-102-celebrations-classic-collection}}
@@ -65,5 +65,7 @@ Read the number in the bottom corner. Here, 199 is worth {{times:charizard-ex-19
 {{board:charizard-004-130-base-set-2:charizard-11-108-evolutions:charizard-gx-secret-150-147-burning-shadows:charizard-gx-sv49-sv94-hidden-fates-shiny-vault:charizard-vmax-secret-74-73-champions-path:charizard-vmax-020-189-darkness-ablaze:charizard-vstar-secret-174-172-brilliant-stars:radiant-charizard-011-078-pokemon-go:charizard-ex-223-197-obsidian-flames:mega-charizard-x-ex-125-094-phantasmal-flames:charizard-003-110-legendary-collection:charizard-103-100-stormfront}}
 
 All prices are for clean cards that have not been graded. White edges and scratches cost a lot, and a crease costs the most.
+
+{{ebay:Charizard}}
 
 [See the most valuable Pokémon cards](/pokemon/prices/most-valuable-cards/)

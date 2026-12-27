@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using VirtualEconomyIndex.Api.Endpoints.PriceFiles;
 using VirtualEconomyIndex.Api.Keys;
 
 namespace VirtualEconomyIndex.Api.Composition;
@@ -23,7 +24,13 @@ public static class ApiServiceCollectionExtensions
             .Bind(configuration.GetSection(ApiKeyOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        services
+            .AddOptions<PriceFileOptions>()
+            .Bind(configuration.GetSection(PriceFileOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddSingleton<ApiAnswers>();
+        services.AddSingleton<PriceFileStore>();
         services.AddMemoryCache();
         services.AddSingleton<ApiKeyDirectory>();
         services.AddSingleton<ApiUsageCounters>();

@@ -24,7 +24,7 @@ public sealed class TradingCardFactory(IOptions<TradingCardOptions> options, IIt
     public TradingCardContent? Create(
         string gameSlug, string? attributesJson, IReadOnlyList<decimal> dailyCloses, string? url = null, string? itemName = null, string? imageSourceUrl = null)
     {
-        if (!options.Value.Games.TryGetValue(gameSlug, out var game) || Read(attributesJson) is not { } facts)
+        if (!options.Value.Games.TryGetValue(gameSlug, out var game) || Read(attributesJson) is not { SealedKind: null } facts)
         {
             return null;
         }
@@ -44,6 +44,12 @@ public sealed class TradingCardFactory(IOptions<TradingCardOptions> options, IIt
         var (name, edition) = SplitName(fullName);
         return new TradingCardContent(name, edition, facts.Number, facts.SetName, dailyCloses, LookOf(facts, game), url);
     }
+
+    /// <summary>The colour of the card, also of one without a picture; null when the item is no card.</summary>
+    public TradingCardLook? FindLook(string gameSlug, string? attributesJson) =>
+        options.Value.Games.TryGetValue(gameSlug, out var game) && Read(attributesJson) is { SealedKind: null } facts && (game.ShowsPictures || facts.CardName is not null)
+            ? LookOf(facts, game)
+            : null;
 
     /// <summary>"Umbreon VMAX (Alternate Art Secret)" is the name and, below it, the edition.</summary>
     internal static (string Name, string? Edition) SplitName(string fullName)
@@ -101,5 +107,5 @@ public sealed class TradingCardFactory(IOptions<TradingCardOptions> options, IIt
     }
 
     /// <summary>The attributes every card game writes under the same names.</summary>
-    private sealed record CardFacts(string? CardName, string? Number, string? SetName, string? Rarity, string? CardType, IReadOnlyList<string>? Colours);
+    private sealed record CardFacts(string? CardName, string? Number, string? SetName, string? Rarity, string? CardType, IReadOnlyList<string>? Colours, string? SealedKind);
 }

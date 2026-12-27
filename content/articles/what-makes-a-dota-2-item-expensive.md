@@ -2,7 +2,7 @@
 title: "What is the most expensive Dota 2 item?"
 working-title: ""
 slug: "what-makes-a-dota-2-item-expensive"
-description: "A green Baby Roshan costs hundreds of times more than a normal one, and a plain old hook more than a new Arcana. See today's prices, and the $38,000 dog."
+description: "A Baby Roshan of lava costs hundreds of times more than a normal one, and a plain old hook more than a new Arcana. See today's prices, and the $38,000 dog."
 type: article
 status: published
 game: dota2
@@ -37,9 +37,9 @@ sources:
 disclosure: none
 ---
 
-{{pair:jade-baby-roshan:baby-roshan}}
+{{pair:genuine-lava-baby-roshan:baby-roshan}}
 
-It is the same little monster, carrying your items to you. One of them is green.
+It is the same little monster, carrying your items to you. One of them is made of lava.
 
 Baby Roshans were given out at events, in a new version each time. When the event ended, so did that version.
 
@@ -57,7 +57,7 @@ In 2013 somebody paid that for a courier called War Dog, pink and surrounded by 
 
 ## More that nobody can get
 
-{{board:genuine-lava-baby-roshan:genuine-ice-baby-roshan:honey-heist-baby-roshan:gingerbread-baby-roshan:servant-of-screeauk-baby-roshan:transversant-soul-of-the-crimson-witness}}
+{{board:genuine-ice-baby-roshan:transversant-soul-of-the-crimson-witness:gingerbread-baby-roshan:servant-of-screeauk-baby-roshan:genuine-axe-of-phractos:dragonclaw-hook}}
 
 Only a few of each are for sale. The price is what one owner hopes to get.
 

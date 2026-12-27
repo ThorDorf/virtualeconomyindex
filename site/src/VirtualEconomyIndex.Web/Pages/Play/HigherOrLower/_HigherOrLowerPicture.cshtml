@@ -1,7 +1,7 @@
 @model VirtualEconomyIndex.Web.Pages.Play.HigherOrLower.HigherOrLowerPicture
 @inject VirtualEconomyIndex.Web.Features.Images.IItemImageUrlProvider Pictures
 @* An SVG cuts away the empty margin of the picture and scales the object to the space, without a script or an inline style. *@
-<svg class="price-game__picture" viewBox="@Model.ViewBox" aria-hidden="true" focusable="false">
+<svg class="price-game__picture@(Model.HasBackground ? " price-game__picture--card" : null)" viewBox="@Model.ViewBox" aria-hidden="true" focusable="false">
     @if (Pictures.GetUrl(Model.ImageKey, Model.Size) is { } address)
     {
         <image href="@address" width="@Model.Size" height="@(Model.Size * 3 / 4)" />

@@ -66,9 +66,9 @@ public sealed class ItemTileShortCodeResolver(
             }
 
             tiles.Add(built.Tile);
-            if (tradingCards.Create(gameSlug, built.AttributesJson, built.Tile.DailyCloses ?? [], built.Tile.Url) is { } card)
+            if (tradingCards.Create(gameSlug, built.AttributesJson, built.Tile.DailyCloses ?? [], built.Tile.Url, built.Tile.Name, built.Tile.ImageKey) is { } card)
             {
-                cards.Add(new TradingCardPocket(card, built.Tile.Price, built.Tile.ChangePercent));
+                cards.Add(new TradingCardPocket(card, built.Tile.Price, built.Tile.ChangePercent, Label: card.PictureName));
             }
         }
 

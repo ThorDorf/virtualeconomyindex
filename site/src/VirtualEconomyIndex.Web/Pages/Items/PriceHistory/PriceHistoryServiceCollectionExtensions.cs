@@ -19,7 +19,6 @@ public static class PriceHistoryServiceCollectionExtensions
             .ValidateOnStart();
         services.AddLocalization();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<ItemPageContext>, PriceHistorySection>());
-        services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<ItemPageContext>, StatisticsSection>());
         return services;
     }
 }

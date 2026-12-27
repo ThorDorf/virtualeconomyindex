@@ -131,7 +131,7 @@ public sealed class EmbedChartFactory(
             detail,
             formatter.FormatPrice(price.Amount),
             text[isCurrent ? "PriceNote" : "LastPriceNote", FormatMoment(price.ObservedAtUtc)].Value,
-            points,
+            isCurrent ? IndexPageBodyBuilder.EndAtCurrentValue(points, price.Amount, price.ObservedAtUtc) : points,
             amount => formatter.FormatPrice(amount),
             hueStep,
             pagePath,

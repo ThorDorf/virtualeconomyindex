@@ -25,7 +25,9 @@ This index is the cost of a fixed shopping list: the fine tier 6 materials of a 
 
 ## Formula
 
-`Index(t) = 1,000 × cost of the list at t ÷ cost of the list on the base date`
+```
+Index(t) = 1,000 × cost of the list at t ÷ cost of the list on the base date
+```
 
 The list holds 250 of each:
 

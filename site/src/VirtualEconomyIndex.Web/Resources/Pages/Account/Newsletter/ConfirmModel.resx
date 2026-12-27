@@ -10,7 +10,7 @@
   <data name="Submit" xml:space="preserve"><value>Yes, send it</value></data>
   <data name="DoneHeading" xml:space="preserve"><value>See you on Sunday</value></data>
   <data name="DoneLead" xml:space="preserve"><value>The week's biggest price moves will be in your inbox.</value></data>
-  <data name="DoneLink" xml:space="preserve"><value>See what moved today</value></data>
+  <data name="DoneLink" xml:space="preserve"><value>See what moved</value></data>
   <data name="ExpiredHeading" xml:space="preserve"><value>This link no longer works</value></data>
   <data name="ExpiredLead" xml:space="preserve"><value>Links work once, for {0} days.</value></data>
   <data name="NewLink" xml:space="preserve"><value>Get a new link</value></data>

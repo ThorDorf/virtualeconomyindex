@@ -28,7 +28,9 @@ Where players trade inside a game for its own currency, we show the price in tha
 
 ## Formula
 
-`Reference price = what a buyer pays on the exchange of the game now`
+```
+Reference price = what a buyer pays on the exchange of the game now
+```
 
 What that is depends on what the exchange publishes:
 

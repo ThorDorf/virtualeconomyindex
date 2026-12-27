@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading.Yesterday.One" xml:space="preserve"><value>visit yesterday</value></data>
+  <data name="Heading.Yesterday.Many" xml:space="preserve"><value>visits yesterday</value></data>
+  <data name="Heading.Today.One" xml:space="preserve"><value>visit so far today</value></data>
+  <data name="Heading.Today.Many" xml:space="preserve"><value>visits so far today</value></data>
+  <data name="Heading.Week.One" xml:space="preserve"><value>visit in 7 days</value></data>
+  <data name="Heading.Week.Many" xml:space="preserve"><value>visits in 7 days</value></data>
+  <data name="SubjectWithSource" xml:space="preserve"><value>{0} {1}, most from: {2} ({3})</value></data>
+  <data name="Section.Sources" xml:space="preserve"><value>Where they came from</value></data>
+  <data name="Section.Actions" xml:space="preserve"><value>What they did</value></data>
+  <data name="MostTo" xml:space="preserve"><value>mostly to {0}</value></data>
+  <data name="AllTo" xml:space="preserve"><value>to {0}</value></data>
+  <data name="PagesPerVisit" xml:space="preserve"><value>Pages in a visit</value></data>
+  <data name="GamesStarted" xml:space="preserve"><value>Price games started</value></data>
+  <data name="QuestionsAnswered" xml:space="preserve"><value>{0} questions answered</value></data>
+  <data name="NewAccounts" xml:space="preserve"><value>New accounts</value></data>
+  <data name="Before.Yesterday" xml:space="preserve"><value>{0} the day before</value></data>
+  <data name="Before.Today" xml:space="preserve"><value>{0} in all of yesterday</value></data>
+  <data name="Before.Week" xml:space="preserve"><value>{0} in the 7 days before</value></data>
+  <data name="Trend.Up" xml:space="preserve"><value>Up {0}%, from {1}</value></data>
+  <data name="Trend.Down" xml:space="preserve"><value>Down {0}%, from {1}</value></data>
+  <data name="Trend.Same" xml:space="preserve"><value>The same as {1}</value></data>
+  <data name="NotComparable" xml:space="preserve"><value>Nothing to compare with yet: days before {0} also counted programs and our own visits.</value></data>
+  <data name="Section.Opened" xml:space="preserve"><value>What they looked at</value></data>
+  <data name="Section.Clicks" xml:space="preserve"><value>Clicks to shops</value></data>
+  <data name="CanEarn" xml:space="preserve"><value>can earn us money</value></data>
+  <data name="CannotEarn" xml:space="preserve"><value>earns nothing: no referral code</value></data>
+  <data name="SomeCanEarn" xml:space="preserve"><value>{0} can earn us money</value></data>
+  <data name="PageList" xml:space="preserve"><value>{0} more are not in this number. They named no source and look like a program that reads the site address by address. A few may be people.</value></data>
+  <data name="LeftOut" xml:space="preserve"><value>Left out: {0} visits by programs and {1} by ourselves.</value></data>
+  <data name="Footer" xml:space="preserve"><value>Nobody is followed, so someone who comes back is a new visit, and a program that behaves exactly like a browser can still count. A day starts at 01:00 Danish winter time.</value></data>
+</root>

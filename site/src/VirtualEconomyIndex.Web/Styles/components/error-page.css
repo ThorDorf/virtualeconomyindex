@@ -5,7 +5,7 @@
 .error-page {
   max-width: var(--container-prose);
   margin-inline: auto;
-  padding-block: calc(var(--spacing) * 24) calc(var(--spacing) * 16);
+  padding-block: calc(var(--spacing) * 14) calc(var(--spacing) * 6);
   text-align: center;
 }
 

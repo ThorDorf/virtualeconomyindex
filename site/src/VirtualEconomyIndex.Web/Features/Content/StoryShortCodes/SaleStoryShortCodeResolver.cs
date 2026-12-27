@@ -1,10 +1,8 @@
 using System.Globalization;
-using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Marketplaces;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Calculators.SteamMarketFee;
 using VirtualEconomyIndex.Domain.Fees;
-using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
 
 namespace VirtualEconomyIndex.Web.Features.Content.StoryShortCodes;
@@ -15,7 +13,6 @@ namespace VirtualEconomyIndex.Web.Features.Content.StoryShortCodes;
 /// </summary>
 public sealed class SaleStoryShortCodeResolver(
     StoryPanelFactory panels,
-    IItemPageQuery itemPageQuery,
     IMarketplaceComparisonQuery comparisonQuery,
     IMarketplaceListQuery marketplaceListQuery) : IShortCodeResolver
 {
@@ -47,10 +44,9 @@ public sealed class SaleStoryShortCodeResolver(
 
     private async Task<StoryPanelsViewModel?> OffersAsync(string gameSlug, string argument, CancellationToken cancellationToken)
     {
-        if (!ItemReference.TryParse(argument, out var reference)
-            || await panels.CreateAsync(gameSlug, argument, cancellationToken) is not { Panel: var panel }
-            || (await itemPageQuery.GetAsync(gameSlug, reference.ItemSlug, cancellationToken))?.FindVariant(reference.VariantSlug) is not { } variant
-            || await comparisonQuery.GetAsync(variant.Identifier, cancellationToken) is not { Rows.Count: >= 2 } comparison)
+        if (await panels.CreateAsync(gameSlug, argument, cancellationToken) is not { Panel: var panel }
+            || await panels.FindVariantIdentifierAsync(gameSlug, argument, cancellationToken) is not { } variantIdentifier
+            || await comparisonQuery.GetAsync(variantIdentifier, cancellationToken) is not { Rows.Count: >= 2 } comparison)
         {
             return null;
         }

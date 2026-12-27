@@ -2,6 +2,13 @@
   "Features": {
     "PublicApi": true
   },
+  "Jobs": {
+    "PriceFileJob": {
+      "Enabled": true,
+      "IntervalSeconds": 1800,
+      "RunAtStartup": true
+    }
+  },
   "Api": {
     "GameSlugs": [ "cs2", "rust", "dota2", "tf2" ],
     "MinimumMarketplaces": 2,
@@ -12,6 +19,11 @@
     "WindowSeconds": 3600,
     "BrowserCacheSeconds": 60,
     "AttributionText": "Data: virtualeconomyindex.com",
+    "PriceFile": {
+      "Directory": "App_Data/price-files",
+      "PricesPerStatement": 5000,
+      "MaximumAgeHours": 12
+    },
     "FreeKey": {
       "RequestsPerDay": 5000,
       "RequestsPerMinute": 100,

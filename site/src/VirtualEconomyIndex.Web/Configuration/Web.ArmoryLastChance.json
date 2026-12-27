@@ -1,0 +1,26 @@
+{
+  "ArmoryLastChance": {
+    "Enabled": true,
+    "GameSlug": "cs2",
+    "AnnouncedOn": "2026-12-16",
+    "PriceBefore": "2026-12-24",
+    "CollectionSlugs": [
+      "the-spy-tech-collection",
+      "the-arabesque-collection",
+      "the-overpass-2024-collection",
+      "dr-boom-charm-collection",
+      "missing-link-charm-collection",
+      "missing-link-community-charm-collection",
+      "small-arms-charm-collection",
+      "auto-racing-sticker-collection",
+      "fruits-and-veggies-sticker-collection",
+      "2025-community-sticker-collection"
+    ],
+    "CaseSlugs": [ "fever-case" ],
+    "MinimumItemsShare": 0.8,
+    "MoverCount": 6,
+    "MoverMinimumPrice": 2,
+    "MoverMinimumMarketplaces": 3,
+    "MoverMinimumChangePercent": 5
+  }
+}

@@ -18,7 +18,6 @@ using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
-using VirtualEconomyIndex.Web.Pages.Items.PriceLists;
 using VirtualEconomyIndex.Web.Pages.Items.Provenance;
 using VirtualEconomyIndex.Web.Pages.Items.Related;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -37,6 +36,7 @@ public sealed class ItemPageBodyBuilder(
     IStringLocalizer<ItemModel> text,
     IOptions<ItemPageOptions> options,
     IItemPictureColour pictureColour,
+    IItemImageUrlProvider imageUrls,
     TradingCardFactory tradingCards)
 {
     /// <summary>The label of the only variant of an item without versions, which tells a visitor nothing.</summary>
@@ -127,7 +127,7 @@ public sealed class ItemPageBodyBuilder(
         var cells = BuildVariantCells(item, variant?.Identifier);
         return new ItemPageBodyModel(
             Context: context,
-            Sections: WithoutRepeatedItems(sections),
+            Sections: sections,
             Heading: heading,
             ImageAlternativeText: imageAlternativeText,
             Rarity: ParseRarity(item.Item.RarityName),
@@ -142,6 +142,7 @@ public sealed class ItemPageBodyBuilder(
             ChangePercent7Days: hasCurrentPrice ? variant!.ChangePercent7Days : null,
             CheapestMarketplaceName: hasCurrentPrice ? lowest!.MarketplaceName : null,
             CheapestPrice: lowest?.Amount,
+            SavingPercent: hasOnePriceSource ? null : Saving.Percent(reference?.Amount, lowest?.Amount, options.Value.MinimumSavingPercent),
             CheapestObservedAt: lowest is null ? null : AsUtc(lowest.ObservedAtUtc),
             IsLowConfidence: !isOnlyOnOwnExchange && hasCurrentPrice && !hasOnePriceSource && marketplaceCount >= 1 && marketplaceCount <= options.Value.LowConfidenceMaximumMarketplaces,
             DataUpdatedAtUtc: dataUpdated,
@@ -151,7 +152,6 @@ public sealed class ItemPageBodyBuilder(
             CurrentVariantUrl: context.IsVariantPage && variant is not null ? VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug) : null,
             ShownVariantUrl: variant is null ? null : VariantPath(item.Game.Slug, item.Item.Slug, variant.Slug),
             ShownVariantLabel: item.Variants.Count > 1 || (isOnlyOnOwnExchange && variant?.Label != StandardVariantLabel) ? variant?.Label : null,
-            PriceListLink: sections.Select(section => section.Model).OfType<PriceListsSectionModel>().FirstOrDefault()?.StageLink,
             PriceSourceUrl: options.Value.PriceSourceUrls.GetValueOrDefault(item.Game.Slug),
             SeasonDay: SeasonDay(item.Game.Slug, dataUpdated),
             Offers: offers,
@@ -160,14 +160,16 @@ public sealed class ItemPageBodyBuilder(
             Tint: ItemTintColour.AttributeValue(card is null ? pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug) : card.Look.Hue),
             HistoryFormat: formatter.PageNumberFormat,
             History: history?.Series ?? [],
-            Ranges: BuildRanges(context, history?.Series),
-            Qualities: BuildQualityChoices(context, cells),
-            Exteriors: BuildExteriorChoices(context, cells),
-            Versions: cells.Count == 0 ? BuildVersionChoices(context) : [],
+            Ranges: BuildRanges(context, history),
+            VersionCells: cells.Count == 0 ? BuildVersionCells(context) : BuildWearCells(context, cells),
+            Shelf: BuildShelf(sections, hasCard: card is not null),
             IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)),
             Card: card,
             Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)),
-            WearRange: WearRangeModel.From(item.Item.AttributesJson, cells.FirstOrDefault(cell => cell.Shown) is { } shownCell ? (Exterior)(int)shownCell.Exterior : null));
+            WearRange: WearRangeModel.From(item.Item.AttributesJson, cells.FirstOrDefault(cell => cell.Shown) is { } shownCell ? (Exterior)(int)shownCell.Exterior : null))
+        {
+            HasPicture = imageUrls.HasPicture(item.Item.ImageSourceUrl),
+        };
     }
 
     /// <summary>The day of the season the price is from, the first day being 1; null without a season or before it.</summary>
@@ -178,53 +180,44 @@ public sealed class ItemPageBodyBuilder(
             ? day
             : null;
 
-    /// <summary>Takes the items of the price list tiles out of the related items, so no item is offered twice.</summary>
-    private static List<RenderedPageSection> WithoutRepeatedItems(IReadOnlyList<RenderedPageSection> sections)
+    /// <summary>The exteriors of the shown quality, then the other qualities in the shown exterior where that exists; empty when there is nothing to choose.</summary>
+    private List<ItemVersionCell> BuildWearCells(ItemPageContext context, IReadOnlyList<VariantCell> cells)
     {
-        var shown = sections.Select(section => section.Model).OfType<PriceListsSectionModel>()
-            .SelectMany(model => model.Items)
-            .Select(item => item.Url)
-            .OfType<string>()
-            .ToHashSet(StringComparer.Ordinal);
-        return sections
-            .Select(section => section.Model is RelatedItemsModel related ? section with { Model = related.Without(shown) } : section)
-            .ToList();
-    }
+        if (cells.FirstOrDefault(cell => cell.Shown) is not { } shown || cells.Count < 2)
+        {
+            return [];
+        }
 
-    /// <summary>The qualities of the item, each leading to the same exterior where that exists; empty when there is only one.</summary>
-    private List<ChoiceItem> BuildQualityChoices(ItemPageContext context, IReadOnlyList<VariantCell> cells)
-    {
-        var shown = cells.FirstOrDefault(cell => cell.Shown);
-        var qualities = cells.GroupBy(cell => cell.Quality).OrderBy(quality => quality.Key).ToList();
-        return shown is null || qualities.Count < 2
-            ? []
-            : qualities
-                .Select(quality => new ChoiceItem(
-                    text["Quality" + quality.Key].Value,
-                    ChoicePath(context, quality.FirstOrDefault(cell => cell.Exterior == shown.Exterior) ?? quality.OrderBy(cell => cell.Exterior).First()),
-                    quality.Key == shown.Quality))
-                .ToList();
-    }
+        var exteriors = cells.Where(cell => cell.Quality == shown.Quality).OrderBy(cell => cell.Exterior).Select(cell => Cell("Exterior" + cell.Exterior, cell));
+        var qualities = cells
+            .Where(cell => cell.Quality != shown.Quality)
+            .GroupBy(cell => cell.Quality)
+            .OrderBy(quality => quality.Key)
+            .Select(quality => Cell("Quality" + quality.Key, quality.FirstOrDefault(cell => cell.Exterior == shown.Exterior) ?? quality.OrderBy(cell => cell.Exterior).First()));
+        return [.. exteriors, .. qualities];
 
-    /// <summary>The exteriors of the shown quality; empty when there is only one.</summary>
-    private List<ChoiceItem> BuildExteriorChoices(ItemPageContext context, IReadOnlyList<VariantCell> cells)
-    {
-        var shown = cells.FirstOrDefault(cell => cell.Shown);
-        var exteriors = shown is null ? [] : cells.Where(cell => cell.Quality == shown.Quality).OrderBy(cell => cell.Exterior).ToList();
-        return exteriors.Count < 2
-            ? []
-            : exteriors.Select(cell => new ChoiceItem(text["Exterior" + cell.Exterior].Value, ChoicePath(context, cell), cell.Shown)).ToList();
+        ItemVersionCell Cell(string textKey, VariantCell cell) => new(text[textKey].Value, CompactPrice(cell.Price), ChoicePath(context, cell), cell.Shown);
     }
 
     /// <summary>The versions of an item of a game without exteriors, such as the finishes of a card; empty when there is only one.</summary>
-    private static List<ChoiceItem> BuildVersionChoices(ItemPageContext context) => context.Item.Variants.Count < 2
+    private List<ItemVersionCell> BuildVersionCells(ItemPageContext context) => context.Item.Variants.Count < 2
         ? []
         : context.Item.Variants
-            .Select(variant => new ChoiceItem(
+            .Select(variant => new ItemVersionCell(
                 variant.Label,
+                CompactPrice(variant.ReferencePrice?.Amount),
                 ChoicePath(context, variant.Slug, variant.IsPageServed),
                 variant.Identifier == context.SelectedVariant?.Identifier))
             .ToList();
+
+    private string? CompactPrice(decimal? amount) => amount is { } known ? formatter.FormatCompactPrice(known) : null;
+
+    /// <summary>The items beside this one that can be shown as it is: as a picture, or as a card beside a card.</summary>
+    private List<ItemShelfEntry> BuildShelf(IReadOnlyList<RenderedPageSection> sections, bool hasCard)
+    {
+        var shelf = sections.Select(section => section.Model).OfType<RelatedItemsModel>().FirstOrDefault()?.Shelf ?? [];
+        return shelf.Where(entry => entry.IsCurrent || (hasCard ? entry.Card is not null : imageUrls.HasPicture(ItemDrawing.RealPicture(entry.ImageKey)))).ToList();
+    }
 
     /// <summary>The page of a variant where it is served, else the item page showing that variant, with the chosen range kept.</summary>
     private static string ChoicePath(ItemPageContext context, VariantCell cell) => ChoicePath(context, cell.Slug ?? string.Empty, cell.Url is not null);
@@ -276,19 +269,20 @@ public sealed class ItemPageBodyBuilder(
     }
 
     /// <summary>The open ranges as plain links to the same page; the default range is left out of the address.</summary>
-    private List<ChoiceItem> BuildRanges(ItemPageContext context, IReadOnlyList<ChartPoint>? series)
+    private List<ChoiceItem> BuildRanges(ItemPageContext context, PriceHistoryModel? history)
     {
         // A young history looks the same over every range, so there is nothing to choose.
-        if (!PeriodChange.IsLine(series) && context.Range == ChartRangeLinks.Default)
+        if (history is null || history.Offered.Count < 2)
         {
             return [];
         }
 
-        return new[] { ChartRange.SevenDays, ChartRange.ThirtyDays, ChartRange.NinetyDays }
-            .Select(range => new ChoiceItem(
-                text["Range" + range].Value,
-                SamePagePath(context, range, context.Compare),
-                range == context.Range))
+        var shown = ItemHistoryRanges.Shown(history.Offered, context.Range);
+        return history.Offered
+            .Select(offered => new ChoiceItem(
+                offered.Months is { } months ? text["RangeMonths", months].Value : text["Range" + offered.Range].Value,
+                SamePagePath(context, offered.Range, context.Compare),
+                offered.Range == shown))
             .ToList();
     }
 

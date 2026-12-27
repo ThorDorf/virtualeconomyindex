@@ -5,7 +5,7 @@
       "MaximumPortfolios": 3,
       "MaximumWatchlists": 1,
       "MaximumWatchlistEntries": 200,
-      "HistoryDays": 90,
+      "HistoryDays": 365,
       "HourlyHistoryDays": 0,
       "ShowAdvertising": true,
       "CanExportCsv": false,

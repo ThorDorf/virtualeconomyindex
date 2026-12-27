@@ -18,7 +18,7 @@ public sealed class TradeUpCalculatorToolDescriptor : IToolDescriptor
 
     public int Order => 60;
 
-    public DateOnly LastModifiedOn => new(2026, 12, 23);
+    public DateOnly LastModifiedOn => new(2026, 12, 26);
 
     public int? Tint => 1;
 }

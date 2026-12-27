@@ -83,6 +83,13 @@
   display: block;
 }
 
+/* A third row would stand on the line. */
+@media (width < 48rem) {
+  .index-stage__pictures > :nth-child(n + 9) {
+    display: none;
+  }
+}
+
 .index-stage__pictures .item-image {
   width: 100%;
   height: auto;

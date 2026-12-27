@@ -1,0 +1,5 @@
+@using VirtualEconomyIndex.Web.Features.Consent
+@if (!Context.RequestedPath().StartsWithSegments("/owner"))
+{
+    <vc:guide />
+}

@@ -7,9 +7,12 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Context;
 using VirtualEconomyIndex.Data.Identity;
 using VirtualEconomyIndex.Domain.Pricing;
+using VirtualEconomyIndex.Notifications.Delivery;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
 using VirtualEconomyIndex.Web.Features.Accounts.SavedWatchlist;
+using VirtualEconomyIndex.Web.Features.Accounts.Scene;
 using VirtualEconomyIndex.Web.Features.Accounts.SignIn;
+using VirtualEconomyIndex.Web.Features.Accounts.Visits;
 
 namespace VirtualEconomyIndex.Web.Features.Accounts;
 
@@ -67,6 +70,12 @@ public static class AccountsServiceCollectionExtensions
         services.TryAddScoped<IMagicLinkService, MagicLinkService>();
         services.TryAddScoped<IAlertService, AlertService>();
         services.TryAddScoped<AlertGraphReader>();
+        services.TryAddScoped<AccountSceneBuilder>();
+        services.TryAddScoped<AccountVisitService>();
+        services.TryAddScoped<SignInLinkSender>();
+        services.TryAddSingleton<SignInRequestCookie>();
+        services.TryAddSingleton<EmailGround>();
+        services.TryAddSingleton<IEmailGround>(provider => provider.GetRequiredService<EmailGround>());
         services.TryAddScoped<ISavedWatchlistService, SavedWatchlistService>();
         return services;
     }

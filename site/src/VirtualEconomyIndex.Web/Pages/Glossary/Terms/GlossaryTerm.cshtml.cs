@@ -11,6 +11,7 @@ using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
+using VirtualEconomyIndex.Web.Pages.Glossary.Wears;
 using VirtualEconomyIndex.Web.Pages.Learn.Articles;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
@@ -46,6 +47,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
     private readonly IStringLocalizerFactory localizerFactory;
     private readonly IEditorialShowcaseBuilder showcaseBuilder;
     private readonly IGameListQuery gameListQuery;
+    private readonly WearPageBuilder wearPageBuilder;
     private readonly IStringLocalizer<GlossaryTermModel> text;
 
     public GlossaryTermModel(
@@ -57,6 +59,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         IStringLocalizerFactory localizerFactory,
         IEditorialShowcaseBuilder showcaseBuilder,
         IGameListQuery gameListQuery,
+        WearPageBuilder wearPageBuilder,
         IStringLocalizer<GlossaryTermModel> text)
         : base(contentDocumentService, pagePatternBuilder)
     {
@@ -66,6 +69,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         ArgumentNullException.ThrowIfNull(localizerFactory);
         ArgumentNullException.ThrowIfNull(showcaseBuilder);
         ArgumentNullException.ThrowIfNull(gameListQuery);
+        ArgumentNullException.ThrowIfNull(wearPageBuilder);
         ArgumentNullException.ThrowIfNull(text);
 
         this.contentDocumentService = contentDocumentService;
@@ -76,11 +80,15 @@ public sealed class GlossaryTermModel : EditorialPageModel
         this.localizerFactory = localizerFactory;
         this.showcaseBuilder = showcaseBuilder;
         this.gameListQuery = gameListQuery;
+        this.wearPageBuilder = wearPageBuilder;
         this.text = text;
     }
 
     /// <summary>The body split into explanation, example and live example.</summary>
     public GlossaryBodyParts Parts { get; private set; } = null!;
+
+    /// <summary>The page of a wear, or null for every other term.</summary>
+    public WearPage? Wear { get; private set; }
 
     /// <summary>The articles to read next, those that use the term first.</summary>
     public IReadOnlyList<EditorialTile> Articles { get; private set; } = [];
@@ -135,9 +143,18 @@ public sealed class GlossaryTermModel : EditorialPageModel
         var relatedTerms = await BuildRelatedTermsAsync(frontMatter, path, games, cancellationToken);
         var seeAlso = BuildSeeAlso(frontMatter, path);
 
-        Parts = GlossaryBodySplitter.Split(Document.Body, frontMatter.ShortDefinition);
-        Articles = await showcaseBuilder.BuildTilesAsync(await FindArticlePathsAsync(termSlug, path, cancellationToken), cancellationToken);
         var trail = Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
+        Wear = await wearPageBuilder.BuildAsync(termSlug, trail, cancellationToken);
+        Parts = GlossaryBodySplitter.Split(Document.Body, frontMatter.ShortDefinition);
+        Articles = await showcaseBuilder.BuildTilesAsync(await FindArticlePathsAsync(termSlug, path, isOnlyNaming: Wear is not null, cancellationToken), cancellationToken);
+        if (Wear is not null)
+        {
+            Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(wearPageBuilder.TitleOf(Wear));
+            Metadata.Description = wearPageBuilder.DescriptionOf(Wear);
+            Metadata.OpenGraph.Card = new PageShareCard(term, [new PageShareCardTile(Wear.ExamplePicture)]);
+            return Page();
+        }
+
         var showcase = await showcaseBuilder.BuildAsync(Document, cancellationToken);
         Layout = new GlossaryTermLayoutModel(
             term,
@@ -172,8 +189,8 @@ public sealed class GlossaryTermModel : EditorialPageModel
             : await GlossaryTermList.BuildLinksAsync(contentDocumentService, showcaseBuilder, module.Entries.Select(entry => termByPath[entry.Path]), cancellationToken);
     }
 
-    /// <summary>The articles that name the term in <c>related-terms</c>, then the newest others.</summary>
-    private async Task<IReadOnlyList<string>> FindArticlePathsAsync(string termSlug, string currentPath, CancellationToken cancellationToken)
+    /// <summary>The articles that name the term in <c>related-terms</c>, then the newest others unless <paramref name="isOnlyNaming"/>.</summary>
+    private async Task<IReadOnlyList<string>> FindArticlePathsAsync(string termSlug, string currentPath, bool isOnlyNaming, CancellationToken cancellationToken)
     {
         var naming = new List<LinkCandidate>();
         var others = new List<LinkCandidate>();
@@ -185,7 +202,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
             (isNaming ? naming : others).Add(new LinkCandidate(summary.Title, summary.UrlPath, IndexState.Indexable));
         }
 
-        var module = linkModuleBuilder.Build(LinkModulePageType, ArticlesModuleName, currentPath, naming.Concat(others));
+        var module = linkModuleBuilder.Build(LinkModulePageType, ArticlesModuleName, currentPath, isOnlyNaming ? naming : naming.Concat(others));
         return module is null ? [] : [.. module.Entries.Select(entry => entry.Path)];
     }
 

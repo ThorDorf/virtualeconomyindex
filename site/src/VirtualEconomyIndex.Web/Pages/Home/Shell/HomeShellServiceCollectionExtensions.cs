@@ -15,8 +15,8 @@ public static class HomeShellServiceCollectionExtensions
             .Bind(configuration.GetSection(HomeShellOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        services.TryAddScoped<HomeStageBuilder>();
         services.AddLocalization();
-        services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<IStaticSitemapPathSource, HomeStaticSitemapPathSource>();
         return services;
     }

@@ -1,0 +1,90 @@
+@page "/{gameSlug:game}/loadouts/{colour?}/"
+@model VirtualEconomyIndex.Web.Pages.Games.Loadout.LoadoutModel
+@using VirtualEconomyIndex.Web.Pages.Games.Hub
+@using VirtualEconomyIndex.Web.Pages.Games.Loadout
+@{
+    var text = Model.Text;
+    var name = Model.ColourName(Model.Colour);
+}
+@if (Model.Pictures.Count == 0)
+{
+    <div class="page-header">
+        <h1>@text["Name", name]</h1>
+    </div>
+    <section class="page-section">
+        <vc:empty-state title="@text["EmptyTitle"].Value" text="@text["EmptyText"].Value" action-text="@text["EmptyAction"].Value" action-url="@GameHubPaths.Hub(Model.Settings.GameSlug)" />
+    </section>
+}
+else
+{
+    <require-style name="loadout" />
+    <require-script name="loadout" />
+    <div class="loadout" data-enhance="loadout" data-colour="@Model.Colour" data-usual="@Model.Settings.DefaultBudget" data-all="@LoadoutEndpointModule.AllPath" data-one="@LoadoutEndpointModule.OnePath" data-kept="@string.Join('&', Model.Kept.Select(kept => $"{kept.Key}={kept.Value}"))">
+        <section class="loadout__stage" aria-labelledby="loadout-heading">
+            <div class="loadout__head">
+                <h1 id="loadout-heading"><span data-colour-name>@name</span> <small>@text["Loadout"]</small></h1>
+                <output class="loadout__total numeric" data-cents="@Model.Pictures.Sum(picture => picture.Cents)">@Model.TotalOf(Model.Pictures)</output>
+            </div>
+            <div class="loadout__skins">
+                @foreach (var slot in Model.Settings.Slots)
+                {
+                    var picture = Model.Pictures.FirstOrDefault(candidate => candidate.Slot == slot.Key);
+                    <a class="loadout__skin" data-slot="@slot.Key" data-slug="@picture?.Slug" href="@picture?.Path" hidden="@(picture is null)">
+                        <span class="loadout__picture">@if (picture?.Picture is not null)
+                        {<img src="@picture.Picture" alt="" />}</span>
+                        <span class="loadout__name"><span class="visually-hidden" data-weapon>@picture?.Weapon</span> <span data-name>@picture?.Name</span></span>
+                        <span class="visually-hidden" data-exterior>@picture?.Exterior</span>
+                        <span class="loadout__price numeric">@picture?.Price</span>
+                    </a>
+                }
+            </div>
+            <div class="loadout__controls">
+                <nav class="loadout__colours" aria-label="@text["Colours"]">
+                    @foreach (var colour in Model.Settings.Colours)
+                    {
+                        <a href="@LoadoutPaths.Of(Model.Settings.GameSlug, colour)" data-colour="@colour" data-title="@Model.TitleOf(colour)" draggable="false" aria-current="@(colour == Model.Colour ? "page" : null)"><span class="visually-hidden">@Model.ColourName(colour)</span></a>
+                    }
+                </nav>
+                <form class="loadout__budget" method="get" action="@LoadoutPaths.Of(Model.Settings.GameSlug, Model.Colour)">
+                    <label for="loadout-budget">@text["Budget"]</label>
+                    <output data-budget hidden>@LoadoutModel.BudgetText(Model.Budget)</output>
+                    <select id="loadout-budget" name="@LoadoutPaths.BudgetParameter">
+                        @foreach (var budget in Model.Settings.Budgets)
+                        {
+                            <option value="@budget" selected="@(budget == Model.Budget)">@LoadoutModel.BudgetText(budget)</option>
+                        }
+                    </select>
+                    <button type="submit">@text["Show"]</button>
+                    <input type="range" min="0" max="@(Model.Settings.Budgets.Count - 1)" value="@Model.BudgetPosition" aria-label="@text["Budget"]" hidden />
+                </form>
+            </div>
+        </section>
+        <section class="loadout__list" aria-labelledby="loadout-list-heading">
+            <h2 id="loadout-list-heading"><span data-colour-name>@name</span> @text["ListHeading"]</h2>
+            <ol>
+                @foreach (var row in Model.Rows)
+                {
+                    <li>
+                        <a href="@LoadoutPaths.Of(Model.Settings.GameSlug, Model.Colour, row.Budget)" rel="nofollow" data-budget-position="@Model.Settings.Budgets.IndexOf(row.Budget)">
+                            <strong>@LoadoutModel.BudgetText(row.Budget)</strong>
+                            <span class="loadout__row">@foreach (var picture in row.Pictures)
+                            {<img src="@picture.Picture" alt="@picture.Weapon @picture.Name" loading="lazy" />}</span>
+                        </a>
+                    </li>
+                }
+            </ol>
+            <p>@text["Source"]</p>
+        </section>
+        <dialog class="loadout__large" aria-labelledby="loadout-large-name">
+            <button class="loadout__close" type="button" aria-label="@text["Close"]"><icon name="x" size="24" /></button>
+            <span class="loadout__picture"></span>
+            <h2 id="loadout-large-name"></h2>
+            <p data-kind></p>
+            <p class="loadout__large-price numeric"></p>
+            <div class="loadout__actions">
+                <button type="button" data-swap>@text["Swap"]</button>
+                <a>@text["SeePrices"]</a>
+            </div>
+        </dialog>
+    </div>
+}

@@ -20,9 +20,17 @@ else
 }
 else
 {
+    @if (Model.SpellCosts is not null)
+    {
+        <partial name="~/Pages/ItemPriceLists/Spells/_SpellCosts.cshtml" model="Model.SpellCosts" />
+    }
     @if (Model.Board is not null)
     {
         <partial name="~/Pages/ItemPriceLists/Board/_ExchangeBoard.cshtml" model="Model.Board" />
+    }
+    @if (Model.Flips is not null)
+    {
+        <partial name="~/Pages/Items/LastingFlips/_LastingFlips.cshtml" model="Model.Flips" />
     }
     @if (Model.Methods is { } methods)
     {

@@ -1,115 +1,192 @@
 /*
-  Global header (task DES-021; design document section 3.2, decision TECH-15). Breakpoint: large 64rem (media queries cannot read custom
-  properties). Below 64rem: the logo mark, the menu, the search box and the star,
-  and the words of the bar at the foot of the window.
+  The bar of every page (design document section 3.2): the mark, the name of the game with the one menu behind it, three words, the
+  search and the profile. It has no colour of its own: over a stage it is clear with white words, elsewhere it is the page.
+  Breakpoint: large 64rem (media queries cannot read custom properties). Below it the words stand at the foot of the window.
 */
+
+:root {
+  --header-height: 60px;
+  --foot-bar-height: 56px;
+}
+
+.site-header,
+.foot-bar {
+  --color-ink-secondary: color-mix(in srgb, var(--color-ink) 72%, transparent);
+  color: var(--color-ink);
+}
+
+/* A page that opens with a stage: the bar stands on it. The stages leave this much room at their top. */
+body:has(:is(.home-stage, .database__head, .markets__lead, .item-front, .price-game, .play-overview)) {
+  --header-room: var(--header-height);
+
+  & :is(.site-header, .foot-bar) {
+    --color-canvas: oklch(0.16 0.012 var(--light-hue));
+    --color-raised: rgb(255 255 255 / 0.13);
+    --color-surface: oklch(0.21 0.02 var(--light-hue));
+    --color-overlay: oklch(0.25 0.02 var(--light-hue));
+    --color-gain: #7ff0ad;
+    --color-loss: #ffaaa0;
+    --color-ink: #fff;
+    --color-ink-secondary: rgb(255 255 255 / 0.84);
+    --color-ink-muted: rgb(255 255 255 / 0.7);
+    --color-border: rgb(255 255 255 / 0.14);
+    --color-accent-hover: #fff;
+    --color-focus: #fff;
+  }
+
+  & .site-header {
+    margin-block-end: calc(-1 * var(--header-height) - var(--tape-height, 0px));
+  }
+
+  /* Without its script the clear bar scrolls away, so that it never stands white on white. */
+  html:not([data-header-script]) & .site-header {
+    position: relative;
+  }
+}
+
+/* The moving prices are the first thing on their stage; the bar stands below them. */
+body:has(.price-tape) {
+  --tape-height: 40px;
+
+  padding-block-start: var(--tape-height);
+}
 
 .site-header {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--layer-header);
   box-sizing: border-box;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: calc(var(--spacing) * 2);
-  height: 56px;
-  padding-inline: max(calc(var(--spacing) * 4), calc((100% - var(--container-page)) / 2 + var(--spacing) * 8));
-  background-color: var(--color-canvas);
-  border-block-end: var(--border-width) solid var(--color-border);
+  height: var(--header-height);
+  padding-inline: 18px 8px;
 }
 
-/* Translucent material (decision TECH-15); solid canvas where the browser cannot blur. */
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .site-header {
-    background-color: color-mix(in srgb, var(--color-canvas) 80%, transparent);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-  }
+/* The ground of the bar, once there is something under it, and the page made darker behind an open sheet. */
+.site-header::before,
+.site-header:has(details[open])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-canvas);
 }
 
-.site-header__logo {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-width: 40px;
-  min-height: 40px;
-  color: var(--color-ink);
+.site-header:has(details[open])::after {
+  position: fixed;
+  z-index: -2;
+  background: rgb(0 0 0 / 0.5);
+}
+
+body:has(:is(.home-stage, .database__head, .markets__lead, .item-front, .price-game, .play-overview)) .site-header::before {
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+[data-header-scrolled] body .site-header:not(:has(details[open]))::before {
+  background: color-mix(in srgb, var(--color-canvas) 86%, transparent);
+  backdrop-filter: blur(20px) saturate(1.5);
+}
+
+[data-header-scrolled] body .site-header::before,
+body .site-header:has(details[open])::before {
+  opacity: 1;
+}
+
+.site-header a,
+.foot-bar a {
+  color: inherit;
   text-decoration: none;
 }
 
-@media (hover: hover) {
-  .site-header__logo:hover {
-    color: var(--color-ink);
-    text-decoration: none;
+.site-header :is(a, summary):focus-visible,
+.foot-bar a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.site-header summary {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+
+  &::-webkit-details-marker {
+    display: none;
   }
 }
 
-/* Live-text wordmark (design document section 1.3). Below 64rem it stays in the markup as the link's accessible name. */
-.site-header__wordmark {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.site-header__logo:focus-visible,
-.site-header__link:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.site-header__logo-mark {
-  display: block;
-  width: 28px;
-  height: 28px;
-}
-
-.site-header__navigation,
-.site-header__account {
-  display: none;
-}
-
-.site-header__search {
-  flex: 1 1 0;
+.site-header__place {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
 }
 
-.site-header__list {
+.site-name {
   display: flex;
-  align-items: stretch;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-header__link {
-  box-sizing: border-box;
-  display: inline-flex;
+  flex: none;
   align-items: center;
-  height: 56px;
-  padding-inline: calc(var(--spacing) * 3);
-  color: var(--color-ink-secondary);
-  font-size: var(--text-data);
-  line-height: var(--text-data--line-height);
-  font-weight: 500;
-  text-decoration: none;
+  min-height: 44px;
+  font-size: 1.3125rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
 
-@media (hover: hover) {
-  .site-header__link:hover {
-    color: var(--color-ink);
-    text-decoration: none;
+.site-name svg {
+  width: min(30px, 7vw);
+}
+
+.site-name__text,
+.site-header__navigation {
+  display: none;
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+}
+
+.site-header__account a,
+.header-search summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.header-search summary span {
+  display: none;
+}
+
+/* What opens under the bar: the games and pages, or the search. */
+.site-header__sheet {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  height: calc(100dvh - var(--header-height));
+  padding: 14px 18px calc(24px + var(--foot-inset, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-canvas);
+  animation: sheet-opens 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes sheet-opens {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
   }
 }
 
-.site-header__link[aria-current="page"] {
-  color: var(--color-ink);
-  font-weight: 600;
+@media (prefers-reduced-motion: reduce) {
+  .site-header__sheet {
+    animation: none;
+  }
 }
 
 /* Below 48rem the header slides out of view on scroll down (transform only); header-menu.js sets the attribute. */
@@ -123,161 +200,12 @@
   }
 }
 
-@media (min-width: 64rem) {
-  .site-header {
-    gap: calc(var(--spacing) * 3);
-  }
-
-  .site-header__logo {
-    margin-inline-end: calc(var(--spacing) * 2);
-  }
-
-  .site-header__wordmark {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-    font-size: var(--text-heading-4);
-    line-height: var(--text-heading-4--line-height);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  /* When the row is too narrow the links scroll sideways instead of pushing the account region off the screen. */
-  .site-header__navigation {
-    display: block;
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .site-header__search {
-    flex: 1 1 0;
-    min-width: 200px;
-    max-width: 360px;
-    margin-inline-start: auto;
-  }
-
-  .site-header__account {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: flex-end;
-    box-sizing: border-box;
-    min-width: 72px;
-  }
-}
-
-/* The five words need the room before the name of the site does; the mark, the footer and the title carry it. */
-@media (64rem <= width < 80rem) {
-  .site-header .site-header__wordmark {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
-/* The row of the game the page belongs to: its name, then its pages. It scrolls sideways where it does not fit, and with the page. */
-.game-row {
-  border-block-end: var(--border-width) solid var(--color-border);
-  background: var(--color-canvas);
-}
-
-.game-row__content {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 6);
-  box-sizing: border-box;
-  max-width: var(--container-page);
-  height: 52px;
-  margin-inline: auto;
-  padding-inline: calc(var(--spacing) * 5);
-  overflow-x: auto;
-  scrollbar-width: none;
-  white-space: nowrap;
-}
-
-.game-row a {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: calc(var(--spacing) * 2);
-  height: 44px;
-  color: var(--color-ink-secondary);
-  font-size: var(--text-data);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.game-row .game-row__name {
-  color: var(--color-ink);
-  font-size: var(--text-heading-4);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.game-row a[aria-current],
-.game-row a:hover {
-  color: var(--color-ink);
-}
-
-.game-row a[aria-current] {
-  font-weight: 600;
-}
-
-.game-row a:focus-visible,
-.foot-bar__link:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
-}
-
-/* On a phone and a small tablet the words of the bar stand at the foot of the window, under the thumb. */
-.foot-bar {
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: 0;
-  z-index: var(--layer-sticky);
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  padding-block-end: env(safe-area-inset-bottom, 0);
-  border-block-start: var(--border-width) solid var(--color-border);
-  background: color-mix(in srgb, var(--color-canvas) 88%, transparent);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-}
-
-.foot-bar__link {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  height: var(--foot-bar-height);
-  color: var(--color-ink-secondary);
-  font-size: 0.6875rem;
-  line-height: 1;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.foot-bar__link[aria-current] {
-  color: var(--color-accent);
-  font-weight: 600;
-}
-
-:root {
-  --foot-bar-height: 56px;
-}
-
-/* What is fixed to the foot of the window stands above the bar, and the page ends above it. */
 @media (width < 64rem) {
+  /* The page behind the open sheet stays where it is, and what is fixed to the foot stands above the bar there. */
+  html:has(.site-header details[open]) {
+    overflow: hidden;
+  }
+
   body:has(.foot-bar) {
     --foot-inset: calc(var(--foot-bar-height) + env(safe-area-inset-bottom, 0px));
 
@@ -286,13 +214,133 @@
 }
 
 @media (width >= 64rem) {
-  .foot-bar {
-    display: none;
+  :root {
+    --header-height: 68px;
   }
 
-  .game-row__content {
-    gap: calc(var(--spacing) * 7);
-    padding-inline: calc(var(--spacing) * 8);
+  .site-header {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    padding-inline: 4vw calc(4vw - 10px);
+  }
+
+  .site-header__navigation {
+    display: flex;
+    gap: 40px;
+
+    & a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 44px;
+      color: var(--color-ink-secondary);
+      font-size: 1rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    & a:is(:hover, [aria-current]) {
+      color: var(--color-ink);
+    }
+
+    & a[aria-current]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 6px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentcolor;
+    }
+  }
+
+  .site-header__place {
+    gap: 14px;
+  }
+
+  .site-header__actions {
+    justify-content: end;
+    gap: 12px;
+  }
+
+  .header-search summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 172px;
+    padding-inline: 14px;
+    border-radius: var(--radius-full);
+    background: var(--color-raised);
+    color: var(--color-ink-secondary);
+    font-size: 0.9375rem;
+    font-weight: 500;
+
+    & span {
+      display: inline;
+    }
+
+    &:hover {
+      color: var(--color-ink);
+    }
+
+    & .icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .site-header__sheet {
+    height: auto;
+    max-height: calc(100dvh - var(--header-height));
+    padding: 20px 4vw 44px;
+  }
+}
+
+/* Outside a game the name of the site stands beside the mark, where there is room for it. */
+@media (width >= 80rem) {
+  .site-header:not(.site-header--game) {
+    & .site-name__text {
+      display: inline;
+      margin-inline-start: 12px;
+    }
+  }
+}
+
+/* On a phone and a small tablet the words of the bar stand at the foot of the window, under the thumb. */
+.foot-bar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: calc(var(--layer-header) + 1);
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding-block-end: env(safe-area-inset-bottom, 0);
+  border-block-start: var(--border-width) solid var(--color-border);
+  background: color-mix(in srgb, var(--color-canvas) 92%, transparent);
+  backdrop-filter: blur(20px) saturate(1.5);
+
+  & a {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 4px;
+    height: var(--foot-bar-height);
+    color: var(--color-ink-secondary);
+    font-size: 0.75rem;
+    font-weight: 550;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  & a[aria-current] {
+    color: var(--color-ink);
+  }
+}
+
+@media (width >= 64rem) {
+  .foot-bar {
+    display: none;
   }
 }
 

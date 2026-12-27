@@ -11,7 +11,7 @@ public static class ContentSecurityPolicyBuilder
     private const string Self = "'self'";
     private const string UnsafeInline = "'unsafe-inline'";
 
-    public static string Build(SecurityHeadersOptions options, bool advertisingEnabled, bool analyticsEnabled = false)
+    public static string Build(SecurityHeadersOptions options, bool advertisingEnabled, bool analyticsEnabled = false, bool mayBeFramed = false)
     {
         ArgumentNullException.ThrowIfNull(options);
 
@@ -36,7 +36,7 @@ public static class ContentSecurityPolicyBuilder
             AppendDirective(policy, "frame-src", [Self, .. additional.AdditionalFrameSources]);
         }
 
-        AppendDirective(policy, "frame-ancestors", ["'none'"]);
+        AppendDirective(policy, "frame-ancestors", mayBeFramed ? options.Frames.Ancestors : ["'none'"]);
         AppendDirective(policy, "base-uri", [Self]);
         AppendDirective(policy, "form-action", [Self]);
         return policy.ToString();

@@ -8,8 +8,8 @@ using VirtualEconomyIndex.Ingestion.Shared;
 namespace VirtualEconomyIndex.Ingestion.Connectors.Universalis;
 
 /// <summary>
-/// Final Fantasy XIV prices of one data centre from Universalis (EXP-030): the list of marketable items, then the lowest price of
-/// each item and quality, many items per request. An item nobody sells is returned without a price. The source is slow at times, so a
+/// Final Fantasy XIV prices of one data centre from Universalis (EXP-030): the list of marketable items, then the lowest price and
+/// the middle price of the latest sales of each item and quality, many items per request. An item nobody sells is returned without a price. The source is slow at times, so a
 /// poll reads a part of the list and the next one goes on behind it, from the start again after the last item. Prices stay in gil. Every data centre is a connector and a marketplace of its own.
 /// </summary>
 public abstract partial class UniversalisConnector(
@@ -79,7 +79,7 @@ public abstract partial class UniversalisConnector(
                     LowestPrice: lowestPrice,
                     CurrencyCode: options.CurrencyCode,
                     Quantity: null,
-                    MedianPrice: null,
+                    MedianPrice: price.MedianSalePrice,
                     HighestBuyOrderPrice: null,
                     SalesCountLast24Hours: price.UnitsSoldPerDay is { } units ? (int)Math.Clamp(Math.Round(units), 0m, int.MaxValue) : null,
                     ListingUrl: string.Format(CultureInfo.InvariantCulture, options.ItemUrlTemplate, price.Key.ItemIdentifier),
@@ -99,7 +99,7 @@ public abstract partial class UniversalisConnector(
         || price.LowestPrice * 100 < options.LowOfferMinimumPercentOfSalePrice * price.SalePrice;
 
     /// <summary>
-    /// The prices of one group of items, or null. The source now and then fails for the same group again and again; its items keep
+    /// The prices and latest sales of one group of items, or null. The source now and then fails for the same group again and again; its items keep
     /// their last price, which grows old, and the others are read.
     /// </summary>
     private async Task<IReadOnlyList<UniversalisPrice>?> ReadPricesAsync(
@@ -108,7 +108,13 @@ public abstract partial class UniversalisConnector(
         string path = string.Format(CultureInfo.InvariantCulture, options.PricesPath, dataCentre, string.Join(',', items));
         try
         {
-            return await ReadAsync(client, path, UniversalisResponseParser.ParsePricesAsync, cancellationToken);
+            IReadOnlyList<UniversalisPrice> prices = await ReadAsync(client, path, UniversalisResponseParser.ParsePricesAsync, cancellationToken);
+            IReadOnlyDictionary<UniversalisItemKey, decimal> sales = await ReadAsync(
+                client,
+                string.Format(CultureInfo.InvariantCulture, options.LatestSalesPath, dataCentre, string.Join(',', items)),
+                (body, token) => UniversalisResponseParser.ParseLatestSalesAsync(body, options.MinimumLatestSales, token),
+                cancellationToken);
+            return [.. prices.Select(price => price with { MedianSalePrice = sales.TryGetValue(price.Key, out decimal median) ? median : null })];
         }
         catch (Exception exception) when (exception is HttpRequestException or TimeoutRejectedException)
         {

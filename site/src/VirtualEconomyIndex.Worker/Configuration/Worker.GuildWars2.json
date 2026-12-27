@@ -2,7 +2,7 @@
   "Jobs": {
     "GuildWars2CatalogueImportJob": {
       "Enabled": true,
-      "IntervalSeconds": 14400,
+      "IntervalSeconds": 604800,
       "RunAtStartup": true
     },
     "GuildWars2HistoryImportJob": {

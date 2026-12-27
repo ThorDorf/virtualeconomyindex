@@ -32,7 +32,7 @@ public sealed class ChartShortCodeResolver(
     ChartSummaryBuilder summaryBuilder,
     IDisplayFormatter formatter,
     IStringLocalizer<ChartShortCodesModule> text,
-    IOptions<ChartSeriesOptions> chartSeriesOptions,
+    IOptions<ItemPriceHistoryOptions> historyOptions,
     IOptions<InlineShortCodeOptions> inlineOptions,
     IOptions<IndexPageOptions> indexPageOptions,
     TimeProvider timeProvider) : IShortCodeResolver
@@ -43,7 +43,8 @@ public sealed class ChartShortCodeResolver(
     private static readonly IReadOnlyList<ChartRange> AuthorRanges =
         [ChartRange.ThirtyDays, ChartRange.NinetyDays, ChartRange.OneYear, ChartRange.All];
 
-    private static readonly IReadOnlyList<ChartRange> PlusRanges = [ChartRange.OneYear, ChartRange.All];
+    /// <summary>The ranges the series endpoint does not serve; a chart that shows one has no address of its values.</summary>
+    private static readonly IReadOnlyList<ChartRange> RangesWithoutSeries = [ChartRange.OneYear, ChartRange.All];
 
     public bool CanResolve(ShortCodeInvocation invocation)
     {
@@ -117,22 +118,24 @@ public sealed class ChartShortCodeResolver(
         Func<ChartRange, string?> seriesUrl,
         CancellationToken cancellationToken)
     {
-        var isCut = PlusRanges.Contains(requested);
-        var window = ChartSeriesWindow.Create(Now, chartSeriesOptions.Value.MaximumDays);
+        // Older history than a year is part of the paid tier (decision MON-1), so a chart of a price has no button for all of it.
+        var window = ChartSeriesWindow.Create(Now, historyOptions.Value.MaximumDays);
         var history = await priceHistoryQuery.GetAsync(
             variantIdentifier, marketplaceIdentifier: null, window.FromUtc, window.ToUtc, PriceHistoryGranularity.Daily, cancellationToken);
         var points = (history?.Points ?? [])
             .Select(point => new ChartPoint(DateOnly.FromDateTime(point.PeriodStartUtc), point.Close, point.IsCarriedForward))
             .Where(point => point.Date >= window.FirstDay);
-        var block = Build(subject, points, ChartUnit.Currency, isCut ? ChartRange.NinetyDays : requested, "ReferencePriceSource", PlusRanges, seriesUrl);
-        return isCut
-            ? block with
-            {
-                Charts = [.. block.Charts.Select(chart => chart.Range == block.DefaultRange && chart.Summary.Length > 0
-                    ? chart with { Summary = text["CutSummary", chart.Summary, chartSeriesOptions.Value.MaximumDays].Value }
-                    : chart)],
-            }
-            : block;
+        var firstDay = await priceHistoryQuery.GetFirstDayAsync(variantIdentifier, cancellationToken);
+        var months = ItemHistoryRanges.Months(ItemHistoryRanges.ReachDays(firstDay, window), historyOptions.Value.AllowedMissingDays);
+        var hasYear = months == ItemHistoryRanges.MonthsOfYear;
+        return Build(
+            subject,
+            points,
+            ChartUnit.Currency,
+            !RangesWithoutSeries.Contains(requested) ? requested : hasYear ? ChartRange.OneYear : ChartRange.NinetyDays,
+            "ReferencePriceSource",
+            hasYear ? [ChartRange.All] : RangesWithoutSeries,
+            range => RangesWithoutSeries.Contains(range) ? null : seriesUrl(range));
     }
 
     private async Task<ChartBlockViewModel?> BuildIndexAsync(string slug, ChartRange requested, CancellationToken cancellationToken)
@@ -152,7 +155,7 @@ public sealed class ChartShortCodeResolver(
             page.MethodologyPath ?? indexPageOptions.Value.IndexMethodologyPath);
 
         // The series endpoint has the free ranges only and answers 404 for a hidden index page.
-        string? SeriesUrl(ChartRange range) => page.IndexState == IndexState.Hidden || PlusRanges.Contains(range)
+        string? SeriesUrl(ChartRange range) => page.IndexState == IndexState.Hidden || RangesWithoutSeries.Contains(range)
             ? null
             : ChartSeriesEndpointModule.IndexRoute.Replace("{indexSlug}", index.Slug, StringComparison.Ordinal)
                 + "?" + ChartSeriesRange.QueryParameterName + "=" + ChartRangeLinks.Value(range);
@@ -175,21 +178,21 @@ public sealed class ChartShortCodeResolver(
         return Build(text["MarketCapitalisationTitle", hub.Game.Name].Value, points, ChartUnit.Currency, requested, "MarketCapitalisationSource", [], _ => null);
     }
 
-    /// <summary>One chart for each range that is not locked, all cut from the same points.</summary>
+    /// <summary>One chart for each range that is not left out, all cut from the same points.</summary>
     private ChartBlockViewModel Build(
         string title,
         IEnumerable<ChartPoint> values,
         ChartUnit unit,
         ChartRange defaultRange,
         string sourceKey,
-        IReadOnlyList<ChartRange> lockedRanges,
+        IReadOnlyList<ChartRange> omittedRanges,
         Func<ChartRange, string?> seriesUrl)
     {
         var all = values.OrderBy(point => point.Date).ToList();
         var source = text[sourceKey].Value;
         var lastObserved = all.LastOrDefault(point => !point.CarriedForward);
         var note = lastObserved is null ? text["SourceNoteWithoutDate", source].Value : text["SourceNote", source, FormatDate(lastObserved.Date)].Value;
-        var charts = ChartRangeLinks.All.Except(lockedRanges).Select(range =>
+        var charts = ChartRangeLinks.All.Except(omittedRanges).Select(range =>
         {
             var firstDay = Days(range) is { } days ? ChartSeriesWindow.Create(Now, days).FirstDay : DateOnly.MinValue;
             var points = all.Where(point => point.Date >= firstDay).ToList();
@@ -199,7 +202,7 @@ public sealed class ChartShortCodeResolver(
             var summary = points.Count < SvgChartRenderer.MinimumPoints
                 ? string.Empty
                 : summaryBuilder.Build(title, points, unit, summaryRange, source, formatter);
-            return new ChartBlockChart(title, summary, points, unit, range, lockedRanges, seriesUrl(range), all.Count == 0 ? null : note, Index: null);
+            return new ChartBlockChart(title, summary, points, unit, range, omittedRanges, seriesUrl(range), all.Count == 0 ? null : note, Index: null);
         });
         return new ChartBlockViewModel(defaultRange, [.. charts]);
     }

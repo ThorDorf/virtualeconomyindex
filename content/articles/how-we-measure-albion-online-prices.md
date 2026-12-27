@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 machine-assisted: true
 takeaways:
   - "Players share the prices they see on the market. A price is as new as the last player who looked."
@@ -48,7 +48,7 @@ The [Black Market](/glossary/black-market/) is not included, because nobody can 
 
 ## Which price is the main one?
 
-For each city we take the lowest sell order for normal quality. The main figure of an item is the median of the cities that have a current offer: half of them ask more, half ask less.
+For each city we take the lowest sell order for normal quality. The main figure of an item is the median of the cities that have a current offer: half of them ask more, half ask less. When that is more than one and a half times what players paid in the last two weeks, we show what they paid.
 
 For equipment with several [enchantment levels](/glossary/tier-and-enchantment/), the main figure is the lowest level that is traded. The others have prices of their own on the same page.
 

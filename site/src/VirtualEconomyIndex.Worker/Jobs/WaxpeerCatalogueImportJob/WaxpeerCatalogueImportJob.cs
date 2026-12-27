@@ -116,7 +116,12 @@ public sealed partial class WaxpeerCatalogueImportJob(
                 CultureInfo.InvariantCulture, $"only {items.Count} items listed, at least {settings.MinimumItems} are required; nothing was written"), Failed: 1);
         }
 
-        items = [.. items.Where(item => item.MarketHashName.Length <= MaximumNameLength)];
+        // Those that Waxpeer lists itself come first, so its values win.
+        var knownItems = settings.KnownItems.GetValueOrDefault(gameSlug) ?? [];
+        items = [.. items
+            .Where(item => item.MarketHashName.Length <= MaximumNameLength)
+            .Concat(knownItems.Select(item => new WaxpeerItem(item.MarketHashName, item.Type, item.ImageUrl, null)))
+            .DistinctBy(item => item.MarketHashName, StringComparer.Ordinal)];
         var classIdentifier = await database.Set<ItemClass>().Where(itemClass => itemClass.GameIdentifier == game)
             .Select(itemClass => itemClass.Identifier).SingleAsync(cancellationToken);
         var categories = await ImportCategoriesAsync(game, classIdentifier, gameCategories.Names, cancellationToken);

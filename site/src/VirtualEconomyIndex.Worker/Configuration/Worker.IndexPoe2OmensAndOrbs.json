@@ -1,0 +1,26 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "poe2-omens-and-orbs": {
+        "Name": "VEI Path of Exile 2 Omens and Orbs Index",
+        "GameSlug": "poe2",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 6,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "Currency/OmenOnChaosPrefix": 1,
+            "Currency/OmenOnAnnulRemoveSuffixes": 1,
+            "Currency/OmenOnChaosLowestLevelMod": 1,
+            "Currency/CurrencyFractureRare": 1,
+            "Currency/CurrencyModValues": 3,
+            "Currency/CurrencyAddSkillGemSocket5": 5
+          }
+        }
+      }
+    }
+  }
+}

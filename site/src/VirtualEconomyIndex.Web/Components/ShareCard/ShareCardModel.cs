@@ -11,6 +11,7 @@ namespace VirtualEconomyIndex.Web.Components.ShareCard;
 /// <param name="SourceNote">What the value is.</param>
 /// <param name="HueStep">The background colour, 0 to 11 as in <c>item-tint.css</c>; null is neutral.</param>
 /// <param name="Marks">The answers of a finished round in their order, true for a right one; they stand where the line is.</param>
+/// <param name="Picture">The picture of the item; with one the card is drawn bright, with the item as its largest part.</param>
 public sealed record ShareCardModel(
     string Title,
     string ValueText,
@@ -21,4 +22,5 @@ public sealed record ShareCardModel(
     string DateText,
     string SourceNote,
     int? HueStep,
-    IReadOnlyList<bool>? Marks = null);
+    IReadOnlyList<bool>? Marks = null,
+    ShareCardPicture? Picture = null);

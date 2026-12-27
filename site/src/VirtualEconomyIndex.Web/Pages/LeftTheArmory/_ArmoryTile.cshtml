@@ -1,0 +1,22 @@
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Pages.LeftTheArmory
+@model (LeftTheArmoryModel Page, ArmoryDeparture Departure, ArmoryItem Item, bool ShowsDay)
+@{
+    var item = Model.Item;
+    var graph = new ArmoryGraph(item, Model.Departure.Day);
+}
+<li class="left-the-armory-tile" data-item-tint="@ItemTintColour.AttributeValue(Model.Page.TintOf(item))">
+    <item-image image-key="@item.Picture" alt="" size="128" />
+    <a href="@LeftTheArmoryModel.Path?@LeftTheArmoryModel.ItemParameter=@item.Slug" rel="nofollow">@item.Name</a>
+    @if (Model.ShowsDay)
+    {
+        <small>@LeftTheArmoryModel.DayOf(Model.Departure)</small>
+    }
+    <strong class="numeric">@LeftTheArmoryModel.Change(item)</strong>
+    <small class="numeric">@Model.Page.Price(item.Leaving) → @Model.Page.Price(item.Now)</small>
+    <svg viewBox="0 0 @ArmoryGraph.Width @ArmoryGraph.Height" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <polygon points="@graph.Points @ArmoryGraph.Width,@ArmoryGraph.Height 0,@ArmoryGraph.Height" />
+        <polyline points="@graph.Points" />
+        <line x1="@graph.Leaving.Left" x2="@graph.Leaving.Left" y1="0" y2="100%" />
+    </svg>
+</li>

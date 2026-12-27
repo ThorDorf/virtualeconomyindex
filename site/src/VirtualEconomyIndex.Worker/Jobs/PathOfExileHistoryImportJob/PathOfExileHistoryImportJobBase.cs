@@ -18,13 +18,14 @@ namespace VirtualEconomyIndex.Worker.Jobs.PathOfExileHistoryImportJob;
 /// Imports the published past of the currency exchange into <c>source_price_daily</c> (decision DATA-10), from where
 /// <see cref="HistoryBackcastJob.HistoryBackcastJob"/> takes it: for each day of the league the trades of one hour, all items in one
 /// request. A whole day would take 24 requests. Goes from the first day of the league to yesterday, because the backcast sees
-/// new history by the import time of the newest day. After a change of league it goes on with the first day of the new one.
+/// new history by the import time of the newest day. Then <see cref="PathOfExileGraphs"/> draws what is still missing. After a change of league it goes on with the first day of the new one.
 /// </summary>
 public abstract partial class PathOfExileHistoryImportJobBase(
     string connectorName,
     VirtualEconomyIndexDbContext database,
     IPathOfExileExchangeClient client,
     ISourceHistoryWriter writer,
+    PathOfExileGraphs graphs,
     IOptionsMonitor<ConnectorOptions> connectorOptions,
     IOptionsMonitor<PathOfExileOptions> pathOfExileOptions,
     IOptionsMonitor<PathOfExileHistoryImportJobOptions> options,
@@ -78,7 +79,9 @@ public abstract partial class PathOfExileHistoryImportJobBase(
             LogImported(Name, day, rows.Count);
         }
 
-        return JobStepResult.Completed(rowCount, 0, string.Create(CultureInfo.InvariantCulture, $"{days} days, {rowCount} prices."));
+        var hourCount = await graphs.FillMissingHoursAsync(connectorName, variants, cancellationToken);
+        var graphCount = await graphs.DrawMissingAsync(connectorName, connectorOptions.Get(connectorName).GameSlug!, settings.GraphsPerBatch, context.DeadlineUtc, cancellationToken);
+        return JobStepResult.Completed(rowCount, 0, string.Create(CultureInfo.InvariantCulture, $"{days} days, {rowCount} prices, {hourCount} missing hours, {graphCount} items without a graph tried."));
     }
 
     /// <summary>The day after the newest imported one, at the earliest the first day of the league. A day without any trade is asked again only while it is the newest.</summary>

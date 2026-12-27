@@ -9,7 +9,7 @@ game: cs2
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-26
 machine-assisted: true
 term: "Factory New"
 short-definition: "Factory New is the least worn exterior of a Counter-Strike 2 skin, for float values from 0.00 up to but not including 0.07."  # at most 50 words
@@ -26,15 +26,19 @@ related-terms:
 
 Factory New is the least worn exterior of a Counter-Strike 2 skin, for float values from 0.00 up to but not including 0.07.
 
-## Explanation
+## Clean, but not always spotless
 
-A skin in Factory New has a float value from 0.00 up to but not including 0.07, so its surface shows almost no use. It is the first of the five exteriors in the [wear](/glossary/wear/) scale, which runs from Factory New to Battle-Scarred. The band is set by the [float value](/glossary/float-value/) and does not depend on the design of the skin.
+Factory New, often written FN, covers floats from 0.00 up to but not including 0.07. It is the cleanest of the five wears, and the one most collectors want.
 
-Not every item has a Factory New exterior. An item's float range can start above 0.07, in which case the item has no skin in this band. The float range lookup shows which exteriors an item has. A higher exterior does not always cost more: a price depends on the design, the exact float value, the variant and the marketplace. Each exterior can also exist as a normal, StatTrak or Souvenir variant, and each of those is priced separately.
+Clean does not always mean spotless. Some skins show marks at a float of 0.06, so two Factory New copies can look and cost different.
+
+The [float](/glossary/float-value/) is set once, when the skin is made. Playing with it, trading it or storing it changes nothing.
+
+Not every skin can be Factory New. The [AK-47 | Redline](/cs2/items/ak-47-redline/) starts at a float of 0.10, so its best wear is Minimal Wear. The [float range lookup](/cs2/tools/float-ranges/) shows how clean any skin can be.
 
 ## Example
 
-A skin with a float value of 0.0500 is Factory New. A skin with a float value of 0.0700 is not, because 0.07 is the first value of the next band, Minimal Wear, and the Factory New band stops just below it.
+A skin with a float of 0.0500 is Factory New. A skin with a float of 0.0700 is Minimal Wear, because 0.07 is the first value of that band.
 
 ## Related terms
 

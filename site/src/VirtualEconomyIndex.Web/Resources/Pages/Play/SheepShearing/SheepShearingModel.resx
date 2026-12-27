@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ja.PageTitle" xml:space="preserve"><value>羊を刈って年賀状にするゲーム</value></data>
+  <data name="ja.PageDescription" xml:space="preserve"><value>もこもこの羊を好きな形に刈ると、2027年の年賀状になります。</value></data>
+  <data name="ja.PictureText" xml:space="preserve"><value>四角く刈られた羊</value></data>
+  <data name="ja.Name" xml:space="preserve"><value>羊を刈って年賀状にする</value></data>
+  <data name="ja.Done" xml:space="preserve"><value>できた</value></data>
+  <data name="ja.Wish" xml:space="preserve"><value>ひとこと</value></data>
+  <data name="ja.OtherWish" xml:space="preserve"><value>別のひとこと</value></data>
+  <data name="ja.ShareButton" xml:space="preserve"><value>Xに投稿</value></data>
+  <data name="ja.Again" xml:space="preserve"><value>もう一匹</value></data>
+  <data name="ja.Save" xml:space="preserve"><value>画像を保存</value></data>
+  <data name="ja.SaveByHand" xml:space="preserve"><value>画像は長押しで保存</value></data>
+  <data name="ja.NoScript" xml:space="preserve"><value>このゲームにはJavaScriptが必要です。</value></data>
+  <data name="ja.NoDrawing" xml:space="preserve"><value>このブラウザでは遊べません。別のブラウザで開いてください。</value></data>
+  <data name="ja.Wishes" xml:space="preserve"><value>今年は丸くなります|前髪を切りすぎました|お任せにした結果です|想像していたのと違います|美容師を変えます|寒いです|今年こそ早起きします|さっぱりしました|頼んでいません|今年は攻めます|写真と違います|来年はもっと刈ります</value></data>
+  <data name="ja.Greeting" xml:space="preserve"><value>謹賀新年</value></data>
+  <data name="ja.Date" xml:space="preserve"><value>令和九年元旦</value></data>
+  <data name="ja.Share" xml:space="preserve"><value>{wish}</value></data>
+  <data name="en.PageTitle" xml:space="preserve"><value>Shear the Sheep, Send the Card</value></data>
+  <data name="en.PageDescription" xml:space="preserve"><value>Shear a very woolly sheep any way you like. What is left becomes your card for 2027, the Year of the Sheep.</value></data>
+  <data name="en.PictureText" xml:space="preserve"><value>A sheep shorn into a cube</value></data>
+  <data name="en.Name" xml:space="preserve"><value>Shear the sheep</value></data>
+  <data name="en.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="en.Wish" xml:space="preserve"><value>Your line</value></data>
+  <data name="en.OtherWish" xml:space="preserve"><value>Another line</value></data>
+  <data name="en.ShareButton" xml:space="preserve"><value>Post on X</value></data>
+  <data name="en.Again" xml:space="preserve"><value>Next sheep</value></data>
+  <data name="en.Save" xml:space="preserve"><value>Save the picture</value></data>
+  <data name="en.SaveByHand" xml:space="preserve"><value>Hold the picture to save it</value></data>
+  <data name="en.NoScript" xml:space="preserve"><value>This game needs JavaScript.</value></data>
+  <data name="en.NoDrawing" xml:space="preserve"><value>This browser can't show the game. Please open it in another one.</value></data>
+  <data name="en.Wishes" xml:space="preserve"><value>New year, same hairdresser|I said just a trim|It looked different in the photo|It will grow back|I did not ask for this|I am cold|Bold choices this year|This is my good side|Never cut your own fringe|Lighter already</value></data>
+  <data name="en.Greeting" xml:space="preserve"><value>Happy New Year.</value></data>
+  <data name="en.Date" xml:space="preserve"><value>2027 is the Year of the Sheep.</value></data>
+  <data name="en.Share" xml:space="preserve"><value>{wish}</value></data>
+</root>

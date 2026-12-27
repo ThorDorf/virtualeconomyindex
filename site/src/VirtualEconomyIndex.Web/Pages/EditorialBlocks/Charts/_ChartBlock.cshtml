@@ -4,11 +4,11 @@
 }
 @if (chart.Index is { } index)
 {
-  <vc:index-chart series="@chart.Series" title="@chart.Title" summary="@chart.Summary" range="@chart.Range" constituents-url="@index.ConstituentsUrl" methodology-url="@index.MethodologyUrl" base-statement="@index.BaseStatement" locked-ranges="@chart.LockedRanges" series-url="@chart.SeriesUrl" />
+  <vc:index-chart series="@chart.Series" title="@chart.Title" summary="@chart.Summary" range="@chart.Range" constituents-url="@index.ConstituentsUrl" methodology-url="@index.MethodologyUrl" base-statement="@index.BaseStatement" series-url="@chart.SeriesUrl" />
 }
 else
 {
-  <vc:price-chart series="@chart.Series" title="@chart.Title" summary="@chart.Summary" range="@chart.Range" unit="@chart.Unit" locked-ranges="@chart.LockedRanges" series-url="@chart.SeriesUrl" />
+  <vc:price-chart series="@chart.Series" title="@chart.Title" summary="@chart.Summary" range="@chart.Range" unit="@chart.Unit" omitted-ranges="@chart.OmittedRanges" series-url="@chart.SeriesUrl" />
 }
 @if (chart.SourceNote is not null)
 {

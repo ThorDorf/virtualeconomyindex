@@ -13,6 +13,13 @@ public sealed record MoversSteadyPriceOptions
     [Range(1, 12)]
     public int HoursAroundDayStart { get; set; } = 6;
 
+    /// <summary>
+    /// The days before the 24 hour window whose median close must lie on the side a move started from: an odd price that stood for a
+    /// day and then ended is no move. Odd, so that one odd day never decides.
+    /// </summary>
+    [Range(1, 14)]
+    public int DaysBeforeDayStart { get; set; } = 3;
+
     /// <summary>The days on both sides of the start of the 7 and 30 day windows.</summary>
     [Range(0, 3)]
     public int DaysAroundOlderStarts { get; set; } = 1;

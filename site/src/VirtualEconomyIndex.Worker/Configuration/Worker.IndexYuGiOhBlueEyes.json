@@ -1,0 +1,28 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "yu-gi-oh-blue-eyes": {
+        "Name": "VEI Yu-Gi-Oh! Blue-Eyes Index",
+        "GameSlug": "yu-gi-oh",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 8,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "269576": 1,
+            "592725": 1,
+            "635875": 1,
+            "79204": 1,
+            "81887": 1,
+            "21792": 1,
+            "59728": 1,
+            "22796": 1
+          }
+        }
+      }
+    }
+  }
+}

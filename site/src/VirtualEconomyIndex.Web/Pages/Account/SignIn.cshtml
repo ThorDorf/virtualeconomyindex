@@ -5,15 +5,19 @@
 @using VirtualEconomyIndex.Web.Pages.Tools.Shared
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.SignInModel> Text
 <require-style name="account-page" />
-<div class="account-page">
-  <header class="page-header">
-    <h1>@Text["Heading"]</h1>
-    <p>@Text["Lead"]</p>
-  </header>
-  <form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.SignIn">
-    <input type="hidden" name="@AccountPaths.ReturnParameter" value="@Model.ReturnPath">
-    @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For(VirtualEconomyIndex.Web.Pages.Account.SignInModel.EmailField, Model.Email), label = Text["EmailLabel"].Value, type = FormFieldType.Email, required = true })
-    <button type="submit" button-variant="Primary" button-size="Large">@Text["Submit"]</button>
-    <partial name="_AccountTerms" />
-  </form>
+<div class="account-split">
+  @if (Model.Scene is not null)
+  {
+    <partial name="_AccountScene" model="Model.Scene" />
+  }
+  <div class="account-split__panel">
+    <h1>@Text["Heading." + Model.Purpose]</h1>
+    <form class="account-form" method="post" asp-antiforgery="true" action="@AccountPaths.SignIn">
+      <input type="hidden" name="@AccountPaths.ReturnParameter" value="@Model.ReturnPath">
+      @await Component.InvokeAsync("FormField", new { @for = ToolFieldExpression.For(VirtualEconomyIndex.Web.Pages.Account.SignInModel.EmailField, Model.Email), label = Text["EmailLabel"].Value, type = FormFieldType.Email, required = true })
+      <button type="submit" button-variant="Primary" button-size="Large">@Text["Submit"]</button>
+      <p class="account-form__hint">@Text["NoPassword"]</p>
+      <partial name="_AccountTerms" />
+    </form>
+  </div>
 </div>

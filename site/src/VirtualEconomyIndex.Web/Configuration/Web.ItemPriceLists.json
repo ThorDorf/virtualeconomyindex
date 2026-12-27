@@ -13,7 +13,6 @@
     "OpenMethodRows": 8,
     "RecipeAverageDays": 7,
     "MaximumLeadLevel": 70,
-    "ItemPageTimeLimitMilliseconds": 2000,
     "Games": {
       "gw2": {
         "SourceUrl": "https://datawars2.ie/",

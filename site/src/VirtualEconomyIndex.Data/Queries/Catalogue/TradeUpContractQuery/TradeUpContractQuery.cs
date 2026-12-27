@@ -8,8 +8,9 @@ using VirtualEconomyIndex.Domain.Pricing;
 namespace VirtualEconomyIndex.Data.Queries.Catalogue;
 
 /// <summary>
-/// At most 3 statements besides the cached game list: the inputs named by slugs, the inputs named by market hash name, and
-/// the variants of every item one rarity above in the same collections. A kind of reference nobody used costs no statement;
+/// At most 5 statements besides the cached game list: the inputs named by slugs, the inputs named by market hash name, and
+/// the variants of every item one rarity above in the same collections (for Covert inputs: which knives and gloves
+/// their cases hold, and the variants of those). A kind of reference nobody used costs no statement;
 /// references without an input cost one more for the slugs and one more for the names, which tells an unusable item from an
 /// unknown one.
 /// </summary>
@@ -47,7 +48,7 @@ internal sealed class TradeUpContractQuery(
             cancellationToken);
     }
 
-    public async Task<TradeUpContractReadModel?> GetByRarityAsync(string gameSlug, string rarityName, bool isStatTrak, CancellationToken cancellationToken)
+    public async Task<TradeUpContractReadModel?> GetByRarityAsync(string gameSlug, string rarityName, TradeUpInputKind kind, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(gameSlug);
         ArgumentException.ThrowIfNullOrEmpty(rarityName);
@@ -59,11 +60,12 @@ internal sealed class TradeUpContractQuery(
             return null;
         }
 
-        return await ReadRarityAsync(game.GameIdentifier, rarityName, isStatTrak, cancellationToken);
+        return await ReadRarityAsync(game.GameIdentifier, rarityName, kind, cancellationToken);
     }
 
-    private async Task<TradeUpContractReadModel?> ReadRarityAsync(short gameIdentifier, string rarityName, bool isStatTrak, CancellationToken cancellationToken)
+    private async Task<TradeUpContractReadModel?> ReadRarityAsync(short gameIdentifier, string rarityName, TradeUpInputKind kind, CancellationToken cancellationToken)
     {
+        var isStatTrak = kind == TradeUpInputKind.StatTrak;
         var rows = Rows(context.Set<ItemVariant>().AsNoTracking().Where(variant => variant.GameIdentifier == gameIdentifier))
             .Where(row => row.ReferencePrice != null);
         var inputRows = await rows.Where(row => row.RarityName == rarityName).ToListAsync(cancellationToken);
@@ -72,11 +74,17 @@ internal sealed class TradeUpContractQuery(
             .Select(group => group.MinBy(row => row.CollectionIdentifier)!)
             .Select(row => ToInput($"{row.ItemSlug}.{row.VariantSlug}", row))
             .OfType<TradeUpContractInputReadModel>()
-            .Where(input => input.IsStatTrak == isStatTrak && !input.IsSouvenir)
+            .Where(input => input.IsStatTrak == isStatTrak && input.IsSouvenir == (kind == TradeUpInputKind.Souvenir))
             .ToList();
         if (inputs.Count == 0)
         {
             return new TradeUpContractReadModel([], []);
+        }
+
+        if (rarityName == ITradeUpContractQuery.CovertRarityName)
+        {
+            var specialItems = await ReadSpecialItemsAsync(gameIdentifier, inputs, cancellationToken);
+            return new TradeUpContractReadModel([.. inputs.Where(input => specialItems.Any(item => item.CollectionIdentifier == input.CollectionIdentifier))], specialItems);
         }
 
         // Items without a price stay among the results: leaving them out would raise the chance of the others.
@@ -126,18 +134,107 @@ internal sealed class TradeUpContractQuery(
             return new TradeUpContractReadModel([], []) { UnusableReferences = unusableReferences };
         }
 
-        var collectionIdentifiers = inputs.Select(input => input.CollectionIdentifier).Distinct().ToList();
-        var outputRanks = inputs.Select(input => (short)(input.RarityRank + 1)).Distinct().ToList();
-        var candidateRows = await Rows(variants)
+        var covertInputs = inputs.Where(IsCovert).ToList();
+        var specialCandidates = covertInputs.Count > 0 ? await ReadSpecialItemsAsync(gameIdentifier, covertInputs, cancellationToken) : [];
+        var collectionIdentifiers = inputs.Where(input => !IsCovert(input)).Select(input => input.CollectionIdentifier).Distinct().ToList();
+        var outputRanks = inputs.Where(input => !IsCovert(input)).Select(input => (short)(input.RarityRank + 1)).Distinct().ToList();
+        var candidateRows = collectionIdentifiers.Count == 0 ? [] : await Rows(variants)
             .Where(row => collectionIdentifiers.Contains(row.CollectionIdentifier) && outputRanks.Contains(row.RarityRank))
             .ToListAsync(cancellationToken);
 
         var itemClassIdentifiers = inputRows.Select(row => row.ItemClassIdentifier).ToHashSet();
         return new TradeUpContractReadModel(
             inputs,
-            BuildCandidates(inputs, candidateRows.Where(row => itemClassIdentifiers.Contains(row.ItemClassIdentifier))))
+            [.. BuildCandidates([.. inputs.Where(input => !IsCovert(input))], candidateRows.Where(row => itemClassIdentifiers.Contains(row.ItemClassIdentifier))), .. specialCandidates])
         {
             UnusableReferences = unusableReferences,
+        };
+    }
+
+    private static bool IsCovert(TradeUpContractInputReadModel input) => input.RarityName == ITradeUpContractQuery.CovertRarityName;
+
+    /// <summary>The knives and gloves of the cases whose skins are in the collections of the inputs. A collection without such a case has none.</summary>
+    private async Task<IReadOnlyList<TradeUpContractCandidateReadModel>> ReadSpecialItemsAsync(
+        short gameIdentifier,
+        IReadOnlyList<TradeUpContractInputReadModel> inputs,
+        CancellationToken cancellationToken)
+    {
+        var collectionNames = inputs.DistinctBy(input => input.CollectionIdentifier).ToDictionary(input => input.CollectionIdentifier, input => input.CollectionName);
+        var collectionIdentifiers = collectionNames.Keys.ToList();
+        var pairs = await (
+            from normal in context.Set<ContainerContent>().AsNoTracking()
+            where !normal.IsSpecialItem
+            join collectionItem in context.Set<CollectionItem>() on normal.ItemIdentifier equals collectionItem.ItemIdentifier
+            where collectionIdentifiers.Contains(collectionItem.CollectionIdentifier)
+            join special in context.Set<ContainerContent>() on normal.ContainerIdentifier equals special.ContainerIdentifier
+            where special.IsSpecialItem
+            select new { collectionItem.CollectionIdentifier, special.ItemIdentifier })
+            .Distinct()
+            .ToListAsync(cancellationToken);
+        if (pairs.Count == 0)
+        {
+            return [];
+        }
+
+        var itemIdentifiers = pairs.Select(pair => pair.ItemIdentifier).Distinct().ToList();
+        var rows = await (
+            from variant in context.Set<ItemVariant>().AsNoTracking()
+            where variant.GameIdentifier == gameIdentifier && itemIdentifiers.Contains(variant.ItemIdentifier)
+            join item in context.Set<Item>() on variant.ItemIdentifier equals item.Identifier
+            join referencePrice in context.Set<ReferencePrice>() on variant.Identifier equals referencePrice.VariantIdentifier into referencePrices
+            from referencePrice in referencePrices.DefaultIfEmpty()
+            select new
+            {
+                variant.ItemIdentifier,
+                Row = new TradeUpContractRow
+                {
+                    VariantAttributesJson = variant.AttributesJson,
+                    ItemName = item.Name,
+                    ItemSlug = item.Slug,
+                    ItemImageSourceUrl = item.ImageSourceUrl,
+                    ItemAttributesJson = item.AttributesJson,
+                    ReferencePrice = referencePrice!.Price,
+                    CalculatedAtUtc = (DateTime?)referencePrice.CalculatedAtUtc,
+                    MarketplaceCount = (int?)referencePrice.MarketplaceCount,
+                    LowestPrice = referencePrice.LowestPrice,
+                    HighestPrice = referencePrice.HighestPrice,
+                },
+            })
+            .ToListAsync(cancellationToken);
+
+        var items = rows
+            .GroupBy(entry => entry.ItemIdentifier)
+            .ToDictionary(group => group.Key, group => ToCandidate([.. group.Select(entry => entry.Row)], isSpecialItem: true));
+        return pairs
+            .Where(pair => items.ContainsKey(pair.ItemIdentifier))
+            .Select(pair => items[pair.ItemIdentifier] with { CollectionIdentifier = pair.CollectionIdentifier, CollectionName = collectionNames[pair.CollectionIdentifier] })
+            .OrderBy(candidate => candidate.CollectionIdentifier)
+            .ThenBy(candidate => candidate.ItemName, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    /// <summary>An item from its rows. A knife without a finish has no exterior; a weapon skin without one is left out.</summary>
+    private static TradeUpContractCandidateReadModel ToCandidate(IReadOnlyList<TradeUpContractRow> rows, bool isSpecialItem)
+    {
+        var first = rows[0];
+        var variants = rows
+            .Select(row => (Attributes: ReadVariant(row), Price: ToPrice(row), Evidence: ToEvidence(row)))
+            .Where(variant => variant.Attributes is { IsSouvenir: false } attributes && (isSpecialItem || attributes.Exterior is not null))
+            .Select(variant => new TradeUpContractVariantReadModel(variant.Attributes!.Exterior, variant.Attributes.IsStatTrak, variant.Price) { Evidence = variant.Evidence })
+            .OrderBy(variant => variant.IsStatTrak)
+            .ThenBy(variant => variant.Exterior)
+            .ToList();
+        var range = ReadFloatRange(first);
+        return new TradeUpContractCandidateReadModel(
+            first.CollectionIdentifier,
+            first.CollectionName,
+            first.ItemName,
+            first.ItemSlug,
+            range?.Minimum,
+            range?.Maximum,
+            variants)
+        {
+            ImageSourceUrl = first.ItemImageSourceUrl,
         };
     }
 
@@ -184,6 +281,7 @@ internal sealed class TradeUpContractQuery(
         from referencePrice in referencePrices.DefaultIfEmpty()
         select new TradeUpContractRow
         {
+            VariantIdentifier = variant.Identifier,
             MarketHashName = variant.MarketHashName,
             VariantLabel = variant.Label,
             VariantSlug = variant.Slug,
@@ -256,6 +354,7 @@ internal sealed class TradeUpContractQuery(
             range.Maximum,
             ToPrice(row))
         {
+            VariantIdentifier = row.VariantIdentifier,
             MarketHashName = row.MarketHashName,
             ImageSourceUrl = row.ItemImageSourceUrl,
             Evidence = ToEvidence(row),
@@ -273,29 +372,10 @@ internal sealed class TradeUpContractQuery(
             .Where(row => wanted.Contains((row.CollectionIdentifier, row.RarityRank)))
             .GroupBy(row => (row.CollectionIdentifier, row.ItemSlug)))
         {
-            var first = group.First();
-            var variants = group
-                .Select(row => (Attributes: ReadVariant(row), Price: ToPrice(row), Evidence: ToEvidence(row)))
-                .Where(variant => variant.Attributes is { Exterior: not null, IsSouvenir: false })
-                .Select(variant => new TradeUpContractVariantReadModel(variant.Attributes!.Exterior!.Value, variant.Attributes.IsStatTrak, variant.Price) { Evidence = variant.Evidence })
-                .OrderBy(variant => variant.IsStatTrak)
-                .ThenBy(variant => variant.Exterior)
-                .ToList();
             // An item without a range stays: leaving it out would raise the chance of every other result.
-            if (variants.Count > 0)
+            if (ToCandidate([.. group], isSpecialItem: false) is { Variants.Count: > 0 } candidate)
             {
-                var range = ReadFloatRange(first);
-                candidates.Add(new TradeUpContractCandidateReadModel(
-                    first.CollectionIdentifier,
-                    first.CollectionName,
-                    first.ItemName,
-                    first.ItemSlug,
-                    range?.Minimum,
-                    range?.Maximum,
-                    variants)
-                {
-                    ImageSourceUrl = first.ItemImageSourceUrl,
-                });
+                candidates.Add(candidate);
             }
         }
 

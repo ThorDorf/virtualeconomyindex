@@ -6,14 +6,17 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
+using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.DataTable;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.Breadcrumb;
-using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.ItemGraphTile;
 using VirtualEconomyIndex.Web.Components.ItemShowroom;
+using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board;
+using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Spells;
+using VirtualEconomyIndex.Web.Pages.Items.LastingFlips;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -31,9 +34,11 @@ public sealed class ItemPriceListModel(
     ItemPriceListReader reader,
     ItemPriceListViewBuilder viewBuilder,
     ExchangeBoardBuilder boardBuilder,
+    LastingFlipsBuilder flipsBuilder,
     ItemPriceListMethodComparer methodComparer,
     ItemPriceListRecipeComparisonBuilder recipeComparisonBuilder,
     ItemPriceListShowroomBuilder showroomBuilder,
+    SpellCostsBuilder spellCostsBuilder,
     IItemPictureColour pictureColour,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
@@ -47,6 +52,12 @@ public sealed class ItemPriceListModel(
 
     /// <summary>The most traded items as a board in place of the table; null for a list of named items.</summary>
     public ExchangeBoardContent? Board { get; private set; }
+
+    /// <summary>The flips that held, below the board; null for another list or game.</summary>
+    public LastingFlipsContent? Flips { get; private set; }
+
+    /// <summary>What an hour of casting costs with the runes of the list; null for another list.</summary>
+    public SpellCostsContent? SpellCosts { get; private set; }
 
     /// <summary>The training methods side by side; null for a list without them.</summary>
     public ItemPriceListMethodComparison? Methods { get; private set; }
@@ -97,6 +108,8 @@ public sealed class ItemPriceListModel(
 
         View = viewBuilder.Build(gameSlug, listSlug, list);
         Board = boardBuilder.Build(gameSlug, listSlug, list);
+        Flips = Board is null ? null : await flipsBuilder.BuildAsync(gameSlug, isExcerpt: false, cancellationToken);
+        SpellCosts = await spellCostsBuilder.BuildAsync(gameSlug, listSlug, cancellationToken);
         Methods = await methodComparer.CompareAsync(gameSlug, listSlug, list, cancellationToken);
         if (Methods?.Lead is { } lead)
         {
@@ -132,7 +145,9 @@ public sealed class ItemPriceListModel(
         this.SetPageType(WebPageTypes.ItemList);
         this.SetGame(gameSlug, list.GameIdentifier);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text.ForGame(listSlug + ".PageTitle", gameSlug));
-        Metadata.Description = text.ForGame(listSlug + ".PageDescription", gameSlug);
+        Metadata.Description = Methods?.Lead is { Cost: > 0m } cheapest
+            ? text["LeadDescription", text.ForGame(listSlug + ".Choice", gameSlug), View.Stage.Number!, list.GameName, cheapest.Title].Value
+            : text.ForGame(listSlug + ".PageDescription", gameSlug);
         Metadata.CanonicalPath = ItemPriceListReader.PathOf(gameSlug, listSlug);
         Metadata.IndexState = list.Rows.Count > 0 ? IndexState.Indexable : IndexState.NoIndex;
         Metadata.ContentModifiedAtUtc = lastDate.UtcDateTime;
@@ -150,6 +165,7 @@ public sealed class ItemPriceListModel(
             Showroom = await showroomBuilder.BuildAsync(gameSlug, new StageContent(string.Empty, Kind: View.Stage.Name, Trail: View.Stage.Trail, Choices: View.Stage.Choices, ChoicesLabel: View.Stage.ChoicesLabel), cancellationToken);
         }
 
+        Metadata.OpenGraph.Card = new PageShareCard(Heading, list.Rows.Select(row => formatter.Priced(row.ImageSourceUrl, row.Price)));
         return Page();
     }
 

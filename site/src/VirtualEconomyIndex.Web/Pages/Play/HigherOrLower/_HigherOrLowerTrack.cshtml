@@ -12,7 +12,7 @@
         else
         {
             var wasRight = progress.Outcomes[question];
-            <li class="price-game__mark price-game__mark--@(wasRight ? "right" : "wrong")"><icon name="@(wasRight ? "check" : "x")" size="16" /><span class="visually-hidden">@Model.Text[wasRight ? "Right" : "Wrong"]</span></li>
+            <li class="price-game__mark price-game__mark--@(wasRight ? "right" : "wrong")"><partial name="~/Pages/Play/_GameSign.cshtml" model="@(wasRight)" /><span class="visually-hidden">@Model.Text[wasRight ? "Right" : "Wrong"]</span></li>
         }
     }
 </ol>

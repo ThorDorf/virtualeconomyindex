@@ -120,18 +120,19 @@
   font-size: var(--text-data);
 }
 
-/* A block of code keeps its lines and scrolls inside its own frame. */
+/* A block of code stands on the night blue of the bar. A long line goes on below, so that nothing is cut. */
 .prose pre {
   max-width: 100%;
   margin: 16px 0;
-  padding: 16px;
-  overflow-x: auto;
-  border-radius: var(--radius-small);
-  background: var(--color-raised);
+  padding: 20px 24px;
+  border-radius: var(--radius-large);
+  background: var(--color-night-behind-text);
+  color: #ffffff;
+  line-height: 1.6;
 }
 
 .prose pre code {
   padding: 0;
-  overflow-wrap: normal;
   background: none;
+  white-space: pre-wrap;
 }

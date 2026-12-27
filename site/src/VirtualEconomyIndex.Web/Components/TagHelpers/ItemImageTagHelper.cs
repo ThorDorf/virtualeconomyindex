@@ -84,7 +84,7 @@ public sealed class ItemImageTagHelper : TagHelper
             return;
         }
 
-        var cardSourceSet = urlProvider.GetCardSourceSet(ImageKey);
+        var cardSourceSet = urlProvider.IsAlwaysCard(ImageKey) ? urlProvider.GetCardSourceSet(ImageKey) : null;
         if (cardSourceSet is not null)
         {
             classes += " item-image--card";

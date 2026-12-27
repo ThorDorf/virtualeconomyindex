@@ -21,6 +21,9 @@ public sealed record ItemPageVariantReadModel(
     int TotalQuantity,
     decimal ListedValue)
 {
+    /// <summary>Whether the reference price is what players lately paid, not what sellers ask.</summary>
+    public bool IsPriceFromSales { get; init; }
+
     /// <summary>The number of days with a stored reference price.</summary>
     public int HistoryDays { get; init; }
 

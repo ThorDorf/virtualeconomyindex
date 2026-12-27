@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.Features;
+using VirtualEconomyIndex.Web.Features.PageCompression;
 
 namespace VirtualEconomyIndex.Web.Features.WarmUp;
 
@@ -37,7 +38,7 @@ public sealed class RequestPipeline(IHttpContextFactory contextFactory)
             Scheme = origin.Scheme,
             Path = path,
             RawTarget = path,
-            Headers = { Host = origin.Authority },
+            Headers = { Host = origin.Authority, AcceptEncoding = PageEncoding.Brotli },
         });
         features.Set<IHttpResponseFeature>(new HttpResponseFeature());
         features.Set<IHttpResponseBodyFeature>(new StreamResponseBodyFeature(Stream.Null));

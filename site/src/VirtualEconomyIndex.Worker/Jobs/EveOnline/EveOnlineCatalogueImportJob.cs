@@ -60,17 +60,19 @@ public sealed class EveOnlineCatalogueImportJob(
         {
             CategoryNames = [.. items.Select(item => item.CategoryName).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
         };
-        return await writer.WriteAsync(target, [.. items.Select(Describe)], context, cancellationToken);
+        return await writer.WriteAsync(target, [.. items.Select(item => Describe(item, settings))], context, cancellationToken);
     }
 
-    private static ExchangeCatalogueItem Describe(EveItem item) => new(
+    private static ExchangeCatalogueItem Describe(EveItem item, EveOnlineOptions settings) => new(
         item.Identifier.ToString(CultureInfo.InvariantCulture),
         item.Name,
         item.CategoryName,
         GameAttributeSerializer.Serialize(new EveOnlineItem(item.Identifier, item.GroupName)))
     {
         // The picture service keeps a blueprint under another kind than the thing it makes, and only a ship in a large size.
-        Picture = item.Identifier.ToString(CultureInfo.InvariantCulture)
+        Picture = settings.CategoriesWithoutPictures.Contains(item.CategoryName, StringComparer.Ordinal)
+            ? null
+            : item.Identifier.ToString(CultureInfo.InvariantCulture)
             + (item.Name.EndsWith(BlueprintEnding, StringComparison.Ordinal) ? "/bp" : item.CategoryName == ShipCategory ? "/render" : "/icon"),
     };
 }

@@ -38,7 +38,7 @@ public sealed class CaseModel(
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, string containerSlug, string? range, CancellationToken cancellationToken)
     {
-        if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
+        if (!ItemPageContextFactory.TryParseItemRange(range, out var chartRange))
         {
             return NotFound();
         }

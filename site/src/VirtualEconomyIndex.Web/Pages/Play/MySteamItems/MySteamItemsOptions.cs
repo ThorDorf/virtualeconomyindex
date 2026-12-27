@@ -13,7 +13,7 @@ public sealed class MySteamItemsOptions
     /// <summary>Whether search engines may list the page and the site links to it. While it is false only who knows the address finds it.</summary>
     public bool IsListed { get; set; }
 
-    /// <summary>The games whose inventories are read, one request each, in this order. Each needs an entry in <c>SteamInventory:Games</c>.</summary>
+    /// <summary>The games whose inventories are read, one request each. Each needs an entry in <c>SteamInventory:Games</c>.</summary>
     [MinLength(1)]
     public IList<string> GameSlugs { get; init; } = [];
 
@@ -29,9 +29,9 @@ public sealed class MySteamItemsOptions
     [Range(1, 60)]
     public int AskSeconds { get; set; } = 5;
 
-    /// <summary>How many games are read for one visitor on average until one has a price; only the waiting time shown depends on it.</summary>
+    /// <summary>How many requests one visitor takes on average, while the games are not known yet; only the waiting time shown depends on it.</summary>
     [Range(1, 10)]
-    public int ExpectedReads { get; set; } = 2;
+    public int ExpectedReads { get; set; } = 3;
 
     /// <summary>A visitor whose page has not asked for this long has left and is passed over. A browser lets a page in the background ask once a minute.</summary>
     [Range(65, 600)]
@@ -40,6 +40,10 @@ public sealed class MySteamItemsOptions
     /// <summary>Visitors in the line; a further one is asked to come back later.</summary>
     [Range(1, 1000)]
     public int MaximumLineLength { get; set; } = 40;
+
+    /// <summary>A visitor who would wait longer than this is offered to bring the items along.</summary>
+    [Range(0, 3600)]
+    public int OwnItemsFromSeconds { get; set; } = 60;
 
     /// <summary>A wait longer than this is spent with a game.</summary>
     [Range(1, 600)]
@@ -64,10 +68,6 @@ public sealed class MySteamItemsOptions
     /// <summary>The change of the year is shown in percent when items worth at least this share of the total had a price in January.</summary>
     [Range(1, 100)]
     public int MinimumComparedPercent { get; set; } = 40;
-
-    /// <summary>From this share on the change is shown in dollars: nearly everything was compared, so the amount is true for the whole inventory.</summary>
-    [Range(1, 100)]
-    public int MinimumPercentForAmount { get; set; } = 90;
 
     /// <summary>An item that cost less in January is never the best keep: a cent more is no rise worth telling.</summary>
     [Range(0.01, 1000)]

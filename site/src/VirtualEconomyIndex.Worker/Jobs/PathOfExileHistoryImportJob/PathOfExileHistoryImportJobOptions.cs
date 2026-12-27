@@ -16,4 +16,8 @@ public sealed class PathOfExileHistoryImportJobOptions
     /// <summary>Days requested by one run, one request each. <c>Connectors:PathOfExile:RateLimit</c> must allow them.</summary>
     [Range(1, 100)]
     public int DaysPerRun { get; set; }
+
+    /// <summary>Items whose graph is drawn together; the deadline of the step is checked between batches.</summary>
+    [Range(1, 1000)]
+    public int GraphsPerBatch { get; set; } = 50;
 }

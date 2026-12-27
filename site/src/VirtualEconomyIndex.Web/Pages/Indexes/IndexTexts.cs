@@ -104,13 +104,16 @@ public sealed class IndexTexts(IDisplayFormatter formatter, IStringLocalizer<Ind
         return (panel, Math.Abs(change?.Percent ?? 0m));
     }
 
-    /// <summary>An index of everything holds no items of its own and shows those of another index, after the ones that index shows itself.</summary>
+    /// <summary>
+    /// Items that look the same, such as treasure maps, show their picture once. An index of everything holds no items of its own and
+    /// shows those of another index, after the ones that index shows itself.
+    /// </summary>
     private List<string> PicturesOf(IndexListEntryReadModel index, IReadOnlyList<IndexListEntryReadModel> all)
     {
         var count = options.Value.PanelPictureCount;
         return index.Constituents.Count == 0
             ? [.. BorrowedPicturesOf(index.Slug, all).Skip(count).Take(count)]
-            : [.. index.Constituents.Take(count).Select(constituent => constituent.ImageSourceUrl)];
+            : [.. index.Constituents.Select(constituent => constituent.ImageSourceUrl).Distinct().Take(count)];
     }
 
     /// <summary>The pictures that an index without items of its own shows; none when no other index lends it any.</summary>

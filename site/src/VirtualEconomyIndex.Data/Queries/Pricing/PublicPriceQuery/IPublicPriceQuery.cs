@@ -21,4 +21,10 @@ public interface IPublicPriceQuery
         DateOnly lastDay,
         int minimumMarketplaces,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The next <paramref name="count"/> current prices of a game after <paramref name="afterVariantIdentifier"/>, in the order of the variants.
+    /// Fewer than <paramref name="count"/> means that there are no more. A price that is only the last known one is left out.
+    /// </summary>
+    Task<IReadOnlyList<NamedPriceReadModel>> GetNamedPricesAsync(string gameSlug, int afterVariantIdentifier, int count, int minimumMarketplaces, CancellationToken cancellationToken);
 }

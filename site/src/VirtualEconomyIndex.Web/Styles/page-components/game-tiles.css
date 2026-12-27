@@ -1,0 +1,108 @@
+/* The games as pictures inside a page (_GameRow.cshtml), each leading to its own page of the same kind. */
+
+.games-menu__games--in-page a {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.games-menu__games {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.games-menu__tile {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 1);
+  height: 100%;
+  min-height: 116px;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-large);
+  background: var(--color-tint-stage);
+  font-size: var(--text-caption);
+  line-height: 1.25;
+  font-weight: 600;
+  text-align: center;
+}
+
+.games-menu__tile .item-image {
+  width: 88px;
+  max-width: 100%;
+  height: 66px;
+  background: transparent;
+  margin-block: auto;
+  transition: scale var(--duration-base) var(--ease-standard);
+}
+
+.games-menu__tile > span {
+  display: grid;
+  place-items: center;
+  min-height: 2.5em;
+}
+
+.games-menu__tile > span:only-child {
+  margin-block: auto;
+}
+
+/* A picture with a background of its own fills the tile; the name stands on a shade at its foot. */
+.games-menu__games--in-page .games-menu__tile--filled {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+}
+
+.games-menu__tile--filled::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 38%, rgb(0 0 0 / 0.5) 68%, rgb(0 0 0 / 0.78));
+}
+
+.games-menu__tile--filled > span {
+  z-index: 1;
+}
+
+.games-menu__games .games-menu__tile--filled .item-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  scale: 1.12;
+}
+
+@media (hover: hover) {
+  .games-menu__tile:hover {
+    background: var(--color-tint-ground);
+  }
+
+  .games-menu__tile:hover .item-image {
+    scale: 1.08;
+  }
+
+}
+
+@media (width >= 64rem) {
+  .games-menu__games {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .games-menu__tile {
+    min-height: 148px;
+    font-size: var(--text-data);
+  }
+
+  .games-menu__tile .item-image {
+    width: 120px;
+    height: 90px;
+  }
+}

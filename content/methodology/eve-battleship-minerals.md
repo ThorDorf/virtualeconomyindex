@@ -25,7 +25,9 @@ This index is the cost of the minerals of one battleship. A Raven, a Megathron, 
 
 ## Formula
 
-`Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date`
+```
+Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date
+```
 
 The list holds:
 

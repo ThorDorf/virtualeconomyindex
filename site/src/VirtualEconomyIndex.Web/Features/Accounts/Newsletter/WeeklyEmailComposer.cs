@@ -19,6 +19,7 @@ public sealed class WeeklyEmailComposer(
     IPriceTextFormatter formatter,
     IItemImageUrlProvider imageUrlProvider,
     IItemPictureColour pictureColour,
+    EmailGround ground,
     IOptions<NotificationsOptions> notificationsOptions)
 {
     public const int LeadPictureWidth = 512;
@@ -37,12 +38,6 @@ public sealed class WeeklyEmailComposer(
     private const string QuietInk = "#6e6e73";
     private const string UpColour = "#0a7a3b";
     private const string DownColour = "#c4261d";
-    private const string NeutralGround = "#ececef";
-    private const string PhotographGround = "#2c2c2e";
-
-    /// <summary>The colours of the stages of the site by hue step, as mail programs understand them.</summary>
-    private static readonly string[] Grounds =
-        ["#ffcedc", "#ffd0c7", "#fdd5b7", "#edddb1", "#d8e5b8", "#c3eac9", "#b3ecdf", "#b0eaf4", "#bbe4ff", "#ceddff", "#e4d6ff", "#f6d0f1"];
 
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("en-US");
 
@@ -53,13 +48,16 @@ public sealed class WeeklyEmailComposer(
         var subject = text[lead.ChangePercent > 0 ? "SubjectUp" : "SubjectDown", lead.FullName, Percent(lead.ChangePercent)].Value;
         var disclaimer = text["Disclaimer", pricesAtUtc.ToString(TimeFormat, Culture)].Value;
 
+        // "Also" belongs only to the list that goes the way of the item on top.
+        var (up, down) = lead.ChangePercent > 0 ? (text["AlsoUp"].Value, text["Down"].Value) : (text["Up"].Value, text["AlsoDown"].Value);
+
         var html = new StringBuilder(LeadHtml(lead));
         html.Append(WatchlistPlace)
-            .Append(SectionHtml(text["Up"].Value, content.Up.Select(Card.Of)))
-            .Append(SectionHtml(text["Down"].Value, content.Down.Select(Card.Of)));
+            .Append(SectionHtml(up, content.Up.Select(Card.Of)))
+            .Append(SectionHtml(down, content.Down.Select(Card.Of)));
         var plain = new StringBuilder(Line(lead)).Append('\n').Append(WatchlistPlace)
-            .Append(SectionText(text["Up"].Value, content.Up.Select(Card.Of)))
-            .Append(SectionText(text["Down"].Value, content.Down.Select(Card.Of)));
+            .Append(SectionText(up, content.Up.Select(Card.Of)))
+            .Append(SectionText(down, content.Down.Select(Card.Of)));
         if (content.Indexes.Count > 0)
         {
             html.Append(HeadingHtml(text["Indexes"].Value)).Append("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">");
@@ -190,7 +188,7 @@ public sealed class WeeklyEmailComposer(
         return $"<img src=\"{Encode(absolute)}\" alt=\"{Encode(card.Name)}\" style=\"display:block;margin:0 auto;border:0;{style}\">";
     }
 
-    private string Ground(Card card) => pictureColour.IsFramed(card.ImageSourceUrl) ? PhotographGround : pictureColour.GetHueStep(card.ImageSourceUrl, card.GameSlug) is { } step ? Grounds[step % Grounds.Length] : NeutralGround;
+    private string Ground(Card card) => ground.ColourOf(card.ImageSourceUrl, card.GameSlug);
 
     private string FrameHtml(string subject, string body, string disclaimer) => $"""
         <!DOCTYPE html>

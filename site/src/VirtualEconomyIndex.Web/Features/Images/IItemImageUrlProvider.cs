@@ -18,6 +18,9 @@ public interface IItemImageUrlProvider
     /// <summary>All sizes of the picture of a real trading card for the <c>srcset</c> attribute, each with its width; null for any other picture.</summary>
     string? GetCardSourceSet(string? imageKey) => null;
 
+    /// <summary>Whether everything at the host of the picture is a card. At TCGplayer boxes lie beside the cards, and the shape of a card would cut them.</summary>
+    bool IsAlwaysCard(string? imageKey) => false;
+
     /// <summary>Whether the picture is a small one drawn in pixels, which is enlarged without blur.</summary>
     bool IsPixelPicture(string? imageKey) => false;
 

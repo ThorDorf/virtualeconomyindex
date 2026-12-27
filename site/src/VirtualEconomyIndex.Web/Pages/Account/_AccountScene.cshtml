@@ -1,0 +1,24 @@
+@model VirtualEconomyIndex.Web.Features.Accounts.Scene.AccountScene
+@using VirtualEconomyIndex.Web.Components.ItemTint
+<require-style name="account-page" />
+<div class="account-scene@(Model.Graph is null ? " account-scene--without-graph" : null)" data-item-tint="@ItemTintColour.AttributeValue(Model.Tint)">
+  <p class="account-scene__name"><a href="@Model.Path">@Model.Name</a>@if (Model.Kind is not null)
+    {<span class="account-scene__kind">@Model.Kind</span>}</p>
+  @if (Model.Price.Length > 0)
+  {
+    <p class="account-scene__price"><span class="numeric">@Model.Price</span>@if (Model.Change is not null)
+      {<span class="account-scene__change numeric">@Model.Change</span>}</p>
+  }
+  @if (!string.IsNullOrEmpty(Model.ImageSourceUrl))
+  {
+    <item-image image-key="@Model.ImageSourceUrl" alt="" size="512" priority="true" class="account-scene__image" />
+  }
+  @if (Model.Graph is not null)
+  {
+    <partial name="_AlertGraph" model="(Model.Graph, Model.CanSetPrice)" />
+  }
+  @if (Model.Email is not null)
+  {
+    <p class="account-scene__email"><icon name="bell" size="20" /><span>@Model.Email</span></p>
+  }
+</div>

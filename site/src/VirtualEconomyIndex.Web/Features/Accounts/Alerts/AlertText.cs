@@ -33,16 +33,6 @@ public sealed class AlertText(IStringLocalizer<AlertText> text, IPriceTextFormat
             : string.Empty;
     }
 
-    /// <summary>The item and the condition in one line for the email, or null when the draft is not complete.</summary>
-    public string? Summary(AlertDraft draft, AlertItem item)
-    {
-        ArgumentNullException.ThrowIfNull(draft);
-        ArgumentNullException.ThrowIfNull(item);
-        return draft.Choice is { } choice && draft.TryReadThreshold(out var threshold)
-            ? text["Summary", item.DisplayName, Condition(choice, threshold, draft.PriceBasis, item.CurrencyCode)].Value
-            : null;
-    }
-
     public string Price(AlertItem item)
     {
         ArgumentNullException.ThrowIfNull(item);

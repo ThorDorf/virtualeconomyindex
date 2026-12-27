@@ -1,9 +1,4 @@
 {
-  "GameHub": {
-    "ShowpieceMinimumTradedDays": {
-      "eve": 20
-    }
-  },
   "ItemPage": {
     "GameTints": {
       "eve": 5

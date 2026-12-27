@@ -1,10 +1,11 @@
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Calculators.Shared;
 using VirtualEconomyIndex.Domain.Catalogue;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator;
 
-/// <summary>One of the ten rows of the form: the texts as entered and, once found, the item they name.</summary>
-public sealed record TradeUpRow(int Number, string Variant, string FloatText)
+/// <summary>One of the rows of the form: the texts as entered and, once found, the item they name.</summary>
+public sealed record TradeUpRow(int Number, string Variant, string FloatText, string PriceText = "")
 {
     public TradeUpContractInputReadModel? Item { get; init; }
 
@@ -20,9 +21,14 @@ public sealed record TradeUpRow(int Number, string Variant, string FloatText)
 
     public string VariantField => FieldName(Number, "variant");
 
+    /// <summary>What the visitor pays for one, in cents; null when they left the field empty or wrote something else.</summary>
+    public long? OwnPriceCents => MoneyAmountParser.TryParseCents(PriceText, out var cents) && MoneyAmountParser.IsInRange(cents) ? cents : null;
+
+    public string PriceField => FieldName(Number, "price");
+
     public string FloatField => FieldName(Number, "float");
 
-    /// <summary>The query string name of how many of the ten the row stands for.</summary>
+    /// <summary>The query string name of how many of the skins the row stands for.</summary>
     public string CountField => FieldName(Number, "count");
 
     public static string CompactName(int number) => FormattableString.Invariant($"i{number}");

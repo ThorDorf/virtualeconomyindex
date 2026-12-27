@@ -33,6 +33,10 @@ public sealed class PriceNewsOptions
     [Range(1, 366)]
     public int YearDays { get; set; } = 355;
 
+    /// <summary>The words on the link to the item, whose name takes the place of {0}.</summary>
+    [Required(AllowEmptyStrings = false)]
+    public string LinkTitle { get; set; } = "{0}: price today";
+
     /// <summary>The games by their slug; ideas may only name items of these.</summary>
     public Dictionary<string, PriceNewsGameOptions> Games { get; set; } = new(StringComparer.Ordinal);
 
@@ -41,7 +45,7 @@ public sealed class PriceNewsOptions
 
 public sealed class PriceNewsGameOptions
 {
-    /// <summary>The hashtag of the game, without the sign.</summary>
+    /// <summary>The hashtag of the game, without the sign: one that the feeds for this game collect.</summary>
     [Required(AllowEmptyStrings = false)]
     public string Hashtag { get; set; } = string.Empty;
 
@@ -66,6 +70,21 @@ public enum PriceIdeaKind
 
     /// <summary>One item whose price became many times higher or lower in a year.</summary>
     YearChange,
+
+    /// <summary>One item and its price, large.</summary>
+    OneItem,
+
+    /// <summary>The first item beside several small ones with one price for all of them, such as a dinner.</summary>
+    Basket,
+
+    /// <summary>The first item beside as many of the second one as its price buys.</summary>
+    Heap,
+
+    /// <summary>Three items with a number each that was counted by hand and never changes.</summary>
+    Counted,
+
+    /// <summary>What the game itself writes about an item, and its price; two items when their descriptions belong together.</summary>
+    Quote,
 }
 
 public sealed class PriceIdeaOptions
@@ -76,14 +95,27 @@ public sealed class PriceIdeaOptions
 
     public PriceIdeaKind Kind { get; set; }
 
-    /// <summary>The post. {price}, {start}, {other} and {times} become the prices of the moment.</summary>
+    /// <summary>The post. {price}, {start}, {other}, {times} and {count} (whole times) become the prices of the moment.</summary>
     [Required(AllowEmptyStrings = false)]
     public string Text { get; set; } = string.Empty;
+
+    /// <summary>What stands in our own reply below the post, such as the end of a story, with the same places for prices as the text.</summary>
+    public string Reply { get; set; } = string.Empty;
 
     /// <summary>The post leads to the page of this one.</summary>
     public PriceIdeaItemOptions First { get; set; } = new();
 
     public PriceIdeaItemOptions? Second { get; set; }
+
+    /// <summary>The items of a basket, or the second and third of a count.</summary>
+    public List<PriceIdeaItemOptions> Others { get; set; } = [];
+
+    /// <summary>The words above a basket, or the small line under a count, such as the day it is about.</summary>
+    public string Caption { get; set; } = string.Empty;
+
+    /// <summary>A single item is compared with this amount in the money of its game, such as the price of a new game.</summary>
+    [Range(0.01, 1_000_000)]
+    public decimal ComparedWith { get; set; } = 1;
 
     /// <summary>
     /// The idea is true while the first price is between these many times the second one. For a race: the growth of the first
@@ -116,4 +148,10 @@ public sealed class PriceIdeaItemOptions
 
     /// <summary>The words above the picture; empty for the name of the item.</summary>
     public string Label { get; set; } = string.Empty;
+
+    /// <summary>What the game writes about the item, letter for letter.</summary>
+    public string Quote { get; set; } = string.Empty;
+
+    /// <summary>Stands in the picture instead of the price: a counted number, or a question mark.</summary>
+    public string Statement { get; set; } = string.Empty;
 }

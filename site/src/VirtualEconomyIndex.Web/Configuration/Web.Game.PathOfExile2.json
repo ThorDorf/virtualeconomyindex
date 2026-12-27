@@ -14,6 +14,7 @@
     "Games": {
       "poe2": {
         "Unit": "Exalted Orb",
+        "UnitPicture": "https://repoe-fork.github.io/poe2/Art/2DItems/Currency/CurrencyAddModToRare.webp",
         "ComparedWith": "Divine Orb",
         "Plurals": {
           "Mirror of Kalandra": "Mirrors of Kalandra",

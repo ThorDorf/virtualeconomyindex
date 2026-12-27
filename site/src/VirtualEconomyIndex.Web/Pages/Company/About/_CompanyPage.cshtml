@@ -4,7 +4,7 @@
 <require-style name="reading" />
 <require-style name="reading-lists" />
 <partial name="~/Pages/EditorialSupport/_ReadingStage.cshtml" model="@(new ReadingStageModel(Model.Document, Model.Document.FrontMatter.Title, null, Model.Trail))" />
-<div class="prose prose--figures">
+<div class="prose @Model.ListStyle" data-item-tint="none">
   <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="Model.BodyModel" />
 </div>
 <partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Game, WhereNextPlace.Marketplaces })" />

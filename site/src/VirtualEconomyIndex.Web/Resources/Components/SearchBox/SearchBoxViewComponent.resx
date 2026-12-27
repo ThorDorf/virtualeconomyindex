@@ -7,7 +7,7 @@
   <data name="InputLabel" xml:space="preserve"><value>Search items, marketplaces and articles</value></data>
   <data name="Placeholder" xml:space="preserve"><value>Search any item</value></data>
   <data name="SubmitLabel" xml:space="preserve"><value>Search</value></data>
-  <data name="PlaceholderShort" xml:space="preserve"><value>Search</value></data>
+  <data name="PlaceholderGame" xml:space="preserve"><value>Search {0}</value></data>
   <data name="SuggestionsLabel" xml:space="preserve"><value>Suggestions</value></data>
   <data name="GroupGames" xml:space="preserve"><value>Game</value></data>
   <data name="GroupLists" xml:space="preserve"><value>Price list</value></data>

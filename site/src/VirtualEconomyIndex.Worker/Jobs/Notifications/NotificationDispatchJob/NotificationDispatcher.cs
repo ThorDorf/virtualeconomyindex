@@ -180,7 +180,7 @@ internal sealed partial class NotificationDispatcher(
             return await HoldAsync(row, Now.AddSeconds(settings.ProviderPauseSeconds), cancellationToken).ConfigureAwait(false);
         }
 
-        if (row.TemplateName is NotificationTemplateNames.AlertTriggered or NotificationTemplateNames.WeeklyEmail && await IsDailyLimitReachedAsync(row, cancellationToken).ConfigureAwait(false))
+        if (row.TemplateName is NotificationTemplateNames.AlertTriggered or NotificationTemplateNames.ItemsMoved or NotificationTemplateNames.WeeklyEmail && await IsDailyLimitReachedAsync(row, cancellationToken).ConfigureAwait(false))
         {
             return await HoldAsync(row, Now.Date.AddDays(1), cancellationToken).ConfigureAwait(false);
         }
@@ -241,7 +241,7 @@ internal sealed partial class NotificationDispatcher(
         var sentToday = context.Set<NotificationOutboxMessage>().AsNoTracking()
             .Where(sent => sent.Status == NotificationOutboxStatus.Sent
                 && sent.SentAtUtc >= today
-                && (sent.TemplateName == NotificationTemplateNames.AlertTriggered || sent.TemplateName == NotificationTemplateNames.WeeklyEmail));
+                && (sent.TemplateName == NotificationTemplateNames.AlertTriggered || sent.TemplateName == NotificationTemplateNames.ItemsMoved || sent.TemplateName == NotificationTemplateNames.WeeklyEmail));
         var sentCount = await sentToday.CountAsync(cancellationToken).ConfigureAwait(false);
         if (row.TemplateName == NotificationTemplateNames.WeeklyEmail)
         {

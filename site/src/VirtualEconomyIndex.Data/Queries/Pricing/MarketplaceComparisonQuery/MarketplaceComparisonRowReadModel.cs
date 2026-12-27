@@ -22,6 +22,7 @@ namespace VirtualEconomyIndex.Data.Queries.Pricing;
 /// <param name="ListingUrl">The deep link to the listing, when known.</param>
 /// <param name="Freshness"><see cref="PriceFreshness.Current"/> or <see cref="PriceFreshness.Stale"/>; expired rows are never returned (PROD-5).</param>
 /// <param name="ReportedAtUtc">When a player saw the price, for a source whose prices are uploaded by players; else <c>null</c>.</param>
+/// <param name="SalesCountLast24Hours">The units sold in the last 24 hours, when the marketplace gives it.</param>
 public sealed record MarketplaceComparisonRowReadModel(
     short MarketplaceIdentifier,
     string MarketplaceConnectorName,
@@ -37,4 +38,5 @@ public sealed record MarketplaceComparisonRowReadModel(
     bool IsFeeConfirmed,
     string? ListingUrl,
     PriceFreshness Freshness,
-    DateTime? ReportedAtUtc = null);
+    DateTime? ReportedAtUtc = null,
+    int? SalesCountLast24Hours = null);

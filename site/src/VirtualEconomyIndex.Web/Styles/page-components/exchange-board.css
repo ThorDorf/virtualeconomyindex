@@ -20,6 +20,7 @@
   content: "";
 }
 
+.exchange-board + .page-section.exchange-board,
 .item-stage + .page-section.exchange-board {
   margin-block-start: 0;
 }

@@ -12,6 +12,7 @@ public sealed class PriceEvidenceFilterTests
     private static readonly DateTime SeenAt = Now.AddMinutes(-5);
 
     private readonly FakePriceEvidenceStore store = new();
+    private readonly Dictionary<int, decimal> previousCloses = [];
 
     [Fact]
     public async Task One_joke_offer_gives_no_price()
@@ -22,6 +23,29 @@ public sealed class PriceEvidenceFilterTests
         Assert.Null(row.LowestPrice);
         Assert.Equal(0, row.MarketplaceCount);
         Assert.Equal(0m, row.ListedValue);
+    }
+
+    [Theory]
+    [InlineData(2.25, null, 2, false)]
+    [InlineData(2.25, null, 3, true)]
+    [InlineData(0.45, null, 2, true)]
+    [InlineData(2.25, 1.10, 2, true)]
+    public async Task A_colour_far_above_the_other_colours_needs_sales_or_three_sellers(double price, double? medianSale, int sellers, bool hasPrice)
+    {
+        const string name = "Sealed Graffiti | Bock Bock (Monster Purple)";
+        store.CheapestAsks[name] = (decimal)price;
+        store.CheapestAsks["Sealed Graffiti | Bock Bock (Blood Red)"] = 0.22m;
+        store.CheapestAsks["Sealed Graffiti | Bock Bock (Frog Green)"] = 0.24m;
+        store.CheapestAsks["Sealed Graffiti | Bock Bock (Wire Blue)"] = 3m;
+        store.CheapestAsks["Sealed Graffiti | Kiss (Wire Blue)"] = 9m;
+        if (medianSale is { } median)
+        {
+            store.MedianSales[Variant] = (decimal)median;
+        }
+
+        var asks = Enumerable.Range(1, sellers).Select(marketplace => Ask((short)marketplace, (decimal)price, 4)).ToArray();
+
+        Assert.Equal(hasPrice, Assert.Single(await FilterAsync("cs2", stored: (decimal)price, name, asks)).Price is not null);
     }
 
     [Fact]
@@ -86,6 +110,46 @@ public sealed class PriceEvidenceFilterTests
         Assert.NotNull(Assert.Single(await FilterAsync("osrs", stored: null, Ask(1, 8_200_000_000m))).Price);
     }
 
+    /// <summary>Souvenir Tec-9 | Blue Blast and Brotherhood DBS: the same copies on several marketplaces.</summary>
+    [Fact]
+    public async Task Marketplaces_with_shared_offers_are_one_seller()
+    {
+        ReferencePriceAskRow[] asks = [Ask(1, 1_329m, 2) with { IsSharedOffer = true }, Ask(2, 1_343m, 3) with { IsSharedOffer = true }, Ask(3, 1_360m, 2) with { IsSharedOffer = true }];
+        store.MedianSales[Variant] = 212m;
+        Assert.Null(Assert.Single(await FilterAsync("cs2", stored: null, asks)).Price);
+
+        store.MedianSales[Variant] = 500m;
+        Assert.NotNull(Assert.Single(await FilterAsync("cs2", stored: null, asks)).Price);
+    }
+
+    [Fact]
+    public async Task Three_sellers_outweigh_recent_sales()
+    {
+        store.MedianSales[Variant] = 2m;
+
+        Assert.Null(Assert.Single(await FilterAsync("cs2", stored: null, Ask(1, 7m, 2), Ask(2, 8m, 5))).Price);
+        Assert.NotNull(Assert.Single(await FilterAsync("cs2", stored: null, Ask(1, 7m, 2), Ask(2, 8m, 5), Ask(3, 9m, 2))).Price);
+    }
+
+    [Theory]
+    [InlineData("rust", 1, null, false)]
+    [InlineData("rust", 2, null, true)]
+    [InlineData("rust", 2, 10.0, false)]
+    [InlineData("rust", 2, 20.0, true)]
+    [InlineData("cs2", 1, null, true)]
+    public async Task The_only_seller_needs_more_than_one_copy_and_no_sudden_rise(string game, int quantity, double? previousClose, bool hasPrice)
+    {
+        if (previousClose is { } close)
+        {
+            previousCloses[Variant] = (decimal)close;
+        }
+
+        Assert.Equal(hasPrice, Assert.Single(await FilterAsync(game, stored: null, Ask(1, 30m, quantity))).Price is not null);
+
+        store.AverageSales[Variant] = 25m;
+        Assert.NotNull(Assert.Single(await FilterAsync(game, stored: null, Ask(1, 30m, quantity))).Price);
+    }
+
     [Theory]
     [InlineData(10, 16)]
     [InlineData(10, 4)]
@@ -130,7 +194,8 @@ public sealed class PriceEvidenceFilterTests
         {
             Games =
             {
-                ["cs2"] = new PriceEvidenceGameOptions { EvidenceNeededAbove = 5_000m, KnownSales = { ["Rare"] = new KnownSaleOptions { Price = 60_000m, Source = "Test" } } },
+                ["cs2"] = new PriceEvidenceGameOptions { EvidenceNeededAbove = 5_000m, KnownSales = { ["Rare"] = new KnownSaleOptions { Price = 60_000m, Source = "Test" } }, SimilarItems = { ["Sealed Graffiti | "] = new SimilarItemsOptions { MinimumPrice = 0.25m } } },
+                ["rust"] = new PriceEvidenceGameOptions { EvidenceNeededAbove = 300m, OnlySellerNeedsEvidence = true },
                 ["ffxiv"] = new PriceEvidenceGameOptions { EvidenceNeededAbove = 10_000m, MarketplacesAreEvidence = false },
             },
         };
@@ -146,6 +211,6 @@ public sealed class PriceEvidenceFilterTests
             asks.Sum(ask => ask.Quantity ?? 1),
             asks.Sum(ask => ask.LowestPrice),
             Now);
-        return new PriceEvidenceFilter(store, Options.Create(options)).FilterAsync([row], asks.ToLookup(ask => ask.VariantIdentifier), CancellationToken.None);
+        return new PriceEvidenceFilter(store, Options.Create(options), Options.Create(new ReferencePriceJobOptions())).FilterAsync([row], asks.ToLookup(ask => ask.VariantIdentifier), previousCloses, CancellationToken.None);
     }
 }

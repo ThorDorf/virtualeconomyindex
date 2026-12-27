@@ -26,23 +26,27 @@ public sealed class TradingCardSetWorthViewComponent(
 {
     private static readonly ItemListFilter NoFilter = new(null, null, null);
 
-    public async Task<IViewComponentResult> InvokeAsync(string gameSlug, string categoryPath, string categoryName)
+    /// <param name="gameSlug">The game.</param>
+    /// <param name="categoryPath">The path of the set.</param>
+    /// <param name="categoryName">The name of the set.</param>
+    /// <param name="heading">A heading that also says the period, for a page that already tells what the whole set costs.</param>
+    public async Task<IViewComponentResult> InvokeAsync(string gameSlug, string categoryPath, string categoryName, string? heading = null)
     {
         ArgumentNullException.ThrowIfNull(gameSlug);
         ArgumentNullException.ThrowIfNull(categoryPath);
 
         var cards = await ReadAsync(gameSlug, categoryPath);
-        if (cards.Count < options.Value.MinimumCardCount || cards.Any(card => tradingCards.Create(gameSlug, card.AttributesJson, []) is null))
+        if (cards.Count < options.Value.MinimumCardCount || cards.Any(card => tradingCards.FindLook(gameSlug, card.AttributesJson) is null))
         {
             return Content(string.Empty);
         }
 
         var total = TradingCardSetTotal.Of(cards, confirmationRule);
-        var firstCard = tradingCards.Create(gameSlug, cards[0].AttributesJson, [])!;
+        var firstLook = tradingCards.FindLook(gameSlug, cards[0].AttributesJson)!;
         var gameHue = pictureColour.GetHueStep(null, gameSlug);
         var tiles = new List<ItemGraphTileContent>
         {
-            new(text["TotalTile", cards.Count.ToString(CultureInfo.InvariantCulture)].Value, null, TintHue: firstCard.Look.Hue ?? gameHue, Price: total.Price, ChangePercent: total.ChangePercent, DailyCloses: total.DailyTotals),
+            new(text["TotalTile", cards.Count.ToString(CultureInfo.InvariantCulture)].Value, null, TintHue: firstLook.Hue ?? gameHue, Price: total.Price, ChangePercent: total.ChangePercent, DailyCloses: total.DailyTotals),
         };
         if (await FindBoosterBoxAsync(gameSlug, categoryName) is { } box)
         {
@@ -58,7 +62,7 @@ public sealed class TradingCardSetWorthViewComponent(
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
         return View(
             "/Components/TradingCardSetWorth/Default.cshtml",
-            new TradingCardSetWorthViewModel(text["Heading", categoryName].Value, text["Period"].Value, tiles));
+            new TradingCardSetWorthViewModel(heading ?? text["Heading", categoryName].Value, heading is null ? text["Period"].Value : null, tiles));
     }
 
     /// <summary>The booster box of the set. Of several, such as a half box beside the whole one, the one with the shortest name is the plain box.</summary>
@@ -80,4 +84,4 @@ public sealed class TradingCardSetWorthViewComponent(
 }
 
 /// <summary>The data the view prints: the total of the set and, when there is one, its booster box.</summary>
-public sealed record TradingCardSetWorthViewModel(string Heading, string Period, IReadOnlyList<ItemGraphTileContent> Tiles);
+public sealed record TradingCardSetWorthViewModel(string Heading, string? Period, IReadOnlyList<ItemGraphTileContent> Tiles);

@@ -33,7 +33,7 @@ public sealed class StageViewComponent(IDisplayFormatter formatter, IItemImageUr
 
         if (content is { Number: not null, ChangePercent: null, HasMeaningfulChange: true } && PeriodChange.Over(content.Points) is { } change)
         {
-            content = content with { ChangePercent = change.Percent, ChangeWindow = text[change.Days == 1 ? "ChangeInOneDay" : "ChangeInDays", change.Days.ToString(CultureInfo.InvariantCulture)].Value };
+            content = content with { ChangePercent = change.Percent, ChangeWindow = text[change.Days switch { 1 => "ChangeInOneDay", 365 => "ChangeInYear", _ => "ChangeInDays" }, change.Days.ToString(CultureInfo.InvariantCulture)].Value };
         }
 
         var hasPicture = imageUrls.HasPicture(content.ImageKey);

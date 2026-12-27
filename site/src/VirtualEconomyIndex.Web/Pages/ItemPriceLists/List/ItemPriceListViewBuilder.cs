@@ -127,7 +127,7 @@ public sealed class ItemPriceListViewBuilder(
 
         // Gold is written out beside the number; every other currency is printed as on the item pages.
         var isGold = isTraining || pageFormat.Suffix.Trim() == text["UnitGold"].Value;
-        var image = game.Lists[listSlug].IsRankedByValue ? lead.Row.ImageSourceUrl : null;
+        var image = lead.Row.ImageSourceUrl;
         return stage with
         {
             ImageKey = image,

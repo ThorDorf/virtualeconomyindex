@@ -50,7 +50,12 @@ public static class ReferencePriceCalculator
         decimal? lowerBound = null;
         decimal? upperBound = null;
 
-        if (eligible.Count >= MinimumAsksForOwnMedian)
+        if (rule.CheapestOfferLeads && eligible.Count >= MinimumAsksForOwnMedian)
+        {
+            // Bots offer one item on several marketplaces, so the middle ask can be one seller three times. The cheapest offer is what it costs.
+            upperBound = eligible.Min(ask => ask.LowestPrice) * rule.OutlierFactor;
+        }
+        else if (eligible.Count >= MinimumAsksForOwnMedian)
         {
             decimal centre = OutlierCentre(eligible, rule.TwoAskFactor);
             lowerBound = centre / rule.OutlierFactor;
@@ -65,7 +70,7 @@ public static class ReferencePriceCalculator
             {
                 // Two marketplaces that agree outweigh an older close. Of two that are far apart the lower ask counts,
                 // because their middle is a price nobody offers.
-                decimal pairBound = lowest * rule.TwoAskFactor;
+                decimal pairBound = lowest * (rule.CheapestOfferLeads ? rule.OutlierFactor : rule.TwoAskFactor);
                 bool agreeAboveClose = lowest > upperBound && eligible.All(ask => ask.LowestPrice <= pairBound);
                 upperBound = upperBound is null || agreeAboveClose ? pairBound : Math.Min(upperBound.Value, pairBound);
             }

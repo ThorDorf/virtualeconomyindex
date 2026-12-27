@@ -12,6 +12,8 @@ internal sealed record SearchText(string Value, IReadOnlyList<string> Words)
 
     private const int MinimumPluralLength = 4;
 
+    private const int CardNumberDigits = 3;
+
     /// <summary>Left out wherever they stand.</summary>
     private static readonly string[] IgnoredCharacters = ["-", "'", "\u2019", ".", ":", ",", "(", ")", "\u2122"];
 
@@ -37,6 +39,24 @@ internal sealed record SearchText(string Value, IReadOnlyList<string> Words)
     /// <summary>The word without the s of a plural or a possessive: "sharks" means "Shark", and "necrons" means "Necron".</summary>
     public static string Stem(string word) =>
         word.Length >= MinimumPluralLength && word.EndsWith('s') && !word.EndsWith("ss", StringComparison.Ordinal) ? word[..^1] : word;
+
+    /// <summary>
+    /// The number of a trading card with and without its leading zeros, shortest first: "4/102" is also "04/102" and "004/102", as the
+    /// titles of the oldest sets write it. Any other word is only itself.
+    /// </summary>
+    public static IReadOnlyList<string> CardNumberForms(string word)
+    {
+        var slash = word.IndexOf('/', StringComparison.Ordinal);
+        if (slash is < 1 or > CardNumberDigits || !word.Where((_, position) => position != slash).All(char.IsAsciiDigit) || slash == word.Length - 1)
+        {
+            return [word];
+        }
+
+        var number = word[..slash].TrimStart('0');
+        return number.Length == 0
+            ? [word]
+            : [.. Enumerable.Range(number.Length, CardNumberDigits - number.Length + 1).Select(digits => number.PadLeft(digits, '0') + word[slash..])];
+    }
 
     /// <summary>The words of a text without the ignored punctuation.</summary>
     public static List<string> RemovePunctuation(string text) => IgnoredCharacters

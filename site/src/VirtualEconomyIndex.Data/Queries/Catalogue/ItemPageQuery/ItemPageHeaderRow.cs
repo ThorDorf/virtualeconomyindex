@@ -18,6 +18,8 @@ internal sealed class ItemPageHeaderRow
 
     public int ItemIdentifier { get; init; }
 
+    public string SourceKey { get; init; } = string.Empty;
+
     public string Name { get; init; } = string.Empty;
 
     public string Slug { get; init; } = string.Empty;

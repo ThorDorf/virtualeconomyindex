@@ -11,4 +11,5 @@
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="MoreHeading" xml:space="preserve"><value>More games</value></data>
   <data name="TitleWithGame" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="ShareCardTitle" xml:space="preserve"><value>Calculators for game items</value></data>
 </root>

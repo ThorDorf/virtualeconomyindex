@@ -1,23 +1,22 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using VirtualEconomyIndex.Web.Components.SiteHeader;
 
 namespace VirtualEconomyIndex.Web.Components.GamesMenu;
 
 /// <summary>
-/// The menu "Games" of the header (design document section 4.6), the same on every page: every game as a picture. It opens without
-/// JavaScript; the menu script closes it on Escape and on a click outside.
+/// The one menu of the header (design document section 4.6): closed it names the game of the page, open it shows every game as a
+/// picture and every page that has no word of its own in the bar. It opens without JavaScript; the menu script closes it on Escape
+/// and on a click outside.
 /// </summary>
 public sealed class GamesMenuViewComponent(IStringLocalizer<GamesMenuViewComponent> localizer) : ViewComponent
 {
-    /// <param name="games">The released games.</param>
-    /// <param name="currentGame">The game of the page, or null.</param>
-    /// <param name="signInLabel">The text of the sign-in link.</param>
-    /// <param name="signInPath">The target of the sign-in link; null while accounts are switched off.</param>
-    public IViewComponentResult Invoke(IReadOnlyList<GamesMenuGame> games, GamesMenuGame? currentGame, string signInLabel, string? signInPath)
+    /// <param name="header">The header it stands in.</param>
+    public IViewComponentResult Invoke(SiteHeaderViewModel header)
     {
-        ArgumentNullException.ThrowIfNull(games);
+        ArgumentNullException.ThrowIfNull(header);
 
         // The explicit path: the Razor Pages view search does not look in Components/ by itself.
-        return View("/Components/GamesMenu/Default.cshtml", new GamesMenuViewModel(localizer["Games"].Value, games, currentGame, signInLabel, signInPath));
+        return View("/Components/GamesMenu/Default.cshtml", new GamesMenuViewModel(header, localizer["Games"].Value, localizer["AllGames"].Value));
     }
 }

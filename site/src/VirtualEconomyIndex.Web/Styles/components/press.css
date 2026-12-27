@@ -5,8 +5,7 @@
 .watch-button,
 .item-card,
 .item-graph-tile,
-.feature-card,
-.market-map__tile {
+.feature-card {
   transition:
     scale var(--duration-base) var(--ease-standard),
     background-color var(--duration-fast) var(--ease-standard),
@@ -18,7 +17,7 @@
   transition-duration: 60ms;
 }
 
-:is(.item-card:has(a), .item-graph-tile, .feature-card, .market-map__tile):active:not(:has(button:active)) {
+:is(.item-card:has(a), .item-graph-tile, .feature-card):active:not(:has(button:active)) {
   scale: 0.975;
   transition-duration: 60ms;
 }
@@ -30,7 +29,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.button, .item-stage__button, .watch-button, .item-card, .item-graph-tile, .feature-card, .market-map__tile):active {
+  :is(.button, .item-stage__button, .watch-button, .item-card, .item-graph-tile, .feature-card):active {
     scale: none;
   }
 }

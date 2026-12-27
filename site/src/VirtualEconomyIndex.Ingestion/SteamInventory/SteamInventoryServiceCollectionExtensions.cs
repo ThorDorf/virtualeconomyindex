@@ -28,6 +28,7 @@ public static class SteamInventoryServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.TryAddSingleton<ISteamInventoryClient, SteamInventoryClient>();
+        services.TryAddSingleton<SteamInventoryText>();
         return services;
     }
 }

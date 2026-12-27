@@ -27,6 +27,6 @@ public sealed class GameFaces(IGameShowpieceQuery showpieceQuery, IOptions<Games
         var game = options.Value.Games.GetValueOrDefault(gameSlug);
         var picture = game?.Picture ?? ItemDrawing.RealPicture(showpiece?.ImageSourceUrl);
         var tint = string.IsNullOrEmpty(picture) ? game?.Tint : pictureColour.GetHueStep(picture, gameSlug);
-        return new GameFace(string.IsNullOrEmpty(picture) ? null : picture, ItemTintColour.AttributeValue(tint), game?.FillsTile == true, showpiece);
+        return new GameFace(string.IsNullOrEmpty(picture) ? null : picture, ItemTintColour.AttributeValue(tint), game?.FillsTile == true, showpiece, game?.LightHue ?? GameFace.NeutralLightHue);
     }
 }

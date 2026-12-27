@@ -32,6 +32,13 @@ public sealed class HistoryBackcastJobOptions
     public decimal MaximumScaleFactor { get; set; }
 
     /// <summary>
+    /// The imported day before our first own close is calculated again when the two are more than this many times apart. That happens
+    /// when our own older closes, which it was scaled to, have been removed.
+    /// </summary>
+    [Range(1.01, 1000.0)]
+    public decimal MaximumLevelFactor { get; set; } = 1.2m;
+
+    /// <summary>
     /// The price of a day is the median of the source's prices from this many days around it (an odd number, 1 for the day alone).
     /// A source of daily medians needs few days: only a day with a handful of sales stands out.
     /// </summary>
@@ -113,4 +120,26 @@ public sealed class HistoryBackcastSourceRule
     /// <summary>Takes the place of <see cref="HistoryBackcastJobOptions.MaximumAnchorDistanceDays"/>.</summary>
     [Range(0, 60)]
     public int? MaximumAnchorDistanceDays { get; set; }
+
+    /// <summary>
+    /// Takes the place of <see cref="HistoryBackcastJobOptions.MinimumPriceDays"/>, for a game whose prices began a few days ago. It is not
+    /// part of the calculation key: the next import of the source calculates its variants again, and no other history has to be.
+    /// </summary>
+    [Range(1, 366)]
+    public int? MinimumPriceDays { get; set; }
+
+    /// <summary>
+    /// Takes the place of <see cref="HistoryBackcastJobOptions.MaximumOutlierFactor"/>, for a game whose prices really multiply within days,
+    /// as in the first weeks of a league. Not part of the calculation key either.
+    /// </summary>
+    [Range(1.0, 100.0)]
+    public decimal? MaximumOutlierFactor { get; set; }
+
+    /// <summary>
+    /// Takes the place of <see cref="HistoryBackcastJobOptions.OutlierNeighbourPrices"/>. While prices double within days, a day compared with
+    /// the week around it looks wrong though it is right; compared with the day before and after it, only a real slip does. Not part of
+    /// the calculation key either.
+    /// </summary>
+    [Range(1, 30)]
+    public int? OutlierNeighbourPrices { get; set; }
 }

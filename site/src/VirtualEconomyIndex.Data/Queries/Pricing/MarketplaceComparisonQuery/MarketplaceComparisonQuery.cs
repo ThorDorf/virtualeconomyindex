@@ -128,6 +128,7 @@ internal sealed class MarketplaceComparisonQuery : IMarketplaceComparisonQuery
                 ListingUrl = priced!.Summary.ListingUrl,
                 LastSeenAtUtc = (DateTime?)priced!.Summary.LastSeenAtUtc,
                 ReportedAtUtc = priced!.Summary.ReportedAtUtc,
+                SalesCountLast24Hours = priced!.Summary.SalesCountLast24Hours,
             })
             .ToListAsync(cancellationToken);
 
@@ -188,7 +189,8 @@ internal sealed class MarketplaceComparisonQuery : IMarketplaceComparisonQuery
             feeSettings.IsConfirmed,
             sourceRow.ListingUrl,
             freshness,
-            sourceRow.ReportedAtUtc is { } reportedAtUtc ? DateTime.SpecifyKind(reportedAtUtc, DateTimeKind.Utc) : null);
+            sourceRow.ReportedAtUtc is { } reportedAtUtc ? DateTime.SpecifyKind(reportedAtUtc, DateTimeKind.Utc) : null,
+            sourceRow.SalesCountLast24Hours);
 
         return (row, sourceRow.MarketplaceSortOrder!.Value);
     }

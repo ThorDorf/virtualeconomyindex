@@ -21,6 +21,15 @@ public sealed class UniversalisOptions
     [RegularExpression(@".*\{0\}.*\{1\}.*")]
     public string PricesPath { get; set; } = string.Empty;
 
+    /// <summary>The latest sales of several items; <c>{0}</c> is the data centre, <c>{1}</c> the identifiers.</summary>
+    [Required]
+    [RegularExpression(@".*\{0\}.*\{1\}.*")]
+    public string LatestSalesPath { get; set; } = string.Empty;
+
+    /// <summary>From this many of the latest sales on, their middle price is what players pay: a single sale can be an accident or a gift.</summary>
+    [Range(1, 100)]
+    public int MinimumLatestSales { get; set; }
+
     /// <summary>The past sales of several items; <c>{0}</c> is the data centre, <c>{1}</c> the identifiers, <c>{2}</c> the seconds to go back.</summary>
     [Required]
     [RegularExpression(@".*\{0\}.*\{1\}.*\{2\}.*")]

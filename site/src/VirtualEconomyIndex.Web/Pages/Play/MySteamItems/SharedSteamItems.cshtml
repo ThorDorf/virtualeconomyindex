@@ -1,0 +1,11 @@
+@page "/my-steam-items/{code}/"
+@model VirtualEconomyIndex.Web.Pages.Play.MySteamItems.SharedSteamItemsModel
+@using VirtualEconomyIndex.Web.Pages.Play.MySteamItems
+<require-style name="my-steam-items" />
+<section class="my-items" data-item-tint="@Model.Hue">
+    <h1 class="visually-hidden">@Model.Alternative</h1>
+    <img class="my-items__picture" src="@MySteamItemsPaths.Picture(Model.Code)" width="@MySteamItemsPicture.Width" height="@MySteamItemsPicture.Height" alt="@Model.Alternative" />
+    <div class="my-items__actions">
+        <a class="my-items__button" href="@MySteamItemsPaths.Page">@Model.Text["Yours"]</a>
+    </div>
+</section>

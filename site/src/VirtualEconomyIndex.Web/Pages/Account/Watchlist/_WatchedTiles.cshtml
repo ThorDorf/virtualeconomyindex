@@ -1,0 +1,27 @@
+@* The large tiles of the list. *@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Account.Watchlist.WatchlistTile>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel> Text
+<ul class="watchlist__items">
+  @foreach (var item in Model)
+  {
+    <li class="watchlist__item" data-watch-card="@item.Path" data-watch-alias="@item.AliasPath" data-watch-name="@item.Name">
+      <vc:item-graph-tile content="@item.Tile" />
+      <partial name="_Quantity" model="item" />
+      <dl class="watchlist__figures">
+        @if (item.VersionLabel is not null)
+        {
+          <div><dt>@Text["Version"]</dt><dd>@item.VersionLabel</dd></div>
+        }
+        @if (item.ChangeText is not null)
+        {
+          <div><dt>@Text["Last24Hours"]</dt><dd class="numeric">@item.ChangeText</dd></div>
+        }
+        @if (item.Quantity is null)
+        {
+          <div><dt>@item.SinceLabel</dt>@if (item.SinceText is not null)
+            {<dd class="numeric">@item.SinceText</dd>}</div>
+        }
+      </dl>
+    </li>
+  }
+</ul>

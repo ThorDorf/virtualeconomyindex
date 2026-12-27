@@ -1,0 +1,16 @@
+@model VirtualEconomyIndex.Web.Pages.Games.Markets.HomeLadder
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Markets.MarketsModel> Text
+<require-style name="home-more" />
+<section class="home-ladder" aria-labelledby="ladder-heading">
+  <h2 id="ladder-heading">@Text["Heading"]</h2>
+  <a class="home-ladder__body" href="@Model.Item.Path">
+    <span class="home-ladder__item"><item-image image-key="@Model.Item.ImageKey" alt="" size="512" /><span>@Model.Item.Name@(Model.Item.Detail is null ? null : ", " + Model.Item.Detail)</span></span>
+    <span class="home-ladder__steps">
+      @foreach (var (marketplace, price) in Model.Steps)
+      {
+        <span><span>@marketplace</span> <strong class="numeric">@price</strong></span>
+      }
+    </span>
+  </a>
+  <a class="home-more__button" href="@Model.MarketsPath">@Text["EveryGap"]</a>
+</section>

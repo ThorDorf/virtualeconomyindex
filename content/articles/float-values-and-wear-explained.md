@@ -23,6 +23,10 @@ related-terms:  # optional list of glossary slugs, unknown slug fails the build
   - float-value
   - wear
   - factory-new
+  - minimal-wear
+  - field-tested
+  - well-worn
+  - battle-scarred
 sources:  # at least 2 entries
   - title: "Steam Community Market"  # primary source: the marketplace run by Valve, where each wear is listed as its own item
     url: "https://steamcommunity.com/market/"

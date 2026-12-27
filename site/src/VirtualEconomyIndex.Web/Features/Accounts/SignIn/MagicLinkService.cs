@@ -29,7 +29,7 @@ internal sealed partial class MagicLinkService(
     private const int TokenBytes = 32;
     private const int MaximumTokenLength = 100;
 
-    public async Task<bool> RequestAsync(string address, string returnPath, string? alertSummary, HttpContext httpContext)
+    public async Task<bool> RequestAsync(string address, string returnPath, MagicLinkAlert? alert, HttpContext httpContext)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(address);
         ArgumentException.ThrowIfNullOrWhiteSpace(returnPath);
@@ -68,7 +68,7 @@ internal sealed partial class MagicLinkService(
             NotificationChannelType.Email,
             address,
             NotificationTemplateNames.MagicLink,
-            new MagicLinkPayload(confirmPath, expiryMinutes, expiresAtUtc, alertSummary),
+            new MagicLinkPayload(confirmPath, expiryMinutes, expiresAtUtc, alert),
             deduplicationKey));
         await context.SaveChangesAsync(cancellationToken);
 
@@ -101,6 +101,20 @@ internal sealed partial class MagicLinkService(
         var (tokenHash, now) = (Hash(token), timeProvider.GetUtcNow().UtcDateTime);
         return await context.Set<MagicLinkToken>().AsNoTracking()
             .Where(stored => stored.TokenHash == tokenHash && stored.ConsumedAtUtc == null && stored.ExpiresAtUtc > now)
+            .Select(stored => stored.Email)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<string?> FindAddressOfSpentAsync(string? token, CancellationToken cancellationToken)
+    {
+        if (token is not { Length: > 0 and <= MaximumTokenLength })
+        {
+            return null;
+        }
+
+        var (tokenHash, now) = (Hash(token), timeProvider.GetUtcNow().UtcDateTime);
+        return await context.Set<MagicLinkToken>().AsNoTracking()
+            .Where(stored => stored.TokenHash == tokenHash && (stored.ConsumedAtUtc != null || stored.ExpiresAtUtc <= now))
             .Select(stored => stored.Email)
             .SingleOrDefaultAsync(cancellationToken);
     }

@@ -1,34 +1,15 @@
-/* WatchlistLink: the star in the header, with the number of watched items on its shoulder. */
-
-.watchlist-link {
-  position: relative;
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-full);
-  color: var(--color-ink);
-}
-
-.watchlist-link:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
+/* WatchlistLink: the word in the menu of the header, with the number of watched items after it. */
 
 .watchlist-link__count {
-  position: absolute;
-  inset-block-start: 2px;
-  inset-inline-start: 22px;
-  min-width: 16px;
-  padding-inline: 4px;
+  min-width: 20px;
+  margin-inline-start: 8px;
+  padding-inline: 5px;
   box-sizing: border-box;
   border-radius: var(--radius-full);
   background: var(--color-ink);
   color: var(--color-canvas);
-  font-size: 0.6875rem;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 20px;
   font-weight: 600;
   text-align: center;
 }

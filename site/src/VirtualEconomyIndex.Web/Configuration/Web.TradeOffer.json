@@ -1,0 +1,27 @@
+{
+  "TradeOffer": {
+    "Games": {
+      "cs2": { "SaleSourceName": "SteamListingHistory", "MinimumPrice": 3.00, "MinimumMarketplaceCount": 2 },
+      "rust": { "SaleSourceName": "SteamListingHistory", "MinimumPrice": 3.00, "MinimumMarketplaceCount": 1 },
+      "tf2": { "SaleSourceName": "SteamListingHistory", "MinimumPrice": 3.00, "MinimumMarketplaceCount": 1 }
+    },
+    "MaximumItemsPerGame": 600,
+    "KnownItemsPerGame": 120,
+    "MaximumNameLength": 34,
+    "MaximumPriceAgeHours": 24,
+    "SaleDayCount": 45,
+    "MaximumDistanceFromSales": 1.5,
+    "QuestionCount": 10,
+    "MaximumItemsPerSide": 3,
+    "RoundsPerDay": 3,
+    "MinimumSinglePrice": 20,
+    "MinimumShareOfSide": 0.12,
+    "FirstValueRatio": 1.9,
+    "LastValueRatio": 1.2,
+    "RatioTolerancePercent": 5,
+    "MaximumSameAnswers": 6,
+    "MinimumVoteCount": 20,
+    "NewRoundsFromHourUtc": 3,
+    "MaximumRoundCount": 60
+  }
+}

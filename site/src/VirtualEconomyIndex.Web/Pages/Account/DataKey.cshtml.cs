@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Api.Composition;
 using VirtualEconomyIndex.Api.Keys;
 using VirtualEconomyIndex.Web.Features.Accounts;
+using VirtualEconomyIndex.Web.Pages.Company.FreeData;
 using VirtualEconomyIndex.Web.Seo.Metadata;
 
 namespace VirtualEconomyIndex.Web.Pages.Account;
@@ -35,7 +36,9 @@ public sealed class DataKeyModel(
 
     public string? Name { get; private set; }
 
-    public string Command => $"curl -H \"Authorization: Bearer {Key?.NewKey ?? "YOUR_KEY"}\" {seoOptions.Value.PublicOrigin}{ApiRouteGroups.VersionOnePrefix}{ExamplePath}";
+    public string BaseAddress => seoOptions.Value.PublicOrigin + ApiRouteGroups.VersionOnePrefix;
+
+    public string Command => $"curl -H \"Authorization: Bearer {Key?.NewKey ?? FreeDataExamples.KeyPlaceholder}\" {BaseAddress}{ExamplePath}";
 
     protected override string PageTitle => text["Title"].Value;
 

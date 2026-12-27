@@ -7,6 +7,10 @@
   {
     <div class="tool-strip__groups" id="tool-strip-groups" data-part data-keep-scroll>
       <vc:choice-control label="@Model.Label" items="@Model.Groups" />
+      @if (Model.Kinds is { } kinds)
+      {
+        <vc:choice-control label="@Model.Label" items="@kinds" />
+      }
     </div>
   }
   @if (Model.Search is { } search)

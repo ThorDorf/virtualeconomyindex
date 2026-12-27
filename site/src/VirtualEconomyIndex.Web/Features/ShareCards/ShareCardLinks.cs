@@ -25,5 +25,16 @@ public sealed class ShareCardLinks(IConfiguration configuration)
     /// <summary>The card of a finished round of "One price is a lie"; <paramref name="result"/> as <c>HigherOrLowerResult</c> writes it.</summary>
     public string? ForOnePriceIsALie(string result) => IsEnabled ? $"/images/share-cards/one-price-is-a-lie/{result}.png" : null;
 
+    /// <summary>The card of a finished round of "Trade offer"; <paramref name="result"/> as <c>HigherOrLowerResult</c> writes it.</summary>
+    public string? ForTradeOffer(string result) => IsEnabled ? $"/images/share-cards/trade-offer/{result}.png" : null;
+
+    /// <summary>The card of a page that shows items; <paramref name="pagePath"/> as "/osrs/live/".</summary>
+    public string? ForPage(string pagePath)
+    {
+        ArgumentNullException.ThrowIfNull(pagePath);
+        var name = pagePath.Trim('/');
+        return IsEnabled ? $"{ShareCardPaths.PagePrefix}{(name.Length == 0 ? ShareCardPaths.HomeName : name)}{ShareCardPaths.PageEnding}" : null;
+    }
+
     public string? ForIndex(string indexSlug) => IsEnabled ? $"/images/share-cards/indexes/{indexSlug}.png" : null;
 }

@@ -58,4 +58,6 @@
   <data name="Wall.BondChange" xml:space="preserve"><value>{0} in coins</value></data>
   <data name="Wall.GroupsHeading" xml:space="preserve"><value>By kind</value></data>
   <data name="Wall.GroupsNote" xml:space="preserve"><value>In coins, each item counted the same.</value></data>
+  <data name="Wall.ShareCardTitle" xml:space="preserve"><value>Which items beat the bond?</value></data>
+  <data name="Detail.ShareCardTitle" xml:space="preserve"><value>{0} since {1}</value></data>
 </root>

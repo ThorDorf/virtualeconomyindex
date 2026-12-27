@@ -22,6 +22,9 @@
   <data name="ThisOrThatGames" xml:space="preserve">
     <value>Counter-Strike 2, Rust and Team Fortress 2</value>
   </data>
+  <data name="TradeOfferTitle" xml:space="preserve">
+    <value>Trade offer</value>
+  </data>
   <data name="ThisOrThatTitle" xml:space="preserve">
     <value>Which sold more?</value>
   </data>

@@ -293,7 +293,7 @@ Public HTML is identical for every visitor. The session cookie is `__Secure-virt
 2. The inline head script (the same script that applies the theme, design system section 9.5; the only inline script) reads the cookie and sets the attribute `data-advertising-free` on the root element before first paint.
 3. One CSS rule, `:root[data-advertising-free] .advertising-slot { display: none }`, hides every slot, so nothing is reserved and nothing shifts. The advertising loader script checks the same attribute and never loads the network script.
 
-The cookie grants nothing: it only hides advertising, and the server never reads it. A visitor who sets it by hand sees no advertising, which is accepted. Entitlement-gated data (history beyond 90 days, CSV export) is served only from `/account/data/…` endpoints that check entitlements on the server (MON-1, MON-2).
+The cookie grants nothing: it only hides advertising, and the server never reads it. A visitor who sets it by hand sees no advertising, which is accepted. Entitlement-gated data (history beyond a year, CSV export) is served only from `/account/data/…` endpoints that check entitlements on the server (MON-1, MON-2).
 
 ### 3.7 Currency, localisation, errors
 
@@ -765,7 +765,7 @@ Removed with the services they configured (MIN-2, HOST-2, HOST-7): `Cloudflare:Z
 | `Api:Tiers:<TierName>:RequestsPerMinute`, `RequestsPerDay`, `HistoryDays` | int | per 6 | API tiers; limits are counted per day (PROD-8) |
 | `Api:Tiers:<TierName>:HourlyHistoryDays`, `MaximumKeys` | int | Free 0, 1; Pro 90, 1; metered 90 with 2, 5, 20 keys | Monetisation plan section 8 |
 | `Api:KeylessRequestsPerHour` | int | 30 | Per address, for requests without a key, including the index CSV download |
-| `Plans:<PlanName>:MaximumAlerts`, `MaximumPortfolios`, `HistoryDays`, `ShowAdvertising`, `CanExportCsv`, `ApiTierName` | mixed | Free 50, 3, 90, true, false, Free; Plus 500, unlimited, all, false, true, Free; Pro 5000, unlimited, all, false, true, Pro | MON-1, MON-2 |
+| `Plans:<PlanName>:MaximumAlerts`, `MaximumPortfolios`, `HistoryDays`, `ShowAdvertising`, `CanExportCsv`, `ApiTierName` | mixed | Free 50, 3, 365, true, false, Free; Plus 500, unlimited, all, false, true, Free; Pro 5000, unlimited, all, false, true, Pro | MON-1, MON-2 |
 | `Plans:<PlanName>:MaximumWatchlists`, `MaximumWatchlistEntries` | int | Free 1, 200; Plus 10, 500; Pro 10, 500 | Watchlist limits; entries are counted per watchlist (MON-1; product specification section 6.2) |
 | `Plans:<PlanName>:CsvExportsPerDay`, `CanBulkExport`, `CanUseWebhooks`, `HourlyHistoryDays`, `MaximumNotificationsPerChannelPerDay` | mixed | Free 0, false, false, 0, 20; Plus 10, false, false, 90, 20; Pro 100, true, true, 90, 200 | MON-2; monetisation plan section 6.2. The metered plans `Metered49`, `Metered199`, `Metered499` take the Pro values with their own `ApiTierName` |
 | `Advertising:Enabled`, `Advertising:Network`, `Advertising:Slots:<SlotName>:Enabled` | bool, string, bool | false, `None`, false | MON-4, MON-7. Slot names: `Leaderboard`, `Rail`, `InContent`, `AfterContent`, `Anchor` (design system section 3.5) |

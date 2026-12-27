@@ -1,0 +1,40 @@
+@model VirtualEconomyIndex.Web.Pages.SealedBoxes.List.SealedBoxTable
+@using VirtualEconomyIndex.Web.Pages.SealedBoxes.List
+@inject Microsoft.Extensions.Localization.IStringLocalizer<SealedBoxListModel> Text
+<table class="exchange-board__table numeric">
+  <caption class="visually-hidden">@Model.Caption</caption>
+  <thead>
+    <tr>
+      <th scope="col" data-sort aria-sort="descending">@Text["ColumnSet"]</th>
+      <th scope="col"><span class="visually-hidden">@Text["ColumnLine"]</span></th>
+      <th scope="col" data-sort>@Text["ColumnPrice"]</th>
+      <th scope="col" data-sort>@Model.ChangeHeading</th>
+      @if (Model.HasShopPrices)
+      {
+        <th scope="col" data-sort class="exchange-board__wide">@Text["ColumnShopPrice"]</th>
+        <th scope="col" data-sort>@Text["ColumnRatio"]</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @foreach (var row in Model.Rows)
+    {
+      <tr>
+        <th scope="row" data-value="@row.ReleaseSortValue"><a href="@row.Url">@row.SetName <small>@row.Details</small></a></th>
+        <td>
+          @if (row.LinePoints is not null)
+          {
+            <svg class="exchange-board__line change-figure @row.Change.Style" viewBox="0 0 @SealedBoxRowBuilder.LineWidth @SealedBoxRowBuilder.LineHeight" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline points="@row.LinePoints" /></svg>
+          }
+        </td>
+        <td data-value="@row.Price.SortValue"><span class="exchange-board__flap" data-previous="@row.PreviousPrice"><span>@row.Price.Text</span></span></td>
+        <td data-value="@row.Change.SortValue"><span class="change-figure @row.Change.Style">@row.Change.Text</span></td>
+        @if (Model.HasShopPrices)
+        {
+          <td data-value="@row.ShopPrice.SortValue" class="exchange-board__wide">@row.ShopPrice.Text</td>
+          <td data-value="@row.Ratio.SortValue">@row.Ratio.Text</td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>

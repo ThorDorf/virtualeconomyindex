@@ -17,6 +17,7 @@
   <data name="Window" xml:space="preserve"><value>7 days</value></data>
   <data name="SentHeading" xml:space="preserve"><value>Check your inbox</value></data>
   <data name="SentLead" xml:space="preserve"><value>Press the button in our email and you are in.</value></data>
-  <data name="SentNotThere" xml:space="preserve"><value>Nothing there? Look in the spam folder. If you already get the weekly email, there is nothing to confirm.</value></data>
+  <data name="SentNotThere" xml:space="preserve"><value>Not there?</value></data>
+  <data name="SentNotThereLead" xml:space="preserve"><value>Look in spam. If you already get it, there is nothing to confirm.</value></data>
   <data name="TryAgain" xml:space="preserve"><value>Try again</value></data>
 </root>

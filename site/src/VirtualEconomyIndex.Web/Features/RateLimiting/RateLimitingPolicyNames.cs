@@ -27,6 +27,9 @@ public static class RateLimitingPolicyNames
     /// <summary>Per address, profiles submitted to the inventory value tool.</summary>
     public const string InventoryLookup = "InventoryLookup";
 
+    /// <summary>The text of an inventory that a visitor brings along; it costs no request to Steam.</summary>
+    public const string InventoryText = "InventoryText";
+
     /// <summary>Per address.</summary>
     public const string NewsletterSignUp = "NewsletterSignUp";
 
@@ -34,5 +37,5 @@ public static class RateLimitingPolicyNames
     public const string ShareCard = "ShareCard";
 
     public static IReadOnlyList<string> All { get; } =
-        [Pages, Search, SignIn, MagicLink, MagicLinkNetwork, AccountWrite, InventoryLookup, NewsletterSignUp, ShareCard];
+        [Pages, Search, SignIn, MagicLink, MagicLinkNetwork, AccountWrite, InventoryLookup, InventoryText, NewsletterSignUp, ShareCard];
 }

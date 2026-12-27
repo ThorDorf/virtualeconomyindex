@@ -71,4 +71,55 @@
   <data name="MethodologySummary.dota2-arcanas" xml:space="preserve"><value>One of each of ten Arcanas that are bought every day, at the median of the lowest asks across marketplaces. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
   <data name="MethodologySummary.rs3-boss-weapons" xml:space="preserve"><value>One of each: the eight weapons and what they cost together on the Grand Exchange. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
   <data name="MethodologySummary.eve-battleship-minerals" xml:space="preserve"><value>The seven minerals in the amounts one Raven, Megathron, Armageddon or Dominix takes, at the lowest sell orders in Jita. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.rust-full-whiteout" xml:space="preserve"><value>Full Whiteout</value></data>
+  <data name="Definition.rust-full-whiteout" xml:space="preserve"><value>what the seven pieces of a full Whiteout kit cost</value></data>
+  <data name="MethodologySummary.rust-full-whiteout" xml:space="preserve"><value>One of each of the seven pieces one player wears at once, at the median of the lowest asks across marketplaces. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.rust-full-blackout" xml:space="preserve"><value>Full Blackout</value></data>
+  <data name="Definition.rust-full-blackout" xml:space="preserve"><value>what the seven pieces of a full Blackout kit cost</value></data>
+  <data name="MethodologySummary.rust-full-blackout" xml:space="preserve"><value>One of each of the seven pieces one player wears at once, at the median of the lowest asks across marketplaces. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.tf2-old-money" xml:space="preserve"><value>Old money</value></data>
+  <data name="Definition.tf2-old-money" xml:space="preserve"><value>what a key, Bill's Hat, Earbuds and Max's Severed Head cost together</value></data>
+  <data name="MethodologySummary.tf2-old-money" xml:space="preserve"><value>One of each of the four items that players once counted their trades in, at the median of the lowest asks across marketplaces. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.cs2-dream-loadout" xml:space="preserve"><value>Dream loadout</value></data>
+  <data name="Definition.cs2-dream-loadout" xml:space="preserve"><value>what the Dragon Lore, the Howl and four more of the most wanted skins cost</value></data>
+  <data name="MethodologySummary.cs2-dream-loadout" xml:space="preserve"><value>One of each of six skins, at the median of the lowest asks across marketplaces. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.osrs-godswords" xml:space="preserve"><value>Godswords</value></data>
+  <data name="Definition.osrs-godswords" xml:space="preserve"><value>what all five godswords cost together</value></data>
+  <data name="MethodologySummary.osrs-godswords" xml:space="preserve"><value>One of each of the five godswords, at the prices of the Grand Exchange. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.poe-crafting-orbs" xml:space="preserve"><value>Crafting orbs</value></data>
+  <data name="Definition.poe-crafting-orbs" xml:space="preserve"><value>what a purse of the crafting orbs that cost most costs</value></data>
+  <data name="MethodologySummary.poe-crafting-orbs" xml:space="preserve"><value>A fixed purse of orbs at the prices of the game's own currency exchange, in Chaos Orbs. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.poe2-omens-and-orbs" xml:space="preserve"><value>Omens and orbs</value></data>
+  <data name="Definition.poe2-omens-and-orbs" xml:space="preserve"><value>what a purse of three omens and the orbs that go with them costs</value></data>
+  <data name="MethodologySummary.poe2-omens-and-orbs" xml:space="preserve"><value>A fixed purse of omens and orbs at the prices of the game's own currency exchange, in Exalted Orbs. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.hypixel-maxed-hyperion" xml:space="preserve"><value>A maxed Hyperion</value></data>
+  <data name="Definition.hypixel-maxed-hyperion" xml:space="preserve"><value>what every upgrade of a maxed Hyperion costs, without the sword</value></data>
+  <data name="MethodologySummary.hypixel-maxed-hyperion" xml:space="preserve"><value>Everything that goes into the sword after it is made, at the lowest offers of the Bazaar. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.warframe-prime-warframes" xml:space="preserve"><value>Prime Warframes</value></data>
+  <data name="Definition.warframe-prime-warframes" xml:space="preserve"><value>what the full sets of ten Prime Warframes cost together</value></data>
+  <data name="MethodologySummary.warframe-prime-warframes" xml:space="preserve"><value>One full set of each of ten Prime Warframes, at the lowest sell orders on warframe.market. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.pokemon-charizards" xml:space="preserve"><value>Charizards</value></data>
+  <data name="Definition.pokemon-charizards" xml:space="preserve"><value>what ten famous Charizard cards cost together</value></data>
+  <data name="MethodologySummary.pokemon-charizards" xml:space="preserve"><value>One of each of ten Charizard cards, from the Base Set of 1999 to Paldean Fates. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.pokemon-eevee-evolutions" xml:space="preserve"><value>Eevee's evolutions</value></data>
+  <data name="Definition.pokemon-eevee-evolutions" xml:space="preserve"><value>what one sought-after card of each of Eevee's eight evolutions costs</value></data>
+  <data name="MethodologySummary.pokemon-eevee-evolutions" xml:space="preserve"><value>One card of each of the eight evolutions, led by the Umbreon VMAX of Evolving Skies. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.pokemon-booster-boxes" xml:space="preserve"><value>Sealed booster boxes</value></data>
+  <data name="Definition.pokemon-booster-boxes" xml:space="preserve"><value>what nine sealed booster boxes cost together</value></data>
+  <data name="MethodologySummary.pokemon-booster-boxes" xml:space="preserve"><value>One sealed box of each of nine sets, from Chilling Reign to Destined Rivals. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.yu-gi-oh-blue-eyes" xml:space="preserve"><value>Blue-Eyes White Dragon</value></data>
+  <data name="Definition.yu-gi-oh-blue-eyes" xml:space="preserve"><value>what eight printings of Blue-Eyes White Dragon cost together</value></data>
+  <data name="MethodologySummary.yu-gi-oh-blue-eyes" xml:space="preserve"><value>One of each of eight printings of Blue-Eyes White Dragon. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.yu-gi-oh-dark-magician" xml:space="preserve"><value>Dark Magician</value></data>
+  <data name="Definition.yu-gi-oh-dark-magician" xml:space="preserve"><value>what eight printings of Dark Magician cost together</value></data>
+  <data name="MethodologySummary.yu-gi-oh-dark-magician" xml:space="preserve"><value>One of each of eight printings of Dark Magician. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.ffxiv-treasure-maps" xml:space="preserve"><value>Treasure maps</value></data>
+  <data name="Definition.ffxiv-treasure-maps" xml:space="preserve"><value>what seven treasure maps for a full party cost</value></data>
+  <data name="MethodologySummary.ffxiv-treasure-maps" xml:space="preserve"><value>One of each of seven timeworn maps, at the lowest offers on the market board. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.ffxiv-mounts" xml:space="preserve"><value>Mounts</value></data>
+  <data name="Definition.ffxiv-mounts" xml:space="preserve"><value>what seven mounts from the market board cost</value></data>
+  <data name="MethodologySummary.ffxiv-mounts" xml:space="preserve"><value>One of each of seven mounts, at the lowest offers on the market board. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="Title.albion-mounts" xml:space="preserve"><value>The stable</value></data>
+  <data name="Definition.albion-mounts" xml:space="preserve"><value>what a stable of eight mounts costs</value></data>
+  <data name="MethodologySummary.albion-mounts" xml:space="preserve"><value>One of each of eight mounts, at the median of the lowest offers in the cities. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
 </root>

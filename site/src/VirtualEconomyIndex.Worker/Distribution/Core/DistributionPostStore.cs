@@ -43,6 +43,7 @@ internal sealed class DistributionPostStore(VirtualEconomyIndexDbContext context
     public async Task<IReadOnlyList<string>> GetKeysSinceAsync(DateTime sinceUtc, CancellationToken cancellationToken) =>
         await context.Set<DistributionPost>().AsNoTracking()
             .Where(post => post.CreatedAtUtc >= sinceUtc)
+            .OrderBy(post => post.Identifier)
             .Select(post => post.DeduplicationKey)
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 

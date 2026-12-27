@@ -2,7 +2,7 @@
   "Jobs": {
     "EveOnlineCatalogueImportJob": {
       "Enabled": true,
-      "IntervalSeconds": 14400,
+      "IntervalSeconds": 259200,
       "RunAtStartup": true,
       "TimeoutSeconds": 120
     },
@@ -16,6 +16,7 @@
   "EveOnline": {
     "GameSlug": "eve",
     "PictureAddressPattern": "https://images.evetech.net/types/{0}?size=512",
+    "CategoriesWithoutPictures": [ "Ship SKINs" ],
     "ItemClassKey": "Item",
     "MarketplaceSlugs": [
       "eve-jita",
@@ -38,10 +39,16 @@
       "MaximumDays": 90,
       "FirstItemIdentifiers": ["44992", "34", "35", "36", "37", "38", "39", "40", "11399", "40519", "40520", "45635", "587", "621", "638", "17715", "24698", "32880"],
       "ItemsPerRequest": 20,
-      "SecondsPerStep": 60
+      "SecondsPerStep": 35
     }
   },
   "ReferencePrice": {
+    "PriceMethods": {
+      "eve": { "Version": 1 }
+    },
+    "SalePrices": {
+      "eve": { "OffersCountUpToTimesSales": 1.5, "SaleDays": 8, "MinimumSaleDays": 7, "OldestSaleDays": 30 }
+    },
     "ChangeRules": {
       "eve": { "MinimumTradedDays": 20, "MinimumMarketplaces": 1, "MaximumChangePercent": 200 }
     }
@@ -53,7 +60,7 @@
         "MinimumLiquidityScore": 0,
         "MinimumTradedDays": 25,
         "MinimumDailyTradedValue": 50000000,
-        "SteadyPrices": { "RecentHours": 12, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1, "ConfirmedByBuyOrdersAbovePercent": 25 }
+        "SteadyPrices": { "RecentHours": 12, "HoursAroundDayStart": 6, "DaysBeforeDayStart": 3, "DaysAroundOlderStarts": 1, "ConfirmedByBuyOrdersAbovePercent": 25 }
       }
     }
   },
@@ -64,7 +71,7 @@
     "SourceRules": {
       "EveJitaTrades": {
         "WindowDays": 5,
-        "MaximumAnchorDistanceDays": 7
+        "MaximumAnchorDistanceDays": 30
       }
     }
   },

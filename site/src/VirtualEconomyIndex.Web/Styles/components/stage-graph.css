@@ -6,11 +6,6 @@
   height: var(--stage-graph-height, 7.5rem);
 }
 
-/* While the price is still running to today, its change waits; the room for it is kept. */
-[data-arriving] .price-display__change {
-  visibility: hidden;
-}
-
 /* The ground goes on below the line; the price is printed on it. */
 .stage-graph::after {
   content: "";
@@ -114,7 +109,7 @@
   transition: opacity var(--duration-slow) var(--ease-standard);
 }
 
-:is([data-reading], [data-arriving]) .stage-graph__marks {
+[data-reading] .stage-graph__marks {
   opacity: 0;
   transition: none;
 }

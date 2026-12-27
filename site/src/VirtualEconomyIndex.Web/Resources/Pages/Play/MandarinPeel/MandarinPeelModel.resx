@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ja.PageTitle" xml:space="preserve"><value>みかんを転がして、皮で絵を描くゲーム</value></data>
+  <data name="ja.PageDescription" xml:space="preserve"><value>みかんを転がすと、皮がむけて絵になります。題名をつけたら作品の完成です。</value></data>
+  <data name="ja.PictureText" xml:space="preserve"><value>テーブルの上に、みかんの皮でできた犬</value></data>
+  <data name="ja.NameFirst" xml:space="preserve"><value>みかんを転がして</value></data>
+  <data name="ja.NameSecond" xml:space="preserve"><value>皮で絵を描く</value></data>
+  <data name="ja.Peel" xml:space="preserve"><value>皮</value></data>
+  <data name="ja.Done" xml:space="preserve"><value>できた</value></data>
+  <data name="ja.Title" xml:space="preserve"><value>題名</value></data>
+  <data name="ja.OtherTitle" xml:space="preserve"><value>別の題名</value></data>
+  <data name="ja.ShareButton" xml:space="preserve"><value>Xに投稿</value></data>
+  <data name="ja.Again" xml:space="preserve"><value>もう一個</value></data>
+  <data name="ja.Save" xml:space="preserve"><value>画像を保存</value></data>
+  <data name="ja.SaveByHand" xml:space="preserve"><value>画像は長押しで保存</value></data>
+  <data name="ja.NoScript" xml:space="preserve"><value>このゲームにはJavaScriptが必要です。</value></data>
+  <data name="ja.NoDrawing" xml:space="preserve"><value>このブラウザでは遊べません。別のブラウザで開いてください。</value></data>
+  <data name="ja.Titles" xml:space="preserve"><value>月曜日|二度寝|たぶん犬|龍（自称）|締め切り前夜|冬休みの宿題|帰省ラッシュ|言い訳|正月太り|終電|最後の一個|母からの着信|こたつの夢|既読|課長|無題（自信作）</value></data>
+  <data name="ja.Untitled" xml:space="preserve"><value>無題</value></data>
+  <data name="ja.Material" xml:space="preserve"><value>みかんの皮、木のテーブル</value></data>
+  <data name="ja.Made" xml:space="preserve"><value>制作時間 {seconds}秒</value></data>
+  <data name="ja.Share" xml:space="preserve"><value>「{title}」
+みかんの皮、木のテーブル</value></data>
+  <data name="en.PageTitle" xml:space="preserve"><value>Roll a Mandarin, Draw With Its Peel</value></data>
+  <data name="en.PageDescription" xml:space="preserve"><value>Roll a mandarin over the table and its peel stays behind as your drawing. Give it a title and hang it in the museum.</value></data>
+  <data name="en.PictureText" xml:space="preserve"><value>A dog made of mandarin peel on a wooden table</value></data>
+  <data name="en.NameFirst" xml:space="preserve"><value>Roll the mandarin.</value></data>
+  <data name="en.NameSecond" xml:space="preserve"><value>Draw with its peel.</value></data>
+  <data name="en.Peel" xml:space="preserve"><value>Peel</value></data>
+  <data name="en.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="en.Title" xml:space="preserve"><value>Title</value></data>
+  <data name="en.OtherTitle" xml:space="preserve"><value>Another title</value></data>
+  <data name="en.ShareButton" xml:space="preserve"><value>Post on X</value></data>
+  <data name="en.Again" xml:space="preserve"><value>One more</value></data>
+  <data name="en.Save" xml:space="preserve"><value>Save the picture</value></data>
+  <data name="en.SaveByHand" xml:space="preserve"><value>Hold the picture to save it</value></data>
+  <data name="en.NoScript" xml:space="preserve"><value>This game needs JavaScript.</value></data>
+  <data name="en.NoDrawing" xml:space="preserve"><value>This browser can't show the game. Please open it in another one.</value></data>
+  <data name="en.Titles" xml:space="preserve"><value>Monday|Probably a dog|Dragon (allegedly)|The night before the deadline|Homework|Last train|My mother called|Regional manager|Read, 14:32|An excuse|Untitled (my best work)|After Christmas dinner</value></data>
+  <data name="en.Untitled" xml:space="preserve"><value>Untitled</value></data>
+  <data name="en.Material" xml:space="preserve"><value>Mandarin peel on wood</value></data>
+  <data name="en.Made" xml:space="preserve"><value>Made in {seconds} seconds</value></data>
+  <data name="en.Share" xml:space="preserve"><value>“{title}”
+Mandarin peel on wood</value></data>
+</root>

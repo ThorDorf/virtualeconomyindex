@@ -1,4 +1,5 @@
 using System.Buffers.Text;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
@@ -22,11 +23,20 @@ public sealed class NewsletterTokens(IOptions<NewsletterOptions> options)
 
     public static string Hash(string token) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 
-    public string Unsubscribe(string normalizedEmail, NewsletterListName listName)
+    public string Unsubscribe(string normalizedEmail, NewsletterListName listName) => Sign($"{normalizedEmail}:{listName}");
+
+    /// <summary>The token that ends the emails about one watchlist.</summary>
+    public string StopMoveEmails(long listIdentifier) => Sign(string.Create(CultureInfo.InvariantCulture, $"move-emails:{listIdentifier}"));
+
+    public bool IsStopMoveEmails(long listIdentifier, string? token) =>
+        token is { Length: > 0 and <= MaximumTokenLength }
+        && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(token), Encoding.UTF8.GetBytes(StopMoveEmails(listIdentifier)));
+
+    private string Sign(string content)
     {
         var secret = options.Value.UnsubscribeTokenSecret;
         return secret.Length == 0
             ? throw new InvalidOperationException("Newsletter:UnsubscribeTokenSecret is empty.")
-            : Base64Url.EncodeToString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes($"{normalizedEmail}:{listName}")));
+            : Base64Url.EncodeToString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes(content)));
     }
 }

@@ -1,8 +1,8 @@
 ---
-title: "What happens to Path of Exile prices in a new league"
+title: "What happens to PoE prices in a new league?"
 working-title: ""
 slug: "what-happens-to-path-of-exile-prices-in-a-new-league"
-description: "Every new league starts with an empty economy. See why prices swing in the first days, what becomes cheap later and what happens to your items at the end."
+description: "Every Path of Exile league starts with an empty economy. See what a Mirror of Kalandra cost in the first days and what it costs now, and why Chaos Orbs lose value."
 type: article
 status: published
 game: poe
@@ -13,9 +13,9 @@ published: 2026-12-22
 updated: 2026-12-23
 machine-assisted: true
 takeaways:
-  - "Every league has its own economy, so old prices say nothing about the new one."
-  - "If nearly everything rises at once, it is the money that lost value."
-  - "At the end your items move to a permanent league. Nothing is deleted."
+  - "Every league starts from nothing, so the first prices are set by players who own almost nothing."
+  - "The rarest things get dearer for weeks, everyday things get cheaper."
+  - "Count big prices in Divine Orbs, because Chaos Orbs buy less every week."
 related-tools: []
 related-items:
   - divine-orb
@@ -27,38 +27,37 @@ related-terms:
   - divine-orb
   - virtual-economy
 sources:
-  - title: "Path of Exile forum, What happens after a league ends?"
-    url: "https://pathofexile.com/forum/view-thread/2091028"
-  - title: "Path of Exile Wiki on Fandom, League"
-    url: "https://pathofexile.fandom.com/wiki/League"
-  - title: "Grinding Gear Games, API reference, Currency Exchange"
-    url: "https://www.pathofexile.com/developer/docs/reference"
+  - title: "PC Gamer, The rarest item in Path of Exile"
+    url: "https://www.pcgamer.com/games/rpg/path-of-exiles-new-mirage-league-might-be-the-best-chance-youll-ever-get-at-obtaining-the-rarest-item-in-the-game"
+  - title: "Gamesfuze, What has changed for patch 3.19 (August 2022)"
+    url: "https://gamesfuze.com/guides/path-of-exile-whats-changed-for-patch-3-19-everything-you-need-to-know/"
+  - title: "Path of Exile Wiki, Mirror of Kalandra"
+    url: "https://pathofexile.fandom.com/wiki/Mirror_of_Kalandra"
 disclosure: none
 ---
 
-Every [challenge league](/glossary/challenge-league/) starts with an empty economy. Nobody owns anything, so prices form from nothing within hours. This is the Divine Orb since the first full day of the current league, in Chaos Orbs:
+{{then-now:90:mirror-of-kalandra}}
 
-{{chart:item:divine-orb:90-days}}
+This is one league. In the first days nobody owns anything, so nobody can pay much. A few weeks later the rich ones all want the same thing.
 
-And this is a Mirror of Kalandra, which hardly anybody can afford in the first weeks:
+It makes a copy of one item. You can use it once. A PC Gamer writer has played for almost 4,000 hours and never found one.
 
-{{chart:item:mirror-of-kalandra:90-days}}
+## The money melts
 
-## What moves when?
+{{then-now:90:divine-orb}}
 
-| Time | What usually happens |
-|---|---|
-| First days | What everybody needs at once is expensive. Rare items are hardly found yet |
-| First weeks | Players find more every day. Everyday items get cheaper, and [Chaos Orbs](/glossary/chaos-orb/) buy less |
-| Later | The best equipment gets better, so the rarest crafting items stay in demand |
-| The end | Trading becomes quieter. Everything you own moves to a permanent league, normally Standard |
+The Divine Orb did not get better. Players find more Chaos Orbs every day, so each one buys less.
 
-## Did the item get dearer, or the money cheaper?
+Count anything expensive in Divine Orbs. A Mirror costs {{times:mirror-of-kalandra:divine-orb}} of them today.
 
-Compare it with the [Divine Orb](/glossary/divine-orb/). If both went up by the same amount, the item is worth what it was. If nearly everything rises at once, it is the money.
+## They used to be the other way round
 
-## Can you use prices from the last league?
+{{pair:divine-orb:exalted-orb}}
 
-No. The two economies have no connection, and new content changes what people want. That is why our graphs start with the current league.
+For years the Exalted Orb was the valuable one, because the best crafting was paid with it. In August 2022 the developers changed that to Divine Orbs. Whoever had saved the wrong one had bad luck.
 
-In the first days, even a price from this morning can be out of date. See [today's prices](/poe/) before you trade.
+## What to do in the first days
+
+Sell what you find at once. What everybody needs is never dearer than now. Keep nothing "for later", because later there are thousands of them.
+
+[See what moved today](/poe/)

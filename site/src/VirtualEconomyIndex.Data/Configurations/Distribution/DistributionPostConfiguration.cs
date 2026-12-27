@@ -23,6 +23,8 @@ internal sealed class DistributionPostConfiguration : IEntityTypeConfiguration<D
         builder.Property(post => post.ImageFileName).HasMaxLength(200);
         builder.Property(post => post.AlternativeText).HasMaxLength(1000);
         builder.Property(post => post.TargetUrl).HasMaxLength(500);
+        builder.Property(post => post.ReplyText).HasMaxLength(500);
+        builder.Property(post => post.LinkTitle).HasMaxLength(200);
         builder.Property(post => post.RelatedEntityType).HasMaxLength(CatalogueColumnTypes.EnumerationLength);
         builder.Property(post => post.ScheduledAtUtc).HasColumnType(CatalogueColumnTypes.DateTime);
         builder.Property(post => post.State).HasConversion<string>().HasMaxLength(CatalogueColumnTypes.EnumerationLength).IsRequired();

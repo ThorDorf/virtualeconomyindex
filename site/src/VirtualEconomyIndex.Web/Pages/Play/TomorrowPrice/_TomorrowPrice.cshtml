@@ -1,0 +1,27 @@
+@* The question after a daily round. daily-game.js shows it; without the script there is nowhere to keep the guess. *@
+@model VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.DailyRound
+@using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.TomorrowPrices> Text
+@inject IEnumerable<VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.DailyGame> Games
+@if (Model.Question is { } question)
+{
+    var name = HigherOrLowerItemName.Of(question.Item);
+    <section class="price-game__panel price-game__tomorrow" data-tomorrow data-path="@question.PagePath" data-item="@question.Item.VariantIdentifier" data-prices="@question.PriceDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" data-item-tint="@question.Hue" hidden>
+        <h3 class="price-game__ask" data-ask data-more="@Text["SaidMore"]" data-less="@Text["SaidLess"]" tabindex="-1">@Text["Ask"]</h3>
+        <partial name="~/Pages/Play/HigherOrLower/_HigherOrLowerPicture.cshtml" model="question.Picture" />
+        <p class="price-game__name">@name.Title</p>
+        <p class="price-game__kind">@name.Kind</p>
+        <p class="price-game__price@(question.PriceText.Length > HigherOrLowerModel.LongPriceLength ? " price-game__price--long" : null)">@question.PriceText</p>
+        <div class="price-game__answer">
+            <div class="price-game__guess">
+                <button class="price-game__button" type="button" data-says="@HigherOrLowerModel.SaysMore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l7 12H1z" /></svg>@Text["More"]</button>
+                <button class="price-game__button" type="button" data-says="@HigherOrLowerModel.SaysLess"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14L1 2h14z" /></svg>@Text["Less"]</button>
+            </div>
+            @foreach (var game in Games.Where(game => game.Key != Model.Game).OrderBy(game => game.Order))
+            {
+                <a class="price-game__button" href="@game.Path" data-daily-game="@game.Key" hidden>@Text["PlayOther", game.Name]</a>
+            }
+        </div>
+        <p class="price-game__note" data-note data-today="@Text["AnswerToday"]" data-tomorrow="@Text["AnswerTomorrow"]" data-blocked="@Text["Blocked"]">@Text["Saved"]</p>
+    </section>
+}

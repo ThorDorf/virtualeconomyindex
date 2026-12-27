@@ -25,7 +25,9 @@ This index is the cost of eight tier 95 weapons in RuneScape 3, the ones players
 
 ## Formula
 
-`Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date`
+```
+Index(t) = 1,000 × cost of the set at t ÷ cost of the set on the base date
+```
 
 The set holds one of each:
 

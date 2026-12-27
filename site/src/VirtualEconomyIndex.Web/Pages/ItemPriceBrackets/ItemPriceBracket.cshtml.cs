@@ -12,6 +12,7 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemGrid;
 using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -117,6 +118,7 @@ public sealed class ItemPriceBracketModel(
             ActionText: text["StageAction"].Value,
             ActionUrl: Cards[0].Url,
             Trail: Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
+        Metadata.OpenGraph.Card = new PageShareCard(heading, formatter.Priced(Cards));
         return Page();
     }
 

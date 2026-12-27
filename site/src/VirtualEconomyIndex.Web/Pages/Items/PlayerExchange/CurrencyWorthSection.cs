@@ -18,10 +18,10 @@ public sealed class CurrencyWorthSection(
     IDisplayFormatter formatter,
     IStringLocalizer<PlayerExchangeSection> text) : IPageSection<ItemPageContext>
 {
-    /// <summary>A smaller part of a currency than this is told the other way round: how many pieces make one.</summary>
-    private const decimal SmallestAmount = 1m;
 
     private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("en-US");
+
+    private const int MaximumFacts = 4;
 
     public int Order => 551;
 
@@ -51,12 +51,9 @@ public sealed class CurrencyWorthSection(
         var lines = currencies.Select(currency => Line(price / currency.Price.Amount, currency.Name, ladder.Plurals[currency.Name], 2))
             .Append(new PieceReckonerLine(ladder.Plurals.GetValueOrDefault(ladder.Unit, ladder.Unit), price, formatter.FormatPrice(price), null, formatter.PageNumberFormat))
             .ToList();
-        var first = currencies[0];
-        var worth = price / first.Price.Amount;
-        var action = worth >= SmallestAmount
-            ? new ItemFrontAction(text["WorthAction", CurrencyLadderSection.FormatAmount(worth), ladder.Plurals[first.Name]].Value, text["WorthActionNote"].Value, PieceReckonerModel.HeadingIdentifier)
-            : new ItemFrontAction(text["PiecesAction", CurrencyLadderSection.FormatAmount(1m / worth), first.Name].Value, text["PiecesActionNote"].Value, PieceReckonerModel.HeadingIdentifier);
-        return new PieceReckonerModel(text["WorthHeading"].Value, options.Value.MaximumPieces, null, lines, [action]);
+        // The last line is the large price again.
+        var facts = lines.SkipLast(1).Take(MaximumFacts).Select(line => new ItemFrontFact(line.Label, line.Text)).ToList();
+        return new PieceReckonerModel(text["WorthHeading"].Value, options.Value.MaximumPieces, null, lines, facts);
     }
 
     private static PieceReckonerLine Line(decimal amount, string name, string plural, int decimals) =>

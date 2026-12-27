@@ -177,3 +177,13 @@
     white-space: nowrap;
   }
 }
+
+/* A price of billions gets as large as the tile allows, never cut at its edge. */
+.item-graph-tile:has(.item-graph-tile__price--long) {
+  container-type: inline-size;
+}
+
+.item-graph-tile .item-graph-tile__price.item-graph-tile__price--long {
+  font-size: min(var(--text-heading-3), 10cqi);
+  white-space: nowrap;
+}

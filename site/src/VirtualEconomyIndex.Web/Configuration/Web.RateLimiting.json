@@ -7,6 +7,7 @@
     "MagicLinkNetwork": { "PermitLimit": 12, "WindowSeconds": 86400 },
     "AccountWrite": { "PermitLimit": 60, "WindowSeconds": 60 },
     "InventoryLookup": { "PermitLimit": 5, "WindowSeconds": 3600 },
+    "InventoryText": { "PermitLimit": 20, "WindowSeconds": 3600 },
     "NewsletterSignUp": { "PermitLimit": 5, "WindowSeconds": 3600 },
     "ShareCard": { "PermitLimit": 30, "WindowSeconds": 60 }
   }

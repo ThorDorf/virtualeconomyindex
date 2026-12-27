@@ -31,4 +31,7 @@ public sealed class SecurityHeadersOptions
 
     /// <summary>The <c>Security:ContentSecurityPolicy</c> section.</summary>
     public ContentSecurityPolicySourcesOptions ContentSecurityPolicy { get; } = new();
+
+    /// <summary>The <c>Security:Frames</c> section.</summary>
+    public FrameOptions Frames { get; } = new();
 }

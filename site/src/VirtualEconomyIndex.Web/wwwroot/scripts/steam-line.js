@@ -1,8 +1,8 @@
-/* size-budget-bytes: 1536 */
+/* size-budget-bytes: 1664 */
 // The place in the line, kept up to date. A longer wait is spent with a round of Higher or lower on the same page, and the
 // picture comes by itself. Links of the game open beside this page, so that nobody loses the place.
 const line = document.querySelector('[data-enhance="steam-line"]');
-const { placeUrl, resultUrl, askSeconds, gameFromSeconds, gameUrl, next, nth, soon, minute, minutes } = line.dataset;
+const { placeUrl, resultUrl, askSeconds, gameFromSeconds, gameUrl, ownFromSeconds, next, nth, soon, minute, minutes } = line.dataset;
 const stage = document.querySelector("[data-game]");
 let isGameAsked = false;
 
@@ -37,6 +37,7 @@ const ask = async () => {
     }
     line.querySelector("[data-place]").textContent = place === 1 ? next : nth.replace("{0}", place);
     line.querySelector("[data-wait]").textContent = seconds < 45 ? soon : seconds < 90 ? minute : minutes.replace("{0}", Math.ceil(seconds / 60));
+    line.querySelector("[data-own]").hidden = seconds < Number(ownFromSeconds);
     if (seconds < Number(gameFromSeconds)) {
       pause = 1;
     } else if (!isGameAsked) {

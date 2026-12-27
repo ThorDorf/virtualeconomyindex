@@ -70,6 +70,7 @@ internal sealed class HighAlchemyQuery(VirtualEconomyIndexDbContext context, ICa
                 volumes.TryGetValue(entry.Row.VariantIdentifier, out var volume) ? volume : null)
             {
                 ImageSourceUrl = entry.Row.ImageSourceUrl,
+                IsMembersOnly = entry.Attributes.IsMembersOnly,
             })
             .OrderByDescending(item => item.ProfitPerCast)
             .ThenBy(item => item.Name, StringComparer.Ordinal)

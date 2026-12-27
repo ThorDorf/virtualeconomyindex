@@ -4,7 +4,10 @@ using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Worker.Distribution.PriceNews;
 
-/// <summary>Plans the first idea of the list that is true now and was not posted lately; spread over the day.</summary>
+/// <summary>
+/// Plans the first idea of the list that is true now and was not posted lately; spread over the day. An idea of another form and
+/// another game than the last post goes first, so that no two posts in a row look alike.
+/// </summary>
 public sealed class PriceNewsPostJob(
     PriceIdeaWriter writer,
     IDistributionPostPlanner planner,
@@ -35,8 +38,12 @@ public sealed class PriceNewsPostJob(
             return JobStepResult.Completed(0, 0, "not time for the next one yet");
         }
 
-        var recent = IdeasOf(await store.GetKeysSinceAsync(now.AddDays(-options.Value.DaysBetweenRepeats), cancellationToken).ConfigureAwait(false));
-        foreach (var idea in options.Value.Ideas.Where(idea => (idea.Until ?? DateOnly.MaxValue) >= DateOnly.FromDateTime(now) && !recent.Contains(PriceIdeaWriter.KeyOf(idea))))
+        var keys = await store.GetKeysSinceAsync(now.AddDays(-options.Value.DaysBetweenRepeats), cancellationToken).ConfigureAwait(false);
+        var recent = IdeasOf(keys);
+        var last = options.Value.Ideas.LastOrDefault(idea => keys.Count > 0 && IdeasOf([keys[^1]]).Contains(PriceIdeaWriter.KeyOf(idea)));
+        foreach (var idea in options.Value.Ideas
+            .Where(idea => (idea.Until ?? DateOnly.MaxValue) >= DateOnly.FromDateTime(now) && !recent.Contains(PriceIdeaWriter.KeyOf(idea)))
+            .OrderBy(idea => LikenessOf(idea, last)))
         {
             if (await writer.WriteAsync(idea, cancellationToken).ConfigureAwait(false) is { } content)
             {
@@ -48,6 +55,10 @@ public sealed class PriceNewsPostJob(
 
         return JobStepResult.Completed(0, 0, "no idea is true now");
     }
+
+    /// <summary>0 for another form and another game, 1 for the same game, 2 for the same form, 3 for both.</summary>
+    private static int LikenessOf(PriceIdeaOptions idea, PriceIdeaOptions? last) =>
+        (idea.Kind == last?.Kind ? 2 : 0) + (idea.First.Game == last?.First.Game ? 1 : 0);
 
     /// <summary>The keys without the day, the channel and the language.</summary>
     private static HashSet<string> IdeasOf(IReadOnlyList<string> keys) =>

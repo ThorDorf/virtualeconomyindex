@@ -19,4 +19,9 @@ public sealed class GamePicture
     /// <summary>The hue step of the design system.</summary>
     [Range(0, ItemTintColour.HueCount - 1)]
     public int Tint { get; set; }
+
+    /// <summary>The hue, in steps of ten degrees, of the light behind the items of the game: chosen so that its best known item stands out.</summary>
+    [Range(0, 350)]
+    [RegularExpression("^[0-9]*0$")]
+    public int? LightHue { get; set; }
 }

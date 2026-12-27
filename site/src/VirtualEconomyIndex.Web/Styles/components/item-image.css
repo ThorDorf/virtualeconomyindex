@@ -75,9 +75,3 @@ picture.item-image > img {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 488 680'%3E%3Crect width='488' height='680' rx='32'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* The game in the bar below the header; it stands here because the styles of the layout come before those of the parts. */
-.game-row .game-row__name .item-image {
-  width: 40px;
-  height: 30px;
-  background: transparent;
-}

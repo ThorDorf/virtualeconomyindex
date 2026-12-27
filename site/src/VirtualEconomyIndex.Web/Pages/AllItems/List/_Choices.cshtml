@@ -1,0 +1,14 @@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.AllItems.List.AllItemsChoice>
+<ul>
+  @foreach (var choice in Model)
+  {
+    <li>@if (choice.IsEmpty)
+    {
+      <span><span>@choice.Text</span> <span class="numeric">@choice.CountText</span></span>
+    }
+    else
+    {
+      <a href="@choice.Url" rel="nofollow" aria-current="@(choice.IsCurrent ? "true" : null)"><span>@choice.Text</span> <span class="numeric">@choice.CountText</span></a>
+    }</li>
+  }
+</ul>

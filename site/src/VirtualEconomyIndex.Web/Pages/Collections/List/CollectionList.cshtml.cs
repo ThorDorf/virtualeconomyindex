@@ -105,6 +105,7 @@ public sealed class CollectionListModel(
             collection.DearestItemImageSourceUrl ?? collection.ImageSourceUrl,
             collection.TotalValue,
             Note: BuildNote(collection))).ToList();
+        Metadata.OpenGraph.Card = new PageShareCard(Heading, Cards.Select(card => new PageShareCardTile(card.ImageKey)));
         return Page();
     }
 

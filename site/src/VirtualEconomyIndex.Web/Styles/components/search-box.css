@@ -76,18 +76,32 @@
   outline-offset: 2px;
 }
 
-/* In the header the field is a pill. */
+/* In the header it is one large line, with what it finds below it. */
 .site-header .search-box {
-  border-radius: var(--radius-full);
-}
+  max-width: 880px;
+  height: auto;
+  margin-inline: auto;
+  background: transparent;
 
-.site-header .search-box input[type="search"] {
-  padding-inline-start: calc(var(--spacing) * 4);
-  border-radius: var(--radius-full);
-}
+  & input[type="search"] {
+    height: 72px;
+    padding: 0 0 0 44px;
+    border-block-end: var(--border-width) solid var(--color-border);
+    border-radius: 0;
+    font-size: clamp(1.4375rem, 2.2vw, 1.875rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    outline: 0;
+  }
 
-@media (width >= 64rem) {
-  .site-header .search-box input[type="search"] {
-    font-size: var(--text-data);
+  & button[type="submit"] {
+    inset-block-start: 16px;
+    inset-inline: -8px auto;
+    color: inherit;
+  }
+
+  & button .icon {
+    width: 26px;
+    height: 26px;
   }
 }

@@ -1572,6 +1572,14 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("is_default");
 
+                    b.Property<DateTime?>("LastMoveEmailAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("last_move_email_at_utc");
+
+                    b.Property<DateTime?>("MoveEmailsSinceUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("move_emails_since_utc");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -2502,6 +2510,53 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("rarities", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Catalogue.TradingCardSet", b =>
+                {
+                    b.Property<int>("CategoryIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("category_identifier");
+
+                    b.Property<int>("CardCount")
+                        .HasColumnType("int")
+                        .HasColumnName("card_count");
+
+                    b.Property<string>("Cards")
+                        .IsRequired()
+                        .IsUnicode(true)
+                        .HasColumnType("json")
+                        .HasColumnName("cards");
+
+                    b.Property<decimal>("EveryVersionPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("every_version_price");
+
+                    b.Property<DateTime>("PricedAtUtc")
+                        .HasColumnType("datetime")
+                        .HasColumnName("priced_at_utc");
+
+                    b.Property<DateTime>("ReleasedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("released_on");
+
+                    b.Property<int>("TopProductIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("top_product_identifier");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("total_price");
+
+                    b.Property<int>("VersionCount")
+                        .HasColumnType("int")
+                        .HasColumnName("version_count");
+
+                    b.HasKey("CategoryIdentifier");
+
+                    b.ToTable("trading_card_sets", (string)null);
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.BotChannelSubscription", b =>
                 {
                     b.Property<long>("Identifier")
@@ -2745,6 +2800,12 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnType("varchar(500)")
                         .HasColumnName("last_error");
 
+                    b.Property<string>("LinkTitle")
+                        .HasMaxLength(200)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("link_title");
+
                     b.Property<string>("PostType")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -2761,6 +2822,12 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .IsUnicode(true)
                         .HasColumnType("varchar(32)")
                         .HasColumnName("related_entity_type");
+
+                    b.Property<string>("ReplyText")
+                        .HasMaxLength(500)
+                        .IsUnicode(true)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("reply_text");
 
                     b.Property<DateTime>("ScheduledAtUtc")
                         .HasColumnType("datetime")
@@ -2990,9 +3057,9 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasColumnName("visit_date");
 
                     b.Property<string>("SourceKey")
-                        .HasMaxLength(32)
+                        .HasMaxLength(255)
                         .IsUnicode(true)
-                        .HasColumnType("varchar(32)")
+                        .HasColumnType("varchar(255)")
                         .HasColumnName("source_key")
                         .UseCollation("utf8mb4_0900_bin");
 
@@ -4072,6 +4139,12 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)")
                         .HasColumnName("highest_price");
+
+                    b.Property<bool>("IsFromSales")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_from_sales");
 
                     b.Property<sbyte?>("LiquidityScore")
                         .HasColumnType("tinyint")
@@ -5563,6 +5636,44 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.ToTable("this_or_that_pairs", (string)null);
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.TradeOfferItem", b =>
+                {
+                    b.Property<int>("RoundIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("round_identifier");
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint")
+                        .HasColumnName("position");
+
+                    b.Property<bool>("IsReceived")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_received");
+
+                    b.Property<short>("Slot")
+                        .HasColumnType("smallint")
+                        .HasColumnName("slot");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)")
+                        .HasColumnName("price");
+
+                    b.Property<int>("VariantIdentifier")
+                        .HasColumnType("int")
+                        .HasColumnName("variant_identifier");
+
+                    b.Property<int>("VoteCount")
+                        .HasColumnType("int")
+                        .HasColumnName("vote_count");
+
+                    b.HasKey("RoundIdentifier", "Position", "IsReceived", "Slot");
+
+                    b.HasIndex("VariantIdentifier");
+
+                    b.ToTable("trade_offer_items", (string)null);
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.UrlRedirect", b =>
                 {
                     b.Property<int>("Identifier")
@@ -6405,6 +6516,15 @@ namespace VirtualEconomyIndex.Data.Migrations
                         .HasConstraintName("fk_rarities_game_identifier");
                 });
 
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Catalogue.TradingCardSet", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemCategory", null)
+                        .WithOne()
+                        .HasForeignKey("VirtualEconomyIndex.Domain.Catalogue.TradingCardSet", "CategoryIdentifier")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("VirtualEconomyIndex.Domain.Distribution.BotWatch", b =>
                 {
                     b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
@@ -6665,6 +6785,15 @@ namespace VirtualEconomyIndex.Data.Migrations
                     b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
                         .WithMany()
                         .HasForeignKey("SecondVariantIdentifier")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("VirtualEconomyIndex.Domain.Site.TradeOfferItem", b =>
+                {
+                    b.HasOne("VirtualEconomyIndex.Domain.Catalogue.ItemVariant", null)
+                        .WithMany()
+                        .HasForeignKey("VariantIdentifier")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

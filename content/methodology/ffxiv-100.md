@@ -32,7 +32,9 @@ The last daily close is {{index-value:ffxiv-100}}, and the base date is {{index-
 
 Between two rebalances the value of the index is:
 
-`Index(t) = Index(r) × Σ w_i × ( P_i(t) ÷ P_i(r) )`
+```
+Index(t) = Index(r) × Σ w_i × ( P_i(t) ÷ P_i(r) )
+```
 
 - `Index(t)` is the value of the index at time t.
 - `r` is the last rebalance.
@@ -54,7 +56,7 @@ The formula and the daily close are those of the [index rules](/methodology/inde
 
 ## Inputs and sources
 
-Prices and sales come from [Universalis](https://universalis.app/), to which players send what they see on the market board. The reference price is the median of the lowest offers in the data centers Aether, Light, Mana and Materia. How we read them is described in [How we measure Final Fantasy XIV prices](/learn/how-we-measure-final-fantasy-xiv-prices/).
+Prices and sales come from [Universalis](https://universalis.app/), to which players send what they see on the market board. The reference price is the middle of what players lately paid in the data centers Aether, Light, Mana and Materia. How we read them is described in [How we measure Final Fantasy XIV prices](/learn/how-we-measure-final-fantasy-xiv-prices/).
 
 Values before the base date are calculated from past sales in the data center Light, with the constituents and weights of the first selection. Because the items were chosen afterwards, those values describe today's leading items and not the market as it was seen at the time.
 

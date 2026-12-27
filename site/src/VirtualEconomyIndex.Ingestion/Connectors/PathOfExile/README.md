@@ -9,7 +9,7 @@
 
 ## Behaviour
 
-- One request is one full hour of trades, for all leagues. The connector keeps the last 24 hours in memory and requests only what is missing, at most 6 hours per poll, so after a start the window is complete after four polls. Until then there are prices but no 24-hour volume.
+- One request is one full hour of trades, for all leagues. The connector keeps the last 24 hours in memory and requests only what is missing, at most `MaximumHoursPerPoll` hours per poll, so after a start the window is complete after a few polls (two for Path of Exile 2). Until then there are prices but no 24-hour volume.
 - The price of an item is what was paid on average, weighted by amount, in the last hour with trades. Trades for Divine Orbs count at that hour's price of a Divine Orb. Prices are in Chaos Orbs (`POECHAOS`) and never converted (decision URL-3).
 - The Chaos Orb itself is the unit and has no price.
 - `PathOfExileCatalogueImportJob` takes names and categories from `CatalogueImport:PathOfExile:Items` (`Ingestion.Game.PathOfExile.json`), because the source has none. An item that is not listed is counted as unmatched and appears in the log.

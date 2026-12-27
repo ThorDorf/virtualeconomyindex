@@ -15,6 +15,8 @@ const run = () => {
         }
         await navigator.clipboard.writeText(address());
       } catch {
+        // The frame of another site allows neither: the page itself opens, where the button works.
+        if (self !== top) open(location.href);
         return;
       }
       button.textContent = button.dataset.copiedText;

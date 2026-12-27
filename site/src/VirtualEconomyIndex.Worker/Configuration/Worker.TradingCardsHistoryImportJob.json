@@ -27,6 +27,15 @@
           "CardsWithFullHistory": 2543,
           "LaterCardsMaximumDays": 90
         },
+        "pokemon-boxes": {
+          "GameSlug": "pokemon",
+          "SealedKinds": [ "Booster Boxes", "Elite Trainer Boxes", "Booster Bundles" ],
+          "ConnectorName": "TcgCsv",
+          "MarketplaceSlug": "tcgplayer",
+          "CatalogueJobName": "PokemonCardsCatalogueImportJob",
+          "ProgressName": "PokemonBoxesYearOfHistoryImportProgress",
+          "MinimumCards": 200
+        },
         "yu-gi-oh": {
           "ConnectorName": "TcgCsvYuGiOh",
           "MarketplaceSlug": "tcgplayer-yu-gi-oh",

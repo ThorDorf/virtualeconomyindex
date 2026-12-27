@@ -6,7 +6,7 @@ public static class WarframeCategories
 {
     private const string PrimeSets = "Prime sets";
     private const string PrimeParts = "Prime parts";
-    private const string Arcanes = "Arcanes";
+    public const string Arcanes = "Arcanes";
     private const string Mods = "Mods";
     private const string OtherSets = "Other sets";
     private const string Other = "Weapons and other items";

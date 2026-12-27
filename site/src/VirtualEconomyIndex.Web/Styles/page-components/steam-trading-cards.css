@@ -1,0 +1,179 @@
+/* SteamTradingCards: the real cards of a seasonal sale on one flat colour, then what a full set cost in every sale. */
+
+.steam-cards {
+  position: relative;
+  isolation: isolate;
+  padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 8);
+}
+
+/* The ground reaches the edges of the window whatever the width of the column; the body clips it. */
+.steam-cards::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  z-index: -1;
+  background: var(--color-tint-stage);
+  content: "";
+}
+
+.steam-cards .breadcrumb {
+  margin: 0;
+}
+
+.steam-cards__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 10);
+  margin-block: calc(var(--spacing) * 5) calc(var(--spacing) * 7);
+}
+
+.steam-cards h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.02;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.steam-cards h1 small {
+  display: block;
+  margin-block-start: calc(var(--spacing) * 2);
+  font-size: var(--text-heading-4);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.steam-cards__set {
+  margin: 0;
+}
+
+.steam-cards__set strong {
+  display: block;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.steam-cards__cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steam-cards__cards li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc((100% - (var(--spacing) * 6)) / 3);
+  text-align: center;
+}
+
+.steam-cards__picture {
+  width: 100%;
+  height: auto;
+  margin-block-end: calc(var(--spacing) * 2);
+  aspect-ratio: 225 / 261;
+  object-fit: contain;
+}
+
+.steam-cards__cards :is(a, span) {
+  color: inherit;
+  font-size: var(--text-data);
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+/* The whole card leads to its market page. */
+.steam-cards__cards a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+/* Prices of a row stand on one line, also under a name of two lines. */
+.steam-cards__cards strong {
+  margin-block-start: auto;
+  font-size: var(--text-heading-3);
+  font-weight: 650;
+}
+
+.steam-cards__cards small {
+  font-size: var(--text-label);
+}
+
+.steam-cards__source {
+  margin: calc(var(--spacing) * 7) 0 0;
+  font-size: var(--text-label);
+}
+
+.steam-sales {
+  margin-block-start: 0;
+}
+
+.steam-sales tbody small {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  font-weight: 500;
+}
+
+.steam-questions dl {
+  display: grid;
+  gap: calc(var(--spacing) * 7) calc(var(--spacing) * 12);
+  margin: 0;
+}
+
+.steam-questions dt {
+  font-size: var(--text-heading-4);
+  font-weight: 650;
+}
+
+.steam-questions dd {
+  margin: calc(var(--spacing) * 1) 0 0;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .steam-cards__picture {
+    transition: transform 160ms var(--ease-standard);
+  }
+
+  .steam-cards__cards li:has(a:hover) .steam-cards__picture {
+    transform: translateY(-4px);
+  }
+}
+
+@media (width >= 48rem) {
+  .steam-cards__cards {
+    gap: calc(var(--spacing) * 6) calc(var(--spacing) * 6);
+  }
+
+  .steam-cards__cards li {
+    width: 10.5rem;
+  }
+
+  /* Five beside each other, so that ten cards are two full rows. */
+  .steam-cards__cards {
+    max-width: 62rem;
+    margin-inline: auto;
+  }
+
+  .exchange-board.steam-sales tbody td:nth-child(2) {
+    width: 18rem;
+  }
+
+  .steam-sales__label {
+    display: none;
+  }
+
+  .steam-questions dl {
+    grid-template-columns: 1fr 1fr;
+  }
+}

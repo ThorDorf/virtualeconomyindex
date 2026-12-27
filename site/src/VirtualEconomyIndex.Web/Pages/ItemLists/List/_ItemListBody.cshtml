@@ -10,6 +10,7 @@
 @using VirtualEconomyIndex.Web.Pages.Items.Item
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ItemListText> Text
 @inject IDisplayFormatter Formatter
+@inject VirtualEconomyIndex.Web.Features.Affiliates.EbaySearch.EbaySearchLinkBuilder EbayLinks
 @{
   var request = Model.Request;
   var rows = new List<DataTableRow>();
@@ -29,6 +30,7 @@
         observedAt = item.ReferencePrice is null ? (DateTimeOffset?)null : new DateTimeOffset(item.ReferencePrice.ObservedAtUtc),
         source = item.ReferencePrice is null ? null : Text["PriceSource"].Value,
       }),
+      ["second-price"] = Model.SecondPriceOf(item) is { } secondPrice ? new StringHtmlContent(secondPrice) : Formatter.MissingValueHtml(),
       ["change-24-hours"] = await Html.PartialAsync("_ItemListChangeCell", item.ChangePercent24Hours),
       ["change-7-days"] = await Html.PartialAsync("_ItemListChangeCell", item.ChangePercent7Days),
       ["change-30-days"] = await Html.PartialAsync("_ItemListChangeCell", item.ChangePercent30Days),
@@ -40,7 +42,27 @@
     rows.Add(new DataTableRow(cells));
   }
 }
-<vc:stage content="@Model.Stage" />
+@{
+  // A list of cards or boxes sold on eBay has that as its one button; its first item is one tap away in the picture.
+  var stage = Model.Stage;
+  if (Model.SetName is { } soldName && EbayLinks.IsSoldThere(Model.GameSlug))
+  {
+    stage = stage with
+    {
+      ActionText = null,
+      ActionUrl = null,
+      Extra = await Component.InvokeAsync("EbayListLink", new { gameSlug = Model.GameSlug, categoryPath = Model.CategoryPath, name = soldName }),
+    };
+  }
+}
+@if (Model.Exchange is not null)
+{
+  <partial name="~/Pages/Games/CurrencyExchange/_CurrencyExchange.cshtml" model="Model.Exchange" />
+}
+else
+{
+  <vc:stage content="@stage" />
+}
 @if (Model.ColourWall is not null)
 {
   <vc:colour-wall content="@Model.ColourWall" />
@@ -69,7 +91,7 @@
       }
       @foreach (var card in Model.GraphTiles.Count > 0 ? [] : Model.Cards)
       {
-        <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" grade="@card.Grade" /></li>
+        <li><vc:item-card name="@card.Name" url="@card.Url" image-key="@card.ImageKey" price="@card.Price" change-percent="@card.ChangePercent" change-window="@card.ChangeWindow" grade="@card.Grade" note="@card.Note" /></li>
       }
     </ul>
     }

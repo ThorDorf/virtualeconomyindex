@@ -3,6 +3,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Newsletter;
+using VirtualEconomyIndex.Web.Features.Accounts.Scene;
 
 namespace VirtualEconomyIndex.Web.Pages.Account.Newsletter;
 
@@ -11,9 +12,12 @@ namespace VirtualEconomyIndex.Web.Pages.Account.Newsletter;
 /// programs open links by themselves; its button puts the address on the list.
 /// </summary>
 [AccountPage(AllowsSignedOut = true, NeedsNewsletter = true)]
-public sealed class ConfirmModel(INewsletterService newsletterService, IOptions<NewsletterOptions> options, IStringLocalizer<ConfirmModel> text) : AccountPageModel
+public sealed class ConfirmModel(INewsletterService newsletterService, WeeklyEmailContentReader contentReader, AccountSceneBuilder sceneBuilder, IOptions<NewsletterOptions> options, IStringLocalizer<ConfirmModel> text) : AccountPageModel
 {
     public bool IsValid { get; private set; }
+
+    /// <summary>The move that the email would open with today, or null.</summary>
+    public AccountScene? Scene { get; private set; }
 
     public bool IsDone { get; private set; }
 
@@ -29,12 +33,15 @@ public sealed class ConfirmModel(INewsletterService newsletterService, IOptions<
     public async Task OnGetAsync([FromQuery(Name = NewsletterService.TokenParameter)] string? token, CancellationToken cancellationToken)
     {
         IsValid = await newsletterService.CanConfirmAsync(token, cancellationToken);
+        Scene = await sceneBuilder.ForMoveAsync((await contentReader.ReadAsync(cancellationToken))?.Lead, cancellationToken);
         FormAddress = PagePath + QueryString.Create(NewsletterService.TokenParameter, token ?? string.Empty);
+        Scene = await sceneBuilder.ForMoveAsync((await contentReader.ReadAsync(cancellationToken))?.Lead, cancellationToken);
     }
 
     public async Task<IActionResult> OnPostAsync([FromQuery(Name = NewsletterService.TokenParameter)] string? token, CancellationToken cancellationToken)
     {
         IsDone = await newsletterService.ConfirmAsync(token, cancellationToken);
+        Scene = await sceneBuilder.ForMoveAsync((await contentReader.ReadAsync(cancellationToken))?.Lead, cancellationToken);
         return Page();
     }
 }

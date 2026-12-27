@@ -52,6 +52,16 @@
   color: var(--color-ink-secondary);
 }
 
+.currency-ladder__exchange {
+  order: 3;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+
 .currency-ladder__rungs {
   order: 2;
   margin: 0;

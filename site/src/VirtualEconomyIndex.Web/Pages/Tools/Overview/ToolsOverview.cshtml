@@ -1,21 +1,70 @@
 @page "/tools/"
 @model VirtualEconomyIndex.Web.Pages.Tools.Overview.ToolsOverviewModel
-<div class="page-opening"><h1>@Model.Heading</h1></div>
-<partial name="~/Pages/Play/MySteamItems/_MySteamItemsInvite.cshtml" />
-@foreach (var shared in Model.InEveryGame)
-{
-  <section class="page-section" aria-labelledby="tool-@shared.ToolSlug">
-    <h2 id="tool-@shared.ToolSlug">@shared.Title</h2>
-    <partial name="~/Components/GamesMenu/_GameRow.cshtml" model="shared.Games" />
+@using VirtualEconomyIndex.Web.Components.GamesMenu
+@using VirtualEconomyIndex.Web.Pages.Play.MySteamItems
+@inject Microsoft.Extensions.Options.IOptions<MySteamItemsOptions> SteamItems
+@inject Microsoft.Extensions.Localization.IStringLocalizer<MySteamItemsModel> SteamItemsText
+<require-style name="markets" />
+<require-style name="overview" />
+<div class="markets" data-light="@GameFace.NeutralLightHue">
+  <section class="markets__lead tools-lead">
+    <div>
+      <h1>@Model.Heading</h1>
+      @if (SteamItems.Value.IsListed)
+      {
+        <p class="markets__note markets__note--stage">@SteamItemsText["InviteLead"]</p>
+        <p class="markets__buy"><a href="@MySteamItemsPaths.Page">@SteamItemsText["Submit"]</a></p>
+      }
+    </div>
+    @if (SteamItems.Value.IsListed)
+    {
+      <a class="markets__item" href="@MySteamItemsPaths.Page" aria-label="@SteamItemsText["Heading"]"><img class="overview-poster" src="@MySteamItemsPaths.ExamplePicture" width="@MySteamItemsPicture.Width" height="@MySteamItemsPicture.Height" alt="" /></a>
+    }
   </section>
-}
-@foreach (var game in Model.OfOneGame)
-{
-  <section class="page-section" aria-labelledby="tools-@game.Slug">
-    <h2 id="tools-@game.Slug">@game.Name</h2>
-    <partial name="~/Pages/Tools/Shared/_ToolCards.cshtml" model="game.Cards" />
-  </section>
-}
-<div class="page-section">
-  <partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
+  @if (Model.InEveryGame.Count > 0)
+  {
+    <div class="markets__body">
+      @foreach (var shared in Model.InEveryGame)
+      {
+        <section aria-labelledby="tool-@shared.ToolSlug">
+          <h2 id="tool-@shared.ToolSlug">@shared.Title</h2>
+          <partial name="/Components/GamesMenu/_GamesOnStage.cshtml" model="(shared.Title, shared.Games)" />
+        </section>
+      }
+    </div>
+  }
+  @foreach (var game in Model.OfOneGame)
+  {
+    <section class="overview-band" data-light="@game.LightHue" aria-labelledby="tools-@game.Slug">
+      <h2 id="tools-@game.Slug">@game.Name</h2>
+      <ul class="overview-cards">
+        @foreach (var (index, card) in game.Cards.Index())
+        {
+          <li>
+            <a class="overview-card" data-light="@game.CardLights[index]" href="@card.Url">
+              @if (card.ImageKey is not null)
+              {
+                <item-image image-key="@card.ImageKey" alt="" size="256" />
+              }
+              <span class="overview-card__words">
+                <h3>@card.Title</h3>
+                @if (card.Highlight is { } highlight)
+                {
+                  <small>@highlight.Label</small>
+                  <strong class="numeric">@highlight.Value</strong>
+                }
+                else
+                {
+                  <small>@card.Summary</small>
+                }
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  <div class="markets__body markets__body--after-band">
+    <partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
+  </div>
 </div>

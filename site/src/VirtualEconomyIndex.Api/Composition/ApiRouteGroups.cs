@@ -29,6 +29,15 @@ public static partial class ApiRouteGroups
         var logger = endpoints.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(ApiRouteGroups).FullName!);
         group = endpoints.MapGroup(VersionOnePrefix);
         group.RequireRateLimiting(ApiRateLimiterPolicy.Name);
+        // Link checkers and monitors ask with HEAD, which MapGet alone does not answer.
+        ((IEndpointConventionBuilder)group).Add(endpoint =>
+        {
+            foreach (var methods in endpoint.Metadata.OfType<HttpMethodMetadata>().ToList())
+            {
+                endpoint.Metadata.Remove(methods);
+                endpoint.Metadata.Add(new HttpMethodMetadata([.. methods.HttpMethods, HttpMethods.Head]));
+            }
+        });
         group.AddEndpointFilter(async (context, next) =>
         {
             // Any site may read the figures from its own pages; nothing here depends on who asks.

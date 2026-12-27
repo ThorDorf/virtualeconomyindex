@@ -1,0 +1,9 @@
+@* What the front page shows of the starred items. daily-game.js puts it there. *@
+@model VirtualEconomyIndex.Web.Pages.Account.Watchlist.SinceLastVisitView
+<h3><a href="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.PagePath">@Model.Heading</a></h3>
+<ul>
+    @foreach (var item in Model.Items)
+    {
+        <li><a href="@item.Path" title="@item.Name"><span data-item-tint="@VirtualEconomyIndex.Web.Components.ItemTint.ItemTintColour.AttributeValue(item.Tint)"><item-image image-key="@item.ImageKey" alt="@item.Name" size="128" /></span><span class="numeric">@item.ValueText</span></a></li>
+    }
+</ul>

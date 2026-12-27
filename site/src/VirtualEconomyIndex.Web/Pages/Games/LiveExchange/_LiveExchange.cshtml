@@ -1,0 +1,10 @@
+@model VirtualEconomyIndex.Web.Pages.Games.LiveExchange.LiveExchangeSale
+@using VirtualEconomyIndex.Web.Pages.Games.LiveExchange
+@inject Microsoft.Extensions.Localization.IStringLocalizer<LiveExchangeModel> Text
+@inject Microsoft.Extensions.Options.IOptions<LiveExchangeOptions> Options
+<require-style name="live-exchange" />
+<a class="page-section live-band" href="@LiveExchangePaths.Of(Options.Value.GameSlug)" data-item-tint="@Options.Value.Tint">
+  <item-image image-key="@Model.ImageSourceUrl" alt="" size="256" />
+  <span class="live-band__text"><span>@Text["JustSold", Model.Name]</span> <strong class="numeric">@LiveExchangeModel.NumberOf(Model.Price)</strong></span>
+  <span class="live-band__action">@Text["Watch"]</span>
+</a>

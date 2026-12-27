@@ -13,8 +13,8 @@ internal sealed partial class VisitCounterWriter(
     MySqlDataSource dataSource,
     ILogger<VisitCounterWriter> logger) : IVisitCounterWriter
 {
-    /// <summary>The longest source key; the column is <c>VARCHAR(32)</c>.</summary>
-    internal const int SourceKeyMaximumLength = 32;
+    /// <summary>The longest source key; the column is <c>VARCHAR(255)</c>.</summary>
+    internal const int SourceKeyMaximumLength = 255;
 
     internal const string Statement = """
         INSERT INTO visit_counters (visit_date, source_key, visit_count)

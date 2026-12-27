@@ -27,9 +27,9 @@ A data center is a group of Worlds in Final Fantasy XIV whose players can visit 
 
 ## Explanation
 
-The Worlds of the game are divided into data centers, and those belong to regions: North America, Europe, Japan and Oceania. Within one data center it takes a moment to visit another World. Travelling to another data center is possible too, normally only within the same region.
+The Worlds of the game are divided into data centers, and those belong to regions: North America, Europe, Japan and Oceania. Within one data center it takes a moment to visit another World. Travelling to another data center is possible too, normally only within the same region. Since 1 December 2026 players from North America and Europe can also visit each other, as a trial.
 
-For prices this matters more than the World itself. Because a buyer can reach every World of the data center, a price that is too high on one World sends buyers to the next. Large differences inside a data center tend to shrink. Between regions almost nobody can shop, so prices there can stay apart for a long time.
+For prices this matters more than the World itself. Because a buyer can reach every World of the data center, a price that is too high on one World sends buyers to the next. Large differences inside a data center tend to shrink. Few players shop in another region, so prices there can stay apart for a long time.
 
 This site treats each data center as one marketplace and shows the lowest price that can be found on any of its Worlds.
 

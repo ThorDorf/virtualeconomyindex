@@ -1,0 +1,1070 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Virtual Economy Index",
+    "version": "1",
+    "description": "Item prices, daily closes and price indexes for Counter-Strike 2, Rust, Dota 2 and Team Fortress 2. Free; most addresses need no key.",
+    "termsOfService": "https://virtualeconomyindex.com/legal/terms/",
+    "contact": {
+      "url": "https://virtualeconomyindex.com/contact/"
+    }
+  },
+  "externalDocs": {
+    "url": "https://virtualeconomyindex.com/api/docs/"
+  },
+  "servers": [
+    {
+      "url": "https://virtualeconomyindex.com/api/v1"
+    }
+  ],
+  "paths": {
+    "/games": {
+      "get": {
+        "operationId": "getGames",
+        "summary": "The games with item prices",
+        "parameters": [],
+        "security": [
+          {},
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Game"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/games/{game}/prices": {
+      "get": {
+        "operationId": "getPrices",
+        "summary": "Every price of a game now, by its name on the Steam market",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "cs2",
+            "description": "The slug of a game, as /games gives it."
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "#/components/schemas/NamedPrice"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/games/{game}/items": {
+      "get": {
+        "operationId": "getItems",
+        "summary": "The items of a game, each with the price of its main version",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "cs2",
+            "description": "The slug of a game, as /games gives it."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "security": [
+          {},
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ListedItem"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/games/{game}/items/{item}": {
+      "get": {
+        "operationId": "getItem",
+        "summary": "One item with the price of every version",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "cs2",
+            "description": "The slug of a game, as /games gives it."
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "description": "The last part of the item's address on the site.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ak-47-redline"
+          }
+        ],
+        "security": [
+          {},
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Item"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/games/{game}/items/{item}/variants/{variant}/history": {
+      "get": {
+        "operationId": "getItemHistory",
+        "summary": "Daily closes of one version of an item",
+        "parameters": [
+          {
+            "name": "game",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "cs2",
+            "description": "The slug of a game, as /games gives it."
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "required": true,
+            "description": "The last part of the item's address on the site.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ak-47-redline"
+          },
+          {
+            "name": "variant",
+            "in": "path",
+            "required": true,
+            "description": "The slug of a version, as the answer for the item gives it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "field-tested"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "The first day.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "The last day. Today has no close yet.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "security": [
+          {},
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ItemHistory"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/indexes": {
+      "get": {
+        "operationId": "getIndexes",
+        "summary": "Every index with its value now",
+        "parameters": [],
+        "security": [
+          {},
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ListedIndex"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/indexes/{index}": {
+      "get": {
+        "operationId": "getIndex",
+        "summary": "One index",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "description": "The slug of an index, as /indexes gives it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cs2-100"
+          }
+        ],
+        "security": [
+          {},
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Index"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/indexes/{index}/values": {
+      "get": {
+        "operationId": "getIndexValues",
+        "summary": "Daily closes, highs and lows of an index",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "description": "The slug of an index, as /indexes gives it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cs2-100"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "The first day.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "The last day. Today has no close yet.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "security": [
+          {},
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The figures.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/IndexValues"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/indexes/{index}/history.csv": {
+      "get": {
+        "operationId": "getIndexFile",
+        "summary": "The daily closes of an index as a CSV file",
+        "parameters": [
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "description": "The slug of an index, as /indexes gives it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "cs2-100"
+          }
+        ],
+        "security": [
+          {},
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The figures.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "key": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A free key from https://virtualeconomyindex.com/account/api-keys/"
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "What went wrong is in \"detail\".",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Meta": {
+        "type": "object",
+        "required": [
+          "generatedAtUtc",
+          "attribution"
+        ],
+        "properties": {
+          "generatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "attribution": {
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "totalCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "status",
+          "detail"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        }
+      },
+      "Game": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "pageAddress"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pageAddress": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "NamedPrice": {
+        "type": "object",
+        "required": [
+          "amount",
+          "calculatedAtUtc",
+          "marketplaceCount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "calculatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "marketplaceCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "ReferencePrice": {
+        "type": "object",
+        "required": [
+          "amount",
+          "calculatedAtUtc",
+          "isCurrent",
+          "marketplaceCount"
+        ],
+        "properties": {
+          "amount": {
+            "type": "number"
+          },
+          "calculatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isCurrent": {
+            "type": "boolean"
+          },
+          "marketplaceCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "ListedItem": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "pageAddress",
+          "variantSlug",
+          "variantName",
+          "referencePrice"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pageAddress": {
+            "type": "string",
+            "format": "uri"
+          },
+          "variantSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "variantName": {
+            "type": "string",
+            "nullable": true
+          },
+          "referencePrice": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferencePrice"
+              }
+            ]
+          }
+        }
+      },
+      "ItemVariant": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "referencePrice"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "referencePrice": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferencePrice"
+              }
+            ]
+          }
+        }
+      },
+      "Item": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "pageAddress",
+          "variants"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pageAddress": {
+            "type": "string",
+            "format": "uri"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemVariant"
+            }
+          }
+        }
+      },
+      "ItemHistory": {
+        "type": "object",
+        "required": [
+          "itemSlug",
+          "variantSlug",
+          "pageAddress",
+          "from",
+          "to",
+          "closes"
+        ],
+        "properties": {
+          "itemSlug": {
+            "type": "string"
+          },
+          "variantSlug": {
+            "type": "string"
+          },
+          "pageAddress": {
+            "type": "string",
+            "format": "uri"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "closes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "close"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "close": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ListedIndex": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "pageAddress",
+          "currentValue",
+          "currentValueAtUtc",
+          "previousClose",
+          "changePercent24Hours",
+          "changePercent7Days",
+          "changePercent30Days"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pageAddress": {
+            "type": "string",
+            "format": "uri"
+          },
+          "currentValue": {
+            "type": "number",
+            "nullable": true
+          },
+          "currentValueAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "previousClose": {
+            "type": "number",
+            "nullable": true
+          },
+          "changePercent24Hours": {
+            "type": "number",
+            "nullable": true
+          },
+          "changePercent7Days": {
+            "type": "number",
+            "nullable": true
+          },
+          "changePercent30Days": {
+            "type": "number",
+            "nullable": true
+          }
+        }
+      },
+      "Index": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "pageAddress",
+          "methodologyAddress",
+          "baseValue",
+          "baseDate",
+          "currentValue",
+          "currentValueAtUtc",
+          "previousClose",
+          "constituentCount"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pageAddress": {
+            "type": "string",
+            "format": "uri"
+          },
+          "methodologyAddress": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true
+          },
+          "baseValue": {
+            "type": "number"
+          },
+          "baseDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "currentValue": {
+            "type": "number",
+            "nullable": true
+          },
+          "currentValueAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "previousClose": {
+            "type": "number",
+            "nullable": true
+          },
+          "constituentCount": {
+            "type": "integer"
+          }
+        }
+      },
+      "IndexValues": {
+        "type": "object",
+        "required": [
+          "indexSlug",
+          "pageAddress",
+          "from",
+          "to",
+          "closes"
+        ],
+        "properties": {
+          "indexSlug": {
+            "type": "string"
+          },
+          "pageAddress": {
+            "type": "string",
+            "format": "uri"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "closes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "close",
+                "open",
+                "high",
+                "low"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "close": {
+                  "type": "number"
+                },
+                "open": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "high": {
+                  "type": "number",
+                  "nullable": true
+                },
+                "low": {
+                  "type": "number",
+                  "nullable": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

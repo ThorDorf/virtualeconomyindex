@@ -1,0 +1,91 @@
+@page "/steam-trading-cards/{saleSlug?}/"
+@model VirtualEconomyIndex.Web.Pages.SteamTradingCards.SteamTradingCardsModel
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@using VirtualEconomyIndex.Web.Components.Formatting
+@inject IDisplayFormatter Formatter
+<require-style name="exchange-board" />
+<require-style name="steam-trading-cards" />
+<require-script name="exchange-board" />
+@{
+  var text = Model.Text;
+  var series = Model.Series;
+  var sale = series.Sale;
+  string Set(VirtualEconomyIndex.Web.Pages.SteamTradingCards.SteamSaleDay? day) => day is null ? string.Empty : Formatter.FormatPrice(day.SetPrice);
+}
+<section class="steam-cards" data-item-tint="@(sale.Slug.StartsWith("winter", StringComparison.Ordinal) ? 10 : 3)" aria-labelledby="steam-cards-heading">
+  <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
+  <div class="steam-cards__top">
+    <h1 id="steam-cards-heading">@text[Model.IsNewest ? "Newest.Heading" : "Earlier.Heading", sale.Name] @if (Model.IsNewest)
+      {<small>@sale.Name</small>}</h1>
+    <p class="steam-cards__set"><strong class="numeric">@Set(series.Last)</strong> <span>@text[Model.CanBeSold ? "SetNote" : "SetNoteExpired", sale.Cards.Count, Model.BadgeExperience, Model.DateOf(series.Last.Date)]</span></p>
+  </div>
+  <ul class="steam-cards__cards">
+    @foreach (var card in Model.Cards)
+    {
+      <li>
+        <item-image class="steam-cards__picture" image-key="@card.Picture" alt="" size="512" priority="true" />
+        @if (card.MarketUrl is not null)
+        {
+          <a href="@card.MarketUrl" rel="noopener nofollow">@card.Name</a>
+        }
+        else
+        {
+          <span>@card.Name</span>
+        }
+        <strong class="numeric">@Formatter.FormatPrice(card.Price)</strong>
+        @if (card.SellerReceives is { } received)
+        {
+          <small>@text["SellerReceives", Formatter.FormatPrice(received)]</small>
+        }
+      </li>
+    }
+  </ul>
+  <p class="steam-cards__source">@text["Source"] @if (Model.CanBeSold)
+    {<time relative-prefix="@text["UpdatedPrefix"].Value" relative-to="@Model.UpdatedAt"></time>}</p>
+</section>
+<section class="page-section exchange-board steam-sales" aria-labelledby="steam-sales-heading" data-enhance="exchange-board" data-ground="board" data-item-tint="8">
+  <h2 id="steam-sales-heading">@text["SalesHeading"]</h2>
+  <p class="exchange-board__note">@text["SalesNote", Model.EndedSales.Early, Model.EndedSales.All, Model.EarlyDays]</p>
+  <table class="exchange-board__table numeric">
+    <caption class="visually-hidden">@text["SalesCaption"]</caption>
+    <thead>
+      <tr>
+        <th scope="col" data-sort aria-sort="descending">@text["ColumnSale"]</th>
+        <th scope="col"><span class="visually-hidden">@text["ColumnLine"]</span></th>
+        <th scope="col" data-sort>@text["ColumnBest"]</th>
+        <th scope="col" data-sort>@text["ColumnFirst"]</th>
+        <th scope="col" data-sort>@text["ColumnEnd"]</th>
+        <th scope="col" data-sort class="exchange-board__wide">@text["ColumnLast"]</th>
+      </tr>
+    </thead>
+    <tbody>
+      @foreach (var row in Model.Sales)
+      {
+        var expired = row.Series.EndOfSale is not null;
+        <tr>
+          <th scope="row" data-value="@row.Series.Sale.StartsOn.DayNumber"><a href="@row.Path" aria-current="@(row.IsShown ? "page" : null)">@row.Series.Sale.Name</a></th>
+          <td><svg class="exchange-board__line" viewBox="0 0 @VirtualEconomyIndex.Web.Pages.SteamTradingCards.SteamTradingCardsModel.LineWidth @VirtualEconomyIndex.Web.Pages.SteamTradingCards.SteamTradingCardsModel.LineHeight" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline points="@row.LinePoints" /></svg></td>
+          <td data-value="@Formatter.FormatInvariantAmount(row.Series.Best.SetPrice)"><strong>@Set(row.Series.Best)</strong> <small>@text["Day", row.Series.DayNumberOf(row.Series.Best)]</small></td>
+          <td data-value="@Formatter.FormatInvariantAmount(row.Series.First.SetPrice)"><small class="steam-sales__label">@text["ColumnFirst"]</small> @Set(row.Series.First)</td>
+          <td data-value="@(expired ? Formatter.FormatInvariantAmount(row.Series.EndOfSale!.SetPrice) : null)">@if (expired)
+            {<small class="steam-sales__label">@text["ColumnEnd"]</small> @Set(row.Series.EndOfSale)}</td>
+          <td class="exchange-board__wide" data-value="@(expired ? Formatter.FormatInvariantAmount(row.Series.Last.SetPrice) : null)">@(expired ? Set(row.Series.Last) : null)</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
+@if (Model.IsNewest)
+{
+  <section class="page-section steam-questions" aria-labelledby="steam-questions-heading">
+    <h2 id="steam-questions-heading">@text["QuestionsHeading"]</h2>
+    <dl>
+      <div><dt>@text["GetQuestion"]</dt><dd>@text["GetAnswer"]</dd></div>
+      <div><dt>@text["BadgeQuestion"]</dt><dd>@text["BadgeAnswer", sale.Cards.Count, Model.BadgeExperience]</dd></div>
+      <div><dt>@text["KeepQuestion"]</dt><dd>@text["KeepAnswer", Model.DateOf(sale.CardsExpireOn)]</dd></div>
+      <div><dt>@text["SellQuestion"]</dt><dd>@text["SellAnswer"] <a href="/cs2/tools/steam-fee-calculator/">@text["SellLink"]</a></dd></div>
+    </dl>
+  </section>
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

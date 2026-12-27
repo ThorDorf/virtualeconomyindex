@@ -22,6 +22,7 @@ public sealed class TradingCardsHistoryImportStore(MySqlDataSource dataSource)
         JOIN marketplaces AS marketplace ON marketplace.slug = @marketplaceSlug
         JOIN marketplace_variant_mappings AS mapping ON mapping.variant_identifier = item.default_variant_identifier
             AND mapping.marketplace_identifier = marketplace.identifier
+        WHERE @sealedKinds IS NULL OR JSON_CONTAINS(@sealedKinds, JSON_EXTRACT(item.attributes, '$.sealedKind'))
         ORDER BY item.identifier
         """;
 
@@ -44,14 +45,15 @@ public sealed class TradingCardsHistoryImportStore(MySqlDataSource dataSource)
         ON DUPLICATE KEY UPDATE saved_state = @progress, updated_at_utc = @nowUtc
         """;
 
-    /// <summary>The variants by their identifier at the source, each with its place in the order in which the site began to follow them, from 0.</summary>
-    public async Task<IReadOnlyDictionary<string, (int Variant, int Place)>> ReadMainVariantsAsync(string gameSlug, string marketplaceSlug, CancellationToken cancellationToken)
+    /// <summary>The variants by their identifier at the source, each with its place in the order in which the site began to follow them, from 0. With kinds, only the sealed products of those.</summary>
+    public async Task<IReadOnlyDictionary<string, (int Variant, int Place)>> ReadMainVariantsAsync(string gameSlug, string marketplaceSlug, ICollection<string> sealedKinds, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
         command.CommandText = MainVariantsStatement;
         command.Parameters.AddWithValue("@gameSlug", gameSlug);
         command.Parameters.AddWithValue("@marketplaceSlug", marketplaceSlug);
+        command.Parameters.AddWithValue("@sealedKinds", sealedKinds.Count == 0 ? DBNull.Value : JsonSerializer.Serialize(sealedKinds));
         return await ReadVariantsAsync(command, cancellationToken).ConfigureAwait(false);
     }
 

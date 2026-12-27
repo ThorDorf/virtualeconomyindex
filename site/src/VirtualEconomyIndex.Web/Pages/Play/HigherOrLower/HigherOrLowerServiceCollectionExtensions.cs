@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.Navigation;
+using VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 
 namespace VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
@@ -24,6 +25,7 @@ public static class HigherOrLowerServiceCollectionExtensions
             .Validate(options => options.Games.Values.All(IsValid), "A game of HigherOrLower:Games has a value outside its range.")
             .ValidateOnStart();
         services.AddGameListQuery(configuration);
+        services.AddSingleton(new DailyGame(HigherOrLowerModel.DailyGameKey, HigherOrLowerPaths.Default, "Higher or lower", 1));
         services.TryAddScoped<HigherOrLowerRoundReader>();
         services.TryAddScoped<HigherOrLowerGames>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<INavigationEntryProvider, HigherOrLowerNavigationEntryProvider>());

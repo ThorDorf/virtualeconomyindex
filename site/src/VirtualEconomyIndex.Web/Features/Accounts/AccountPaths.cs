@@ -24,6 +24,9 @@ public static class AccountPaths
 
     public const string NewsletterUnsubscribe = "/account/newsletter/unsubscribe/";
 
+    /// <summary>Where the link at the end of an email about the watchlist leads.</summary>
+    public const string MoveEmailsStop = "/account/watchlist/stop-emails/";
+
     /// <summary>The query parameter that holds where a visitor goes after signing in.</summary>
     public const string ReturnParameter = "return";
 

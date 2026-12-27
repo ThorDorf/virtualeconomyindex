@@ -38,6 +38,8 @@ internal sealed class DistributionPostPlanner(
                 Text = content.Text(options.Value.Channels[channelName].MaximumTextLength),
                 ImageFileName = fileName,
                 AlternativeText = content.AlternativeText,
+                ReplyText = content.ReplyText,
+                LinkTitle = content.LinkTitle,
                 TargetUrl = DistributionLinkBuilder.Build(options.Value.SiteBaseUrl, content.TargetPath, channelName, content.PostType),
                 ScheduledAtUtc = now,
                 State = DistributionPostState.Draft,

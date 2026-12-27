@@ -2,7 +2,7 @@
   "Jobs": {
     "AlbionOnlineCatalogueImportJob": {
       "Enabled": true,
-      "IntervalSeconds": 14400,
+      "IntervalSeconds": 259200,
       "RunAtStartup": true,
       "TimeoutSeconds": 120
     },
@@ -36,12 +36,16 @@
       "MaximumDays": 180,
       "RereadDays": 7,
       "ItemsPerRequest": 100,
-      "SecondsPerStep": 60
+      "SecondsPerStep": 35
     }
   },
   "Movers": {
-    "MinimumTradedDays": {
-      "albion": 25
+    "Games": {
+      "albion": {
+        "MinimumTradedDays": 25,
+        "MinimumDailyTradedValue": 5000000,
+        "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysBeforeDayStart": 3, "DaysAroundOlderStarts": 1 }
+      }
     }
   },
   "HistoryBackcast": {
@@ -56,6 +60,12 @@
     }
   },
   "ReferencePrice": {
+    "PriceMethods": {
+      "albion": { "Version": 1 }
+    },
+    "SalePrices": {
+      "albion": { "OffersCountUpToTimesSales": 1.5, "SaleDays": 14 }
+    },
     "GamesComparedWithDailyClose": [
       "albion"
     ]

@@ -1,0 +1,33 @@
+@* A list of the visitor report: each line with its share of the largest as a bar. *@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Features.Analytics.VisitorReportLine>
+@{
+    var most = Math.Max(1, Model.Max(line => line.Count));
+    var hasPictures = Model.Any(line => line.ImageKey is not null);
+}
+<ol class="owner-lines @(hasPictures ? "owner-lines--pictures" : null)">
+  @foreach (var line in Model)
+  {
+    <li>
+      @if (hasPictures)
+      {
+        <span class="owner-lines__picture"><item-image image-key="@line.ImageKey" alt="" size="64" /></span>
+      }
+      <span class="owner-lines__name">
+        @if (line.Path is null)
+        {
+          @line.Name
+        }
+        else
+        {
+          <a href="@line.Path">@line.Name</a>
+        }
+        @if (line.Note is not null)
+        {
+          <small>@line.Note</small>
+        }
+      </span>
+      <strong>@line.Value</strong>
+      <svg viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="@FormattableString.Invariant($"{100.0 * line.Count / most:0.#}")" height="1" /></svg>
+    </li>
+  }
+</ol>

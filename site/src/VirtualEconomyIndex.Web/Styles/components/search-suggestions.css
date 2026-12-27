@@ -21,20 +21,14 @@
   display: none;
 }
 
-/* The box in the header can be narrow: the panel then grows from its end edge. */
+/* In the header it is part of the open sheet. */
 .search-suggestions[data-in-header] {
-  inset-inline-start: auto;
-  width: max(100%, 26rem);
-}
-
-/* On a phone it is as wide as the page and under the header, which is the containing block of a fixed element. */
-@media (width < 48rem) {
-  .search-suggestions[data-in-header] {
-    position: fixed;
-    inset-block-start: calc(56px + var(--spacing) * 2);
-    inset-inline: calc(var(--spacing) * 2);
-    width: auto;
-  }
+  position: static;
+  max-height: none;
+  margin-inline: calc(var(--spacing) * -2);
+  padding: 14px 0 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .search-suggestions__message {
@@ -185,4 +179,45 @@
 
 .search-suggestions__change--flat {
   color: var(--color-neutral);
+}
+
+/* Known items of the game, before anything is typed. */
+.header-search__items {
+  max-width: 880px;
+  margin: 14px auto 0;
+  padding: 0;
+  list-style: none;
+
+  & a {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    min-height: 64px;
+    font-weight: 550;
+  }
+
+  & a:hover {
+    color: var(--color-ink-secondary);
+  }
+
+  & small {
+    display: block;
+    color: var(--color-ink-secondary);
+    font-size: var(--text-data);
+    font-weight: 400;
+  }
+
+  & .item-image {
+    width: 56px;
+    height: 46px;
+    border-radius: 0;
+    background: transparent;
+    image-rendering: auto;
+  }
+}
+
+/* The answers to what is typed take the place of the known items. */
+.header-search:has(.search-suggestions:not([hidden])) .header-search__items {
+  display: none;
 }

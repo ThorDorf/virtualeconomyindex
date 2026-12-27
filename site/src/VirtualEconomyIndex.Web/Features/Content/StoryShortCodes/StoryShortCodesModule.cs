@@ -16,9 +16,11 @@ public sealed class StoryShortCodesModule : IFeatureModule
         services.AddScoped<TrainingStory>();
         services.AddScoped<IShortCodeResolver, ItemStoryShortCodeResolver>();
         services.AddScoped<IShortCodeResolver, TimesShortCodeResolver>();
+        services.AddSingleton<IShortCodeResolver, EbayShortCodeResolver>();
         services.AddScoped<IShortCodeResolver, CaseStoryShortCodeResolver>();
         services.AddScoped<IShortCodeResolver, AlchemyStoryShortCodeResolver>();
         services.AddScoped<IShortCodeResolver, SaleStoryShortCodeResolver>();
+        services.AddScoped<IShortCodeResolver, ThenAndNowShortCodeResolver>();
         services.AddScoped<IShortCodeResolver, AlchemyFigureShortCodeResolver>();
         services.AddScoped<IShortCodeResolver, TrainingPairShortCodeResolver>();
         services.AddScoped<IShortCodeResolver, TrainingFigureShortCodeResolver>();

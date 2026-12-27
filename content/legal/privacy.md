@@ -10,7 +10,7 @@ author: editorial-team
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-23
+updated: 2026-12-24
 machine-assisted: true
 related-tools: []
 related-items: []
@@ -31,20 +31,23 @@ We collect only what is in this table. We do not collect your date of birth, you
 
 | What we store | Why | Legal basis | How long |
 |---|---|---|---|
-| Account record: internal identifier, sign-in method, creation time | Provide the account | Contract (article 6(1)(b)) | Until the account is deleted. Accounts unused for 24 months are deleted after a warning email 30 days before |
+| Account record: internal identifier, sign-in method, creation time, the last two days you opened your account | Provide the account, show what changed since your last visit | Contract (article 6(1)(b)) | Until the account is deleted. Accounts unused for 24 months are deleted after a warning email 30 days before |
 | Email address | Sign-in by magic link, alerts, service messages | Contract | Same as the account |
 | Email address for the newsletter | Marketing email | Consent (article 6(1)(a)), given on its own form, apart from signing in, and confirmed by a second email | Until you unsubscribe. Proof of consent is kept 2 years after |
 | Steam identifier, display name, avatar URL | Sign-in through Steam; reading your inventory | Contract | Same as the account. Display name and avatar are refreshed, not archived |
 | Google account identifier and email | Sign-in | Contract | Same as the account |
 | Inventory contents and inventory value history | The inventory-value feature you asked for | Contract | Until you disconnect the inventory or delete the account |
 | Watchlists, portfolios, alert rules | Features you use | Contract | Same as the account |
-| Your watchlist without an account: the items you starred and when. It is kept in your own browser. We receive it only to look up the prices when you open the list, and do not store it unless you are signed in | Show the items you follow | The feature you asked for | Until you clear your browser data |
+| Your watchlist without an account: the items you starred, when, and how many you said you own. It is kept in your own browser. We receive it only to look up the prices when you open the list, and do not store it unless you are signed in | Show the items you follow | The feature you asked for | Until you clear your browser data |
+| The days you opened the front page while something is starred: the last two. Kept in your own browser; we receive the earlier one with your watchlist and do not store it | Show what changed since your last visit | The feature you asked for | Until you clear your browser data |
+| Your guess about tomorrow's price, the days you played and how many guesses were right. Kept in your own browser. We receive only the guess when you come back, and do not store it | Give you the answer and your days in a row | The feature you asked for | Until you clear your browser data |
 | Key for the public API: the name you give your project, the first characters of the key, a hash of the key, and how many requests it makes each day | Give access, keep the limits, tell you before the limits change | Contract | Same as the account |
 | Alert channels: Telegram chat identifier, Discord user identifier or webhook URL, web push subscription | Deliver your alerts | Contract | Until you remove the channel. Push subscriptions are deleted on the first permanent delivery failure |
 | Public profile (name, inventory value, holdings) | Opt-in public pages and leaderboards | Consent | Until you turn it off. The page then returns 404 within one hour |
 | Subscription status and the payment provider's customer identifier | Give access to paid features | Contract | Bookkeeping records: 5 years after the end of the financial year |
 | Server and security logs with IP address | Security, abuse prevention, debugging | Legitimate interest (article 6(1)(f)) | 30 days |
 | Affiliate click log (`/go/` redirect): time, marketplace, item, and a hash of your address made with a salt that changes daily and is never stored. No visitor identifier | Measure partnerships | Legitimate interest. Built this way it holds no personal data | 24 months |
+| Daily totals of visits: how many came from which site, and how often each page was opened. What your browser says about itself is looked at once, to leave out programs, and not kept. No visitor identifier | See what brings people here and what they read | Legitimate interest. The totals hold no personal data | No limit |
 | Your cookie choice: accepted or declined, the date and the version of the text. It is kept in your own browser, not on our server | Remember and prove your choice | Legal obligation and legitimate interest | 12 months |
 | Google Analytics: a random number for your browser, the address and title of the pages you open, what you click or scroll, the site you came from, your browser, device type and language, and your rough location | Count visits and see which pages people read | Consent only | Cookies: 12 months. Google keeps the data for each visitor for 14 months at most |
 
@@ -54,7 +57,7 @@ No analytics cookie is set before you consent. We show no advertising from other
 
 ## Which legitimate interests do we rely on?
 
-We rely on legitimate interest, article 6(1)(f), for two things. The first is server and security logs, to keep the site running and to stop abuse. The second is the affiliate click log, to measure our partnerships, which holds no personal data as built. We also keep consent records partly on this basis. You can object to any of these (see your rights below).
+We rely on legitimate interest, article 6(1)(f), for three things. The first is server and security logs, to keep the site running and to stop abuse. The second is the affiliate click log, to measure our partnerships, which holds no personal data as built. The third is the daily totals of visits, to see what brings people here. We also keep consent records partly on this basis. You can object to any of these (see your rights below).
 
 ## Who receives your data, and does it leave the European Economic Area?
 
@@ -62,7 +65,7 @@ We rely on legitimate interest, article 6(1)(f), for two things. The first is se
 |---|---|---|
 | simply.com (hosting of the application and its web space, database, backups, DNS, mailboxes) | Processor | Everything the site stores: web space, server logs with IP addresses, the database including account data, backups of both, and email correspondence |
 | Google Search Console | Independent controller | No visitor data from us. Google's own search data about the site |
-| Resend (Plus Five Five, Inc., United States), which sends our email | Processor | Your email address and the content of the sign-in links, price alerts and weekly emails you ask for |
+| Resend (Plus Five Five, Inc., United States), which sends our email | Processor | Your email address and the content of the sign-in links, price alerts, emails about your watchlist and weekly emails you ask for |
 | Merchant of record (named here when paid plans launch) | Independent controller for the sale | Billing data, which we never hold |
 | Valve (Steam sign-in; item images loaded from its network) | Independent controller | Your IP address reaches Valve's image hosts on every page with item images |
 | Google Analytics | Processor | Only after you accept: the data in the table above. Your IP address reaches Google, which says it does not store it |
@@ -99,7 +102,7 @@ No. We make no automated decisions that have legal effect on you or similarly af
 
 If you sign in with Steam or connect your inventory, we store your Steam identifier, display name and avatar URL, and the contents of your inventory with its value history. We store nothing else from Steam. Display name and avatar are refreshed, not archived.
 
-On the page "My Steam items" you enter a profile without signing in. We ask Steam for its public inventory, keep the result in memory for up to one hour and then forget it. We write neither the profile nor its items to a disk or a database.
+On the page "My Steam items" you enter a profile without signing in. We ask Steam for its public inventory, keep the result in memory for up to one hour and then forget it. We write neither the profile nor its items to a database. If you open your items on Steam yourself and paste them in, we read them from what you pasted in the same way. The link to your picture holds the total, the day and up to ten of the items in its address, never your name or profile. Whoever has the link can see them, and it keeps working after we have forgotten the rest.
 
 ## Where do item images come from?
 

@@ -86,9 +86,10 @@ public sealed class DataTableViewComponent : ViewComponent
 
         var hasHiddenColumns = columns.Any(column => column.Priority > 1);
 
+        var captionIdentifier = NextCaptionIdentifier();
         var model = new DataTableViewModel(
             Caption: caption,
-            CaptionIdentifier: NextCaptionIdentifier(),
+            CaptionIdentifier: captionIdentifier,
             CaptionHidden: captionHidden,
             TableClass: string.Join(' ', tableClasses),
             Columns: columnModels,
@@ -96,7 +97,7 @@ public sealed class DataTableViewComponent : ViewComponent
             Footer: footer,
             Filter: string.IsNullOrWhiteSpace(filter) ? null : filter,
             BareUrl: DataTableUrlBuilder.BareUrl(path, query),
-            AllColumnsUrl: hasHiddenColumns && !showAllColumns ? DataTableUrlBuilder.AllColumnsUrl(path, query) : null,
+            AllColumnsUrl: hasHiddenColumns && !showAllColumns ? DataTableUrlBuilder.AllColumnsUrl(path, query, captionIdentifier) : null,
             Pagination: pagination,
             ApplyFiltersText: localizer["ApplyFilters"].Value,
             ClearFiltersText: localizer["ClearFilters"].Value,
@@ -126,7 +127,7 @@ public sealed class DataTableViewComponent : ViewComponent
         string? icon = null;
         if (column.Sortable)
         {
-            sortUrl = DataTableUrlBuilder.SortUrl(path, query, column.Key, sort);
+            sortUrl = DataTableUrlBuilder.SortUrl(path, query, column.Key, sort, column.DescendingFirst);
             var isActive = sort is not null && string.Equals(sort.Key, column.Key, StringComparison.Ordinal);
             ariaSort = isActive ? DataTableUrlBuilder.DirectionValue(sort!.Direction) : "none";
             icon = isActive ? (sort!.Direction == SortDirection.Descending ? IconNames.ArrowDown : IconNames.ArrowUp) : null;

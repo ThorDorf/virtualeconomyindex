@@ -1,30 +1,33 @@
 using VirtualEconomyIndex.Web.Components.GamesMenu;
+using VirtualEconomyIndex.Web.Pages.Games.Hub;
 
 namespace VirtualEconomyIndex.Web.Components.SiteHeader;
 
 /// <summary>The data the header view prints (design document section 3.2).</summary>
 /// <param name="SiteName">The name of the site.</param>
 /// <param name="HomePath">The start page.</param>
-/// <param name="MarkLogoPath">The mark beside the name.</param>
 /// <param name="Games">The released games.</param>
 /// <param name="CurrentGame">The game of the page, one of <paramref name="Games"/>, or null.</param>
 /// <param name="NavigationLabel">The accessible name of the links in the bar.</param>
-/// <param name="SiteLinks">What the site offers: the same words in the same order on every page.</param>
-/// <param name="GameLinks">The pages of the current game, for the row below the bar.</param>
-/// <param name="SignInLabel">The text of the sign-in link.</param>
+/// <param name="HomeLink">The start page of the game or of the site: first in the menu, and at the foot of a phone.</param>
+/// <param name="MainLinks">The words of the bar, at most three, on a phone at the foot of the window.</param>
+/// <param name="MoreLinks">Every other page, in the menu beside the games.</param>
+/// <param name="MoreLabel">The accessible name of that list.</param>
+/// <param name="SearchItems">Known items of the game, which the open search shows before anything is typed.</param>
 /// <param name="SignInPath">The target of the sign-in link; null while accounts are switched off, and the link is then left out.</param>
+/// <param name="SearchLabel">The word on the button that opens the search.</param>
+/// <param name="ProfileLabel">The text of the sign-in link.</param>
 public sealed record SiteHeaderViewModel(
     string SiteName,
     string HomePath,
-    string MarkLogoPath,
     IReadOnlyList<GamesMenuGame> Games,
     GamesMenuGame? CurrentGame,
     string NavigationLabel,
-    IReadOnlyList<SiteHeaderLink> SiteLinks,
-    IReadOnlyList<SiteHeaderLink> GameLinks,
-    string SignInLabel,
-    string? SignInPath)
-{
-    /// <summary>The links with an icon, for the bar at the foot of a phone.</summary>
-    public IReadOnlyList<SiteHeaderLink> FootLinks => [.. SiteLinks.Where(link => link.Icon is not null)];
-}
+    SiteHeaderLink HomeLink,
+    IReadOnlyList<SiteHeaderLink> MainLinks,
+    IReadOnlyList<SiteHeaderLink> MoreLinks,
+    string MoreLabel,
+    IReadOnlyList<GameHubItem> SearchItems,
+    string? SignInPath,
+    string SearchLabel,
+    string ProfileLabel);

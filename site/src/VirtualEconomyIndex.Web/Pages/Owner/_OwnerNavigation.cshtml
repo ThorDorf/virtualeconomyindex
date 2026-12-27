@@ -1,0 +1,10 @@
+@* The three owner pages, on top of each of them. The model is the address of the open page. *@
+@model string
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Owner.OwnerNavigation> Text
+<require-style name="owner-pages" />
+<nav class="owner-navigation" aria-label="@Text["Label"]">
+  @foreach (var path in VirtualEconomyIndex.Web.Pages.Owner.OwnerNavigation.Paths)
+  {
+    <a href="@path" aria-current="@(path == Model ? "page" : null)">@Text[path]</a>
+  }
+</nav>

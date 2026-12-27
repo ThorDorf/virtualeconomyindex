@@ -25,9 +25,11 @@ The all-time high and low are the highest and the lowest daily close of an item 
 
 ## Formula
 
-`All-time high = highest daily close since our first observation`
+```
+All-time high = highest daily close since our first observation
 
-`All-time low = lowest daily close since our first observation`
+All-time low = lowest daily close since our first observation
+```
 
 ## Inputs and sources
 

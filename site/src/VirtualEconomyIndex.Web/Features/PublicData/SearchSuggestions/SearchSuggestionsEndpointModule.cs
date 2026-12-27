@@ -31,6 +31,7 @@ public sealed class SearchSuggestionsEndpointModule : IFeatureModule, IEndpointM
         endpoints
             .MapGet(Path, async (
                 string? q,
+                string? game,
                 HttpContext context,
                 ISearchQuery searchQuery,
                 IGameListQuery gameListQuery,
@@ -43,7 +44,7 @@ public sealed class SearchSuggestionsEndpointModule : IFeatureModule, IEndpointM
                 var gameNames = (await gameListQuery.GetAsync(cancellationToken)).Games.ToDictionary(game => game.Slug, game => game.Name, StringComparer.Ordinal);
                 var response = text.Length is < MinimumTextLength or > MaximumTextLength
                     ? SearchSuggestionsMapper.Empty
-                    : mapper.Map((await searchQuery.GetAsync(text, null, null, maximumOptions, cancellationToken)).Results, gameNames, maximumOptions);
+                    : mapper.Map(await searchQuery.GetOfGameFirstAsync(text, game, maximumOptions, cancellationToken), gameNames, maximumOptions);
 
                 context.Response.Headers[HeaderNames.CacheControl] = CacheControlHeaderBuilder.PrivateNoStore;
                 return Results.Json(response);

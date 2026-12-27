@@ -38,11 +38,12 @@ public sealed class MoversGameOptions
     public int? MaximumChangePercent { get; set; }
 
     /// <summary>
-    /// For a game with several marketplaces: a larger move, in percent, counts only when the cheapest offer has come at least half of the
+    /// For a game with several marketplaces: a move above this limit, in percent, counts only when the cheapest offer has come at least half of the
     /// way up as well, and when it does not merely lead back to the price of the longer window. One marketplace with an odd offer moves
-    /// the typical price and nothing else. Null for no such filter.
+    /// the typical price and nothing else. Zero asks it of every move: with a higher limit the unconfirmed moves just below it fill the
+    /// list. Null for no such filter.
     /// </summary>
-    [Range(1, 1000)]
+    [Range(0, 1000)]
     public int? ConfirmedByOffersAbovePercent { get; set; }
 
     /// <summary>

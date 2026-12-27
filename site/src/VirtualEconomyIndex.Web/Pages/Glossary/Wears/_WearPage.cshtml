@@ -1,0 +1,105 @@
+@* One skin in one wear, its five prices, and what the wear does to the price of others. The five wears are pages; the picture stays in its place between them. *@
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Pages.EditorialSupport
+@using VirtualEconomyIndex.Web.Pages.Glossary.Terms
+@using VirtualEconomyIndex.Web.Pages.Glossary.Wears
+@model WearPageViewModel
+@addTagHelper *, VirtualEconomyIndex.Web
+@inject Microsoft.Extensions.Localization.IStringLocalizer<WearPage> Text
+@inject IDisplayFormatter Formatter
+<require-style name="reading" />
+<require-style name="wear-page" />
+@{
+  var shown = Model.Page;
+  var place = shown.Wears.ToList().IndexOf(shown.Wear);
+
+  // Cents say nothing from a hundred dollars on, and five prices have to stand beside each other on a phone.
+  string Money(decimal? price) => price is not { } amount ? "–" : amount >= 100m ? Formatter.FormatPrice(Math.Round(amount)).Replace(".00", string.Empty, StringComparison.Ordinal) : Formatter.FormatPrice(amount);
+  string Difference(decimal percent) => percent == 0m ? Text["Same"].Value : (percent > 0m ? "+" : "−") + Math.Abs(percent).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture) + "%";
+}
+<section class="wear-stage" data-item-tint="@ItemTintColour.AttributeValue(shown.Tint)">
+  <vc:breadcrumb trail="@shown.Trail" />
+  <h1>@Text["Heading", shown.Wear.Label]</h1>
+  <p class="wear-stage__lead">@Text["Float", WearPageBuilder.FloatText(shown.Wear.From), WearPageBuilder.FloatText(shown.Wear.To)] @Text["Look." + shown.Wear.Slug] @if (shown.PercentOfCleanest is { } percent) {<text>@Text["PercentOfCleanest", percent]</text>}</p>
+  <a class="wear-stage__skin" href="@(shown.Example.Path is null ? null : shown.Example.Path + shown.Wear.Slug + "/")">
+    <item-image class="wear-stage__picture" image-key="@shown.ExamplePicture" alt="@shown.Example.Name, @shown.Wear.Label" size="512" priority="true" />
+    <span class="wear-stage__name">@shown.Example.Name</span>
+    <strong class="wear-stage__price numeric">@Money(shown.Example.Prices[place])</strong>
+  </a>
+  <nav class="wear-stage__wears" aria-label="@Text["Wears"]">
+    <ol>
+      @for (var index = 0; index < shown.Wears.Count; index++)
+      {
+        var wear = shown.Wears[index];
+        <li>
+          <a href="@GlossaryPaths.Term(wear.Slug)" aria-current="@(index == place ? "page" : null)">
+            <span class="wear-stage__wear">@wear.Label.Replace("-", "-\u200b")</span>
+            <span class="wear-stage__float numeric">@WearPageBuilder.FloatText(wear.From)–@WearPageBuilder.FloatText(wear.To)</span>
+            <span class="wear-stage__wear-price numeric">@Money(shown.Example.Prices[index])</span>
+          </a>
+        </li>
+      }
+    </ol>
+  </nav>
+</section>
+@if (shown.Differences.Count > 0)
+{
+  <section class="page-section wear-differences" aria-labelledby="wear-differences-heading">
+    <h2 id="wear-differences-heading">@Text["DifferencesHeading", shown.Wear.Label]</h2>
+    <ul>
+      @foreach (var difference in shown.Differences)
+      {
+        <li><strong class="numeric">@Difference(difference.Percent)</strong><span>@Text[difference.Percent == 0m ? "AsOther" : "ThanOther", difference.Other.Label]</span></li>
+      }
+    </ul>
+    <p>@if (shown.DearerThanCleaner is { } dearer && shown.Cleaner is { } cleaner) {<text>@Text["DearerThanCleaner", dearer, shown.Wear.Label, cleaner.Label] </text>}@Text["DifferencesNote", shown.SkinCount.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture)]</p>
+  </section>
+}
+@if (shown.Skins.Count > 0)
+{
+  <section class="page-section" aria-labelledby="wear-skins-heading">
+    <h2 id="wear-skins-heading">@Text["SkinsHeading", shown.Wear.Label]</h2>
+    <table class="wear-table">
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">@Text["Skin"]</span></th>
+          @for (var index = 0; index < shown.Wears.Count; index++)
+          {
+            <th scope="col" data-own="@(index == place ? "true" : "false")">@shown.Wears[index].Label.Replace("-", "-\u200b")</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var skin in shown.Skins)
+        {
+          <tr>
+            <th scope="row"><a href="@skin.Path"><item-image image-key="@skin.ImageKey" alt="" size="128" /><span>@skin.Name</span></a></th>
+            @for (var index = 0; index < shown.Wears.Count; index++)
+            {
+              <td class="numeric" data-own="@(index == place ? "true" : "false")">@if (skin.Prices[index] is { } price) {<a href="@(skin.Path + shown.Wears[index].Slug + "/")">@Money(price)</a>} else {<span>–</span>}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="wear-links">
+      @foreach (var category in shown.CategoryPaths)
+      {
+        <a href="/@shown.GameSlug/@category/?exterior=@shown.Wear.Slug" rel="nofollow">@Text["Category." + category, shown.Wear.Label]</a>
+      }
+    </p>
+  </section>
+}
+<div class="wear-text"><div class="prose">
+  <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Text, 0)" />
+</div></div>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+@if (Model.Articles.Count > 0)
+{
+  <section class="page-section" aria-labelledby="next-heading">
+    <h2 id="next-heading">@Text["NextHeading"]</h2>
+    <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.Articles" />
+  </section>
+}

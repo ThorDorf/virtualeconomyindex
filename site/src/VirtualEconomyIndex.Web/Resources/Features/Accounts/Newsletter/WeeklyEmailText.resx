@@ -9,7 +9,9 @@
   <data name="SiteName" xml:space="preserve"><value>Virtual Economy Index</value></data>
   <data name="ThisWeekUp" xml:space="preserve"><value>▲ {0} this week</value></data>
   <data name="ThisWeekDown" xml:space="preserve"><value>▼ {0} this week</value></data>
-  <data name="Up" xml:space="preserve"><value>Also up</value></data>
+  <data name="Up" xml:space="preserve"><value>Up</value></data>
+  <data name="AlsoUp" xml:space="preserve"><value>Also up</value></data>
+  <data name="AlsoDown" xml:space="preserve"><value>Also down</value></data>
   <data name="Down" xml:space="preserve"><value>Down</value></data>
   <data name="Indexes" xml:space="preserve"><value>The markets</value></data>
   <data name="Watchlist" xml:space="preserve"><value>Your watchlist</value></data>

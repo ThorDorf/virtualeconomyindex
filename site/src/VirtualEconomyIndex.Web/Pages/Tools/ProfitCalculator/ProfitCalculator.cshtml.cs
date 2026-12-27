@@ -11,13 +11,14 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.ProfitCalculator;
 
 /// <summary>
 /// <c>/{gameSlug}/tools/profit-calculator/</c>: what is left after every known fee when an item is bought on one marketplace and
-/// sold on another (task TLS-011). It opens with the best trade of the item at the current prices; a visitor can choose other
+/// sold on another (task TLS-011). It opens with a trade that leaves something at the current prices; a visitor can choose other
 /// marketplaces and set other prices.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Tool)]
 public sealed class ProfitCalculatorModel(
     ToolPageContext context,
     ProfitTrades trades,
+    ProfitOpening opening,
     IItemPageQuery itemPageQuery,
     ToolItemPicker itemPicker,
     IDisplayFormatter formatter) : ToolPageModel(context)
@@ -65,7 +66,8 @@ public sealed class ProfitCalculatorModel(
 
         DescribePage();
         var asked = Request.Query[ToolItemPicker.ItemField].ToString();
-        Item = await itemPageQuery.FindAsync(GameSlug, asked.Length > 0 ? asked : Context.Cards.GetExampleItem(GameSlug, ToolSlug), cancellationToken);
+        Item = (asked.Length > 0 ? null : (await opening.FindAsync(GameSlug, cancellationToken))?.Item)
+            ?? await itemPageQuery.FindAsync(GameSlug, asked.Length > 0 ? asked : Context.Cards.GetExampleItem(GameSlug, ToolSlug), cancellationToken);
         Variant = Item?.DefaultVariant();
         if (Variant is null)
         {

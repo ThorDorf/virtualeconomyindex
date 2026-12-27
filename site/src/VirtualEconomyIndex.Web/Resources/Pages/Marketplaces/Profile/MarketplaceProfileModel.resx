@@ -19,8 +19,8 @@
   <data name="PriceLevelHeading" xml:space="preserve"><value>Price level</value></data>
   <data name="PriceLevelChartTitle" xml:space="preserve"><value>Share of items where {0} is cheapest</value></data>
   <data name="PriceLevelChartSummary" xml:space="preserve"><value>{0} was cheapest on {1} of priced items at the end of the range and {2} at its start.</value></data>
-  <data name="ShareNote" xml:space="preserve"><value>of items have their lowest price here</value></data>
-  <data name="NoShareNote" xml:space="preserve"><value>No item has its lowest price here right now</value></data>
+  <data name="ShareNote" xml:space="preserve"><value>of {0} items have their lowest price here</value><comment>{0} the game</comment></data>
+  <data name="NoShareNote" xml:space="preserve"><value>Hardly ever the cheapest right now</value></data>
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="BarsLabel" xml:space="preserve"><value>The same share on the other marketplaces</value></data>
   <data name="CompareWith" xml:space="preserve"><value>Compare with {0}</value><comment>{0} the marketplace of the page</comment></data>
@@ -30,4 +30,5 @@
   <data name="CoverageNote" xml:space="preserve"><value>of {0}</value><comment>{0} all items of the game</comment></data>
   <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value><comment>{0} the item, {1} the variant, such as Field-Tested</comment></data>
   <data name="Saving" xml:space="preserve"><value>{0} below the next</value></data>
+  <data name="SharesNote" xml:space="preserve"><value>Traded items from {0} that two or more marketplaces offer, known buyer fees included.</value><comment>{0} the smallest price</comment></data>
 </root>

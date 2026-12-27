@@ -9,7 +9,7 @@ game: cs2
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-26
 machine-assisted: true
 term: "Battle-Scarred"
 short-definition: "Battle-Scarred is the most worn exterior of a Counter-Strike 2 skin, for float values from 0.45 up to and including 1.00."  # at most 50 words
@@ -25,15 +25,17 @@ related-terms:
 
 Battle-Scarred is the most worn exterior of a Counter-Strike 2 skin, for float values from 0.45 up to and including 1.00.
 
-## Explanation
+## The widest of the five
 
-A skin in Battle-Scarred has a float value from 0.45 up to and including 1.00. Its surface shows the most use of the five exteriors in the [wear](/glossary/wear/) scale. The band is the last of the scale, and the [float value](/glossary/float-value/) decides whether a skin falls into it.
+Battle-Scarred, often written BS, covers floats from 0.45 up to and including 1.00. More than half of the scale lies in this one band, so a copy at 0.46 and one at 0.95 can look like two different skins.
 
-Battle-Scarred is the widest band. It covers float values from 0.45 to 1.00, so more of the possible float values fall in it than in any other exterior. Its upper bound is included, which means a float value of exactly 1.00 is Battle-Scarred. For an item whose float range runs from 0.00 to 1.00, Battle-Scarred is the largest share of that range.
+The [float](/glossary/float-value/) is set once, when the skin is made. Playing with it, trading it or storing it changes nothing.
+
+Battle-Scarred is not always the cheapest. Some buyers pay extra for a skin that is worn as far as it can go, and on some designs the scratches uncover something new. The [float range lookup](/cs2/tools/float-ranges/) shows which wears a skin can have.
 
 ## Example
 
-A skin with a float value of 1.0000 is Battle-Scarred, because the upper bound of the band is included. A skin with a float value of 0.4499 is Well-Worn, because the Battle-Scarred band starts at 0.45.
+A skin with a float of 1.0000 is Battle-Scarred, because the upper end of the band is included. A skin with a float of 0.4499 is Well-Worn.
 
 ## Related terms
 

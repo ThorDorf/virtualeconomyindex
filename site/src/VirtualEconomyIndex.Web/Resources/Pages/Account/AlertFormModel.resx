@@ -5,8 +5,8 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Title" xml:space="preserve"><value>Price alert | Virtual Economy Index</value></data>
-  <data name="Heading" xml:space="preserve"><value>Email me at</value></data>
-  <data name="HeadingChange" xml:space="preserve"><value>Email me when it goes</value></data>
+  <data name="Heading" xml:space="preserve"><value>Email me when it hits</value></data>
+  <data name="HeadingChange" xml:space="preserve"><value>Email me when it moves</value></data>
   <data name="ChoiceLabel" xml:space="preserve"><value>Direction and time</value></data>
   <data name="EmailLabel" xml:space="preserve"><value>Your email address</value></data>
   <data name="RepeatLabel" xml:space="preserve"><value>Every time, not only once</value></data>
@@ -17,14 +17,16 @@
   <data name="TooManyLinks" xml:space="preserve"><value>Too many links were sent. Use the newest one in your inbox, or try again in an hour.</value></data>
   <data name="PriceInvalid" xml:space="preserve"><value>Enter a price such as 25.50 or 1500.</value></data>
   <data name="PercentageInvalid" xml:space="preserve"><value>Choose how much.</value></data>
-  <data name="AlreadyReached" xml:space="preserve"><value>The price is already there: {0} now. Enter another price.</value></data>
+  <data name="AlreadyReached" xml:space="preserve"><value>It costs {0} right now. Enter another price.</value></data>
   <data name="AlreadyReachedLowest" xml:space="preserve"><value>The cheapest offer is already there. Enter another price.</value></data>
-  <data name="LimitReached" xml:space="preserve"><value>You have {0} alerts, which is the most an account can have. Delete one first.</value></data>
-  <data name="KindLabel" xml:space="preserve"><value>Kind of alert</value></data>
-  <data name="KindPrice" xml:space="preserve"><value>At a price</value></data>
-  <data name="KindChange" xml:space="preserve"><value>On a big move</value></data>
+  <data name="LimitReached" xml:space="preserve"><value>You have {0} alerts, the most an account can have. Delete one first.</value></data>
+  <data name="KindPrice" xml:space="preserve"><value>Email me at a price instead</value></data>
+  <data name="KindChange" xml:space="preserve"><value>Email me on a big move instead</value></data>
   <data name="PercentLabel" xml:space="preserve"><value>How much</value></data>
   <data name="PriceLabel" xml:space="preserve"><value>Your price in {0}</value></data>
   <data name="SuggestionsLabel" xml:space="preserve"><value>Prices around the price now</value></data>
-  <data name="LowestLabel" xml:space="preserve"><value>Use the cheapest offer, not the typical price</value></data>
+  <data name="LowestLabel" xml:space="preserve"><value>Watch the cheapest offer, not the typical price</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause this alert</value></data>
+  <data name="Resume" xml:space="preserve"><value>Turn it back on</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
 </root>

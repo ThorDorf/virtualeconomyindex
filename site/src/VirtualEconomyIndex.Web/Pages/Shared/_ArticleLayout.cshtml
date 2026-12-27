@@ -16,7 +16,8 @@
 <div class="article-layout@(layout.OpensWithText ? " article-layout--open" : null)">
   @if (layout.OpensWithText)
   {
-    <h1 class="article-layout__title">@layout.Title</h1>
+    <h1 class="article-layout__title">@foreach (var word in layout.Title.Split(' '))
+    {<span class="article-layout__word">@word</span>@(" ")}</h1>
   }
   else if (layout.Stage is null)
   {

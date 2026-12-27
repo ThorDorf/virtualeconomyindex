@@ -11,6 +11,8 @@ namespace VirtualEconomyIndex.Web.Pages.Account.Watchlist;
 /// <param name="ChangeText">The change over 24 hours, or null when it is unknown or rounds to nothing.</param>
 /// <param name="SinceLabel">The words before <paramref name="SinceText"/>, such as "Since 3 Dec".</param>
 /// <param name="SinceText">The change since the item was added, or null.</param>
+/// <param name="Quantity">How many the visitor has, or null for an item that is only followed.</param>
+/// <param name="ValueText">What they are worth together, or null for one piece and without a price.</param>
 public sealed record WatchlistTile(
     string Path,
     string? AliasPath,
@@ -19,4 +21,6 @@ public sealed record WatchlistTile(
     string? VersionLabel,
     string? ChangeText,
     string SinceLabel,
-    string? SinceText);
+    string? SinceText,
+    decimal? Quantity = null,
+    string? ValueText = null);

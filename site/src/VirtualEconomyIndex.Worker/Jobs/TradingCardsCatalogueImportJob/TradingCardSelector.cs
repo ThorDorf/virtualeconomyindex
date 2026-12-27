@@ -116,7 +116,8 @@ internal static class TradingCardSelector
 
     private static string GetSourceKey(TcgCsvCard card) => card.ProductIdentifier.ToString(CultureInfo.InvariantCulture);
 
-    private static List<TcgCsvPrice> OrderFinishes(IReadOnlyList<TcgCsvPrice> prices, IReadOnlyList<string> finishOrder)
+    /// <summary>The finishes of a card with its main one first.</summary>
+    internal static List<TcgCsvPrice> OrderFinishes(IReadOnlyList<TcgCsvPrice> prices, IReadOnlyList<string> finishOrder)
     {
         var order = finishOrder.ToList();
         return [.. prices.OrderBy(price => order.IndexOf(price.Finish) is var position && position >= 0 ? position : order.Count).ThenBy(price => price.Finish, StringComparer.Ordinal)];

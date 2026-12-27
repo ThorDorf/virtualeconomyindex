@@ -1,0 +1,14 @@
+@model VirtualEconomyIndex.Web.Pages.Items.Worth.ItemWorthModel
+<require-style name="item-next" />
+<section class="page-section" aria-labelledby="item-worth-heading">
+  <h2 id="item-worth-heading">@Model.Heading</h2>
+  <ul class="item-worth">
+    @foreach (var match in Model.Matches)
+    {
+      <li><a class="item-worth__match" href="@match.Url" data-item-tint="@match.Tint">
+        <span><strong class="numeric">@match.CountText</strong><b>@match.Name</b><small>@match.Note</small></span>
+        <item-image class="item-worth__picture item-image--sharp" image-key="@match.ImageKey" alt="" size="256" />
+      </a></li>
+    }
+  </ul>
+</section>

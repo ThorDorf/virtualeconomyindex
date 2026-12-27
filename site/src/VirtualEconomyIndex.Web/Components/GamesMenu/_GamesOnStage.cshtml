@@ -1,0 +1,12 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@addTagHelper *, VirtualEconomyIndex.Web
+@model (string Label, IReadOnlyList<VirtualEconomyIndex.Web.Components.GamesMenu.GamesMenuGame> Games)
+@* The games as icons in one row; on a phone it scrolls sideways. *@
+<nav class="overview-games" aria-label="@Model.Label">
+  <ul>
+    @foreach (var game in Model.Games)
+    {
+      <li><a href="@game.Path"><partial name="/Components/GamesMenu/_GameIcon.cshtml" model="game" /><span>@game.Name</span></a></li>
+    }
+  </ul>
+</nav>

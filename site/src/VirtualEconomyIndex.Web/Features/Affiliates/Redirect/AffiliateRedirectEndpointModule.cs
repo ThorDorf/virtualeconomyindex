@@ -2,14 +2,15 @@ using Microsoft.Net.Http.Headers;
 using VirtualEconomyIndex.Data.Composition;
 using VirtualEconomyIndex.Domain.Accounts;
 using VirtualEconomyIndex.Web.Features.Affiliates.Destinations;
+using VirtualEconomyIndex.Web.Features.Analytics;
 
 namespace VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 
 /// <summary>
 /// Maps <c>GET /go/{marketplaceSlug}/</c> (plan section 5.2 rules 1 to 4, architecture section 7). The target comes only from
 /// <see cref="IAffiliateDestinationBuilder"/>; no request value enters it. Every answer carries <c>Cache-Control: no-store</c> and
-/// <c>X-Robots-Tag: noindex, nofollow</c>; no cookie is read or set. A click is logged without a user identifier, crawlers are not
-/// logged, and a failed insert never blocks the redirect. The endpoint is limited by the global <c>Pages</c> limiter (architecture
+/// <c>X-Robots-Tag: noindex, nofollow</c>; no cookie is set and only <see cref="OwnVisitCookie"/> is
+/// read. A click is logged without a user identifier, programs and we ourselves are not logged, and a failed insert never blocks the redirect. The endpoint is limited by the global <c>Pages</c> limiter (architecture
 /// section 3.8), which covers every request that is not exempt.
 /// </summary>
 public sealed partial class AffiliateRedirectEndpointModule : IEndpointModule
@@ -64,7 +65,7 @@ public sealed partial class AffiliateRedirectEndpointModule : IEndpointModule
         }
 
         var userAgent = request.Headers.UserAgent.ToString();
-        if (!crawlerDetector.IsCrawler(userAgent))
+        if (!crawlerDetector.IsCrawler(userAgent) && IsPerson(context))
         {
             var now = timeProvider.GetUtcNow().UtcDateTime;
             var click = new AffiliateClick
@@ -95,6 +96,12 @@ public sealed partial class AffiliateRedirectEndpointModule : IEndpointModule
 
         return Results.Redirect(destination.Url.AbsoluteUri, permanent: false);
     }
+
+    /// <summary>The same rules as for a visit, so that programs and we ourselves are in neither number: a browser that opens a link says so.</summary>
+    private static bool IsPerson(HttpContext context) =>
+        string.Equals(context.Request.Headers["Sec-Fetch-Mode"].ToString(), "navigate", StringComparison.OrdinalIgnoreCase)
+        && !OwnVisitCookie.IsSet(context.Request)
+        && context.RequestServices.GetService<VisitorCheck>()?.IsProgram(context.Request) != true;
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The outbound click to the marketplace {MarketplaceSlug} was not logged.")]
     private static partial void LogClickNotWritten(ILogger logger, Exception exception, string marketplaceSlug);

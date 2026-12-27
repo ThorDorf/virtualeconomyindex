@@ -12,6 +12,7 @@
 @inject INavigationService Navigation
 @inject Microsoft.Extensions.Options.IOptions<PlacePictureOptions> Pictures
 @inject Microsoft.Extensions.Localization.IStringLocalizer<WhereNext> Text
+<require-style name="feature-card" />
 @functions {
   /// <summary>On a page of a game the page of that game, where it has one of its own.</summary>
   private static string PathOf(WhereNextPlace place, IReadOnlyList<NavigationEntry> gamePages) =>

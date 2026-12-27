@@ -1,8 +1,8 @@
 ---
-title: "PLEX explained: real money and ISK in EVE Online"
+title: "What is PLEX in EVE Online?"
 working-title: ""
 slug: "plex-explained-eve-online"
-description: "PLEX is bought with money, traded for ISK and used for game time. See how it links the two, who sets the price and what a change of it tells you."
+description: "PLEX lets you play EVE Online without paying money. See what one costs today, how many warships that is, and which painted cargo ship costs years of game time."
 type: article
 status: published
 game: eve
@@ -13,9 +13,9 @@ published: 2026-12-22
 updated: 2026-12-23
 machine-assisted: true
 takeaways:
-  - "PLEX is sold by the publisher for money and traded between players for ISK. That is the only permitted link between the two."
-  - "A trade creates no ISK. It moves from the player who buys PLEX to the player who sells it."
-  - "Since July 2025 there is one PLEX market for the whole game, so its price is the same everywhere."
+  - "500 PLEX are 30 days of the full game."
+  - "One player buys them with money, another with ISK. No ISK is created."
+  - "There is no permitted way to turn ISK back into money."
 related-tools: []
 related-items: [plex]
 related-terms:
@@ -25,40 +25,35 @@ related-terms:
 sources:
   - title: "CCP Games, Global PLEX Market Now Live"
     url: "https://www.eveonline.com/news/view/global-plex-market-now-live"
-  - title: "EVE University Wiki, Trading"
-    url: "https://wiki.eveuniversity.org/Trading"
+  - title: "EVE University Wiki, Special Edition Ships"
+    url: "https://wiki.eveuniversity.org/Special_Edition_Ships"
   - title: "EVE University Wiki, Tax"
     url: "https://wiki.eveuniversity.org/Tax"
 disclosure: none
 ---
 
-PLEX is the only permitted link between real money and ISK in EVE Online. One player buys it from the publisher for money and sells it for ISK. Another buys it with ISK and turns it into game time.
+{{pair:plex:rifter}}
 
-{{items:pick:plex}}
+One PLEX buys {{times:plex:rifter}} of these warships.
 
-{{chart:item:plex:90-days}}
+With 500 PLEX you play the full game for 30 days. So if you are good at making ISK, you never have to pay for EVE with money.
 
-500 PLEX have long been 30 days of Omega, the full version of the game. PLEX also pays for things in the shop, such as new looks for ships.
+## Where do they come from?
 
-## Who gains?
+Another player bought them in the shop, with a card. They wanted a new ship today, not in three weeks. You have the ISK, they have the PLEX, and both of you are happy.
 
-| | Gives | Gets |
-|---|---|---|
-| A player with little time | Money | ISK for a new ship in five minutes |
-| A player with lots of ISK | ISK | Omega without a monthly fee |
+Since July 2025 there is one PLEX market for the whole game. Nobody has to fly them through space any more and be shot for them.
 
-No [ISK](/glossary/isk/) is created. It moves from one player to the other, minus the [sales tax](/glossary/eve-online-sales-tax/).
+## The cargo ship that costs years
 
-## What moves the price?
+{{pair:miasmos-quafe-ultramarine-edition:miasmos}}
 
-- **Down:** a discount from the publisher, because more PLEX reaches the market.
-- **Up:** more players paying for game time with ISK.
-- **Slowly up over years:** ISK buys less. If ships rose by as much, it is the currency and not PLEX.
+Two ships for hauling ore. One is painted like a can of Quafe, the soft drink of EVE. It was a present for players in Japan who paid for a year in advance.
 
-Since 7 July 2025 there is one PLEX market for the whole game, so the price is the same everywhere and nobody has to carry it through space.
+Its owner asks as much as {{times:miasmos-quafe-ultramarine-edition:plex}} PLEX. At 500 a month, that is more than four years of play.
 
-## Is it an investment?
+## Do not buy PLEX to get rich
 
-Hardly. Without skills, selling costs 7.5 percent tax and a 3 percent [broker fee](/glossary/broker-fee/), and the publisher can change the rules. There is no permitted way back to money, and accounts that use other websites are closed.
+You pay tax and a fee when you sell, and the publisher can start a sale any day. Then everybody has PLEX.
 
-We show PLEX in ISK, and no dollar price for anything in the game. Other games have something similar, such as [Old School bonds](/learn/old-school-bonds-explained/). More prices are on the [EVE Online pages](/eve/).
+[See what moves in EVE today](/eve/)

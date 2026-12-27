@@ -1,8 +1,8 @@
 ---
-title: "Old School bonds explained: membership paid in gold"
+title: "What is an OSRS bond worth?"
 working-title: ""
 slug: "old-school-bonds-explained"
-description: "An Old School bond turns gold pieces into 14 days of membership. See how bonds work, what the 10 percent fee is and how to tell if one is worth its price."
+description: "The same 14 days of membership cost about twelve times more gold in RuneScape 3 than in Old School. See what a bond costs today and what you can do with it."
 type: article
 status: published
 game: osrs
@@ -13,9 +13,9 @@ published: 2026-12-22
 updated: 2026-12-23
 machine-assisted: true
 takeaways:
-  - "One bond gives 14 days of membership. Three redeemed together give 45 days instead of 42."
-  - "A bond can be sold only once. Making it tradeable again costs 10 percent of its market value."
-  - "What a bond gives never changes, so its price in gold shows how much a gold piece is worth."
+  - "One bond is 14 days of membership, paid for with gold from the game."
+  - "Bought in a set of three they last longer: 45 days instead of 42."
+  - "The price of a bond shows what gold is worth."
 related-tools: []
 related-items: [old-school-bond]
 related-terms:
@@ -23,42 +23,33 @@ related-terms:
   - gold-piece
   - grand-exchange
 sources:
-  - title: "Old School RuneScape Wiki, Old School bond"
-    url: "https://oldschool.runescape.wiki/w/Old_School_bond"
-  - title: "Old School RuneScape Wiki, Grand Exchange"
-    url: "https://oldschool.runescape.wiki/w/Grand_Exchange"
+  - title: "Old School RuneScape Wiki, Old school bond"
+    url: "https://oldschool.runescape.wiki/w/Old_school_bond"
+  - title: "RuneScape Wiki, Bond"
+    url: "https://runescape.wiki/w/Bond"
 disclosure: none
 ---
 
-An Old School bond is 14 days of membership that you can buy with gold. Another player paid Jagex 9.99 dollars for it and sold it on the Grand Exchange. That player gets gold within the rules, and you play without paying money.
+{{pair:old-school-bond:bond@rs3}}
 
-{{items:pick:old-school-bond}}
+Both are 14 days of membership. Both cost $9.99 in the shop. One is for Old School, the other for RuneScape 3, and there you need {{times:bond@rs3:old-school-bond}} times as much gold.
 
-{{chart:item:old-school-bond:1-year}}
+Nobody got richer over there. The gold is just worth less.
 
-## How long can you play?
+## Somebody pays, you play
 
-| Bonds | Membership | Days for each |
-|---:|---:|---:|
-| 1 | 14 days | 14 |
-| 2 | 29 days | 14.5 |
-| 3 | 45 days | 15 |
-| 20 | 12 months | about 18 |
+Another player bought that bond from the shop and sold it to you for gold. They have gold, you have two weeks, and nobody broke a rule.
 
-Three at once give three days more than three single ones.
+## What else could you buy?
 
-## Is it worth the gold?
+{{pair:dragon-pickaxe:abyssal-whip}}
 
-Divide the price of a bond by what you earn in an hour. At 15 million for a bond and 1 million an hour, that is 15 hours for 14 days of membership, a little more than an hour a day. If you enjoy those hours, the membership is almost free. If not, compare them with 9.99 dollars.
+For one bond in Old School you could have {{times:old-school-bond:dragon-pickaxe}} of these pickaxes, or {{times:old-school-bond:abyssal-whip}} whips.
 
-## Can you sell it again?
+## Two tricks
 
-Only after paying 10 percent of its value, because a bond you bought is meant to be used. The first sale is free of the [exchange tax](/glossary/grand-exchange-tax/). The [buy limit](/glossary/buy-limit/) is 100 in four hours.
+Hand in three bonds at once and you get 45 days instead of 42. Twenty give you a whole year.
 
-## What does its price tell you?
+And do not buy bonds to sell them again. Before you can, you have to pay 10 percent of what they are worth.
 
-How much gold is worth. Fourteen days are always fourteen days. If bonds and your favourite item both doubled, the item is not worth more. The gold is worth less.
-
-Bonds get cheaper when many players want gold at once, for example around a big update, and dearer when players have plenty of it.
-
-You cannot turn gold back into money within the rules, so we never show a dollar price for items in the game. Compare a bond with [the most expensive items](/learn/most-expensive-items-in-old-school-runescape/), or read [how the exchange works](/learn/how-the-grand-exchange-works/).
+[Follow the price of a bond](/osrs/items/old-school-bond/)

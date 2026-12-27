@@ -1,0 +1,57 @@
+/* The free key of the data interface. */
+.data-key {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 4);
+}
+
+.data-key__text,
+.data-key__command {
+  padding: calc(var(--spacing) * 5);
+  border-radius: calc(var(--spacing) * 4);
+  background: var(--color-raised);
+  font-size: var(--text-data);
+  line-height: 1.6;
+}
+
+.data-key__text {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.data-key__command {
+  margin: 0 0 calc(var(--spacing) * 4);
+  overflow-x: auto;
+}
+
+.data-key__used {
+  margin-block: calc(var(--spacing) * 6);
+  color: var(--color-ink-secondary);
+}
+
+.data-key__used strong {
+  display: block;
+  color: var(--color-ink);
+  font-size: var(--text-heading-2);
+  line-height: 1.2;
+}
+
+.data-key__heading {
+  margin-block: 0 calc(var(--spacing) * 3);
+  font-size: var(--text-lead);
+}
+
+.data-key__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+}
+
+.data-key__change {
+  margin-block: calc(var(--spacing) * 6);
+}
+
+.data-key__change summary {
+  min-block-size: 44px;
+  cursor: pointer;
+}

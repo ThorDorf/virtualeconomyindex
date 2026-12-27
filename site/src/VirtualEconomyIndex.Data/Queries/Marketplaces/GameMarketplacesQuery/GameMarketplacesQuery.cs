@@ -28,7 +28,7 @@ internal sealed class GameMarketplacesQuery(
         var marketplaces = await context.Set<Marketplace>()
             .AsNoTracking()
             .Where(marketplace => marketplace.IsDisplayed)
-            .Select(marketplace => new { marketplace.Identifier, marketplace.Name, marketplace.Slug })
+            .Select(marketplace => new { marketplace.Identifier, marketplace.Name, marketplace.Slug, marketplace.MarketplaceType })
             .ToDictionaryAsync(marketplace => marketplace.Identifier, cancellationToken);
 
         var expiredBeforeUtc = timeProvider.GetUtcNow().UtcDateTime.AddMinutes(-freshnessOptions.Value.ExpiredAfterMinutes);
@@ -70,7 +70,8 @@ internal sealed class GameMarketplacesQuery(
                         row.Count,
                         count,
                         total == 0 ? 0m : decimal.Round((decimal)count / total, ShareDecimals, MidpointRounding.AwayFromZero),
-                        DateTime.SpecifyKind(row.LastSeenAtUtc, DateTimeKind.Utc));
+                        DateTime.SpecifyKind(row.LastSeenAtUtc, DateTimeKind.Utc),
+                        marketplaces[row.MarketplaceIdentifier].MarketplaceType is not (MarketplaceType.InGameExchange or MarketplaceType.PriceAggregator));
                 })
                 .OrderByDescending(place => place.PriceCount)
                 .ThenBy(place => place.Name, StringComparer.Ordinal)

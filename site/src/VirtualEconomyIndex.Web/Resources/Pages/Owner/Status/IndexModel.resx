@@ -21,8 +21,8 @@
   <data name="No" xml:space="preserve"><value>no</value></data>
   <data name="NoRows" xml:space="preserve"><value>No rows.</value></data>
   <data name="LevelOk" xml:space="preserve"><value>OK</value></data>
-  <data name="LevelWarning" xml:space="preserve"><value>Warning</value></data>
-  <data name="LevelError" xml:space="preserve"><value>Error</value></data>
+  <data name="LevelWarning" xml:space="preserve"><value>Look at it</value></data>
+  <data name="LevelError" xml:space="preserve"><value>Broken</value></data>
   <data name="JobRunCallHeading" xml:space="preserve"><value>Last call of the job runner</value></data>
   <data name="JobsHeading" xml:space="preserve"><value>Jobs</value></data>
   <data name="ConnectorsHeading" xml:space="preserve"><value>Connector health</value></data>
@@ -88,6 +88,7 @@
   <data name="ColumnPagesPerVisit" xml:space="preserve"><value>Pages per visit (estimate)</value></data>
   <data name="ColumnGamesStarted" xml:space="preserve"><value>Games started</value></data>
   <data name="ColumnQuestionsAnswered" xml:space="preserve"><value>Questions answered</value></data>
+  <data name="ColumnReturnedForAnswer" xml:space="preserve"><value>Came back for the answer</value></data>
   <data name="VisitEstimateNote" xml:space="preserve"><value>Every column except page views is an estimate. Nothing is stored on the visitor's device: a page that was not opened from this site counts as a new visit. Known crawlers and most scripts are left out. The next question of a game and the next page of a list are not another page. A reloaded first page counts as another visit.</value></data>
   <data name="VisitPageTypesHeading" xml:space="preserve"><value>Visits by kind of page, last {0} days (estimate)</value></data>
   <data name="ColumnPageType" xml:space="preserve"><value>Kind of page</value></data>
@@ -111,4 +112,9 @@
   <data name="ColumnBusyDays" xml:space="preserve"><value>Busy days</value></data>
   <data name="ColumnLastUsed" xml:space="preserve"><value>Last used</value></data>
   <data name="ColumnSince" xml:space="preserve"><value>Key since</value></data>
+  <data name="AllWell" xml:space="preserve"><value>Everything works</value></data>
+  <data name="OneProblem" xml:space="preserve"><value>One thing needs a look</value></data>
+  <data name="Problems" xml:space="preserve"><value>{0} things need a look</value></data>
+  <data name="FreshDetail" xml:space="preserve"><value>{0} of its prices are fresh</value></data>
+  <data name="DetailsHeading" xml:space="preserve"><value>Details</value></data>
 </root>

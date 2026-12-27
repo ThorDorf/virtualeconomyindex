@@ -5,7 +5,6 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Search.Results.SearchModel> Text
 <require-style name="search-page" />
 <require-script name="search-page" />
-<require-script name="count-up" />
 <div class="search-page">
   <h1 class="visually-hidden">@Text["Heading"]</h1>
   <form class="search-page__form" action="/search/" method="get" role="search" data-enhance="search-page">
@@ -30,7 +29,7 @@
           <span class="search-best__kind">@best.Kind</span>
           @if (best.Price is not null)
           {
-            <span class="search-best__price" data-enhance="count-up" data-count-from="0" data-count-to="@(best.Price.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))"><vc:price-display amount="@best.Price" currency-code="@best.CurrencyCode" size="Large" /></span>
+            <span class="search-best__price"><vc:price-display amount="@best.Price" currency-code="@best.CurrencyCode" size="Large" /></span>
           }
         </span>
       </a>

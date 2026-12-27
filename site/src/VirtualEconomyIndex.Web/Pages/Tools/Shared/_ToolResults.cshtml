@@ -1,7 +1,7 @@
 @model VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolResults
 @* What comes out, as pictures beside the answer. *@
 <h2 class="tool-strip__label">@Model.Label</h2>
-<ul class="tool-strip__items tool-results">
+<ul class="tool-strip__items tool-results@(Model.IsWindow ? " tool-results--window" : null)">
   @foreach (var item in Model.Items)
   {
     <li><partial name="~/Pages/Tools/Shared/_ToolStripItem.cshtml" model="item" /></li>

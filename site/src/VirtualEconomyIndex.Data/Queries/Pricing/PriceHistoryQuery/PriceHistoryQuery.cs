@@ -16,6 +16,7 @@ internal sealed class PriceHistoryQuery : IPriceHistoryQuery
 {
     private const string CacheKeyPrefix = "PriceHistory";
     private const string ScopeCacheKeySuffix = "Scope";
+    private const string FirstDayCacheKeySuffix = "FirstDay";
     private const string AllMarketplacesKeyPart = "reference";
     private const string BucketKeyFormat = "yyyyMMddHHmm";
 
@@ -58,14 +59,7 @@ internal sealed class PriceHistoryQuery : IPriceHistoryQuery
             CultureInfo.InvariantCulture,
             $"{CacheKeyPrefix}:{variantIdentifier}:{marketplaceKeyPart}:{granularity}:{firstBucketUtc.ToString(BucketKeyFormat, CultureInfo.InvariantCulture)}:{lastBucketUtc.ToString(BucketKeyFormat, CultureInfo.InvariantCulture)}");
 
-        // The tags need the item and game of the variant. The scope entry (not tagged, because a variant never changes its
-        // item or game) caches them, and a null scope is the not-found answer.
-        PriceHistoryCacheScope? scope = await cachedQuery.GetOrCreateAsync(
-            $"{CacheKeyPrefix}:{variantIdentifier}:{ScopeCacheKeySuffix}",
-            QueryCachePolicyNames.ItemPage,
-            NoTags,
-            token => LoadScopeAsync(variantIdentifier, token),
-            cancellationToken);
+        PriceHistoryCacheScope? scope = await GetScopeAsync(variantIdentifier, cancellationToken);
 
         if (scope is null)
         {
@@ -88,6 +82,45 @@ internal sealed class PriceHistoryQuery : IPriceHistoryQuery
             },
             cancellationToken);
     }
+
+    public async Task<DateOnly?> GetFirstDayAsync(int variantIdentifier, CancellationToken cancellationToken)
+    {
+        PriceHistoryCacheScope? scope = await GetScopeAsync(variantIdentifier, cancellationToken);
+        if (scope is null)
+        {
+            return null;
+        }
+
+        // The days are read one part at a time, as everywhere in this class; the primary key holds them in order.
+        PriceHistoryFirstDay? first = await cachedQuery.GetOrCreateAsync(
+            $"{CacheKeyPrefix}:{variantIdentifier}:{FirstDayCacheKeySuffix}",
+            QueryCachePolicyNames.ItemPage,
+            [CacheTags.Item(scope.ItemIdentifier), CacheTags.Prices(scope.GameIdentifier)],
+            async token =>
+            {
+                var day = await context.Set<ReferencePriceDaily>()
+                    .AsNoTracking()
+                    .Where(row => row.VariantIdentifier == variantIdentifier && row.ClosePrice != null)
+                    .OrderBy(row => row.PriceDate)
+                    .Select(row => new { Year = row.PriceDate.Year, Month = row.PriceDate.Month, Day = row.PriceDate.Day })
+                    .FirstOrDefaultAsync(token);
+                return new PriceHistoryFirstDay(day is null ? null : new DateOnly(day.Year, day.Month, day.Day));
+            },
+            cancellationToken);
+        return first?.Day;
+    }
+
+    /// <summary>
+    /// The item and game of the variant, which the tags need. The entry has no tags, because a variant never changes its item
+    /// or game; null is the not-found answer.
+    /// </summary>
+    private async Task<PriceHistoryCacheScope?> GetScopeAsync(int variantIdentifier, CancellationToken cancellationToken) =>
+        await cachedQuery.GetOrCreateAsync(
+            $"{CacheKeyPrefix}:{variantIdentifier}:{ScopeCacheKeySuffix}",
+            QueryCachePolicyNames.ItemPage,
+            NoTags,
+            token => LoadScopeAsync(variantIdentifier, token),
+            cancellationToken);
 
     private async Task<PriceHistoryCacheScope?> LoadScopeAsync(int variantIdentifier, CancellationToken cancellationToken) =>
         await context.Set<ItemVariant>()

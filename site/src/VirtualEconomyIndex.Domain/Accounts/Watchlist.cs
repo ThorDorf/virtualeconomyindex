@@ -13,5 +13,11 @@ public sealed class Watchlist
 
     public bool IsDefault { get; set; }
 
+    /// <summary>Since when its owner gets an email when an item on the list moves a lot, or null while that is off.</summary>
+    public DateTime? MoveEmailsSinceUtc { get; set; }
+
+    /// <summary>When the last of those emails was written. It stays when they are switched off, so that switching on again brings no second one that day.</summary>
+    public DateTime? LastMoveEmailAtUtc { get; set; }
+
     public List<WatchlistItem> Items { get; set; } = [];
 }

@@ -1,4 +1,6 @@
 @model VirtualEconomyIndex.Web.Pages.Items.Provenance.WearRangeModel
+@using VirtualEconomyIndex.Web.Pages.Glossary.Terms
+@using VirtualEconomyIndex.Web.Pages.Glossary.Wears
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Provenance.WearRangeModel> Text
 @functions {
   // Places are SVG attributes: the content security policy (style-src 'self') blocks style attributes.
@@ -20,3 +22,7 @@
   <!text class="wear-range__end" x="@Percent(Model.MinimumPercent)" y="14" text-anchor="@Anchor(Model.MinimumPercent)">@Model.MinimumText</!text>
   <!text class="wear-range__end" x="@Percent(Model.MaximumPercent)" y="14" text-anchor="@Anchor(Model.MaximumPercent)">@Model.MaximumText</!text>
 </svg>
+@if (Model.Parts.FirstOrDefault(part => part.IsShown) is { } shown)
+{
+  <a class="wear-range__meaning" href="@GlossaryPaths.Term(WearStep.SlugOf(shown.Name))">@Text["Meaning", shown.Name]</a>
+}

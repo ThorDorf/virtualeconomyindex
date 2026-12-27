@@ -9,7 +9,7 @@ game: cs2
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-26
 machine-assisted: true
 term: "Field-Tested"
 short-definition: "Field-Tested is the middle exterior of a Counter-Strike 2 skin, for float values from 0.15 up to but not including 0.38."  # at most 50 words
@@ -26,17 +26,19 @@ related-terms:
 
 Field-Tested is the middle exterior of a Counter-Strike 2 skin, for float values from 0.15 up to but not including 0.38.
 
-## Explanation
+## Which Field-Tested one to buy
 
-A skin in Field-Tested has a float value from 0.15 up to but not including 0.38. Its surface shows moderate signs of use. It sits between Minimal Wear and Well-Worn in the [wear](/glossary/wear/) scale, and the [float value](/glossary/float-value/) decides whether a skin falls into this band.
+Field-Tested, often written FT, covers floats from 0.15 up to but not including 0.38. That is a wide band. A skin at 0.16 looks almost like Minimal Wear, one at 0.37 almost like Well-Worn, and both carry the same name.
 
-Field-Tested has a special place in the site's own rules. When the site chooses the default variant of an item, which is the normal variant with the highest liquidity score, a tie is settled in favour of Field-Tested first, then Minimal Wear, Factory New, Well-Worn and Battle-Scarred. Item pages show the numbers of the default variant, so the tie rule decides which exterior a visitor sees first when two exteriors score the same.
+So look at the float and not only at the name. Two Field-Tested copies of one skin can look very different for nearly the same money.
 
-An exterior on its own does not set a price. The price depends on the design, the exact float value, the variant and the marketplace.
+The [float](/glossary/float-value/) is set once, when the skin is made. Playing with it, trading it or storing it changes nothing.
+
+For some skins Field-Tested is as good as it gets. No [AWP | Asiimov](/cs2/items/awp-asiimov/) is made below a float of 0.18, so neither a Factory New nor a Minimal Wear one exists. The [float range lookup](/cs2/tools/float-ranges/) shows how clean any skin can be.
 
 ## Example
 
-A skin with a float value of 0.1500 is Field-Tested, because 0.15 is the first value of the band. A skin with a float value of 0.3800 is Well-Worn, because the Field-Tested band stops just below 0.38.
+A skin with a float of 0.1500 is Field-Tested, because 0.15 is the first value of the band. A skin with a float of 0.3800 is Well-Worn, because the band stops just below it.
 
 ## Related terms
 

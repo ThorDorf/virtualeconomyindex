@@ -37,4 +37,4 @@ A player who earns enough credits unlocks a charm. The charm is then a tradable 
 - [Charm](/glossary/charm/)
 - [Virtual economy](/glossary/virtual-economy/)
 
-See it on the site: [Charms](/cs2/charms/) and [Cases](/cs2/cases/).
+See it on the site: [What left the Armory](/cs2/left-the-armory/), [Charms](/cs2/charms/) and [Cases](/cs2/cases/).

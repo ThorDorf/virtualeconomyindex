@@ -1,0 +1,27 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "rust-full-whiteout": {
+        "Name": "VEI Rust Whiteout Index",
+        "GameSlug": "rust",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 7,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "Whiteout Facemask": 1,
+            "Whiteout Chestplate": 1,
+            "Whiteout Hoodie": 1,
+            "Whiteout Pants": 1,
+            "Whiteout Kilt": 1,
+            "Whiteout Roadsign Gloves": 1,
+            "Whiteout Boots": 1
+          }
+        }
+      }
+    }
+  }
+}

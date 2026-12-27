@@ -1,92 +1,36 @@
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
-using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
-using VirtualEconomyIndex.Web.Components.ItemGraphTile;
-using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.List;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.PriceLists;
 
-/// <summary>
-/// Where to go next from an item of a game with price lists (task EXP-010): the big items of the list the item is on, or of the
-/// most traded items when it is on none, and links to every list. A list that takes too long or has no prices is left out.
-/// </summary>
-public sealed partial class PriceListsSection(
-    ItemPriceListReader reader,
+/// <summary>Links from an item of a game with price lists (task EXP-010) to every list, those the item is on first.</summary>
+public sealed class PriceListsSection(
     IOptions<ItemPriceListOptions> options,
-    IItemPictureColour pictureColour,
     IStringLocalizer<ItemPriceListModel> text,
-    IStringLocalizer<PriceListsSection> sectionText,
-    TimeProvider timeProvider,
-    ILogger<PriceListsSection> logger) : IPageSection<ItemPageContext>
+    IStringLocalizer<PriceListsSection> sectionText) : IPageSection<ItemPageContext>
 {
-    private const int MaximumItems = 3;
-
     public int Order => 1150;
 
     public string PartialPath => "~/Pages/Items/PriceLists/_PriceLists.cshtml";
 
-    public async ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
+    public ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return await BuildAsync(context.Item.Game.Slug, context.Item.Item.Name, cancellationToken);
-    }
-
-    private async Task<PriceListsSectionModel?> BuildAsync(string gameSlug, string name, CancellationToken cancellationToken)
-    {
-        if (!options.Value.Games.TryGetValue(gameSlug, out var game) || game.Lists.Count == 0)
+        var gameSlug = context.Item.Game.Slug;
+        if (!options.Value.Games.TryGetValue(gameSlug, out var game) || game.Lists.Count < 2)
         {
-            return null;
+            return ValueTask.FromResult<object?>(null);
         }
 
-        var lists = game.Lists
-            .OrderByDescending(list => list.Value.Contains(name))
+        var links = game.Lists
+            .OrderByDescending(list => list.Value.Contains(context.Item.Item.Name))
             .ThenBy(list => list.Value.SortOrder)
-            .Select(list => list.Key)
+            .Select(list => new ChoiceItem(text.ForGame(list.Key + ".LinkText", gameSlug), ItemPriceListReader.PathOf(gameSlug, list.Key)))
             .ToList();
-        var list = await ReadWithinLimitAsync(gameSlug, lists[0], cancellationToken);
-        var items = (list?.Rows ?? [])
-            .Where(row => row.UrlPath is not null && row.Closes.Count > 1 && !string.Equals(row.Name, name, StringComparison.OrdinalIgnoreCase))
-            .OrderBy(row => row.ImageSourceUrl is null)
-            .Take(MaximumItems)
-            .Select(row => new ItemGraphTileContent(
-                row.Name,
-                row.UrlPath!,
-                row.ImageSourceUrl,
-                pictureColour.GetHueStep(row.ImageSourceUrl, gameSlug),
-                Price: row.Price,
-                ChangePercent: row.ChangeWindowPercent,
-                DailyCloses: [.. row.Closes.Select(close => close.Price)]))
-            .ToList();
-
-        var links = lists.Select(slug => new ChoiceItem(text.ForGame(slug + ".LinkText", gameSlug), ItemPriceListReader.PathOf(gameSlug, slug))).ToList();
-        return new PriceListsSectionModel(
-            items.Count > 0 ? links[0].Text : sectionText["HeadingWithoutItems"].Value,
-            text.OfWindow("ItemPageNote", gameSlug, game.ChangeWindowDaysOf(lists[0])),
-            items,
-            text.ForGame("OtherListsHeading", gameSlug),
-            links.Count > 1 ? links : [],
-            list is { Rows.Count: > 0 } ? links[0] : null);
+        return ValueTask.FromResult<object?>(new PriceListsSectionModel(sectionText["HeadingWithoutItems"].Value, text.ForGame("OtherListsHeading", gameSlug), links));
     }
-
-    private async Task<ItemPriceListReadModel?> ReadWithinLimitAsync(string gameSlug, string listSlug, CancellationToken cancellationToken)
-    {
-        using var timeLimit = new CancellationTokenSource(TimeSpan.FromMilliseconds(options.Value.ItemPageTimeLimitMilliseconds), timeProvider);
-        using var either = CancellationTokenSource.CreateLinkedTokenSource(timeLimit.Token, cancellationToken);
-        try
-        {
-            return await reader.ReadAsync(gameSlug, listSlug, either.Token);
-        }
-        catch (Exception exception) when (timeLimit.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
-        {
-            LogTooSlow(logger, exception, gameSlug, listSlug);
-            return null;
-        }
-    }
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The price list {GameSlug}/{ListSlug} took too long for an item page and was left out.")]
-    private static partial void LogTooSlow(ILogger logger, Exception exception, string gameSlug, string listSlug);
 }

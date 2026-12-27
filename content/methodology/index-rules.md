@@ -29,7 +29,9 @@ An index shows a whole market in one number. Each of ours starts at 1,000.00, mo
 
 ## Formula
 
-`Index(t) = Index(r) × Σ w_i × ( P_i(t) ÷ P_i(r) )`
+```
+Index(t) = Index(r) × Σ w_i × ( P_i(t) ÷ P_i(r) )
+```
 
 - `r` is the last time the weights were set.
 - `w_i` is the weight of item i, fixed at that time.

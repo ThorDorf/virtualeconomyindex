@@ -31,10 +31,16 @@
       "MaximumDays": 90,
       "FirstItemIdentifiers": ["5057", "5057-hq", "2", "4868", "13114", "13115", "13116", "13117", "13708", "13709", "13710", "13711", "13712", "13713", "13714", "13715", "13716", "13717", "13718", "13719", "13720", "13721", "13722", "13723"],
       "ItemsPerRequest": 50,
-      "SecondsPerStep": 60
+      "SecondsPerStep": 35
     }
   },
   "ReferencePrice": {
+    "PriceMethods": {
+      "ffxiv": { "Version": 1 }
+    },
+    "SalePrices": {
+      "ffxiv": { "SaleDays": 30 }
+    },
     "ChangeRules": {
       "ffxiv": { "MinimumTradedDays": 15, "MinimumMarketplaces": 3, "MaximumChangePercent": 200 }
     }
@@ -46,7 +52,7 @@
         "MinimumLiquidityScore": 0,
         "MinimumTradedDays": 25,
         "MinimumDailyTradedValue": 250000,
-        "SteadyPrices": { "RecentHours": 12, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+        "SteadyPrices": { "RecentHours": 12, "HoursAroundDayStart": 6, "DaysBeforeDayStart": 3, "DaysAroundOlderStarts": 1 }
       }
     }
   },
@@ -57,7 +63,7 @@
     "SourceRules": {
       "UniversalisSales": {
         "WindowDays": 5,
-        "MaximumAnchorDistanceDays": 7
+        "MaximumAnchorDistanceDays": 30
       }
     }
   },

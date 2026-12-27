@@ -676,7 +676,7 @@ Each row is one interface `I<Name>Query` with one method `GetAsync` in `Data/Que
 | `ContentPage` / `ContentList` | `urlPath` / `contentType`, page | metadata and source path / list of metadata | editorial pages |
 | `UpdatePage` | `gameSlug`, `updateSlug` | content metadata, the `game_updates` row, the items, containers and collections released (`game_update_entities`) with first observed price, current reference price and change, index change and top movers since the update | release pages |
 | `GameUpdateList` | `gameSlug`, limit | newest published updates and upcoming events | hub and home "new" modules, weekly email |
-| `AllItemsPage` | `gameSlug`, page | every served item, most valuable first or by name, 500 links per page, total count | `/{game}/all-items/` |
+| `AllItemsPage` | `gameSlug`, order, choices, page | every served item, most valuable first, cheapest first or by name, 500 links per page, total count; on its own what it can be narrowed down to, with counts | `/{game}/all-items/` |
 | `ShareCard` | `pageType`, `entityIdentifier` | name, main value, 30-day change, last 30 daily closes, source note, date | share-card images (`og:image`) |
 | `CalculatorPrices` | list of `variantIdentifier` or market hash names | reference price, per-marketplace price and fee settings | tools |
 | `Search` | `text`, optional `gameSlug`, limit | ranked documents that hold every word (named game or list, exact title, whole words, start of the title, parts of words, search text; then the most valuable). Only where there are none: similar titles, with the full-text index as candidates | `/search/`, suggestions |

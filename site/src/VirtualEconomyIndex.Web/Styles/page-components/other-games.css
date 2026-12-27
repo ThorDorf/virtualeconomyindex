@@ -1,0 +1,83 @@
+/* The band at the foot of the page of a game, with every other game as an icon. It looks the same in both themes. */
+.other-games {
+  margin-block-start: 64px;
+  padding: 44px 12px 40px;
+  background: oklch(0.27 0.09 var(--light-hue));
+  color: #fff;
+}
+
+.other-games h2 {
+  margin: 0;
+  padding: 0 6px 22px;
+  color: inherit;
+  font-size: clamp(1.875rem, 3.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.other-games ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.other-games a {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.12;
+  text-align: center;
+  text-decoration: none;
+}
+
+.other-games .game-icon {
+  width: 56px;
+  height: 56px;
+  transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.other-games a:hover {
+  color: #fff;
+}
+
+.other-games a:hover .game-icon {
+  scale: 1.1;
+}
+
+.other-games a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+@media (width >= 50rem) {
+  .other-games {
+    margin-block-start: 100px;
+    padding: 60px 3vw 48px;
+  }
+
+  .other-games h2 {
+    padding: 0 1vw 28px;
+  }
+
+  .other-games ul {
+    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  }
+
+  .other-games a {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .other-games .game-icon {
+    transition: none;
+  }
+}

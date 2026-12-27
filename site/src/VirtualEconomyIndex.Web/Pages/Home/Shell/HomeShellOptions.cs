@@ -7,54 +7,35 @@ public sealed class HomeShellOptions
 {
     public const string SectionName = "HomeShell";
 
-    /// <summary>The slug of the game whose first tool with an answer stands on the page.</summary>
+    /// <summary>An item whose highest price is below this many times its lowest draws no line: it would be flat.</summary>
+    [Range(1, 2)]
+    public decimal LineMinimumRatio { get; set; } = 1.002m;
+
+    /// <summary>The moving bar shows only moves over this window, so that its percentages can be compared.</summary>
     [Required(AllowEmptyStrings = false)]
-    public string ToolsGameSlug { get; set; } = "cs2";
+    public string TapeWindowKey { get; set; } = "7-days";
 
-    /// <summary>The games whose best known item is offered instead of typing.</summary>
-    public string[] ExampleGames { get; set; } = ["cs2", "poe", "osrs"];
-
-    /// <summary>The number of items to open instead of typing.</summary>
-    [Range(0, 12)]
-    public int ExampleCount { get; set; } = 3;
-
-    /// <summary>An example with a longer name is left out: three stand in one line.</summary>
-    [Range(5, 100)]
-    public int ExampleNameMaximumLength { get; set; } = 24;
-
-    /// <summary>The number of marketplaces of the price comparison.</summary>
-    [Range(2, 8)]
-    public int OfferCount { get; set; } = 4;
-
-    /// <summary>How many items are looked at until one is for sale in several places.</summary>
-    [Range(1, 10)]
-    public int ComparedItemAttempts { get; set; } = 3;
-
-    /// <summary>The item of the day is one of this many most expensive top items with a picture; each day takes the next one.</summary>
-    [Range(1, 50)]
-    public int ItemOfTheDayCandidateCount { get; set; } = 30;
-
-    /// <summary>The item of the day costs at least this many United States dollars, while there is one.</summary>
-    [Range(0, 100000)]
-    public decimal ItemOfTheDayMinimumPrice { get; set; } = 50m;
-
-    /// <summary>The number of items to guess one after the other, each of another game.</summary>
-    [Range(1, 5)]
-    public int GuessRoundCount { get; set; } = 3;
-
-    /// <summary>The number of prices to choose from in the guess.</summary>
-    [Range(2, 4)]
-    public int GuessCount { get; set; } = 3;
-
-    /// <summary>Every price of the guess is this many times the one before.</summary>
-    [Range(1.5, 10)]
-    public double GuessStep { get; set; } = 2.5;
-
-    /// <summary>The number of moves, each of another game.</summary>
-    [Range(0, 8)]
-    public int MoveCount { get; set; } = 4;
-
-    /// <summary>A move of an item with a longer name is left out: the names stand in a narrow column.</summary>
+    /// <summary>A move of an item with a longer name is left out of the moving bar.</summary>
     [Range(5, 200)]
-    public int MoveNameMaximumLength { get; set; } = 32;
+    public int TapeNameMaximumLength { get; set; } = 32;
+
+    /// <summary>The sum of money the page opens with, in United States dollars.</summary>
+    [Range(1, 10000)]
+    public int BudgetStartAmount { get; set; } = 100;
+
+    /// <summary>The number of items of a game, by listed value, among which those for the sum are chosen.</summary>
+    [Range(10, 1000)]
+    public int BudgetCandidateCount { get; set; } = 250;
+
+    /// <summary>How many items there are between a price and ten times that price.</summary>
+    [Range(1, 10)]
+    public int BudgetStepsPerTenfold { get; set; } = 4;
+
+    /// <summary>Items below this price in United States dollars are left out: nobody wonders about thousands of the same thing.</summary>
+    [Range(0.01, 100)]
+    public decimal BudgetMinimumPrice { get; set; } = 0.3m;
+
+    /// <summary>An item with a longer name is left out: the names stand in narrow columns.</summary>
+    [Range(5, 200)]
+    public int BudgetNameMaximumLength { get; set; } = 32;
 }

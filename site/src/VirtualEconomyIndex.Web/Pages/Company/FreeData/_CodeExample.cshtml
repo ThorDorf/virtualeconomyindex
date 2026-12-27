@@ -1,0 +1,25 @@
+@model VirtualEconomyIndex.Web.Pages.Company.FreeData.CodeExample
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Company.FreeData.FreeDataModel> Text
+<require-style name="code-example" />
+<require-script name="copy-text" />
+<div class="code-example" id="@Model.Identifier">
+  <div class="code-example__head">
+    <h3>@Model.Title</h3>
+    <button type="button" button-variant="Secondary" data-enhance="copy-text" data-copies="@(Model.Identifier)-code" data-copied-text="@Text["Copied"]" aria-label="@Text["CopyLabel", Model.Title]" hidden>@Text["Copy"]</button>
+  </div>
+  @if (Model.NoteKey is not null)
+  {
+    <p>@Text[Model.NoteKey]</p>
+  }
+  @if (Model.FilePath is not null)
+  {
+    <p class="code-example__links">
+      @if (Model.OpensInBrowser)
+      {
+        <a href="@Model.FilePath">@Text["SeeLive"]</a>
+      }
+      <a href="@Model.FilePath" download="@Model.Title">@Text["Download", Model.Title]</a>
+    </p>
+  }
+  <pre tabindex="0"><code id="@(Model.Identifier)-code">@Model.Code</code></pre>
+</div>

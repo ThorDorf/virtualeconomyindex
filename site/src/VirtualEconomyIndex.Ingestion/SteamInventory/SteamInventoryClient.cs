@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
@@ -18,6 +19,8 @@ namespace VirtualEconomyIndex.Ingestion.SteamInventory;
 public sealed partial class SteamInventoryClient(
     IHttpClientFactory httpClientFactory,
     ConnectorRateLimiterRegistry limiters,
+    ConnectorPauseRegistry pauses,
+    IOptionsMonitor<ConnectorOptions> connectorOptions,
     IOptions<SteamInventoryOptions> options,
     ILogger<SteamInventoryClient> logger) : ISteamInventoryClient
 {
@@ -56,7 +59,7 @@ public sealed partial class SteamInventoryClient(
                         return SteamInventoryStatus.SourceUnavailable;
                     }
 
-                    Add(page, quantities);
+                    SteamInventoryPageLines.Add(page, quantities);
                     if (page.MoreItems == 0 || string.IsNullOrEmpty(page.LastAssetIdentifier))
                     {
                         break;
@@ -109,20 +112,72 @@ public sealed partial class SteamInventoryClient(
         return new SteamProfileLookupResult(status, status == SteamInventoryStatus.Done ? identifier : null);
     }
 
-    private static void Add(SteamInventoryPage page, Dictionary<string, int> quantities)
+    public async Task<SteamInventoryOverviewResult> ReadOverviewAsync(string? steamIdentifier, string? profileName, CancellationToken cancellationToken)
     {
-        var names = (page.Descriptions ?? [])
-            .Where(description => !string.IsNullOrEmpty(description.MarketHashName))
-            .GroupBy(description => (description.ClassIdentifier, description.InstanceIdentifier))
-            .ToDictionary(group => group.Key, group => group.First().MarketHashName!);
-        foreach (var asset in page.Assets ?? [])
-        {
-            if (names.TryGetValue((asset.ClassIdentifier, asset.InstanceIdentifier), out var name)
-                && int.TryParse(asset.Amount, NumberStyles.None, CultureInfo.InvariantCulture, out var amount))
+        var address = steamIdentifier is null ? "id/" + Uri.EscapeDataString(profileName ?? string.Empty) : "profiles/" + Uri.EscapeDataString(steamIdentifier);
+        List<string> gameSlugs = [];
+        var status = await ReadAsync(
+            async token =>
             {
-                quantities[name] = quantities.GetValueOrDefault(name) + amount;
-            }
-        }
+                using var response = await SendAsync(address + "/inventory/", token);
+                if (!response.IsSuccessStatusCode)
+                {
+                    return ToStatus(response.StatusCode);
+                }
+
+                var page = await response.Content.ReadAsStringAsync(token);
+                if (page.Length == 0)
+                {
+                    // Over its limit Steam answers this page with status 200 and nothing in it.
+                    pauses.RecordBlockedResponse(ConnectorName, null, connectorOptions.Get(ConnectorName).Backoff);
+                    return SteamInventoryStatus.SourceUnavailable;
+                }
+
+                var games = InventoryGamesPattern().Match(page);
+                if (!games.Success)
+                {
+                    // The profile itself is hidden: Steam shows it in place of the inventory.
+                    return page.Contains("private_profile", StringComparison.Ordinal) ? SteamInventoryStatus.PrivateInventory
+                        : page.Contains("The specified profile could not be found", StringComparison.Ordinal) ? SteamInventoryStatus.NotFound
+                        : SteamInventoryStatus.SourceUnavailable;
+                }
+
+                steamIdentifier ??= OwnerPattern().Match(page) is { Success: true } owner ? owner.Groups[1].Value : null;
+                if (steamIdentifier is null)
+                {
+                    return SteamInventoryStatus.SourceUnavailable;
+                }
+
+                gameSlugs = ReadGames(games.Groups[1].Value);
+                return gameSlugs.Count == 0 && page.Contains("inventory is currently private", StringComparison.Ordinal)
+                    ? SteamInventoryStatus.PrivateInventory
+                    : SteamInventoryStatus.Done;
+            },
+            cancellationToken);
+
+        return new SteamInventoryOverviewResult(status, status == SteamInventoryStatus.Done ? steamIdentifier : null, gameSlugs);
+    }
+
+    [GeneratedRegex(@"g_rgAppContextData = ([\[{].*[\]}]);")]
+    private static partial Regex InventoryGamesPattern();
+
+    [GeneratedRegex(@"SetSteamId\( '(7656[0-9]{13})' \)")]
+    private static partial Regex OwnerPattern();
+
+    /// <summary>The page holds an object by application, or an empty list when there is nothing to see.</summary>
+    private List<string> ReadGames(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.ValueKind != JsonValueKind.Object
+            ? []
+            : [.. options.Value.Games
+                .Select(game => (
+                    game.Key,
+                    Count: document.RootElement.TryGetProperty(game.Value.ApplicationIdentifier.ToString(CultureInfo.InvariantCulture), out var found)
+                        && found.TryGetProperty("asset_count", out var count) && count.TryGetInt32(out var number) ? number : 0))
+                .Where(game => game.Count > 0)
+                .OrderByDescending(game => game.Count)
+                .Select(game => game.Key)];
     }
 
     /// <summary>Steam answers 401 or 403 for an inventory that is not public, depending on the profile.</summary>

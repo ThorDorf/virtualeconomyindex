@@ -41,7 +41,7 @@ public sealed class VariantModel(
 
     public async Task<IActionResult> OnGetAsync(string gameSlug, string itemSlug, string variantSlug, string? range, CancellationToken cancellationToken, [FromQuery(Name = ItemPageContextFactory.CompareParameter)] string? compare = null)
     {
-        if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
+        if (!ItemPageContextFactory.TryParseItemRange(range, out var chartRange))
         {
             return NotFound();
         }
@@ -85,9 +85,15 @@ public sealed class VariantModel(
         Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.Variant, values);
         Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.Variant, values);
 
-        // The canonical is the variant's own path, never the parent's (playbook 3.6, decision URL-2).
-        Metadata.CanonicalPath = path;
-        Metadata.IndexState = compare is null || variantPage.IndexState == IndexState.Hidden ? variantPage.IndexState : IndexState.NoIndex;
+        // The canonical is the variant's own path (playbook 3.6, decision URL-2). The page of an only version, and
+        // of the version the item page shows in a game with its own currency, repeats the item page. So it names that page, and says index like it: noindex beside the address of another page would contradict it.
+        var isShownOnItemPage = !formatter.PricesAreConvertible && variant.Identifier == item.DefaultVariantIdentifier;
+        var repeatsItemPage = (item.Variants.Count == 1 || isShownOnItemPage) && item.IndexState == IndexState.Indexable
+            && compare is null && variantPage.IndexState != IndexState.Hidden;
+        Metadata.CanonicalPath = repeatsItemPage ? ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug) : path;
+        Metadata.IndexState = repeatsItemPage ? IndexState.Indexable
+            : compare is null || variantPage.IndexState == IndexState.Hidden ? variantPage.IndexState
+            : IndexState.NoIndex;
         Metadata.Breadcrumb = BuildBreadcrumb(item.Breadcrumb, variantPage.Variant.Label);
         Metadata.CacheTags.Add(CacheTags.Item(item.Item.Identifier));
         Metadata.CacheTags.Add(CacheTags.Prices(item.Game.Identifier));

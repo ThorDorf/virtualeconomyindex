@@ -30,7 +30,6 @@ for (const page of document.querySelectorAll('[data-enhance="price-history"]')) 
   let unit = units.find(isCurrent)?.dataset.unit ?? "coins";
   let first = Number(periods.find(isCurrent).dataset.first);
   let shape = null;
-  let number = 1;
   let frame;
 
   const shown = () => series[unit].slice(first - start);
@@ -64,19 +63,16 @@ for (const page of document.querySelectorAll('[data-enhance="price-history"]')) 
     cancelAnimationFrame(frame);
     const values = shown();
     const target = heights(values);
-    const factor = values.at(-1) / values[0];
     // The old line, stretched to the number of weeks of the new one, moves into the new one.
     const from = shape ? target.map((_, index) => shape[Math.round((index * (shape.length - 1)) / (target.length - 1))]) : target.map(() => height - margin);
-    const numberFrom = number;
+    rest();
     let begin;
     const step = (now) => {
       begin ??= now;
       const time = still ? 1 : Math.min((now - begin) / 600, 1);
       const share = 1 - (1 - time) ** 3;
       shape = target.map((top, index) => from[index] + (top - from[index]) * share);
-      number = numberFrom + (factor - numberFrom) * share;
       draw(shape);
-      say(number, values.at(-1), since());
       if (time < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);

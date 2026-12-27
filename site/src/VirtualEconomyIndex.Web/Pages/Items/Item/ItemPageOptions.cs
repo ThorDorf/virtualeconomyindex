@@ -11,12 +11,20 @@ public sealed class ItemPageOptions
     [Range(0, 100)]
     public int LowConfidenceMaximumMarketplaces { get; set; } = 2;
 
+    /// <summary>The page says how far the cheapest offer lies below the typical price from this many percent on.</summary>
+    [Range(1, 100)]
+    public int MinimumSavingPercent { get; set; } = 5;
+
     /// <summary>The categories whose items carry their own name before the bar and their group after it, such as "Sir Bloody Miami Darryl | The Professionals".</summary>
     public IList<string> NameFirstCategories { get; } = ["Agents"];
 
     /// <summary>The games with one price source, which is not a shop: their pages have no marketplace comparison table.</summary>
     [Required]
     public IReadOnlyList<string> GamesWithOnePriceSource { get; set; } = ["mtg", "pokemon", "yu-gi-oh"];
+
+    /// <summary>The games whose items trade unranked and at their highest rank, so that item pages and lists tell both prices.</summary>
+    [Required]
+    public IReadOnlyList<string> GamesWithRanks { get; set; } = ["warframe"];
 
     /// <summary>The methodology page of the price after fees, linked under the comparison table.</summary>
     [Required]
@@ -25,10 +33,6 @@ public sealed class ItemPageOptions
     /// <summary>The width of the image named in the <c>Product</c> node; one of the configured image sizes.</summary>
     [Range(1, 4096)]
     public int ProductImageWidthPixels { get; set; } = 512;
-
-    /// <summary>The history length named in the description pattern, matching the default chart range.</summary>
-    [Required]
-    public string DescriptionHistoryLength { get; set; } = "90 days";
 
     /// <summary>The background colour (hue step 0 to 11) by game slug, for games whose items have no pictures to take one from.</summary>
     public Dictionary<string, int> GameTints { get; } = new(StringComparer.Ordinal);
@@ -45,4 +49,7 @@ public sealed class ItemPageOptions
     /// <summary>An item has a similar price when it costs at most this many times as much, and at least that part; only for games with their own currency.</summary>
     [Range(1.0, 100.0)]
     public decimal SimilarPriceMaximumRatio { get; set; } = 2m;
+
+    /// <summary>The slugs of the games whose related items with a similar name stand before those of the same category, because their categories are wide and their names tell the set, the card or the hero.</summary>
+    public IReadOnlyList<string> GamesWithSimilarNamesFirst { get; set; } = [];
 }

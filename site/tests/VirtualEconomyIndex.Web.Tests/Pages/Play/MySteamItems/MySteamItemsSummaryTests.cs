@@ -7,25 +7,22 @@ public sealed class MySteamItemsSummaryTests
     private static readonly MySteamItemsOptions Options = new();
 
     [Fact]
-    public void AddsUpEveryPieceAndTheYear()
+    public void AddsUpTheCashOfEveryPieceAndLeavesOutWhatNobodyBuys()
     {
-        var summary = Create(Item("Case", 100, 1.5m, 1m), Item("Knife", 1, 200m, 300m));
+        var summary = Create(
+            Item("Case", 100, 1.5m, 1m) with { Cash = 1.4m },
+            Item("Knife", 1, 200m, 300m) with { Cash = 180m },
+            Item("Only on Steam", 3, 900m, null) with { Cash = null });
 
-        Assert.Equal((350m, 101, -50m, -12.5m), (summary.Total, summary.PieceCount, summary.Change, summary.ChangePercent));
-        Assert.Equal(["Knife", "Case"], summary.Items.Select(item => item.Title));
-        Assert.Equal("Case", summary.BestKeep?.Title);
+        Assert.Equal((320m, 101, 3), (summary.Cash, summary.PieceCount, summary.UnsoldPieceCount));
+        Assert.Equal(["Knife", "Case", "Only on Steam"], summary.Items.Select(item => item.Title));
     }
 
     [Theory]
-    [InlineData(5, true, true)]
-    [InlineData(50, false, true)]
-    [InlineData(300, false, false)]
-    public void SaysOnlyWhatTheKnownItemsProve(int unknownPrice, bool hasAmount, bool hasPercent)
-    {
-        var summary = Create(Item("Known", 1, 100m, 100m), Item("Unknown", 1, unknownPrice, null));
-
-        Assert.Equal((hasAmount, hasPercent), (summary.Change is not null, summary.ChangePercent is not null));
-    }
+    [InlineData(5, true)]
+    [InlineData(300, false)]
+    public void SaysOnlyWhatTheKnownItemsProve(int unknownPrice, bool hasPercent) =>
+        Assert.Equal(hasPercent, Create(Item("Known", 1, 100m, 100m), Item("Unknown", 1, unknownPrice, null)).ChangePercent is not null);
 
     [Fact]
     public void BestKeepIsNeitherACentItemNorAWrongPrice()
@@ -35,7 +32,8 @@ public sealed class MySteamItemsSummaryTests
         Assert.Equal("Good", summary.BestKeep?.Title);
     }
 
-    private static MySteamItemsSummary Create(params MySteamItemsItem[] items) => MySteamItemsSummary.Create(2026, items, Options);
+    private static MySteamItemsSummary Create(params MySteamItemsItem[] items) => MySteamItemsSummary.Create(items, Options);
 
-    private static MySteamItemsItem Item(string title, int quantity, decimal price, decimal? startPrice) => new(title, string.Empty, null, null, quantity, price, startPrice);
+    private static MySteamItemsItem Item(string title, int quantity, decimal price, decimal? startPrice) =>
+        new(1, title, string.Empty, null, null, quantity, price, startPrice, price, "Somewhere");
 }

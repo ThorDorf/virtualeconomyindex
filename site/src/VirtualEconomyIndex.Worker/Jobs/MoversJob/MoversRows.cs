@@ -20,13 +20,14 @@ public sealed record MoverCandidate(
 {
     /// <summary>
     /// The change in a window, or null when it is unknown, too large, its prices do not hold (<see cref="MoverPriceRanges"/>), too
-    /// little is traded at the price before the move, or the buy orders or the offers do not follow it.
+    /// little is traded at the price before the move, it started from an odd price, or the buy orders or the offers do not follow it.
     /// </summary>
     public decimal? ChangeFor(string windowKey) =>
         StoredChangeFor(windowKey) is { } change
             && change > -100m
             && (Rules?.MaximumChangePercent is not { } maximum || (change <= maximum && change >= -100m * maximum / (100m + maximum)))
             && (Ranges is null || IsSteady(windowKey))
+            && (Ranges is null || windowKey != MoversWindowKeys.Hours24 || StartsFromTypicalPrice(change))
             && IsTradedEnough(change)
             && IsConfirmedByBuyOrders(change)
             && IsConfirmedByOffers(windowKey, change)
@@ -43,6 +44,16 @@ public sealed record MoverCandidate(
             _ => null,
         };
         return Ranges!.Now is { } now && start is not null && (now.Lowest > start.Highest || now.Highest < start.Lowest);
+    }
+
+    /// <summary>
+    /// The usual price of the days before the 24 hour window lies on the side the move started from. The longer windows need no such check:
+    /// <see cref="IsSteady"/> compares several daily closes there. Not the price of a week ago, or a real fall after a slow rise is lost.
+    /// </summary>
+    private bool StartsFromTypicalPrice(decimal change)
+    {
+        var halfway = (Price + MoversRanking.PreviousPrice(Price, change)) / 2m;
+        return change > 0m ? Ranges!.TypicalBeforeDayStart <= halfway : Ranges!.TypicalBeforeDayStart >= halfway;
     }
 
     /// <summary>Counted at the lower of the two prices: at a joke price of 50,000 even an item of 300 looks widely traded.</summary>

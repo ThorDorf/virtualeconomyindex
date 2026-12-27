@@ -71,7 +71,8 @@ public sealed class CurrencyLadderSection(
             upper,
             lower,
             FormatAmount(upper.Price / lower.Price),
-            ItemTintColour.AttributeValue(pictureColour.GetHueStep(null, gameSlug)));
+            ItemTintColour.AttributeValue(pictureColour.GetHueStep(null, gameSlug)),
+            "/" + gameSlug + "/" + game.CategoryPath + "/");
     }
 
     /// <summary>Three figures are enough for a comparison; the script rounds the same way.</summary>

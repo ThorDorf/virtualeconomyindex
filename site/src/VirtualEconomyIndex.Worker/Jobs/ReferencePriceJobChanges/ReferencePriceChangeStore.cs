@@ -15,6 +15,9 @@ internal sealed class ReferencePriceChangeStore(MySqlDataSource dataSource) : IR
     /// <summary>The name of the <c>job_state</c> row that keeps the time of the last full refresh (not a job; the runner never reads it as one).</summary>
     internal const string StateName = "ReferencePriceChangeStep";
 
+    /// <summary>The start of the names of the <c>job_state</c> rows that keep the method of each game (not jobs either).</summary>
+    internal const string PriceMethodStatePrefix = "ReferencePriceMethod:";
+
     private const string CurrentRowsPrefix = """
         SELECT variant_identifier, price, total_quantity, marketplace_count, spread_percent
         FROM reference_prices
@@ -106,6 +109,57 @@ internal sealed class ReferencePriceChangeStore(MySqlDataSource dataSource) : IR
         VALUES (@jobName, 0, 0, @refreshedAtUtc, @refreshedAtUtc, @refreshedAtUtc)
         ON DUPLICATE KEY UPDATE last_completed_at_utc = @refreshedAtUtc, updated_at_utc = @refreshedAtUtc
         """;
+
+    /// <summary>MySQL assigns from left to right, so the time is compared with the version that was recorded before.</summary>
+    private const string RecordPriceMethodStatement = """
+        INSERT INTO job_state (job_name, saved_state, has_pending_work, consecutive_failure_count, created_at_utc, updated_at_utc)
+        VALUES (@jobName, @version, 0, 0, @sinceUtc, @sinceUtc)
+        ON DUPLICATE KEY UPDATE updated_at_utc = IF(saved_state = @version, updated_at_utc, @sinceUtc), saved_state = @version;
+        SELECT updated_at_utc FROM job_state WHERE job_name = @jobName
+        """;
+
+    private const string VariantsOfGamesPrefix = """
+        SELECT variant.identifier
+        FROM item_variants AS variant
+        INNER JOIN games AS game ON game.identifier = variant.game_identifier
+        WHERE FIND_IN_SET(game.slug, @gameSlugs) > 0 AND variant.identifier IN 
+        """;
+
+    public async Task<DateTime> RecordPriceMethodAsync(string gameSlug, int version, DateTime sinceUtc, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = RecordPriceMethodStatement;
+        command.Parameters.AddWithValue("@jobName", PriceMethodStatePrefix + gameSlug);
+        command.Parameters.AddWithValue("@version", version.ToString(CultureInfo.InvariantCulture));
+        command.Parameters.AddWithValue("@sinceUtc", sinceUtc);
+        return DateTime.SpecifyKind((DateTime)(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false))!, DateTimeKind.Utc);
+    }
+
+    public async Task<IReadOnlySet<int>> ReadVariantsOfGamesAsync(
+        IReadOnlyList<int> variantIdentifiers,
+        IReadOnlyCollection<string> gameSlugs,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(variantIdentifiers);
+        var variants = new HashSet<int>();
+        if (variantIdentifiers.Count == 0 || gameSlugs.Count == 0)
+        {
+            return variants;
+        }
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.Parameters.AddWithValue("@gameSlugs", string.Join(',', gameSlugs));
+        SetListStatement(command, VariantsOfGamesPrefix, string.Empty, variantIdentifiers);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            variants.Add(reader.GetInt32(0));
+        }
+
+        return variants;
+    }
 
     public async Task<IReadOnlyList<ReferencePriceCurrentRow>> ReadCurrentRowsAsync(
         IReadOnlyList<int> variantIdentifiers,

@@ -65,6 +65,8 @@ public sealed class PriceHistoryJob(
             var due = identifiers.Keys
                 .Where(name => !items.TryGetValue(name, out var item) || item.CollectedOn.AddDays(settings.RefreshDays) <= today)
                 .OrderBy(name => items.TryGetValue(name, out var item) ? item.CollectedOn : DateOnly.MinValue)
+                // The pages count in bonds: without its history none of them can be shown.
+                .ThenBy(name => name != settings.BondName)
                 .Take(settings.ItemsPerRun);
             foreach (var name in due)
             {

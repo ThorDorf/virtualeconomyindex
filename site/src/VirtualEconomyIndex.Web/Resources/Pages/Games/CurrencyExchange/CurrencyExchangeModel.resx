@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>{0} Currency Prices and Exchange Rates Today</value></data>
+  <data name="TitleWithLeague" xml:space="preserve"><value>{0} Currency Prices and Exchange Rates: {1}</value></data>
+  <data name="Description" xml:space="preserve"><value>1 {0} is {1} {2} in the {3} league today. Convert any {4} currency into any other, with a price chart for each.</value></data>
+  <data name="Games" xml:space="preserve"><value>Game</value></data>
+  <data name="Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Have" xml:space="preserve"><value>Currency you have</value></data>
+  <data name="Want" xml:space="preserve"><value>Currency you want</value></data>
+  <data name="Swap" xml:space="preserve"><value>Swap the two currencies</value></data>
+  <data name="Submit" xml:space="preserve"><value>Show</value></data>
+  <data name="WellKnown" xml:space="preserve"><value>Best known</value></data>
+  <data name="Others" xml:space="preserve"><value>All others</value></data>
+  <data name="Rates" xml:space="preserve"><value>Exchange rates in {0}</value></data>
+  <data name="League" xml:space="preserve"><value>{0} league, change in 7 days</value></data>
+  <data name="Updated" xml:space="preserve"><value>updated</value></data>
+</root>

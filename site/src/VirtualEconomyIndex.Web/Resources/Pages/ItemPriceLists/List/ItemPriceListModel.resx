@@ -12,6 +12,7 @@
   <data name="most-traded.PageTitle" xml:space="preserve"><value>Most Traded OSRS Items Today, by Gold on the GE</value></data>
   <data name="most-traded.PageDescription" xml:space="preserve"><value>The Old School RuneScape items that move the most gold on the Grand Exchange each day, with their prices and the change over a month and a year.</value></data>
   <data name="most-traded.Note" xml:space="preserve"><value>Counted in units, runes and ammunition would lead this list. Counted in gold, one rare weapon can outweigh millions of runes.</value></data>
+  <data name="LeadDescription" xml:space="preserve"><value>99 {0} for {1} gp in {2} at today's prices: {3}. Every other way compared, cheapest first.</value></data>
   <data name="prayer-training.LinkText" xml:space="preserve"><value>Prayer training costs</value></data>
   <data name="prayer-training.Choice" xml:space="preserve"><value>Prayer</value></data>
   <data name="prayer-training.Action" xml:space="preserve"><value>Compare the methods</value></data>
@@ -227,7 +228,7 @@
   <data name="most-traded.Introduction.warframe" xml:space="preserve"><value>Ranked by the platinum players spend on an item in a day.</value></data>
   <data name="most-traded.PageTitle.warframe" xml:space="preserve"><value>Most Traded Warframe Items by Platinum</value></data>
   <data name="most-traded.PageDescription.warframe" xml:space="preserve"><value>The Warframe items players spend the most platinum on each day, with their prices and the change over a month and a year.</value></data>
-  <data name="most-traded.Note.warframe" xml:space="preserve"><value>Mods and arcanes count unranked.</value></data>
+  <data name="most-traded.Note.warframe" xml:space="preserve"><value>Mods count unranked, arcanes at their highest rank.</value></data>
   <data name="NotePrices.warframe" xml:space="preserve"><value>Prices are the lowest sell orders at the close of {0}.</value></data>
   <data name="NoteTrades.warframe" xml:space="preserve"><value>Trades are daily averages over {0} days, as players closed them on warframe.market.</value></data>
   <data name="SourceLink.warframe" xml:space="preserve"><value>Trades and price history from relics.run</value></data>
@@ -255,8 +256,6 @@
   <data name="ChartHeadingDays" xml:space="preserve"><value>The past {0} days</value></data>
   <data name="ChartSummaryDays" xml:space="preserve"><value>Price change over {0} days: {1}.</value></data>
   <data name="StageChangeWindowDays" xml:space="preserve"><value>in {0} days</value></data>
-  <data name="ItemPageNote" xml:space="preserve"><value>Each line is the past year.</value></data>
-  <data name="ItemPageNoteDays" xml:space="preserve"><value>Each line is the past {0} days.</value></data>
   <data name="ColumnUnits" xml:space="preserve"><value>Needed for level 99</value></data>
   <data name="MethodHardlyTraded" xml:space="preserve"><value>Fewer than that are traded in {0} days, as far as we know</value></data>
   <data name="MethodUnits" xml:space="preserve"><value>{0} × {1}</value></data>
@@ -276,4 +275,14 @@
   <data name="UnitEarned" xml:space="preserve"><value>gp profit</value></data>
   <data name="StageNoteRecipe" xml:space="preserve"><value>{0}, from level {1}</value></data>
   <data name="ChartNote.gw2" xml:space="preserve"><value>Every line starts at 100. At 200 the price has doubled.</value></data>
+  <data name="SpellsHeading" xml:space="preserve"><value>What an hour of casting costs</value></data>
+  <data name="SpellsChange" xml:space="preserve"><value>{0} a year ago, {1}</value></data>
+  <data name="SpellsSummary" xml:space="preserve"><value>An hour of {0} cost {1} gp in {2} and costs {3} gp in {4}.</value></data>
+  <data name="SpellsColumnSpell" xml:space="preserve"><value>Spell</value></data>
+  <data name="SpellsColumnCast" xml:space="preserve"><value>One cast</value></data>
+  <data name="SpellsColumnYearAgo" xml:space="preserve"><value>Year ago</value></data>
+  <data name="SpellsColumnNow" xml:space="preserve"><value>An hour</value></data>
+  <data name="SpellsNote" xml:space="preserve"><value>{0} casts an hour, all runes bought, no Kodai wand. Average guide prices of {1} so far, against {2}.</value></data>
+  <data name="SpellsAddress" xml:space="preserve"><value>virtualeconomyindex.com</value></data>
+  <data name="SpellsSourceLink" xml:space="preserve"><value>OSRS Wiki</value></data>
 </root>

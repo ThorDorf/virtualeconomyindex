@@ -36,7 +36,8 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
 
     /// <summary>
     /// The first own close is new (no backcast before it yet), or it has become final since the previous run: the rollup still writes
-    /// a day during the day after it. Every lookup is by primary key.
+    /// a day during the day after it. Or the imported day before the own close is missing or at another level, because the own closes
+    /// it was scaled to were removed. Every lookup is by primary key.
     /// </summary>
     private const string OwnCloseChanged = """
         (SELECT IF(first_row.history_basis = 'Archive' AND first_row.price_date >= @previousDay, 1, 0) FROM reference_price_daily AS first_row
@@ -47,6 +48,14 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
                 AND NOT EXISTS (
                     SELECT 1 FROM reference_price_daily AS earlier
                     WHERE earlier.variant_identifier = ended.variant_identifier AND earlier.price_date = DATE_SUB(ended.price_date, INTERVAL 1 DAY) AND earlier.history_basis = 'Archive'))
+        OR EXISTS (
+            SELECT 1 FROM reference_price_daily AS own
+            WHERE own.variant_identifier = variant.identifier AND own.price_date >= @previousDay AND own.history_basis = 'Archive'
+                AND NOT EXISTS (
+                    SELECT 1 FROM reference_price_daily AS fitting
+                    WHERE fitting.variant_identifier = own.variant_identifier AND fitting.price_date = DATE_SUB(own.price_date, INTERVAL 1 DAY)
+                        AND (fitting.history_basis = 'Archive'
+                            OR (fitting.close_price * @maximumLevelFactor >= own.close_price AND own.close_price * @maximumLevelFactor >= fitting.close_price))))
         """;
 
     private const string SourcePointsPrefix = """
@@ -86,6 +95,7 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
         int afterVariantIdentifier,
         DateTime? importedSinceUtc,
         DateOnly today,
+        decimal maximumLevelFactor,
         int batchSize,
         CancellationToken cancellationToken)
     {
@@ -121,6 +131,7 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
                 {
                     command.Parameters.AddWithValue("@importedSinceUtc", since);
                     command.Parameters.AddWithValue("@previousDay", since.Date.AddDays(-1));
+                    command.Parameters.AddWithValue("@maximumLevelFactor", maximumLevelFactor);
                     command.Parameters.AddWithValue("@lastOpenDay", today.AddDays(-1).ToDateTime(TimeOnly.MinValue));
                 }
             },

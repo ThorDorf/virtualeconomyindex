@@ -116,6 +116,7 @@ public sealed class UpdateModel(
 
         await FindNextUpdatesAsync(gameSlug, cancellationToken);
         await FillLayoutAsync(gameSlug, list.Game.Name, cancellationToken);
+        Metadata.OpenGraph.Card = new PageShareCard(Document.FrontMatter.Title, NewItems.Concat(Gainers).Concat(Losers).Select(item => new PageShareCardTile(item.ImageKey)));
         return Page();
     }
 

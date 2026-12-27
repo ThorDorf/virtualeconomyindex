@@ -1,0 +1,6 @@
+{
+  "ItemPriceHistory": {
+    "MaximumDays": 365,
+    "AllowedMissingDays": 4
+  }
+}

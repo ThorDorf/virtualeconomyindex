@@ -5,7 +5,9 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="PageTitle.24-hours" xml:space="preserve"><value>What Moved Today: Game Item Prices</value></data>
-  <data name="PageDescription" xml:space="preserve"><value>The game items whose prices rose and fell most in the last 24 hours, game by game. New every hour, without the items that hardly trade.</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>The game items whose prices rose and fell most today or this week, game by game. New every hour, without the items that hardly trade.</value></data>
+  <data name="Heading.Mixed" xml:space="preserve"><value>What moved</value></data>
+  <data name="PageTitle.Mixed" xml:space="preserve"><value>What Moved: Biggest Game Item Price Changes</value></data>
   <data name="Heading.24-hours" xml:space="preserve"><value>What moved today</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="Window.24-hours" xml:space="preserve"><value>today</value></data>

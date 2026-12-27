@@ -16,5 +16,7 @@ public sealed class ContactModel(
     IStringLocalizer<CompanyPageText> localizer)
     : CompanyPageModel(contentDocumentService, pagePatternBuilder, webPageNodeBuilder, localizer)
 {
+    public override string ListStyle => "prose--cards";
+
     public Task<IActionResult> OnGetAsync(CancellationToken cancellationToken) => LoadCompanyPageAsync(ContactPath, cancellationToken);
 }

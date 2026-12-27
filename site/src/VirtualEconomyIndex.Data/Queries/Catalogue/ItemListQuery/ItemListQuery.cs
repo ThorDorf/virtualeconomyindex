@@ -20,8 +20,6 @@ internal sealed class ItemListQuery(
     ICachedQuery cachedQuery,
     TimeProvider timeProvider) : IItemListQuery
 {
-    internal const int SparklineDays = 30;
-
     private const string NameSeparator = " | ";
     private const string CacheKeyPrefix = "ItemList";
 
@@ -117,7 +115,7 @@ internal sealed class ItemListQuery(
             ? []
             : await Order(Project(items), sort).Skip(page.Offset).Take(page.PageSize).ToListAsync(cancellationToken);
 
-        var sparklines = await ReadSparklinesAsync(rows, cancellationToken);
+        var sparklines = await ReadSparklinesAsync(rows, filter.HistoryDays, cancellationToken);
 
         return new ItemListReadModel(
             new ItemListGameReadModel(scope.GameIdentifier, scope.GameSlug, scope.GameName, scope.GameShortName),
@@ -284,9 +282,10 @@ internal sealed class ItemListQuery(
         _ => throw new ArgumentOutOfRangeException(nameof(sort), sort, "Unknown item list sort."),
     };
 
-    /// <summary>The last <see cref="SparklineDays"/> daily closes of each default variant of the page, by primary key.</summary>
+    /// <summary>The last daily closes of each default variant of the page, by primary key.</summary>
     private async Task<ILookup<int, SparklinePointReadModel>> ReadSparklinesAsync(
         List<ItemListItemRow> rows,
+        int days,
         CancellationToken cancellationToken)
     {
         var variantIdentifiers = rows
@@ -296,7 +295,7 @@ internal sealed class ItemListQuery(
             .ToList();
 
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        return await DailyCloses.ReadAsync(context, variantIdentifiers, today.AddDays(1 - SparklineDays), today, cancellationToken);
+        return await DailyCloses.ReadAsync(context, variantIdentifiers, today.AddDays(1 - days), today, cancellationToken);
     }
 
     private static ItemListItemReadModel ToItem(ItemListItemRow row, ILookup<int, SparklinePointReadModel> sparklines)

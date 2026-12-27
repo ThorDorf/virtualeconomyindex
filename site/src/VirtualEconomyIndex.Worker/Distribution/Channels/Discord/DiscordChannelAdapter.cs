@@ -19,7 +19,7 @@ public sealed class DiscordChannelAdapter(IHttpClientFactory clients, IOptions<D
         ArgumentNullException.ThrowIfNull(post);
 
         // The angle brackets keep Discord from adding a second picture of the page.
-        var payload = new Payload($"{post.Text}\n[{options.Value.LinkTitle}](<{post.TargetUrl}>)", new AllowedMentions([]), [new Attachment(0, post.AlternativeText)]);
+        var payload = new Payload($"{string.Join('\n', new[] { post.Text, post.ReplyText }.Where(part => part.Length > 0))}\n[{post.LinkTitle}](<{post.TargetUrl}>)", new AllowedMentions([]), [new Attachment(0, post.AlternativeText)]);
         using var form = new MultipartFormDataContent
         {
             { JsonContent.Create(payload), "payload_json" },

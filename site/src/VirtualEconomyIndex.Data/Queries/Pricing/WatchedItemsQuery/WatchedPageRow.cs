@@ -8,6 +8,8 @@ internal sealed class WatchedPageRow
 
     public string GameSlug { get; set; } = string.Empty;
 
+    public string GameName { get; set; } = string.Empty;
+
     public short? NativeCurrencyIdentifier { get; set; }
 
     public int ItemIdentifier { get; set; }

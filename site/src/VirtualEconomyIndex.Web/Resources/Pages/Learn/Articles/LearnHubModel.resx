@@ -11,4 +11,5 @@
   <data name="EmptyTitle" xml:space="preserve"><value>No articles yet</value></data>
   <data name="EmptyText" xml:space="preserve"><value>No article is published yet.</value></data>
   <data name="EmptyActionText" xml:space="preserve"><value>Go to the home page</value></data>
+  <data name="ShareCardTitle" xml:space="preserve"><value>How prices of game items work</value></data>
 </root>

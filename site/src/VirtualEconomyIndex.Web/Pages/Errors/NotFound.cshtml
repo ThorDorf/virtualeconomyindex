@@ -5,5 +5,17 @@
     ViewData["Title"] = Text["NotFoundTitle"].Value;
     ViewData["RobotsDirective"] = "noindex, follow";
     ViewData["HideAdvertising"] = true;
+
+    // This page also answers when the database does not: then it shows its links without the games.
+    Microsoft.AspNetCore.Html.IHtmlContent? games = null;
+    try
+    {
+        games = await Component.InvokeAsync("GameTiles", new { heading = Text["GamesHeading"].Value });
+    }
+    catch (Exception exception) when (exception is System.Data.Common.DbException or InvalidOperationException or TimeoutException)
+    {
+        games = null;
+    }
 }
 <partial name="_ErrorPageBody" model="@(new VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel(VirtualEconomyIndex.Web.Pages.Errors.ErrorPageKind.NotFound, VirtualEconomyIndex.Web.Pages.Errors.ErrorPageBodyModel.DefaultSearchInputIdentifier, null))" />
+@games

@@ -26,15 +26,12 @@ const answer = async () => {
     const best = next.querySelector(".search-best");
     const before = current.querySelector(".search-best");
     const isSame = best && before && best.href === before.href;
-    const price = next.querySelector("[data-count-to]");
-    if (isSame && price) price.dataset.countFrom = price.dataset.countTo;
     if (!isSame) best?.toggleAttribute("data-arriving", true);
     current.replaceWith(next);
     shown = text;
     document.title = page.title;
     history.replaceState(null, "", address);
     status.textContent = (best ?? next.querySelector("p"))?.innerText ?? "";
-    dispatchEvent(new Event("content-replaced"));
   } catch (error) {
     if (!signal.aborted) throw error;
   }

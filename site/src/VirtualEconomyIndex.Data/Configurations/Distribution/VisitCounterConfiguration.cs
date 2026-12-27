@@ -14,7 +14,7 @@ internal sealed class VisitCounterConfiguration : IEntityTypeConfiguration<Visit
         builder.HasKey(counter => new { counter.VisitDate, counter.SourceKey });
 
         builder.Property(counter => counter.VisitDate).HasColumnType(CatalogueColumnTypes.Date).ValueGeneratedNever();
-        builder.Property(counter => counter.SourceKey).HasMaxLength(32).IsRequired().UseCollation(CatalogueColumnTypes.BinaryCollation);
+        builder.Property(counter => counter.SourceKey).HasMaxLength(255).IsRequired().UseCollation(CatalogueColumnTypes.BinaryCollation);
         builder.Property(counter => counter.VisitCount).IsRequired();
     }
 }

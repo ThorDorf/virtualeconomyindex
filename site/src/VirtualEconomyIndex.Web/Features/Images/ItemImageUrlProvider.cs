@@ -26,7 +26,8 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
 
     public string? GetUrl(string? imageKey, int widthPixels, ItemImageFormat format = ItemImageFormat.Default)
     {
-        if (string.IsNullOrWhiteSpace(imageKey) || options.Mode == ItemImageMode.Placeholder)
+        if (string.IsNullOrWhiteSpace(imageKey) || options.Mode == ItemImageMode.Placeholder
+            || options.PictureEndingsOfUnknownItems.Exists(ending => imageKey.EndsWith(ending, StringComparison.Ordinal)))
         {
             return null;
         }
@@ -34,6 +35,11 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
         if (IsCard(imageKey))
         {
             return options.ScryfallSizeNames.TryGetValue(widthPixels, out var sizeName) ? CardUrl(imageKey, sizeName) : null;
+        }
+
+        if (IsTcgPlayerPicture(imageKey))
+        {
+            return HasTcgPlayerPicture(imageKey) && options.TcgPlayerEndings.TryGetValue(widthPixels, out var ending) ? TcgPlayerUrl(imageKey, ending) : null;
         }
 
         if (StoredPictureFolder(imageKey) is { } folder)
@@ -60,7 +66,12 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
         {
             // Height at 4 to 3.
             var height = (widthPixels * 3 / 4).ToString(CultureInfo.InvariantCulture);
-            return $"{options.SteamBaseUrl}{encodedKey}/{width}fx{height}f";
+
+            // The letter f fills up to the asked size with empty space. Many pictures are 256 pixels wide, so in the largest size
+            // they would stand small in the middle: that size is asked for without it.
+            return widthPixels == sizes.Max()
+                ? $"{options.SteamBaseUrl}{encodedKey}/{width}x{height}"
+                : $"{options.SteamBaseUrl}{encodedKey}/{width}fx{height}f";
         }
 
         var extension = format == ItemImageFormat.Avif ? "avif" : "webp";
@@ -68,11 +79,18 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
     }
 
     public string? GetCardSourceSet(string? imageKey) =>
-        imageKey is null || options.Mode == ItemImageMode.Placeholder || !IsCard(imageKey) || options.ScryfallWidths.Count == 0
-            ? null
-            : string.Join(", ", options.ScryfallWidths
-                .OrderBy(size => size.Value)
-                .Select(size => string.Create(CultureInfo.InvariantCulture, $"{CardUrl(imageKey, size.Key)} {size.Value}w")));
+        imageKey is null || options.Mode == ItemImageMode.Placeholder ? null
+        : IsCard(imageKey) ? SourceSet(options.ScryfallWidths, sizeName => CardUrl(imageKey, sizeName))
+        : IsTcgPlayerPicture(imageKey) && HasTcgPlayerPicture(imageKey) ? SourceSet(options.TcgPlayerWidths, ending => TcgPlayerUrl(imageKey, ending))
+        : null;
+
+    private static string? SourceSet(Dictionary<string, int> widths, Func<string, string> addressOf) => widths.Count == 0
+        ? null
+        : string.Join(", ", widths
+            .OrderBy(size => size.Value)
+            .Select(size => string.Create(CultureInfo.InvariantCulture, $"{addressOf(size.Key)} {size.Value}w")));
+
+    public bool IsAlwaysCard(string? imageKey) => imageKey is not null && IsCard(imageKey);
 
     public bool IsPixelPicture(string? imageKey) => imageKey is not null && StoredPictureFolder(imageKey) is not null;
 
@@ -85,6 +103,16 @@ public sealed class ItemImageUrlProvider : IItemImageUrlProvider
         options.StoredPictures.FirstOrDefault(stored => imageKey.StartsWith(stored.Value, StringComparison.Ordinal)).Key;
 
     private bool IsCard(string imageKey) => options.ScryfallBaseUrl.Length > 0 && imageKey.StartsWith(options.ScryfallBaseUrl, StringComparison.Ordinal);
+
+    private bool IsTcgPlayerPicture(string imageKey) => options.TcgPlayerBaseUrl.Length > 0
+        && imageKey.StartsWith(options.TcgPlayerBaseUrl, StringComparison.Ordinal)
+        && imageKey.EndsWith(options.TcgPlayerStoredEnding, StringComparison.Ordinal);
+
+    private bool HasTcgPlayerPicture(string imageKey) =>
+        !int.TryParse(imageKey.AsSpan()[options.TcgPlayerBaseUrl.Length..^options.TcgPlayerStoredEnding.Length], NumberStyles.None, CultureInfo.InvariantCulture, out var product)
+        || !options.TcgPlayerProductsWithoutPicture.Contains(product);
+
+    private string TcgPlayerUrl(string imageKey, string ending) => imageKey[..^options.TcgPlayerStoredEnding.Length] + ending;
 
     /// <summary>The stored address is {host}/{size}/front/7/1/{identifier}.jpg.</summary>
     private string CardUrl(string imageKey, string sizeName)

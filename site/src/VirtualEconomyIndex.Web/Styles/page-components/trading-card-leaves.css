@@ -91,4 +91,19 @@
     inset-inline-end: calc(var(--spacing) * 10);
     width: min(32rem, 44vw);
   }
+
+  /* Above a list the stage is low. The cards are smaller, and each leads to its own page, so the button gives them its place. */
+  .item-stage:has(+ .item-list-region) .item-stage__cards:has(.trading-card-leaves) {
+    inset-block-start: calc(var(--spacing) * 6);
+    inset-inline-end: 0;
+    width: min(22rem, 38vw);
+  }
+
+  .item-stage:has(+ .item-list-region):has(.trading-card-leaves) .item-stage__button {
+    display: none;
+  }
+
+  .item-stage:has(+ .item-list-region):has(.trading-card-leaves) :is(.item-stage__heading, .item-stage__note) {
+    max-width: calc(100% - min(22rem, 38vw) - var(--spacing) * 6);
+  }
 }

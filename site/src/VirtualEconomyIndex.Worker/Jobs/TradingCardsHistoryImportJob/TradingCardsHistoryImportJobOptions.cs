@@ -50,6 +50,12 @@ public sealed class TradingCardGameOptions : IValidatableObject
     /// <summary>False leaves the game out; the others go on.</summary>
     public bool Enabled { get; set; } = true;
 
+    /// <summary>The slug of the game when the entry has another name: a second entry of a game imports some of its products again, further back.</summary>
+    public string GameSlug { get; set; } = string.Empty;
+
+    /// <summary>Only the sealed products of these kinds, such as <c>Booster Boxes</c>; empty for every card and product. Needs a <see cref="MarketplaceSlug"/>.</summary>
+    public IList<string> SealedKinds { get; } = [];
+
     /// <summary>The connector with the daily prices; the history is imported only while it is switched on.</summary>
     [Required]
     public string ConnectorName { get; set; } = string.Empty;
@@ -91,6 +97,11 @@ public sealed class TradingCardGameOptions : IValidatableObject
         if (ProductAttribute.Length == 0 && MarketplaceSlug.Length == 0)
         {
             yield return new ValidationResult("A card game needs a MarketplaceSlug or a ProductAttribute.", [nameof(MarketplaceSlug)]);
+        }
+
+        if (SealedKinds.Count > 0 && ProductAttribute.Length > 0)
+        {
+            yield return new ValidationResult("SealedKinds needs a MarketplaceSlug and no ProductAttribute.", [nameof(SealedKinds)]);
         }
 
         if (ProductAttribute.Length > 0 && (Finish.Length == 0 || CategoryIdentifier is null))

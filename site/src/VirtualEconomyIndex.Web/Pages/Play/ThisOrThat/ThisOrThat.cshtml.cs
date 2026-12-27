@@ -11,6 +11,7 @@ using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
+using VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -35,11 +36,15 @@ public sealed class ThisOrThatModel(
     IItemPictureColour pictureColour,
     IItemPictureEdges pictureEdges,
     ShareCardLinks shareCardLinks,
+    TomorrowPrices tomorrowPrices,
     IOptions<ThisOrThatOptions> options,
     IStringLocalizer<ThisOrThatModel> text) : PublicPageModel
 {
     public const string PagePath = "/play/this-or-that/";
     public const string RoundParameter = "round";
+
+    /// <summary>The key of <see cref="DailyGame"/>.</summary>
+    public const string DailyGameKey = "this-or-that";
 
     /// <summary>The query parameter with the answers so far, one letter each.</summary>
     public const string AnswersParameter = "answers";
@@ -81,6 +86,12 @@ public sealed class ThisOrThatModel(
 
     /// <summary>The next round, or null after the oldest.</summary>
     public string? NextRoundPath { get; private set; }
+
+    /// <summary>The hour (Coordinated Universal Time) at which the rounds of a day start.</summary>
+    public int NewRoundHourUtc => tomorrowPrices.NextRoundAtUtc.Hour;
+
+    /// <summary>Set on the result of a round of today, or of yesterday for a visitor who played past the hour of the new round.</summary>
+    public DailyRound? Daily { get; private set; }
 
     public string SalesUntilText => displayFormatter.FormatDate(new DateTimeOffset(Questions[0].SalesUntil.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
 
@@ -138,9 +149,14 @@ public sealed class ThisOrThatModel(
 
         if (Questions.Count > 0 && IsFinished)
         {
+            Daily = await ReadDailyRoundAsync(cancellationToken);
             NextRoundPath = await rounds.GetNextAsync(Round, cancellationToken) is { } next ? $"{PagePath}?{RoundParameter}={next}" : null;
         }
 
+        Metadata.OpenGraph.Card = Questions.Count == 0 ? null : new PageShareCard(
+            text["ShareCardTitle"].Value,
+            [new PageShareCardTile(Questions[0].First.Item.ImageSourceUrl), new PageShareCardTile(Questions[0].Second.Item.ImageSourceUrl)],
+            2);
         FillMetadata(isStart);
         return Page();
     }
@@ -166,6 +182,18 @@ public sealed class ThisOrThatModel(
     {
         ArgumentNullException.ThrowIfNull(answers);
         return answers.Select((answer, position) => (answer == First) == IsFirstSoldMore(Questions[position]));
+    }
+
+    /// <summary>How far the item that sold more is ahead, such as "10 times as many" and "40% more".</summary>
+    public string HowMuchMore(ThisOrThatQuestion question)
+    {
+        ArgumentNullException.ThrowIfNull(question);
+        var more = Math.Max(question.First.SaleCount, question.Second.SaleCount);
+        var less = Math.Max(1, Math.Min(question.First.SaleCount, question.Second.SaleCount));
+        var ratio = (decimal)more / less;
+        return ratio >= 2m
+            ? Text["TimesAsMany", Math.Floor(ratio).ToString("N0", CultureInfo.InvariantCulture)]
+            : Text["PercentMore", Math.Floor((ratio - 1m) * 100m).ToString("N0", CultureInfo.InvariantCulture)];
     }
 
     public static bool IsFirstSoldMore(ThisOrThatQuestion question)
@@ -222,6 +250,14 @@ public sealed class ThisOrThatModel(
             _ => 0,
         };
         return (first, (second + ItemTintColour.HueCount) % ItemTintColour.HueCount);
+    }
+
+    private async Task<DailyRound?> ReadDailyRoundAsync(CancellationToken cancellationToken)
+    {
+        var day = DailyRounds.DayOf(Round);
+        var isNewest = await rounds.GetDailyAsync(cancellationToken) is { } daily && DailyRounds.DayOf(daily) == day;
+        var played = Questions.SelectMany(question => new[] { question.First.Item.VariantIdentifier, question.Second.Item.VariantIdentifier }).ToList();
+        return await tomorrowPrices.GetRoundAsync(DailyGameKey, isNewest ? tomorrowPrices.Today : day, null, played, cancellationToken);
     }
 
     private int HueOf(ThisOrThatSide side) => pictureColour.GetHueStep(side.Item.ImageSourceUrl) ?? side.Item.VariantIdentifier % ItemTintColour.HueCount;

@@ -1,0 +1,117 @@
+/* What an hour of casting costs: two large numbers, their lines over the years, and every spell with the runes of a cast. */
+
+.spell-costs__figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: calc(var(--spacing) * 6) clamp(1rem, 6vw, 6rem);
+  margin: calc(var(--spacing) * 6) 0 calc(var(--spacing) * 8);
+  padding: 0;
+  list-style: none;
+}
+
+.spell-costs__figures > li {
+  display: grid;
+}
+
+.spell-costs__name {
+  font-weight: 600;
+}
+
+.spell-costs__number {
+  font-size: clamp(2.25rem, 12vw, 4rem);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.spell-costs__unit {
+  font-size: var(--text-heading-4);
+  letter-spacing: 0;
+}
+
+.spell-costs__change,
+.spell-costs__note {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+/* The amounts stand left of the lines, so that no line runs through them. */
+.spell-costs__graph {
+  width: calc(100% - 44px);
+  margin-inline-start: 44px;
+  margin-block-end: calc(var(--spacing) * 9);
+}
+
+.spell-costs__dot {
+  fill: var(--color-series-1);
+  stroke: var(--color-surface);
+  stroke-width: 2px;
+}
+
+.spell-costs__mark {
+  fill: var(--color-ink);
+  font-size: var(--text-data);
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+/* On the page itself, so that a picture of the graph says where it is from. */
+.spell-costs__address {
+  margin: 0 0 calc(var(--spacing) * 8);
+  color: var(--color-ink);
+  font-size: var(--text-data);
+  font-weight: 600;
+  text-align: end;
+}
+
+.spell-costs__graph .comparison-chart__line {
+  stroke-width: 3px;
+}
+
+.spell-costs__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.spell-costs__table :is(th, td) {
+  padding: calc(var(--spacing) * 3) 0 calc(var(--spacing) * 3) calc(var(--spacing) * 3);
+  border-block-end: var(--border-width) solid var(--color-border);
+  font-weight: 500;
+  text-align: end;
+  vertical-align: top;
+}
+
+.spell-costs__table th:first-child {
+  padding-inline-start: 0;
+  text-align: start;
+  white-space: normal;
+}
+
+.spell-costs__table thead th {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  vertical-align: bottom;
+}
+
+.spell-costs__table :is(tbody th, .spell-costs__now) {
+  font-weight: 600;
+}
+
+.spell-costs__runes {
+  display: block;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  font-weight: 500;
+}
+
+.spell-costs__note {
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+/* On a phone the text would cover the second line; the year ago stands under the large number. */
+@media (width < 48rem) {
+  .spell-costs__dot,
+  .spell-costs__mark {
+    display: none;
+  }
+}

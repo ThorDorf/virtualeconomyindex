@@ -18,13 +18,23 @@
   margin: 0;
   padding: calc(var(--spacing) * 5);
   border-radius: var(--radius-large);
-  background: var(--color-surface);
-  color: var(--color-ink-secondary);
+  background: oklch(var(--tint-stage-lightness) 0.05 var(--list-hue, 240));
+  color: var(--color-ink);
   font-size: var(--text-data);
   line-height: 1.5;
 }
 
-.prose--cards > ul > li > a:first-child {
+/* One colour for every list, so that the parts of the overview are told apart. */
+.prose--cards > ul:nth-of-type(5n + 2) { --list-hue: 150; }
+.prose--cards > ul:nth-of-type(5n + 3) { --list-hue: 60; }
+.prose--cards > ul:nth-of-type(5n + 4) { --list-hue: 300; }
+.prose--cards > ul:nth-of-type(5n) { --list-hue: 20; }
+
+.prose--cards.prose--cards > :is(h2, p) {
+  max-width: var(--reading-wide);
+}
+
+.prose--cards > ul > li > :is(a, strong):first-child {
   display: block;
   margin-block-end: calc(var(--spacing) * 2);
   color: var(--color-ink);
@@ -57,7 +67,7 @@
 
 @media (hover: hover) {
   .prose--cards > ul > li:has(> a:first-child:hover) {
-    background: var(--color-raised);
+    background: oklch(calc(var(--tint-stage-lightness) - 0.04) 0.07 var(--list-hue, 240));
   }
 }
 

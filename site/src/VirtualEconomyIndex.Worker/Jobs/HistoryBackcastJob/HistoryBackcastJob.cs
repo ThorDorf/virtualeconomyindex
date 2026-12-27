@@ -44,7 +44,7 @@ public sealed partial class HistoryBackcastJob(
         do
         {
             var variants = await store.ReadChangedVariantsAsync(
-                sourceNames, afterVariantIdentifier, importedSinceUtc, today, settings.VariantsPerBatch, cancellationToken);
+                sourceNames, afterVariantIdentifier, importedSinceUtc, today, settings.MaximumLevelFactor, settings.VariantsPerBatch, cancellationToken);
             if (variants.Count > 0)
             {
                 var result = await calculator.CalculateAsync(variants, recalculatesAll, cancellationToken);

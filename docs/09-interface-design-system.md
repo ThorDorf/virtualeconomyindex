@@ -36,7 +36,7 @@ A neutral, trustworthy index that looks and feels like a premium consumer produc
 - Mark: a 32 by 32 unit square with 7 unit corner radius filled with `#0071e3` (the action blue, identical in both themes so the file needs no theme); inside it a three-segment rising line (points 7,22 → 13,15 → 19,19 → 25,9) with stroke 3, round caps and joins, in white. No other detail.
 - Wordmark: "Virtual Economy Index" set as live HTML text (never an image, so it takes `--color-ink` in either theme), Inter weight 600, 17 px, letter spacing −0.02em, to the right of a 28 px mark with a 10 px gap. Never abbreviated in the header. The short form "VEI" appears only inside index names (POS-3). `logo-full.svg` is kept only for places outside the page (share cards, press kit).
 - Files: `wwwroot/images/logo-mark.svg`, `logo-full.svg` (uses `currentColor` for text). Minimum height 24 px. Clear space equals half the mark height.
-- Below 1024 px the header shows the mark alone; the wordmark stays in the markup as the link's accessible name.
+- In a game and below 1280 px the header shows the mark alone; the wordmark stays in the markup as the link's accessible name.
 
 ### 1.4 Favicon and social card brief
 
@@ -243,18 +243,18 @@ Classes: `page` (centred, `max-width: var(--container-page)`, side padding), `pa
 
 ### 3.2 Global header (`Pages/Shared/_Header.cshtml`)
 
-One bar for every page and every game, 56 px high, `position: sticky; top: 0`, layer `--layer-header`. Background `--color-canvas` at 80 percent opacity with `backdrop-filter: saturate(180%) blur(20px)`, solid `--color-canvas` where `backdrop-filter` is unsupported; a `--color-border` hairline below. Links are `--text-data`, `--color-ink-secondary`, turning `--color-ink` on hover; the current one is `--color-ink` weight 600 with `aria-current="page"` (no underline). The search field is a `--color-raised` pill. Desktop order, left to right:
+One bar for every page, the front page included: know where you are, change the game, search, go to two or three places. Everything else stands in its one menu. 68 px high (60 px below 1024 px, `--header-height`), sticky, layer `--layer-header`, 4 % room at both edges.
+
+**Colour.** The bar has none of its own. On a page that opens with a stage (the list of classes at the top of `site-header.css`) it is clear, with white words, and the stage reaches under it: such a stage adds `var(--header-room, 0px)` to its padding at the top. On every other page it has the colour of the page. As soon as something is under it (`data-header-scrolled`, `header-menu.js`), it gets a ground with a blur. Without JavaScript the clear bar scrolls away. The moving prices (`PriceTape`) stand above it.
+
+Desktop order, in three columns so that the words stand in the middle of the window:
 
 1. Skip link "Skip to main content" (first focusable element, visible on focus).
-2. Logo link to `/`: the mark and the live-text wordmark (section 1.3). On a page of a game the wordmark needs 1440 px; below 1024 the mark stands alone everywhere.
-3. The games menu (section 4.6): the word "Games".
-4. `<nav aria-label="Primary">`: What moved, Marketplaces, Tools, Play, Articles. **The same five words in the same place on every page.** On a page of a game a word leads to that game's own page where it has one (`InPlaceOf` of the navigation entry).
-5. Search box, minimum 200 px, maximum 360 px, and the star of the watchlist.
-6. Account region: "Sign in" secondary button, or the account menu; absent while accounts are off.
+2. Link to `/`: the mark as a line; outside a game, from 1280 px, with the name of the site as live text. Then the one menu (section 4.6): the name of the game, or "All games".
+3. `<nav aria-label="Primary">`: three words, the current one with a line under it. In a game: Database (also current on the page of an item), Markets, or Up and down in a game without a comparison of markets, and Play. Outside a game: Up and down, Markets, Play. A page the game does not have is that of the whole site.
+4. The search, a `<details class="header-search">` that looks like a field and opens a sheet with a large field, known items of the game, and the suggestions in their place while typing; it is absent on `/search/`. Then the profile as an icon, absent while accounts are off.
 
-On a page of a game a second row, 52 px, names the game with the picture of its best known item and lists the pages only that game has (All items, Cases, its price lists).
-
-Below 1024 px: logo mark, "Games", search box filling the remaining width, star. The five words stand with an icon each in a bar fixed to the foot of the window (`foot-bar`); everything else that is fixed to the foot stands above it (`--foot-inset`). There is no second menu, no drawer and no menu that needs JavaScript. `header-menu.js` (0.5 KB) hides the header on scroll down and shows it on scroll up below 768 px (transform only), never while the menu is open.
+Below 1024 px: mark, menu, search and profile as icons. Home and the three words stand with icons in a bar fixed to the foot of the window (`foot-bar`), also under an open sheet; everything else that is fixed to the foot stands above it (`--foot-inset`). Menu and search open without JavaScript. `header-menu.js` (0.5 KB) also hides the header on scroll down and shows it on scroll up below 768 px (transform only), never while something in it is open.
 
 ### 3.3 Footer (`Pages/Shared/_Footer.cshtml`)
 
@@ -410,7 +410,7 @@ Full drawing rules are in section 6.
 </figure>
 ```
 
-Range buttons are links (range parameter values `7-days`, `30-days`, `90-days`, `1-year`, `all`); the default range is 90 days (bare URL; product specification section 3.4); row of 36 px tall buttons, horizontally scrollable on mobile. Locked ranges (MON-1: free tier has 90 days) link to `/pricing/` with a lock icon; locked data is never in the HTML. Frame height is fixed: 320 px desktop, 240 px mobile. States: loading is not used for the SVG; empty (fewer than two points) shows the empty state "Not enough price history yet" in the frame; error keeps the SVG. Upgrade script `price-chart.js` (4 KB) plus the vendored library (section 6.3). Keyboard: range links are ordinary links; the upgraded chart adds zoom buttons.
+Range buttons are links (range parameter values `7-days`, `30-days`, `90-days`, `1-year`, `all`); the default range is 90 days (bare URL; product specification section 3.4); row of 36 px tall buttons, horizontally scrollable on mobile. Locked ranges (MON-1: free tier has a year) link to `/pricing/` with a lock icon; locked data is never in the HTML. Frame height is fixed: 320 px desktop, 240 px mobile. States: loading is not used for the SVG; empty (fewer than two points) shows the empty state "Not enough price history yet" in the frame; error keeps the SVG. Upgrade script `price-chart.js` (4 KB) plus the vendored library (section 6.3). Keyboard: range links are ordinary links; the upgraded chart adds zoom buttons.
 
 **IndexChart** (`<vc:index-chart>`). PriceChart with `Unit = IndexPoints`, plus a footer line with links "Constituents" and "Methodology" and the base statement ("Base 1,000 on 1 January 2027" as supplied). Same script.
 
@@ -478,10 +478,6 @@ Every image address comes from `IItemImageUrlProvider` (`docs/08-data-sources-an
 
 **Stage** (`<vc:stage content="@stage">`, model `StageContent`). The opening of a page, or a second subject further down (`heading-level="2"`; two side by side in `.stage-pair`). Every part but the name is optional and left out when null: kind, lead, picture, colour (`Tint`, 0 to 11, null is neutral; `IItemPictureColour.GetHueStep` gives that of a picture), number and unit, change, note, update time, line, range choices, one button. The change printed beside a line covers the days the line draws: leave `ChangePercent` out and the stage works it out (`PeriodChange`). A dotted line marks the starting price; moving over the ground reads the price of a day. The scale of the line is that of its own lowest and highest value.
 
-**Market map** (`Pages/Games/Hub/_MarketMap.cshtml`). The items with the highest listed value as tiles; the place in the order gives the size (5 large, 6 wide, 16 small; a phone leaves the small ones out), the change over the chosen range gives one of three depths of green or red. A tile is a link to its item. With JavaScript it opens the **item panel** instead: the stage of the item's own page in a dialog, at the right edge from 48 rem and from the bottom on a phone, with the previous and the next tile and a link to the full page. A click with a modifier key or a failed request goes to the page.
-
-**Budget row** (`Pages/Games/Hub/_BudgetRow.cshtml`). Items from the cheapest to the most expensive in a row that swipes; the script adds a slider that starts at `GameHub:BudgetStartPrice`.
-
 **Picture navigation**, **item graph tile**, **choice control** and **sentence menu**: pictures as categories, an item with its line, links that change the view, and a choice inside a sentence for long lists. Examples: `/style-guide/{name}/`. A card whose price is that of one variant names it in `note`.
 
 **MoversList** (`<vc:movers-list>`). Parameters: `Direction*: Gainers|Losers`, `Window*: TwentyFourHours|SevenDays|ThirtyDays`, `Items*` (5 or 10), `FullListUrl*`. A card with heading ("Top gainers, 24 hours"), an `<ol>` of rows (ItemImage 64, name link, price, change), and a footer link "See all gainers". Row height 56 px. Window choice is a row of links, same style as range buttons. Empty: "No items passed the liquidity filter in this window."
@@ -508,7 +504,7 @@ Height 40 px. Without JavaScript it submits to `/search/`. `search-suggestions.j
 
 The games menu is plain navigation and works without JavaScript. Currency and theme are applied on the client only, because public HTML is identical for every visitor and the server never reads these cookies (HOST-2; `docs/06-architecture.md` sections 3.6 and 3.7): without JavaScript the page follows the device theme and stays in United States dollars, and the two controls are hidden. There is no preferences endpoint and no POST form on public pages.
 
-**GamesMenu** (view component `GamesMenu`, only in the header). A `<details class="games-menu">`. Closed: "Games". Open: a panel below the bar over the full width with a tile for every released game: the real picture of its best known item on the colour of that picture, six in a row, three on a phone. The items are configuration (`GameShowpieces`); a picture for a game whose item has none is in `GamesMenu`. Never a drawing of our own. The current game has `aria-current="true"`. `menu.js` (1 KB, shared by all `menu` components) closes it on Escape and on outside click.
+**GamesMenu** (view component `GamesMenu`, only in the header). A `<details class="games-menu">`. Closed: the name of the game of the page, without a picture. Open: a sheet below the bar over the full width with a picture for every released game, eight in a row, four on a phone, and beside them, on a phone below them, Home and every page that has no word in the bar: the pages of the game, the tools, the articles, the watchlist. A game leads to its own page of the kind the visitor is on (database to database), or else to its start page. A tile is a real picture of a well known item in the light of the game (`game-icon`), chosen in `Web.GamesMenu.json`; prefer an object without a background, and set `FillsTile` for one that has a grey of its own. Never a drawing of our own. The current game has `aria-current="true"`. `menu.js` (1 KB, shared by all `menu` components) closes it on Escape and on outside click.
 
 **CurrencySelector** (`<vc:currency-selector>`). Parameters: `Currencies*` (code and name), `Current: string = "USD"`. A `details.menu` with a list of radio-styled buttons (`data-currency`). The HTML always contains United States dollars (URL-3); `currency.js` sets and reads the `display-currency` cookie, fetches `/data/exchange-rates.json` (European Central Bank daily rates, DATA-7; cached 3600 seconds), and rewrites every `[data-currency-amount]`; the dollar amount moves to `title`. When a converted currency is active the button shows its code and a caption under the first price on the page reads "Converted from US dollars at today's European Central Bank rate". To prevent shift, every converted element keeps `min-width` equal to its rendered dollar width.
 
@@ -937,13 +933,36 @@ MOBILE
 
 ### 11.2 Home page
 
-One question and three answers, no more; every section shows a real item, real prices and no explanation. In this order:
+One question, "which game?". In this order:
 
-1. "What is it worth?": three real items of different games, one after the other and others every day, each with three prices to choose from. A tap shows the true price as a link to its history; after the last one stand the score and the way to This or that. Radio buttons, checkboxes and CSS, no script. Beside it (below it on a phone) the large search field with three items to open.
-2. "Pick a game": every released game as the picture of a well known item, without a price. A picture with a background of its own fills the whole tile (`FillsTile` in `Web.GamesMenu.json`), all others stand free.
-3. Three tiles, each a link under its word in the bar: "What went up and down this week?" (moves of different games), "Where is it cheapest?" (one item on up to four marketplaces), "Is it worth opening?" (a tool with its current answer).
+1. A moving bar of prices (`PriceTape`; it can be stopped, and stands still for visitors who ask for less motion).
+2. The stage: "Choose your game", the best known item of a game with its price and its price line across the whole window, in the light of that game, and every released game as an icon. With JavaScript the line draws itself once and the icons rise as it passes; pointing at an icon shows the item of that game, and the pointer on the line shows the price of that day. Without JavaScript everything stands there at once, and an icon is a link.
+3. "What does $100 get you?": a slider, and what the money buys in different games.
 
-Articles, the watchlist and the indexes are reached from the bar, the star and the footer. A tile without data is left out.
+The header holds only the name of the site, the search and the profile. Marketplaces, tools and articles are reached from a game and from the footer. A part without data is left out.
+
+#### Start page of a game (`/cs2/`)
+
+The same stage with one game: the prices of the game moving above it, its name, the search of its items, its best known item with price and price line, in the light of the game. Then, each left out when it has nothing to show:
+
+1. Best known: eight items players know (`GameHub:KnownItemSlugs`, filled up with the most valuable), and a button to all items.
+2. The categories as pictures.
+3. Play: the games that ask about items of this game, as large panels.
+4. Up and down this week, side by side.
+5. What only this game has (sections of features), the price lists, articles, and where the prices come from.
+6. "Choose another game": every released game as an icon, on the dark ground.
+
+A game sold on several marketplaces also shows its four largest price gaps after the best known items.
+
+#### Markets page of a game (`/cs2/markets/`)
+
+For the games in `Markets:GameSlugs`. The largest gap opens the page with both prices, the difference and a link to the cheaper place. Then "Buy here, sell there" (only where the fee of the seller is confirmed, after that fee), "Do not pay too much" (plain differences) and "Who is cheapest?" (share of the items per marketplace). Order is the gap in money; an affiliate link never changes it. `Markets` in the configuration says which prices count: a gap above 50 percent is a wrong price and is never shown. The page names the fees we could not confirm.
+
+#### Guide
+
+`Components/Guide` and `guide.js`. The home page and the start page of a game ask "First time here? Show me around", on at most `Guide:OfferCount` pages, never again after a yes or a no. On a phone it stands at the foot of the window, never over the name of the game, and waits until the cookies have been answered. Seven stops on real pages (five in a game with one marketplace), each a ring and one card; Escape or "Skip" ends it, "Show me around" in the footer opens it again. Without JavaScript nothing shows.
+
+Database (`/{game}/all-items/`, style `database`): a head in the dark of the game with "Database", the number of items and the search of this game, which replaces the one in the bar. Beside the list stand the choices as links with the number of items behind each: type (the nine largest, the others behind "More"), price (steps of ten of this game) and this week (went up, went down). On a phone they stand behind "Filter". A row has the picture, the name, its type, the price, the change this week and the star. Orders: highest price, lowest price, A to Z with a row of letters. There is no order by change: the largest changes belong to items that are hardly traded.
 
 ### 11.3 List page (`/cs2/rifles/ak-47/`)
 

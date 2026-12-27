@@ -62,6 +62,10 @@ const answer = async (button) => {
   });
   button.classList.add("this-or-that__panel--yours");
   form.classList.add("this-or-that__pair--taken");
+  const isRight = form.dataset.right === button.value;
+  game.querySelector(".price-game__mark--now")?.classList.replace("price-game__mark--now", `price-game__mark--${isRight ? "right" : "wrong"}`);
+  const purse = game.querySelector("p[data-purse]");
+  if (purse) purse.textContent = button.dataset.purse;
   document.querySelector("#play-status").textContent = form.dataset.answer;
   await look();
 
@@ -75,6 +79,7 @@ const answer = async (button) => {
   isBusy = false;
   const heading = game.querySelector(".price-game__score h2");
   if (heading) {
+    dispatchEvent(new CustomEvent("round-finished", { detail: heading.closest(".price-game__result") }));
     heading.focus({ preventScroll: true });
     dispatchEvent(new Event("content-replaced"));
   } else if (isKeyboard) {

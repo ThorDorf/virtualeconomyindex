@@ -3,7 +3,6 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
-using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.MarketplaceComparisonTable;
@@ -13,6 +12,7 @@ using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Containers.Case;
@@ -27,6 +27,7 @@ public sealed class CasePageBodyBuilder(
     IDisplayFormatter formatter,
     IStringLocalizer<CaseModel> text,
     IOptions<CasePageOptions> options,
+    IOptions<ItemPageOptions> itemOptions,
     IItemPictureColour pictureColour)
 {
     /// <summary>The path of the case page.</summary>
@@ -80,6 +81,11 @@ public sealed class CasePageBodyBuilder(
             AfterFeesMethodologyPath: options.Value.AfterFeesMethodologyPath);
     }
 
+    private string PriceNote(decimal price, decimal? cheapestPrice) =>
+        Saving.Percent(price, cheapestPrice, itemOptions.Value.MinimumSavingPercent) is { } saving
+            ? text["PriceBasisWithSaving", saving].Value
+            : text["PriceBasis"].Value;
+
     private StageContent BuildStage(
         CasePageContext context,
         IReadOnlyList<RenderedPageSection> sections,
@@ -93,7 +99,7 @@ public sealed class CasePageBodyBuilder(
         var hasLine = PeriodChange.IsLine(history?.Series);
         var note = reference is null
             ? text["NoPrice"].Value
-            : hasCurrentPrice ? text["PriceBasis"].Value : text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
+            : hasCurrentPrice ? PriceNote(reference.Amount, context.Comparison?.Rows.Min(row => (decimal?)row.ListedAsk.Amount)) : text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
 
         return new StageContent(
             Name: heading,
@@ -108,8 +114,7 @@ public sealed class CasePageBodyBuilder(
             UpdatedAt: hasCurrentPrice ? AsUtc(reference!.ObservedAtUtc) : null,
             Points: hasLine ? history!.Series : null,
             PointFormat: StageNumberFormat.Dollars,
-            // Another range than the default always shows the choice, so that there is a way back.
-            Choices: hasLine || context.Range != ChartRangeLinks.Default ? BuildRanges(context) : null,
+            Choices: history is { Offered.Count: > 1 } ? BuildRanges(context, history) : null,
             ChoicesLabel: text["RangeLabel"].Value,
             Identifier: "chart",
             Trail:
@@ -144,14 +149,15 @@ public sealed class CasePageBodyBuilder(
     }
 
     /// <summary>The open ranges as plain links to the same page; the default range is the bare address.</summary>
-    private List<ChoiceItem> BuildRanges(CasePageContext context)
+    private List<ChoiceItem> BuildRanges(CasePageContext context, PriceHistoryModel history)
     {
         var path = CasePath(context.Container.Game.Slug, context.Container.Container.Slug);
-        return new[] { ChartRange.SevenDays, ChartRange.ThirtyDays, ChartRange.NinetyDays }
-            .Select(range => new ChoiceItem(
-                text["Range" + range].Value,
-                range == ChartRangeLinks.Default ? path : path + "?" + ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(range),
-                range == context.Range))
+        var shown = ItemHistoryRanges.Shown(history.Offered, context.Range);
+        return history.Offered
+            .Select(offered => new ChoiceItem(
+                offered.Months is { } months ? text["RangeMonths", months].Value : text["Range" + offered.Range].Value,
+                offered.Range == ChartRangeLinks.Default ? path : path + "?" + ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(offered.Range),
+                offered.Range == shown))
             .ToList();
     }
 

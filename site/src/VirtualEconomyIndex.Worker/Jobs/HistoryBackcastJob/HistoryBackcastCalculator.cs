@@ -13,7 +13,7 @@ public sealed class HistoryBackcastCalculator(
     TimeProvider timeProvider)
 {
     /// <summary>Raise this when the code of <see cref="HistoryBackcastSeries"/> gives other prices with the same settings.</summary>
-    private const int CalculationVersion = 4;
+    private const int CalculationVersion = 5;
 
     private IReadOnlyDictionary<string, IReadOnlyList<(DateOnly Date, decimal UnitsPerUnitedStatesDollar)>>? exchangeRates;
 

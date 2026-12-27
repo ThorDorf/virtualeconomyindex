@@ -1,24 +1,28 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @addTagHelper *, VirtualEconomyIndex.Web
 @using VirtualEconomyIndex.Web.Components.TagHelpers
 @model VirtualEconomyIndex.Web.Components.GamesMenu.GamesMenuViewModel
-<require-script name="menu" />
 <details class="games-menu" data-enhance="menu">
-  <summary class="games-menu__trigger"><span>@Model.GamesLabel</span><icon name="@IconNames.ChevronDown" size="16" /></summary>
-  <div class="games-menu__panel">
-    @if (Model.SignInPath is not null)
-    {
-        <span class="games-menu__account" data-account-region><a href="@Model.SignInPath" data-sign-in-link>@Model.SignInLabel</a></span>
-    }
-    @if (Model.Games.Count > 0)
+  <summary class="games-menu__trigger"><span>@(Model.Header.CurrentGame?.Name ?? Model.AllGamesText)</span><icon name="@IconNames.ChevronDown" size="20" /></summary>
+  <div class="site-header__sheet games-menu__panel">
+    @if (Model.Header.Games.Count > 0)
     {
         <nav aria-label="@Model.GamesLabel">
-          <ul class="games-menu__games">
-            @foreach (var game in Model.Games)
+          <ul class="games-menu__all">
+            @foreach (var game in Model.Header.Games)
             {
-                <li><a class="games-menu__tile@(game.FillsTile ? " games-menu__tile--filled" : null)" href="@game.Path" data-item-tint="@game.Tint" aria-current="@(game == Model.CurrentGame ? "true" : null)">@if (game.ImageKey is not null){<item-image image-key="@game.ImageKey" alt="" size="128" />}<span>@game.Name</span></a></li>
+                <li><a href="@game.SamePagePath" aria-current="@(game == Model.Header.CurrentGame ? "true" : null)"><partial name="/Components/GamesMenu/_GameIcon.cshtml" model="game" /><span>@game.Name</span></a></li>
             }
           </ul>
         </nav>
     }
+    <nav class="games-menu__pages" aria-label="@Model.Header.MoreLabel">
+      <a class="games-menu__home" href="@Model.Header.HomeLink.Path" aria-current="@(Model.Header.HomeLink.IsCurrent ? "page" : null)">@Model.Header.HomeLink.Text</a>
+      @foreach (var link in Model.Header.MoreLinks)
+      {
+          <a href="@link.Path" aria-current="@(link.IsCurrent ? "page" : null)">@link.Text</a>
+      }
+      @await Component.InvokeAsync("WatchlistLink")
+    </nav>
   </div>
 </details>

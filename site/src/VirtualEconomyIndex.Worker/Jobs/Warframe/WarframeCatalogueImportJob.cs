@@ -12,9 +12,9 @@ using VirtualEconomyIndex.Worker.Scheduling;
 namespace VirtualEconomyIndex.Worker.Jobs.Warframe;
 
 /// <summary>
-/// Keeps the catalogue of Warframe (EXP-035): the items players spend the most platinum on. A mod or an arcane has two prices,
-/// unranked and at its highest rank. A set comes with its parts, so that the two can be compared. An item stays once it is in, and new
-/// ones join only while there is room. While the connector is switched off it does nothing.
+/// Keeps the catalogue of Warframe (EXP-035): every arcane, and the other items players spend the most platinum on. A mod or an
+/// arcane has two prices, unranked and at its highest rank. A set comes with its parts, so that the two can be compared. An item stays
+/// once it is in, and new ones join only while there is room. While the connector is switched off it does nothing.
 /// </summary>
 public sealed class WarframeCatalogueImportJob(
     WarframeMarketClient client,
@@ -65,7 +65,7 @@ public sealed class WarframeCatalogueImportJob(
             cancellationToken);
     }
 
-    /// <summary>The stored items, then the most traded others with their parts until the catalogue is full. A second step of one run selects the same.</summary>
+    /// <summary>The stored items, then the arcanes, so that their list is whole, then the most traded others with their parts until the catalogue is full. A second step of one run selects the same.</summary>
     private static List<WarframeMarketItem> Select(
         IReadOnlyList<WarframeMarketItem> listed,
         Dictionary<string, decimal> tradedValues,
@@ -75,7 +75,8 @@ public sealed class WarframeCatalogueImportJob(
         var selected = new HashSet<string>(stored, StringComparer.Ordinal);
         foreach (var item in listed
             .Where(item => tradedValues.ContainsKey(item.Name))
-            .OrderByDescending(item => tradedValues[item.Name])
+            .OrderByDescending(IsArcane)
+            .ThenByDescending(item => tradedValues[item.Name])
             .ThenBy(item => item.Slug, StringComparer.Ordinal))
         {
             // The parts of "akjagara_prime_set" are called "akjagara_prime_barrel" and so on.
@@ -94,13 +95,18 @@ public sealed class WarframeCatalogueImportJob(
         return [.. listed.Where(item => selected.Contains(item.Slug))];
     }
 
+    private static bool IsArcane(WarframeMarketItem item) => WarframeCategories.GetCategoryName(item.Tags) == WarframeCategories.Arcanes;
+
+    /// <summary>The first variant is the one its page opens with: players spend most on arcanes at their highest rank, and on mods unranked.</summary>
     private static ExchangeCatalogueItem ToCatalogueItem(WarframeMarketItem item) => new(
         item.Slug,
         item.Name,
         WarframeCategories.GetCategoryName(item.Tags),
         AttributesJson: null,
         item.MaximumRank is { } maximumRank
-            ? [ToVariant(item.Slug, 0), ToVariant(item.Slug, maximumRank)]
+            ? IsArcane(item)
+                ? [ToVariant(item.Slug, maximumRank), ToVariant(item.Slug, 0)]
+                : [ToVariant(item.Slug, 0), ToVariant(item.Slug, maximumRank)]
             : [new ExchangeCatalogueVariant("Standard", item.Slug)])
     {
         Picture = item.Picture,

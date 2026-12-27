@@ -55,6 +55,12 @@ public sealed class HigherOrLowerRoundReader(
         return Draw(first, freeGameNumber, hasClosingPrices: false);
     }
 
+    /// <summary>The items a round on the closing prices of <paramref name="priceDate"/> is drawn from; empty without such prices.</summary>
+    public async Task<IReadOnlyList<HigherOrLowerItemReadModel>> ReadItemsAsync(string gameSlug, DateOnly priceDate, CancellationToken cancellationToken) =>
+        options.Value.Games.TryGetValue(gameSlug, out var game)
+            ? (await itemsQuery.GetAsync(CreateRequest(gameSlug, game, priceDate, priceDate), cancellationToken))?.Items ?? []
+            : [];
+
     private static HigherOrLowerItemsRequest CreateRequest(string gameSlug, HigherOrLowerGameOptions game, DateOnly oldest, DateOnly newest) => new(
         gameSlug,
         oldest,

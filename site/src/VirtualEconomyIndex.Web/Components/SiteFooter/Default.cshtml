@@ -1,5 +1,6 @@
 @addTagHelper *, VirtualEconomyIndex.Web
 @model VirtualEconomyIndex.Web.Components.SiteFooter.SiteFooterViewModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.SiteFooter.SiteFooterViewComponent> Text
 <footer class="site-footer">
   <div class="site-footer__top">
     <a class="site-footer__brand" href="/"><img src="/images/logo-mark.svg" alt="" width="28" height="28" loading="lazy">@Model.SiteName</a>
@@ -28,6 +29,8 @@
           }
         </ul>
     }
+    @* guide.js shows it. *@
+    <button type="button" class="site-footer__link site-footer__button" data-guide="start" data-guide-again hidden>@Text["Guide"]</button>
     @if (Model.ShowConsentSettings)
     {
         <button type="button" class="site-footer__link site-footer__button" data-consent-settings>@Model.ConsentSettingsLabel</button>

@@ -8,11 +8,14 @@ using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.ItemGraphTile;
+using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Components.ItemTint;
+using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Web.Features.Analytics;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Features.ShareCards;
+using VirtualEconomyIndex.Web.Pages.Play.Overview;
+using VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
 using VirtualEconomyIndex.Web.Seo.Metadata;
@@ -31,13 +34,14 @@ public sealed class HigherOrLowerModel(
     HigherOrLowerRoundReader roundReader,
     HigherOrLowerGames games,
     IGameListQuery gameListQuery,
-    IGameShowpieceQuery gameShowpieceQuery,
+    GameFaces gameFaces,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter displayFormatter,
     IItemPictureColour pictureColour,
     IItemPictureEdges pictureEdges,
     ShareCardLinks shareCardLinks,
+    TomorrowPrices tomorrowPrices,
     IOptions<HigherOrLowerOptions> options,
     IStringLocalizer<HigherOrLowerModel> text) : PublicPageModel
 {
@@ -66,6 +70,13 @@ public sealed class HigherOrLowerModel(
     public const string PageType = "Play";
 
 
+    /// <summary>The key of <see cref="DailyGame"/>.</summary>
+    public const string DailyGameKey = "higher-or-lower";
+
+    /// <summary>The two values of <c>says</c> in <see cref="OnGetAnswerAsync"/>.</summary>
+    public const string SaysMore = "more";
+    public const string SaysLess = "less";
+
     /// <summary>Two steps are 60 degrees: the two halves never look alike.</summary>
     private const int SmallestHueDistance = 2;
     private const string RoundFormat = "yyyy-MM-dd";
@@ -84,8 +95,8 @@ public sealed class HigherOrLowerModel(
     /// <summary>The other games that can be played.</summary>
     public IReadOnlyList<HigherOrLowerPlayableGame> OtherGames { get; private set; } = [];
 
-    /// <summary><see cref="OtherGames"/> as tiles, each with an item of its game; only filled where they are shown, before and after a round.</summary>
-    public IReadOnlyList<ItemGraphTileContent> OtherGameTiles { get; private set; } = [];
+    /// <summary><see cref="OtherGames"/> with their faces; only filled where they are shown, before and after a round.</summary>
+    public IReadOnlyList<PlayEconomy> OtherEconomies { get; private set; } = [];
 
     /// <summary>The name of the game in the heading; null on the page of the default game.</summary>
     public string? GameName { get; private set; }
@@ -117,6 +128,12 @@ public sealed class HigherOrLowerModel(
     /// <summary>The hue step 0 to 11 of the ground of each item: the colour of its picture, moved on where it is too close to the item before.</summary>
     public IReadOnlyList<int> Hues { get; private set; } = [];
 
+    /// <summary>The hour (Coordinated Universal Time) at which the rounds of a day start.</summary>
+    public int NewRoundHourUtc => tomorrowPrices.NextRoundAtUtc.Hour;
+
+    /// <summary>Set on the result of a round of today, or of yesterday for a visitor who played past the hour of the new round.</summary>
+    public DailyRound? Daily { get; private set; }
+
     public IStringLocalizer<HigherOrLowerModel> Text => text;
 
     public async Task<IActionResult> OnGetAsync([FromRoute] string? gameSlug, CancellationToken cancellationToken)
@@ -138,6 +155,7 @@ public sealed class HigherOrLowerModel(
         var gameName = game?.Name ?? GameSlug;
         GameName = GameSlug == defaultSlug ? null : gameName;
         var shortName = game?.ShortName ?? GameSlug;
+        ViewData[LayoutViewDataKeys.CurrentGameSlug] = GameSlug;
 
         var isStart = !Request.Query.ContainsKey(RoundParameter)
             && !Request.Query.ContainsKey(GameParameter)
@@ -189,6 +207,7 @@ public sealed class HigherOrLowerModel(
         {
             SharedResult = HigherOrLowerResult.Write(Progress.Outcomes);
             ShareText = CreateShareText(Progress, gameName);
+            Daily = await ReadDailyRoundAsync(round!, cancellationToken);
         }
 
         // The script fetches the pages behind both answers ahead; such a request says that the question before it was reached.
@@ -206,23 +225,54 @@ public sealed class HigherOrLowerModel(
         OtherGames = [.. playableGames.Where(playable => playable.GameSlug != GameSlug)];
         if (OtherGames.Count > 0 && Progress is { AnswerCount: 0 } or { IsFinished: true })
         {
-            var pictures = (await gameShowpieceQuery.GetAsync(cancellationToken)).ToDictionary(showpiece => showpiece.GameSlug, showpiece => showpiece.ImageSourceUrl);
-            OtherGameTiles = [.. OtherGames.Select(other =>
-            {
-                var picture = pictures.GetValueOrDefault(other.GameSlug);
-                return new ItemGraphTileContent(other.Name, other.Path, picture, pictureColour.GetHueStep(picture, other.GameSlug), Caption: string.Empty);
-            })];
+            var faces = await gameFaces.GetAsync(cancellationToken);
+            OtherEconomies = [.. OtherGames.Select(other => new PlayEconomy(other.Name, other.Path, faces.GetValueOrDefault(other.GameSlug, GameFace.None)))];
         }
 
+        // Both prices of the first question of a round: the second one is what the player guesses.
+        Metadata.OpenGraph.Card = Progress is null ? null : new PageShareCard(
+            text["ShareCardTitle"].Value,
+            Progress.Items.Take(2).Select((item, position) => new PageShareCardTile(item.ImageSourceUrl, position == 0 ? displayFormatter.FormatCardPrice(item.ClosePrice) : "?")),
+            2);
         FillMetadata(isStart, shortName, gameName);
         return Page();
+    }
+
+    /// <summary>
+    /// The answer to the question of an earlier day, for <c>daily-game.js</c>. The browser sends what it kept: the item, the day of
+    /// the price and what the visitor said. Nothing of it is stored here. No content while there is no answer yet.
+    /// </summary>
+    public async Task<IActionResult> OnGetAnswerAsync([FromRoute] string? gameSlug, [FromQuery] int item, [FromQuery] string? says, [FromQuery] bool first, CancellationToken cancellationToken)
+    {
+        if (HttpContext.Features.Get<IOutputCacheFeature>() is { } outputCache)
+        {
+            outputCache.Context.AllowCacheStorage = false;
+        }
+
+        Response.Headers.CacheControl = "no-store";
+        if (!TryReadRound(out var priceDate, out _) || says is not (SaysMore or SaysLess))
+        {
+            return NotFound();
+        }
+
+        if (await tomorrowPrices.GetAnswerAsync(gameSlug ?? options.Value.GameSlug, item, priceDate, says == SaysMore, cancellationToken) is not { } answer)
+        {
+            return new NoContentResult();
+        }
+
+        if (first)
+        {
+            HttpContext.AddVisitEvent(VisitCounterKeys.ReturnedForAnswer);
+        }
+
+        return Partial("~/Pages/Play/TomorrowPrice/_TomorrowPriceAnswer.cshtml", answer);
     }
 
     /// <summary>What a panel shows of the item at <paramref name="position"/> of the round; never its price.</summary>
     public HigherOrLowerPicture CreatePicture(int position, int size)
     {
         var item = Progress!.Items[position];
-        return new HigherOrLowerPicture(item.ImageSourceUrl, pictureEdges.GetBox(item.ImageSourceUrl).ToViewBox(size), size);
+        return new HigherOrLowerPicture(item.ImageSourceUrl, pictureEdges.GetBox(item.ImageSourceUrl).ToViewBox(size), size, options.Value.Games[GameSlug].PicturesHaveBackground);
     }
 
     /// <summary>The price as the panel prints it.</summary>
@@ -254,6 +304,18 @@ public sealed class HigherOrLowerModel(
             var share = (decimal)correctCount / Progress.QuestionCount;
             return text[share switch { 1m => "VerdictPerfect", >= 0.8m => "VerdictGood", >= 0.5m => "VerdictFair", _ => "VerdictPoor" }].Value;
         }
+    }
+
+    private async Task<DailyRound?> ReadDailyRoundAsync(HigherOrLowerDrawnRound finished, CancellationToken cancellationToken)
+    {
+        if (FreeGameNumber is not null)
+        {
+            return null;
+        }
+
+        var newest = await roundReader.ReadAsync(GameSlug, null, null, cancellationToken);
+        var day = newest?.PriceDate == finished.PriceDate ? tomorrowPrices.Today : finished.PriceDate.AddDays(1);
+        return await tomorrowPrices.GetRoundAsync(DailyGameKey, day, GameSlug, [.. finished.Items.Select(item => item.VariantIdentifier)], cancellationToken);
     }
 
     private int[] ChooseHues(IReadOnlyList<HigherOrLowerItemReadModel> items)

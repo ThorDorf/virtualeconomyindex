@@ -1,0 +1,21 @@
+@* The best known item of a game with its price. *@
+@model (VirtualEconomyIndex.Web.Pages.Home.Shell.HomeGame Game, bool IsShown)
+@using VirtualEconomyIndex.Web.Components.Formatting
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel> Text
+@inject IDisplayFormatter Format
+@functions {
+    /// <summary>"$12,345.67" fits beside the item in the large size; "34,621,369,062 gp" does not.</summary>
+    private const int LongPriceLength = 10;
+}
+@if (Model.Game.Star is { } star)
+{
+    <div class="home-star" data-star="@Model.Game.Slug" hidden="@(!Model.IsShown)">
+        <a class="home-star__tag" href="@star.Path" data-days-ago="@Text["DaysAgo"]" data-day-ago="@Text["OneDayAgo"]">
+            <span class="home-star__name">@star.Name</span>
+            <strong class="numeric@(star.PriceText.Length > LongPriceLength ? " home-star__price--long" : null)" data-price>@star.PriceText</strong>
+            <span data-note>@if (Format.GetChangeDirection(star.ChangePercent) is ChangeDirection.Gain or ChangeDirection.Loss)
+            {<icon name="@(star.ChangePercent < 0 ? "arrow-down" : "arrow-up")" size="16" />@Format.FormatChangePercent(star.ChangePercent)@(" ")@Text["ThisWeek"]}</span>
+        </a>
+        <a class="home-star__item" href="@star.Path" tabindex="-1"><item-image image-key="@star.ImageKey" alt="@star.Name" size="512" priority="@Model.IsShown" /></a>
+    </div>
+}

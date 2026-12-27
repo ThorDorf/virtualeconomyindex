@@ -21,6 +21,9 @@ const enhance = (form) => {
   const status = create("p", "visually-hidden");
   const list = create("div", "search-suggestions__list");
   const answers = new Map();
+  // On the page of a game its items come first.
+  const game = form.querySelector('[name="game"]')?.value;
+  const inGame = game ? { game } : {};
   let options = [];
   let active = -1;
   let timer;
@@ -117,7 +120,7 @@ const enhance = (form) => {
       show(form.dataset.emptyText);
       return;
     }
-    const all = link(`${form.action}?${new URLSearchParams({ q: text })}`, create("span", "search-suggestions__name", form.dataset.allText.replace("{0}", () => text)));
+    const all = link(`${form.action}?${new URLSearchParams({ q: text, ...inGame })}`, create("span", "search-suggestions__name", form.dataset.allText.replace("{0}", () => text)));
     const shown = [...groups.flatMap(({ type, options: entries }) => entries.map((entry) => suggestion(type, entry))), all];
     show("", ...shown);
     options = shown;
@@ -138,7 +141,7 @@ const enhance = (form) => {
       list.append(loading.content.cloneNode(true));
     }
     try {
-      const response = await fetch(`${form.dataset.suggestionsUrl}?${new URLSearchParams({ q: text })}`, { signal });
+      const response = await fetch(`${form.dataset.suggestionsUrl}?${new URLSearchParams({ q: text, ...inGame })}`, { signal });
       // Typing fast can reach the limit of the server; the list that is there is better than none.
       if (response.status === 429 && options.length) return;
       if (!response.ok) throw new Error(String(response.status));

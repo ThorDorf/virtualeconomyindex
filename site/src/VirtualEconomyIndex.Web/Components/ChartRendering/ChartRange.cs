@@ -9,7 +9,7 @@ public enum ChartRange
     /// <summary>The last 30 days.</summary>
     ThirtyDays,
 
-    /// <summary>The last 90 days, the default range and the free tier limit.</summary>
+    /// <summary>The last 90 days, the default range.</summary>
     NinetyDays,
 
     /// <summary>The last year.</summary>

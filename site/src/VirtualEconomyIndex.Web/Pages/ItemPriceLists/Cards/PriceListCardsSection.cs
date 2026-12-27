@@ -20,6 +20,9 @@ public sealed class PriceListCardsSection(
     IStringLocalizer<ItemPriceListModel> text,
     IOptions<ItemPriceListOptions> options) : IPageSection<GameHubContext>
 {
+    /// <summary>The group of the lists that are about a goal, such as the highest level of a skill.</summary>
+    public const string TrainingKey = "training";
+
     private const int LineWidth = 300;
     private const int LineHeight = 100;
     private const int LinePadding = 2;
@@ -62,7 +65,7 @@ public sealed class PriceListCardsSection(
 
         PriceListCardGroup[] groups =
         [
-            new("training", text["CardsHeadingTraining"].Value, training),
+            new(TrainingKey, text["CardsHeadingTraining"].Value, training),
             new("items", text["CardsHeadingItems"].Value, items),
         ];
         return groups.Where(group => group.Cards.Count >= MinimumCardCount).ToList();
@@ -109,6 +112,7 @@ public sealed class PriceListCardsSection(
             note,
             stage.Tint ?? options.Value.Games[gameSlug].Tint,
             graph.PolylinePoints,
-            graph.IsEmpty ? string.Empty : string.Create(CultureInfo.InvariantCulture, $"{graph.PolylinePoints} {LineWidth - LinePadding},{GroundHeight} {LinePadding},{GroundHeight}"));
+            graph.IsEmpty ? string.Empty : string.Create(CultureInfo.InvariantCulture, $"{graph.PolylinePoints} {LineWidth - LinePadding},{GroundHeight} {LinePadding},{GroundHeight}"),
+            stage.ImageKey);
     }
 }

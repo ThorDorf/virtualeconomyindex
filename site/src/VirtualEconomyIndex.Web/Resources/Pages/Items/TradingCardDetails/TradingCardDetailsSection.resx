@@ -15,6 +15,7 @@
   <data name="SealedHeading" xml:space="preserve"><value>About this product</value></data>
   <data name="SealedPrice" xml:space="preserve"><value>TCGplayer market price for an unopened product, updated once a day.</value></data>
   <data name="SetReleased" xml:space="preserve"><value>Released</value></data>
+  <data name="ShopPrice" xml:space="preserve"><value>MSRP at release</value></data>
   <data name="SetLink" xml:space="preserve"><value>The most valuable cards of {0}</value></data>
   <data name="About.cases-and-displays" xml:space="preserve"><value>A closed carton with several boxes or packs of one kind.</value></data>
   <data name="About.elite-trainer-boxes" xml:space="preserve"><value>Booster packs with card sleeves, dice and energy cards in a sturdy box.</value></data>

@@ -5,6 +5,8 @@
 
 .item-stage {
   --stage-bleed: calc(50% - 50vw);
+  --stage-graph-bleed: var(--stage-bleed);
+  --stage-graph-height: 7.5rem;
 
   position: relative;
   isolation: isolate;
@@ -26,13 +28,24 @@
   touch-action: pan-y;
 }
 
-/* The exact colour of an item that is a colour, such as a dye. */
-.item-stage__colour {
+/*
+  The line always stands right above the words at the foot, however many there are, and what is above it keeps its height free:
+  so it never runs through a text. The ground below it reaches the end of the stage.
+*/
+.item-stage__graph {
   position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
+  inset: calc(var(--stage-graph-height) * -1 - var(--spacing) * 7) var(--stage-graph-bleed) -50vh;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.item-stage__graph .stage-graph {
+  inset-block: calc(var(--spacing) * 4) auto;
+}
+
+.item-stage:has(.stage-graph) {
+  clip-path: inset(0 -100vmax);
 }
 
 .item-stage .breadcrumb {
@@ -97,7 +110,7 @@
   height: 0;
   min-height: 11rem;
   max-width: 44rem;
-  margin-block: calc(var(--spacing) * 4) 8rem;
+  margin-block: calc(var(--spacing) * 4) calc(var(--stage-graph-height) + var(--spacing) * 2);
   background: transparent;
   border-radius: 0;
   overflow: visible;
@@ -116,6 +129,7 @@
 }
 
 .item-stage__foot {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 4);
@@ -189,13 +203,6 @@
   display: none;
 }
 
-.item-stage__empty {
-  margin: 0;
-  font-size: var(--text-heading-2);
-  line-height: var(--text-heading-2--line-height);
-  font-weight: 600;
-}
-
 .item-stage__actions {
   display: flex;
   flex-wrap: wrap;
@@ -216,11 +223,6 @@
 /* Quieter than elsewhere: the solid button beside it is the one action of the stage. */
 .item-stage__actions .choice-control__link[aria-current]::before {
   background: color-mix(in oklch, var(--color-ink) 14%, transparent);
-}
-
-/* The wear beside the price it changes. */
-.item-stage--with-variants {
-  --stage-graph-foot: 22.5rem;
 }
 
 .item-stage__variants {
@@ -293,7 +295,7 @@
 
 /* Without a picture the words push the line down instead of running into it. */
 .item-stage--without-picture:has(.stage-graph) .item-stage__heading {
-  margin-block-end: calc(var(--stage-graph-height, 7.5rem) + var(--spacing) * 20);
+  margin-block-end: calc(var(--stage-graph-height) + var(--spacing) * 10);
 }
 
 /* The page after the stage, or after the element that holds it: wide steps, large headings. */
@@ -317,15 +319,10 @@
   }
 
   .item-stage {
-    --stage-graph-foot: 11.5rem;
     --stage-graph-height: 9.5rem;
 
     min-height: clamp(36rem, calc(100vh - 5rem), 47rem);
     padding-block-end: calc(var(--spacing) * 8);
-  }
-
-  .item-stage--with-variants {
-    --stage-graph-foot: 15rem;
   }
 
   .item-stage .price-display__change {
@@ -339,6 +336,10 @@
     z-index: 1;
     max-width: 44%;
     margin-block-start: calc(var(--spacing) * 6);
+  }
+
+  .item-stage:has(.stage-graph) .item-stage__heading {
+    margin-block-end: calc(var(--stage-graph-height) + var(--spacing) * 8);
   }
 
   .item-stage :is(h1, h2) {
@@ -387,30 +388,6 @@
     flex: 0 0 auto;
   }
 
-  /* One row for what can be chosen, one for the price and the way to it. */
-  .item-stage--with-variants .item-stage__foot {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 0;
-  }
-
-  .item-stage--with-variants .item-stage__foot > section {
-    display: contents;
-  }
-
-  .item-stage--with-variants .item-stage__foot > section > * {
-    grid-column: 1;
-  }
-
-  .item-stage--with-variants .item-stage__foot > section > .item-stage__variants {
-    grid-column: 1 / -1;
-  }
-
-  .item-stage--with-variants .item-stage__actions {
-    grid-area: 2 / 2 / span 3;
-    align-self: end;
-  }
-
   /* The words beside a button alone make room for it. */
   .item-stage__actions:not(:has(.choice-control)) {
     flex: none;
@@ -443,8 +420,8 @@
   }
 }
 
-/* Neither picture nor line: only as tall as its words. */
-.item-stage--without-picture:not(:has(.stage-graph)) {
+/* Neither picture, cards nor line: only as tall as its words. */
+.item-stage--without-picture:not(:has(.stage-graph, .item-stage__cards)) {
   gap: calc(var(--spacing) * 10);
   min-height: 0;
   padding-block-end: calc(var(--spacing) * 12);
@@ -459,6 +436,7 @@
 
 .stage-pair .item-stage {
   --stage-bleed: 0px;
+  --stage-graph-bleed: calc(var(--page-gutter, 1.25rem) * -1);
 
   min-height: 26rem;
   padding-inline: var(--page-gutter, 1.25rem);
@@ -484,11 +462,14 @@
 
   .stage-pair .item-stage {
     min-height: clamp(34rem, calc(100vh - 9rem), 44rem);
+    --stage-graph-bleed: calc(var(--spacing) * -10);
+
     padding-inline: calc(var(--spacing) * 10);
   }
 
-  .stage-pair .item-stage__heading {
+  .stage-pair .item-stage .item-stage__heading {
     max-width: none;
+    margin-block-end: 0;
   }
 
   .stage-pair .item-stage :is(h1, h2) {
@@ -499,7 +480,7 @@
     position: static;
     width: 100%;
     height: 0;
-    margin-block: calc(var(--spacing) * 4) 7rem;
+    margin-block: calc(var(--spacing) * 4) calc(var(--stage-graph-height) + var(--spacing) * 2);
   }
 }
 
@@ -508,71 +489,9 @@
   margin-block-end: calc(var(--spacing) * 6);
 }
 
-/* A pair that is the whole page, such as a game: both halves fit one phone screen, without scrolling. */
-@media (width < 48rem) {
-  .stage-pair--screen .item-stage {
-    min-height: max(13.5rem, calc((100svh - 11rem) / 2));
-    padding-block: calc(var(--spacing) * 4);
-  }
-
-  .stage-pair--screen .item-stage__heading {
-    position: relative;
-    z-index: 1;
-    max-width: 48%;
-    margin-block-start: 0;
-  }
-
-  .stage-pair--screen .item-stage :is(h1, h2) {
-    font-size: 1.5rem;
-    line-height: 1.08;
-  }
-
-  /* The picture fills the right side of its half; the words stand left of it and below. */
-  .stage-pair--screen .item-stage:not(:has(.stage-graph)) .item-stage__image {
-    position: absolute;
-    inset-block: calc(var(--spacing) * 2) 5.5rem;
-    inset-inline-end: calc(var(--spacing) * 3);
-    width: 50%;
-    height: auto;
-    min-height: 0;
-    margin: 0;
-  }
-
-  .stage-pair--screen .item-stage picture.item-stage__image > img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  .stage-pair--screen .item-stage .price-display--large {
-    font-size: 2.25rem;
-  }
-
-  .stage-pair--screen .item-stage__foot {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
-  }
-
-  .stage-pair--screen .item-stage__actions:has(form) {
-    width: 100%;
-  }
-}
-
-/* A tall phone has room below the name: the picture gets the width instead. */
-@media (width < 48rem) and (height >= 46rem) {
-  .stage-pair--screen .item-stage:not(:has(.stage-graph)) .item-stage__image {
-    inset-block: 6rem 4.5rem;
-    width: 68%;
-  }
-}
-
 /* Above a list the stage is a title: the first items stand on the first screen. */
 @media (width >= 48rem) {
   .item-stage:has(+ .item-list-region) {
-    --stage-graph-foot: 7.5rem;
     --stage-graph-height: 6rem;
 
     min-height: 25rem;
@@ -595,6 +514,8 @@
 
 @media (width < 48rem) {
   .item-stage:has(+ .item-list-region) {
+    --stage-graph-height: 5rem;
+
     min-height: 0;
   }
 
@@ -602,7 +523,7 @@
     flex: none;
     height: 10rem;
     min-height: 0;
-    margin-block: calc(var(--spacing) * 2) 5rem;
+    margin-block: calc(var(--spacing) * 2) calc(var(--stage-graph-height) + var(--spacing) * 2);
   }
 
   .item-stage:has(+ .item-list-region):not(:has(.stage-graph)) .item-stage__image {

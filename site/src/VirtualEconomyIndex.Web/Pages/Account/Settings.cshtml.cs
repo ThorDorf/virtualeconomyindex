@@ -9,6 +9,7 @@ using VirtualEconomyIndex.Web.Features.Accounts;
 using VirtualEconomyIndex.Web.Features.Accounts.Alerts;
 using VirtualEconomyIndex.Web.Features.Accounts.Newsletter;
 using VirtualEconomyIndex.Web.Features.Accounts.SavedWatchlist;
+using VirtualEconomyIndex.Web.Features.Accounts.Visits;
 
 namespace VirtualEconomyIndex.Web.Pages.Account;
 
@@ -21,6 +22,7 @@ public sealed class SettingsModel(
     ISavedWatchlistService savedWatchlistService,
     INewsletterService newsletterService,
     IApiKeyService apiKeyService,
+    AccountVisitService visitService,
     IConfiguration configuration,
     IStringLocalizer<SettingsModel> text) : AccountPageModel
 {
@@ -98,6 +100,7 @@ public sealed class SettingsModel(
                 user.Email,
                 user.CreatedAtUtc,
                 user.LastSignedInAtUtc,
+                LastVisits = await visitService.ReadAsync(user.Id, cancellationToken),
                 Alerts = alerts.Select(entry => new
                 {
                     Item = entry.Item?.DisplayName,
