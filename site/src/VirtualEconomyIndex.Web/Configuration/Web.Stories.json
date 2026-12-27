@@ -3,6 +3,14 @@
     "VideoSources": ["TikTok", "Instagram", "YouTube"],
     "HistoryDays": 365,
     "Items": {
+      "bizon": {
+        "PublishedAt": "2026-12-27T14:00:00Z",
+        "Title": "The gun almost nobody is selling",
+        "Lead": "Guns for thousands of dollars were easier to find on 27 December. Got one?",
+        "ItemPath": "/cs2/items/pp-bizon-modern-hunter/battle-scarred/",
+        "PriceNote": "PP-Bizon Modern Hunter, Battle-Scarred, the cheapest",
+        "NextItemPaths": ["/cs2/items/awp-dragon-lore/", "/cs2/items/m4a4-howl/"]
+      },
       "ticket": {
         "PublishedAt": "2026-12-27T16:00:00Z",
         "Title": "He chopped for 14 days straight",
