@@ -122,9 +122,9 @@ public abstract class ItemListPageModelBase(ItemListPageServices services) : Pub
         };
         var isUnrankedSecond = otherRanks.Values.FirstOrDefault()?.Label == WarframeVariant.GetLabel(0);
 
-        // The second price of an item: at its other rank, or in the second currency of the game.
+        // The second price of an item: at its other rank, without the unit so that it fits one line on a phone, or in the second currency of the game.
         string? SecondPriceOf(ItemListItemReadModel row) => otherRanks.TryGetValue(row.Slug, out var rank)
-            ? text["PriceAtRank", rank.Label, services.Formatter.FormatPrice(rank.Price)].Value
+            ? text["PriceAtRank", rank.Label, rank.Price.ToString("#,0.##", CultureInfo.InvariantCulture)].Value
             : WorthText(secondCurrency, row);
 
         var isInGameCurrency = !services.Formatter.PricesAreConvertible;
