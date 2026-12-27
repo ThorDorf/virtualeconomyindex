@@ -207,6 +207,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
                     item.ImageSourceUrl,
                     GameSlug = item.Game!.Slug,
                     VariantLabel = variant.Label,
+                    VariantSlug = variant.Slug,
                     FirstPrice = first.LowestPrice!.Value,
                     FirstObservedAtUtc = first.LastSeenAtUtc,
                     SecondPrice = second.LowestPrice!.Value,
@@ -227,6 +228,7 @@ internal sealed class MarketplaceVersusQuery : IMarketplaceVersusQuery
                 Round((row.SecondPrice - row.FirstPrice) / row.FirstPrice * Hundred))
             {
                 GameSlug = row.GameSlug,
+                VariantSlug = row.VariantSlug,
                 ImageSourceUrl = row.ImageSourceUrl,
             })
             .ToList();

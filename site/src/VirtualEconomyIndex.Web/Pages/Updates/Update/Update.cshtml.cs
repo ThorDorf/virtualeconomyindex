@@ -14,6 +14,7 @@ using VirtualEconomyIndex.Web.Pages.EditorialSupport;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Learn.Articles;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Pages.Updates.List;
@@ -167,7 +168,7 @@ public sealed class UpdateModel(
     [
         .. movers.Take(MoversPerDirection).Select(mover => new ItemGridEntry(
             VariantLabels.Shown(mover.VariantLabel) is { } label ? text["ItemWithVariant", mover.ItemName, label].Value : mover.ItemName,
-            mover.UrlPath,
+            mover.UrlPath is null ? null : ItemPageBodyBuilder.VersionPath(mover.UrlPath, mover.VariantLabel, mover.VariantSlug),
             mover.ImageSourceUrl,
             mover.CurrentReferencePrice.Amount,
             mover.ChangePercent,

@@ -3,6 +3,9 @@ namespace VirtualEconomyIndex.Web.Components.ChartRendering;
 /// <summary>The time ranges of a chart (design document section 4.2); the default is <see cref="NinetyDays"/>.</summary>
 public enum ChartRange
 {
+    /// <summary>The last 24 hours, one price for every hour. Only the pages of items and cases offer it.</summary>
+    OneDay,
+
     /// <summary>The last 7 days.</summary>
     SevenDays,
 

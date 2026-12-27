@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Movers.List;
 
 namespace VirtualEconomyIndex.Web.Pages.Games.Hub;
 
@@ -79,7 +80,7 @@ public sealed class GameHubItemReader(
                 .Select(row => new GameHubItem(
                     ShortName(row.ItemName),
                     DetailOf(row.VariantLabel),
-                    row.ContainerUrlPath ?? ItemPageBodyBuilder.ItemPath(gameSlug, row.ItemSlug),
+                    MoversPaths.Mover(gameSlug, row, windowKey),
                     row.ImageSourceUrl,
                     formatter.FormatPrice(row.Price.Amount),
                     row.ChangePercent) { CardPriceText = formatter.FormatCardPrice(row.Price.Amount) }),

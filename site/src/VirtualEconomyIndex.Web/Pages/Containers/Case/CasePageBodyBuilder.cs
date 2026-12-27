@@ -96,7 +96,8 @@ public sealed class CasePageBodyBuilder(
         var container = context.Container;
         var reference = container.ReferencePrice;
         var history = sections.Select(section => section.Model).OfType<PriceHistoryModel>().FirstOrDefault();
-        var hasLine = PeriodChange.IsLine(history?.Series);
+        var lastDay = history?.LastDay;
+        var hasLine = lastDay is null && PeriodChange.IsLine(history?.Series);
         var note = reference is null
             ? text["NoPrice"].Value
             : hasCurrentPrice ? PriceNote(reference.Amount, context.Comparison?.Rows.Min(row => (decimal?)row.ListedAsk.Amount)) : text["LastKnownPrice", formatter.FormatDate(AsUtc(reference.ObservedAtUtc))].Value;
@@ -123,7 +124,10 @@ public sealed class CasePageBodyBuilder(
                 new BreadcrumbItem(container.Game.Name, "/" + container.Game.Slug + "/"),
                 new BreadcrumbItem(text["BreadcrumbCases"].Value, "/" + container.Game.Slug + "/cases/"),
                 new BreadcrumbItem(container.Container.Name, null),
-            ]);
+            ])
+        {
+            Hours = lastDay?.Hours,
+        };
     }
 
     /// <summary>

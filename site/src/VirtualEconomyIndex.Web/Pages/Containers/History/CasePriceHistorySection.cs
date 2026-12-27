@@ -61,6 +61,9 @@ public sealed class CasePriceHistorySection(
         }
 
         var summary = text["Summary", context.Container.Container.Name, FormatDate(points[0].Date), FormatDate(points[^1].Date)].Value;
+        var changeOfDay = comparison.Rows.Count > 0 ? context.ChangePercent24Hours : null;
+        var lastDay = await LastDayPrices.ReadAsync(
+            priceHistoryQuery, context.Range, comparison.VariantIdentifier, changeOfDay, context.Container.ReferencePrice?.Amount, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
         var firstDay = await priceHistoryQuery.GetFirstDayAsync(comparison.VariantIdentifier, cancellationToken);
         var reachDays = ItemHistoryRanges.ReachDays(firstDay, window);
         var allowedMissingDays = options.Value.AllowedMissingDays;
@@ -70,7 +73,8 @@ public sealed class CasePriceHistorySection(
             summary,
             context.Range,
             ItemHistoryRanges.Months(reachDays, allowedMissingDays),
-            ItemHistoryRanges.Offered(reachDays, allowedMissingDays));
+            ItemHistoryRanges.Offered(reachDays, allowedMissingDays, LastDayPrices.HasMoved(changeOfDay)),
+            LastDay: lastDay);
     }
 
     private string FormatDate(DateOnly date) =>

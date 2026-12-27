@@ -66,6 +66,9 @@ public sealed class PriceHistorySection(
             summary = text["Summary", subject, FormatDate(points[0].Date), FormatDate(points[^1].Date)].Value;
         }
 
+        var changeOfDay = variant.LowestPrice is null ? null : variant.ChangePercent24Hours;
+        var lastDay = await LastDayPrices.ReadAsync(
+            priceHistoryQuery, context.Range, variant.Identifier, changeOfDay, variant.ReferencePrice?.Amount, timeProvider.GetUtcNow().UtcDateTime, cancellationToken);
         var firstDay = await priceHistoryQuery.GetFirstDayAsync(variant.Identifier, cancellationToken);
         var reachDays = ItemHistoryRanges.ReachDays(firstDay, window);
         var allowedMissingDays = options.Value.AllowedMissingDays;
@@ -75,9 +78,10 @@ public sealed class PriceHistorySection(
             summary,
             context.Range,
             ItemHistoryRanges.Months(reachDays, allowedMissingDays),
-            ItemHistoryRanges.Offered(reachDays, allowedMissingDays),
+            ItemHistoryRanges.Offered(reachDays, allowedMissingDays, LastDayPrices.HasMoved(changeOfDay)),
             ImportedText(points, item.Game.Slug),
-            importedHistory.CreditOf(item.Game.Slug));
+            importedHistory.CreditOf(item.Game.Slug),
+            lastDay);
     }
 
     /// <summary>The item route of the chart series endpoint for one variant and range; the default range is the bare address.</summary>

@@ -33,7 +33,7 @@
   var lead = Model.Sections.Select(section => section.Model).OfType<IItemStageLead>().Select(section => section.StageLead).FirstOrDefault(sentence => sentence is not null);
 
   // Beside the line stands the change over the days it draws; an old price has none.
-  var periodChange = Model.HasCurrentPrice ? VirtualEconomyIndex.Web.Components.Stage.PeriodChange.Over(Model.History) : null;
+  var periodChange = Model.HasCurrentPrice && Model.LastDay is null ? VirtualEconomyIndex.Web.Components.Stage.PeriodChange.Over(Model.History) : null;
   // "AK-47 | Redline (StatTrak Battle-Scarred)": the name is large, what kind and which version it is stand small below it.
   var kind = Model.HeadingKind;
   var ending = " (" + Model.ShownVariantLabel + ")";
@@ -97,7 +97,7 @@
       }
       else
       {
-        <vc:price-display amount="@Model.HeadlineAmount" change-percent="@(periodChange?.Percent ?? Model.ChangePercent24Hours)" change-window="@(periodChange is null ? Text["Window24Hours"].Value : Text[periodChange.Days switch { 1 => "WindowOneDay", 365 => "WindowYear", _ => "WindowDays" }, periodChange.Days].Value)" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
+        <vc:price-display amount="@Model.HeadlineAmount" change-percent="@(periodChange?.Percent ?? Model.LastDay?.ChangePercent ?? Model.ChangePercent24Hours)" change-window="@(periodChange is null ? Text["Window24Hours"].Value : Text[periodChange.Days switch { 1 => "WindowOneDay", 365 => "WindowYear", _ => "WindowDays" }, periodChange.Days].Value)" size="Large" observed-at="@Model.HeadlineObservedAt" source="@Model.HeadlineSource" />
         <span class="item-front__day" data-stage-note></span>
         @if (Model.LastKnownPriceText is not null)
         {
@@ -124,7 +124,7 @@
       }
     </dl>
   }
-  <div class="item-front__graph"><vc:stage-graph points="@Model.History" format="@Model.HistoryFormat" extreme-text="@(price => Format.FormatCompactPrice(price))" /></div>
+  <div class="item-front__graph"><vc:stage-graph points="@(Model.LastDay is null ? Model.History : null)" hours="@Model.LastDay?.Hours" format="@Model.HistoryFormat" extreme-text="@(price => Format.FormatCompactPrice(price))" /></div>
   @if (Model.Ranges.Count > 0)
   {
     <div class="item-front__ranges"><vc:choice-control label="@Text["RangeLabel"].Value" items="@Model.Ranges" /></div>

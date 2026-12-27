@@ -1,5 +1,6 @@
 using VirtualEconomyIndex.Data.Queries.Content;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 
 namespace VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 
@@ -38,7 +39,7 @@ public sealed class SinceUpdateTableSource(IUpdatePageQuery updatePageQuery, Tab
             ],
             [.. movers.Select(mover => TableBlockFactory.Row(
                 table.IsStale(mover.CurrentReferencePrice),
-                ("Item", table.Link(table.Text("ItemWithVariant", mover.ItemName, mover.VariantLabel), mover.UrlPath)),
+                ("Item", table.Link(table.Text("ItemWithVariant", mover.ItemName, mover.VariantLabel), mover.UrlPath is null ? null : ItemPageBodyBuilder.VersionPath(mover.UrlPath, mover.VariantLabel, mover.VariantSlug))),
                 ("PriceBefore", table.Money(mover.PriceOnUpdateDate)),
                 ("ReferencePrice", table.Money(mover.CurrentReferencePrice)),
                 ("Change", table.Change(mover.ChangePercent))))],

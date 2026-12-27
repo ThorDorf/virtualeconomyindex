@@ -203,7 +203,7 @@ public abstract class MoversPageModelBase(
             new BreadcrumbEntry(text[gainers ? "BreadcrumbGainers" : "BreadcrumbLosers"].Value, null),
         ];
         Metadata.ContentModifiedAtUtc = read.CalculatedAtUtc;
-        var entries = Rows.Select(row => new ItemListEntry(NameOf(row), PathOf(row))).ToList();
+        var entries = Rows.Select(row => new ItemListEntry(NameOf(row), row.ContainerUrlPath ?? ItemPageBodyBuilder.ItemPath(read.Game.Slug, row.ItemSlug))).ToList();
         foreach (var node in itemListNodeBuilder.Build(Metadata, Heading, entries.Count, entries))
         {
             Metadata.StructuredData.Add(node);
@@ -247,11 +247,7 @@ public abstract class MoversPageModelBase(
         return VariantLabels.Shown(row.VariantLabel) is { } label ? text["VariantNameFormat", row.ItemName, label].Value : row.ItemName;
     }
 
-    public string PathOf(MoversRowReadModel row)
-    {
-        ArgumentNullException.ThrowIfNull(row);
-        return row.ContainerUrlPath ?? MoversPaths.Item(Read.Game.Slug, row.ItemSlug);
-    }
+    public string PathOf(MoversRowReadModel row) => MoversPaths.Mover(Read.Game.Slug, row, Read.WindowKey);
 
     /// <summary>
     /// No parameter is the 24 hour window. <c>24-hours</c> itself is refused, so that one URL exists per view, and so is

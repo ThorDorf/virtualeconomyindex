@@ -61,7 +61,7 @@
       var itemRows = new List<DataTableRow>();
       foreach (var sample in Model.Comparison.SampleItems)
       {
-        var itemPath = VirtualEconomyIndex.Web.Pages.Items.Item.ItemPageBodyBuilder.ItemPath(sample.GameSlug, sample.ItemSlug);
+        var itemPath = VirtualEconomyIndex.Web.Pages.Items.Item.ItemPageBodyBuilder.VersionPath(VirtualEconomyIndex.Web.Pages.Items.Item.ItemPageBodyBuilder.ItemPath(sample.GameSlug, sample.ItemSlug), sample.VariantLabel, sample.VariantSlug);
         Func<object?, IHtmlContent> itemCell = @<text><a href="@itemPath">@sample.ItemName</a>@(VirtualEconomyIndex.Domain.Catalogue.VariantLabels.Shown(sample.VariantLabel) is { } label ? " (" + label + ")" : null)</text>;
         itemRows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
         {

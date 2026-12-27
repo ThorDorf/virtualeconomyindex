@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.WebUtilities;
+using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 
 namespace VirtualEconomyIndex.Web.Components.PriceChart;
@@ -24,6 +25,7 @@ public static class ChartRangeLinks
     /// <summary>The query-string value of <paramref name="range"/>.</summary>
     public static string Value(ChartRange range) => range switch
     {
+        ChartRange.OneDay => MoversWindowKeys.Hours24,
         ChartRange.SevenDays => "7-days",
         ChartRange.ThirtyDays => "30-days",
         ChartRange.NinetyDays => "90-days",

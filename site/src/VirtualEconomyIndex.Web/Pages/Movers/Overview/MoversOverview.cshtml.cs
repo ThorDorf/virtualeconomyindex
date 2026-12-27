@@ -129,7 +129,7 @@ public sealed class MoversOverviewModel(
         return new MoversOverviewTile(
             kind.Length == 0 ? null : kind,
             bar > 0 ? name[(bar + NameBar.Length)..].Replace(NameBar, ", ", StringComparison.Ordinal) : name,
-            PathOf(game, item),
+            ItemPageBodyBuilder.VersionPath(PathOf(game, item), item.VariantLabel, item.VariantSlug, game.WindowKey),
             hasPicture ? item.ImageSourceUrl : null,
             item.ChangePercent > 0m,
             displayFormatter.FormatChangePercent(item.ChangePercent),

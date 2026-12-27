@@ -2,6 +2,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Indexes;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.ColourWall;
@@ -47,6 +48,21 @@ public sealed class ItemPageBodyBuilder(
 
     /// <summary>The path of a variant page (decision URL-2).</summary>
     public static string VariantPath(string gameSlug, string itemSlug, string variantSlug) => ItemPath(gameSlug, itemSlug) + variantSlug + "/";
+
+    /// <summary>
+    /// The page that shows the version a list names, over the period of that list: a list that says "Well-Worn, +12% in 7 days" leads
+    /// to that version and those 7 days. The page of a case has no versions.
+    /// </summary>
+    /// <param name="pagePath">The page of the item, or of the case.</param>
+    /// <param name="variantLabel">The label of the version.</param>
+    /// <param name="variantSlug">The slug of the version.</param>
+    /// <param name="windowKey">One of <see cref="MoversWindowKeys"/>, or null for a list without a period.</param>
+    public static string VersionPath(string pagePath, string? variantLabel, string variantSlug, string? windowKey = null)
+    {
+        ArgumentNullException.ThrowIfNull(pagePath);
+        var hasVersions = VariantLabels.Shown(variantLabel) is not null && pagePath.Contains("/items/", StringComparison.Ordinal);
+        return (hasVersions ? pagePath + variantSlug + "/" : pagePath) + (windowKey is null ? string.Empty : "?" + ChartRangeLinks.RangeParameter + "=" + windowKey);
+    }
 
     public ItemPageBodyModel Build(
         ItemPageContext context,
@@ -169,6 +185,7 @@ public sealed class ItemPageBodyBuilder(
             WearRange: WearRangeModel.From(item.Item.AttributesJson, cells.FirstOrDefault(cell => cell.Shown) is { } shownCell ? (Exterior)(int)shownCell.Exterior : null))
         {
             HasPicture = imageUrls.HasPicture(item.Item.ImageSourceUrl),
+            LastDay = history?.LastDay,
         };
     }
 

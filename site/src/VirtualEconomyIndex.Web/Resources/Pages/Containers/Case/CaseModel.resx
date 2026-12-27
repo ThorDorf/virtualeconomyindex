@@ -20,6 +20,7 @@
   <data name="ViewOffer" xml:space="preserve"><value>View {0} offer on {1}</value></data>
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="RangeLabel" xml:space="preserve"><value>Time range</value></data>
+  <data name="RangeOneDay" xml:space="preserve"><value>1D</value></data>
   <data name="RangeSevenDays" xml:space="preserve"><value>1W</value></data>
   <data name="RangeThirtyDays" xml:space="preserve"><value>1M</value></data>
   <data name="RangeNinetyDays" xml:space="preserve"><value>3M</value></data>

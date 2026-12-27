@@ -143,7 +143,7 @@ public sealed partial class StatisticsPicturesBuilder(
         [
             new(text["Row.dearest-skins", items.Count].Value, null, [.. items.Select(item => new ItemGridEntry(
                 item.ItemName,
-                ItemPageBodyBuilder.ItemPath(GameSlug, item.ItemSlug),
+                ItemPageBodyBuilder.VersionPath(ItemPageBodyBuilder.ItemPath(GameSlug, item.ItemSlug), item.VariantLabel, item.VariantSlug),
                 item.ImageSourceUrl,
                 item.Price.Amount,
                 Note: VariantLabels.Shown(item.VariantLabel),
@@ -163,7 +163,7 @@ public sealed partial class StatisticsPicturesBuilder(
         [
             .. ((await moversQuery.GetAsync(GameSlug, MoversWindowKeys.Days30, direction, cancellationToken))?.Rows ?? []).Where(row => StatisticsTopics.IsSkin(row.ItemClassKey)).Take(RowSize).Select(row => new ItemGridEntry(
                 row.ItemName,
-                MoversPaths.Item(GameSlug, row.ItemSlug),
+                MoversPaths.Mover(GameSlug, row, MoversWindowKeys.Days30),
                 row.ImageSourceUrl,
                 row.Price.Amount,
                 row.ChangePercent,

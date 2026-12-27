@@ -37,12 +37,18 @@ public sealed class ItemPageContextFactory(IItemPageQuery itemPageQuery, IMarket
         return RangeValues.TryGetValue(value, out range);
     }
 
-    /// <summary>As <see cref="TryParseRange"/>, with the year that the graph of an item or a case also shows (decision MON-1).</summary>
+    /// <summary>As <see cref="TryParseRange"/>, with the year and the 24 hours that the graph of an item or a case also shows (decision MON-1).</summary>
     public static bool TryParseItemRange(string? value, out ChartRange range)
     {
         if (string.Equals(value, ChartRangeLinks.Value(ChartRange.OneYear), StringComparison.Ordinal))
         {
             range = ChartRange.OneYear;
+            return true;
+        }
+
+        if (string.Equals(value, ChartRangeLinks.Value(ChartRange.OneDay), StringComparison.Ordinal))
+        {
+            range = ChartRange.OneDay;
             return true;
         }
 

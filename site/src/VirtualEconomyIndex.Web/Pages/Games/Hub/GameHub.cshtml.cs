@@ -168,7 +168,7 @@ public sealed class GameHubModel(
             .. star,
             .. KnownItems.Concat(moves)
                 .Where(known => known.ChangePercent is not null)
-                .DistinctBy(known => known.Path)
+                .DistinctBy(known => known.Name)
                 .Select(known => new PriceTapeEntry(known.Name, known.Path, known.ImageKey!, known.PriceText, known.ChangePercent)),
         ];
         return tape.Count >= options.Value.TapeMinimumItemCount ? tape : [];

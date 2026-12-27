@@ -292,7 +292,7 @@ public sealed class MarketplaceComparisonModel(
         .Take(options.Value.GapCardCount / 2)
         .Select(gap => new ItemGridEntry(
             gap.Item.ItemName,
-            ItemPageBodyBuilder.ItemPath(gap.Item.GameSlug, gap.Item.ItemSlug),
+            ItemPageBodyBuilder.VersionPath(ItemPageBodyBuilder.ItemPath(gap.Item.GameSlug, gap.Item.ItemSlug), gap.Item.VariantLabel, gap.Item.VariantSlug),
             gap.Item.ImageSourceUrl,
             gap.Lower,
             Note: ItemGridEntry.NoteOf(VariantLabels.Shown(gap.Item.VariantLabel), text["Gap", formatter.FormatSharePercent((gap.Higher - gap.Lower) / gap.Higher * Hundred), cheaperOnFirst ? comparison.Second.Name : comparison.First.Name].Value),

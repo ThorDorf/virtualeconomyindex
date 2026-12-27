@@ -6,6 +6,8 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.AccountServices.NotificationOutbox;
 using VirtualEconomyIndex.Notifications.Delivery;
 using VirtualEconomyIndex.Domain.Pricing;
+using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Features.Images;
 
 namespace VirtualEconomyIndex.Web.Features.Accounts.Newsletter;
@@ -109,8 +111,11 @@ public sealed class WeeklyEmailComposer(
 
     private string Url(string path) => Encode(PlainUrl(path));
 
+    /// <summary>The page of an item over the week of which the email prints the change.</summary>
+    private string CardUrl(Card card) => PlainUrl(card.PagePath) + "&" + ChartRangeLinks.RangeParameter + "=" + ChartRangeLinks.Value(ChartRange.SevenDays);
+
     private string Line(Card card) =>
-        $"{card.FullName}: {formatter.FormatPrice(card.Price, card.CurrencyCode)}, {formatter.FormatChangePercent(card.ChangePercent)}\n{PlainUrl(card.PagePath)}\n";
+        $"{card.FullName}: {formatter.FormatPrice(card.Price, card.CurrencyCode)}, {formatter.FormatChangePercent(card.ChangePercent)}\n{CardUrl(card)}\n";
 
     private string SectionText(string heading, IEnumerable<Card> cards) => "\n" + heading + "\n" + string.Concat(cards.Select(Line));
 
@@ -118,7 +123,7 @@ public sealed class WeeklyEmailComposer(
     {
         var change = Encode(text[card.ChangePercent > 0 ? "ThisWeekUp" : "ThisWeekDown", Percent(card.ChangePercent)].Value);
         return $"""
-            <a href="{Url(card.PagePath)}" style="display:block;color:{Ink};text-decoration:none">
+            <a href="{Encode(CardUrl(card))}" style="display:block;color:{Ink};text-decoration:none">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{Ground(card)};border-radius:28px"><tr><td align="center" style="padding:32px 20px 34px">
             {PictureHtml(card, LeadPictureWidth, "width:100%;max-width:400px;height:auto")}
             <h1 style="margin:18px 0 0;font-size:24px;line-height:30px;font-weight:600;letter-spacing:-0.01em;color:{Ink}">{Encode(card.Name)}</h1>
@@ -155,7 +160,7 @@ public sealed class WeeklyEmailComposer(
             ? ("0", PictureHtml(card, CardPictureWidth, "width:100%;height:auto"))
             : ("10px", PictureHtml(card, CardPictureWidth, "max-width:100%;max-height:130px;width:auto;height:auto"));
         return $"""
-            <a href="{Url(card.PagePath)}" style="display:block;color:{Ink};text-decoration:none">
+            <a href="{Encode(CardUrl(card))}" style="display:block;color:{Ink};text-decoration:none">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{Ground(card)};border-radius:20px"><tr><td align="center" valign="middle" height="150" style="height:150px;padding:{padding}">{picture}</td></tr></table>
             <p style="margin:12px 0 0;font-size:16px;line-height:21px;font-weight:600;color:{Ink}">{Encode(card.Name)}</p>
             {VersionHtml(card.VersionLabel, 14)}

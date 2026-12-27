@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Components.StageGraph;
@@ -33,7 +34,9 @@ public sealed class LastDaySection(
     {
         ArgumentNullException.ThrowIfNull(context);
         var item = context.Item;
-        if (!options.Value.Games.Contains(item.Game.Slug)
+        // While the graph at the top shows the 24 hours, this one would repeat it.
+        if (context.Range == ChartRange.OneDay
+            || !options.Value.Games.Contains(item.Game.Slug)
             || context.SelectedVariant is not { LowestPrice: not null, ReferencePrice.Amount: > 0m and var price } variant)
         {
             return null;

@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Components.PriceTape;
 using VirtualEconomyIndex.Web.Features.ShareCards;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Items.Worth;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 
@@ -40,22 +41,24 @@ public sealed class HomeStageBuilder(
     public async Task<IReadOnlyList<PriceTapeEntry>> BuildTapeAsync(IReadOnlyList<HomeGame> games, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(games);
+        var stars = games.Select(game => game.Star).OfType<HomeStar>().Where(star => star.ChangePercent is not null).ToList();
+        var starPaths = stars.Select(star => star.Path).ToHashSet(StringComparer.Ordinal);
         var overview = await moversQuery.GetAsync(moversOptions.Value.OverviewItemsPerDirection, moversOptions.Value.OverviewWallItemCount, cancellationToken);
         var moves = overview.Games
             .Where(game => game.WindowKey == options.Value.TapeWindowKey)
             .SelectMany(game => game.Gainers.Take(1).Concat(game.Losers.Take(1)).Select((item, rank) => (Game: game, Item: item, Rank: rank)))
             .Where(move => ItemDrawing.RealPicture(move.Item.ImageSourceUrl) is { Length: > 0 } && move.Item.ItemName.Length <= options.Value.TapeNameMaximumLength)
+            .Where(move => !starPaths.Contains(move.Item.ContainerPagePath ?? HomeModel.ItemPath(move.Game.Slug, move.Item.ItemSlug)))
             .OrderBy(move => move.Rank)
             .Select(move => new PriceTapeEntry(
                 KnownItemName.Of(move.Item.ItemName),
-                move.Item.ContainerPagePath ?? HomeModel.ItemPath(move.Game.Slug, move.Item.ItemSlug),
+                ItemPageBodyBuilder.VersionPath(move.Item.ContainerPagePath ?? HomeModel.ItemPath(move.Game.Slug, move.Item.ItemSlug), move.Item.VariantLabel, move.Item.VariantSlug, move.Game.WindowKey),
                 move.Item.ImageSourceUrl!,
                 formatter.FormatShortPrice(move.Item.Price, move.Game.NativeCurrencyCode),
                 move.Item.ChangePercent));
         return
         [
-            .. games.Select(game => game.Star).OfType<HomeStar>()
-                .Where(star => star.ChangePercent is not null)
+            .. stars
                 .Select(star => new PriceTapeEntry(star.Name, star.Path, star.ImageKey, star.PriceText, star.ChangePercent))
                 .Concat(moves)
                 .DistinctBy(entry => entry.Path),

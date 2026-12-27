@@ -7,6 +7,7 @@ using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 using VirtualEconomyIndex.Web.Components.VariantSelector;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
+using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Pages.Items.Provenance;
 using VirtualEconomyIndex.Web.Pages.Support;
 
@@ -60,6 +61,9 @@ public sealed record ItemPageBodyModel(
 
     /// <summary>False when there is no picture of the item: the stage then shows no empty frame.</summary>
     public required bool HasPicture { get; init; }
+
+    /// <summary>The last 24 hours while the page shows them, else null.</summary>
+    public LastDayPrices? LastDay { get; init; }
 
     /// <summary>Where the item itself stands on the shelf.</summary>
     public int ShelfPlace => Shelf.TakeWhile(entry => !entry.IsCurrent).Count();

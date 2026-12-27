@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Html;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
+using VirtualEconomyIndex.Web.Components.StageGraph;
 using VirtualEconomyIndex.Web.Components.TradingCard;
 
 namespace VirtualEconomyIndex.Web.Components.Stage;
@@ -56,6 +57,9 @@ public sealed record StageContent(
     IReadOnlyList<BreadcrumbItem>? Trail = null,
     IReadOnlyList<TradingCardContent>? Cards = null)
 {
+    /// <summary>One price per hour in place of <see cref="Points"/>.</summary>
+    public HourlyPrices? Hours { get; init; }
+
     /// <summary>False when the change over the line says nothing, such as that of a small difference between two large amounts; the stage then prints none.</summary>
     public bool HasMeaningfulChange { get; init; } = true;
 

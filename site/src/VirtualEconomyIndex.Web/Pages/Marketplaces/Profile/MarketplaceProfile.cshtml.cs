@@ -187,7 +187,7 @@ public sealed class MarketplaceProfileModel(
         .Take(options.Value.CheapestItemCount)
         .Select(item => new ItemGridEntry(
             item.ItemName,
-            ItemPageBodyBuilder.ItemPath(item.GameSlug, item.ItemSlug),
+            ItemPageBodyBuilder.VersionPath(ItemPageBodyBuilder.ItemPath(item.GameSlug, item.ItemSlug), item.VariantLabel, item.VariantSlug),
             item.ImageSourceUrl,
             item.Price.Amount,
             Note: ItemGridEntry.NoteOf(VariantLabels.Shown(item.VariantLabel), text["Saving", formatter.FormatSharePercent(item.SavingPercent)].Value),

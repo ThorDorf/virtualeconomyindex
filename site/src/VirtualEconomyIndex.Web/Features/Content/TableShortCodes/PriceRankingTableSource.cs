@@ -4,6 +4,7 @@ using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Content.InlineShortCodes;
 using VirtualEconomyIndex.Web.Features.Content.ShortCodes;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 
 namespace VirtualEconomyIndex.Web.Features.Content.TableShortCodes;
 
@@ -95,7 +96,7 @@ public abstract class PriceRankingTableSource(
     private DataTableRow Row(PriceRankingRowReadModel row, bool showsMarketplace)
     {
         var name = OrdinaryVariantSlugs.Contains(row.VariantSlug) ? row.ItemName : table.Text("ItemWithVariant", row.ItemName, row.VariantLabel);
-        var item = ("Item", table.Link(name, row.ItemPagePath));
+        var item = ("Item", table.Link(name, row.ItemPagePath is null ? null : ItemPageBodyBuilder.VersionPath(row.ItemPagePath, row.VariantLabel, row.VariantSlug)));
         var referencePrice = ("ReferencePrice", showsMarketplace ? table.Money(row.ReferencePrice) : table.CompactMoney(row.ReferencePrice.Amount));
         var change30Days = ("Change30Days", table.Change(row.ChangePercent30Days));
         var isStale = table.IsStale(row.ReferencePrice);
