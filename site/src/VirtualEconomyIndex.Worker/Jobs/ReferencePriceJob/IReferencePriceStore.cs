@@ -58,10 +58,19 @@ public interface IReferencePriceStore
     /// </summary>
     Task RemoveOwnPricesOffSalesAsync(IReadOnlyDictionary<int, decimal> salePrices, int limitPercent, DateTime nowUtc, CancellationToken cancellationToken);
 
-    /// <summary>Whether <see cref="RemoveOwnPricesOffSalesAsync"/> has been done for every variant.</summary>
-    Task<bool> HasRemovedOwnPricesOffSalesAsync(CancellationToken cancellationToken);
+    /// <summary>
+    /// Removes, after copying them in the same way, all own prices of the variants of which any own price is above its value in
+    /// <paramref name="highestPrices"/>, the highest offer that counts beside the sales.
+    /// </summary>
+    Task RemoveOwnPricesOfFarOffersAsync(IReadOnlyDictionary<int, decimal> highestPrices, DateTime nowUtc, CancellationToken cancellationToken);
 
-    Task WriteRemovedOwnPricesOffSalesAsync(DateTime nowUtc, CancellationToken cancellationToken);
+    /// <summary>
+    /// How our own earlier prices of every variant have been compared with the sales: 0 not yet, 1 those of the variants whose price comes from
+    /// sales (<see cref="RemoveOwnPricesOffSalesAsync"/>), 2 also the others (<see cref="RemoveOwnPricesOfFarOffersAsync"/>).
+    /// </summary>
+    Task<int> ReadSalesCleaningVersionAsync(CancellationToken cancellationToken);
+
+    Task WriteSalesCleaningVersionAsync(int version, DateTime nowUtc, CancellationToken cancellationToken);
 
     /// <summary>The version of the price rule that the stored prices follow; 0 when none was written.</summary>
     Task<int> ReadRuleVersionAsync(CancellationToken cancellationToken);

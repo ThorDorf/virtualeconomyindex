@@ -207,6 +207,17 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
                         AND (hourly.price > corrected.price * (100 + @limitPercent) / 100 OR corrected.price > hourly.price * (100 + @limitPercent) / 100)))
         """;
 
+    private const string OffersAboveSalesStatement = """
+        SELECT corrected.identifier
+        FROM JSON_TABLE(@corrected, '$[*]' COLUMNS (identifier INT PATH '$[0]', price DECIMAL(18,4) PATH '$[1]')) AS corrected
+        WHERE EXISTS (
+                SELECT 1 FROM reference_price_daily AS daily
+                WHERE daily.variant_identifier = corrected.identifier AND daily.history_basis = 'Archive' AND daily.close_price > corrected.price)
+            OR EXISTS (
+                SELECT 1 FROM reference_price_hourly AS hourly
+                WHERE hourly.variant_identifier = corrected.identifier AND hourly.price > corrected.price)
+        """;
+
     private const string OffSalesVariants = "JSON_TABLE(@variants, '$[*]' COLUMNS (identifier INT PATH '$')) AS corrected";
 
     private const string OffSalesHourly = OffSalesVariants + """
@@ -498,11 +509,20 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         }
     }
 
-    public async Task RemoveOwnPricesOffSalesAsync(
-        IReadOnlyDictionary<int, decimal> salePrices, int limitPercent, DateTime nowUtc, CancellationToken cancellationToken)
+    public Task RemoveOwnPricesOffSalesAsync(
+        IReadOnlyDictionary<int, decimal> salePrices, int limitPercent, DateTime nowUtc, CancellationToken cancellationToken) =>
+        RemoveOwnPricesOfItemsAsync(OffSalesStatement, salePrices, limitPercent, nowUtc, cancellationToken);
+
+    public Task RemoveOwnPricesOfFarOffersAsync(
+        IReadOnlyDictionary<int, decimal> highestPrices, DateTime nowUtc, CancellationToken cancellationToken) =>
+        RemoveOwnPricesOfItemsAsync(OffersAboveSalesStatement, highestPrices, null, nowUtc, cancellationToken);
+
+    /// <summary>Copies and removes every own price of the variants that <paramref name="statement"/> selects from <paramref name="prices"/>.</summary>
+    private async Task RemoveOwnPricesOfItemsAsync(
+        string statement, IReadOnlyDictionary<int, decimal> prices, int? limitPercent, DateTime nowUtc, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(salePrices);
-        if (salePrices.Count == 0)
+        ArgumentNullException.ThrowIfNull(prices);
+        if (prices.Count == 0)
         {
             return;
         }
@@ -511,8 +531,10 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         var variants = new List<int>();
         await using (var command = connection.CreateCommand())
         {
-            command.CommandText = OffSalesStatement;
-            command.Parameters.AddWithValue("@corrected", JsonSerializer.Serialize(salePrices.Select(pair => new object[] { pair.Key, pair.Value })));
+#pragma warning disable CA2100 // One of the constant statements above.
+            command.CommandText = statement;
+#pragma warning restore CA2100
+            command.Parameters.AddWithValue("@corrected", JsonSerializer.Serialize(prices.Select(pair => new object[] { pair.Key, pair.Value })));
             command.Parameters.AddWithValue("@limitPercent", limitPercent);
             await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
             while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -558,11 +580,10 @@ internal sealed class ReferencePriceStore(MySqlDataSource dataSource, IOptions<R
         }
     }
 
-    public async Task<bool> HasRemovedOwnPricesOffSalesAsync(CancellationToken cancellationToken) =>
-        await ReadVersionAsync(SalesCleaningName, cancellationToken).ConfigureAwait(false) > 0;
+    public Task<int> ReadSalesCleaningVersionAsync(CancellationToken cancellationToken) => ReadVersionAsync(SalesCleaningName, cancellationToken);
 
-    public Task WriteRemovedOwnPricesOffSalesAsync(DateTime nowUtc, CancellationToken cancellationToken) =>
-        WriteVersionAsync(SalesCleaningName, 1, nowUtc, cancellationToken);
+    public Task WriteSalesCleaningVersionAsync(int version, DateTime nowUtc, CancellationToken cancellationToken) =>
+        WriteVersionAsync(SalesCleaningName, version, nowUtc, cancellationToken);
 
     public Task<int> ReadRuleVersionAsync(CancellationToken cancellationToken) => ReadVersionAsync(RuleVersionName, cancellationToken);
 
