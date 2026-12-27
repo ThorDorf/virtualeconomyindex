@@ -29,7 +29,12 @@
         "MinimumPages": 30,
         "MaximumVisitsPerPage": 4
       },
-      "ChoiceParameters": [ "item", "amount", "date", "group", "mode", "case", "type", "variant", "sort", "direction", "page", "range", "period", "window", "placement", "players", "columns" ],
+      "ChoiceParameters": [
+        "item", "amount", "date", "group", "mode", "case", "quantity", "case-price", "key-price", "buy", "sell", "buy-price", "sell-price", "float",
+        "kind", "rarity", "i1", "i2", "i3", "i4", "i5", "i6", "i7", "i8", "i9", "i10",
+        "have", "want", "type", "variant", "compare", "placement", "players", "price-from", "price-to", "from", "below", "week", "in", "pokemon",
+        "sort", "order", "direction", "page", "range", "period", "window", "columns", "colour", "swap", "budget", "game", "round", "choice", "answers"
+      ],
       "NoAddressSource": "Typed, bookmarked or from an app",
       "HiddenAddressSource": "A site that hides its address",
       "Sources": [
