@@ -44,6 +44,10 @@ public sealed class SpellCostsBuilder(RuneMonthsStore store, IOptions<SpellCostO
             [.. charted.Select((cost, index) => new ChartSeriesPath(PathOf(cost, months[0].Month, lastMonth, top), null, index + SvgChartRenderer.MinimumSlot))],
             [.. Enumerable.Range(0, (int)(top / TickStep)).Select(step => new ChartTick(step == 0 ? "0" : Print(step * TickStep), 100m - (step * TickStep / top * 100m)))],
             [.. months.Where(month => month.Month.Month == 1).Select(month => new ChartTick(month.Month.Year.ToString(CultureInfo.InvariantCulture), Position(month.Month, months[0].Month, lastMonth)))],
+            new SpellCostMark(
+                Print(InMillions(charted[0].YearAgo)) + ", " + lastMonth.AddYears(-1).ToString("MMM yyyy", CultureInfo.InvariantCulture),
+                Position(lastMonth.AddYears(-1), months[0].Month, lastMonth),
+                (1m - (InMillions(charted[0].YearAgo) / top)) * 100m),
             MonthName(lastMonth),
             MonthName(lastMonth.AddYears(-1)),
             settings.CastsPerHour,

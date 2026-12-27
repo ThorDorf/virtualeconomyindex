@@ -7,6 +7,7 @@ namespace VirtualEconomyIndex.Web.Pages.ItemPriceLists.Spells;
 /// <param name="Lines">The cost of an hour in each month.</param>
 /// <param name="ValueTicks">The amounts beside the graph.</param>
 /// <param name="YearTicks">The years below it.</param>
+/// <param name="YearAgoMark">The point of the first line a year ago.</param>
 /// <param name="Month">The last month, such as "December 2026".</param>
 /// <param name="YearAgoMonth">The same month a year earlier.</param>
 /// <param name="CastsPerHour">The casts that are counted.</param>
@@ -16,6 +17,7 @@ public sealed record SpellCostsContent(
     IReadOnlyList<ChartSeriesPath> Lines,
     IReadOnlyList<ChartTick> ValueTicks,
     IReadOnlyList<ChartTick> YearTicks,
+    SpellCostMark YearAgoMark,
     string Month,
     string YearAgoMonth,
     int CastsPerHour,

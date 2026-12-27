@@ -283,5 +283,6 @@
   <data name="SpellsColumnYearAgo" xml:space="preserve"><value>Year ago</value></data>
   <data name="SpellsColumnNow" xml:space="preserve"><value>An hour</value></data>
   <data name="SpellsNote" xml:space="preserve"><value>{0} casts an hour, all runes bought, no Kodai wand. Average guide prices of {1} so far, against {2}.</value></data>
+  <data name="SpellsAddress" xml:space="preserve"><value>virtualeconomyindex.com</value></data>
   <data name="SpellsSourceLink" xml:space="preserve"><value>OSRS Wiki</value></data>
 </root>
