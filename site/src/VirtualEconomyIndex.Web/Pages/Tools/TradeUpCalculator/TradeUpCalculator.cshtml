@@ -116,6 +116,11 @@
           }</span>
           <label class="trade-up__price">@Text["OwnPrice"] <span>$<input id="@row.PriceField" name="@row.PriceField" type="text" inputmode="decimal" autocomplete="off" maxlength="10" value="@(row.OwnPriceCents / 100m)" placeholder="@(item.ReferencePrice is { } price ? Formatter.FormatInvariantAmount(price.Amount) : null)"></span></label>
         </div>
+        @if (group.BuyLink is { } buy)
+        {
+          <p class="trade-up__buy" id="trade-up-buy-@row.Number" data-part><a href="@buy.Url" rel="@buy.Rel" target="_blank">@Text["BuyAt", Formatter.FormatPrice(group.CheapestOffer!.TotalBuyerPrice!.Amount), group.CheapestOffer.MarketplaceName]<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>@if (buy.LabelText is not null)
+          { <span class="affiliate-label">@buy.LabelText</span>}</p>
+        }
       </div>
     }
     <noscript><button class="item-stage__button" type="submit">@Text["Calculate"]</button></noscript>

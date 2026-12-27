@@ -281,6 +281,7 @@ internal sealed class TradeUpContractQuery(
         from referencePrice in referencePrices.DefaultIfEmpty()
         select new TradeUpContractRow
         {
+            VariantIdentifier = variant.Identifier,
             MarketHashName = variant.MarketHashName,
             VariantLabel = variant.Label,
             VariantSlug = variant.Slug,
@@ -353,6 +354,7 @@ internal sealed class TradeUpContractQuery(
             range.Maximum,
             ToPrice(row))
         {
+            VariantIdentifier = row.VariantIdentifier,
             MarketHashName = row.MarketHashName,
             ImageSourceUrl = row.ItemImageSourceUrl,
             Evidence = ToEvidence(row),

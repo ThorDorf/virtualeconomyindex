@@ -15,17 +15,24 @@ public sealed partial class EbaySearchLinkBuilder(IOptions<EbaySearchOptions> op
 
     /// <summary>The link, or null for a game that is not sold there and while we have no campaign.</summary>
     public OutboundMarketplaceLink? Build(string gameSlug, string itemName, string? attributesJson)
-        => BuildSearch(gameSlug, () => SearchWords(itemName, attributesJson));
+        => BuildSearch(gameSlug, "item", () => SearchWords(itemName, attributesJson));
 
     /// <summary>The link for a whole set or a kind of box, or null for a game that is not sold there and while we have no campaign.</summary>
     public OutboundMarketplaceLink? BuildForList(string gameSlug, string categoryPath, string name)
     {
         var settings = options.Value;
-        return BuildSearch(gameSlug, () =>
+        return BuildSearch(gameSlug, "list", () =>
             $"{settings.GameWords.GetValueOrDefault(gameSlug)} {settings.CategoryWords.GetValueOrDefault(categoryPath) ?? Bracket().Replace(name, " ")}");
     }
 
-    private OutboundMarketplaceLink? BuildSearch(string gameSlug, Func<string> words)
+    /// <summary>The link for every card of one name, such as "Charizard", or null for a game that is not sold there and while we have no campaign.</summary>
+    /// <param name="gameSlug">The game.</param>
+    /// <param name="pageKind">The kind of page the link stands on, as eBay's report shows it.</param>
+    /// <param name="name">The name on the cards.</param>
+    public OutboundMarketplaceLink? BuildForName(string gameSlug, string pageKind, string name) =>
+        BuildSearch(gameSlug, pageKind, () => $"{options.Value.GameWords.GetValueOrDefault(gameSlug)} {Bracket().Replace(name, " ")}");
+
+    private OutboundMarketplaceLink? BuildSearch(string gameSlug, string pageKind, Func<string> words)
     {
         if (!IsSoldThere(gameSlug))
         {
@@ -35,7 +42,8 @@ public sealed partial class EbaySearchLinkBuilder(IOptions<EbaySearchOptions> op
         var settings = options.Value;
         var url = settings.UrlTemplate
             .Replace("{query}", Uri.EscapeDataString(RepeatedSpace().Replace(words(), " ").Trim()), StringComparison.Ordinal)
-            .Replace("{campaign}", Uri.EscapeDataString(settings.CampaignIdentifier), StringComparison.Ordinal);
+            .Replace("{campaign}", Uri.EscapeDataString(settings.CampaignIdentifier), StringComparison.Ordinal)
+            .Replace("{page}", Uri.EscapeDataString($"{gameSlug}-{pageKind}"), StringComparison.Ordinal);
         return new OutboundMarketplaceLink(url, true, OutboundMarketplaceLinkBuilder.AffiliateRelationship, localizer[OutboundMarketplaceLinkBuilder.AffiliateLabelKey].Value);
     }
 

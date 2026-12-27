@@ -25,6 +25,9 @@ public sealed record TradeUpContractInputReadModel(
 
     public string? ImageSourceUrl { get; init; }
 
+    /// <summary>The identifier of the variant, to find its offers.</summary>
+    public int VariantIdentifier { get; init; }
+
     /// <summary>What <see cref="ReferencePrice"/> rests on; null without a price.</summary>
     public TradeUpPriceEvidence? Evidence { get; init; }
 }

@@ -50,6 +50,12 @@ public sealed class VisitorReportReader(MySqlDataSource dataSource, VisitedPageN
             }
         }
 
+        if (counts.GetValueOrDefault(VisitCounterKeys.EbayPresses) is > 0 and var ebayPresses)
+        {
+            clicks.Add(new MarketplaceClicks("eBay", ebayPresses, ebayPresses));
+            clicks.Sort((left, right) => right.Clicks.CompareTo(left.Clicks));
+        }
+
         await using var accounts = CreateCommand(connection, AccountStatement, firstDay, lastDay);
         var accountCount = await CountAsync(accounts, cancellationToken);
 

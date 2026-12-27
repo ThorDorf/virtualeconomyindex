@@ -1,4 +1,6 @@
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Data.Queries.Pricing;
+using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 
 namespace VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator;
 
@@ -10,6 +12,12 @@ public sealed record TradeUpGroup(TradeUpRow Row, int Count)
     /// <summary>The group as it stands in a link: item, float, own price and count.</summary>
     public string Compact => FormattableString.Invariant(
         $"{Row.Item!.ItemSlug}.{Row.Item.VariantSlug}:{Row.FloatText.Replace(',', '.')}:{Row.OwnPriceCents / 100m:0.00}:{Count}");
+
+    /// <summary>The cheapest offer of the skin in its exterior; null when no marketplace has one.</summary>
+    public MarketplaceComparisonRowReadModel? CheapestOffer { get; init; }
+
+    /// <summary>The way to <see cref="CheapestOffer"/>.</summary>
+    public OutboundMarketplaceLink? BuyLink { get; init; }
 
     /// <summary>The highest float of these skins at which every result keeps its exterior; null when it is not known.</summary>
     public decimal? HighestFloat { get; init; }

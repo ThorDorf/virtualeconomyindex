@@ -6,6 +6,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Calculators.FloatRange;
 using VirtualEconomyIndex.Domain.Calculators.Shared;
 using VirtualEconomyIndex.Domain.Calculators.TradeUpContract;
@@ -13,6 +14,8 @@ using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Slugs;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
+using VirtualEconomyIndex.Web.Features.Affiliates.Links;
+using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared;
 using VirtualEconomyIndex.Web.Pages.Tools.Shared.MarketplaceFees;
@@ -33,6 +36,8 @@ public sealed class TradeUpCalculatorModel(
     ToolPageContext context,
     ITradeUpContractQuery contractQuery,
     TradeUpOffers skinOffers,
+    IMarketplaceComparisonQuery comparisonQuery,
+    IOutboundMarketplaceLinkBuilder linkBuilder,
     IStringLocalizer<TradeUpCalculatorModel> text,
     IDisplayFormatter formatter,
     IOptions<TradeUpCalculatorOptions> options,
@@ -129,6 +134,7 @@ public sealed class TradeUpCalculatorModel(
                 return NotFound();
             }
 
+            await FindOffersAsync(cancellationToken);
             await ListContractsAsync(cancellationToken);
             await OfferSkinsAsync(cancellationToken);
             return Page();
@@ -153,9 +159,26 @@ public sealed class TradeUpCalculatorModel(
             return Redirect(Metadata.CanonicalPath + BuildAddress(Groups.Select(group => group.Compact), Sale));
         }
 
+        await FindOffersAsync(cancellationToken);
         await ListContractsAsync(cancellationToken);
         await OfferSkinsAsync(cancellationToken);
         return Page();
+    }
+
+    /// <summary>Finds where each skin of the contract is cheapest, in the order of the comparison table: by what the buyer pays, never by who pays us.</summary>
+    private async Task FindOffersAsync(CancellationToken cancellationToken)
+    {
+        var groups = new List<TradeUpGroup>();
+        foreach (var group in Groups)
+        {
+            var item = group.Row.Item!;
+            var comparison = await comparisonQuery.GetAsync(item.VariantIdentifier, cancellationToken);
+            groups.Add(comparison?.Rows.FirstOrDefault(row => row.TotalBuyerPrice is not null) is { } cheapest
+                ? group with { CheapestOffer = cheapest, BuyLink = linkBuilder.Build(cheapest.MarketplaceSlug, $"{GameSlug}/{item.ItemSlug}", item.VariantSlug, AffiliatePlacement.Tool) }
+                : group);
+        }
+
+        Groups = groups;
     }
 
     public string? ErrorFor(string fieldName) =>
