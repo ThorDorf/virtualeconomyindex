@@ -45,7 +45,7 @@ public sealed class WeeklyEmailContentReader(
             return null;
         }
 
-        var lead = ranked[0];
+        var lead = ranked.Find(HasLargePicture) ?? ranked[0];
         var up = Choose(MoversDirection.Gainers);
         var down = Choose(MoversDirection.Losers);
         if (up.Count == 0 || down.Count == 0)
@@ -69,6 +69,13 @@ public sealed class WeeklyEmailContentReader(
             .Take(settings.MovesPerDirection)
             .ToList();
     }
+
+    /// <summary>
+    /// Whether the picture stays sharp across the whole email. Only addresses that take a size give a larger picture for a
+    /// larger width; the icons of the other games are about 100 pixels wide and look good in the small cards only.
+    /// </summary>
+    private bool HasLargePicture(WeeklyMoveReadModel move) =>
+        imageUrlProvider.GetUrl(move.ImageSourceUrl, WeeklyEmailComposer.LeadPictureWidth) != imageUrlProvider.GetUrl(move.ImageSourceUrl, WeeklyEmailComposer.CardPictureWidth);
 
     /// <summary>A large move of something that much of the money of its game is in. Players know those items.</summary>
     private static decimal Interest(decimal changePercent, decimal rankInGame) =>

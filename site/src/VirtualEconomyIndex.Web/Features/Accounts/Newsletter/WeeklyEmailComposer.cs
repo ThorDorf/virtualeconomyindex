@@ -24,7 +24,8 @@ public sealed class WeeklyEmailComposer(
 {
     public const int LeadPictureWidth = 512;
 
-    private const int CardPictureWidth = 256;
+    /// <summary>The width of a picture in a small card.</summary>
+    public const int CardPictureWidth = 256;
     private const int CardsInRow = 2;
     private const string CampaignQuery = "?utm_source=weekly&utm_medium=email";
     private const string MoversPath = "/movers/";
