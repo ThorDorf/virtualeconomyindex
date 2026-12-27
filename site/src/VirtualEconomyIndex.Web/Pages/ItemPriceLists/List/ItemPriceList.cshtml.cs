@@ -15,6 +15,7 @@ using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Board;
+using VirtualEconomyIndex.Web.Pages.ItemPriceLists.Spells;
 using VirtualEconomyIndex.Web.Pages.Items.LastingFlips;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -37,6 +38,7 @@ public sealed class ItemPriceListModel(
     ItemPriceListMethodComparer methodComparer,
     ItemPriceListRecipeComparisonBuilder recipeComparisonBuilder,
     ItemPriceListShowroomBuilder showroomBuilder,
+    SpellCostsBuilder spellCostsBuilder,
     IItemPictureColour pictureColour,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
@@ -53,6 +55,9 @@ public sealed class ItemPriceListModel(
 
     /// <summary>The flips that held, below the board; null for another list or game.</summary>
     public LastingFlipsContent? Flips { get; private set; }
+
+    /// <summary>What an hour of casting costs with the runes of the list; null for another list.</summary>
+    public SpellCostsContent? SpellCosts { get; private set; }
 
     /// <summary>The training methods side by side; null for a list without them.</summary>
     public ItemPriceListMethodComparison? Methods { get; private set; }
@@ -104,6 +109,7 @@ public sealed class ItemPriceListModel(
         View = viewBuilder.Build(gameSlug, listSlug, list);
         Board = boardBuilder.Build(gameSlug, listSlug, list);
         Flips = Board is null ? null : await flipsBuilder.BuildAsync(gameSlug, isExcerpt: false, cancellationToken);
+        SpellCosts = await spellCostsBuilder.BuildAsync(gameSlug, listSlug, cancellationToken);
         Methods = await methodComparer.CompareAsync(gameSlug, listSlug, list, cancellationToken);
         if (Methods?.Lead is { } lead)
         {

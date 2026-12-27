@@ -275,4 +275,13 @@
   <data name="UnitEarned" xml:space="preserve"><value>gp profit</value></data>
   <data name="StageNoteRecipe" xml:space="preserve"><value>{0}, from level {1}</value></data>
   <data name="ChartNote.gw2" xml:space="preserve"><value>Every line starts at 100. At 200 the price has doubled.</value></data>
+  <data name="SpellsHeading" xml:space="preserve"><value>What an hour of casting costs</value></data>
+  <data name="SpellsChange" xml:space="preserve"><value>{0} a year ago, {1}</value></data>
+  <data name="SpellsSummary" xml:space="preserve"><value>An hour of {0} cost {1} gp in {2} and costs {3} gp in {4}.</value></data>
+  <data name="SpellsColumnSpell" xml:space="preserve"><value>Spell</value></data>
+  <data name="SpellsColumnCast" xml:space="preserve"><value>One cast</value></data>
+  <data name="SpellsColumnYearAgo" xml:space="preserve"><value>Year ago</value></data>
+  <data name="SpellsColumnNow" xml:space="preserve"><value>An hour</value></data>
+  <data name="SpellsNote" xml:space="preserve"><value>{0} casts an hour, all runes bought, no Kodai wand. Average guide prices of {1} so far, against {2}.</value></data>
+  <data name="SpellsSourceLink" xml:space="preserve"><value>OSRS Wiki</value></data>
 </root>

@@ -1,0 +1,52 @@
+{
+  "SpellCosts": {
+    "GameSlug": "osrs",
+    "ListSlug": "runes",
+    "ConnectorName": "RuneScapeWiki",
+    "CastsPerHour": 1085,
+    "FirstMonth": "2022-01-01",
+    "RefreshHours": 6,
+    "ChartSpellCount": 2,
+    "Spells": [
+      {
+        "Name": "Ice Barrage",
+        "Runes": [
+          { "Name": "Death rune", "Count": 4 },
+          { "Name": "Blood rune", "Count": 2 },
+          { "Name": "Water rune", "Count": 6 }
+        ]
+      },
+      {
+        "Name": "Ice Burst",
+        "Runes": [
+          { "Name": "Chaos rune", "Count": 4 },
+          { "Name": "Death rune", "Count": 2 },
+          { "Name": "Water rune", "Count": 4 }
+        ]
+      },
+      {
+        "Name": "Blood Barrage",
+        "Runes": [
+          { "Name": "Death rune", "Count": 4 },
+          { "Name": "Blood rune", "Count": 4 },
+          { "Name": "Soul rune", "Count": 1 }
+        ]
+      },
+      {
+        "Name": "Blood Burst",
+        "Runes": [
+          { "Name": "Chaos rune", "Count": 4 },
+          { "Name": "Death rune", "Count": 2 },
+          { "Name": "Blood rune", "Count": 2 }
+        ]
+      }
+    ]
+  },
+  "Jobs": {
+    "SpellRunePriceJob": {
+      "Enabled": true,
+      "IntervalSeconds": 600,
+      "TimeoutSeconds": 60
+    }
+  }
+}
