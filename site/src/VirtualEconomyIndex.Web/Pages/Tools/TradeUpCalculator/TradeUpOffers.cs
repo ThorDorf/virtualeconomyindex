@@ -30,7 +30,7 @@ public sealed record TradeUpOffer(TradeUpContractInputReadModel Skin, decimal Fl
 /// <summary>What the page offers from one rarity.</summary>
 /// <param name="Skins">One offer per skin, in the exterior that returns most.</param>
 /// <param name="Results">Everything that can come out, by collection.</param>
-/// <param name="GoodMixes">The contracts that pay off at confirmed prices.</param>
+/// <param name="GoodMixes">The contracts of several skins that pay off at confirmed prices.</param>
 public sealed record TradeUpOfferList(IReadOnlyList<TradeUpOffer> Skins, IReadOnlyDictionary<int, IReadOnlyList<TradeUpOfferResult>> Results, IReadOnlyList<TradeUpMix> GoodMixes)
 {
     public static TradeUpOfferList Empty { get; } = new([], new Dictionary<int, IReadOnlyList<TradeUpOfferResult>>(), []);
@@ -81,18 +81,31 @@ public sealed class TradeUpOffers(
     public static int InputCountOf(string rarityName) =>
         rarityName == ITradeUpContractQuery.CovertRarityName ? TradeUpValidator.CovertInputCount : TradeUpValidator.InputCount;
 
-    /// <summary>The good contracts of the highest rarity that has any.</summary>
+    /// <summary>
+    /// The good contracts: the mixes of the highest rarity that has any, then the contracts full of one skin, the best first.
+    /// On some days too few skins pay off for a mix.
+    /// </summary>
     public async Task<IReadOnlyList<TradeUpMix>> GetGoodMixesAsync(string gameSlug, TradeUpSale sale, CancellationToken cancellationToken)
     {
+        IReadOnlyList<TradeUpMix> mixes = [];
+        var gains = new List<TradeUpOffer>();
         foreach (var rarity in settings.Value.Rarities.Reverse().Where(rarity => rarity != ITradeUpContractQuery.CovertRarityName))
         {
-            if ((await GetAsync(gameSlug, rarity, TradeUpInputKind.Normal, sale, cancellationToken)).GoodMixes is { Count: > 0 } mixes)
-            {
-                return mixes;
-            }
+            var list = await GetAsync(gameSlug, rarity, TradeUpInputKind.Normal, sale, cancellationToken);
+            mixes = mixes.Count > 0 ? mixes : list.GoodMixes;
+            gains.AddRange(GainsOf(list.Skins, settings.Value));
         }
 
-        return [];
+        // A skin that leads a mix is left out, because the page finds its place in this list by the first skin.
+        var leading = mixes.Select(mix => mix.Parts[0].Offer.Skin.ItemSlug).ToHashSet(StringComparer.Ordinal);
+        return
+        [
+            .. mixes,
+            .. gains
+                .Where(offer => !leading.Contains(offer.Skin.ItemSlug))
+                .OrderByDescending(offer => offer.ReturnPercent)
+                .Select(offer => new TradeUpMix([new TradeUpMixPart(offer, offer.InputCount)], offer.ReturnPercent!.Value)),
+        ];
     }
 
     /// <summary>The configured demands on a price behind a recommended contract, as of now.</summary>
@@ -130,20 +143,10 @@ public sealed class TradeUpOffers(
             return new TradeUpOfferList(offers, results, []);
         }
 
-        bool PaysOff(decimal? returnPercent) => returnPercent > 0m && returnPercent <= settings.MaximumOfferedReturnPercent;
-        var gains = offers
-            .Where(offer => offer.IsConfirmed && PaysOff(offer.ReturnPercent))
-            .OrderByDescending(offer => offer.ReturnPercent)
-            .DistinctBy(offer => offer.Skin.CollectionIdentifier)
-            .ToList();
-        if (gains.Count < settings.ExampleCounts.Count)
-        {
-            return new TradeUpOfferList(offers, results, []);
-        }
-
+        var gains = GainsOf(offers, settings);
         // Other floats move the exterior of a result, so a mix is worked out again even though each of its skins pays off.
         var mixes = new List<TradeUpMix>();
-        for (var start = 0; start < gains.Count; start++)
+        for (var start = 0; gains.Count >= settings.ExampleCounts.Count && start < gains.Count; start++)
         {
             List<TradeUpMixPart> parts = [.. settings.ExampleCounts.Select((count, index) => new TradeUpMixPart(gains[(start + index) % gains.Count], count))];
             var inputs = parts
@@ -152,7 +155,7 @@ public sealed class TradeUpOffers(
                     part.Count))
                 .ToList();
             var result = ContractCalculator.Calculate(inputs, [.. inputs.Select(input => input.CollectionKey).Distinct().SelectMany(key => byCollection[key])], options);
-            if (result.ReturnOnInvestmentPercent is { } returnPercent && PaysOff(returnPercent) && AreConfirmed(result, [.. parts.Select(part => part.Offer.Skin)]))
+            if (result.ReturnOnInvestmentPercent is { } returnPercent && PaysOff(returnPercent, settings) && AreConfirmed(result, [.. parts.Select(part => part.Offer.Skin)]))
             {
                 mixes.Add(new TradeUpMix(parts, returnPercent));
             }
@@ -160,6 +163,16 @@ public sealed class TradeUpOffers(
 
         return new TradeUpOfferList(offers, results, mixes);
     }
+
+    private static bool PaysOff(decimal? returnPercent, TradeUpCalculatorOptions settings) =>
+        returnPercent > 0m && returnPercent <= settings.MaximumOfferedReturnPercent;
+
+    /// <summary>The skins of which a full contract pays off at confirmed prices, the best of each collection, the best first.</summary>
+    private static List<TradeUpOffer> GainsOf(IEnumerable<TradeUpOffer> offers, TradeUpCalculatorOptions settings) =>
+        [.. offers
+            .Where(offer => offer.IsConfirmed && PaysOff(offer.ReturnPercent, settings))
+            .OrderByDescending(offer => offer.ReturnPercent)
+            .DistinctBy(offer => offer.Skin.CollectionIdentifier)];
 
     private static TradeUpOffer? Offer(
         TradeUpContractInputReadModel skin,

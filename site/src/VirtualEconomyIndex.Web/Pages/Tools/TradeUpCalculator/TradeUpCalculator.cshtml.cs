@@ -361,12 +361,12 @@ public sealed class TradeUpCalculatorModel(
         }
 
         var mixes = await GetGoodMixesAsync(cancellationToken);
-        if (mixes.Count == 0)
+        var shown = Groups.Count > 0 ? mixes.ToList().FindIndex(mix => Groups[0].IsSameSkin(mix.Parts[0].Offer.Skin)) : -1;
+        if (mixes.Count == 0 || (mixes.Count == 1 && shown == 0))
         {
             return null;
         }
 
-        var shown = Groups.Count > 0 ? mixes.ToList().FindIndex(mix => Groups[0].IsSameSkin(mix.Parts[0].Offer.Skin)) : -1;
         return BuildAddress(mixes[(shown + 1) % mixes.Count].Compact, Sale);
     }
 
