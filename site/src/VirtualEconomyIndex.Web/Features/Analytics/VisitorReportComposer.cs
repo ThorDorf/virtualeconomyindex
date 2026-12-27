@@ -32,7 +32,7 @@ public sealed class VisitorReportComposer(
             sources.Count == 0 ? $"{number} {heading}" : text["SubjectWithSource", number, heading, sources[0].Name, sources[0].Value].Value,
             number,
             heading,
-            PageListNote(report) is { } note ? Trend(report, period) + " " + note : Trend(report, period),
+            PageListNote(report) is { } note ? $"{Trend(report, period).TrimEnd('.')}. {note}" : Trend(report, period),
             sections,
             LeftOut(report) + " " + text["Footer"].Value,
             UrlOf(VirtualEconomyIndex.Web.Pages.Owner.Visitors.IndexModel.PagePath));
@@ -77,7 +77,7 @@ public sealed class VisitorReportComposer(
     public string? PageListNote(VisitorReport report)
     {
         ArgumentNullException.ThrowIfNull(report);
-        return report.PageListVisits == 0 ? null : text["PageList", Number(report.PageListVisits), Number(report.PageListPages)].Value;
+        return report.PageListVisits == 0 ? null : text["PageList", Number(report.PageListVisits)].Value;
     }
 
     public IReadOnlyList<VisitorReportLine> Sources(VisitorReport report)
@@ -126,9 +126,13 @@ public sealed class VisitorReportComposer(
             return [];
         }
 
+        // A program that reads page after page also opens pages from one another, and nobody can tell those from the pages of people.
+        List<VisitorReportLine> pagesPerVisit = report.PageListVisits > 0
+            ? []
+            : [new VisitorReportLine(text["PagesPerVisit"].Value, report.Pages) { Value = ((double)report.Pages / report.Visits).ToString("0.0", CultureInfo.InvariantCulture) }];
         return
         [
-            new VisitorReportLine(text["PagesPerVisit"].Value, report.Pages) { Value = ((double)report.Pages / report.Visits).ToString("0.0", CultureInfo.InvariantCulture) },
+            .. pagesPerVisit,
             new VisitorReportLine(text["GamesStarted"].Value, report.GamesStarted, report.QuestionsAnswered == 0 ? null : text["QuestionsAnswered", Number(report.QuestionsAnswered)].Value),
             new VisitorReportLine(text["NewAccounts"].Value, report.NewAccounts),
         ];

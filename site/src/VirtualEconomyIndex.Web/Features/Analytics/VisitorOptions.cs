@@ -30,5 +30,8 @@ public sealed class VisitorOptions
     [ValidateObjectMembers]
     public PageListReadingOptions PageListReading { get; set; } = new();
 
+    /// <summary>The parameters with which our own links lead to another address of the same page.</summary>
+    public List<string> ChoiceParameters { get; set; } = [];
+
     public List<VisitSourceOptions> Sources { get; set; } = [];
 }

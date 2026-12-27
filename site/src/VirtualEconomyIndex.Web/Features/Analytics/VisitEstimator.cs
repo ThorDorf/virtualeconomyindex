@@ -33,11 +33,12 @@ public static class VisitEstimator
     }
 
     /// <summary>The counters a counted page view adds one to; empty when the request does not come from a person opening a page.</summary>
-    public static IReadOnlyList<string> KeysOf(HttpContext context, VisitorCheck visitorCheck, VisitSourceReader sourceReader, FrameOptions frames)
+    public static IReadOnlyList<string> KeysOf(HttpContext context, VisitorCheck visitorCheck, VisitSourceReader sourceReader, PageChoiceReader choiceReader, FrameOptions frames)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(visitorCheck);
         ArgumentNullException.ThrowIfNull(sourceReader);
+        ArgumentNullException.ThrowIfNull(choiceReader);
         ArgumentNullException.ThrowIfNull(frames);
 
         var request = context.Request;
@@ -92,7 +93,7 @@ public static class VisitEstimator
         {
             keys.Add(VisitCounterKeys.Entries);
             keys.Add(VisitCounterKeys.EntriesOn(type));
-            keys.Add(VisitCounterKeys.LandedOn(sourceReader.Read(request), path));
+            keys.Add(VisitCounterKeys.LandedOn(sourceReader.Read(request), path, choiceReader.Read(request.Query)));
         }
 
         return keys;

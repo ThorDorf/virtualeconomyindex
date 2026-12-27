@@ -25,9 +25,11 @@
       "ComparableFrom": "2026-12-25",
       "GraphDays": 14,
       "PageListReading": {
+        "ChoicesCountedFrom": "2026-12-29",
         "MinimumPages": 30,
         "MaximumVisitsPerPage": 4
       },
+      "ChoiceParameters": [ "item", "amount", "date", "group", "mode", "case", "type", "variant", "sort", "direction", "page", "range", "period", "window", "placement", "players", "columns" ],
       "NoAddressSource": "Typed, bookmarked or from an app",
       "HiddenAddressSource": "A site that hides its address",
       "Sources": [

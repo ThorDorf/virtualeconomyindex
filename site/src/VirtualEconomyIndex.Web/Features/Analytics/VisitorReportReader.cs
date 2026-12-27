@@ -55,11 +55,10 @@ public sealed class VisitorReportReader(MySqlDataSource dataSource, VisitedPageN
 
         // Day by day, because a program that reads page after page shows in one day and fades in a week.
         var landingsOfDays = await ReadLandingsAsync(connection, firstDay, lastDay, cancellationToken);
-        List<VisitorLanding> pageListVisits = [.. landingsOfDays.Values.SelectMany(day => PageListReading.Find(day, options.Value))];
-        var pageListCount = pageListVisits.Sum(landing => landing.Count);
+        var pageListCount = landingsOfDays.SelectMany(day => PageListReading.Find(day.Key, day.Value, options.Value)).Sum(landing => landing.Count);
         List<VisitorLanding> landings =
         [
-            .. landingsOfDays.Values.SelectMany(day => day.Except(PageListReading.Find(day, options.Value)))
+            .. landingsOfDays.SelectMany(day => day.Value.Except(PageListReading.Find(day.Key, day.Value, options.Value)))
                 .GroupBy(landing => (landing.Source, landing.Path))
                 .Select(landing => new VisitorLanding(landing.Key.Source, landing.Key.Path, landing.Sum(visited => visited.Count))),
         ];
@@ -81,7 +80,6 @@ public sealed class VisitorReportReader(MySqlDataSource dataSource, VisitedPageN
                 .ToDictionary(reason => reason.Reason, reason => reason.Count),
             counts.GetValueOrDefault(VisitCounterKeys.LeftOutOwn),
             pageListCount,
-            pageListVisits.Select(landing => landing.Path).Distinct(StringComparer.Ordinal).Count(),
             landings,
             nextPages,
             counts.GetValueOrDefault(VisitCounterKeys.GamesStarted),
@@ -112,7 +110,7 @@ public sealed class VisitorReportReader(MySqlDataSource dataSource, VisitedPageN
 
         return [.. Enumerable.Range(0, lastDay.DayNumber - firstDay.DayNumber + 1).Select(firstDay.AddDays).Select(day => new VisitDay(day, visits.GetValueOrDefault(day) - PageListCount(day)))];
 
-        long PageListCount(DateOnly day) => landingsOfDays.TryGetValue(day, out var landings) ? PageListReading.Find(landings, options.Value).Sum(landing => landing.Count) : 0;
+        long PageListCount(DateOnly day) => landingsOfDays.TryGetValue(day, out var landings) ? PageListReading.Find(day, landings, options.Value).Sum(landing => landing.Count) : 0;
     }
 
     private static async Task<Dictionary<DateOnly, List<VisitorLanding>>> ReadLandingsAsync(MySqlConnection connection, DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken)
@@ -138,7 +136,8 @@ public sealed class VisitorReportReader(MySqlDataSource dataSource, VisitedPageN
     {
         var value = key[VisitCounterKeys.LandedPrefix.Length..];
         var separator = value.IndexOf(VisitCounterKeys.SourceSeparator, StringComparison.Ordinal);
-        return new VisitorLanding(value[..separator], value[(separator + 1)..], count);
+        var address = value[(separator + 1)..].Split(VisitCounterKeys.ChoiceSeparator, 2);
+        return new VisitorLanding(value[..separator], address[0], count, address.Length > 1 ? address[1] : string.Empty);
     }
 
     private static MySqlCommand CreateCommand(MySqlConnection connection, string statement, DateOnly firstDay, DateOnly lastDay)

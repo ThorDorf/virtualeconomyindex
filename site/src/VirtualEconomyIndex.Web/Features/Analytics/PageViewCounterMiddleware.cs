@@ -15,6 +15,7 @@ public sealed class PageViewCounterMiddleware(
     PageViewCrawlerFilter crawlerFilter,
     VisitorCheck visitorCheck,
     VisitSourceReader sourceReader,
+    PageChoiceReader choiceReader,
     PageViewCounterFlusher flusher,
     IOptions<PageViewCounterOptions> options,
     IOptions<SecurityHeadersOptions> securityOptions,
@@ -44,7 +45,7 @@ public sealed class PageViewCounterMiddleware(
             store.Add(today, PageViewCounterFlusher.SourceKey, 1);
         }
 
-        foreach (var key in VisitEstimator.KeysOf(context, visitorCheck, sourceReader, securityOptions.Value.Frames))
+        foreach (var key in VisitEstimator.KeysOf(context, visitorCheck, sourceReader, choiceReader, securityOptions.Value.Frames))
         {
             store.Add(today, key, 1);
         }
