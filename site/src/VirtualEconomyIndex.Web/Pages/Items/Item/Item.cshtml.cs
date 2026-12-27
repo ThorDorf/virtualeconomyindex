@@ -5,6 +5,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Games.CurrencyLadder;
@@ -46,6 +47,18 @@ public sealed class ItemModel(
     private bool IsCurrency(ItemPageReadModel item) =>
         currencyLadders.Value.Games.TryGetValue(item.Game.Slug, out var ladder) && ladder.Unit != item.Item.Name && ladder.Plurals.ContainsKey(item.Item.Name);
 
+    /// <summary>"120 platinum at rank 5 and 7 platinum unranked", or null when the item does not trade at two ranks with a price each.</summary>
+    private string? DescribeRanks(ItemPageReadModel item, ItemPageVariantReadModel? shown)
+    {
+        var ranks = item.Variants
+            .Select(variant => (Variant: variant, GameAttributeSerializer.Deserialize<WarframeVariant>(variant.AttributesJson)?.Rank, Price: variant.LowestPrice ?? variant.ReferencePrice))
+            .Where(entry => entry is { Rank: not null, Price: not null })
+            .OrderByDescending(entry => entry.Variant.Identifier == shown?.Identifier)
+            .Select(entry => text[entry.Rank == 0 ? "PriceUnranked" : "PriceAtRank", formatter.FormatPrice(entry.Price!.Amount), entry.Rank!.Value].Value)
+            .ToList();
+        return ranks.Count == 2 ? text["PricesOfTwoRanks", ranks[0], ranks[1]].Value : null;
+    }
+
     /// <summary>How much price history the page shows, in the words of the description; a history shorter than a month has no length.</summary>
     private string DescribeHistory(int months) => months switch
     {
@@ -83,6 +96,12 @@ public sealed class ItemModel(
             ["marketplaceCount"] = (variant?.MarketplaceCount ?? 0).ToString(CultureInfo.InvariantCulture),
             ["contents"] = text[item.Variants.Count > 1 ? "DescriptionContentsExteriors" : "DescriptionContentsOneVersion"].Value,
         };
+
+        if (options.Value.GamesWithRanks.Contains(item.Game.Slug, StringComparer.Ordinal) && DescribeRanks(item, variant) is { } ranks)
+        {
+            values["wording"] += GameText.RanksSuffix;
+            values["ranks"] = ranks;
+        }
 
         var pattern = formatter.PricesAreConvertible ? PagePatternType.Item : PagePatternType.ItemInGameCurrency;
         var heading = pagePatternBuilder.BuildHeading(pattern, values);

@@ -9,6 +9,9 @@ namespace VirtualEconomyIndex.Web.Pages.Support;
 /// </summary>
 public static class GameText
 {
+    /// <summary>After the name of a game: its items that trade unranked and at their highest rank.</summary>
+    public const string RanksSuffix = ".Ranks";
+
     private const string SealedSuffix = ".Sealed";
 
     /// <summary>The name to give to <see cref="ForGame"/> for an item with these attributes: that of the game, or that of its sealed products.</summary>
@@ -29,9 +32,9 @@ public static class GameText
         ArgumentNullException.ThrowIfNull(text);
 
         var ofGame = text[key + "." + gameName, arguments];
-        if (ofGame.ResourceNotFound && gameName.EndsWith(SealedSuffix, StringComparison.Ordinal))
+        if (ofGame.ResourceNotFound && Array.Find([SealedSuffix, RanksSuffix], suffix => gameName.EndsWith(suffix, StringComparison.Ordinal)) is { } suffix)
         {
-            return text.ForGame(key, gameName[..^SealedSuffix.Length], arguments);
+            return text.ForGame(key, gameName[..^suffix.Length], arguments);
         }
 
         return ofGame.ResourceNotFound ? text[key, arguments].Value : ofGame.Value;

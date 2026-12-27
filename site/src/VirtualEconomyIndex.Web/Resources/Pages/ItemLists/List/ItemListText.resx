@@ -30,6 +30,11 @@
   <data name="ColumnName" xml:space="preserve"><value>Name</value></data>
   <data name="ColumnRarity" xml:space="preserve"><value>Rarity</value></data>
   <data name="ColumnSecondPrice" xml:space="preserve"><value>In {0}</value></data>
+  <data name="IntroductionHighestRankFirst" xml:space="preserve"><value>The large price is at max rank, the small one unranked.</value></data>
+  <data name="IntroductionUnrankedFirst" xml:space="preserve"><value>The large price is unranked, the small one at max rank.</value></data>
+  <data name="PriceAtRank" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="ColumnUnranked" xml:space="preserve"><value>Unranked</value></data>
+  <data name="ColumnHighestRank" xml:space="preserve"><value>Max rank</value></data>
   <data name="WorthInCurrency" xml:space="preserve"><value>{0} {1}</value></data>
   <data name="PiecesForOne" xml:space="preserve"><value>{0} for 1 {1}</value></data>
   <data name="IntroductionSecondCurrency" xml:space="preserve"><value>1 {0} is {1}.</value></data>
