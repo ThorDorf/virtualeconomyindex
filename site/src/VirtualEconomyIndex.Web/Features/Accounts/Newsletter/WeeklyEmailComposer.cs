@@ -26,7 +26,8 @@ public sealed class WeeklyEmailComposer(
 {
     public const int LeadPictureWidth = 512;
 
-    private const int CardPictureWidth = 256;
+    /// <summary>The width of a picture in a small card.</summary>
+    public const int CardPictureWidth = 256;
     private const int CardsInRow = 2;
     private const string CampaignQuery = "?utm_source=weekly&utm_medium=email";
     private const string MoversPath = "/movers/";
@@ -50,13 +51,16 @@ public sealed class WeeklyEmailComposer(
         var subject = text[lead.ChangePercent > 0 ? "SubjectUp" : "SubjectDown", lead.FullName, Percent(lead.ChangePercent)].Value;
         var disclaimer = text["Disclaimer", pricesAtUtc.ToString(TimeFormat, Culture)].Value;
 
+        // "Also" belongs only to the list that goes the way of the item on top.
+        var (up, down) = lead.ChangePercent > 0 ? (text["AlsoUp"].Value, text["Down"].Value) : (text["Up"].Value, text["AlsoDown"].Value);
+
         var html = new StringBuilder(LeadHtml(lead));
         html.Append(WatchlistPlace)
-            .Append(SectionHtml(text["Up"].Value, content.Up.Select(Card.Of)))
-            .Append(SectionHtml(text["Down"].Value, content.Down.Select(Card.Of)));
+            .Append(SectionHtml(up, content.Up.Select(Card.Of)))
+            .Append(SectionHtml(down, content.Down.Select(Card.Of)));
         var plain = new StringBuilder(Line(lead)).Append('\n').Append(WatchlistPlace)
-            .Append(SectionText(text["Up"].Value, content.Up.Select(Card.Of)))
-            .Append(SectionText(text["Down"].Value, content.Down.Select(Card.Of)));
+            .Append(SectionText(up, content.Up.Select(Card.Of)))
+            .Append(SectionText(down, content.Down.Select(Card.Of)));
         if (content.Indexes.Count > 0)
         {
             html.Append(HeadingHtml(text["Indexes"].Value)).Append("<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">");
