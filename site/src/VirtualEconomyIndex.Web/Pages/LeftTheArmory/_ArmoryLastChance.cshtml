@@ -1,0 +1,45 @@
+@using VirtualEconomyIndex.Web.Components.ItemTint
+@using VirtualEconomyIndex.Web.Pages.LeftTheArmory
+@model LeftTheArmoryModel
+@{
+    var text = Model.Text;
+    var lastChance = Model.LastChance!;
+}
+<section class="page-section" id="last-chance">
+    <h2>@text["LastChanceHeading", LeftTheArmoryModel.LongDay(Model.LastChanceSettings.AnnouncedOn)]</h2>
+    <p>@text["LastChanceText", Model.LastChanceSettings.PriceBefore.ToString("d MMMM", System.Globalization.CultureInfo.GetCultureInfo("en-US"))]</p>
+    <ul class="left-the-armory-wall">
+        @foreach (var group in lastChance.Groups)
+        {
+            <li class="left-the-armory-tile left-the-armory-tile--live" data-item-tint="@ItemTintColour.AttributeValue(Model.TintOf(group.Picture))">
+                <item-image image-key="@group.Picture" alt="" size="128" />
+                <a href="@group.Path">@group.Name</a>
+                @if (group.ChangePercent is { } change)
+                {
+                    <strong class="numeric">@LeftTheArmoryModel.ChangeOf(change)</strong>
+                    <small class="numeric">@Model.Price(group.Before!.Value) → @Model.Price(group.Now)</small>
+                }
+                else
+                {
+                    <strong class="numeric">@Model.Price(group.Now)</strong>
+                }
+            </li>
+        }
+    </ul>
+    @if (lastChance.Movers.Count > 0)
+    {
+        <h3 class="left-the-armory-movers">@text["LastChanceMovers"]</h3>
+        <ul class="left-the-armory-wall">
+            @foreach (var item in lastChance.Movers)
+            {
+                <li class="left-the-armory-tile left-the-armory-tile--live" data-item-tint="@ItemTintColour.AttributeValue(Model.TintOf(item.ImageSourceUrl))">
+                    <item-image image-key="@item.ImageSourceUrl" alt="" size="128" />
+                    <a href="/@Model.LastChanceSettings.GameSlug/items/@item.Slug/">@item.Name</a>
+                    <strong class="numeric">@LeftTheArmoryModel.ChangeOf(item.ChangePercent24Hours!.Value)</strong>
+                    <small class="numeric">@Model.Price(item.Price)</small>
+                </li>
+            }
+        </ul>
+    }
+    <p class="left-the-armory-source">@text["LastChanceMethod"] <a href="https://store.steampowered.com/news/app/730">@text["SourceLink"]</a></p>
+</section>

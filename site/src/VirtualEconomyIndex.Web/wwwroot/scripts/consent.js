@@ -4,8 +4,9 @@ const { version, maximumAgeDays } = banner.dataset;
 const listeners = [];
 let settingsButton;
 // Where advertising is on, advertising.js says whether this choice is needed: in Europe the message of Google asks instead.
-// In the frame of another site no choice can be kept: nothing is asked or measured.
-let waiting = self !== top || Boolean(document.querySelector("[data-advertising]"));
+// In the frame of another site no choice can be kept: nothing is asked or measured. A page with data-consent-later leaves the
+// question to the next page, and Google measures nothing until it is answered.
+let waiting = self !== top || Boolean(document.querySelector("[data-advertising], [data-consent-later]"));
 
 // The cookie holds the choice, the version of the text it answers and the day it was made.
 const read = () => {

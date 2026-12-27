@@ -19,6 +19,10 @@
   <data name="Now" xml:space="preserve"><value>Now</value></data>
   <data name="DepartureHeading" xml:space="preserve"><value>Left {0}</value></data>
   <data name="DepartureCount" xml:space="preserve"><value>{0} of {1} cost less now.</value></data>
+  <data name="LastChanceHeading" xml:space="preserve"><value>Last chance since {0}</value></data>
+  <data name="LastChanceText" xml:space="preserve"><value>Valve replaces these in January. One of each, on {0} and now.</value></data>
+  <data name="LastChanceMovers" xml:space="preserve"><value>Moving most in 24 hours</value></data>
+  <data name="LastChanceMethod" xml:space="preserve"><value>Typical price across marketplaces, renewed every few minutes. Valve gave no day and no list; these are the items reported as marked in the game.</value></data>
   <data name="SinglesHeading" xml:space="preserve"><value>Limited edition guns</value></data>
   <data name="PageTitle" xml:space="preserve"><value>CS2 Armory: What Happened to the Price of Everything That Left</value></data>
   <data name="PageDescription" xml:space="preserve"><value>{0} of {1} items cost less now than when they left the CS2 Armory. One of each: $1,438 then, $665 now. See every skin and sticker with its graph.</value></data>

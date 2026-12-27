@@ -75,6 +75,10 @@
     </dl>
     <p class="left-the-armory__links"><a class="item-stage__button" href="/cs2/items/@item.Slug/">@text["ItemPage"]</a></p>
 }
+@if (Model.LastChance is not null)
+{
+    <partial name="_ArmoryLastChance" model="Model" />
+}
 @foreach (var departure in Model.List.Departures.Where(departure => departure.Items.Count > 1))
 {
     <section class="page-section">

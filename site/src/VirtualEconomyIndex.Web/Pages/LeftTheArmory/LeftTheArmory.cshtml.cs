@@ -2,6 +2,8 @@ using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Features.Images;
@@ -20,6 +22,8 @@ public sealed class LeftTheArmoryModel(
     IPagePatternBuilder pagePatternBuilder,
     IItemPictureColour pictureColour,
     IDisplayFormatter formatter,
+    ICollectionItemPricesQuery itemPrices,
+    IOptions<ArmoryLastChanceOptions> lastChanceOptions,
     IStringLocalizer<LeftTheArmoryModel> text) : PublicPageModel
 {
     public const string Path = "/cs2/left-the-armory/";
@@ -43,18 +47,30 @@ public sealed class LeftTheArmoryModel(
 
     public IStringLocalizer<LeftTheArmoryModel> Text => text;
 
+    public ArmoryLastChanceOptions LastChanceSettings => lastChanceOptions.Value;
+
+    /// <summary>What leaves next, at the prices of now; null while nothing is marked.</summary>
+    public ArmoryLastChance? LastChance { get; private set; }
+
     public static DateTime CountedAt(ArmoryDepartureList list)
     {
         ArgumentNullException.ThrowIfNull(list);
         return list.LastDay.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
     }
 
-    public IActionResult OnGet([FromQuery(Name = ItemParameter)] string? item)
+    public async Task<IActionResult> OnGetAsync([FromQuery(Name = ItemParameter)] string? item, CancellationToken cancellationToken)
     {
         var chosen = list.Find(item);
         IsChosen = chosen is not null;
         (Departure, Item) = chosen ?? list.Find(FirstItem) ?? (list.Departures[0], list.Departures[0].Items[0]);
         Graph = new ArmoryGraph(Item, Departure.Day);
+        if (!IsChosen
+            && LastChanceSettings.Enabled
+            && await itemPrices.GetAsync(LastChanceSettings.GameSlug, [.. LastChanceSettings.CollectionSlugs], [.. LastChanceSettings.CaseSlugs], LastChanceSettings.PriceBefore, cancellationToken) is { Items.Count: > 0 } prices)
+        {
+            LastChance = new ArmoryLastChance(prices, LastChanceSettings);
+            this.SetGame(LastChanceSettings.GameSlug, prices.GameIdentifier);
+        }
 
         this.SetPageType(WebPageTypes.ItemList);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value);
@@ -77,16 +93,22 @@ public sealed class LeftTheArmoryModel(
     public int? TintOf(ArmoryItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return pictureColour.GetHueStep(item.Picture);
+        return TintOf(item.Picture);
     }
+
+    public int? TintOf(string? picture) => pictureColour.GetHueStep(picture);
 
     public string Price(decimal price) => formatter.FormatPrice(price);
 
     public static string Change(ArmoryItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        return Change((int)Math.Round(item.ChangePercent, MidpointRounding.AwayFromZero));
+        return ChangeOf(item.ChangePercent);
     }
+
+    public static string ChangeOf(decimal percent) => Change((int)Math.Round(percent, MidpointRounding.AwayFromZero));
+
+    public static string LongDay(DateOnly day) => day.ToString("d MMMM yyyy", Culture);
 
     public static string Change(int percent) =>
         (percent < 0 ? "\u2212" : percent > 0 ? "+" : string.Empty) + Math.Abs(percent).ToString(Culture) + "%";

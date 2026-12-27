@@ -12,6 +12,11 @@ public sealed class LeftTheArmoryModule : IFeatureModule
         ArgumentNullException.ThrowIfNull(services);
 
         services.TryAddSingleton<ArmoryDepartureList>();
+        services
+            .AddOptions<ArmoryLastChanceOptions>()
+            .Bind(configuration.GetSection(ArmoryLastChanceOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, LeftTheArmorySitemapPathSource>());
     }
 }
