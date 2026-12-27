@@ -6,9 +6,9 @@
     private static string Percent(decimal value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
 
     // Written whole, because Razor keeps the text element for itself.
-    private static Microsoft.AspNetCore.Html.IHtmlContent Label(string x, string y, int offset, string label, bool isLate) =>
+    private static Microsoft.AspNetCore.Html.IHtmlContent Label(string x, string y, int offset, string label, string? position = null) =>
         new Microsoft.AspNetCore.Html.HtmlString(
-            $"<text class=\"comparison-chart__label{(isLate ? " comparison-chart__label--last" : null)}\" x=\"{x}\" y=\"{y}\" dy=\"{offset}\">{System.Net.WebUtility.HtmlEncode(label)}</text>");
+            $"<text class=\"comparison-chart__label{(position is null ? null : " " + position)}\" x=\"{x}\" y=\"{y}\" dy=\"{offset}\">{System.Net.WebUtility.HtmlEncode(label)}</text>");
 }
 @{
     var leading = Model.Rows.Take(Model.Lines.Count).ToList();
@@ -39,13 +39,16 @@
         </svg>
         @foreach (var tick in Model.ValueTicks)
         {
-            @Label("0", Percent(tick.PositionPercent), -6, tick.Label, false)
+            @Label("-44", Percent(tick.PositionPercent), 4, tick.Label)
         }
         @foreach (var tick in Model.YearTicks)
         {
-            @Label(Percent(tick.PositionPercent), "100%", 24, tick.Label, tick.PositionPercent > 90m)
+            @Label(Percent(tick.PositionPercent), "100%", 24, tick.Label, tick.PositionPercent > 90m ? "comparison-chart__label--last" : null)
         }
+        <circle class="spell-costs__dot" cx="@Percent(Model.YearAgoMark.Left)" cy="@Percent(Model.YearAgoMark.Top)" r="5" />
+        @Label(Percent(Model.YearAgoMark.Left), Percent(Model.YearAgoMark.Top), 24, Model.YearAgoMark.Text, "spell-costs__mark")
     </svg>
+    <p class="spell-costs__address">@Text["SpellsAddress"]</p>
     <table class="spell-costs__table numeric">
         <caption class="visually-hidden">@Text["SpellsHeading"]</caption>
         <thead>
