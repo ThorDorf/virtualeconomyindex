@@ -58,7 +58,7 @@
 
 .gear-sets__change {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: calc(var(--spacing) * 1.5);
   white-space: nowrap;
 }

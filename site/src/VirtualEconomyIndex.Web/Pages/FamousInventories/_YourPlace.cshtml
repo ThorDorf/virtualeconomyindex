@@ -1,0 +1,13 @@
+@* Below the picture of the visitor's own items: the known player who comes next. Both sides are counted at our prices, before fees. *@
+@model decimal
+@inject FamousInventoryBoard Board
+@inject Microsoft.Extensions.Localization.IStringLocalizer<FamousInventoriesModel> Text
+@{
+    var all = Model > 0m ? await Board.GetAsync(Context.RequestAborted) : [];
+    var below = all.FirstOrDefault(inventory => inventory.Value < Model);
+    var next = all.LastOrDefault(inventory => inventory.Value >= Model);
+}
+@if ((below ?? next) is { } known)
+{
+    <a class="my-items__link" href="@(below is null ? FamousInventoriesPaths.Page : known.Path)">@Text[below is null ? "YourPlaceBelow" : "YourPlaceAbove", known.Person.Name, FamousInventoryModel.Whole(known.Value)]</a>
+}

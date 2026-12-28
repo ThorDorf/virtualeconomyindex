@@ -12,6 +12,7 @@ namespace VirtualEconomyIndex.Ingestion.Connectors.Skinport;
 public sealed partial class SkinportConnector(
     IHttpClientFactory httpClientFactory,
     TimeProvider timeProvider,
+    SkinportVersionPrices versionPrices,
     ILogger<SkinportConnector> logger) : IMarketplaceConnector, INamedConnector
 {
     /// <summary>Documented request parameter: prices are requested in United States dollars (URL-3), so no conversion is needed.</summary>
@@ -56,6 +57,7 @@ public sealed partial class SkinportConnector(
             .ParseAsync(responseStream, observedAtUtc, cancellationToken)
             .ConfigureAwait(false);
 
+        versionPrices.Set(context.SourceGameKey, result.VersionPrices);
         LogParsed(result.Observations.Count, result.SkippedRowCount);
 
         foreach (MarketplaceObservation observation in result.Observations)
