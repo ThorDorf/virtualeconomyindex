@@ -39,7 +39,8 @@ public sealed class GearSetReader(IIndexListQuery indexListQuery, IndexTexts ind
     {
         var first = index.Constituents.Count == 0 ? null : index.Constituents[0];
         var level = indexTexts.LevelOf(index.Slug, index.Divisor, index.ConstituentCount, first?.SourceKey, first?.Units ?? 0m, index.CurrencyCode);
-        var days = GapFiller.Fill([.. index.Sparkline.Select(point => new ChartPoint(point.Date, point.Value))]);
+        var days = GapFiller.Fill(IndexPageBodyBuilder.EndAtCurrentValue(
+            [.. index.Sparkline.Select(point => new ChartPoint(point.Date, point.Value))], index.CurrentValue, index.CurrentValueAtUtc));
         var line = SparklineRenderer.Render([.. days.Select(point => point.Value)], GearSet.LineWidth, GearSet.LineHeight);
         IReadOnlyList<string> pictures = index.Constituents.Count > 0
             ? [.. index.Constituents.Select(constituent => constituent.ImageSourceUrl).Distinct()]
