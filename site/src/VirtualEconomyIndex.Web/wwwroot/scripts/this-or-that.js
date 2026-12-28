@@ -1,8 +1,12 @@
-/* size-budget-bytes: 1024 */
+/* size-budget-bytes: 2048 */
 // This or that and One price is a lie without a new page. The answer is in the page, so a tap shows it at once; the vote is
 // sent and the next question fetched behind it. A failed request opens the next page itself.
-const holdTime = 2600;
-const countTime = 650;
+const holdTime = 1700;
+const raceTime = 1200;
+const leaveTime = 260;
+// When the prices of a trade show one after the other, and when its outcome does: as in trade-offer.css.
+const tradeTicks = [0, 140, 280, 480];
+const tradeTime = 800;
 const smallestShare = 0.36;
 const isStill = matchMedia("(prefers-reduced-motion: reduce)");
 const wait = (time) => new Promise((done) => setTimeout(done, time));
@@ -21,15 +25,36 @@ const read = async (address) => {
   }))]);
   return next;
 };
-const countUp = (place, total) => {
-  const start = performance.now();
-  const step = (now) => {
-    const part = isStill.matches ? 1 : Math.min(1, Math.max(0, now - start) / countTime);
-    place.textContent = Math.round(total * (1 - (1 - part) ** 3)).toLocaleString("en-US");
-    if (part < 1) requestAnimationFrame(step);
-  };
-  step(start);
-};
+const tick = (part) => dispatchEvent(new CustomEvent("game-tick", { detail: part }));
+// Both sales start together and grow at the same speed, and the halves with them, until the first has to stop.
+const race = (halves, sold) =>
+  new Promise((done) => {
+    const places = halves.map((half) => half.querySelector("[data-count]"));
+    const most = Math.max(...sold);
+    const start = performance.now();
+    let nextTick = 0;
+    const show = (part) => {
+      const reached = sold.map((total) => Math.min(total, most * part ** 1.6));
+      const share = part ? reached[0] / (reached[0] + reached[1]) : 0.5;
+      const kept = Math.min(1 - smallestShare, Math.max(smallestShare, share));
+      halves.forEach((half, index) => {
+        half.style.setProperty("--share", index ? 1 - kept : kept);
+        half.classList.toggle("this-or-that__panel--stopped", reached[index] === sold[index] && part < 1);
+        places[index].textContent = Math.round(reached[index]).toLocaleString("en-US");
+      });
+    };
+    const step = (now) => {
+      const part = isStill.matches ? 1 : Math.min(1, Math.max(0, now - start) / raceTime);
+      show(part);
+      if (part >= nextTick) {
+        nextTick = part + 0.05;
+        tick(part);
+      }
+      if (part < 1) requestAnimationFrame(step);
+      else done();
+    };
+    step(start);
+  });
 // A tap or a key goes on at once, but not the second half of a double tap.
 const look = async () => {
   await wait(600);
@@ -45,6 +70,7 @@ const look = async () => {
 
 const answer = async (button) => {
   isBusy = true;
+  const tappedAt = performance.now();
   const isKeyboard = button.matches(":focus-visible");
   const form = button.form;
   const address = new URL(form.action);
@@ -52,20 +78,22 @@ const answer = async (button) => {
   address.searchParams.set("answers", (address.searchParams.get("answers") ?? "") + button.value);
   const next = read(address).catch(() => null);
 
-  // Only This or that has sales to count up to.
-  const halves = [...form.querySelectorAll("[data-sold]")];
-  const sold = halves.map((half) => Number(half.dataset.sold));
-  const share = Math.min(1 - smallestShare, Math.max(smallestShare, sold[0] / (sold[0] + sold[1])));
-  halves.forEach((half, index) => {
-    half.style.setProperty("--share", index ? 1 - share : share);
-    countUp(half.querySelector("[data-count]"), sold[index]);
-  });
   button.classList.add("this-or-that__panel--yours");
   form.classList.add("this-or-that__pair--taken");
+  const halves = [...form.querySelectorAll("[data-sold]")];
+  if (halves.length) {
+    form.classList.add("this-or-that__pair--racing");
+    await race(halves, halves.map((half) => Number(half.dataset.sold)));
+    form.classList.remove("this-or-that__pair--racing");
+  } else if ("purse" in button.dataset && !isStill.matches) {
+    tradeTicks.forEach((time, index) => setTimeout(tick, time, index / tradeTicks.length));
+    await wait(tradeTime);
+  }
   const isRight = form.dataset.right === button.value;
   game.querySelector(".price-game__mark--now")?.classList.replace("price-game__mark--now", `price-game__mark--${isRight ? "right" : "wrong"}`);
-  const purse = game.querySelector("p[data-purse]");
-  if (purse) purse.textContent = button.dataset.purse;
+  // The sparks fly where the answer stands: at the outcome of a trade, else at the picture that was tapped.
+  const at = button.querySelector(".price-game__picture") ?? button.nextElementSibling;
+  dispatchEvent(new CustomEvent("game-answer", { detail: { isRight, at, tappedAt, purse: button.dataset.purse } }));
   document.querySelector("#play-status").textContent = form.dataset.answer;
   await look();
 
@@ -73,6 +101,11 @@ const answer = async (button) => {
   if (!arriving) {
     location.href = address;
     return;
+  }
+  if (!isStill.matches) {
+    form.classList.add("this-or-that__pair--leaving");
+    form.dataset.choice = button.value;
+    await wait(leaveTime);
   }
   game.replaceChildren(...arriving.children);
   history.replaceState(null, "", address);
@@ -82,8 +115,9 @@ const answer = async (button) => {
     dispatchEvent(new CustomEvent("round-finished", { detail: heading.closest(".price-game__result") }));
     heading.focus({ preventScroll: true });
     dispatchEvent(new Event("content-replaced"));
-  } else if (isKeyboard) {
-    game.querySelector("form button").focus();
+  } else {
+    dispatchEvent(new Event("question-shown"));
+    if (isKeyboard) game.querySelector("form button").focus();
   }
 };
 

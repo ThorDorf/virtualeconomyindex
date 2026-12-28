@@ -144,7 +144,7 @@
   }
 
   .one-price-is-a-lie button.price-game__panel:nth-of-type(-n + 2) {
-    padding-block-start: calc(64px + var(--header-room, 0px));
+    padding-block-start: 64px;
   }
 
   .one-price-is-a-lie .this-or-that__pair--taken .this-or-that__tags {
@@ -152,7 +152,7 @@
   }
 
   .one-price-is-a-lie .this-or-that__pair--taken .price-game__panel:nth-of-type(-n + 2) .this-or-that__tags {
-    inset-block-start: calc(20px + var(--header-room, 0px));
+    inset-block-start: 20px;
   }
 }
 
@@ -163,10 +163,10 @@
   }
 
   .one-price-is-a-lie button.price-game__panel:nth-of-type(n) {
-    padding: calc(40px + var(--header-room, 0px)) 8px 6px;
+    padding: 40px 8px 6px;
   }
 
   .one-price-is-a-lie .this-or-that__question {
-    inset-block-start: calc(52px + var(--header-room, 0px));
+    inset-block-start: 52px;
   }
 }

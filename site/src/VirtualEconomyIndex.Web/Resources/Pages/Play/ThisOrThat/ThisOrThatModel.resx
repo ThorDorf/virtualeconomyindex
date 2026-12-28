@@ -9,11 +9,11 @@
   <data name="Name" xml:space="preserve"><value>This or that</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="Question" xml:space="preserve"><value>Which sold more?</value></data>
-  <data name="TimesAsMany" xml:space="preserve"><value>{0} times as many</value></data>
-  <data name="PercentMore" xml:space="preserve"><value>{0}% more</value></data>
+  <data name="TimesAsMany" xml:space="preserve"><value>×{0}</value></data>
+  <data name="PercentMore" xml:space="preserve"><value>+{0}%</value></data>
   <data name="Sold" xml:space="preserve"><value>{0} sold</value></data>
-  <data name="SoldInDays" xml:space="preserve"><value>sold on Steam in {0} days</value></data>
-  <data name="VoteShare" xml:space="preserve"><value>{0}% of all guesses</value></data>
+  <data name="SoldInDays" xml:space="preserve"><value>sold in {0} days</value></data>
+  <data name="VoteShare" xml:space="preserve"><value>{0}% picked this</value></data>
   <data name="You" xml:space="preserve"><value>You</value></data>
   <data name="YourFriend" xml:space="preserve"><value>Your friend</value></data>
   <data name="This" xml:space="preserve"><value>This</value></data>

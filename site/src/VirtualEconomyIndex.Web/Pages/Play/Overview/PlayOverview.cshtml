@@ -8,7 +8,6 @@
 <section class="play-overview" aria-labelledby="play-heading">
     <header class="play-overview__head">
         <h1 id="play-heading">@text["Name"]</h1>
-        <p>@text["Lead"]</p>
     </header>
     <ul class="play-overview__games">
         @foreach (var tile in Model.Tiles)
@@ -28,7 +27,6 @@
                     </span>
                     <span class="play-tile__text">
                         <strong>@text[tile.Key + "Name"]</strong>
-                        <span>@text[tile.Key + "Question"]</span>
                     </span>
                     <span class="price-game__button">@text[tile.Key == "LiveExchange" ? "Watch" : "Play"]</span>
                 </a>

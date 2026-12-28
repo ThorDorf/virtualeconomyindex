@@ -1,0 +1,9 @@
+@* Points, right answers in a row and the sound switch. game-feel.js puts it into the bar of the game; without the script it stays away. *@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.TomorrowPrices> Text
+<require-style name="game-feel" />
+<require-script name="game-feel" />
+<div class="game-hud" data-hud hidden>
+    <span class="game-hud__row" data-row hidden></span>
+    <span class="game-hud__points" data-points>0</span>
+    <button class="game-hud__sound" type="button" data-sound aria-pressed="true" aria-label="@Text["Sound"]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" /><path class="game-hud__waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="game-hud__silent" d="M16 9.5l5 5m0-5l-5 5" /></svg></button>
+</div>

@@ -14,8 +14,8 @@
   <data name="Right" xml:space="preserve"><value>Right.</value></data>
   <data name="Wrong" xml:space="preserve"><value>Wrong.</value></data>
   <data name="Question" xml:space="preserve"><value>Does {0} cost more or less?</value></data>
-  <data name="Higher" xml:space="preserve"><value>Costs more</value></data>
-  <data name="Lower" xml:space="preserve"><value>Costs less</value></data>
+  <data name="Higher" xml:space="preserve"><value>Higher</value></data>
+  <data name="Lower" xml:space="preserve"><value>Lower</value></data>
   <data name="ResultFirstLine.cs2" xml:space="preserve"><value>Higher or lower, prices of {1}: {2} of {3}</value></data>
   <data name="LinkCopied" xml:space="preserve"><value>Link copied</value></data>
   <data name="FriendBeaten" xml:space="preserve"><value>You beat your friend, who got {0}</value></data>

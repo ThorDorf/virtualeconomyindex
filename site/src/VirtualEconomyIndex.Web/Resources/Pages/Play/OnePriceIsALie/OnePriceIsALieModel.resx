@@ -8,9 +8,9 @@
   <data name="PageDescription" xml:space="preserve"><value>Four real game items, four prices, and one of them is a lie. Ten new questions every day from Counter-Strike 2, Rust, Team Fortress 2 and Old School RuneScape, with today's real prices.</value></data>
   <data name="Name" xml:space="preserve"><value>One price is a lie</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
-  <data name="Question" xml:space="preserve"><value>Which price is a lie?</value></data>
+  <data name="Question" xml:space="preserve"><value>Spot the lie</value></data>
   <data name="Really" xml:space="preserve"><value>Really</value></data>
-  <data name="VoteShare" xml:space="preserve"><value>{0}% of all guesses</value></data>
+  <data name="VoteShare" xml:space="preserve"><value>{0}% picked this</value></data>
   <data name="You" xml:space="preserve"><value>You</value></data>
   <data name="YourFriend" xml:space="preserve"><value>Your friend</value></data>
   <data name="Next" xml:space="preserve"><value>Next</value></data>

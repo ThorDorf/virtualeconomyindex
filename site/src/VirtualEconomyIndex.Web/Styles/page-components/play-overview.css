@@ -30,7 +30,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 20px;
-  padding: calc(18px + var(--header-room, 0px)) 16px 18px;
+  padding: 18px 16px 18px;
 }
 
 .play-overview__head h1 {
@@ -39,13 +39,6 @@
   font-size: clamp(2.5rem, 4.4vw, 4rem);
   font-weight: 700;
   line-height: 1;
-}
-
-.play-overview__head p {
-  margin: 0;
-  color: rgb(255 255 255 / 0.74);
-  font-size: clamp(1rem, 1.4vw, 1.25rem);
-  font-weight: 600;
 }
 
 .play-overview__games {
@@ -92,8 +85,15 @@
   padding-inline: 8px;
 }
 
+/* The items hang in the air, each at its own pace. */
 .play-tile .price-game__picture {
   transition: scale 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  animation: play-tile-float 2.6s ease-in-out infinite alternate;
+}
+
+.play-tile__side:nth-child(even) .price-game__picture {
+  animation-duration: 3.3s;
+  animation-direction: alternate-reverse;
 }
 
 .play-tile__text {
@@ -109,11 +109,6 @@
   font-weight: 700;
   line-height: 1.05;
   text-wrap: balance;
-}
-
-.play-tile__text span {
-  font-size: clamp(1rem, 1.3vw, 1.1875rem);
-  font-weight: 600;
 }
 
 .play-tile .price-game__button {
@@ -211,10 +206,15 @@
   }
 }
 
+@keyframes play-tile-float {
+  from { transform: translateY(5px) rotate(-2.5deg); }
+  to { transform: translateY(-6px) rotate(2.5deg); }
+}
+
 /* Two large stages, then three: all games on one screen. */
 @media (min-width: 50rem) {
   .play-overview__head {
-    padding: calc(22px + var(--header-room, 0px)) 32px 22px;
+    padding: 22px 32px 22px;
   }
 
   .play-overview__games {
@@ -262,7 +262,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .play-overview *,
-  .play-more * {
+  .play-more *,
+  .play-tile .price-game__picture {
+    animation: none;
     transition: none;
   }
 }

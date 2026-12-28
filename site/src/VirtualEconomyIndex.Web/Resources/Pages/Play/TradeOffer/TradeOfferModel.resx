@@ -8,7 +8,7 @@
   <data name="PageDescription" xml:space="preserve"><value>Somebody offers you a trade in Counter-Strike 2, Rust or Team Fortress 2. Accept or decline, then see what you won or lost at today's real prices. Ten new offers every day.</value></data>
   <data name="Name" xml:space="preserve"><value>Trade offer</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
-  <data name="VoteShare" xml:space="preserve"><value>{0}% of all guesses</value></data>
+  <data name="VoteShare" xml:space="preserve"><value>{0}% did too</value></data>
   <data name="Next" xml:space="preserve"><value>Next</value></data>
   <data name="Right" xml:space="preserve"><value>Right.</value></data>
   <data name="Wrong" xml:space="preserve"><value>Wrong.</value></data>
