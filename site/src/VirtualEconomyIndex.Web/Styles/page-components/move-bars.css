@@ -54,8 +54,10 @@
   white-space: nowrap;
 }
 
+/* On a narrow phone a long price takes the room it needs from the bar, never from the page. */
 .move-bars__move svg {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .move-bars__move small {
