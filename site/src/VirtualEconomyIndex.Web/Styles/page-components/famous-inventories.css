@@ -316,3 +316,8 @@
     gap: calc(var(--spacing) * 5);
   }
 }
+
+.famous-person__graph-heading [data-stage-note] {
+  margin-inline-start: 0.5em;
+  color: var(--color-text-secondary);
+}

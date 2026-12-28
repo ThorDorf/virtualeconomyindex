@@ -52,10 +52,10 @@
     <ul class="item-grid item-grid--four-columns">
         @foreach (var item in Model.ListedItems)
         {
-            <li><vc:item-card name="@(item.Kind.Length == 0 ? item.Title : $"{item.Title}, {item.Kind}")" url="@item.PagePath" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.DayChangePercent" change-window="@text["InADay"].Value" note="@(item.Quantity > 1 ? text["Pieces", item.Quantity, FamousInventoryModel.Whole(item.Value)].Value : null)" /></li>
+            <li><vc:item-card name="@(item.Kind.Length == 0 ? item.Title : $"{item.Title}, {item.Kind}")" url="@item.PagePath" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.DayChangePercent" change-window="@text["ChangeWindow"].Value" note="@(item.Quantity > 1 ? text["Pieces", item.Quantity, FamousInventoryModel.Whole(item.Value)].Value : null)" /></li>
         }
     </ul>
-    <p class="famous-note">@text["Method", inventory.PieceCount.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture), Format.FormatDate(inventory.ReadAtUtc)] <a href="@Model.SteamAddress" rel="noopener nofollow">@text["Steam"]</a> <a href="@VirtualEconomyIndex.Web.Pages.Company.About.CompanyPageModel.ContactPath">@text["TakeOff"]</a></p>
+    <p class="famous-note">@text["Method", inventory.PieceCount.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture), Format.FormatDate(inventory.ReadAtUtc)] @(Model.Points.Count > 0 ? text["GraphMethod"].Value : null) <a href="@Model.SteamAddress" rel="noopener nofollow">@text["Steam"]</a> <a href="@VirtualEconomyIndex.Web.Pages.Company.About.CompanyPageModel.ContactPath">@text["TakeOff"]</a></p>
 </section>
 <section class="page-section" aria-labelledby="others">
     <h2 id="others">@text["OthersHeading"]</h2>

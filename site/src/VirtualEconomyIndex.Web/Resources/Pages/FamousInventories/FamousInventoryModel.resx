@@ -11,6 +11,7 @@
   <data name="BreadcrumbList" xml:space="preserve"><value>Famous inventories</value></data>
   <data name="Heading" xml:space="preserve"><value>{0}'s inventory</value></data>
   <data name="InADay" xml:space="preserve"><value>in 24 hours</value></data>
+  <data name="ChangeWindow" xml:space="preserve"><value>24 hours</value></data>
   <data name="Kind.ProfessionalPlayer" xml:space="preserve"><value>Professional player</value></data>
   <data name="Kind.Streamer" xml:space="preserve"><value>Streamer</value></data>
   <data name="Place" xml:space="preserve"><value>number {0} of {1}</value></data>
@@ -19,6 +20,7 @@
   <data name="ItemsHeading" xml:space="preserve"><value>What is in it</value></data>
   <data name="Pieces" xml:space="preserve"><value>{0} pieces, {1}</value></data>
   <data name="Method" xml:space="preserve"><value>An estimate: {0} items from the public Steam inventory, read {1}, at our prices of now. Stickers on weapons and rare patterns are not counted, so the real worth can be higher.</value></data>
+  <data name="GraphMethod" xml:space="preserve"><value>In the graph, an item without older prices counts at its price of now.</value></data>
   <data name="Steam" xml:space="preserve"><value>See it on Steam.</value></data>
   <data name="TakeOff" xml:space="preserve"><value>Is this you? We take it off if you ask.</value></data>
   <data name="OthersHeading" xml:space="preserve"><value>Close in value</value></data>

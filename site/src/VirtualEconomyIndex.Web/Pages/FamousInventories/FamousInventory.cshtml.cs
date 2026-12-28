@@ -50,7 +50,7 @@ public sealed class FamousInventoryModel(
     /// <summary>The others that are nearest in value.</summary>
     public IReadOnlyList<FamousInventory> Others { get; private set; } = [];
 
-    public int GraphDays => options.Value.GraphDays;
+    public int GraphDays => Points.Count - 1;
 
     public IEnumerable<FamousItem> ListedItems => Inventory.Items.Take(options.Value.MaximumListedItems);
 
@@ -98,26 +98,39 @@ public sealed class FamousInventoryModel(
     public static string WithSign(decimal amount) => (amount < 0m ? "\u2212" : "+") + Whole(Math.Abs(amount));
 
     /// <summary>
-    /// The items of today at the prices of each day. An item without a price on the first day, such as a ruby, counts with its price of now
-    /// on every day, so that the line ends at the total; when these are too much of the total there is no line.
+    /// The items of today at the prices of each day, from the first day on which enough of the total has a price: the dearest items have the
+    /// shortest history. An item without a price on that day, such as a ruby, counts with its price of now on every day, so that the line ends
+    /// at the total; when these are always too much of the total, or the days too few, there is no line.
     /// </summary>
     private async Task<IReadOnlyList<ChartPoint>> ReadPointsAsync(CancellationToken cancellationToken)
     {
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        var firstDay = today.AddDays(-options.Value.GraphDays);
+        var earliestDay = today.AddDays(-options.Value.GraphDays);
         var ordinary = Inventory.Items.Where(item => !item.IsVersion).ToList();
-        var history = (await closes.GetAsync([.. ordinary.Select(item => item.VariantIdentifier).Distinct()], firstDay, today.AddDays(-1), cancellationToken))
+        var history = (await closes.GetAsync([.. ordinary.Select(item => item.VariantIdentifier).Distinct()], earliestDay, today.AddDays(-1), cancellationToken))
             .ToLookup(close => close.VariantIdentifier);
 
-        // A few days late is still the first day.
-        var lastStart = firstDay.AddDays(3);
-        var followed = ordinary.Where(item => history[item.VariantIdentifier].FirstOrDefault() is { } first && first.Date <= lastStart).ToList();
-        if (followed.Sum(item => item.Value) < Inventory.Value * options.Value.MinimumGraphPercent / 100m)
+        var firstDay = today;
+        var followed = new List<FamousItem>();
+        var followedValue = 0m;
+        foreach (var sameStart in ordinary.Where(item => history.Contains(item.VariantIdentifier)).GroupBy(item => history[item.VariantIdentifier].First().Date).OrderBy(group => group.Key))
+        {
+            followed.AddRange(sameStart);
+            followedValue += sameStart.Sum(item => item.Value);
+            if (followedValue >= Inventory.Value * options.Value.MinimumGraphPercent / 100m)
+            {
+                firstDay = sameStart.Key;
+                break;
+            }
+        }
+
+        var days = today.DayNumber - firstDay.DayNumber;
+        if (days < options.Value.MinimumGraphDays)
         {
             return [];
         }
 
-        var values = new decimal[options.Value.GraphDays];
+        var values = new decimal[days];
         Array.Fill(values, Inventory.Value - followed.Sum(item => item.Value));
         foreach (var item in followed)
         {

@@ -35,10 +35,15 @@ public sealed class FamousInventoriesOptions
 
     /// <summary>The graph is shown when items worth at least this share of the total have a price on its first day.</summary>
     [Range(1, 100)]
-    public decimal MinimumGraphPercent { get; set; } = 85m;
+    public decimal MinimumGraphPercent { get; set; } = 50m;
 
+    /// <summary>The days that the graph shows at most.</summary>
     [Range(7, 365)]
     public int GraphDays { get; set; } = 90;
+
+    /// <summary>Fewer days than this are no graph.</summary>
+    [Range(2, 90)]
+    public int MinimumGraphDays { get; set; } = 5;
 
     /// <summary>Items on the page of a person, the most valuable first.</summary>
     [Range(1, 200)]

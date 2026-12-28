@@ -7,8 +7,9 @@
     "CacheMinutes": 15,
     "MaximumDayChangePercent": 40,
     "MinimumKnownPercent": 50,
-    "MinimumGraphPercent": 85,
+    "MinimumGraphPercent": 50,
     "GraphDays": 90,
+    "MinimumGraphDays": 5,
     "MaximumListedItems": 48,
     "SkinCategories": [
       "knives",
