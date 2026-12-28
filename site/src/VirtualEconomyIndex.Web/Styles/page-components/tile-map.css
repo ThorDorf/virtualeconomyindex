@@ -48,6 +48,25 @@
   letter-spacing: -0.025em;
 }
 
+/* On a phone no tile stands alone: four are two rows of two, five are three and two. */
+@media (width < 64rem) {
+  .tile-map:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tile-map:has(> :nth-child(5):last-child) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .tile-map:has(> :nth-child(5):last-child) > * {
+    grid-column: span 2;
+  }
+
+  .tile-map:has(> :nth-child(5):last-child) > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+
 @media (width >= 64rem) {
   .tile-map {
     grid-auto-columns: minmax(0, 1fr);

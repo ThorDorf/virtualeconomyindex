@@ -1,4 +1,4 @@
-@* Sets of items, one line each: the pictures, what all of it costs, and the week. *@
+@* Indexes, one tile each: the name, what it stands at, the week, its line and the pictures of what it holds. *@
 @model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Indexes.GearSet>
 @using VirtualEconomyIndex.Web.Components.Formatting
 @using VirtualEconomyIndex.Web.Pages.Indexes
@@ -21,7 +21,7 @@
         </span>
         @if (set.Line is not null)
         {
-          <svg class="gear-sets__line" viewBox="@GearSet.ViewBox" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline points="@set.Line" /></svg>
+          <svg class="gear-sets__line" data-direction="@(set.ChangePercent is > 0 ? "gain" : set.ChangePercent is < 0 ? "loss" : "neutral")" viewBox="@GearSet.ViewBox" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline points="@set.Line" /></svg>
         }
         <span class="gear-sets__value">@if (set.IsCost){<strong class="numeric">@set.LevelText</strong>}<partial name="~/Pages/Support/_WeekChange.cshtml" model="set.ChangePercent" /></span>
       </a>

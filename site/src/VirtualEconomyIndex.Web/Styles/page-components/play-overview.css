@@ -2,10 +2,6 @@
   PlayOverview: every game to play as a stage of its own, with the items of its first question of today in their light
   (price-game.css). The whole stage is the link; the white button says so.
 */
-.page:has(.play-overview, .play-more) {
-  max-width: none;
-  padding: 0;
-}
 
 .play-overview,
 .play-more {
@@ -14,8 +10,7 @@
   --game-button-edge: #b9bcc9;
   --game-button-ink: #111318;
 
-  background: #0c0e16;
-  color: #fff;
+  color: var(--color-ink);
 }
 
 .play-overview ul,
@@ -30,7 +25,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 20px;
-  padding: 18px 16px 18px;
+  padding: 32px 0 24px;
 }
 
 .play-overview__head h1 {
@@ -43,7 +38,7 @@
 
 .play-overview__games {
   display: grid;
-  gap: 4px;
+  gap: 16px;
 }
 
 .play-tile {
@@ -51,6 +46,7 @@
   display: grid;
   height: 264px;
   overflow: hidden;
+  border-radius: var(--radius-large);
   color: #fff;
   text-decoration: none;
 }
@@ -131,7 +127,7 @@
 }
 
 .play-more {
-  padding: 48px 16px 64px;
+  padding: 64px 0;
 }
 
 .play-more .price-game__button {
@@ -214,7 +210,7 @@
 /* Two large stages, then three: all games on one screen. */
 @media (min-width: 50rem) {
   .play-overview__head {
-    padding: 22px 32px 22px;
+    padding: 48px 0 32px;
   }
 
   .play-overview__games {
@@ -227,6 +223,10 @@
 
   .play-overview__games li:nth-child(-n + 2) {
     grid-column: span 3;
+  }
+
+  .play-overview__games li:only-child {
+    grid-column: 1 / -1;
   }
 
   .play-tile {
@@ -247,7 +247,7 @@
   }
 
   .play-more {
-    padding: 72px 32px 96px;
+    padding: 96px 0 32px;
   }
 
   .play-economies {

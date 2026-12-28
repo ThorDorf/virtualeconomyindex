@@ -10,9 +10,9 @@
 <div class="game-find">
   <vc:search-box identifier="game-search" game-slug="@Model.GameSlug" placeholder="@(Model.ItemCountText is null ? Text["SearchGame", Model.GameShortName].Value : Text["SearchItems", Model.ItemCountText, Model.GameShortName].Value)" />
   <nav class="tile-map" aria-label="@Text["MapLabel", Model.GameShortName]">
-    @if (Model.Stage is not null)
+    @if (Model.Stage is not null || Model.MoreSets.Count > 0)
     {
-      <a href="#chart" data-tile="indexes"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M3 21 10 12l5 4 10-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>@Text[Model.MoreSets.Count > 0 ? "Map.Indexes" : "Map.Index"]</b></a>
+      <a href="@(Model.Stage is not null ? "#chart" : "#sets-heading")" data-tile="indexes"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M3 21 10 12l5 4 10-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>@Text[Model.MoreSets.Count + (Model.Stage is null ? 0 : 1) > 1 ? "Map.Indexes" : "Map.Index"]</b></a>
     }
     @if (Model.ItemCountText is not null)
     {
