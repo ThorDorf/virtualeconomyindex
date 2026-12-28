@@ -19,6 +19,7 @@
   <data name="EmptyText" xml:space="preserve"><value>The newest sales have not arrived. Try again in a minute.</value></data>
   <data name="EmptyAction" xml:space="preserve"><value>Old School RuneScape</value></data>
   <data name="JustSold" xml:space="preserve"><value>{0} just sold for</value></data>
+  <data name="HomeHeading" xml:space="preserve"><value>Sold in RuneScape just now.</value></data>
   <data name="Watch" xml:space="preserve"><value>Watch it live</value></data>
   <data name="ShareCardTitle" xml:space="preserve"><value>What RuneScape players just paid</value></data>
   <data name="MinutesAgo" xml:space="preserve"><value>Replayed from the real totals, {0} minutes old.</value></data>

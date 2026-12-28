@@ -77,4 +77,11 @@ public sealed class LiveExchangeOptions
     /// <summary>The hue step of the page, 0 to 11.</summary>
     [Range(0, 11)]
     public int Tint { get; set; } = 3;
+
+    /// <summary>The row of sales on the home page shows at most this many, and is left out with fewer than that many.</summary>
+    [Range(1, 100)]
+    public int HomeMostSales { get; set; } = 24;
+
+    [Range(1, 100)]
+    public int HomeFewestSales { get; set; } = 6;
 }

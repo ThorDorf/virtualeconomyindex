@@ -3,6 +3,7 @@ using VirtualEconomyIndex.Data.Composition;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Web.Components.Navigation;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
+using VirtualEconomyIndex.Web.Pages.Home.Shell;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 
@@ -23,6 +24,7 @@ public sealed class LiveExchangeModule : IFeatureModule
         services.AddGameListQuery(configuration);
         services.TryAddSingleton<LiveExchangeFeed>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<GameHubContext>, LiveExchangeSection>());
+        services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<HomePageContext>, HomeLiveSection>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<INavigationEntryProvider, LiveExchangeNavigationEntryProvider>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IStaticSitemapPathSource, LiveExchangeSitemapPathSource>());
     }

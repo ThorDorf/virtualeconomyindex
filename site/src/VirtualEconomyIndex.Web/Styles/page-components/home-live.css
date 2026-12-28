@@ -1,0 +1,93 @@
+/* The sales of the last minutes on the home page (_HomeLive.cshtml): one row that moves by itself. */
+
+.home-live__window {
+  overflow: hidden;
+  border-radius: var(--radius-large);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.home-live__track {
+  display: flex;
+  width: max-content;
+  animation: home-live-pass 90s linear infinite;
+}
+
+.home-live__window:is(:hover, :focus-within) .home-live__track {
+  animation-play-state: paused;
+}
+
+.home-live ul {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+  padding: 0 calc(var(--spacing) * 3) 0 0;
+  list-style: none;
+}
+
+.home-live li a {
+  display: grid;
+  grid-template-columns: 56px auto;
+  align-items: center;
+  column-gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5) calc(var(--spacing) * 3) calc(var(--spacing) * 3);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.home-live li a:is(:hover, :focus-visible) {
+  background: var(--color-raised);
+}
+
+.home-live .item-image {
+  grid-row: span 2;
+  width: 56px;
+  height: 56px;
+  background: transparent;
+}
+
+.home-live b {
+  align-self: end;
+  font-size: var(--text-data);
+  font-weight: 600;
+}
+
+.home-live li span {
+  align-self: start;
+  color: var(--color-gain);
+  font-size: var(--text-lead);
+  font-weight: 650;
+}
+
+.home-live__more {
+  margin: calc(var(--spacing) * 5) 0 0;
+}
+
+.home-live__more a {
+  color: var(--color-ink);
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+
+@keyframes home-live-pass {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-live__window {
+    overflow-x: auto;
+    mask-image: none;
+  }
+
+  .home-live__track {
+    animation: none;
+  }
+
+  .home-live ul[aria-hidden] {
+    display: none;
+  }
+}

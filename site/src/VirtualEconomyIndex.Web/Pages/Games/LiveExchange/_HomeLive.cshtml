@@ -1,0 +1,32 @@
+@* The sales of the last minutes in a row that moves by itself; it stands still and scrolls for someone who wants less motion. *@
+@model VirtualEconomyIndex.Web.Pages.Games.LiveExchange.LiveExchangeSnapshot
+@using VirtualEconomyIndex.Web.Pages.Games.LiveExchange
+@inject Microsoft.Extensions.Localization.IStringLocalizer<LiveExchangeModel> Text
+@inject Microsoft.Extensions.Options.IOptions<LiveExchangeOptions> Options
+@{
+  var sales = Model.Sales.Take(Options.Value.HomeMostSales).ToList();
+}
+<require-style name="home-live" />
+<section class="home-live" aria-labelledby="live-heading">
+  <h2 class="home-heading" id="live-heading">@Text["HomeHeading"]</h2>
+  <div class="home-live__window">
+    <div class="home-live__track">
+      @for (var copy = 0; copy < 2; copy++)
+      {
+        <ul aria-hidden="@(copy == 1 ? "true" : null)">
+          @foreach (var sale in sales)
+          {
+            <li>
+              <a href="@sale.PagePath" tabindex="@(copy == 1 ? "-1" : null)">
+                <item-image image-key="@sale.ImageSourceUrl" alt="" size="128" />
+                <b>@sale.Name</b>
+                <span class="numeric">@Text["Coins", LiveExchangeModel.NumberOf(sale.Price)]</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+  <p class="home-live__more"><a href="@LiveExchangePaths.Of(Options.Value.GameSlug)">@Text["Watch"]</a></p>
+</section>
