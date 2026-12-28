@@ -56,6 +56,18 @@
   white-space: nowrap;
 }
 
+.gear-sets__change {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 1.5);
+  white-space: nowrap;
+}
+
+.gear-sets__change small {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+}
+
 .gear-sets__line {
   grid-row: 2;
   grid-column: 1 / -1;
