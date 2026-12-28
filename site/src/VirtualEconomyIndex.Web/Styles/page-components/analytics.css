@@ -557,3 +557,31 @@
     height: 23rem;
   }
 }
+
+/* Every day as a square. */
+.calendar svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.calendar .up {
+  fill: var(--color-gain);
+}
+
+.calendar .down {
+  fill: var(--color-loss);
+}
+
+.calendar .still {
+  fill: var(--color-overlay);
+}
+
+.calendar .unread {
+  fill: none;
+  stroke: var(--color-border);
+}
+
+.plot .still {
+  fill: var(--color-ink-secondary);
+}

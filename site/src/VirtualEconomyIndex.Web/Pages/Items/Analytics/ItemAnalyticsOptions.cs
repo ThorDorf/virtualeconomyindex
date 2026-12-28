@@ -28,6 +28,27 @@ public sealed class ItemAnalyticsOptions
     [Range(0, 1)]
     public double StillShareLimit { get; set; } = 0.6;
 
+    /// <summary>The calendar of days shows this many weeks, and needs this many days of changes.</summary>
+    [Range(4, 53)]
+    public int CalendarWeeks { get; set; } = 26;
+
+    [Range(7, 365)]
+    public int FewestDaysForCalendar { get; set; } = 28;
+
+    /// <summary>A day in the calendar has its full colour from this change, in percent.</summary>
+    [Range(0.1, 50)]
+    public double CalendarFullColourPercent { get; set; } = 3;
+
+    /// <summary>A day that moved less than this, in percent, was a calm day; the steps above it are the sizes of the days that were not.</summary>
+    [Range(0.05, 10)]
+    public double CalmPercent { get; set; } = 1;
+
+    public IReadOnlyList<double> MoveSteps { get; set; } = [2, 5];
+
+    /// <summary>Calm days are told from this share of all days on.</summary>
+    [Range(0, 1)]
+    public double CalmShareWorthTelling { get; set; } = 0.5;
+
     /// <summary>How many marketplaces, versions and items to compare with are shown.</summary>
     [Range(2, 20)]
     public int MostMarkets { get; set; } = 8;

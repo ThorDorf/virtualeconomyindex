@@ -116,6 +116,39 @@ public sealed class AnalyticsDrawing(StageNumberFormat format)
         return new HtmlString(html.Append("</p>").ToString());
     }
 
+    /// <summary>One day of the calendar.</summary>
+    /// <param name="Date">The day.</param>
+    /// <param name="Percent">Its change from the day before, or null when it was not read.</param>
+    /// <param name="Reading">What it says when pointed at.</param>
+    public sealed record CalendarDay(DateOnly Date, double? Percent, string Reading);
+
+    /// <summary>Days as squares, a column for each week from Monday down to Sunday; the stronger the colour, the larger the move.</summary>
+    public static IHtmlContent Calendar(IReadOnlyList<CalendarDay> days, double fullColourPercent, double nothing, string label)
+    {
+        ArgumentNullException.ThrowIfNull(days);
+        const int Step = 20, Side = 16, DaysOfWeek = 7;
+        const double FaintestColour = 0.3;
+        var first = days[0].Date.AddDays(-PriceSeries.Place(days[0].Date));
+        var weeks = (days[^1].Date.DayNumber - first.DayNumber) / DaysOfWeek + 1;
+        var html = new StringBuilder(Text($"<div class=\"calendar\"><svg viewBox=\"0 0 {weeks * Step - (Step - Side)} {DaysOfWeek * Step - (Step - Side)}\" role=\"img\" aria-label=\"")).Append(Encode(label)).Append("\">");
+        foreach (var day in days)
+        {
+            var place = day.Date.DayNumber - first.DayNumber;
+            var style = day.Percent is not { } percent ? "unread" : percent >= nothing ? "up" : percent <= -nothing ? "down" : "still";
+            var strength = day.Percent is { } move && style is "up" or "down" ? Math.Min(1, FaintestColour + (1 - FaintestColour) * Math.Abs(move) / fullColourPercent) : 1;
+            html.Append(Text($"<rect class=\"{style}\" x=\"{place / DaysOfWeek * Step}\" y=\"{place % DaysOfWeek * Step}\" width=\"{Side}\" height=\"{Side}\" rx=\"4\" fill-opacity=\"{strength:0.##}\"><title>"))
+                .Append(Encode(day.Reading)).Append("</title></rect>");
+        }
+
+        html.Append("</svg><p class=\"plot__dates\" aria-hidden=\"true\">");
+        foreach (var month in days.Select(day => new DateOnly(day.Date.Year, day.Date.Month, 1)).Distinct())
+        {
+            html.Append("<span>").Append(month.ToString("MMM", CultureInfo.InvariantCulture)).Append("</span>");
+        }
+
+        return new HtmlString(html.Append("</p></div>").ToString());
+    }
+
     /// <summary>A bar that lies on its side, with a name and a value.</summary>
     /// <param name="Name">The name.</param>
     /// <param name="Size">How long it is, in percent.</param>

@@ -92,7 +92,9 @@ public sealed class ItemAnalyticsBuilder(IDisplayFormatter formatter, IStringLoc
             series.LastIndex < PeriodChange.MinimumDays ? null : Price(series, days, drawing, ItemPageBodyBuilder.AnalyticsPath(context), name),
             Bought(series),
             Months(series),
+            Calendar(series),
             Weekdays(series),
+            Calm(series),
             Compared(series, partners, partner, drawing, name),
             Markets(context),
             Versions(context),
@@ -358,6 +360,75 @@ public sealed class ItemAnalyticsBuilder(IDisplayFormatter formatter, IStringLoc
                 (value > 0 ? "+" : value < 0 ? "−" : string.Empty) + Math.Abs(value).ToString(apart < 1 ? "0.00" : "0.0", CultureInfo.InvariantCulture) + "%",
                 text[value >= 0 ? "WeekdayOver" : "WeekdayUnder", DayName(day), Math.Abs(value).ToString("0.00", CultureInfo.InvariantCulture)].Value,
                 day == cheapest))], text["WeekdaysLabel"].Value));
+    }
+
+    /// <summary>Every day of the last half year as a square: green when the price rose, red when it fell, empty when it was not read.</summary>
+    private AnalyticsPanel? Calendar(PriceSeries series)
+    {
+        var firstIndex = Math.Max(1, series.Days.Count - Options.CalendarWeeks * Week);
+        var changes = series.Changes.Where(change => change.Index >= firstIndex && change.Days == 1).ToDictionary(change => change.Index);
+        int up = changes.Values.Count(change => change.Percent >= Nothing), down = changes.Values.Count(change => change.Percent <= -Nothing);
+        if (changes.Count < Options.FewestDaysForCalendar || up + down == 0)
+        {
+            return null;
+        }
+
+        var days = Enumerable.Range(firstIndex, series.Days.Count - firstIndex).Select(index => changes.TryGetValue(index, out var change)
+            ? new AnalyticsDrawing.CalendarDay(series.Days[index].Date, change.Percent, text["CalendarDay", Day(series.Days[index].Date), Signed(change.Percent)].Value)
+            : new AnalyticsDrawing.CalendarDay(series.Days[index].Date, null, text["CalendarUnread", Day(series.Days[index].Date)].Value));
+        return new AnalyticsPanel(
+            "calendar",
+            text[up >= down ? "CalendarUp" : "CalendarDown", Math.Max(up, down)].Value,
+            text[up >= down ? "CalendarUpWords" : "CalendarDownWords", Math.Min(up, down), Span(series.Days.Count - firstIndex)].Value,
+            up == down ? null : up > down ? "gain" : "loss",
+            AnalyticsDrawing.Calendar([.. days], Options.CalendarFullColourPercent, Nothing, text["CalendarLabel"].Value));
+    }
+
+    /// <summary>How large the moves of a day usually are: most days are calm, a few are not.</summary>
+    private AnalyticsPanel? Calm(PriceSeries series)
+    {
+        var moves = series.Changes.Where(change => change.Days == 1).Select(change => change.Percent).ToList();
+        if (moves.Count < Options.FewestDaysForCalendar || Options.MoveSteps.Count == 0)
+        {
+            return null;
+        }
+
+        var calm = moves.Count(move => Math.Abs(move) < Options.CalmPercent);
+        var share = (double)calm / moves.Count;
+        if (share < Options.CalmShareWorthTelling || calm == moves.Count)
+        {
+            return null;
+        }
+
+        double[] edges = [Options.CalmPercent, .. Options.MoveSteps.Order()];
+        var bars = new List<PlotBar>();
+        for (var place = edges.Length - 1; place >= 0; place--)
+        {
+            bars.Add(Bar(-1, place));
+        }
+
+        bars.Add(new PlotBar("±" + Number(edges[0]) + "%", calm, calm.ToString("N0", CultureInfo.InvariantCulture), text["CalmReading", calm, Number(edges[0])].Value, true, "still"));
+        for (var place = 0; place < edges.Length; place++)
+        {
+            bars.Add(Bar(1, place));
+        }
+
+        return new AnalyticsPanel(
+            "calm",
+            Size(share * 100),
+            text["Calm", Number(edges[0]), Span(series)].Value,
+            null,
+            AnalyticsDrawing.Bars(bars, text["CalmLabel"].Value));
+
+        PlotBar Bar(int sign, int place)
+        {
+            double from = edges[place], to = place + 1 < edges.Length ? edges[place + 1] : double.PositiveInfinity;
+            var count = moves.Count(move => Math.Sign(move) == sign && Math.Abs(move) >= from && Math.Abs(move) < to);
+            var name = double.IsPositiveInfinity(to) ? text[sign > 0 ? "MoveOver" : "MoveUnder", Number(from)].Value : (sign > 0 ? "+" : "−") + Number(from) + "–" + Number(to) + "%";
+            return new PlotBar(name, count, count.ToString("N0", CultureInfo.InvariantCulture), text[sign > 0 ? "MoveUpReading" : "MoveDownReading", count, name].Value, false, sign > 0 ? "up" : "down");
+        }
+
+        static string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
     }
 
     /// <summary>Where the price stands between its lowest and its highest day.</summary>
