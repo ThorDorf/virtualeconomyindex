@@ -244,8 +244,10 @@
   font-weight: 550;
 }
 
+/* The dates hang below the graph; the space keeps the next heading clear of them. */
 .famous-person__graph {
   position: relative;
+  margin-block-end: calc(var(--spacing) * 16);
   cursor: crosshair;
   touch-action: pan-y;
 }

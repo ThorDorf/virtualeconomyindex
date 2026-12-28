@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using VirtualEconomyIndex.Web.Components.Stage;
 
 namespace VirtualEconomyIndex.Web.Pages.FamousInventories;
 
@@ -41,9 +42,9 @@ public sealed class FamousInventoriesOptions
     [Range(7, 365)]
     public int GraphDays { get; set; } = 90;
 
-    /// <summary>Fewer days than this are no graph.</summary>
-    [Range(2, 90)]
-    public int MinimumGraphDays { get; set; } = 5;
+    /// <summary>Fewer days than this are no graph. The graph itself draws no shorter line, so less would leave a heading above nothing.</summary>
+    [Range(PeriodChange.MinimumDays, 90)]
+    public int MinimumGraphDays { get; set; } = PeriodChange.MinimumDays;
 
     /// <summary>Items on the page of a person, the most valuable first.</summary>
     [Range(1, 200)]

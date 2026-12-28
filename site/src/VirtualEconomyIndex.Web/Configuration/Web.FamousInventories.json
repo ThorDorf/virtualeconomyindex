@@ -9,7 +9,7 @@
     "MinimumKnownPercent": 50,
     "MinimumGraphPercent": 50,
     "GraphDays": 90,
-    "MinimumGraphDays": 5,
+    "MinimumGraphDays": 6,
     "MaximumListedItems": 48,
     "SkinCategories": [
       "knives",
