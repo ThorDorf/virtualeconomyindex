@@ -37,6 +37,7 @@ public sealed partial class SteamInventoryClient(
         }
 
         var quantities = new Dictionary<string, int>(StringComparer.Ordinal);
+        var versions = new Dictionary<(string Name, string Version, string Icon), int>();
         var address = string.Create(
             CultureInfo.InvariantCulture,
             $"inventory/{Uri.EscapeDataString(steamIdentifier)}/{game.ApplicationIdentifier}/{game.ContextIdentifier}?l=english&count={options.Value.PageSize}");
@@ -59,7 +60,7 @@ public sealed partial class SteamInventoryClient(
                         return SteamInventoryStatus.SourceUnavailable;
                     }
 
-                    SteamInventoryPageLines.Add(page, quantities);
+                    SteamInventoryPageLines.Add(page, quantities, versions);
                     if (page.MoreItems == 0 || string.IsNullOrEmpty(page.LastAssetIdentifier))
                     {
                         break;
@@ -74,7 +75,10 @@ public sealed partial class SteamInventoryClient(
 
         return new SteamInventoryFetchResult(
             status,
-            status == SteamInventoryStatus.Done ? quantities.Select(pair => new SteamInventoryLine(pair.Key, pair.Value)).ToList() : []);
+            status == SteamInventoryStatus.Done ? quantities.Select(pair => new SteamInventoryLine(pair.Key, pair.Value)).ToList() : [])
+        {
+            Versions = status == SteamInventoryStatus.Done ? [.. versions.Select(pair => new SteamInventoryVersionLine(pair.Key.Name, pair.Key.Version, pair.Key.Icon, pair.Value))] : [],
+        };
     }
 
     public async Task<SteamProfileLookupResult> ResolveProfileNameAsync(string profileName, CancellationToken cancellationToken)

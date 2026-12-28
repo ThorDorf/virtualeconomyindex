@@ -4,7 +4,11 @@ using VirtualEconomyIndex.Ingestion.Shared;
 namespace VirtualEconomyIndex.Ingestion.Connectors.Skinport;
 
 /// <summary>The observations of one response and the number of rows that were skipped.</summary>
-public sealed record SkinportParseResult(IReadOnlyList<MarketplaceObservation> Observations, int SkippedRowCount);
+public sealed record SkinportParseResult(IReadOnlyList<MarketplaceObservation> Observations, int SkippedRowCount)
+{
+    /// <summary>The price of each version that shares its market hash name with others, such as the ruby of a knife.</summary>
+    public IReadOnlyDictionary<(string MarketHashName, string Version), decimal> VersionPrices { get; init; } = new Dictionary<(string, string), decimal>();
+}
 
 /// <summary>
 /// Turns the <c>/v1/items</c> JSON array into observations (data sources section 2.3). Pure: no network, no database,
@@ -23,11 +27,12 @@ public static class SkinportResponseParser
 
         Dictionary<string, MergedRow> mergedRows = new(StringComparer.Ordinal);
         List<string> namesInOrder = [];
+        Dictionary<(string, string), decimal> versionPrices = [];
         int skippedRowCount = 0;
 
         await foreach (JsonElement element in JsonSerializer.DeserializeAsyncEnumerable<JsonElement>(responseStream, cancellationToken: cancellationToken))
         {
-            MarketplaceObservation? row = ReadRow(element, observedAtUtc);
+            MarketplaceObservation? row = ReadRow(element, observedAtUtc, versionPrices);
             if (row is null)
             {
                 skippedRowCount++;
@@ -56,10 +61,10 @@ public static class SkinportResponseParser
             observations.Add(mergedRows[name].ToObservation());
         }
 
-        return new SkinportParseResult(observations, skippedRowCount);
+        return new SkinportParseResult(observations, skippedRowCount) { VersionPrices = versionPrices };
     }
 
-    private static MarketplaceObservation? ReadRow(JsonElement element, DateTime observedAtUtc)
+    private static MarketplaceObservation? ReadRow(JsonElement element, DateTime observedAtUtc, Dictionary<(string, string), decimal> versionPrices)
     {
         if (element.ValueKind != JsonValueKind.Object)
         {
@@ -85,6 +90,11 @@ public static class SkinportResponseParser
 
         // Quantity 0 means nothing is listed, so the lowest ask is null (data sources section 2.3).
         decimal? lowestPrice = item.Quantity == 0 ? null : item.MinimumPrice;
+        if (item.Version is { Length: > 0 } version && VersionPrice(lowestPrice, item.SuggestedPrice) is { } versionPrice)
+        {
+            versionPrices[(item.MarketHashName, version)] = versionPrice;
+        }
+
         MarketplaceObservation candidate = new(
             MarketHashName: item.MarketHashName,
             ExternalItemIdentifier: null,
@@ -100,6 +110,18 @@ public static class SkinportResponseParser
 
         return MarketplaceObservationValidator.IsValid(candidate, out _) ? candidate : null;
     }
+
+    /// <summary>
+    /// The lower of the cheapest offer and Skinport's own estimate: few pieces of a rare version are for sale, and one seller can ask anything.
+    /// </summary>
+    private static decimal? VersionPrice(decimal? lowestPrice, decimal? suggestedPrice) =>
+        (lowestPrice, suggestedPrice) switch
+        {
+            ( > 0m, > 0m) => Math.Min(lowestPrice.Value, suggestedPrice.Value),
+            ( > 0m, _) => lowestPrice,
+            (_, > 0m) => suggestedPrice,
+            _ => null,
+        };
 
     /// <summary>Accumulates the rows of one market hash name.</summary>
     private sealed class MergedRow

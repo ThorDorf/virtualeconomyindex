@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="PageTitle" xml:space="preserve"><value>Famous CS2 inventories and what they are worth today</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>What the skins of {0} known Counter-Strike players and streamers are worth now, and who gained or lost most in 24 hours.</value></data>
+  <data name="Heading" xml:space="preserve"><value>Whose skins made money today?</value></data>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Breadcrumb" xml:space="preserve"><value>Famous inventories</value></data>
+  <data name="Lost" xml:space="preserve"><value>Lost most today</value></data>
+  <data name="Gained" xml:space="preserve"><value>Gained most today</value></data>
+  <data name="First" xml:space="preserve"><value>Worth most</value></data>
+  <data name="Second" xml:space="preserve"><value>Second</value></data>
+  <data name="Everyone" xml:space="preserve"><value>Everyone, richest first</value></data>
+  <data name="YoursHeading" xml:space="preserve"><value>What are yours worth?</value></data>
+  <data name="YoursPlaceholder" xml:space="preserve"><value>Your Steam profile link</value></data>
+  <data name="YoursButton" xml:space="preserve"><value>Show me</value></data>
+  <data name="YourPlaceAbove" xml:space="preserve"><value>Your Counter-Strike items are worth more than {0}'s</value></data>
+  <data name="YourPlaceBelow" xml:space="preserve"><value>{0}'s skins are worth {1}. See who has more</value></data>
+  <data name="Method" xml:space="preserve"><value>Public Steam inventories, read about once a day, at our prices of now. Stickers on weapons and rare patterns are not counted, so the real worth can be higher.</value></data>
+  <data name="TakeOff" xml:space="preserve"><value>On this list and want to be taken off? Tell us.</value></data>
+</root>

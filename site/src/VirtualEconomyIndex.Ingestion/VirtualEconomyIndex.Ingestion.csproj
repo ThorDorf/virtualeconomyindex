@@ -16,6 +16,7 @@
     <!-- Read at run time from the output folder by the catalogue import (ING-005, ING-021). -->
     <None Update="Catalogue/CounterStrike2/ContainerRarityOdds.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="Connectors/AlbionOnlineData/AlbionOnlineItems.json" />
+    <EmbeddedResource Include="SteamInventory/item-versions.txt" LogicalName="VirtualEconomyIndex.Ingestion.SteamInventory.item-versions.txt" />
   </ItemGroup>
 
   <ItemGroup>
