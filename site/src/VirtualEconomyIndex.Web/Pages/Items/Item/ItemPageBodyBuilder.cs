@@ -51,7 +51,8 @@ public sealed class ItemPageBodyBuilder(
 
     /// <summary>
     /// The page that shows the version a list names, over the period of that list: a list that says "Well-Worn, +12% in 7 days" leads
-    /// to that version and those 7 days. The page of a case has no versions.
+    /// to that version and those 7 days. The page of a case has no versions. The period stands behind a "#", because robots.txt closes
+    /// addresses with "?range=" and a list has to pass search engines on to the page itself; <c>linked-range.js</c> turns it into the parameter.
     /// </summary>
     /// <param name="pagePath">The page of the item, or of the case.</param>
     /// <param name="variantLabel">The label of the version.</param>
@@ -61,7 +62,7 @@ public sealed class ItemPageBodyBuilder(
     {
         ArgumentNullException.ThrowIfNull(pagePath);
         var hasVersions = VariantLabels.Shown(variantLabel) is not null && pagePath.Contains("/items/", StringComparison.Ordinal);
-        return (hasVersions ? pagePath + variantSlug + "/" : pagePath) + (windowKey is null ? string.Empty : "?" + ChartRangeLinks.RangeParameter + "=" + windowKey);
+        return (hasVersions ? pagePath + variantSlug + "/" : pagePath) + (windowKey is null ? string.Empty : "#" + ChartRangeLinks.RangeParameter + "=" + windowKey);
     }
 
     public ItemPageBodyModel Build(
