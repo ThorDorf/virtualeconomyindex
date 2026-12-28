@@ -1,0 +1,13 @@
+@model FamousInventory
+@{
+    var best = Model.Face;
+}
+<a class="famous-tile" href="@Model.Path" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(best.ImageKey))">
+    <item-image image-key="@best.ImageKey" alt="" size="256" />
+    <b>@Model.Person.Name</b>
+    <strong class="numeric">@FamousInventoryModel.Whole(Model.Value)</strong>
+    @if (Model.DayChange is { } change && Math.Abs(change) >= 1m)
+    {
+        <small class="numeric" data-direction="@(change < 0m ? "loss" : "gain")">@FamousInventoryModel.Signed(change)</small>
+    }
+</a>

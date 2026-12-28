@@ -1,5 +1,6 @@
 @page "/my-steam-items/"
 @model VirtualEconomyIndex.Web.Pages.Play.MySteamItems.MySteamItemsModel
+@inject Microsoft.Extensions.Options.IOptions<VirtualEconomyIndex.Web.Pages.FamousInventories.FamousInventoriesOptions> FamousOptions
 @using System.Globalization
 @using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
 @using VirtualEconomyIndex.Web.Pages.Play.MySteamItems
@@ -28,6 +29,7 @@
             <button type="button" class="my-items__button" data-keep>@text["Keep"]</button>
             <p class="my-items__note">@text["KeepNote"]</p>
         </div>
+        <partial name="~/Pages/FamousInventories/_YourPlace.cshtml" model="Model.Read!.Games.Where(game => game.GameSlug == FamousOptions.Value.GameSlug).SelectMany(game => game.Items).Sum(item => item.Value)" />
         @if (Model.MissingGames.Count > 0)
         {
             <a class="my-items__link" href="?result=@Model.Read!.Token&amp;own=1" rel="nofollow">@text["AddGame"]</a>

@@ -1,0 +1,70 @@
+@page "/inventories/{slug}/"
+@model FamousInventoryModel
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+@{
+    var text = Model.Text;
+    var inventory = Model.Inventory;
+    var best = inventory.Face;
+}
+<require-style name="famous-inventories" />
+<div class="famous-person" data-stage data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(best.ImageKey))">
+    <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
+    <div class="famous-person__top">
+        <div>
+            <h1>@text["Heading", inventory.Person.Name]</h1>
+            <p class="famous-person__value"><strong class="price-display__value numeric">@FamousInventoryModel.Whole(inventory.Value)</strong></p>
+            @if (inventory.DayChange is { } change)
+            {
+                <p class="famous-person__change numeric" data-direction="@(change < 0m ? "loss" : "gain")">@FamousInventoryModel.Signed(change) <small>@text["InADay"]</small></p>
+            }
+            <p class="famous-person__place">@text["Kind." + inventory.Person.Kind], @text["Place", Model.Place, Model.PeopleCount]</p>
+        </div>
+        <a class="famous-person__best" href="@best.PagePath">
+            <item-image image-key="@best.ImageKey" alt="@best.Title" size="512" priority="true" />
+            <span>@best.Title <span class="numeric">@FamousInventoryModel.Whole(best.Price)</span></span>
+        </a>
+    </div>
+    @if (Model.Points.Count > 0)
+    {
+        <h2 class="famous-person__graph-heading">@text["GraphHeading", Model.GraphDays] <span data-stage-note></span></h2>
+        <div class="famous-person__graph"><vc:stage-graph points="@Model.Points" extreme-text="@(value => Format.FormatCompactPrice(value))" /></div>
+    }
+</div>
+@if (Model.Movers.Count > 0)
+{
+    <section class="page-section" aria-labelledby="movers">
+        <h2 id="movers">@text["MoversHeading"]</h2>
+        <ul class="famous-movers">
+            @foreach (var item in Model.Movers)
+            {
+                <li>
+                    <item-image image-key="@item.ImageKey" alt="" size="128" />
+                    <span>@if (item.PagePath is null){<b>@item.Title</b>}else{<a href="@item.PagePath">@item.Title</a>}<small>@item.Kind@(item.Quantity > 1 ? $", {item.Quantity}×" : null)</small></span>
+                    <strong class="numeric" data-direction="@(item.DayChange < 0m ? "loss" : "gain")">@FamousInventoryModel.Signed(item.DayChange)</strong>
+                </li>
+            }
+        </ul>
+    </section>
+}
+<partial name="_YourItems" />
+<section class="page-section" aria-labelledby="items">
+    <h2 id="items">@text["ItemsHeading"]</h2>
+    <ul class="item-grid item-grid--four-columns">
+        @foreach (var item in Model.ListedItems)
+        {
+            <li><vc:item-card name="@(item.Kind.Length == 0 ? item.Title : $"{item.Title}, {item.Kind}")" url="@item.PagePath" image-key="@item.ImageKey" price="@item.Price" change-percent="@item.DayChangePercent" change-window="@text["InADay"].Value" note="@(item.Quantity > 1 ? text["Pieces", item.Quantity, FamousInventoryModel.Whole(item.Value)].Value : null)" /></li>
+        }
+    </ul>
+    <p class="famous-note">@text["Method", inventory.PieceCount.ToString("#,##0", System.Globalization.CultureInfo.InvariantCulture), Format.FormatDate(inventory.ReadAtUtc)] <a href="@Model.SteamAddress" rel="noopener nofollow">@text["Steam"]</a> <a href="@VirtualEconomyIndex.Web.Pages.Company.About.CompanyPageModel.ContactPath">@text["TakeOff"]</a></p>
+</section>
+<section class="page-section" aria-labelledby="others">
+    <h2 id="others">@text["OthersHeading"]</h2>
+    <ul class="famous-tiles">
+        @foreach (var other in Model.Others)
+        {
+            <li><partial name="_FamousInventoryTile" model="other" /></li>
+        }
+    </ul>
+    <p><a class="text-link" href="@FamousInventoriesPaths.Page">@text["AllLink"]</a></p>
+</section>
+<partial name="_AdvertisingSlot" model="VirtualEconomyIndex.Web.Components.AdvertisingSlot.AdvertisingSlotName.AfterContent" />

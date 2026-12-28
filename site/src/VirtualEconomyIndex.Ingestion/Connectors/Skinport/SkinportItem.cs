@@ -13,4 +13,5 @@ public sealed record SkinportItem(
     [property: JsonPropertyName("min_price")] decimal? MinimumPrice,
     [property: JsonPropertyName("median_price")] decimal? MedianPrice,
     [property: JsonPropertyName("quantity")] int? Quantity,
+    [property: JsonPropertyName("suggested_price")] decimal? SuggestedPrice,
     [property: JsonPropertyName("item_page")] string? ItemPage);

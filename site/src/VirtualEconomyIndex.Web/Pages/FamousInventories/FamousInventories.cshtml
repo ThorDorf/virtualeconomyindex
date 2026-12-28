@@ -1,0 +1,33 @@
+@page "/inventories/"
+@model FamousInventoriesModel
+@{
+    var text = Model.Text;
+}
+<require-style name="famous-inventories" />
+<div class="famous-opening">
+    <h1>@text["Heading"]</h1>
+    <div class="famous-leaders">
+        @foreach (var (label, inventory, isChange) in Model.Leaders)
+        {
+            var best = inventory.Face;
+            <a href="@inventory.Path" data-item-tint="@ItemTintColour.AttributeValue(PictureColour.GetHueStep(best.ImageKey))">
+                <item-image image-key="@best.ImageKey" alt="" size="512" priority="true" />
+                <span>@text[label]</span>
+                <b>@inventory.Person.Name</b>
+                <strong class="numeric" data-direction="@(!isChange ? null : inventory.DayChange < 0m ? "loss" : "gain")">@(isChange ? FamousInventoryModel.Signed(inventory.DayChange!.Value) : FamousInventoryModel.Whole(inventory.Value))</strong>
+            </a>
+        }
+    </div>
+</div>
+<partial name="_YourItems" />
+<section class="page-section" aria-labelledby="everyone">
+    <h2 id="everyone">@text["Everyone"]</h2>
+    <ul class="famous-tiles">
+        @foreach (var inventory in Model.Inventories)
+        {
+            <li><partial name="_FamousInventoryTile" model="inventory" /></li>
+        }
+    </ul>
+    <p class="famous-note">@text["Method"] <a href="@VirtualEconomyIndex.Web.Pages.Company.About.CompanyPageModel.ContactPath">@text["TakeOff"]</a></p>
+</section>
+<partial name="_AdvertisingSlot" model="VirtualEconomyIndex.Web.Components.AdvertisingSlot.AdvertisingSlotName.AfterContent" />

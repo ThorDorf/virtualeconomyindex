@@ -21,4 +21,5 @@ internal sealed record SteamInventoryDescription(
     [property: JsonPropertyName("instanceid")] string? InstanceIdentifier,
     [property: JsonPropertyName("market_hash_name")] string? MarketHashName,
     [property: JsonPropertyName("tradable")] int Tradable,
-    [property: JsonPropertyName("marketable")] int Marketable);
+    [property: JsonPropertyName("marketable")] int Marketable,
+    [property: JsonPropertyName("icon_url")] string? Icon = null);

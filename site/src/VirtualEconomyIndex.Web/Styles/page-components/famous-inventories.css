@@ -1,0 +1,318 @@
+/* The inventories of known players: two large tiles for the day, a tile per person, and the page of one person. */
+
+.famous-opening {
+  padding-block: calc(var(--spacing) * 6) 0;
+  text-align: center;
+}
+
+.famous-opening h1,
+.famous-person h1 {
+  margin: 0;
+  font-size: clamp(2.125rem, 5vw, 4rem);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.famous-leaders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+  margin-block-start: calc(var(--spacing) * 6);
+}
+
+.famous-leaders a,
+.famous-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  height: 100%;
+  box-sizing: border-box;
+  border-radius: var(--radius-large);
+  background: radial-gradient(80% 60% at 50% 32%, var(--color-tint-stage), transparent), var(--color-surface);
+  color: var(--color-ink);
+  text-align: center;
+  text-decoration: none;
+}
+
+.famous-leaders a {
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 5) calc(var(--spacing) * 3) calc(var(--spacing) * 7);
+}
+
+:is(.famous-leaders, .famous-tile, .famous-person, .famous-movers) .item-image {
+  background: transparent;
+  object-fit: contain;
+}
+
+.famous-leaders .item-image {
+  width: 100%;
+  height: clamp(7rem, 26vh, 17rem);
+  filter: drop-shadow(0 20px 24px rgb(0 0 0 / 0.5));
+}
+
+.famous-leaders span {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.famous-leaders b {
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  font-weight: 650;
+}
+
+.famous-leaders strong {
+  font-size: clamp(1.75rem, 5.4vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+:is(.famous-leaders, .famous-tile, .famous-person, .famous-movers) [data-direction="gain"] {
+  color: var(--color-gain);
+}
+
+:is(.famous-leaders, .famous-tile, .famous-person, .famous-movers) [data-direction="loss"] {
+  color: var(--color-loss);
+}
+
+.famous-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.famous-tile {
+  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+}
+
+.famous-tile .item-image {
+  width: 100%;
+  height: 6.5rem;
+  margin-block-end: calc(var(--spacing) * 2);
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.45));
+}
+
+.famous-tile b {
+  color: var(--color-ink-secondary);
+  font-weight: 550;
+}
+
+.famous-tile strong {
+  font-size: var(--text-heading-3);
+  font-weight: 650;
+}
+
+.famous-tile small {
+  font-size: var(--text-data);
+  font-weight: 550;
+}
+
+:is(.famous-leaders a, .famous-tile):is(:hover, :focus-visible) {
+  background-color: var(--color-raised);
+}
+
+.famous-yours {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: calc(var(--spacing) * 4);
+  margin-block: calc(var(--spacing) * 14) 0;
+}
+
+.famous-yours label {
+  font-size: clamp(1.5rem, 3.4vw, 2.5rem);
+  font-weight: 650;
+  letter-spacing: -0.026em;
+}
+
+.famous-yours > span {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  width: min(32.5rem, 100%);
+}
+
+.famous-yours input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  box-sizing: border-box;
+  padding-inline: calc(var(--spacing) * 6);
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-lead);
+}
+
+.famous-yours input::placeholder {
+  color: var(--color-ink-muted);
+  opacity: 1;
+}
+
+.famous-yours button {
+  height: 56px;
+  padding-inline: calc(var(--spacing) * 6);
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.famous-yours button:hover {
+  background: var(--color-action-hover);
+}
+
+.famous-yours :is(input, button):focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.famous-note {
+  max-width: 42.5rem;
+  margin-block-start: calc(var(--spacing) * 8);
+  color: var(--color-ink-muted);
+  font-size: var(--text-data);
+}
+
+.famous-person {
+  padding-block-start: calc(var(--spacing) * 4);
+}
+
+.famous-person__top {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+.famous-person p {
+  margin: 0;
+}
+
+.famous-person__value strong {
+  font-size: clamp(3rem, 9vw, 6rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.famous-person__change {
+  font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+  font-weight: 650;
+}
+
+.famous-person__change small {
+  font-size: var(--text-lead);
+  font-weight: 500;
+}
+
+.famous-person .famous-person__place {
+  margin-block-start: calc(var(--spacing) * 2);
+  color: var(--color-ink-muted);
+}
+
+.famous-person__best {
+  display: grid;
+  justify-items: center;
+  color: var(--color-ink-secondary);
+  text-align: center;
+  text-decoration: none;
+}
+
+.famous-person__best .item-image {
+  width: 100%;
+  height: clamp(9rem, 30vh, 20rem);
+  filter: drop-shadow(0 24px 28px rgb(0 0 0 / 0.55));
+}
+
+.famous-person__best:hover {
+  color: var(--color-ink);
+}
+
+.famous-person__graph-heading {
+  margin: calc(var(--spacing) * 10) 0 calc(var(--spacing) * 3);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-lead);
+  font-weight: 550;
+}
+
+.famous-person__graph {
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.famous-person .stage-graph {
+  position: relative;
+  inset: auto;
+}
+
+.famous-movers {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.famous-movers li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.famous-movers .item-image {
+  width: 72px;
+  height: 54px;
+}
+
+.famous-movers :is(a, b) {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.famous-movers small {
+  display: block;
+  color: var(--color-ink-muted);
+}
+
+.famous-movers strong {
+  font-size: var(--text-heading-3);
+}
+
+@media (width >= 48rem) {
+  .famous-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 5);
+  }
+
+  .famous-tile .item-image {
+    height: 9rem;
+  }
+
+  .famous-leaders {
+    gap: calc(var(--spacing) * 5);
+  }
+
+  .famous-person__top {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .famous-movers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 5);
+  }
+}

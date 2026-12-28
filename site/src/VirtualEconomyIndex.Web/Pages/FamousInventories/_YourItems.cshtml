@@ -1,0 +1,13 @@
+@using VirtualEconomyIndex.Web.Pages.Play.MySteamItems
+@inject Microsoft.Extensions.Options.IOptions<MySteamItemsOptions> Options
+@inject Microsoft.Extensions.Localization.IStringLocalizer<FamousInventoriesModel> Text
+@if (Options.Value.IsListed)
+{
+    <form class="famous-yours" method="post" action="@MySteamItemsPaths.Page">
+        <label for="famous-profile">@Text["YoursHeading"]</label>
+        <span>
+            <input id="famous-profile" name="@MySteamItemsModel.ProfileField" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="@Text["YoursPlaceholder"]" />
+            <button type="submit">@Text["YoursButton"]</button>
+        </span>
+    </form>
+}
