@@ -5,7 +5,7 @@
   Func<object?, Microsoft.AspNetCore.Html.IHtmlContent> name = @<text>@if (content.Kind is not null)
     {<span class="item-stage__kind@(content.HasSmallKind ? " item-stage__kind--small" : null)">@content.Kind<span class="visually-hidden"> | </span></span>}@content.Name</text>;
 }
-<div class="@Model.CssClass" id="@content.Identifier" data-stage data-item-tint="@Model.Tint">
+<div class="@Model.CssClass" id="@content.Identifier" data-stage data-item-tint="@Model.Tint" data-ground="@(ViewData[VirtualEconomyIndex.Web.Components.Layout.LayoutViewDataKeys.CurrentGameSlug] is null ? null : "game")">
   <div class="item-stage__ground"></div>
   @if (content.Trail is not null)
   {

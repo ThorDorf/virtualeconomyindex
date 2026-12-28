@@ -8,6 +8,11 @@
   --color-tint-ground: var(--color-overlay);
 }
 
+/* A stage on a page of a game is the colour of the game itself. */
+[data-ground="game"][data-item-tint] {
+  --color-tint-stage: var(--game);
+}
+
 [data-theme] [data-item-tint="none"] {
   --tint-hue: 0;
 }
