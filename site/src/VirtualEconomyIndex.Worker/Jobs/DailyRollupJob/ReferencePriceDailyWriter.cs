@@ -1,5 +1,4 @@
 using System.Globalization;
-using Microsoft.Extensions.Options;
 using MySqlConnector;
 
 namespace VirtualEconomyIndex.Worker.Jobs.DailyRollupJob;
@@ -10,7 +9,7 @@ namespace VirtualEconomyIndex.Worker.Jobs.DailyRollupJob;
 /// day lie on as many pages as there are variants. A range fits into the memory of the server, which then reads each page
 /// once; for all variants at once it read them again for each part of the statement, which took over 30 seconds.
 /// </summary>
-internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource, IOptions<DailyRollupOptions> options) : IReferencePriceDailyWriter
+internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource) : IReferencePriceDailyWriter
 {
     /// <summary>
     /// <c>reference_price_daily</c> of one day (data model section 2.2), by upsert on <c>(variant_identifier, price_date)</c>.
@@ -122,31 +121,33 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource, IOpt
             AND previous_day.variant_identifier BETWEEN @firstVariant AND @lastVariant
         """;
 
-    public async Task<int> UpsertAsync(DateOnly priceDate, bool isToday, CancellationToken cancellationToken)
+    public async Task<int> ReadLastVariantAsync(CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
-        await using var lastCommand = connection.CreateCommand();
-        lastCommand.CommandText = "SELECT COALESCE(MAX(identifier), 0) FROM item_variants";
-        var lastVariant = Convert.ToInt32(await lastCommand.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COALESCE(MAX(identifier), 0) FROM item_variants";
+        return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture);
+    }
 
+    public async Task<int> UpsertAsync(DateOnly priceDate, bool isToday, int firstVariant, int lastVariant, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         var writtenCount = 0;
-        for (var firstVariant = 1; firstVariant <= lastVariant; firstVariant += options.Value.VariantsPerStatement)
+        foreach (var statement in (string[])[ReferencePriceDailyStatement, CarryBackcastForwardStatement])
         {
-            foreach (var statement in (string[])[ReferencePriceDailyStatement, CarryBackcastForwardStatement])
-            {
-                writtenCount += await WriteRangeAsync(connection, statement, priceDate, isToday, firstVariant, cancellationToken).ConfigureAwait(false);
-            }
+            writtenCount += await WriteRangeAsync(connection, statement, priceDate, isToday, firstVariant, lastVariant, cancellationToken).ConfigureAwait(false);
         }
 
         return writtenCount;
     }
 
-    private async Task<int> WriteRangeAsync(
+    private static async Task<int> WriteRangeAsync(
         MySqlConnection connection,
         string statement,
         DateOnly priceDate,
         bool isToday,
         int firstVariant,
+        int lastVariant,
         CancellationToken cancellationToken)
     {
         var dayStartUtc = priceDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
@@ -160,7 +161,7 @@ internal sealed class ReferencePriceDailyWriter(MySqlDataSource dataSource, IOpt
         command.Parameters.AddWithValue("@dayEndUtc", dayStartUtc.AddDays(1));
         command.Parameters.AddWithValue("@isToday", isToday);
         command.Parameters.AddWithValue("@firstVariant", firstVariant);
-        command.Parameters.AddWithValue("@lastVariant", firstVariant + options.Value.VariantsPerStatement - 1);
+        command.Parameters.AddWithValue("@lastVariant", lastVariant);
         return await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 }

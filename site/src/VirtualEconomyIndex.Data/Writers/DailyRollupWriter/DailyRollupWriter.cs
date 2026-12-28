@@ -9,7 +9,8 @@ namespace VirtualEconomyIndex.Data.Writers;
 /// One set-based <c>INSERT ... SELECT ... ON DUPLICATE KEY UPDATE</c> from <c>price_rollups_hourly</c> into
 /// <c>price_rollups_daily</c>. Per (variant, marketplace, day): open of the first hour that has one, highest high,
 /// lowest low, close and close quantity of the last hour of the day (null after a delisting), and the sum of the
-/// observation counts capped at the largest <c>SMALLINT</c>.
+/// observation counts capped at the largest <c>SMALLINT</c>. It covers a range of variants, because one statement for all of them
+/// takes longer on the live server than a statement may.
 /// </summary>
 internal sealed partial class DailyRollupWriter(
     MySqlDataSource dataSource,
@@ -47,6 +48,7 @@ internal sealed partial class DailyRollupWriter(
                            ORDER BY hourly.bucket_start_utc DESC) AS close_rank
                 FROM price_rollups_hourly AS hourly
                 WHERE hourly.bucket_start_utc >= @fromUtc AND hourly.bucket_start_utc < @toExclusiveUtc
+                    AND hourly.variant_identifier BETWEEN @firstVariant AND @lastVariant
             ) AS ranked
             GROUP BY ranked.variant_identifier, ranked.marketplace_identifier, ranked.bucket_date
         ) AS computed
@@ -59,7 +61,7 @@ internal sealed partial class DailyRollupWriter(
             observation_count = computed.observation_count
         """;
 
-    public async Task<int> RollUpAsync(DateOnly fromDate, DateOnly toDateInclusive, CancellationToken cancellationToken)
+    public async Task<int> RollUpAsync(DateOnly fromDate, DateOnly toDateInclusive, int firstVariant, int lastVariant, CancellationToken cancellationToken)
     {
         if (toDateInclusive < fromDate)
         {
@@ -78,6 +80,8 @@ internal sealed partial class DailyRollupWriter(
         command.CommandText = Statement;
         command.Parameters.AddWithValue("@fromUtc", fromUtc);
         command.Parameters.AddWithValue("@toExclusiveUtc", toExclusiveUtc);
+        command.Parameters.AddWithValue("@firstVariant", firstVariant);
+        command.Parameters.AddWithValue("@lastVariant", lastVariant);
         command.Parameters.AddWithValue("@observationCountMaximum", ObservationCountMaximum);
         var affectedRows = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
 

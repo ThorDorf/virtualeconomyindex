@@ -6,8 +6,8 @@ namespace VirtualEconomyIndex.Worker.Jobs.DailyRollupJob;
 
 /// <summary>
 /// Turns hourly rows into daily rows and writes <c>reference_price_daily</c> (architecture section 4.2; data model
-/// sections 2.2 and 3). Every run recomputes yesterday and today (UTC), so a late hourly row is picked up. Today
-/// waits for a second step when yesterday took more than half of the time. Every write is an upsert, so a repeated step or run leaves the same rows; a failure is thrown, so the runner
+/// sections 2.2 and 3). Every run recomputes yesterday and today (UTC), so a late hourly row is picked up. It goes
+/// through the variants in ranges and stops between two of them when the time of the step is used; the next step goes on there. Every write is an upsert, so a repeated step or run leaves the same rows; a failure is thrown, so the runner
 /// records <c>Failed</c> and the next scheduled run retries.
 /// </summary>
 public sealed partial class DailyRollupJob(
@@ -15,6 +15,9 @@ public sealed partial class DailyRollupJob(
     TimeProvider timeProvider,
     ILogger<DailyRollupJob> logger) : IBackgroundJob
 {
+    private const string DayFormat = "yyyy-MM-dd";
+    private const char StateSeparator = '/';
+
     public string Name => nameof(DailyRollupJob);
 
     public async Task<JobStepResult> RunStepAsync(JobStepContext context, CancellationToken cancellationToken)
@@ -22,28 +25,35 @@ public sealed partial class DailyRollupJob(
         ArgumentNullException.ThrowIfNull(context);
 
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
-        var yesterday = today.AddDays(-1);
-        var todayText = today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        var firstDay = context.SavedState == todayText ? today : yesterday;
-        var rowCount = 0;
-        if (firstDay == yesterday)
+        var (firstDay, firstVariant) = context.SavedState is null ? (today.AddDays(-1), 1) : ReadState(context.SavedState);
+        var result = await recomputer
+            .RecomputeUntilAsync(firstDay, today, firstVariant, context.DeadlineUtc, cancellationToken)
+            .ConfigureAwait(false);
+        if (!result.IsComplete)
         {
-            var startedAtUtc = timeProvider.GetUtcNow().UtcDateTime;
-            rowCount = await recomputer.RecomputeAsync(yesterday, yesterday, cancellationToken).ConfigureAwait(false);
-            var nowUtc = timeProvider.GetUtcNow().UtcDateTime;
-            if (nowUtc + (nowUtc - startedAtUtc) > context.DeadlineUtc)
-            {
-                return JobStepResult.Continue(todayText, 1, 0, 1, string.Create(CultureInfo.InvariantCulture, $"Recomputed {yesterday:yyyy-MM-dd} ({rowCount} rows affected); {todayText} follows."));
-            }
+            var nextDay = result.NextDate.ToString(DayFormat, CultureInfo.InvariantCulture);
+            return JobStepResult.Continue(
+                string.Create(CultureInfo.InvariantCulture, $"{nextDay}{StateSeparator}{result.NextVariant}"),
+                result.DayCount,
+                0,
+                today.DayNumber - result.NextDate.DayNumber + 1,
+                string.Create(CultureInfo.InvariantCulture, $"Recomputed {result.DayCount} days ({result.RowCount} rows affected); {nextDay} follows from variant {result.NextVariant}."));
         }
 
-        rowCount += await recomputer.RecomputeAsync(today, today, cancellationToken).ConfigureAwait(false);
-        var dayCount = today.DayNumber - firstDay.DayNumber + 1;
-        LogCompleted(logger, firstDay, today, dayCount, rowCount);
+        LogCompleted(logger, firstDay, today, result.DayCount, result.RowCount);
         return JobStepResult.Completed(
-            dayCount,
+            result.DayCount,
             0,
-            string.Create(CultureInfo.InvariantCulture, $"Recomputed {dayCount} days ({rowCount} rows affected) of {firstDay:yyyy-MM-dd} to {todayText}."));
+            string.Create(CultureInfo.InvariantCulture, $"Recomputed {result.DayCount} days ({result.RowCount} rows affected) of {firstDay:yyyy-MM-dd} to {today:yyyy-MM-dd}."));
+    }
+
+    /// <summary>The next day and, after the separator, its next variant; a state without a variant starts at the first one.</summary>
+    private static (DateOnly Day, int FirstVariant) ReadState(string savedState)
+    {
+        var parts = savedState.Split(StateSeparator);
+        return (
+            DateOnly.ParseExact(parts[0], DayFormat, CultureInfo.InvariantCulture),
+            parts.Length > 1 ? int.Parse(parts[1], CultureInfo.InvariantCulture) : 1);
     }
 
     [LoggerMessage(
