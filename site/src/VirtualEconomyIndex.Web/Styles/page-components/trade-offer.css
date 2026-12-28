@@ -236,7 +236,7 @@
 
   .trade-offer__side.price-game__panel,
   .trade-offer__side + .trade-offer__side.price-game__panel {
-    padding: calc(84px + var(--header-room, 0px)) 56px var(--choices);
+    padding: 84px 56px var(--choices);
   }
 
   .trade-offer__items {
@@ -284,8 +284,28 @@
 
   .trade-offer__kind,
   .trade-offer__price {
+    max-width: 100%;
     height: 1.5rem;
+    overflow: hidden;
     line-height: 1.5rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Without the script the way on stands beside the outcome. */
+.trade-offer__choices a.price-game__button {
+  flex: none;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .trade-offer__choices:has(> a) .trade-offer__outcome {
+    padding-inline: 14px;
+    font-size: 1.25rem;
+  }
+
+  .trade-offer__choices:has(> a) small {
+    display: none;
   }
 }
 
@@ -297,7 +317,7 @@
 
   .trade-offer__side.price-game__panel,
   .trade-offer__side + .trade-offer__side.price-game__panel {
-    padding: calc(34px + var(--header-room, 0px)) 32px var(--choices);
+    padding: 34px 32px var(--choices);
   }
 
   .trade-offer__title {

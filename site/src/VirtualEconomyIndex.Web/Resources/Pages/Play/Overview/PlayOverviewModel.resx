@@ -8,18 +8,12 @@
   <data name="PageDescription" xml:space="preserve"><value>Do you know what game items are worth? Play Trade offer, Higher or lower, This or that and One price is a lie with real prices. New rounds every day, free, no account.</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="Name" xml:space="preserve"><value>Play</value></data>
-  <data name="Lead" xml:space="preserve"><value>Real items, real prices. New rounds every day.</value></data>
   <data name="TradeOfferName" xml:space="preserve"><value>Trade offer</value></data>
-  <data name="TradeOfferQuestion" xml:space="preserve"><value>Accept or decline?</value></data>
   <data name="HigherOrLowerName" xml:space="preserve"><value>Higher or lower</value></data>
-  <data name="HigherOrLowerQuestion" xml:space="preserve"><value>Which costs more?</value></data>
   <data name="ThisOrThatName" xml:space="preserve"><value>This or that</value></data>
-  <data name="ThisOrThatQuestion" xml:space="preserve"><value>Which sold more?</value></data>
   <data name="OnePriceIsALieName" xml:space="preserve"><value>One price is a lie</value></data>
-  <data name="OnePriceIsALieQuestion" xml:space="preserve"><value>Which one?</value></data>
   <data name="LiveExchangeName" xml:space="preserve"><value>Live Grand Exchange</value></data>
-  <data name="LiveExchangeQuestion" xml:space="preserve"><value>See what players sell</value></data>
   <data name="Play" xml:space="preserve"><value>Play</value></data>
   <data name="Watch" xml:space="preserve"><value>Watch</value></data>
-  <data name="Economies" xml:space="preserve"><value>Higher or lower in your game</value></data>
+  <data name="Economies" xml:space="preserve"><value>Pick your game</value></data>
 </root>

@@ -4,11 +4,11 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="Ask" xml:space="preserve"><value>Will it cost more tomorrow?</value></data>
-  <data name="More" xml:space="preserve"><value>Costs more</value></data>
-  <data name="Less" xml:space="preserve"><value>Costs less</value></data>
-  <data name="SaidMore" xml:space="preserve"><value>You said more</value></data>
-  <data name="SaidLess" xml:space="preserve"><value>You said less</value></data>
+  <data name="Ask" xml:space="preserve"><value>And tomorrow?</value></data>
+  <data name="More" xml:space="preserve"><value>Higher</value></data>
+  <data name="Less" xml:space="preserve"><value>Lower</value></data>
+  <data name="SaidMore" xml:space="preserve"><value>You said higher</value></data>
+  <data name="SaidLess" xml:space="preserve"><value>You said lower</value></data>
   <data name="Saved" xml:space="preserve"><value>Your guess and days are saved in this browser.</value></data>
   <data name="Blocked" xml:space="preserve"><value>Your browser does not let us save this.</value></data>
   <data name="AnswerToday" xml:space="preserve"><value>Answer today from {0}</value></data>
@@ -22,4 +22,16 @@
   <data name="Tally" xml:space="preserve"><value>{0} of {1} guesses right so far</value></data>
   <data name="PlayToday" xml:space="preserve"><value>Play today's round</value></data>
   <data name="PlayOther" xml:space="preserve"><value>Play {0}</value></data>
+  <data name="Sound" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="Points" xml:space="preserve">
+    <value>points</value>
+  </data>
+  <data name="Best" xml:space="preserve">
+    <value>Best {0}</value>
+  </data>
+  <data name="NewBest" xml:space="preserve">
+    <value>New best</value>
+  </data>
 </root>

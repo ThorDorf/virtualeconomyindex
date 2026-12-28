@@ -1,0 +1,3 @@
+@* The points of the round just played. game-feel.js fills it: only the browser saw how fast the answers came. *@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.TomorrowPrices> Text
+<div class="game-points" data-total hidden><b>0</b> <span>@Text["Points"]</span> <em data-record data-former="@Text["Best"]" data-new="@Text["NewBest"]" hidden></em></div>

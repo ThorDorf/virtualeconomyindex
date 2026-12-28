@@ -22,6 +22,7 @@ else
     <require-script name="price-game" />
     var outcome = progress.AnswerCount == 0 ? null : progress.Outcomes[^1] ? "right" : "wrong";
     <p class="visually-hidden" id="play-status" role="status"></p>
+    <partial name="~/Pages/Play/_GameHud.cshtml" />
     <section class="price-game" id="play" aria-labelledby="play-heading" data-new-round-hour="@Model.NewRoundHourUtc" data-outcome="@outcome" data-price="@(outcome is null ? null : Model.PriceOf(progress.KnownItem))">
         <div class="price-game__bar@(progress.IsFinished ? " price-game__bar--result" : null)">
             <h1 class="price-game__heading" id="play-heading">@text["BreadcrumbGame"]@if (Model.GameName is not null)
@@ -71,7 +72,9 @@ else
                     <div class="price-game__result" data-result="@progress.CorrectCount" data-daily="@Model.Daily?.Game" data-day="@Model.Daily?.Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" data-next="@Model.Daily?.NextRoundAtUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture)">
                         <div class="price-game__score">
                             <h2 tabindex="-1"><span data-score>@progress.CorrectCount</span> <small>@text["ScoreOf", progress.QuestionCount]</small></h2>
-                            <p>@Model.Verdict</p>
+                            <partial name="~/Pages/Play/_GameStars.cshtml" model="@(new VirtualEconomyIndex.Web.Pages.Play.GameStars(progress.CorrectCount, progress.QuestionCount))" />
+                            <p class="@(Model.FriendResult is null ? "visually-hidden" : null)">@Model.Verdict</p>
+                            <partial name="~/Pages/Play/_GamePoints.cshtml" />
                             <partial name="~/Pages/Play/TomorrowPrice/_DaysInARow.cshtml" />
                             <div class="price-game__actions">
                                 <a class="price-game__button" href="@Model.FreeGamePath" rel="nofollow">@text["PlayAgain"]</a>
