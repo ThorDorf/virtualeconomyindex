@@ -113,5 +113,5 @@
   <data name="BuyAt" xml:space="preserve"><value>Buy for {0} at {1}</value></data>
   <data name="BelowTypicalPrice" xml:space="preserve"><value>{0}% below the typical price</value><comment>{0} whole percent</comment></data>
   <data name="MarketplacesCount" xml:space="preserve"><value>{0} marketplaces, {0} prices</value></data>
-  <data name="Analytics" xml:space="preserve"><value>Analytics</value></data>
+  <data name="Analytics" xml:space="preserve"><value>Analyze</value></data>
 </root>

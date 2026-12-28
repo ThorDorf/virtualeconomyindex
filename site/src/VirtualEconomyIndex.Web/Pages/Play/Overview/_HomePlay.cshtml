@@ -1,0 +1,9 @@
+@* The games to play, on the home page. *@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Play.Overview.PlayTile>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Play.Overview.PlayOverviewModel> Text
+<require-style name="price-game" />
+<require-style name="play-overview" />
+<section class="play-overview" aria-labelledby="play-heading">
+  <h2 class="home-heading" id="play-heading">@Text["HomeHeading"]</h2>
+  <partial name="~/Pages/Play/Overview/_PlayTiles.cshtml" model="Model" />
+</section>
