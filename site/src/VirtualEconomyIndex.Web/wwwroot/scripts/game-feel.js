@@ -6,7 +6,7 @@
 const soundKey = "game-sound";
 const keptKey = "daily-game";
 const pointsPerAnswer = 100;
-const largestFactor = 5;
+const hottestRow = 5;
 const largestSpeedBonus = 50;
 const fuseTime = 6000;
 const isStill = matchMedia("(prefers-reduced-motion: reduce)");
@@ -140,14 +140,14 @@ const roll = (element, from, to, time = 450, write = say) => {
 const pop = (element) => !isStill.matches && element.animate([{ scale: 1 }, { scale: 1.35 }, { scale: 1 }], { duration: 260, easing: "ease-out" });
 const add = (isRight, bonus) => {
   inARow = isRight ? inARow + 1 : 0;
-  const gained = isRight ? pointsPerAnswer * Math.min(inARow, largestFactor) + bonus : 0;
+  const gained = isRight ? pointsPerAnswer * inARow + bonus : 0;
   points += gained;
   return gained;
 };
 const showRow = () => {
   row.textContent = "×" + inARow;
   row.hidden = inARow < 2;
-  game.dataset.row = Math.min(inARow, largestFactor);
+  game.dataset.row = Math.min(inARow, hottestRow);
 };
 const placeHud = () => {
   const bar = game.querySelector(".price-game__bar:not(.price-game__bar--result)");
@@ -177,7 +177,7 @@ addEventListener("game-answer", ({ detail: { isRight, at, tappedAt, purse } }) =
   navigator.vibrate?.(isRight ? 18 : [45, 40, 45]);
   if (isRight) {
     sounds.right(inARow);
-    burst(x, y, 26 + 14 * Math.min(inARow, largestFactor));
+    burst(x, y, 26 + 14 * Math.min(inARow, hottestRow));
     pop(row);
   } else {
     sounds.wrong();
