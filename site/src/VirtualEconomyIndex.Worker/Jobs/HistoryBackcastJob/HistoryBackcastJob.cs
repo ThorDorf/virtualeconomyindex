@@ -41,20 +41,23 @@ public sealed partial class HistoryBackcastJob(
         var dayCount = 0;
         var unconvertedCount = 0;
         var isComplete = false;
+        var lastVariantIdentifier = await store.ReadLastVariantAsync(cancellationToken);
         do
         {
+            var searchedUntil = (int)Math.Min((long)afterVariantIdentifier + settings.VariantsPerSearch, lastVariantIdentifier);
             var variants = await store.ReadChangedVariantsAsync(
-                sourceNames, afterVariantIdentifier, importedSinceUtc, today, settings.MaximumLevelFactor, settings.VariantsPerBatch, cancellationToken);
+                sourceNames, afterVariantIdentifier, searchedUntil, importedSinceUtc, today, settings.MaximumLevelFactor, settings.VariantsPerBatch, cancellationToken);
             if (variants.Count > 0)
             {
                 var result = await calculator.CalculateAsync(variants, recalculatesAll, cancellationToken);
                 variantCount += variants.Count;
                 dayCount += result.DayCount;
                 unconvertedCount += result.UnconvertedCount;
-                afterVariantIdentifier = variants[^1];
             }
 
-            isComplete = variants.Count < settings.VariantsPerBatch;
+            // A full batch may have left some of the range for the next one.
+            afterVariantIdentifier = variants.Count < settings.VariantsPerBatch ? Math.Max(afterVariantIdentifier, searchedUntil) : variants[^1];
+            isComplete = afterVariantIdentifier >= lastVariantIdentifier;
         }
         while (!isComplete && timeProvider.GetUtcNow().UtcDateTime < context.DeadlineUtc);
 

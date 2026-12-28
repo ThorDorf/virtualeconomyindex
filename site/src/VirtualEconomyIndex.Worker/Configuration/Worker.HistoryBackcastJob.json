@@ -27,6 +27,7 @@
     "MinimumPriceDays": 10,
     "MinimumShareOfDaysPercent": 50,
     "VariantsPerBatch": 20,
+    "VariantsPerSearch": 5000,
     "WriteBatchSize": 1000
   }
 }

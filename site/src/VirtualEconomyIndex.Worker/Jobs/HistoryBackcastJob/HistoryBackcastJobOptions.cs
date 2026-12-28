@@ -102,6 +102,10 @@ public sealed class HistoryBackcastJobOptions
     [Range(1, 1000)]
     public int VariantsPerBatch { get; set; }
 
+    /// <summary>The width of the range of variant identifiers in which one statement looks for changed variants.</summary>
+    [Range(1, 1_000_000)]
+    public int VariantsPerSearch { get; set; } = 5000;
+
     /// <summary>The most rows one multi-row upsert writes (decision TECH-3).</summary>
     [Range(1, 1000)]
     public int WriteBatchSize { get; set; }

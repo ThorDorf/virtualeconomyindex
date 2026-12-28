@@ -93,6 +93,7 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
     public async Task<IReadOnlyList<int>> ReadChangedVariantsAsync(
         IReadOnlyList<string> sourceNames,
         int afterVariantIdentifier,
+        int lastVariantIdentifier,
         DateTime? importedSinceUtc,
         DateOnly today,
         decimal maximumLevelFactor,
@@ -106,7 +107,7 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
             .Select(index => string.Create(CultureInfo.InvariantCulture, $"(SELECT daily.imported_at_utc FROM source_price_daily AS daily WHERE daily.variant_identifier = variant.identifier AND daily.source_name = @source{index} ORDER BY daily.price_date DESC LIMIT 1)"))
             .ToList();
         var hasSeries = string.Join(" OR ", newestImports.Select(newest => newest + " IS NOT NULL"));
-        var statement = new StringBuilder("SELECT variant.identifier FROM item_variants AS variant WHERE variant.identifier > @afterVariantIdentifier AND (")
+        var statement = new StringBuilder("SELECT variant.identifier FROM item_variants AS variant WHERE variant.identifier > @afterVariantIdentifier AND variant.identifier <= @lastVariantIdentifier AND (")
             .Append(hasSeries)
             .Append(')');
         if (importedSinceUtc is not null)
@@ -125,6 +126,7 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
             command =>
             {
                 command.Parameters.AddWithValue("@afterVariantIdentifier", afterVariantIdentifier);
+                command.Parameters.AddWithValue("@lastVariantIdentifier", lastVariantIdentifier);
                 command.Parameters.AddWithValue("@batchSize", batchSize);
                 AddList(command, "source", sourceNames);
                 if (importedSinceUtc is { } since)
@@ -138,6 +140,9 @@ public sealed class HistoryBackcastStore(MySqlDataSource dataSource) : IHistoryB
             reader => reader.GetInt32(0),
             cancellationToken).ConfigureAwait(false);
     }
+
+    public async Task<int> ReadLastVariantAsync(CancellationToken cancellationToken) =>
+        (await ReadAsync("SELECT COALESCE(MAX(identifier), 0) FROM item_variants", _ => { }, reader => reader.GetInt32(0), cancellationToken).ConfigureAwait(false))[0];
 
     public async Task DeleteOwnPricesBeforeAsync(IReadOnlyList<int>? variantIdentifiers, DateTime fromUtc, CancellationToken cancellationToken)
     {

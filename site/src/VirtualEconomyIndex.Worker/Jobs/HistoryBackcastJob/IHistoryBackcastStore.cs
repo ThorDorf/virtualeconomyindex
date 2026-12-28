@@ -7,15 +7,20 @@ public interface IHistoryBackcastStore
     /// The next variants, in identifier order, whose newest day from one of the sources was imported at or after
     /// <paramref name="importedSinceUtc"/>, or whose first own close is new or has become final since that day, or is more than
     /// <paramref name="maximumLevelFactor"/> times above or below the imported day before it; every variant with a series when it is null.
+    /// Only up to <paramref name="lastVariantIdentifier"/>: looking for changes among all variants takes longer than one statement may.
     /// </summary>
     Task<IReadOnlyList<int>> ReadChangedVariantsAsync(
         IReadOnlyList<string> sourceNames,
         int afterVariantIdentifier,
+        int lastVariantIdentifier,
         DateTime? importedSinceUtc,
         DateOnly today,
         decimal maximumLevelFactor,
         int batchSize,
         CancellationToken cancellationToken);
+
+    /// <summary>The highest variant identifier; 0 without variants.</summary>
+    Task<int> ReadLastVariantAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// Removes the hourly and daily reference prices of our own from before <paramref name="fromUtc"/>. The day of
