@@ -219,7 +219,8 @@ public sealed class GameHubModel(
                 category.Name,
                 GameHubPaths.Category(GameSlug, category.Path),
                 items.FirstOrDefault(item => item.ImageSourceUrl is not null && IsWithin(item.CategoryPath, category.Path))?.ImageSourceUrl
-                    ?? hub.Categories.FirstOrDefault(candidate => candidate.ImageSourceUrl is not null && IsWithin(candidate.Path, category.Path))?.ImageSourceUrl))
+                    ?? hub.Categories.FirstOrDefault(candidate => candidate.ImageSourceUrl is not null && IsWithin(candidate.Path, category.Path))?.ImageSourceUrl,
+                category.ItemCount))
             .ToList();
         if (options.Value.GamesWithCases.Contains(GameSlug, StringComparer.Ordinal))
         {

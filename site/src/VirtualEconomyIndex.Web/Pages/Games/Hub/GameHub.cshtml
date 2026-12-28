@@ -5,6 +5,8 @@
 @using VirtualEconomyIndex.Web.Pages.Games.Hub
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel> Text
+@using VirtualEconomyIndex.Web.Components.Formatting
+@inject IDisplayFormatter Format
 <require-style name="game-start" />
 <require-style name="tile-map" />
 <div class="game-find">
@@ -88,7 +90,26 @@ else
 {
   <section class="page-part" aria-labelledby="categories-heading">
     <h2 id="categories-heading">@Text["CategoriesHeading"]</h2>
-    <vc:picture-navigation label="@Text["CategoriesLabel"].Value" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
+    <nav aria-label="@Text["CategoriesLabel"]">
+      <ul class="game-types">
+        @foreach (var category in Model.Categories)
+        {
+          <li>
+            <a href="@category.Path">
+              @if (category.ImageKey is not null)
+              {
+                <item-image image-key="@category.ImageKey" alt="" size="128" />
+              }
+              <b>@category.Name</b>
+              @if (category.ItemCount is { } itemCount)
+              {
+                <small class="numeric">@Format.FormatCount(itemCount, CountContext.Table)</small>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
     @if (Model.MoreCategories.Count > 0)
     {
       <require-style name="letter-group" />
