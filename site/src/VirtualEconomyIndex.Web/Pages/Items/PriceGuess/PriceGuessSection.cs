@@ -17,8 +17,8 @@ public sealed class PriceGuessSection(TomorrowPrices prices) : IPageSection<Item
     public async ValueTask<object?> BuildModelAsync(ItemPageContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        return context.SelectedVariant is { } variant
-            && await prices.GetQuestionOfAsync(PriceGuessItem.Of(context.Item, variant), PriceGuessPaths.Of(context.Item.Game.Slug, context.Item.Item.Slug), cancellationToken) is { } question
+        return context.SelectedVariant is { ReferencePrice.Amount: var price } variant
+            && await prices.GetQuestionOfAsync(PriceGuessItem.Of(context.Item, variant, price), PriceGuessPaths.Of(context.Item.Game.Slug, context.Item.Item.Slug), cancellationToken) is { } question
             ? new PriceGuessModel(question, prices.Today, prices.NextRoundAtUtc)
             : null;
     }

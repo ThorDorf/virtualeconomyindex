@@ -128,7 +128,7 @@ const readAnswer = async (kept, day) => {
   const address = new URL(guess.path, location.origin);
   if (address.origin !== location.origin || !address.pathname.startsWith("/play/")) return null;
   const isNews = !guess.outcome;
-  address.search = new URLSearchParams({ handler: "Answer", round: guess.prices, item: guess.item, says: guess.says, first: isNews });
+  address.search = new URLSearchParams({ handler: "Answer", round: guess.prices, item: guess.item, says: guess.says, price: guess.price ?? 0, first: isNews });
   const response = await fetch(address, { headers: { "X-Question-Shown": "1" } });
   const page = response.status === 200 && new DOMParser().parseFromString(await response.text(), "text/html");
   const answer = page && page.querySelector("[data-outcome]");
