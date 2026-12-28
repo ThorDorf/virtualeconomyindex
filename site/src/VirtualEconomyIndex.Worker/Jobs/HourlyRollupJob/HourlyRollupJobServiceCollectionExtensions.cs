@@ -21,6 +21,11 @@ public static class HourlyRollupJobServiceCollectionExtensions
             .Bind(configuration.GetSection(HourlyRollupJobOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        services
+            .AddOptions<HourlyRollupOptions>()
+            .Bind(configuration.GetSection(HourlyRollupOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddHourlyRollupWriter();
         services.AddScoped<HourlyRollupRecomputer>();
         services.AddBackgroundJob<HourlyRollupJob>();

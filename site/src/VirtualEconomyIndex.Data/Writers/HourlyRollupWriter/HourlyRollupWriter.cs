@@ -1,4 +1,5 @@
 #pragma warning disable IDE0130 // The namespace is the project name plus the area folder (DAT conventions, rule 1).
+using System.Globalization;
 using Microsoft.Extensions.Logging;
 using MySqlConnector;
 
@@ -22,6 +23,7 @@ internal sealed partial class HourlyRollupWriter(
     /// each (variant, marketplace, hour): the open is the first priced observation (unpriced rows sort last), the close
     /// price and quantity are those of the last observation, so a delisting closes with a null price. The final
     /// <c>SELECT</c> keeps one row per series and hour and has no <c>GROUP BY</c>, so the update clause may name its columns.
+    /// The index on the time also holds the variant, so a range of variants reads only its own rows of the hour.
     /// </summary>
     private const string RollUpStatement = """
         INSERT INTO price_rollups_hourly
@@ -34,8 +36,9 @@ internal sealed partial class HourlyRollupWriter(
                 observed_at_utc,
                 price,
                 quantity
-            FROM price_observations
+            FROM price_observations FORCE INDEX (ix_price_observations_observed_at_utc)
             WHERE observed_at_utc >= @fromHourUtc AND observed_at_utc < @toHourExclusiveUtc
+                AND variant_identifier BETWEEN @firstVariant AND @lastVariant
         ),
         ranked_observations AS (
             SELECT
@@ -87,13 +90,22 @@ internal sealed partial class HourlyRollupWriter(
         FROM reference_prices AS current_price
         WHERE current_price.price_changed_at_utc >= @fromHourUtc
             AND current_price.price_changed_at_utc < @toHourExclusiveUtc
+            AND current_price.variant_identifier BETWEEN @firstVariant AND @lastVariant
         ON DUPLICATE KEY UPDATE
             price = current_price.price,
             marketplace_count = current_price.marketplace_count,
             total_quantity = current_price.total_quantity
         """;
 
-    public async Task<int> RollUpAsync(DateTime fromHourUtc, DateTime toHourExclusiveUtc, CancellationToken cancellationToken)
+    public async Task<int> ReadLastVariantAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COALESCE(MAX(identifier), 0) FROM item_variants";
+        return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture);
+    }
+
+    public async Task<int> RollUpAsync(DateTime fromHourUtc, DateTime toHourExclusiveUtc, int firstVariant, int lastVariant, CancellationToken cancellationToken)
     {
         RequireWholeHour(fromHourUtc, nameof(fromHourUtc));
         RequireWholeHour(toHourExclusiveUtc, nameof(toHourExclusiveUtc));
@@ -113,6 +125,8 @@ internal sealed partial class HourlyRollupWriter(
             command.CommandText = RollUpStatement;
             command.Parameters.AddWithValue("@fromHourUtc", fromHourUtc);
             command.Parameters.AddWithValue("@toHourExclusiveUtc", toHourExclusiveUtc);
+            command.Parameters.AddWithValue("@firstVariant", firstVariant);
+            command.Parameters.AddWithValue("@lastVariant", lastVariant);
             command.Parameters.AddWithValue("@observationCountMaximum", ObservationCountMaximum);
             affectedRows = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         }
@@ -122,7 +136,7 @@ internal sealed partial class HourlyRollupWriter(
         return affectedRows;
     }
 
-    public async Task<int> SnapshotReferencePricesAsync(DateTime fromHourUtc, DateTime toHourExclusiveUtc, CancellationToken cancellationToken)
+    public async Task<int> SnapshotReferencePricesAsync(DateTime fromHourUtc, DateTime toHourExclusiveUtc, int firstVariant, int lastVariant, CancellationToken cancellationToken)
     {
         RequireWholeHour(fromHourUtc, nameof(fromHourUtc));
         RequireWholeHour(toHourExclusiveUtc, nameof(toHourExclusiveUtc));
@@ -135,6 +149,8 @@ internal sealed partial class HourlyRollupWriter(
             command.CommandText = SnapshotStatement;
             command.Parameters.AddWithValue("@fromHourUtc", fromHourUtc);
             command.Parameters.AddWithValue("@toHourExclusiveUtc", toHourExclusiveUtc);
+            command.Parameters.AddWithValue("@firstVariant", firstVariant);
+            command.Parameters.AddWithValue("@lastVariant", lastVariant);
             affectedRows = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         }
 

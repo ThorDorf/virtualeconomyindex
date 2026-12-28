@@ -1,15 +1,17 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Writers;
 
 namespace VirtualEconomyIndex.Worker.Jobs.HourlyRollupJob;
 
 /// <summary>
-/// Recomputes the hourly rollups of a range of hour buckets by calling <see cref="IHourlyRollupWriter"/> once per bucket
-/// (architecture section 4.2, <c>HourlyRollupJob</c>). It is used by the job and by the replay command (ING-047), and
+/// Recomputes the hourly rollups of a range of hour buckets by calling <see cref="IHourlyRollupWriter"/> for each range of variants
+/// of a bucket (architecture section 4.2, <c>HourlyRollupJob</c>). It is used by the job and by the replay command (ING-047), and
 /// never touches <c>reference_price_hourly</c>: past buckets of that table cannot be rebuilt.
 /// </summary>
 public sealed partial class HourlyRollupRecomputer(
     IHourlyRollupWriter hourlyRollupWriter,
+    IOptions<HourlyRollupOptions> options,
     TimeProvider timeProvider,
     ILogger<HourlyRollupRecomputer> logger)
 {
@@ -20,17 +22,19 @@ public sealed partial class HourlyRollupRecomputer(
     /// <returns>The sum of the row counts MySQL reported for the buckets.</returns>
     public async Task<int> RecomputeAsync(DateTime fromHourUtc, DateTime toHourUtc, CancellationToken cancellationToken)
     {
-        var result = await RecomputeUntilAsync(fromHourUtc, toHourUtc, null, cancellationToken).ConfigureAwait(false);
+        var result = await RecomputeUntilAsync(fromHourUtc, toHourUtc, 1, null, cancellationToken).ConfigureAwait(false);
         return result.RowCount;
     }
 
     /// <summary>
-    /// Like <see cref="RecomputeAsync"/>, but stops before the next bucket once <paramref name="deadlineUtc"/> has passed.
-    /// At least one bucket is recomputed per call, so repeated calls always make progress.
+    /// Like <see cref="RecomputeAsync"/>, but stops before the next range of variants once <paramref name="deadlineUtc"/> has passed.
+    /// At least one range is recomputed per call, so repeated calls always make progress. The first bucket starts at
+    /// <paramref name="firstVariant"/>, the others at the first variant.
     /// </summary>
     public async Task<HourlyRollupRecomputeResult> RecomputeUntilAsync(
         DateTime fromHourUtc,
         DateTime toHourUtc,
+        int firstVariant,
         DateTime? deadlineUtc,
         CancellationToken cancellationToken)
     {
@@ -40,21 +44,33 @@ public sealed partial class HourlyRollupRecomputer(
         var bucketCount = 0;
         var rowCount = 0;
         var hour = fromHourUtc;
+        var variant = firstVariant;
+        var variantsPerStatement = options.Value.VariantsPerStatement;
+        var lastVariant = await hourlyRollupWriter.ReadLastVariantAsync(cancellationToken).ConfigureAwait(false);
+        var isFirstRange = true;
         while (hour <= toHourUtc)
         {
-            if (bucketCount > 0 && deadlineUtc is { } deadline && timeProvider.GetUtcNow().UtcDateTime >= deadline)
+            if (!isFirstRange && deadlineUtc is { } deadline && timeProvider.GetUtcNow().UtcDateTime >= deadline)
             {
                 break;
             }
 
-            rowCount += await hourlyRollupWriter.RollUpAsync(hour, hour.AddHours(1), cancellationToken).ConfigureAwait(false);
-            bucketCount++;
-            hour = hour.AddHours(1);
+            rowCount += await hourlyRollupWriter
+                .RollUpAsync(hour, hour.AddHours(1), variant, variant + variantsPerStatement - 1, cancellationToken)
+                .ConfigureAwait(false);
+            isFirstRange = false;
+            variant += variantsPerStatement;
+            if (variant > lastVariant)
+            {
+                bucketCount++;
+                hour = hour.AddHours(1);
+                variant = 1;
+            }
         }
 
         var isComplete = hour > toHourUtc;
         LogRecomputed(logger, fromHourUtc, toHourUtc, bucketCount, rowCount, isComplete);
-        return new HourlyRollupRecomputeResult(bucketCount, rowCount, hour, isComplete);
+        return new HourlyRollupRecomputeResult(bucketCount, rowCount, hour, variant, isComplete);
     }
 
     private static void RequireWholeHour(DateTime value, string parameterName)

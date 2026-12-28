@@ -4,5 +4,8 @@
       "Enabled": true,
       "IntervalSeconds": 600
     }
+  },
+  "HourlyRollup": {
+    "VariantsPerStatement": 5000
   }
 }

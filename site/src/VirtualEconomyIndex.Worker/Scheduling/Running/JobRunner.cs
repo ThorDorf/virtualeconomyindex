@@ -281,7 +281,7 @@ public sealed partial class JobRunner(
                 : exception;
         }
 
-        activity.StepFinished();
+        activity.StepFinished(jobName, hasFailed: result is null);
         var stepFinishedAtUtc = UtcNow();
         var duration = stepFinishedAtUtc - stepStartedAtUtc;
         if (result is not null)

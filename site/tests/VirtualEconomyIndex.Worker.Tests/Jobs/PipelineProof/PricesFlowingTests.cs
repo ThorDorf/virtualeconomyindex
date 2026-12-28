@@ -277,6 +277,7 @@ public sealed class PricesFlowingTests : IClassFixture<PricesFlowingTests.ResetO
         var values = new Dictionary<string, string?>
         {
             ["ConnectionStrings:VirtualEconomyIndex"] = fixture.ConnectionString,
+            ["HourlyRollup:VariantsPerStatement"] = "7", // The hours are stored in several ranges, none of which may be left out.
         };
         foreach (var name in ConnectorNames)
         {
