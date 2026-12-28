@@ -95,7 +95,7 @@ public sealed class FamousInventoryModel(
     /// <summary>Whole dollars: a sum of estimates has no cents.</summary>
     public static string Whole(decimal amount) => amount.ToString("$#,##0", CultureInfo.InvariantCulture);
 
-    public static string Signed(decimal amount) => (amount < 0m ? "\u2212" : "+") + Whole(Math.Abs(amount));
+    public static string WithSign(decimal amount) => (amount < 0m ? "\u2212" : "+") + Whole(Math.Abs(amount));
 
     /// <summary>
     /// The items of today at the prices of each day. An item without a price on the first day, such as a ruby, counts with its price of now

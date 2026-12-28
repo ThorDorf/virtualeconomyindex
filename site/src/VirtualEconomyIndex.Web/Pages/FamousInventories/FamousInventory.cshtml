@@ -15,7 +15,7 @@
             <p class="famous-person__value"><strong class="price-display__value numeric">@FamousInventoryModel.Whole(inventory.Value)</strong></p>
             @if (inventory.DayChange is { } change)
             {
-                <p class="famous-person__change numeric" data-direction="@(change < 0m ? "loss" : "gain")">@FamousInventoryModel.Signed(change) <small>@text["InADay"]</small></p>
+                <p class="famous-person__change numeric" data-direction="@(change < 0m ? "loss" : "gain")">@FamousInventoryModel.WithSign(change) <small>@text["InADay"]</small></p>
             }
             <p class="famous-person__place">@text["Kind." + inventory.Person.Kind], @text["Place", Model.Place, Model.PeopleCount]</p>
         </div>
@@ -40,7 +40,7 @@
                 <li>
                     <item-image image-key="@item.ImageKey" alt="" size="128" />
                     <span>@if (item.PagePath is null){<b>@item.Title</b>}else{<a href="@item.PagePath">@item.Title</a>}<small>@item.Kind@(item.Quantity > 1 ? $", {item.Quantity}×" : null)</small></span>
-                    <strong class="numeric" data-direction="@(item.DayChange < 0m ? "loss" : "gain")">@FamousInventoryModel.Signed(item.DayChange)</strong>
+                    <strong class="numeric" data-direction="@(item.DayChange < 0m ? "loss" : "gain")">@FamousInventoryModel.WithSign(item.DayChange)</strong>
                 </li>
             }
         </ul>

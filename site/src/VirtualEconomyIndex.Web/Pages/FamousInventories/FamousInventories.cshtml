@@ -14,7 +14,7 @@
                 <item-image image-key="@best.ImageKey" alt="" size="512" priority="true" />
                 <span>@text[label]</span>
                 <b>@inventory.Person.Name</b>
-                <strong class="numeric" data-direction="@(!isChange ? null : inventory.DayChange < 0m ? "loss" : "gain")">@(isChange ? FamousInventoryModel.Signed(inventory.DayChange!.Value) : FamousInventoryModel.Whole(inventory.Value))</strong>
+                <strong class="numeric" data-direction="@(!isChange ? null : inventory.DayChange < 0m ? "loss" : "gain")">@(isChange ? FamousInventoryModel.WithSign(inventory.DayChange!.Value) : FamousInventoryModel.Whole(inventory.Value))</strong>
             </a>
         }
     </div>

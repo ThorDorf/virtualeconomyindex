@@ -8,6 +8,6 @@
     <strong class="numeric">@FamousInventoryModel.Whole(Model.Value)</strong>
     @if (Model.DayChange is { } change && Math.Abs(change) >= 1m)
     {
-        <small class="numeric" data-direction="@(change < 0m ? "loss" : "gain")">@FamousInventoryModel.Signed(change)</small>
+        <small class="numeric" data-direction="@(change < 0m ? "loss" : "gain")">@FamousInventoryModel.WithSign(change)</small>
     }
 </a>
