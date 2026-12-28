@@ -112,7 +112,8 @@
 }
 
 .item-next__more .choice-control__link {
-  background: color-mix(in oklch, var(--color-ink) 9%, transparent);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
   color: var(--color-ink);
 }
 

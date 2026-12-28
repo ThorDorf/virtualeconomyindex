@@ -4,7 +4,7 @@
 [data-item-tint] {
   --color-tint-stage: var(--color-canvas);
   --color-tint-quiet: var(--color-surface);
-  --color-tint-ground: var(--color-overlay);
+  --color-tint-ground: var(--color-raised);
 }
 
 [data-theme] [data-item-tint="none"] {
@@ -50,9 +50,9 @@
 
 /* The night sky of the route map, the same in both themes. Text on it is white (data-colour-ink="light"). */
 [data-theme] {
-  --color-night: #070a14;
-  --color-night-light: #16233f;
-  --color-night-behind-text: #0d1528;
+  --color-night: #07080a;
+  --color-night-light: #1f2229;
+  --color-night-behind-text: #15171c;
   --color-night-ink: #b9c4dc;
   --color-night-lane: #7f93bd;
   --color-night-glow: #9db4ea;
