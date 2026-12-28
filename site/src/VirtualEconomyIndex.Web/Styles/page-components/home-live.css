@@ -66,6 +66,7 @@
 }
 
 .home-live__more a {
+  text-decoration: underline;
   color: var(--color-ink);
   font-weight: 600;
   text-underline-offset: 0.25em;

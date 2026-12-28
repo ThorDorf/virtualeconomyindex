@@ -61,6 +61,7 @@
 }
 
 .home-round__answer a {
+  text-decoration: underline;
   margin-inline-start: calc(var(--spacing) * 2);
   color: var(--color-ink);
   font-weight: 600;
