@@ -89,7 +89,7 @@ if (template) {
     setTimeout(function offer() {
       if (card) return;
       // On a phone both questions stand at the foot of the window: first the cookies, then this one.
-      if (innerWidth < 800 && document.querySelector(".consent-banner:not([hidden])")) { setTimeout(offer, 900); return; }
+      if (innerWidth < 1024 && document.querySelector(".consent-banner:not([hidden])")) { setTimeout(offer, 900); return; }
       write(localStorage, offerKey, Number(asked) + 1);
       show(template.content.cloneNode(true).querySelector(".guide--offer"));
     }, location.pathname === "/" && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 3200 : 900);

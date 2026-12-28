@@ -151,10 +151,10 @@
   :is(.item-next .item-grid, .item-page .editorial-tiles) {
     display: flex;
     gap: calc(var(--spacing) * 3);
-    margin-inline: calc(var(--spacing) * -5);
-    padding-inline: calc(var(--spacing) * 5);
+    margin-inline: calc(var(--page-gutter) * -1);
+    padding-inline: var(--page-gutter);
     overflow-x: auto;
-    scroll-padding-inline: calc(var(--spacing) * 5);
+    scroll-padding-inline: var(--page-gutter);
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }

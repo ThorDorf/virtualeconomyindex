@@ -111,8 +111,13 @@ body:has(.site-header details[open]) .guide--offer {
 
 @media (width >= 50rem) {
   .guide--offer {
-    inset: calc(var(--header-height) + var(--tape-height, 0px) + 16px) 24px auto auto;
+    inset: auto 24px calc(16px + var(--foot-inset, 0px)) auto;
     padding: 12px 12px 12px 26px;
+  }
+
+  /* Above the line with the cookie choice. */
+  body:has(.consent-banner:not([hidden])) .guide--offer {
+    bottom: calc(84px + var(--foot-inset, 0px));
   }
 
   .guide--offer strong {

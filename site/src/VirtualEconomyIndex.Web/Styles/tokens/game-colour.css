@@ -56,6 +56,7 @@ body:not([data-game-colour=""]) :is(.site-header, .foot-bar) {
   --color-on-action: #15181c;
   --color-gain: #fff;
   --color-loss: #fff;
+  --color-neutral: #fff;
 
   background: var(--color-canvas);
   color: var(--color-ink);
