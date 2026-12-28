@@ -6,7 +6,7 @@
 @{
     var name = HigherOrLowerItemName.Of(Model.Question.Item);
     var isLong = Math.Max(Model.NextPriceText.Length, Model.Question.PriceText.Length) > HigherOrLowerModel.LongPriceLength;
-    var day = Format.FormatAxisDate(new DateTimeOffset(Model.Question.PriceDate.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
+    var day = Format.FormatAxisDate(new DateTimeOffset(Model.Question.PriceSeenOn.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
 }
 <section class="price-game__panel price-game__reveal" data-outcome="@Model.Outcome" data-next-price="@Model.NextPriceText" data-item-page="@(Model.Question.PagePath.StartsWith("/play/price-guess/", StringComparison.Ordinal) ? Model.Question.Item.ItemPagePath : null)" data-item-tint="@Model.Question.Hue" tabindex="-1">
     <h2 class="price-game__ask"><span>@Text[Model.SaidMore ? "SaidMore" : "SaidLess"]</span> <span class="price-game__verdict">@if (Model.IsRight is { } isRight)

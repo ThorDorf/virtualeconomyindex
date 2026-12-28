@@ -104,7 +104,7 @@ public sealed class TomorrowPrices(
         ArgumentNullException.ThrowIfNull(item);
         return IsKnownDay(priceDate)
             && await closesQuery.GetAsync([item.VariantIdentifier], priceDate, priceDate, cancellationToken) is { Count: 1 } closes
-            ? await AnswerAsync(CreateQuestion(answerPath, item.ClosePrice > 0m ? item : item with { ClosePrice = closes[0].Price }, priceDate), saidMore, cancellationToken)
+            ? await AnswerAsync(item.ClosePrice > 0m ? CreateQuestion(answerPath, item, priceDate) with { PriceSeenOn = priceDate.AddDays(1) } : CreateQuestion(answerPath, item with { ClosePrice = closes[0].Price }, priceDate), saidMore, cancellationToken)
             : null;
     }
 
