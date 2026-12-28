@@ -24,7 +24,7 @@
   color: var(--color-ink);
 }
 
-body[data-game-colour] .site-header {
+body:not([data-game-colour=""]) .site-header {
   border-color: transparent;
 }
 

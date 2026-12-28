@@ -25,7 +25,7 @@
   --color-on-game: #fff;
 }
 
-body[data-game-colour] {
+body:not([data-game-colour=""]) {
   --color-canvas: color-mix(in oklab, var(--game) var(--game-canvas-share), var(--game-base));
   --color-surface: color-mix(in oklab, var(--game) var(--game-surface-share), var(--game-base));
   --color-raised: color-mix(in oklab, var(--game) var(--game-tile-share), var(--game-base));
@@ -34,7 +34,7 @@ body[data-game-colour] {
 }
 
 [data-ground="game"],
-body[data-game-colour] :is(.site-header, .foot-bar) {
+body:not([data-game-colour=""]) :is(.site-header, .foot-bar) {
   color-scheme: dark;
   --color-canvas: var(--game);
   --color-surface: rgb(0 0 0 / 0.18);
@@ -58,6 +58,6 @@ body[data-game-colour] :is(.site-header, .foot-bar) {
   color: var(--color-ink);
 }
 
-body[data-game-colour] :is(.site-header, .foot-bar) {
+body:not([data-game-colour=""]) :is(.site-header, .foot-bar) {
   --color-canvas: color-mix(in oklab, var(--game) 82%, #000);
 }
