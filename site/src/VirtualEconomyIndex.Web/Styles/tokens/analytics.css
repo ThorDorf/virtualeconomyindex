@@ -1,0 +1,31 @@
+/*
+  The page with every chart of an item is dark in both themes, so that green, red and yellow stand out and a picture of it looks the same
+  wherever it is passed on. The whole page reads the usual names; the ground holds a little of the colour of the game.
+*/
+body:not([data-game-colour=""]):has(.analytics) {
+  color-scheme: dark;
+  --color-canvas: color-mix(in oklab, var(--game) 11%, #111417);
+  --color-surface: color-mix(in oklab, var(--game) 17%, #181c20);
+  --color-raised: color-mix(in oklab, var(--game) 24%, #1e2226);
+  --color-overlay: color-mix(in oklab, var(--game) 26%, #2e343a);
+  --color-border: rgb(255 255 255 / 0.17);
+  --color-border-strong: rgb(255 255 255 / 0.5);
+  --color-ink: #fff;
+  --color-ink-secondary: rgb(255 255 255 / 0.78);
+  --color-ink-muted: rgb(255 255 255 / 0.7);
+  --color-accent: #fff;
+  --color-accent-hover: #fff;
+  --color-action: #fff;
+  --color-on-action: #15181c;
+  --color-focus: #fff;
+}
+
+.analytics {
+  --color-gain: #5fe08c;
+  --color-loss: #ff8a7d;
+  --color-lit: #ffd23f;
+  --color-still: color-mix(in oklab, var(--game) 18%, #343a40);
+  /* Under pictures: light enough for black weapons, dark enough for white pets. */
+  --color-tile: color-mix(in oklab, var(--game) 32%, #59636d);
+  --color-quiet-bar: rgb(255 255 255 / 0.4);
+}

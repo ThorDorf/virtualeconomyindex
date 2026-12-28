@@ -15,7 +15,6 @@
   font-size: clamp(3.5rem, 12vw, 6rem);
   line-height: 1;
   font-weight: 650;
-  letter-spacing: -0.045em;
 }
 
 .expected-value__amount,

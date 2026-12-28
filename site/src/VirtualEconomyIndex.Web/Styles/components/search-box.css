@@ -90,7 +90,6 @@
     border-radius: 0;
     font-size: clamp(1.4375rem, 2.2vw, 1.875rem);
     font-weight: 600;
-    letter-spacing: -0.03em;
     outline: 0;
   }
 

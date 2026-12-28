@@ -13,7 +13,6 @@
   font-size: clamp(1.875rem, 3.6vw, 3.25rem);
   font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.04em;
 }
 
 .other-games ul {
@@ -54,7 +53,7 @@
 .other-games a:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
-  border-radius: 8px;
+  border-radius: var(--radius-large);
 }
 
 @media (width >= 50rem) {

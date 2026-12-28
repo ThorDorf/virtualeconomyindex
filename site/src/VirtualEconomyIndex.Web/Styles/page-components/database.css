@@ -22,7 +22,6 @@
   font-size: clamp(2.375rem, 4.6vw, 4.25rem);
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.05em;
 }
 
 .database h1 small {
@@ -38,13 +37,13 @@
 .database .search-box {
   height: 56px;
   border-color: rgb(255 255 255 / 0.14);
-  border-radius: 28px;
+  border-radius: var(--radius-large);
   background: rgb(255 255 255 / 0.14);
 }
 
 .database .search-box input[type="search"] {
   padding-inline: 22px 56px;
-  border-radius: 28px;
+  border-radius: var(--radius-large);
   font-size: 1.0625rem;
 }
 
@@ -93,7 +92,7 @@
 .database__filter > summary {
   width: max-content;
   padding-inline: 24px;
-  border-radius: 24px;
+  border-radius: var(--radius-large);
   background: var(--color-raised);
 }
 

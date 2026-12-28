@@ -14,7 +14,6 @@
   margin: 0;
   font-size: var(--text-heading-1);
   line-height: 1.1;
-  letter-spacing: -0.035em;
 }
 
 .owner-navigation,
@@ -62,7 +61,6 @@
   display: block;
   font-size: clamp(6rem, 16vw, 11rem);
   line-height: 1.1;
-  letter-spacing: -0.05em;
 }
 
 .owner-days {
@@ -132,7 +130,6 @@
 .owner-page h2 {
   margin: 0 0 calc(var(--spacing) * 4);
   font-size: var(--text-heading-2);
-  letter-spacing: -0.025em;
 }
 
 .owner-lines {
@@ -209,7 +206,6 @@
   font-size: var(--text-heading-1);
   line-height: 1.2;
   font-weight: 650;
-  letter-spacing: -0.035em;
 }
 
 .owner-page__quiet {

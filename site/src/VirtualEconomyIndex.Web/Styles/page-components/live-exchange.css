@@ -67,7 +67,6 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   font-size: clamp(1.0625rem, 1.7vw, 1.5rem);
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.03em;
 }
 
 .live-exchange__sound {
@@ -77,14 +76,13 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   min-height: 48px;
   padding-inline: 22px;
   border: 0;
-  border-radius: 99px;
+  border-radius: var(--radius-large);
   background: #fff;
   box-shadow: 0 4px 0 #d8c9a3, 0 12px 24px rgb(0 0 0 / 0.3);
   color: #111318;
   font: inherit;
   font-size: 1.0625rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
   cursor: pointer;
   transition: translate 120ms, box-shadow 120ms;
 }
@@ -171,7 +169,6 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   font-size: 1.25em;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
 }
 
 .live-exchange__field small {
@@ -195,7 +192,6 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
 }
 
 /* The script lets the sales pass by. */
@@ -311,7 +307,7 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   align-items: center;
   gap: 8px 24px;
   padding: 24px;
-  border-radius: 28px;
+  border-radius: var(--radius-large);
   background: var(--live-ground);
   color: #fff;
   text-decoration: none;
@@ -329,13 +325,12 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   font-size: clamp(1.5rem, 5.6vw, 3.25rem);
   font-weight: 800;
   line-height: 1.1;
-  letter-spacing: -0.04em;
 }
 
 .live-band__action {
   justify-self: start;
   padding: 12px 24px;
-  border-radius: 99px;
+  border-radius: var(--radius-large);
   background: #fff;
   color: #111318;
   font-weight: 700;

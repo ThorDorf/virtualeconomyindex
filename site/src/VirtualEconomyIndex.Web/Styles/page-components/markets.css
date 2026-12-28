@@ -53,7 +53,6 @@
 .price-gaps strong {
   color: var(--color-gain);
   font-size: 1.1875rem;
-  letter-spacing: -0.03em;
   text-align: end;
 }
 
@@ -73,7 +72,6 @@
   font-size: min(11.6vw, 3rem);
   font-weight: 700;
   line-height: 0.98;
-  letter-spacing: -0.055em;
 }
 
 .markets__trade {
@@ -98,7 +96,6 @@
 .markets__trade strong {
   font-size: clamp(1.625rem, 3vw, 2.625rem);
   line-height: 1.1;
-  letter-spacing: -0.04em;
 }
 
 .markets__trade .markets__left {
@@ -123,7 +120,7 @@
   place-items: center;
   min-height: 52px;
   padding-inline: 26px;
-  border-radius: 26px;
+  border-radius: var(--radius-large);
   background: #fff;
   color: #111;
   font-weight: 600;
@@ -168,7 +165,6 @@
   font-size: clamp(1.875rem, 3.6vw, 3.25rem);
   font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.04em;
 }
 
 .markets__note {

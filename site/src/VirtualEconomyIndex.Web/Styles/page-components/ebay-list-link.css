@@ -18,7 +18,7 @@
   width: 100%;
   min-height: 52px;
   padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 6);
-  border-radius: 26px;
+  border-radius: var(--radius-large);
   background: var(--color-ink);
   color: var(--color-canvas);
   font-size: 1.0625rem;

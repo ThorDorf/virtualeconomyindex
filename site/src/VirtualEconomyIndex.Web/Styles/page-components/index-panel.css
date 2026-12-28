@@ -12,7 +12,6 @@
   font-size: 1.5rem;
   line-height: 1.15;
   font-weight: 650;
-  letter-spacing: -0.025em;
 }
 
 .index-list {
@@ -90,7 +89,7 @@
   max-width: none;
   height: auto;
   aspect-ratio: 3 / 2;
-  border-radius: 10px;
+  border-radius: var(--radius-large);
   object-fit: cover;
 }
 
@@ -146,7 +145,6 @@
   font-size: 1.375rem;
   line-height: 1.2;
   font-weight: 650;
-  letter-spacing: -0.025em;
 }
 
 .index-panel__game {
@@ -162,7 +160,6 @@
   font-size: 2.75rem;
   line-height: 1.05;
   font-weight: 700;
-  letter-spacing: -0.045em;
 }
 
 .index-panel__level {

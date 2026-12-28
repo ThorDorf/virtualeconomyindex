@@ -36,20 +36,19 @@
   color: var(--color-ink-secondary);
   font-size: 1.0625rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
 .game-start .search-box {
   height: 56px;
   margin-block-start: 18px;
   border-color: rgb(255 255 255 / 0.14);
-  border-radius: 28px;
+  border-radius: var(--radius-large);
   background: rgb(255 255 255 / 0.14);
 }
 
 .game-start .search-box input[type="search"] {
   padding-inline: 22px 56px;
-  border-radius: 28px;
+  border-radius: var(--radius-large);
   font-size: 1.0625rem;
 }
 
@@ -91,7 +90,6 @@
   font-size: clamp(1.875rem, 3.6vw, 3.25rem);
   font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 
@@ -117,7 +115,7 @@
   place-items: center;
   min-height: 52px;
   padding-inline: 26px;
-  border-radius: 26px;
+  border-radius: var(--radius-large);
   background: var(--color-ink);
   color: var(--color-canvas);
   font-weight: 600;
@@ -179,7 +177,6 @@
 .game-start__shelf strong {
   font-size: min(1.4375rem, 5.2vw);
   font-weight: 700;
-  letter-spacing: -0.03em;
 }
 
 .game-start__shelf strong[data-long] {
@@ -219,7 +216,7 @@
   height: 100%;
   box-sizing: border-box;
   padding: 22px;
-  border-radius: 28px;
+  border-radius: var(--radius-large);
   background:
     radial-gradient(ellipse 70% 62% at 50% 34%, oklch(0.66 0.14 var(--light-hue)), transparent),
     oklch(0.4 0.115 var(--light-hue));
@@ -232,7 +229,6 @@
   font-size: 1.875rem;
   font-weight: 700;
   line-height: 1.05;
-  letter-spacing: -0.04em;
 }
 
 .game-start__things {
@@ -318,7 +314,6 @@
   font-size: 1.25rem;
   line-height: 1.1;
   text-wrap: balance;
-  letter-spacing: -0.03em;
 }
 
 .game-start__pages a:not(:has(.item-image)) {

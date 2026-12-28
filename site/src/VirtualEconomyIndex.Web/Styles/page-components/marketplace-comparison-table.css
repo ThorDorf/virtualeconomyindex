@@ -117,7 +117,6 @@
 .marketplace-comparison-table .data-table tbody tr:first-child :is(.marketplace-comparison-table__marketplace, td:nth-child(2) .price-display) {
   font-size: var(--text-heading-2);
   line-height: 1.15;
-  letter-spacing: -0.02em;
   font-weight: 600;
 }
 

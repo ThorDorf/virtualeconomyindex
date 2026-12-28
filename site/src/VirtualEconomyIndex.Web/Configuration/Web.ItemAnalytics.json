@@ -1,0 +1,33 @@
+{
+  "ItemAnalytics": {
+    "MaximumDays": 365,
+    "UnreadDays": [ "2026-12-23", "2026-12-25", "2026-12-26", "2026-12-27" ],
+    "StillPercent": 1,
+    "SmallestStoryPercent": 6,
+    "RecordFewestDays": 45,
+    "FewestWeeksInARow": 5,
+    "JumpPercent": 12,
+    "RoundTripPercent": 18,
+    "FewestDaysForPatterns": 45,
+    "FewestDaysForWeekdays": 150,
+    "WeekdayAgreement": 0.66,
+    "WeekdayFewestPercent": 0.4,
+    "StillShareLimit": 0.6,
+    "MostMarkets": 8,
+    "MostVersions": 10,
+    "MostPartners": 8,
+    "FewestPieces": 4,
+    "MostPieces": 150,
+    "PieceDifferencePercent": 4,
+    "MoneyItems": {
+      "osrs": "/osrs/items/old-school-bond/",
+      "rs3": "/rs3/items/bond/",
+      "eve": "/eve/items/plex/",
+      "hypixel-skyblock": "/hypixel-skyblock/items/booster-cookie/",
+      "poe": "/poe/items/divine-orb/",
+      "poe2": "/poe2/items/divine-orb/",
+      "tf2": "/tf2/items/mann-co-supply-crate-key/"
+    },
+    "Address": "virtualeconomyindex.com"
+  }
+}

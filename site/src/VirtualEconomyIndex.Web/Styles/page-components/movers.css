@@ -42,7 +42,7 @@
 .mover .item-image--framed {
   width: auto;
   max-width: 100%;
-  border-radius: 16px;
+  border-radius: var(--radius-large);
   filter: none;
 }
 
@@ -50,7 +50,7 @@
 .mover .item-image--small {
   width: auto;
   max-width: 100%;
-  border-radius: 16px;
+  border-radius: var(--radius-large);
 }
 
 .mover__name {
@@ -76,7 +76,6 @@
   color: var(--color-gain);
   font-size: 1.4375rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
 }
 
 .mover__change[data-direction="loss"] {
@@ -98,7 +97,7 @@
 .mover:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 4px;
-  border-radius: 12px;
+  border-radius: var(--radius-large);
 }
 
 @media (hover: hover) {

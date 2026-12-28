@@ -1,0 +1,797 @@
+/* Every chart of an item (Pages/Items/Analytics). Each panel is a sentence with the drawing that shows it, and makes sense alone. */
+
+.analytics__head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-height: 60px;
+  margin-inline: calc(50% - 50vw);
+  padding-inline: max(var(--spacing) * 4, 50vw - var(--container-page) / 2 + var(--spacing) * 4);
+}
+
+.analytics__head .item-image {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  zoom: 1;
+}
+
+.analytics__head h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-heading-3);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.analytics__head small {
+  display: block;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+  font-weight: 400;
+  font-stretch: 100%;
+}
+
+.analytics__head > strong {
+  font-size: var(--text-heading-3);
+  white-space: nowrap;
+}
+
+.analytics__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: calc(var(--spacing) * -2.5);
+  border-radius: var(--radius-medium);
+  color: var(--color-ink);
+}
+
+.analytics__close:hover {
+  background: var(--color-raised);
+}
+
+.analytics__panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 12) calc(var(--spacing) * 14);
+  grid-auto-flow: dense;
+  padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 14);
+}
+
+.analytics__panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* Below the sticky head when a link leads here. */
+  scroll-margin-block-start: 80px;
+}
+
+.analytics__panel h2 {
+  margin: 0;
+  font-size: var(--text-heading-2);
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+.analytics__caption {
+  min-height: 2.5rem;
+  margin: calc(var(--spacing) * 1) 0 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+}
+
+.analytics__line {
+  display: inline-block;
+  margin-inline-start: calc(var(--spacing) * 4);
+}
+
+.analytics__line::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  margin-inline-end: calc(var(--spacing) * 1.5);
+  background: var(--color-lit);
+  vertical-align: 4px;
+}
+
+.analytics__line--own {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.analytics__line--other {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.analytics__line--own::before {
+  background: var(--color-ink);
+}
+
+.analytics__choices {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 5);
+}
+
+.analytics__choices .choice-control__list {
+  gap: calc(var(--spacing) * 4);
+}
+
+.analytics__choices .choice-control__link {
+  padding: 0;
+}
+
+.analytics__choices .choice-control__link[aria-current] {
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.analytics__choices .choice-control__link[aria-current]::before {
+  inset: auto 0 8px;
+  height: 2px;
+  border-radius: 0;
+}
+
+.analytics__chart {
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+.analytics__source {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 4);
+  margin: auto 0 0;
+  padding-block-start: calc(var(--spacing) * 3);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+}
+
+.analytics__source > :last-child {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* The most striking chart leads: with the item itself, large. */
+.analytics__panel--first {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  column-gap: calc(var(--spacing) * 4);
+  align-items: center;
+}
+
+.analytics__panel--first > :not(.analytics__picture, .analytics__words) {
+  grid-column: 1 / -1;
+}
+
+.analytics .analytics__picture[class] {
+  align-self: start;
+  width: 100%;
+  height: 6.5rem;
+  background: transparent;
+  object-fit: contain;
+  zoom: 1;
+}
+
+.analytics picture.analytics__picture > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.analytics__panel--first h2 {
+  font-size: 1.75rem;
+  line-height: 1.12;
+}
+
+.analytics__name {
+  display: block;
+  margin-block-end: calc(var(--spacing) * 1.5);
+  color: var(--color-lit);
+  font-size: var(--text-heading-3);
+  line-height: 1.2;
+}
+
+/* Lowest and highest. */
+.analytics__between {
+  grid-column: 1 / -1;
+}
+
+.analytics__between > p {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  margin: 0 0 calc(var(--spacing) * 1);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.analytics__between b {
+  color: var(--color-ink);
+  font-size: var(--text-lead);
+}
+
+.analytics__range {
+  display: block;
+  width: 100%;
+  height: 26px;
+}
+
+.analytics__range rect {
+  fill: var(--color-still);
+}
+
+.analytics__range circle {
+  fill: var(--color-ink);
+  stroke: var(--game);
+  stroke-width: 4;
+}
+
+.analytics__note {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-block-start: calc(var(--spacing) * 4);
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+/* Plots: the lines are stretched to the width, texts and points are not. */
+.plot {
+  position: relative;
+  height: 15rem;
+  touch-action: pan-y;
+}
+
+.plot--scaled {
+  margin-inline-end: 4.25rem;
+  cursor: crosshair;
+}
+
+.plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.analytics__panel--first .plot,
+.analytics__panel--wide .plot {
+  height: 17rem;
+}
+
+.plot__grid {
+  fill: none;
+  stroke: var(--color-border);
+  vector-effect: non-scaling-stroke;
+}
+
+.plot__grid--zero {
+  stroke: var(--color-border-strong);
+}
+
+.plot__band {
+  fill: var(--color-lit);
+  opacity: 0.13;
+}
+
+.plot__line {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.plot__line--average,
+.plot__line--other {
+  stroke: var(--color-lit);
+}
+
+.plot__line--average {
+  stroke-width: 1.5;
+}
+
+.plot__line--down {
+  stroke: var(--color-loss);
+  stroke-width: 2;
+}
+
+.plot__line--unread {
+  stroke-dasharray: 2 5;
+}
+
+.plot__area {
+  fill: rgb(255 255 255 / 0.07);
+}
+
+.plot__area--down {
+  fill: var(--color-loss);
+  opacity: 0.28;
+}
+
+.plot text,
+.calendar text {
+  fill: var(--color-ink-secondary);
+  font-size: var(--text-label);
+}
+
+.plot .plot__mark,
+.plot g > text {
+  fill: var(--color-ink);
+  font-weight: 650;
+}
+
+.plot__point {
+  fill: var(--color-ink);
+  stroke: var(--color-canvas);
+  stroke-width: 2;
+}
+
+.plot__point--other {
+  fill: var(--color-lit);
+}
+
+.plot__rule {
+  stroke: var(--color-border-strong);
+}
+
+.plot__touch {
+  fill: transparent;
+  stroke: none;
+}
+
+.plot .up {
+  fill: var(--color-gain);
+  stroke: var(--color-gain);
+}
+
+.plot .down {
+  fill: var(--color-loss);
+  stroke: var(--color-loss);
+}
+
+.plot .still {
+  fill: var(--color-ink-muted);
+}
+
+.plot--bars g {
+  stroke: none;
+}
+
+.plot--bars:has(.is-lit) g:not(.is-lit) > rect:not(.plot__touch) {
+  opacity: 0.6;
+}
+
+.plot g > .plot__touch {
+  fill: transparent;
+  stroke: none;
+}
+
+.plot g[data-reading] > .plot__touch {
+  fill: rgb(255 255 255 / 0.1);
+}
+
+.plot__dates,
+.plot__names {
+  display: flex;
+  justify-content: space-between;
+  margin: calc(var(--spacing) * 2) 0 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+  line-height: 1.2;
+}
+
+.plot__dates--scaled {
+  margin-inline-end: 4.25rem;
+}
+
+.plot__names > span {
+  flex: 1;
+  overflow: hidden;
+  text-align: center;
+}
+
+/* A square for every day. On a phone a year shows its last months. */
+.calendar {
+  overflow: hidden;
+}
+
+.calendar > svg {
+  display: block;
+  width: 100%;
+}
+
+.calendar--weeks > svg {
+  max-width: 20rem;
+}
+
+.calendar--year > svg {
+  width: 208%;
+  max-width: none;
+  margin-inline-start: -108%;
+}
+
+.calendar rect {
+  rx: 2px;
+}
+
+.calendar [data-reading],
+.calendar .is-lit {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+}
+
+.calendar .is-unread {
+  fill: none;
+  stroke: var(--color-border-strong);
+  stroke-dasharray: 2 2;
+}
+
+.calendar .is-still {
+  fill: var(--color-still);
+}
+
+.calendar .up-1 { fill: color-mix(in oklab, var(--color-gain) 30%, var(--color-still)); }
+.calendar .up-2 { fill: color-mix(in oklab, var(--color-gain) 52%, var(--color-still)); }
+.calendar .up-3 { fill: color-mix(in oklab, var(--color-gain) 76%, var(--color-still)); }
+.calendar .up-4 { fill: var(--color-gain); }
+.calendar .down-1 { fill: color-mix(in oklab, var(--color-loss) 30%, var(--color-still)); }
+.calendar .down-2 { fill: color-mix(in oklab, var(--color-loss) 52%, var(--color-still)); }
+.calendar .down-3 { fill: color-mix(in oklab, var(--color-loss) 76%, var(--color-still)); }
+.calendar .down-4 { fill: var(--color-loss); }
+
+/* Bars that lie on their side. */
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 6rem;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-height: 46px;
+  border-block-start: 1px solid var(--color-border);
+  font-size: var(--text-data);
+  line-height: 1.25;
+}
+
+.rows svg {
+  width: 100%;
+  height: 22px;
+}
+
+.rows small {
+  display: block;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+  font-weight: 400;
+}
+
+.rows__value {
+  font-weight: 650;
+  text-align: end;
+}
+
+.rows__track {
+  fill: none;
+}
+
+.rows__bar {
+  fill: var(--color-quiet-bar);
+}
+
+.rows .is-lit {
+  font-weight: 650;
+}
+
+.rows .is-lit .rows__bar {
+  fill: var(--color-lit);
+}
+
+.rows .up .rows__bar {
+  fill: var(--color-gain);
+}
+
+.rows .down .rows__bar {
+  fill: var(--color-loss);
+}
+
+.rows .up .rows__value {
+  color: var(--color-gain);
+}
+
+.rows .down .rows__value {
+  color: var(--color-loss);
+}
+
+.rows--narrow > li {
+  grid-template-columns: 4.5rem minmax(0, 1fr) 5.5rem;
+  min-height: 21px;
+  border: 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+}
+
+.rows--narrow .is-lit {
+  color: var(--color-ink);
+}
+
+.rows--narrow .rows__value {
+  font-weight: inherit;
+  text-align: start;
+}
+
+/* What it is compared with: a gear set by its name, items by their picture. */
+.analytics__partners {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  max-width: 100%;
+  margin-block-start: calc(var(--spacing) * 2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.analytics__partners > a {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 48px;
+  height: 48px;
+  box-sizing: border-box;
+  padding-inline: calc(var(--spacing) * 1);
+  border: 2px solid transparent;
+  border-radius: var(--radius-medium);
+  background: var(--color-tile);
+  color: var(--color-ink);
+  font-size: var(--text-data);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.analytics__partners > a:not(:has(img)) {
+  padding-inline: calc(var(--spacing) * 3.5);
+}
+
+.analytics__partners > a:hover {
+  border-color: var(--color-border-strong);
+}
+
+.analytics__partners > [aria-current] {
+  border-color: var(--color-lit);
+}
+
+.analytics__partners .item-image {
+  width: 38px;
+  height: 38px;
+  background: transparent;
+}
+
+/* One of these for so many of those. */
+.analytics__trade {
+  display: grid;
+  grid-template-columns: 26% minmax(0, 1fr);
+  align-items: center;
+  gap: calc(var(--spacing) * 5);
+}
+
+.analytics__trade:not(:has(.analytics__one)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.analytics .analytics__one .item-image[class] {
+  width: 100%;
+  height: 9rem;
+  background: transparent;
+  object-fit: contain;
+  zoom: 1;
+}
+
+.analytics__pieces {
+  --piece: 4.5rem;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--piece), 1fr));
+  gap: 3px;
+  padding: calc(var(--spacing) * 3);
+  border-radius: var(--radius-large);
+  background: var(--color-tile);
+}
+
+.analytics__pieces[data-count="some"] {
+  --piece: 3rem;
+}
+
+.analytics__pieces[data-count="many"] {
+  --piece: 2rem;
+}
+
+.analytics__pieces .item-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  background: transparent;
+}
+
+.analytics__neighbours {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+  margin: calc(var(--spacing) * 4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.analytics__neighbours a {
+  display: block;
+  color: var(--color-ink);
+  font-size: var(--text-data);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.analytics__neighbours .item-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  margin-block-end: calc(var(--spacing) * 2);
+  padding: 9%;
+  background: var(--color-tile);
+}
+
+.analytics__neighbours a:hover b {
+  text-decoration: underline;
+}
+
+.analytics__neighbours b {
+  display: block;
+}
+
+@media (width < 48rem) {
+  /* The choices below the words are as wide as the chart. */
+  .analytics__panel--first > .analytics__words {
+    display: contents;
+  }
+
+  .analytics__panel--first :is(h2, .analytics__caption) {
+    grid-column: 2;
+  }
+
+  .analytics .analytics__picture[class] {
+    grid-row: 1 / span 2;
+  }
+
+  .analytics__panel--first :is(.analytics__choices, .analytics__partners) {
+    grid-column: 1 / -1;
+    margin-block-start: calc(var(--spacing) * 2);
+  }
+
+  .plot--bars g:not(.is-lit) > text {
+    display: none;
+  }
+
+  .analytics__pieces[data-count="many"] {
+    --piece: 1.5rem;
+  }
+
+  .plot__names > span {
+    font-size: var(--text-caption);
+  }
+
+  .plot__dates--scaled > :nth-child(even) {
+    display: none;
+  }
+
+  .analytics__line {
+    display: block;
+    margin: 0;
+  }
+
+  .analytics__game,
+  .analytics__between > p > :nth-child(2) {
+    display: none;
+  }
+}
+
+@media (width >= 48rem) {
+  .calendar--year > svg {
+    width: 100%;
+    margin-inline-start: 0;
+  }
+
+  .calendar--months > svg {
+    max-width: 34rem;
+  }
+
+  .analytics__neighbours {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 5);
+  }
+
+  .analytics__caption {
+    min-height: 1.25rem;
+  }
+}
+
+@media (width >= 64rem) {
+  .analytics__head {
+    min-height: 72px;
+  }
+
+  .analytics__head > strong,
+  .analytics__head h1 {
+    font-size: var(--text-heading-2);
+  }
+
+  .analytics__panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block-start: calc(var(--spacing) * 10);
+  }
+
+  .analytics__panel--first,
+  .analytics__panel--wide {
+    grid-column: 1 / -1;
+  }
+
+  .analytics__panel--first {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: calc(var(--spacing) * 12);
+  }
+
+  .analytics .analytics__picture[class] {
+    grid-row: 1 / span 2;
+    height: 18rem;
+  }
+
+  .analytics .analytics__panel--first img.analytics__picture:is(.item-image--pixels, .item-image--small) {
+    height: 15rem;
+  }
+
+  .analytics__panel--first > .analytics__chart {
+    grid-column: 2;
+  }
+
+  .analytics__panel--first h2 {
+    font-size: var(--text-display);
+  }
+
+  .analytics__panel--first .plot,
+  .analytics__panel--wide .plot {
+    height: 21rem;
+  }
+
+  .analytics__panel--wide > .analytics__words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: calc(var(--spacing) * 8);
+  }
+
+  .analytics__panel--wide > .analytics__words > :is(h2, .analytics__caption) {
+    grid-column: 1;
+  }
+
+  .analytics__panel--wide > .analytics__words > :is(.analytics__choices, .analytics__partners) {
+    grid-area: 1 / 2 / span 2;
+    align-self: end;
+    margin: 0;
+  }
+
+  .analytics__panel--wide .analytics__one .item-image[class] {
+    height: 14rem;
+  }
+}

@@ -31,6 +31,9 @@ body:not([data-game-colour=""]) {
   --color-raised: color-mix(in oklab, var(--game) var(--game-tile-share), var(--game-base));
   --color-overlay: color-mix(in oklab, var(--game) var(--game-tile-share), var(--game-base));
   --color-border: color-mix(in oklab, var(--game) var(--game-border-share), var(--game-base));
+
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 [data-ground="game"],

@@ -10,7 +10,6 @@
   font-size: clamp(1.875rem, 3.6vw, 3.25rem);
   font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.04em;
 }
 
 .home-ladder__body {
@@ -54,7 +53,6 @@
   color: var(--color-gain);
   font-size: 1.625rem;
   font-weight: 700;
-  letter-spacing: -0.03em;
 }
 
 .home-more__button {
@@ -62,7 +60,7 @@
   place-items: center;
   min-height: 52px;
   padding-inline: 26px;
-  border-radius: 26px;
+  border-radius: var(--radius-large);
   background: var(--color-ink);
   color: var(--color-canvas);
   font-weight: 600;
@@ -98,7 +96,7 @@
   margin: 0;
   padding: 18px;
   overflow-x: auto;
-  border-radius: 24px;
+  border-radius: var(--radius-large);
   background: oklch(0.17 0.06 260);
   color: inherit;
   font: 500 0.8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;

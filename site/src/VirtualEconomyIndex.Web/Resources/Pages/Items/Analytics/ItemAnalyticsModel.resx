@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>{0} analytics: every price chart ({1})</value></data>
+  <data name="Description" xml:space="preserve"><value>{0}: {1}. Its price on every day, month and marketplace in charts.</value></data>
+  <data name="Heading" xml:space="preserve"><value>analytics</value></data>
+  <data name="Close" xml:space="preserve"><value>Close the analytics of {0}</value></data>
+  <data name="Choices" xml:space="preserve"><value>What to draw</value></data>
+  <data name="Partners" xml:space="preserve"><value>Compare with</value></data>
+  <data name="RangeLabel" xml:space="preserve"><value>Lowest and highest price</value></data>
+  <data name="RangeOf" xml:space="preserve"><value>Lowest and highest in {0}</value></data>
+  <data name="AYear" xml:space="preserve"><value>a year</value></data>
+  <data name="Year" xml:space="preserve"><value>1 year</value></data>
+  <data name="Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="OneDay" xml:space="preserve"><value>1 day</value></data>
+  <data name="DaysNow" xml:space="preserve"><value>{0} days, now</value></data>
+  <data name="Line" xml:space="preserve"><value>Line</value></data>
+  <data name="Candles" xml:space="preserve"><value>Candles</value></data>
+  <data name="PriceOf" xml:space="preserve"><value>Price of {0}</value></data>
+  <data name="PriceCaption" xml:space="preserve"><value>{0} now, {1} in {2}</value></data>
+  <data name="Average" xml:space="preserve"><value>average of 30 days</value></data>
+  <data name="CandleCaption" xml:space="preserve"><value>One candle is {0} days, {1} in {2}</value></data>
+  <data name="CandleReading" xml:space="preserve"><value>{0} to {1}: from {2} to {3}, {4}</value></data>
+  <data name="Still" xml:space="preserve"><value>Hardly moved in {0}</value></data>
+  <data name="UpOver" xml:space="preserve"><value>Up {0} in {1}</value></data>
+  <data name="DownOver" xml:space="preserve"><value>Down {0} in {1}</value></data>
+  <data name="LowestNow" xml:space="preserve"><value>At its lowest price in {0}</value></data>
+  <data name="HighestNow" xml:space="preserve"><value>At its highest price in {0}</value></data>
+  <data name="DownSince" xml:space="preserve"><value>Down {0} since {1}</value></data>
+  <data name="UpSince" xml:space="preserve"><value>Up {0} since {1}</value></data>
+  <data name="PartOfHalf" xml:space="preserve"><value>Half the price it was in {0}</value></data>
+  <data name="PartOfThird" xml:space="preserve"><value>A third of the price it was in {0}</value></data>
+  <data name="PartOfQuarter" xml:space="preserve"><value>A quarter of the price it was in {0}</value></data>
+  <data name="PartOfFifth" xml:space="preserve"><value>A fifth of the price it was in {0}</value></data>
+  <data name="PartOfTenth" xml:space="preserve"><value>A tenth of the price it was in {0}</value></data>
+  <data name="Twice" xml:space="preserve"><value>Twice the price it was in {0}</value></data>
+  <data name="Times" xml:space="preserve"><value>{0} times the price it was in {1}</value></data>
+  <data name="TimesAbout" xml:space="preserve"><value>{0} times the price it was in {1}</value></data>
+  <data name="FellInADay" xml:space="preserve"><value>Lost {0} in one day, on {1}</value></data>
+  <data name="JumpedInADay" xml:space="preserve"><value>Jumped {0} in one day, on {1}</value></data>
+  <data name="FellAndCameBack" xml:space="preserve"><value>Fell {0} and came all the way back in {1} days</value></data>
+  <data name="RoseAndLostIt" xml:space="preserve"><value>Rose {0} and lost it all again in {1} days</value></data>
+  <data name="WeeksUp" xml:space="preserve"><value>Up {0} weeks in a row</value></data>
+  <data name="WeeksDown" xml:space="preserve"><value>Down {0} weeks in a row</value></data>
+  <data name="CheaperIn" xml:space="preserve"><value>{0} cheaper in {1} than in {2}</value></data>
+  <data name="CheaperAt" xml:space="preserve"><value>{0} cheaper at {1} than at {2}</value></data>
+  <data name="Markets" xml:space="preserve"><value>Lowest price at each marketplace</value></data>
+  <data name="MarketsInGame" xml:space="preserve"><value>Lowest price in each market</value></data>
+  <data name="Cheapest" xml:space="preserve"><value>cheapest</value></data>
+  <data name="VersionTimes" xml:space="preserve"><value>{0} costs {1} times as much as {2}</value></data>
+  <data name="VersionMore" xml:space="preserve"><value>{0} costs {1} more than {2}</value></data>
+  <data name="Versions" xml:space="preserve"><value>Price of each version</value></data>
+  <data name="OneCosts" xml:space="preserve"><value>One {2} costs as much as {0} × {1}</value></data>
+  <data name="SoManyBuy" xml:space="preserve"><value>{0} × {1} buys one {2}</value></data>
+  <data name="Pieces" xml:space="preserve"><value>{1}: {0} each</value></data>
+  <data name="WeekAgo" xml:space="preserve"><value>a week ago</value></data>
+  <data name="MonthAgo" xml:space="preserve"><value>a month ago</value></data>
+  <data name="QuarterAgo" xml:space="preserve"><value>3 months ago</value></data>
+  <data name="HalfYearAgo" xml:space="preserve"><value>6 months ago</value></data>
+  <data name="YearAgo" xml:space="preserve"><value>a year ago</value></data>
+  <data name="BoughtLost" xml:space="preserve"><value>Bought {0}, it has lost {1}</value></data>
+  <data name="BoughtGained" xml:space="preserve"><value>Bought {0}, it has gained {1}</value></data>
+  <data name="Bought" xml:space="preserve"><value>Its price then, and the difference to now</value></data>
+  <data name="WorstMonth" xml:space="preserve"><value>Lost {0} in {1}, its worst month</value></data>
+  <data name="BestMonth" xml:space="preserve"><value>Gained {0} in {1}, its best month</value></data>
+  <data name="Months" xml:space="preserve"><value>Change in each month, in percent</value></data>
+  <data name="MonthReading" xml:space="preserve"><value>{0}: from {1} to {2}, {3}</value></data>
+  <data name="StoodStill" xml:space="preserve"><value>Stood still on {0} of {1} days</value></data>
+  <data name="RunUp" xml:space="preserve"><value>Rose {0} days in a row in {1}</value></data>
+  <data name="RunDown" xml:space="preserve"><value>Fell {0} days in a row in {1}</value></data>
+  <data name="UpAndDown" xml:space="preserve"><value>Up on {0} days, down on {1}</value></data>
+  <data name="EveryDay" xml:space="preserve"><value>A square for every day, full colour from {0} up or down</value></data>
+  <data name="DayReading" xml:space="preserve"><value>{0}: {1}, {2}</value></data>
+  <data name="DayUnread" xml:space="preserve"><value>{0}: no price was read</value></data>
+  <data name="UpWhileDown" xml:space="preserve"><value>Up {0} while {1} fell {2}</value></data>
+  <data name="DownWhileUp" xml:space="preserve"><value>Down {0} while {1} rose {2}</value></data>
+  <data name="MovedLike" xml:space="preserve"><value>Moved just like {0}</value></data>
+  <data name="DidBetter" xml:space="preserve"><value>Did better than {0}</value></data>
+  <data name="DidWorse" xml:space="preserve"><value>Did worse than {0}</value></data>
+  <data name="Compared" xml:space="preserve"><value>Change over {0}</value></data>
+  <data name="Weekdays" xml:space="preserve"><value>Cheapest on {0}s, priciest on {1}s</value></data>
+  <data name="WeekdaysCaption" xml:space="preserve"><value>Usual price of each day against its week. True in {0} of weeks</value></data>
+  <data name="WeekdayOver" xml:space="preserve"><value>{0}: usually {1}% over the average of its week</value></data>
+  <data name="WeekdayUnder" xml:space="preserve"><value>{0}: usually {1}% under the average of its week</value></data>
+  <data name="MostDaysAt" xml:space="preserve"><value>{0} days between {1}</value></data>
+  <data name="DaysAtPrice" xml:space="preserve"><value>Days it stood at each price</value></data>
+  <data name="UsualWeek" xml:space="preserve"><value>A normal week moves it {0}</value></data>
+  <data name="RareWeek" xml:space="preserve"><value>{0} in a week: more than {1} of its weeks</value></data>
+  <data name="Weeks" xml:space="preserve"><value>How often a week moved it how far. This week {0}</value></data>
+  <data name="ThisWeek" xml:space="preserve"><value>this week</value></data>
+  <data name="WeeksBelow" xml:space="preserve"><value>Below {0}: {1} of all weeks</value></data>
+  <data name="WeeksAbove" xml:space="preserve"><value>Above {0}: {1} of all weeks</value></data>
+  <data name="WeeksBetween" xml:space="preserve"><value>{0} to {1}: {2} of all weeks</value></data>
+  <data name="AtTheTop" xml:space="preserve"><value>At its highest price right now</value></data>
+  <data name="UnderTheTop" xml:space="preserve"><value>{0} under its top of {1}</value></data>
+  <data name="FromTheTop" xml:space="preserve"><value>How far it stood below its highest price until then</value></data>
+  <data name="SamePrice" xml:space="preserve"><value>Costs about the same</value></data>
+  <data name="Note" xml:space="preserve"><value>Daily closing prices since {0}. Changes are before fees.</value></data>
+  <data name="NoteUnread" xml:space="preserve"><value>No price was read on {0}: dotted in the graph, empty in the squares.</value></data>
+  <data name="NoteUnreadMany" xml:space="preserve"><value>No price was read on {0} days: dotted in the graph, empty in the squares.</value></data>
+  <data name="NoteYoung" xml:space="preserve"><value>We have read this price for less than a week. The charts over time come with the days.</value></data>
+</root>

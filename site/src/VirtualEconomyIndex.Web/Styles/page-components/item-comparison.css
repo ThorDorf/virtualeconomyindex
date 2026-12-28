@@ -30,7 +30,6 @@
   margin-block: calc(var(--spacing) * 6);
   font-size: var(--text-heading-2);
   line-height: 1.2;
-  letter-spacing: -0.02em;
   font-weight: 600;
   text-wrap: balance;
 }

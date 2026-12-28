@@ -23,7 +23,6 @@
   font-size: clamp(3rem, 12vw, 5rem);
   line-height: 1;
   font-weight: 650;
-  letter-spacing: -0.045em;
 }
 
 .game-kit__surprise {

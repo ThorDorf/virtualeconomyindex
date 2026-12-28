@@ -62,7 +62,6 @@ body:has(.search-page) .header-search {
   font: inherit;
   font-size: clamp(1.375rem, 2.6vw, 2.125rem);
   font-weight: 650;
-  letter-spacing: -0.03em;
   appearance: none;
 }
 
@@ -90,7 +89,6 @@ body:has(.search-page) .header-search {
   padding-block: calc(var(--spacing) * 8);
   font-size: clamp(1.75rem, 4vw, 3rem);
   font-weight: 700;
-  letter-spacing: -0.03em;
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -141,7 +139,6 @@ body:has(.search-page) .header-search {
   font-size: clamp(1.5rem, 3.1vw, 2.75rem);
   font-weight: 700;
   line-height: 1.12;
-  letter-spacing: -0.03em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -163,7 +160,6 @@ body:has(.search-page) .header-search {
   font-size: clamp(2.5rem, 5vw, 5rem);
   font-weight: 700;
   line-height: 1.1;
-  letter-spacing: -0.045em;
 }
 
 .search-page__others {
@@ -175,7 +171,6 @@ body:has(.search-page) .header-search {
   margin: calc(var(--spacing) * 7) 0 calc(var(--spacing) * 3);
   font-size: 1.125rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
 }
 
 .search-page__heading:first-child {
@@ -207,7 +202,7 @@ body:has(.search-page) .header-search {
   aspect-ratio: 1.12;
   margin-block-end: calc(var(--spacing) * 2);
   padding: 6%;
-  border-radius: 14px;
+  border-radius: var(--radius-large);
   background: var(--search-ground);
   overflow: hidden;
 }
@@ -239,7 +234,6 @@ body:has(.search-page) .header-search {
   display: -webkit-box;
   overflow: hidden;
   font-weight: 650;
-  letter-spacing: -0.01em;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
 }
@@ -255,7 +249,6 @@ body:has(.search-page) .header-search {
   color: var(--color-ink);
   /* "81,750,000,000 gp" fits a third of a phone. */
   font-size: clamp(0.6875rem, 3vw, 0.9375rem);
-  letter-spacing: -0.02em;
   font-weight: 650;
 }
 
@@ -348,7 +341,7 @@ body:has(.search-page) .header-search {
     min-height: 28rem;
     margin-inline: 0;
     padding: calc(var(--spacing) * 6) calc(var(--spacing) * 8) calc(var(--spacing) * 10);
-    border-radius: 24px;
+    border-radius: var(--radius-large);
   }
 
   .search-page__others {

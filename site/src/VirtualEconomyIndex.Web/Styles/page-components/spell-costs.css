@@ -21,7 +21,6 @@
   font-size: clamp(2.25rem, 12vw, 4rem);
   line-height: 1.1;
   font-weight: 650;
-  letter-spacing: -0.04em;
 }
 
 .spell-costs__unit {

@@ -34,7 +34,6 @@
   font-size: clamp(2rem, 5vw, 3.5rem);
   line-height: 1.02;
   font-weight: 650;
-  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -55,7 +54,6 @@
   font-size: clamp(2.5rem, 6vw, 4rem);
   line-height: 1;
   font-weight: 650;
-  letter-spacing: -0.035em;
 }
 
 .steam-cards__cards {

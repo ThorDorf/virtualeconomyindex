@@ -60,7 +60,6 @@
   font-size: clamp(2.25rem, 10vw, 2.75rem);
   line-height: 1;
   font-weight: 650;
-  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
@@ -104,7 +103,7 @@
 
 .index-stage__pictures .item-image.item-image--framed {
   aspect-ratio: 3 / 2;
-  border-radius: 8px;
+  border-radius: var(--radius-large);
   object-fit: cover;
 }
 
@@ -131,7 +130,6 @@
   font-size: 3rem;
   line-height: 1.05;
   font-weight: 700;
-  letter-spacing: -0.045em;
   white-space: nowrap;
 }
 
@@ -164,7 +162,6 @@
   font-size: 2.5rem;
   line-height: calc(3rem * 1.05);
   font-weight: 700;
-  letter-spacing: -0.045em;
   margin-block-end: calc(1.1875rem * 1.5);
 }
 
@@ -204,7 +201,6 @@
 .index-stage ~ .page-section > h2 {
   font-size: 2rem;
   line-height: 1.1;
-  letter-spacing: -0.03em;
 }
 
 @media (hover: hover) {

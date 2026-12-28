@@ -127,7 +127,6 @@
 .search-suggestions__option:first-child .search-suggestions__numbers {
   align-self: start;
   font-size: var(--text-heading-3);
-  letter-spacing: -0.02em;
   text-align: start;
 }
 
@@ -138,7 +137,6 @@
 
 .search-suggestions__option:first-child .search-suggestions__name {
   font-size: var(--text-heading-3);
-  letter-spacing: -0.02em;
 }
 
 .search-suggestions__name {

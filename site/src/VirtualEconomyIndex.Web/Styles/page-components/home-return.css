@@ -39,7 +39,6 @@
   font-size: clamp(2.25rem, 4.6vw, 4rem);
   font-weight: 650;
   line-height: 1;
-  letter-spacing: -0.04em;
 }
 
 .home-return h3,
@@ -140,7 +139,7 @@
   place-items: center;
   width: 60px;
   height: 60px;
-  border-radius: 14px;
+  border-radius: var(--radius-large);
   background: var(--color-tint-ground);
 }
 
@@ -180,7 +179,6 @@
 
   .home-return h2 {
     font-size: var(--text-heading-3);
-    letter-spacing: -0.02em;
   }
 
   .home-return > a {
@@ -212,7 +210,7 @@
     width: 40px;
     height: 40px;
     padding: 3px;
-    border-radius: 10px;
+    border-radius: var(--radius-large);
   }
 
   .home-return .price-game__ask {
@@ -226,7 +224,6 @@
 
   .home-return .price-game__price {
     font-size: var(--text-data);
-    letter-spacing: -0.02em;
   }
 
   .home-return ul {

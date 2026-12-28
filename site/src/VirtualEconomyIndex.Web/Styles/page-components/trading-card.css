@@ -160,7 +160,6 @@
   font-size: 9.4cqw;
   line-height: 1.04;
   font-weight: 680;
-  letter-spacing: -0.035em;
   text-wrap: balance;
   text-shadow: 0 0.2cqw 1cqw rgb(0 0 0 / 0.4);
 }
@@ -171,7 +170,6 @@
   font-size: max(0.75rem, 4.6cqw);
   line-height: 1.2;
   font-weight: 550;
-  letter-spacing: -0.01em;
 }
 
 .trading-card__foot {
@@ -182,7 +180,6 @@
   font-size: max(0.75rem, 4.6cqw);
   line-height: 1.2;
   font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
 /* In a pocket the words are larger in proportion; in the small fan of a set only the name is left. */

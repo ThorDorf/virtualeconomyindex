@@ -98,7 +98,6 @@
   font-size: clamp(2.25rem, 6vw, 3.5rem);
   line-height: 1.05;
   font-weight: 650;
-  letter-spacing: -0.035em;
 }
 
 .watchlist__head p {
@@ -122,7 +121,6 @@
 .watchlist__account strong {
   font-size: 1.5rem;
   line-height: 1.2;
-  letter-spacing: -0.02em;
 }
 
 .watchlist__notice {
@@ -240,7 +238,7 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: var(--radius-large);
   background: var(--color-tint-stage);
 }
 
@@ -282,7 +280,6 @@
 .watchlist__steam strong {
   font-size: 1.5rem;
   line-height: 1.2;
-  letter-spacing: -0.02em;
 }
 
 /* A total without a line and a picture needs no empty height. */
@@ -308,7 +305,6 @@
   margin: 0;
   font-size: 1.5rem;
   line-height: 1.15;
-  letter-spacing: -0.02em;
 }
 
 .move-emails h2 .icon {

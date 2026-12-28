@@ -178,7 +178,6 @@ public sealed class ItemPageBodyBuilder(
             History: history?.Series ?? [],
             Ranges: BuildRanges(context, history),
             VersionCells: cells.Count == 0 ? BuildVersionCells(context) : BuildWearCells(context, cells),
-            Shelf: BuildShelf(sections, hasCard: card is not null),
             IsNameFirst: item.Breadcrumb.Any(entry => options.Value.NameFirstCategories.Contains(entry.Name)),
             Card: card,
             Colour: ItemColour.From(GameAttributeSerializer.Deserialize<ItemColourAttributes>(item.Item.AttributesJson)),
@@ -229,13 +228,6 @@ public sealed class ItemPageBodyBuilder(
 
     private string? CompactPrice(decimal? amount) => amount is { } known ? formatter.FormatCompactPrice(known) : null;
 
-    /// <summary>The items beside this one that can be shown as it is: as a picture, or as a card beside a card.</summary>
-    private List<ItemShelfEntry> BuildShelf(IReadOnlyList<RenderedPageSection> sections, bool hasCard)
-    {
-        var shelf = sections.Select(section => section.Model).OfType<RelatedItemsModel>().FirstOrDefault()?.Shelf ?? [];
-        return shelf.Where(entry => entry.IsCurrent || (hasCard ? entry.Card is not null : imageUrls.HasPicture(ItemDrawing.RealPicture(entry.ImageKey)))).ToList();
-    }
-
     /// <summary>The page of a variant where it is served, else the item page showing that variant, with the chosen range kept.</summary>
     private static string ChoicePath(ItemPageContext context, VariantCell cell) => ChoicePath(context, cell.Slug ?? string.Empty, cell.Url is not null);
 
@@ -269,6 +261,13 @@ public sealed class ItemPageBodyBuilder(
         }
 
         return parameters.Count == 0 ? path : path + "?" + string.Join('&', parameters);
+    }
+
+    /// <summary>The page with every chart of the shown version.</summary>
+    public static string AnalyticsPath(ItemPageContext context)
+    {
+        var page = SamePagePath(context, ChartRangeLinks.Default, compare: null).Split('?', 2);
+        return page[0] + "analytics/" + (page.Length > 1 ? "?" + page[1] : string.Empty);
     }
 
     /// <summary>The address of the page as it is shown, with another range or another comparison.</summary>

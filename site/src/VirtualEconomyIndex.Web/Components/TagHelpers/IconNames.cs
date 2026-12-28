@@ -47,6 +47,7 @@ public static class IconNames
     public const string Calculator = "calculator";
     public const string BookOpen = "book-open";
     public const string Home = "home";
+    public const string Chart = "chart";
 
     /// <summary>Every icon name the sprite holds.</summary>
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
@@ -95,5 +96,6 @@ public static class IconNames
         Calculator,
         BookOpen,
         Home,
+        Chart,
     };
 }

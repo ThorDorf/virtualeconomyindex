@@ -26,7 +26,6 @@
   font-size: clamp(2rem, 9vw, 3.5rem);
   line-height: 1;
   font-weight: 650;
-  letter-spacing: -0.035em;
 }
 
 .wear-stage__lead {
@@ -63,7 +62,6 @@
   font-size: clamp(2.75rem, 5vw, 4rem);
   line-height: 1.1;
   font-weight: 650;
-  letter-spacing: -0.045em;
 }
 
 .wear-stage__wears ol {
@@ -137,7 +135,6 @@
   font-size: clamp(2.25rem, 5vw, 3.5rem);
   line-height: 1.1;
   font-weight: 650;
-  letter-spacing: -0.04em;
 }
 
 .wear-differences p {

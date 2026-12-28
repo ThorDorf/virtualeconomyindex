@@ -1,40 +1,14 @@
 /*
-  The background colour of an item. The markup carries only the hue number (data-item-tint, 0 to 11, or "none");
-  lightness and strength are fixed per theme, so the ink colour stays readable on every hue (ItemTintContrastTests).
+  The ground behind an item is the same for every item: the tile of the page, which on the pages of a game is a tint of its colour
+  (game-colour.css). The hue number of the item (data-item-tint, 0 to 11, or "none") is left for shares of one whole (item-tint-steps.css).
 */
 [data-item-tint] {
-  --tint-stage-lightness: 0.27;
-  --tint-quiet-lightness: 0.225;
-  --tint-ground-lightness: 0.37;
-  --tint-stage-chroma: 0.05;
-  --tint-ground-chroma: 0.1;
-  --color-tint-stage: oklch(var(--tint-stage-lightness) var(--tint-stage-chroma) var(--tint-hue));
-  /* Under words without a picture. */
-  --color-tint-quiet: oklch(var(--tint-quiet-lightness) calc(var(--tint-stage-chroma) * 0.5) var(--tint-hue));
-  --color-tint-ground: oklch(var(--tint-ground-lightness) var(--tint-ground-chroma) var(--tint-hue));
-}
-
-[data-theme="light"] [data-item-tint] {
-  --tint-stage-lightness: 0.92;
-  --tint-quiet-lightness: 0.962;
-  --tint-ground-lightness: 0.84;
-  --tint-stage-chroma: 0.05;
-  --tint-ground-chroma: 0.1;
-}
-
-@media (prefers-color-scheme: light) {
-  [data-theme="system"] [data-item-tint] {
-    --tint-stage-lightness: 0.92;
-    --tint-quiet-lightness: 0.962;
-    --tint-ground-lightness: 0.84;
-    --tint-stage-chroma: 0.05;
-    --tint-ground-chroma: 0.1;
-  }
+  --color-tint-stage: var(--color-raised);
+  --color-tint-quiet: var(--color-surface);
+  --color-tint-ground: var(--color-overlay);
 }
 
 [data-theme] [data-item-tint="none"] {
-  --tint-stage-chroma: 0;
-  --tint-ground-chroma: 0;
   --tint-hue: 0;
 }
 

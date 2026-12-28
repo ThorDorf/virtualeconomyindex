@@ -31,7 +31,6 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
-  letter-spacing: -0.04em;
 }
 
 .trade-offer__items {
@@ -71,7 +70,6 @@
   font-size: clamp(1rem, 2vw, 2rem);
   font-weight: 700;
   line-height: 1.15;
-  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -143,7 +141,6 @@
   font-size: clamp(1.25rem, 2vw, 1.875rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.035em;
   animation: price-game-pop 320ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
 }
 
@@ -188,7 +185,6 @@
   font-size: clamp(1.5rem, 2.6vw, 2.25rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.035em;
   white-space: nowrap;
   animation: price-game-pop 420ms 800ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
 }

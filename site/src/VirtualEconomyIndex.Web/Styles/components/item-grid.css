@@ -157,7 +157,6 @@
   .item-grid--large-first:has(> :nth-child(9)) > :first-child .price-display {
     font-size: var(--text-heading-2);
     line-height: 1.15;
-    letter-spacing: -0.02em;
   }
 
   .item-grid--large-first:has(> :nth-child(9)) > :first-child .item-card {

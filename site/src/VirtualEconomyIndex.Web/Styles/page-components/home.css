@@ -14,7 +14,7 @@ body:has(.home-stage) {
 .home-stage a:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
-  border-radius: 8px;
+  border-radius: var(--radius-large);
 }
 
 .home-stage {
@@ -60,7 +60,6 @@ body:has(.home-stage) {
   font-size: min(11.6vw, 3.25rem);
   font-weight: 700;
   line-height: 0.95;
-  letter-spacing: -0.06em;
   white-space: nowrap;
 }
 
@@ -86,7 +85,6 @@ body:has(.home-stage) {
   font-size: min(2rem, 8.2vw);
   font-weight: 700;
   line-height: 1.12;
-  letter-spacing: -0.03em;
   white-space: nowrap;
 }
 
@@ -414,7 +412,7 @@ body:has(.home-stage) {
   place-items: center;
   min-width: 160px;
   min-height: 52px;
-  border-radius: 26px;
+  border-radius: var(--radius-large);
   background: var(--color-ink);
   color: var(--color-canvas);
   font-weight: 600;
@@ -431,7 +429,6 @@ body:has(.home-stage) {
   font-size: clamp(1.875rem, 3.6vw, 3.25rem);
   font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.04em;
 }
 
 .home-budget output {
@@ -504,7 +501,6 @@ body:has(.home-stage) {
 .home-budget li strong {
   font-size: 1.875rem;
   line-height: 1;
-  letter-spacing: -0.05em;
 }
 
 .home-budget li a > span {

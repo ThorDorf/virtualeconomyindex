@@ -51,7 +51,6 @@ public sealed record ItemPageBodyModel(
     IReadOnlyList<ChartPoint> History,
     IReadOnlyList<ChoiceItem> Ranges,
     IReadOnlyList<ItemVersionCell> VersionCells,
-    IReadOnlyList<ItemShelfEntry> Shelf,
     bool IsNameFirst = false,
     TradingCardContent? Card = null,
     ItemColour? Colour = null,
@@ -65,8 +64,11 @@ public sealed record ItemPageBodyModel(
     /// <summary>The last 24 hours while the page shows them, else null.</summary>
     public LastDayPrices? LastDay { get; init; }
 
-    /// <summary>Where the item itself stands on the shelf.</summary>
-    public int ShelfPlace => Shelf.TakeWhile(entry => !entry.IsCurrent).Count();
+    /// <summary>The page with every chart of the shown version, or null while there is neither a line nor anything to compare.</summary>
+    public string? AnalyticsPath =>
+        PeriodChange.IsLine(History) || (HeadlineAmount is not null && (Context.Comparison?.Rows.Count > 1 || Context.Item.Variants.Count(variant => variant.ReferencePrice is not null) > 1))
+            ? ItemPageBodyBuilder.AnalyticsPath(Context)
+            : null;
 
     /// <summary>What the star puts on the watchlist: the shown version, or the item while its default version is shown.</summary>
     public string WatchPath => IsDefaultShown || ShownVariantUrl is null
@@ -98,5 +100,5 @@ public sealed record ItemPageBodyModel(
 /// <param name="IsCurrent">True for the version the page shows.</param>
 public sealed record ItemVersionCell(string Text, string? PriceText, string Url, bool IsCurrent);
 
-/// <summary>One item of the shelf at the top of the page: the item itself and its neighbours, from cheap to expensive.</summary>
+/// <summary>One step of the row of neighbours by price: the item itself and those around it, from cheap to expensive.</summary>
 public sealed record ItemShelfEntry(string? Kind, string Name, string Url, string? ImageKey, string? PriceText, bool IsCurrent, TradingCardContent? Card = null);

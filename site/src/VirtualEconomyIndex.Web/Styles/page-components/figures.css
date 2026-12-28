@@ -30,7 +30,6 @@
   font-size: clamp(2rem, 7cqi, 3.75rem);
   line-height: 1.05;
   font-weight: 650;
-  letter-spacing: -0.04em;
 }
 
 /* Rows: a name, a bar on its track and a value. */
@@ -79,7 +78,6 @@
   background: var(--color-tint-ground);
   font-size: clamp(0.8125rem, 3.4cqi, 1.625rem);
   font-weight: 600;
-  letter-spacing: -0.02em;
 }
 
 .prose .figure__asks > .figure__middle {

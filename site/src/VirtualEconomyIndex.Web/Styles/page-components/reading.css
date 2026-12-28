@@ -284,7 +284,6 @@
   color: var(--color-ink);
   font-size: 2rem;
   line-height: 1.1;
-  letter-spacing: -0.03em;
 }
 
 @media (width >= 48rem) {
@@ -351,7 +350,6 @@
   font-size: clamp(2.25rem, 9vw, 4rem);
   line-height: 1.02;
   font-weight: 650;
-  letter-spacing: -0.035em;
 }
 
 .learn-hub__title + .page-section.page-section {

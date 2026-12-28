@@ -30,14 +30,13 @@
 
 /* The share of all items: an empty bar is none of them, a full bar all. */
 .cheapest-places svg {
-  border-radius: 8px;
+  border-radius: var(--radius-large);
   background: var(--color-raised);
 }
 
 /* The winner is the one to see. */
 .cheapest-places li:first-child :is(a, span, strong) {
   font-size: 1.25rem;
-  letter-spacing: -0.02em;
 }
 
 .cheapest-places li:not(:first-child) rect {

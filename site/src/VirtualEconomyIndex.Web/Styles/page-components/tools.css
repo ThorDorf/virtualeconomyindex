@@ -28,7 +28,6 @@
   font-size: clamp(2rem, 4.2vw, 3.25rem);
   line-height: 1;
   font-weight: 650;
-  letter-spacing: -0.035em;
 }
 
 .tool__heading p {
@@ -53,7 +52,6 @@
   font-size: clamp(3.25rem, 7vw, 6rem);
   line-height: 1;
   font-weight: 650;
-  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
 }
 

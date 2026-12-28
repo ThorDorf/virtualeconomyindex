@@ -54,7 +54,6 @@
   font-size: clamp(3.5rem, 9vw, 7rem);
   line-height: 1;
   font-weight: 700;
-  letter-spacing: -0.05em;
 }
 
 .left-the-armory__sentence {
@@ -64,7 +63,6 @@
   font-size: var(--text-lead);
   line-height: 1.3;
   font-weight: 600;
-  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -145,7 +143,6 @@
   font-size: var(--text-heading-1);
   line-height: 1.15;
   font-weight: 700;
-  letter-spacing: -0.03em;
 }
 
 .left-the-armory-wall {
@@ -202,7 +199,6 @@
 .left-the-armory-tile strong {
   font-size: var(--text-heading-2);
   line-height: 1.2;
-  letter-spacing: -0.03em;
 }
 
 .left-the-armory-tile svg {

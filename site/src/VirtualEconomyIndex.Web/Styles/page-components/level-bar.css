@@ -6,7 +6,6 @@
   gap: 0 calc(var(--spacing) * 5);
   align-items: center;
   font-size: clamp(3rem, 14vw, 6rem);
-  letter-spacing: -0.045em;
 }
 
 .level-bar[hidden] {
