@@ -8,7 +8,7 @@ game: cs2
 reviewer: ""
 reviewed: ""
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-28
 machine-assisted: true
 term: "Rarity grade"
 short-definition: "A rarity grade is the position of a skin on Valve's scale from Consumer Grade up to Covert, which is shown by a colour."
@@ -27,17 +27,23 @@ related-terms:
 
 A rarity grade is the position of a skin on Valve's scale from Consumer Grade up to Covert, which is shown by a colour.
 
-## Explanation
+## Is a knife red or gold?
 
-In Counter-Strike 2 each skin has one rarity grade, and the grade is shown by its colour on the marketplace. From lowest to highest the weapon grades are Consumer Grade (white), Industrial Grade (light blue), Mil-Spec Grade (blue), Restricted (purple), Classified (pink) and Covert (red). A trade-up contract moves ten skins up one grade, so the grade also decides which contracts are possible.
+Both. In your inventory a knife is Covert, so its name stands on red. When a case opens, knives and gloves share a gold slot of their own, with odds of 0.26 percent. That is about one in 385 cases.
 
-Weapon cases drop skins of the grades from Mil-Spec upwards. Valve has published the odds for these grades, and third-party sites reproduce them. Per opening of a weapon case, the published odds are 79.92 percent for Mil-Spec, 15.98 percent for Restricted, 3.20 percent for Classified, 0.64 percent for Covert and 0.26 percent for the rare special item tier of knives and gloves. Consumer Grade and Industrial Grade skins do not come from weapon cases, so no odds apply to them.
+## Why the Howl is orange
 
-A grade sets the odds of a drop, but not the price. Two skins of the same grade can sell for very different prices, because the price depends on wear, pattern, StatTrak status and the listings on each marketplace.
+Contraband is one skin: the [M4A4 | Howl](/cs2/items/m4a4-howl/). Its artwork was used without permission, so Valve took it out of the case in 2014 and gave it a grade of its own. No new ones are made. The sticker [Howling Dawn](/cs2/items/sticker-howling-dawn/) is orange for the same reason.
+
+## Moving up a color
+
+Ten skins of one color become one skin of the next in a [trade-up contract](/glossary/trade-up-contract/). Five red skins become a knife or gloves. The [trade up calculator](/cs2/tools/trade-up-calculator/) shows what you can get and what it is worth.
+
+Light grey and light blue skins never come from a weapon case. They drop while you play, or come from a [collection](/glossary/collection/).
 
 ## Example
 
-AK-47 | Redline is a Classified skin. Its reference price is {{price:ak-47-redline}}. Its grade does not make it cheaper or dearer than another Classified skin by itself; the item page shows the price of that particular skin.
+AK-47 | Redline is a Classified skin. Its reference price is {{price:ak-47-redline}}.
 
 ## Related terms
 

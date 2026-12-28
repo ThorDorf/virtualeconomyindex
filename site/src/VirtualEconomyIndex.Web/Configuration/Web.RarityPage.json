@@ -1,0 +1,89 @@
+{
+  "RarityPage": {
+    "TermSlug": "rarity-grade",
+    "GameSlug": "cs2",
+    "WearSlug": "field-tested",
+    "SpecialItemPrefix": "★",
+    "MinimumSkinCount": 10,
+    "Steps": [
+      {
+        "Key": "consumer",
+        "RarityKeys": [
+          "rarity_common_weapon"
+        ],
+        "IsSpecialItem": false,
+        "ExampleItemSlug": "p250-sand-dune",
+        "Path": "/glossary/consumer-grade/"
+      },
+      {
+        "Key": "industrial",
+        "RarityKeys": [
+          "rarity_uncommon_weapon"
+        ],
+        "IsSpecialItem": false,
+        "ExampleItemSlug": "ak-47-safari-mesh",
+        "Path": "/glossary/industrial-grade/"
+      },
+      {
+        "Key": "mil-spec",
+        "RarityKeys": [
+          "rarity_rare_weapon"
+        ],
+        "IsSpecialItem": false,
+        "CaseOddsPercent": 79.92,
+        "ExampleItemSlug": "ak-47-elite-build",
+        "Path": "/glossary/mil-spec/"
+      },
+      {
+        "Key": "restricted",
+        "RarityKeys": [
+          "rarity_mythical_weapon"
+        ],
+        "IsSpecialItem": false,
+        "CaseOddsPercent": 15.98,
+        "ExampleItemSlug": "ak-47-slate",
+        "Path": "/glossary/restricted/"
+      },
+      {
+        "Key": "classified",
+        "RarityKeys": [
+          "rarity_legendary_weapon"
+        ],
+        "IsSpecialItem": false,
+        "CaseOddsPercent": 3.2,
+        "ExampleItemSlug": "ak-47-redline",
+        "Path": "/glossary/classified/"
+      },
+      {
+        "Key": "covert",
+        "RarityKeys": [
+          "rarity_ancient_weapon"
+        ],
+        "IsSpecialItem": false,
+        "CaseOddsPercent": 0.64,
+        "ExampleItemSlug": "awp-asiimov",
+        "Path": "/glossary/covert/"
+      },
+      {
+        "Key": "special",
+        "RarityKeys": [
+          "rarity_ancient_weapon",
+          "rarity_ancient"
+        ],
+        "IsSpecialItem": true,
+        "CaseOddsPercent": 0.26,
+        "ExampleItemSlug": "karambit-case-hardened",
+        "Path": "/cs2/knives/"
+      },
+      {
+        "Key": "contraband",
+        "RarityKeys": [
+          "rarity_contraband_weapon"
+        ],
+        "IsSpecialItem": false,
+        "ExampleItemSlug": "m4a4-howl",
+        "Path": "/cs2/items/m4a4-howl/"
+      }
+    ]
+  }
+}

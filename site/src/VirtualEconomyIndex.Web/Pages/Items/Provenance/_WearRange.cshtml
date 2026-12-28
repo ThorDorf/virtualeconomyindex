@@ -1,7 +1,9 @@
 @model VirtualEconomyIndex.Web.Pages.Items.Provenance.WearRangeModel
+@using VirtualEconomyIndex.Web.Pages.Glossary.Rarities
 @using VirtualEconomyIndex.Web.Pages.Glossary.Terms
 @using VirtualEconomyIndex.Web.Pages.Glossary.Wears
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.Provenance.WearRangeModel> Text
+@inject Microsoft.Extensions.Options.IOptions<RarityPageOptions> RarityPage
 @functions {
   // Places are SVG attributes: the content security policy (style-src 'self') blocks style attributes.
   private static string Percent(decimal percent) => percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
@@ -26,3 +28,4 @@
 {
   <a class="wear-range__meaning" href="@GlossaryPaths.Term(WearStep.SlugOf(shown.Name))">@Text["Meaning", shown.Name]</a>
 }
+<a class="wear-range__meaning" href="@GlossaryPaths.Term(RarityPage.Value.TermSlug)">@Text["Rarities"]</a>

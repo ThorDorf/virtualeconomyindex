@@ -3,12 +3,18 @@
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
 @using VirtualEconomyIndex.Web.Pages.EditorialSupport
 @using VirtualEconomyIndex.Web.Pages.Glossary.Terms
+@using VirtualEconomyIndex.Web.Pages.Glossary.Rarities
 @using VirtualEconomyIndex.Web.Pages.Glossary.Wears
 @inject Microsoft.Extensions.Localization.IStringLocalizer<GlossaryTermModel> Text
 @if (Model.Wear is not null)
 {
     Layout = "_Layout";
     <partial name="~/Pages/Glossary/Wears/_WearPage.cshtml" model="new WearPageViewModel(Model.Wear, Model.Parts.Explanation, Model.Articles)" />
+}
+else if (Model.Rarity is not null)
+{
+    Layout = "_Layout";
+    <partial name="~/Pages/Glossary/Rarities/_RarityPage.cshtml" model="new RarityPageViewModel(Model.Rarity, Model.Parts.Explanation, Model.Articles)" />
 }
 else
 {

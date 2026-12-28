@@ -11,6 +11,7 @@ using VirtualEconomyIndex.Web.Features.Content.Documents;
 using VirtualEconomyIndex.Web.Features.Content.FrontMatter;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport;
 using VirtualEconomyIndex.Web.Pages.EditorialSupport.Showcase;
+using VirtualEconomyIndex.Web.Pages.Glossary.Rarities;
 using VirtualEconomyIndex.Web.Pages.Glossary.Wears;
 using VirtualEconomyIndex.Web.Pages.Learn.Articles;
 using VirtualEconomyIndex.Web.Pages.Support;
@@ -48,6 +49,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
     private readonly IEditorialShowcaseBuilder showcaseBuilder;
     private readonly IGameListQuery gameListQuery;
     private readonly WearPageBuilder wearPageBuilder;
+    private readonly RarityPageBuilder rarityPageBuilder;
     private readonly IStringLocalizer<GlossaryTermModel> text;
 
     public GlossaryTermModel(
@@ -60,6 +62,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         IEditorialShowcaseBuilder showcaseBuilder,
         IGameListQuery gameListQuery,
         WearPageBuilder wearPageBuilder,
+        RarityPageBuilder rarityPageBuilder,
         IStringLocalizer<GlossaryTermModel> text)
         : base(contentDocumentService, pagePatternBuilder)
     {
@@ -70,6 +73,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         ArgumentNullException.ThrowIfNull(showcaseBuilder);
         ArgumentNullException.ThrowIfNull(gameListQuery);
         ArgumentNullException.ThrowIfNull(wearPageBuilder);
+        ArgumentNullException.ThrowIfNull(rarityPageBuilder);
         ArgumentNullException.ThrowIfNull(text);
 
         this.contentDocumentService = contentDocumentService;
@@ -81,6 +85,7 @@ public sealed class GlossaryTermModel : EditorialPageModel
         this.showcaseBuilder = showcaseBuilder;
         this.gameListQuery = gameListQuery;
         this.wearPageBuilder = wearPageBuilder;
+        this.rarityPageBuilder = rarityPageBuilder;
         this.text = text;
     }
 
@@ -89,6 +94,9 @@ public sealed class GlossaryTermModel : EditorialPageModel
 
     /// <summary>The page of a wear, or null for every other term.</summary>
     public WearPage? Wear { get; private set; }
+
+    /// <summary>The page of the rarity colours, or null for every other term.</summary>
+    public RarityPage? Rarity { get; private set; }
 
     /// <summary>The articles to read next, those that use the term first.</summary>
     public IReadOnlyList<EditorialTile> Articles { get; private set; } = [];
@@ -145,13 +153,22 @@ public sealed class GlossaryTermModel : EditorialPageModel
 
         var trail = Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList();
         Wear = await wearPageBuilder.BuildAsync(termSlug, trail, cancellationToken);
+        Rarity = await rarityPageBuilder.BuildAsync(termSlug, trail, cancellationToken);
         Parts = GlossaryBodySplitter.Split(Document.Body, frontMatter.ShortDefinition);
-        Articles = await showcaseBuilder.BuildTilesAsync(await FindArticlePathsAsync(termSlug, path, isOnlyNaming: Wear is not null, cancellationToken), cancellationToken);
+        Articles = await showcaseBuilder.BuildTilesAsync(await FindArticlePathsAsync(termSlug, path, isOnlyNaming: Wear is not null || Rarity is not null, cancellationToken), cancellationToken);
         if (Wear is not null)
         {
             Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(wearPageBuilder.TitleOf(Wear));
             Metadata.Description = wearPageBuilder.DescriptionOf(Wear);
             Metadata.OpenGraph.Card = new PageShareCard(term, [new PageShareCardTile(Wear.ExamplePicture)]);
+            return Page();
+        }
+
+        if (Rarity is not null)
+        {
+            Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(rarityPageBuilder.Title);
+            Metadata.Description = rarityPageBuilder.Description;
+            Metadata.OpenGraph.Card = new PageShareCard(term, [.. Rarity.Steps.TakeLast(3).Select(step => new PageShareCardTile(step.Example.ImageSourceUrl))]);
             return Page();
         }
 

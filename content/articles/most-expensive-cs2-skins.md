@@ -23,6 +23,7 @@ related-items:
   - ak-47-wild-lotus
 related-terms:
   - contraband
+  - rarity-grade
   - souvenir
   - float-value
 sources:

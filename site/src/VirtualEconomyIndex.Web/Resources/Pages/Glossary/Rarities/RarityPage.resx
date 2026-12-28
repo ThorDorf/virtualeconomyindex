@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>CS2 Rarity Colors: Order, Odds and Prices</value></data>
+  <data name="Description" xml:space="preserve"><value>All CS2 skin rarities by color, from light grey to red and gold: the order, the odds from a case and what a skin of each color costs today.</value></data>
+  <data name="Heading" xml:space="preserve"><value>CS2 rarity colors</value></data>
+  <data name="Lead" xml:space="preserve"><value>From common to rare, with the usual Field-Tested price of each color.</value></data>
+  <data name="Odds" xml:space="preserve"><value>{0}% per case</value></data>
+  <data name="NoOdds" xml:space="preserve"><value>Not in cases</value></data>
+  <data name="Name.consumer" xml:space="preserve"><value>Consumer Grade</value></data>
+  <data name="Name.industrial" xml:space="preserve"><value>Industrial Grade</value></data>
+  <data name="Name.mil-spec" xml:space="preserve"><value>Mil-Spec</value></data>
+  <data name="Name.restricted" xml:space="preserve"><value>Restricted</value></data>
+  <data name="Name.classified" xml:space="preserve"><value>Classified</value></data>
+  <data name="Name.covert" xml:space="preserve"><value>Covert</value></data>
+  <data name="Name.special" xml:space="preserve"><value>Knives and gloves</value></data>
+  <data name="Name.contraband" xml:space="preserve"><value>Contraband</value></data>
+  <data name="Color.consumer" xml:space="preserve"><value>Light grey</value></data>
+  <data name="Color.industrial" xml:space="preserve"><value>Light blue</value></data>
+  <data name="Color.mil-spec" xml:space="preserve"><value>Blue</value></data>
+  <data name="Color.restricted" xml:space="preserve"><value>Purple</value></data>
+  <data name="Color.classified" xml:space="preserve"><value>Pink</value></data>
+  <data name="Color.covert" xml:space="preserve"><value>Red</value></data>
+  <data name="Color.special" xml:space="preserve"><value>Gold</value></data>
+  <data name="Color.contraband" xml:space="preserve"><value>Orange</value></data>
+  <data name="ExtremesHeading" xml:space="preserve"><value>A rarer color can be cheaper</value></data>
+  <data name="Surprise" xml:space="preserve"><value>The cheapest {0} item, {1}, costs {2}. The most expensive {3} one, {4}, costs {5}.</value></data>
+  <data name="ExtremesNote" xml:space="preserve"><value>Field-Tested prices today. The usual price above is the middle one of all skins of a color.</value></data>
+  <data name="RarityColumn" xml:space="preserve"><value>Color</value></data>
+  <data name="Cheapest" xml:space="preserve"><value>Cheapest</value></data>
+  <data name="MostExpensive" xml:space="preserve"><value>Most expensive</value></data>
+  <data name="NamesHeading" xml:space="preserve"><value>Same color, other names</value></data>
+  <data name="Skins" xml:space="preserve"><value>Skins</value></data>
+  <data name="Stickers" xml:space="preserve"><value>Stickers and charms</value></data>
+  <data name="Agents" xml:space="preserve"><value>Agents</value></data>
+  <data name="Sticker.mil-spec" xml:space="preserve"><value>High Grade</value></data>
+  <data name="Sticker.restricted" xml:space="preserve"><value>Remarkable</value></data>
+  <data name="Sticker.classified" xml:space="preserve"><value>Exotic</value></data>
+  <data name="Sticker.covert" xml:space="preserve"><value>Extraordinary</value></data>
+  <data name="Agent.mil-spec" xml:space="preserve"><value>Distinguished</value></data>
+  <data name="Agent.restricted" xml:space="preserve"><value>Exceptional</value></data>
+  <data name="Agent.classified" xml:space="preserve"><value>Superior</value></data>
+  <data name="Agent.covert" xml:space="preserve"><value>Master</value></data>
+  <data name="NextHeading" xml:space="preserve"><value>Read next</value></data>
+</root>

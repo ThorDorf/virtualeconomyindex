@@ -23,6 +23,7 @@ related-terms:
   - expected-value
   - return-on-investment
   - drop-rate
+  - rarity-grade
 sources:
   - title: "Counter-Strike 2 published case odds (Valve, in-game case contents screen)"
     url: "https://www.counter-strike.net/"

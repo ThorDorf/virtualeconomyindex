@@ -1,0 +1,87 @@
+@* All colours of a skin in order, each with a real skin, its odds and its usual price; then the cheapest and the most expensive skin of each, and what stickers and agents call the same colour. *@
+@using VirtualEconomyIndex.Web.Components.AdvertisingSlot
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.EditorialSupport
+@using VirtualEconomyIndex.Web.Pages.Glossary.Rarities
+@model RarityPageViewModel
+@addTagHelper *, VirtualEconomyIndex.Web
+@inject Microsoft.Extensions.Localization.IStringLocalizer<RarityPage> Text
+@inject IDisplayFormatter Formatter
+<require-style name="reading" />
+<require-style name="rarity-page" />
+@{
+  var shown = Model.Page;
+  var compared = shown.Steps.Where(step => step.Cheapest is not null).ToList();
+  var named = shown.Steps.Where(step => !Text["Sticker." + step.Key].ResourceNotFound).ToList();
+
+  string Money(decimal price) => price >= 100m ? Formatter.FormatPrice(Math.Round(price)).Replace(".00", string.Empty, StringComparison.Ordinal) : Formatter.FormatPrice(price);
+}
+<section class="rarity-front">
+  <vc:breadcrumb trail="@shown.Trail" />
+  <h1>@Text["Heading"]</h1>
+  <p class="rarity-front__lead">@Text["Lead"]</p>
+  <ol class="rarity-ladder">
+    @foreach (var step in shown.Steps)
+    {
+      <li>
+        <a href="@step.Path">
+          <span class="rarity-ladder__color rarity-color--@step.Key"><item-image image-key="@step.Example.ImageSourceUrl" alt="@step.Example.ItemName" size="256" priority="true" /></span>
+          <span class="rarity-ladder__name"><strong>@Text["Name." + step.Key]</strong><span>@Text["Color." + step.Key]</span></span>
+          <span class="rarity-ladder__numbers numeric"><strong>@Money(step.UsualPrice)</strong><span>@(step.CaseOddsPercent is { } odds ? Text["Odds", odds.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)] : Text["NoOdds"])</span></span>
+        </a>
+      </li>
+    }
+  </ol>
+</section>
+@if (compared.Count > 0)
+{
+  <section class="page-section" aria-labelledby="rarity-extremes-heading">
+    <h2 id="rarity-extremes-heading">@Text["ExtremesHeading"]</h2>
+    @if (shown.Surprise is { } surprise)
+    {
+      <p class="rarity-note">@Text["Surprise", Text["Color." + surprise.RareKey].Value.ToLowerInvariant(), surprise.Rare.ItemName, Money(surprise.Rare.Price), Text["Color." + surprise.CommonKey].Value.ToLowerInvariant(), surprise.Common.ItemName, Money(surprise.Common.Price)] @Text["ExtremesNote"]</p>
+    }
+    <table class="rarity-table">
+      <thead>
+        <tr><th scope="col">@Text["RarityColumn"]</th><th scope="col">@Text["Cheapest"]</th><th scope="col">@Text["MostExpensive"]</th></tr>
+      </thead>
+      <tbody>
+        @foreach (var step in compared)
+        {
+          <tr>
+            <th scope="row"><span class="rarity-dot rarity-color--@step.Key"></span>@Text["Name." + step.Key]</th>
+            @foreach (var skin in new[] { step.Cheapest!, step.MostExpensive! })
+            {
+              <td><a href="@skin.ItemPagePath"><item-image image-key="@skin.ImageSourceUrl" alt="" size="128" /><span>@skin.ItemName</span><strong class="numeric">@Money(skin.Price)</strong></a></td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}
+<section class="page-section" aria-labelledby="rarity-names-heading">
+  <h2 id="rarity-names-heading">@Text["NamesHeading"]</h2>
+  <table class="rarity-names">
+    <thead>
+      <tr><th scope="col">@Text["Skins"]</th><th scope="col">@Text["Stickers"]</th><th scope="col">@Text["Agents"]</th></tr>
+    </thead>
+    <tbody>
+      @foreach (var step in named)
+      {
+        <tr><th scope="row"><span class="rarity-dot rarity-color--@step.Key"></span>@Text["Name." + step.Key]</th><td>@Text["Sticker." + step.Key]</td><td>@Text["Agent." + step.Key]</td></tr>
+      }
+    </tbody>
+  </table>
+</section>
+<div class="rarity-text"><div class="prose">
+  <partial name="~/Pages/EditorialSupport/_ContentBody.cshtml" model="new ContentBodyViewModel(Model.Text, 0)" />
+</div></div>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+@if (Model.Articles.Count > 0)
+{
+  <section class="page-section" aria-labelledby="next-heading">
+    <h2 id="next-heading">@Text["NextHeading"]</h2>
+    <partial name="~/Pages/EditorialSupport/_EditorialTiles.cshtml" model="Model.Articles" />
+  </section>
+}

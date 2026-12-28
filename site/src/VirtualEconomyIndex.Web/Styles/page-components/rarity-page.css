@@ -1,0 +1,266 @@
+/* RarityPage: the colours of a skin as a ladder, rows on a phone and columns on a computer. The colour stands only behind the picture and in the dot, never behind or in a text. */
+
+.rarity-color--consumer { --step: var(--color-rarity-consumer); }
+.rarity-color--industrial { --step: var(--color-rarity-industrial); }
+.rarity-color--mil-spec { --step: var(--color-rarity-mil-spec); }
+.rarity-color--restricted { --step: var(--color-rarity-restricted); }
+.rarity-color--classified { --step: var(--color-rarity-classified); }
+.rarity-color--covert { --step: var(--color-rarity-covert); }
+.rarity-color--special { --step: var(--color-quality-souvenir); }
+.rarity-color--contraband { --step: var(--color-rarity-extraordinary); }
+
+.rarity-front {
+  padding-block: calc(var(--spacing) * 5) 0;
+}
+
+.rarity-front .breadcrumb {
+  margin: 0;
+}
+
+.rarity-front h1 {
+  margin: calc(var(--spacing) * 3) 0 calc(var(--spacing) * 2);
+  font-size: clamp(2rem, 9vw, 3.5rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.rarity-front__lead,
+.rarity-note {
+  max-width: 40rem;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+.rarity-ladder {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  margin: calc(var(--spacing) * 5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rarity-ladder a {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.rarity-ladder__color {
+  display: grid;
+  place-items: center;
+  height: 4rem;
+  border-radius: calc(var(--spacing) * 2);
+  background: var(--step);
+}
+
+.rarity-ladder__color .item-image {
+  width: 92%;
+  height: 92%;
+  aspect-ratio: auto;
+  background: transparent;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.3));
+}
+
+.rarity-ladder__name,
+.rarity-ladder__numbers {
+  display: grid;
+  line-height: 1.25;
+}
+
+.rarity-ladder__numbers {
+  text-align: end;
+}
+
+.rarity-ladder strong {
+  font-weight: 600;
+}
+
+.rarity-ladder__numbers strong {
+  font-size: 1.25rem;
+}
+
+.rarity-ladder :is(.rarity-ladder__name, .rarity-ladder__numbers) > span {
+  color: var(--color-ink-secondary);
+  font-size: 0.875rem;
+}
+
+.rarity-dot {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-inline-end: calc(var(--spacing) * 2);
+  border-radius: 50%;
+  background: var(--step);
+  vertical-align: -0.0625rem;
+}
+
+.rarity-table,
+.rarity-names {
+  display: block;
+  width: 100%;
+  margin-block-start: calc(var(--spacing) * 6);
+}
+
+:is(.rarity-table, .rarity-names) :is(thead, tbody) {
+  display: block;
+}
+
+:is(.rarity-table, .rarity-names) tr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 calc(var(--spacing) * 4);
+}
+
+.rarity-names tr {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  min-height: 44px;
+}
+
+:is(.rarity-table, .rarity-names) thead tr {
+  position: static;
+}
+
+:is(.rarity-table, .rarity-names) :is(th, td) {
+  padding: 0;
+  border: 0;
+  font-weight: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+:is(.rarity-table, .rarity-names) thead th {
+  color: var(--color-ink-secondary);
+  font-size: 0.875rem;
+}
+
+.rarity-table thead th:first-child {
+  display: none;
+}
+
+/* On a phone the colour stands above its two skins. */
+.rarity-table tbody th {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.rarity-table tbody tr {
+  padding-block: calc(var(--spacing) * 4);
+}
+
+.rarity-names tbody th {
+  font-weight: 600;
+}
+
+.rarity-table td a {
+  display: grid;
+  align-content: start;
+  color: var(--color-ink);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.rarity-table .item-image {
+  width: 100%;
+  max-width: 9rem;
+  height: 5.5rem;
+  aspect-ratio: auto;
+  background: transparent;
+  object-fit: contain;
+}
+
+.rarity-table td strong {
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.rarity-text .prose {
+  margin-block: calc(var(--spacing) * 16) 0;
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+:is(.rarity-ladder a, .rarity-table a):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .rarity-ladder a:hover strong,
+  .rarity-table td a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (width >= 48rem) {
+  .rarity-ladder {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 2);
+    margin-block-start: calc(var(--spacing) * 8);
+  }
+
+  .rarity-ladder a {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .rarity-ladder__color {
+    height: clamp(12rem, 38svh, 22rem);
+    overflow: hidden;
+  }
+
+  /* A long gun fills a tall column only when it stands at a slant. */
+  .rarity-ladder__color .item-image {
+    width: 110%;
+    height: auto;
+    max-width: none;
+    rotate: -66deg;
+  }
+
+  .rarity-ladder__numbers {
+    text-align: start;
+  }
+
+  .rarity-ladder__numbers strong {
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+  }
+
+  .rarity-table,
+  .rarity-names {
+    max-width: 64rem;
+  }
+
+  .rarity-table tr {
+    grid-template-columns: minmax(0, 0.8fr) repeat(2, minmax(0, 1.4fr));
+    align-items: center;
+  }
+
+  .rarity-table thead th:first-child {
+    display: block;
+  }
+
+  .rarity-table tbody th {
+    grid-column: auto;
+  }
+
+  .rarity-table tbody tr {
+    padding-block: calc(var(--spacing) * 1);
+  }
+
+  .rarity-table td a {
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .rarity-table .item-image {
+    height: 4rem;
+  }
+}
