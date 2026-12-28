@@ -83,6 +83,7 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         var footerEntries = await navigationService.GetEntriesAsync(NavigationArea.Footer, cancellationToken);
         var headerEntries = await navigationService.GetEntriesAsync(NavigationArea.Header, cancellationToken);
 
+        var gameEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
         var columns = BuildColumns(footerEntries, headerEntries);
         var legalLinks = new List<SiteFooterLink>();
         foreach (var page in LegalPages)
@@ -103,6 +104,8 @@ public sealed partial class SiteFooterViewComponent : ViewComponent
         var model = new SiteFooterViewModel(
             SiteName: sharedLocalizer["SiteName"].Value,
             NavigationLabel: localizer["NavigationLabel"].Value,
+            GamesHeading: localizer["Games"].Value,
+            Games: [.. gameEntries.Select(entry => new SiteFooterLink(NavigationLabel.Resolve(entry, localizerFactory), entry.Path))],
             Columns: columns,
             LegalLinks: legalLinks,
             ShowCurrencySelector: configuration.GetValue<bool>(SiteHeaderViewComponent.CurrencySelectorEnabledKey),

@@ -1,0 +1,63 @@
+/*
+  Every game has one colour. The markup names the game (data-game-colour), because a page may hold no style attributes: on the body of
+  its pages, or on a tile that leads to it. Its pages are a light tint of the colour; the bar, the top of a page and the tiles of the front
+  page are the colour itself with white words (data-ground="game").
+*/
+[data-game-colour="cs2"] { --game: #995400; }
+[data-game-colour="rust"] { --game: #a63c22; }
+[data-game-colour="dota2"] { --game: #7d1f2a; }
+[data-game-colour="tf2"] { --game: #46708c; }
+[data-game-colour="osrs"] { --game: #4f6a2a; }
+[data-game-colour="rs3"] { --game: #28609f; }
+[data-game-colour="gw2"] { --game: #8a1f1f; }
+[data-game-colour="poe"] { --game: #6a4a1e; }
+[data-game-colour="poe2"] { --game: #4d2a35; }
+[data-game-colour="warframe"] { --game: #1d6f78; }
+[data-game-colour="pokemon"] { --game: #2a5fc4; }
+[data-game-colour="ffxiv"] { --game: #3f3f94; }
+[data-game-colour="eve"] { --game: #2b5163; }
+[data-game-colour="hypixel-skyblock"] { --game: #2f7d3b; }
+[data-game-colour="yu-gi-oh"] { --game: #6b2f86; }
+[data-game-colour="albion"] { --game: #8c5a2b; }
+[data-game-colour="mtg"] { --game: #5b4636; }
+
+[data-game-colour] {
+  --color-on-game: #fff;
+}
+
+body[data-game-colour] {
+  --color-canvas: color-mix(in oklab, var(--game) var(--game-canvas-share), var(--game-base));
+  --color-surface: color-mix(in oklab, var(--game) var(--game-surface-share), var(--game-base));
+  --color-raised: color-mix(in oklab, var(--game) var(--game-tile-share), var(--game-base));
+  --color-overlay: color-mix(in oklab, var(--game) var(--game-tile-share), var(--game-base));
+  --color-border: color-mix(in oklab, var(--game) var(--game-border-share), var(--game-base));
+}
+
+[data-ground="game"],
+body[data-game-colour] :is(.site-header, .foot-bar) {
+  color-scheme: dark;
+  --color-canvas: var(--game);
+  --color-surface: rgb(0 0 0 / 0.18);
+  --color-raised: rgb(0 0 0 / 0.18);
+  --color-overlay: rgb(0 0 0 / 0.28);
+  --color-ink: #fff;
+  --color-ink-secondary: rgb(255 255 255 / 0.9);
+  --color-ink-muted: rgb(255 255 255 / 0.85);
+  --color-border: rgb(255 255 255 / 0.3);
+  --color-border-strong: rgb(255 255 255 / 0.5);
+  --color-accent: #fff;
+  --color-accent-hover: #fff;
+  --color-focus: #fff;
+  --color-action: #fff;
+  --color-action-hover: rgb(255 255 255 / 0.88);
+  --color-on-action: #15181c;
+  --color-gain: #fff;
+  --color-loss: #fff;
+
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+body[data-game-colour] :is(.site-header, .foot-bar) {
+  --color-canvas: color-mix(in oklab, var(--game) 82%, #000);
+}

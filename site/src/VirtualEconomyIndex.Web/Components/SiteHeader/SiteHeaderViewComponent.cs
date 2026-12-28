@@ -29,6 +29,7 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
     public const string AccountsEnabledKey = "Features:Accounts";
 
     private const string HomePath = "/";
+    private const string IndexListPath = "/indexes/";
     private const string SignInPath = "/account/sign-in/";
     private const int SearchItemCount = 5;
 
@@ -68,10 +69,9 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
         var gameEntries = await navigationService.GetEntriesAsync(NavigationArea.HeaderGameMenu, cancellationToken);
         var faces = await ReadFacesAsync(gameEntries.Count, cancellationToken);
         var hub = GameNavigation.HubOf(gameEntries, ViewData[LayoutViewDataKeys.CurrentGameSlug] as string);
-        var pagesOfGames = await navigationService.GetEntriesAsync(NavigationArea.Game, cancellationToken);
-        var gamePages = GameNavigation.PagesOf(pagesOfGames, hub);
+        var gamePages = GameNavigation.PagesOf(await navigationService.GetEntriesAsync(NavigationArea.Game, cancellationToken), hub);
         var requestPath = HttpContext.Request.Path.Value ?? HomePath;
-        var games = gameEntries.Select(entry => CreateGame(entry, faces, SamePageOf(entry.Path, hub, gamePages, pagesOfGames, requestPath))).ToList();
+        var games = gameEntries.Select(entry => CreateGame(entry, faces)).ToList();
 
         var model = new SiteHeaderViewModel(
             SiteName: sharedLocalizer["SiteName"].Value,
@@ -132,79 +132,48 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
     private partial void LogPicturesMissing(Exception exception);
 
     /// <summary>
-    /// The three words of the bar. In a game its database, its markets, or what moved in a game without a comparison of markets,
-    /// and its games to play. Outside a game what moved, the marketplaces and the games to play stand in the same places. A page the
-    /// game does not have is that of the whole site.
+    /// The words of the bar, the same everywhere: every item, what went up and down, the gear sets and where to buy. In a game each leads
+    /// to the page of the game; a page the game does not have is left out.
     /// </summary>
     private List<SiteHeaderLink> BuildMainLinks(string? hub, IReadOnlyList<NavigationEntry> headerEntries, IReadOnlyList<NavigationEntry> gamePages, string requestPath)
     {
         var database = hub is null ? null : DatabaseOf(hub, gamePages);
-        var movers = LinkTo("Movers", MoversOverviewModel.PagePath, IconNames.TrendingUp);
-        var markets = PageInPlaceOf(MarketsPaths.Section, gamePages) is { } ofGame
-            ? new SiteHeaderLink(localizer["Markets"].Value, ofGame.Path, IsInSectionOf(ofGame, requestPath), IconNames.Scale)
-            : LinkTo("Markets", MarketplaceProfileModel.MarketplaceListPath, IconNames.Scale);
-        var play = LinkTo("Play", PlayOverviewModel.PagePath, IconNames.Gamepad);
-        if (hub is null || database is null)
-        {
-            return [.. new[] { movers, hub is null ? markets : null, play }.OfType<SiteHeaderLink>()];
-        }
-
-        var first = new SiteHeaderLink(localizer["Database"].Value, database.Path, IsInDatabase(hub, requestPath), IconNames.List);
-        var hasMarkets = PageInPlaceOf(MarketsPaths.Section, gamePages) is not null;
-        return [.. new[] { first, hasMarkets ? markets : movers, play }.OfType<SiteHeaderLink>()];
-
-        SiteHeaderLink? LinkTo(string word, string sitePath, string icon)
-        {
-            if (PageInPlaceOf(sitePath, gamePages) is { } page)
+        return
+        [
+            .. new[]
             {
-                return new SiteHeaderLink(localizer[word].Value, page.Path, IsInSectionOf(page, requestPath), icon);
+                database is null ? null : new SiteHeaderLink(localizer["Database"].Value, database.Path, IsInDatabase(hub!, requestPath), IconNames.List),
+                LinkTo("Movers", MoversOverviewModel.PagePath, MoversOverviewModel.PagePath, IconNames.TrendingUp),
+                hub is null ? LinkTo("Indexes", IndexListPath, IndexListPath, IconNames.Star) : null,
+                LinkTo("Markets", MarketsPaths.Section, MarketplaceProfileModel.MarketplaceListPath, IconNames.Scale),
+                LinkTo("Play", PlayOverviewModel.PagePath, PlayOverviewModel.PagePath, IconNames.Gamepad),
+            }.OfType<SiteHeaderLink>(),
+        ];
+
+        SiteHeaderLink? LinkTo(string word, string section, string sitePath, string icon)
+        {
+            if (hub is not null)
+            {
+                return PageInPlaceOf(section, gamePages) is { } page ? new SiteHeaderLink(localizer[word].Value, page.Path, IsInSectionOf(page, requestPath), icon) : null;
             }
 
-            return headerEntries.FirstOrDefault(entry => entry.Path == sitePath) is { } site
-                ? new SiteHeaderLink(localizer[word].Value, site.Path, requestPath.StartsWith(SectionOf(site.Path, 1), StringComparison.Ordinal), icon)
+            return headerEntries.Any(entry => entry.Path == sitePath)
+                ? new SiteHeaderLink(localizer[word].Value, sitePath, requestPath.StartsWith(sitePath, StringComparison.Ordinal), icon)
                 : null;
         }
     }
 
-    /// <summary>
-    /// What the menu holds beside the games: the other pages of the game, then what the site offers for every game. The comparison
-    /// of marketplaces is left out in a game, because it says nothing about a game that has no page of its own there.
-    /// </summary>
+    /// <summary>Behind "More": the other pages of the game, then what the site offers for every game.</summary>
     private List<SiteHeaderLink> BuildMoreLinks(string? hub, IReadOnlyList<NavigationEntry> headerEntries, IReadOnlyList<NavigationEntry> gamePages, string requestPath)
     {
         var database = hub is null ? null : DatabaseOf(hub, gamePages);
-        var hasMarkets = PageInPlaceOf(MarketsPaths.Section, gamePages) is not null;
         var ofGame = gamePages.Where(entry => entry.Path != hub && entry != database && !IsInTheBar(entry.InPlaceOf));
         var ofSite = headerEntries.Where(entry => PageInPlaceOf(entry.Path, gamePages) is null
-            && !IsInTheBar(entry.Path)
-            && entry.Path != MarketplaceProfileModel.MarketplaceListPath);
-        return BuildLinks([.. ofGame.Concat(ofSite).OrderBy(entry => (entry.InPlaceOf ?? entry.Path) != MoversOverviewModel.PagePath)], requestPath);
+            && (hub is null ? !IsInTheBar(entry.Path) : entry.Path is not (MarketplaceProfileModel.MarketplaceListPath or PlayOverviewModel.PagePath)));
+        return BuildLinks([.. ofGame.Concat(ofSite)], requestPath);
 
-        bool IsInTheBar(string? sitePath) => sitePath switch
-        {
-            MarketsPaths.Section or PlayOverviewModel.PagePath => true,
-            MoversOverviewModel.PagePath => !hasMarkets,
-            _ => false,
-        };
-    }
-
-    /// <summary>The page of another game that is like the one the visitor is on, so that a change of game keeps the section.</summary>
-    private static string SamePageOf(
-        string gameHub, string? hub, IReadOnlyList<NavigationEntry> gamePages, IReadOnlyList<NavigationEntry> pagesOfGames, string requestPath)
-    {
-        if (hub is null)
-        {
-            return gameHub;
-        }
-
-        var pages = GameNavigation.PagesOf(pagesOfGames, gameHub);
-        if (IsInDatabase(hub, requestPath))
-        {
-            return DatabaseOf(gameHub, pages)?.Path ?? gameHub;
-        }
-
-        var current = gamePages.FirstOrDefault(entry => entry.InPlaceOf is not null && IsInSectionOf(entry, requestPath));
-        return current is null ? gameHub : PageInPlaceOf(current.InPlaceOf!, pages)?.Path ?? gameHub;
+        static bool IsInTheBar(string? sitePath) =>
+            sitePath is MarketsPaths.Section or PlayOverviewModel.PagePath or MoversOverviewModel.PagePath or IndexListPath or MarketplaceProfileModel.MarketplaceListPath;
     }
 
     private static NavigationEntry? DatabaseOf(string hub, IReadOnlyList<NavigationEntry> pages) =>
@@ -225,12 +194,12 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
     private static string SectionOf(string path, int partCount) =>
         "/" + string.Join('/', path.Split('/', StringSplitOptions.RemoveEmptyEntries).Take(partCount)) + "/";
 
-    private GamesMenuGame CreateGame(NavigationEntry entry, IReadOnlyDictionary<string, GameFace> faces, string samePagePath)
+    private GamesMenuGame CreateGame(NavigationEntry entry, IReadOnlyDictionary<string, GameFace> faces)
     {
         var gameSlug = entry.Path.Trim('/');
         var face = faces.GetValueOrDefault(gameSlug) ?? GameFace.None;
         var name = NavigationLabel.Resolve(entry, localizerFactory);
-        return new GamesMenuGame(name, entry.Path, face.ImageKey, face.Tint, face.FillsTile, face.LightHue, samePagePath);
+        return new GamesMenuGame(gameSlug, name, entry.Path, face.ImageKey, face.Tint, face.FillsTile, face.LightHue);
     }
 
     /// <summary>

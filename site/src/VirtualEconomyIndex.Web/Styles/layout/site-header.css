@@ -1,54 +1,12 @@
 /*
-  The bar of every page (design document section 3.2): the mark, the name of the game with the one menu behind it, three words, the
-  search and the profile. It has no colour of its own: over a stage it is clear with white words, elsewhere it is the page.
-  Breakpoint: large 64rem (media queries cannot read custom properties). Below it the words stand at the foot of the window.
+  The bar of every page (design document section 3.2): the mark, the games, the words, the search, the watchlist and the profile. Outside
+  a game it is the page; in a game it is the colour of the game (tokens/game-colour.css). Breakpoint: large 64rem (media queries cannot
+  read custom properties). Below it the first words stand at the foot of the window.
 */
 
 :root {
-  --header-height: 60px;
+  --header-height: 56px;
   --foot-bar-height: 56px;
-}
-
-.site-header,
-.foot-bar {
-  --color-ink-secondary: color-mix(in srgb, var(--color-ink) 72%, transparent);
-  color: var(--color-ink);
-}
-
-/* A page that opens with a stage: the bar stands on it. The stages leave this much room at their top. */
-body:has(:is(.home-stage, .database__head, .markets__lead, .item-front, .price-game, .play-overview)) {
-  --header-room: var(--header-height);
-
-  & :is(.site-header, .foot-bar) {
-    --color-canvas: oklch(0.16 0.012 var(--light-hue));
-    --color-raised: rgb(255 255 255 / 0.13);
-    --color-surface: oklch(0.21 0.02 var(--light-hue));
-    --color-overlay: oklch(0.25 0.02 var(--light-hue));
-    --color-gain: #7ff0ad;
-    --color-loss: #ffaaa0;
-    --color-ink: #fff;
-    --color-ink-secondary: rgb(255 255 255 / 0.84);
-    --color-ink-muted: rgb(255 255 255 / 0.7);
-    --color-border: rgb(255 255 255 / 0.14);
-    --color-accent-hover: #fff;
-    --color-focus: #fff;
-  }
-
-  & .site-header {
-    margin-block-end: calc(-1 * var(--header-height) - var(--tape-height, 0px));
-  }
-
-  /* Without its script the clear bar scrolls away, so that it never stands white on white. */
-  html:not([data-header-script]) & .site-header {
-    position: relative;
-  }
-}
-
-/* The moving prices are the first thing on their stage; the bar stands below them. */
-body:has(.price-tape) {
-  --tape-height: 40px;
-
-  padding-block-start: var(--tape-height);
 }
 
 .site-header {
@@ -56,42 +14,27 @@ body:has(.price-tape) {
   inset-block-start: 0;
   z-index: var(--layer-header);
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
+  gap: 4px 12px;
   height: var(--header-height);
-  padding-inline: 18px 8px;
-}
-
-/* The ground of the bar, once there is something under it, and the page made darker behind an open sheet. */
-.site-header::before,
-.site-header:has(details[open])::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+  padding-inline: 16px 6px;
+  border-block-end: 1px solid var(--color-border);
   background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
-.site-header:has(details[open])::after {
+body[data-game-colour] .site-header {
+  border-color: transparent;
+}
+
+/* The page made darker behind an open sheet. */
+.site-header:has(details[open] > .site-header__sheet)::after {
+  content: "";
   position: fixed;
+  inset: 0;
   z-index: -2;
   background: rgb(0 0 0 / 0.5);
-}
-
-body:has(:is(.home-stage, .database__head, .markets__lead, .item-front, .price-game, .play-overview)) .site-header::before {
-  opacity: 0;
-  transition: opacity var(--duration-base) var(--ease-standard);
-}
-
-[data-header-scrolled] body .site-header:not(:has(details[open]))::before {
-  background: color-mix(in srgb, var(--color-canvas) 86%, transparent);
-  backdrop-filter: blur(20px) saturate(1.5);
-}
-
-[data-header-scrolled] body .site-header::before,
-body .site-header:has(details[open])::before {
-  opacity: 1;
 }
 
 .site-header a,
@@ -104,7 +47,7 @@ body .site-header:has(details[open])::before {
 .foot-bar a:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-small);
 }
 
 .site-header summary {
@@ -117,26 +60,15 @@ body .site-header:has(details[open])::before {
   }
 }
 
-.site-header__place {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
 .site-name {
   display: flex;
   flex: none;
   align-items: center;
+  gap: 10px;
   min-height: 44px;
-  font-size: 1.3125rem;
-  font-weight: 650;
-  letter-spacing: -0.025em;
+  font-size: 1rem;
+  font-weight: 700;
   white-space: nowrap;
-}
-
-.site-name svg {
-  width: min(30px, 7vw);
 }
 
 .site-name__text,
@@ -147,13 +79,16 @@ body .site-header:has(details[open])::before {
 .site-header__actions {
   display: flex;
   align-items: center;
+  margin-inline-start: auto;
 }
 
 .site-header__account a,
+.site-header .watchlist-link,
 .header-search summary {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
+  width: 42px;
   height: 44px;
 }
 
@@ -169,24 +104,10 @@ body .site-header:has(details[open])::before {
   z-index: 1;
   box-sizing: border-box;
   height: calc(100dvh - var(--header-height));
-  padding: 14px 18px calc(24px + var(--foot-inset, 0px));
+  padding: 14px 16px calc(24px + var(--foot-inset, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--color-canvas);
-  animation: sheet-opens 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@keyframes sheet-opens {
-  from {
-    opacity: 0;
-    translate: 0 -10px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .site-header__sheet {
-    animation: none;
-  }
 }
 
 /* Below 48rem the header slides out of view on scroll down (transform only); header-menu.js sets the attribute. */
@@ -214,94 +135,111 @@ body .site-header:has(details[open])::before {
 }
 
 @media (width >= 64rem) {
-  :root {
-    --header-height: 68px;
-  }
-
   .site-header {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    padding-inline: 4vw calc(4vw - 10px);
+    gap: 0;
+    padding-inline: 24px 14px;
   }
 
   .site-header__navigation {
     display: flex;
-    gap: 40px;
+    align-self: stretch;
 
-    & a {
-      position: relative;
+    & > a,
+    & > details > summary {
+      box-sizing: border-box;
       display: flex;
       align-items: center;
-      height: 44px;
-      color: var(--color-ink-secondary);
-      font-size: 1rem;
+      gap: 4px;
+      height: 100%;
+      padding: 2px clamp(8px, 1vw, 14px) 0;
+      border-block-end: 2px solid transparent;
+      font-size: 0.9375rem;
       font-weight: 500;
       white-space: nowrap;
     }
 
-    & a:is(:hover, [aria-current]) {
-      color: var(--color-ink);
+    & > a:is(:hover, [aria-current]) {
+      border-color: currentcolor;
     }
 
-    & a[aria-current]::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 6px;
-      height: 2px;
-      border-radius: 2px;
-      background: currentcolor;
+    & > a[aria-current] {
+      font-weight: 650;
     }
   }
 
-  .site-header__place {
-    gap: 14px;
+  .more-menu {
+    position: relative;
+  }
+
+  .more-menu__panel {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 0;
+    z-index: 2;
+    display: grid;
+    min-width: 210px;
+    padding: 8px 0;
+    border: 1px solid var(--color-border);
+    border-radius: 0 0 var(--radius-large) var(--radius-large);
+    background: var(--color-canvas);
+
+    & a {
+      display: flex;
+      align-items: center;
+      min-height: 38px;
+      padding-inline: 16px;
+      font-size: 0.9375rem;
+      white-space: nowrap;
+    }
+
+    & a:hover {
+      background: var(--color-surface);
+    }
   }
 
   .site-header__actions {
-    justify-content: end;
-    gap: 12px;
+    gap: 2px;
   }
 
   .header-search summary {
     display: flex;
-    align-items: center;
-    gap: 10px;
+    gap: 9px;
     box-sizing: border-box;
-    width: 172px;
-    padding-inline: 14px;
-    border-radius: var(--radius-full);
-    background: var(--color-raised);
-    color: var(--color-ink-secondary);
+    width: clamp(150px, 19vw, 270px);
+    height: 36px;
+    margin-inline-end: 8px;
+    padding-inline: 11px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+    background: var(--color-surface);
+    color: var(--color-ink-muted);
     font-size: 0.9375rem;
-    font-weight: 500;
 
     & span {
       display: inline;
     }
 
-    &:hover {
-      color: var(--color-ink);
-    }
-
     & .icon {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
     }
   }
 
   .site-header__sheet {
     height: auto;
     max-height: calc(100dvh - var(--header-height));
-    padding: 20px 4vw 44px;
+    padding: 20px max(24px, calc((100% - var(--container-page)) / 2)) 32px;
   }
 }
 
-/* Outside a game the name of the site stands beside the mark, where there is room for it. */
+/* The whole name of the site where there is room for it. */
 @media (width >= 80rem) {
-  .site-header:not(.site-header--game) {
-    & .site-name__text {
-      display: inline;
-      margin-inline-start: 12px;
-    }
+  .site-name {
+    margin-inline-end: 14px;
+  }
+
+  .site-name__text {
+    display: inline;
   }
 }
 
@@ -316,8 +254,8 @@ body .site-header:has(details[open])::before {
   grid-auto-flow: column;
   padding-block-end: env(safe-area-inset-bottom, 0);
   border-block-start: var(--border-width) solid var(--color-border);
-  background: color-mix(in srgb, var(--color-canvas) 92%, transparent);
-  backdrop-filter: blur(20px) saturate(1.5);
+  background: var(--color-canvas);
+  color: var(--color-ink);
 
   & a {
     display: grid;
@@ -325,16 +263,16 @@ body .site-header:has(details[open])::before {
     justify-items: center;
     gap: 4px;
     height: var(--foot-bar-height);
-    color: var(--color-ink-secondary);
-    font-size: 0.75rem;
-    font-weight: 550;
+    color: var(--color-ink-muted);
+    font-size: 0.6875rem;
+    font-weight: 500;
     line-height: 1;
-    letter-spacing: -0.01em;
     white-space: nowrap;
   }
 
   & a[aria-current] {
     color: var(--color-ink);
+    font-weight: 700;
   }
 }
 

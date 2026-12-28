@@ -3,8 +3,19 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.SiteFooter.SiteFooterViewComponent> Text
 <footer class="site-footer">
   <div class="site-footer__top">
-    <a class="site-footer__brand" href="/"><img src="/images/logo-mark.svg" alt="" width="28" height="28" loading="lazy">@Model.SiteName</a>
     <nav id="site-navigation" class="site-footer__navigation" aria-label="@Model.NavigationLabel">
+      @if (Model.Games.Count > 0)
+      {
+          <div class="site-footer__column site-footer__games">
+            <p class="site-footer__heading">@Model.GamesHeading</p>
+            <ul class="site-footer__list">
+              @foreach (var game in Model.Games)
+              {
+                  <li><a class="site-footer__link" href="@game.Path">@game.Text</a></li>
+              }
+            </ul>
+          </div>
+      }
       @foreach (var column in Model.Columns)
       {
           <div class="site-footer__column">

@@ -7,6 +7,8 @@ namespace VirtualEconomyIndex.Web.Components.SiteFooter;
 public sealed record SiteFooterViewModel(
     string SiteName,
     string NavigationLabel,
+    string GamesHeading,
+    IReadOnlyList<SiteFooterLink> Games,
     IReadOnlyList<SiteFooterColumn> Columns,
     IReadOnlyList<SiteFooterLink> LegalLinks,
     bool ShowCurrencySelector,

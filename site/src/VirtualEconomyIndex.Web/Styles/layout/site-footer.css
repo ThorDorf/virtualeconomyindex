@@ -4,9 +4,9 @@
 */
 
 .site-footer {
-  background-color: var(--color-surface);
+  border-block-start: 1px solid var(--color-border);
   padding-block: calc(var(--spacing) * 12) calc(var(--spacing) * 10);
-  padding-inline: max(calc(var(--spacing) * 5), calc((100% - var(--container-page)) / 2 + var(--spacing) * 8));
+  padding-inline: max(calc(var(--spacing) * 5), calc((100% - var(--container-page)) / 2 + var(--spacing) * 6));
   /* The footer closes a short page at the bottom of the window; the page keeps the space above it. */
   margin-block-start: auto;
   color: var(--color-ink-secondary);
@@ -23,33 +23,26 @@
   padding-block-end: calc(var(--spacing) * 6);
 }
 
-.site-footer__brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  justify-self: start;
-  align-self: start;
-  color: var(--color-ink);
-  font-size: var(--text-heading-4);
-  line-height: 28px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-decoration: none;
-}
-
 .site-footer__navigation {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: calc(var(--spacing) * 7) calc(var(--spacing) * 8);
 }
 
-.site-footer__heading {
-  margin: 0 0 calc(var(--spacing) * 2);
-  font-weight: 600;
-  color: var(--color-ink);
+.site-footer__games {
+  grid-column: 1 / -1;
+
+  & .site-footer__list {
+    columns: 2;
+    column-gap: calc(var(--spacing) * 8);
+  }
 }
 
-.site-footer__brand:focus-visible,
+.site-footer__heading {
+  margin: 0 0 calc(var(--spacing) * 2);
+  color: var(--color-ink-muted);
+}
+
 .site-footer__link:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -65,8 +58,9 @@
 .site-footer__link {
   display: inline-flex;
   align-items: center;
-  min-height: calc(var(--spacing) * 8);
-  color: var(--color-ink-secondary);
+  min-height: calc(var(--spacing) * 9);
+  color: var(--color-ink);
+  font-size: var(--text-data);
   text-decoration: none;
 }
 
@@ -136,12 +130,13 @@
 }
 
 @media (width >= 48rem) {
-  .site-footer__top {
-    grid-template-columns: 1fr 2fr;
+  .site-footer__navigation {
+    grid-template-columns: 2fr repeat(3, minmax(0, 1fr));
   }
 
-  .site-footer__navigation {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  .site-footer__games {
+    grid-column: auto;
   }
 
   .site-footer__link {

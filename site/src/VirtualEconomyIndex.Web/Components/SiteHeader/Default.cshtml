@@ -3,25 +3,36 @@
 @using VirtualEconomyIndex.Web.Components.GamesMenu
 @using VirtualEconomyIndex.Web.Components.TagHelpers
 @model VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderViewModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderViewComponent> Text
 @functions {
+    private const int FootBarLinkCount = 5;
+
     private static string? CurrentOf(VirtualEconomyIndex.Web.Components.SiteHeader.SiteHeaderLink link) => link.IsCurrent ? "page" : null;
-}
-@{
-    var light = Model.CurrentGame?.LightHue ?? GameFace.NeutralLightHue;
 }
 <require-script name="header-menu" />
 <require-script name="menu" />
 <require-script name="missing-picture" />
-<header class="site-header@(Model.CurrentGame is null ? null : " site-header--game")" data-light="@light">
-  <div class="site-header__place">
-    <a class="site-name" href="@Model.HomePath" aria-label="@Model.SiteName"><svg viewBox="4 4 24 24" width="30" height="30" aria-hidden="true" focusable="false"><polyline points="6,23 13,15 19,20 26,8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" /></svg><span class="site-name__text">@Model.SiteName</span></a>
-    @await Component.InvokeAsync("GamesMenu", new { header = Model })
-  </div>
+<header class="site-header">
+  <a class="site-name" href="@Model.HomePath" aria-label="@Model.SiteName"><svg viewBox="4 4 24 24" width="26" height="26" aria-hidden="true" focusable="false"><polyline points="6,23 13,15 19,20 26,8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" /></svg><span class="site-name__text">@Model.SiteName</span></a>
+  @await Component.InvokeAsync("GamesMenu", new { header = Model })
   <nav class="site-header__navigation" aria-label="@Model.NavigationLabel">
+    @if (Model.CurrentGame is { } game)
+    {
+        <a href="@game.Path" aria-current="@CurrentOf(Model.HomeLink)">@Text["Overview"]</a>
+    }
     @foreach (var link in Model.MainLinks)
     {
         <a href="@link.Path" aria-current="@CurrentOf(link)">@link.Text</a>
     }
+    <details class="more-menu" data-enhance="menu">
+      <summary>@Text["MoreShort"]<icon name="@IconNames.ChevronDown" size="16" /></summary>
+      <div class="more-menu__panel">
+        @foreach (var link in Model.MoreLinks)
+        {
+            <a href="@link.Path" aria-current="@CurrentOf(link)">@link.Text</a>
+        }
+      </div>
+    </details>
   </nav>
   <div class="site-header__actions">
     <details class="header-search" data-enhance="menu">
@@ -39,6 +50,7 @@
         }
       </div>
     </details>
+    @await Component.InvokeAsync("WatchlistLink")
     @if (Model.SignInPath is not null)
     {
         <div class="site-header__account" data-account-region><a href="@Model.SignInPath" data-sign-in-link><icon name="@IconNames.User" size="24" /><span class="visually-hidden">@Model.ProfileLabel</span></a></div>
@@ -46,8 +58,8 @@
   </div>
 </header>
 @* Outside the header, which slides away on a phone. *@
-<nav class="foot-bar" aria-label="@Model.NavigationLabel" data-light="@light">
-  @foreach (var link in Model.MainLinks.Prepend(Model.HomeLink))
+<nav class="foot-bar" aria-label="@Model.NavigationLabel">
+  @foreach (var link in Model.MainLinks.Prepend(Model.HomeLink).Take(FootBarLinkCount))
   {
       <a href="@link.Path" aria-current="@CurrentOf(link)"><icon name="@link.Icon" size="24" />@link.Text</a>
   }

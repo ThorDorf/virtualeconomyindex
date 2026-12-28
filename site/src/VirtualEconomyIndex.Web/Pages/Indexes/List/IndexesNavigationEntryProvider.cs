@@ -10,11 +10,13 @@ namespace VirtualEconomyIndex.Web.Pages.Indexes.List;
 /// </summary>
 public sealed class IndexesNavigationEntryProvider(IIndexListQuery indexListQuery) : INavigationEntryProvider
 {
+    private const int HeaderOrder = 25;
+
     public async ValueTask<IReadOnlyList<NavigationEntry>> GetEntriesAsync(CancellationToken cancellationToken)
     {
         var heading = new NavigationEntry(NavigationArea.Footer, "Indexes", typeof(IndexesNavigationEntryProvider), "/indexes/", 40, null);
         return await HasValueAsync(cancellationToken)
-            ? [heading, heading with { ParentPath = heading.Path }]
+            ? [heading, heading with { ParentPath = heading.Path }, heading with { Area = NavigationArea.Header, Order = HeaderOrder }]
             : [heading];
     }
 

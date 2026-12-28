@@ -15,7 +15,7 @@ public sealed class OtherGamesViewComponent(INavigationService navigationService
         var faces = await gameFaces.GetAsync(cancellationToken);
         var games = entries
             .Select(entry => (entry.Path, Name: NavigationLabel.Resolve(entry, localizerFactory), Face: faces.GetValueOrDefault(entry.Path.Trim('/')) ?? GameFace.None))
-            .Select(game => new GamesMenuGame(game.Name, game.Path, game.Face.ImageKey, game.Face.Tint, game.Face.FillsTile, game.Face.LightHue, game.Path))
+            .Select(game => new GamesMenuGame(game.Path.Trim('/'), game.Name, game.Path, game.Face.ImageKey, game.Face.Tint, game.Face.FillsTile, game.Face.LightHue))
             .ToList();
         var light = games.Find(game => game.Path == hub)?.LightHue ?? GameFace.NeutralLightHue;
 

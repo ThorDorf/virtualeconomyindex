@@ -14,8 +14,8 @@
   width: 100%;
   max-width: var(--container-page);
   margin-inline: auto;
-  padding-inline: calc(var(--spacing) * 5);
-  padding-block-end: calc(var(--spacing) * 16);
+  padding-inline: calc(var(--spacing) * 4);
+  padding-block-end: calc(var(--spacing) * 12);
 }
 
 /* Main content never becomes narrower than 320 px (or the viewport, on screens narrower than that). */
@@ -31,7 +31,7 @@
 /* Page title block (decision TECH-15): one headline and one lead line, with room above and below. */
 .page-header {
   display: block;
-  padding-block-start: calc(var(--spacing) * 10);
+  padding-block-start: calc(var(--spacing) * 7);
 }
 
 .page-header > p {
@@ -45,7 +45,7 @@
 
 /* A trail above the headline belongs to it. */
 .breadcrumb + .page-header {
-  padding-block-start: calc(var(--spacing) * 8);
+  padding-block-start: calc(var(--spacing) * 5);
 }
 
 .page-header + .prose {
@@ -53,11 +53,11 @@
 }
 
 .page-section {
-  margin-top: calc(var(--spacing) * 12);
+  margin-top: calc(var(--spacing) * 10);
 }
 
 .page-section > h2 {
-  margin-block-end: calc(var(--spacing) * 5);
+  margin-block-end: calc(var(--spacing) * 4);
   font-size: var(--text-heading-2);
   line-height: var(--text-heading-2--line-height);
   font-weight: var(--text-heading-2--font-weight);
@@ -80,15 +80,15 @@
   }
 
   .page-header {
-    padding-block-start: calc(var(--spacing) * 16);
+    padding-block-start: calc(var(--spacing) * 9);
   }
 
   .breadcrumb + .page-header {
-    padding-block-start: calc(var(--spacing) * 12);
+    padding-block-start: calc(var(--spacing) * 6);
   }
 
   .page-section {
-    margin-top: calc(var(--spacing) * 20);
+    margin-top: calc(var(--spacing) * 12);
   }
 }
 

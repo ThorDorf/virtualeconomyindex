@@ -40,13 +40,13 @@
 
 .level-bar__input::-webkit-slider-runnable-track {
   height: 10px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-round);
   background: var(--level-bar-track);
 }
 
 .level-bar__input::-moz-range-track {
   height: 10px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-round);
   background: var(--level-bar-track);
 }
 
@@ -56,7 +56,7 @@
   margin-block-start: calc((10px - var(--level-bar-thumb)) / 2);
   appearance: none;
   border: 3px solid var(--color-canvas);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-round);
   background: var(--color-ink);
 }
 
@@ -65,7 +65,7 @@
   width: var(--level-bar-thumb);
   height: var(--level-bar-thumb);
   border: 3px solid var(--color-canvas);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-round);
   background: var(--color-ink);
 }
 

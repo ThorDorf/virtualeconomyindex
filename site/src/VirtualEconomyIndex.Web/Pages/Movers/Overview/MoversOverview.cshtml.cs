@@ -108,7 +108,7 @@ public sealed class MoversOverviewModel(
     private static GamesMenuGame IconOf(MoversOverviewGame game, GameFace face)
     {
         var target = "#" + game.SectionIdentifier;
-        return new GamesMenuGame(game.Name, target, face.ImageKey, face.Tint, face.FillsTile, face.LightHue, target);
+        return new GamesMenuGame(game.Slug, game.Name, target, face.ImageKey, face.Tint, face.FillsTile, face.LightHue);
     }
 
     /// <summary>The rises, then the falls, as many of each as there are; in both those with a picture first, then by money.</summary>

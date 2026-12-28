@@ -1,17 +1,18 @@
 @font-face {
-  font-family: "Inter";
-  src: url("/fonts/inter-latin-variable.woff2") format("woff2");
-  font-weight: 400 600;
+  font-family: "Archivo";
+  src: url("/fonts/archivo-latin-variable.woff2") format("woff2");
+  font-weight: 400 750;
+  font-stretch: 100% 112%;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Inter Fallback";
+  font-family: "Archivo Fallback";
   src: local("Arial");
-  size-adjust: 107.4%;
-  ascent-override: 90.2%;
-  descent-override: 22.5%;
+  size-adjust: 98%;
+  ascent-override: 89.6%;
+  descent-override: 21.4%;
   line-gap-override: 0%;
 }
 
@@ -21,6 +22,7 @@ h3,
 h4 {
   margin: 0;
   color: var(--color-ink);
+  font-stretch: var(--font-stretch-heading);
 }
 
 h1 {
@@ -53,13 +55,11 @@ h4 {
 
 @media (width < 48rem) {
   :root {
-    --text-lead: 1.1875rem;
-    --text-lead--line-height: 1.75rem;
-    --text-heading-2: 1.625rem;
-    --text-heading-2--line-height: 2rem;
-    --text-heading-1: 2.125rem;
-    --text-heading-1--line-height: 2.5rem;
-    --text-display: 2.5rem;
-    --text-display--line-height: 2.75rem;
+    --text-heading-2: 1.375rem;
+    --text-heading-2--line-height: 1.75rem;
+    --text-heading-1: 1.75rem;
+    --text-heading-1--line-height: 2.125rem;
+    --text-display: 2.125rem;
+    --text-display--line-height: 2.5rem;
   }
 }
