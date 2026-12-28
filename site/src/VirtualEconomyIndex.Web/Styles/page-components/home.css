@@ -209,8 +209,9 @@
 
 .home-games .home-games__index {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: calc(var(--spacing) * 2);
+  column-gap: calc(var(--spacing) * 2);
   margin-inline: calc(var(--spacing) * 4);
   color: var(--color-ink-muted);
   font-size: var(--text-label);
@@ -223,6 +224,10 @@
   align-items: baseline;
   gap: calc(var(--spacing) * 1.5);
   padding-inline-start: calc(var(--spacing) * 4);
+}
+
+.home-games__move:not(:has(svg)) {
+  padding-block-end: calc(var(--spacing) * 4);
 }
 
 .home-games strong {
