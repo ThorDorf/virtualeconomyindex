@@ -21,8 +21,13 @@ public static class PageListReading
                 && landing.Path != FrontPagePath
                 && landing.Count <= options.PageListReading.MaximumVisitsPerPage),
         ];
-        var visitsWithSource = landingsOfDay.Where(landing => landing.Source != options.NoAddressSource).Sum(landing => landing.Count);
-        if (scattered.Count < options.PageListReading.MinimumPages || scattered.Sum(landing => landing.Count) <= visitsWithSource)
+
+        // On a day when people from known sources also come to many pages a few at a time, as from a search engine, those without a source
+        // may be people as well. Many people on one page, as from a link on Reddit, say nothing about that.
+        var scatteredWithSource = landingsOfDay
+            .Where(landing => landing.Source != options.NoAddressSource && landing.Count <= options.PageListReading.MaximumVisitsPerPage)
+            .Sum(landing => landing.Count);
+        if (scattered.Count < options.PageListReading.MinimumPages || scattered.Sum(landing => landing.Count) <= scatteredWithSource)
         {
             return [];
         }

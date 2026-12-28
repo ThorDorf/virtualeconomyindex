@@ -31,8 +31,12 @@ public sealed class PageListReadingTests
         Assert.Empty(PageListReading.Find(Day, [new(NoSource, "/stories/", 900), new(NoSource, "/", 60), .. Scattered(29)], Options));
 
     [Fact]
-    public void DayWithMoreVisitsFromKnownSourcesKeepsItsScatteredVisits() =>
-        Assert.Empty(PageListReading.Find(Day, [new("Google", "/cs2/items/one/", 100), .. Scattered(100)], Options));
+    public void DayWithAsManyScatteredVisitsFromKnownSourcesKeepsThoseWithoutASource() =>
+        Assert.Empty(PageListReading.Find(Day, [.. Scattered(100).Select(landing => landing with { Source = "Google" }), .. Scattered(100)], Options));
+
+    [Fact]
+    public void ManyPeopleFromOneLinkDoNotHideAProgram() =>
+        Assert.Equal(100, PageListReading.Find(Day, [new("Reddit", "/warframe/items/rhino-prime-set/", 2000), .. Scattered(100)], Options).Count);
 
     [Fact]
     public void ManyAddressesOfOneCalculatorAreAProgramAndOneSharedAddressIsNot()
