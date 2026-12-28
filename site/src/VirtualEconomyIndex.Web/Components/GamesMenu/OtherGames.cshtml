@@ -1,16 +1,16 @@
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @addTagHelper *, VirtualEconomyIndex.Web
-@model (int Light, List<VirtualEconomyIndex.Web.Components.GamesMenu.GamesMenuGame> Games)
+@model List<(VirtualEconomyIndex.Web.Components.GamesMenu.GamesMenuGame Game, decimal? ChangePercent)>
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Components.GamesMenu.GamesMenuViewComponent> Text
-@if (Model.Games.Count > 0)
+@if (Model.Count > 0)
 {
     <require-style name="other-games" />
-    <nav class="other-games" data-light="@Model.Light" aria-labelledby="other-games-heading">
+    <nav class="other-games" aria-labelledby="other-games-heading">
         <h2 id="other-games-heading">@Text["ChooseAnother"]</h2>
         <ul>
-            @foreach (var game in Model.Games)
+            @foreach (var (game, change) in Model)
             {
-                <li><a href="@game.Path"><partial name="/Components/GamesMenu/_GameIcon.cshtml" model="game" /><span>@game.Name</span></a></li>
+                <li><a href="@game.Path"><partial name="/Components/GamesMenu/_GameIcon.cshtml" model="game" /><span>@game.Name</span><partial name="/Pages/Support/_WeekChange.cshtml" model="change" /></a></li>
             }
         </ul>
     </nav>

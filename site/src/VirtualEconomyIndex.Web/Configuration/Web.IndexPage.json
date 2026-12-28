@@ -36,7 +36,11 @@
       },
       "CardCount": 12,
       "PanelPictureCount": 3,
-      "OtherIndexCount": 4,
+      "OtherIndexCount": 6,
+      "LeadingSlugs": [
+        "cs2-dream-loadout", "rust-full-blackout", "dota2-arcanas", "tf2-old-money", "osrs-raid-gear", "rs3-boss-weapons", "gw2-legendary-materials", "poe-crafting-orbs",
+        "poe2-omens-and-orbs", "warframe-prime-warframes", "pokemon-charizards", "ffxiv-mounts", "eve-battleship-minerals", "hypixel-maxed-hyperion", "yu-gi-oh-blue-eyes", "albion-mounts"
+      ],
       "BorrowedPictures": {
         "cs2-market-capitalisation": "cs2-100"
       },

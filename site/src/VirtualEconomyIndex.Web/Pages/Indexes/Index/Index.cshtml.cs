@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using VirtualEconomyIndex.Web.Components.Layout;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Web.Components.Breadcrumb;
@@ -24,9 +26,11 @@ public sealed class IndexModel(
     IPageSectionLoader<IndexPageContext> sectionLoader,
     IndexPageBodyBuilder bodyBuilder,
     IndexTexts indexTexts,
+    GearSetReader gearSetReader,
     IPagePatternBuilder pagePatternBuilder,
     IDatasetNodeBuilder datasetNodeBuilder,
     ShareCardLinks shareCardLinks,
+    IOptions<IndexPageOptions> options,
     IStringLocalizer<IndexModel> text) : PublicPageModel
 {
     private const string IndexListPath = "/indexes/";
@@ -59,11 +63,18 @@ public sealed class IndexModel(
             page,
             chart,
             sections,
-            await indexTexts.PanelsOfAsync(indexes.Indexes, cancellationToken, exceptSlug: index.Slug),
+            await ReadOthersAsync(index, cancellationToken),
             indexTexts.BorrowedPicturesOf(index.Slug, indexes.Indexes),
             Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList());
         return Page();
     }
+
+    /// <summary>The other sets of the same game, then the leading sets of other games.</summary>
+    private async Task<IReadOnlyList<GearSet>> ReadOthersAsync(IndexPageIndexReadModel index, CancellationToken cancellationToken) =>
+        [.. (await gearSetReader.ReadAsync(cancellationToken))
+            .Where(set => set.Slug != index.Slug)
+            .OrderBy(set => set.GameSlug == index.GameSlug ? 0 : 1)
+            .Take(options.Value.OtherIndexCount)];
 
     private void FillMetadata(IndexPageReadModel page)
     {
@@ -75,6 +86,7 @@ public sealed class IndexModel(
         };
         Heading = pagePatternBuilder.BuildHeading(PagePatternType.Index, values);
 
+        ViewData[LayoutViewDataKeys.CurrentGameSlug] = index.GameSlug;
         this.SetPageType(WebPageTypes.Index);
         Metadata.Title = pagePatternBuilder.BuildTitle(PagePatternType.Index, values);
         Metadata.Description = pagePatternBuilder.BuildDescription(PagePatternType.Index, values);

@@ -20,7 +20,6 @@ using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Features.Images;
 using VirtualEconomyIndex.Web.Pages.Items.PriceHistory;
 using VirtualEconomyIndex.Web.Pages.Items.Provenance;
-using VirtualEconomyIndex.Web.Pages.Items.Related;
 using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.Item;

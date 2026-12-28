@@ -116,7 +116,7 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
     {
         try
         {
-            return [.. (await itemReader.ReadKnownAsync(gameSlug, null, cancellationToken)).Take(SearchItemCount)];
+            return [.. (await itemReader.ReadKnownAsync(gameSlug, cancellationToken)).Take(SearchItemCount)];
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {

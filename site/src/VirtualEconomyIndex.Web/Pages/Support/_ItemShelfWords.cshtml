@@ -1,0 +1,9 @@
+@model VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubItem
+<span class="item-shelf__picture">@if (Model.ImageKey is null){<span class="item-shelf__letter" aria-hidden="true">@Model.Name[..1]</span>}else{<item-image image-key="@Model.ImageKey" alt="" size="256" />}</span>
+<span class="item-shelf__name">@Model.Name</span>
+@if (Model.Detail is not null)
+{
+  <small>@Model.Detail</small>
+}
+<strong class="numeric">@Model.PriceText</strong>
+<partial name="~/Pages/Support/_WeekChange.cshtml" model="Model.ChangePercent" />

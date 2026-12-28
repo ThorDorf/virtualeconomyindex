@@ -1,7 +1,5 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Data.Composition;
-using VirtualEconomyIndex.Web.Pages.Games.Hub;
-using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.LastingFlips;
 
@@ -19,6 +17,5 @@ public sealed class LastingFlipsModule : IFeatureModule
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<LastingFlipsFeed>();
         services.TryAddScoped<LastingFlipsBuilder>();
-        services.TryAddEnumerable(ServiceDescriptor.Scoped<IPageSection<GameHubContext>, LastingFlipsSection>());
     }
 }

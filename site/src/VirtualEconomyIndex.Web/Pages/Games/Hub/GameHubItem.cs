@@ -11,4 +11,7 @@ public sealed record GameHubItem(string Name, string? Detail, string Path, strin
 {
     /// <summary>The price as the picture of a link prints it.</summary>
     public required string CardPriceText { get; init; }
+
+    /// <summary>The game whose colour stands behind the picture on a page of several games; null on the pages of the game.</summary>
+    public string? GameSlug { get; init; }
 }

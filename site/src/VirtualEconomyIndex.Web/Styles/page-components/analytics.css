@@ -9,7 +9,7 @@
   gap: calc(var(--spacing) * 3);
   min-height: 60px;
   margin-inline: calc(50% - 50vw);
-  padding-inline: max(var(--spacing) * 4, 50vw - var(--container-page) / 2 + var(--spacing) * 4);
+  padding-inline: var(--page-edge);
 }
 
 .analytics__head .item-image {

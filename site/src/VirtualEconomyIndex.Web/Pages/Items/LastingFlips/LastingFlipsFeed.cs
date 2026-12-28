@@ -139,7 +139,7 @@ public sealed partial class LastingFlipsFeed(
                 && GameAttributeSerializer.Deserialize<PlayerExchangeItemAttributes>(item.AttributesJson)?.BuyLimit is > 0 and var limit
                 && Math.Min(prices.Sum(hour => hour.BoughtCount), prices.Sum(hour => hour.SoldCount)) >= limit * settings.MinimumDailyBuyLimits)
             {
-                listed.Add(new LastingFlip(item.Name, item.PagePath, record, profit, limit));
+                listed.Add(new LastingFlip(item.Name, item.PagePath, record, profit, limit) { ImageKey = item.ImageSourceUrl });
             }
         }
 

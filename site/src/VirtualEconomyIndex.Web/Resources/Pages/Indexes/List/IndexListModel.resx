@@ -12,5 +12,6 @@
   <data name="MethodologyLink" xml:space="preserve"><value>How they are calculated</value></data>
   <data name="EmptyTitle" xml:space="preserve"><value>The first index is on its way</value></data>
   <data name="EmptyText" xml:space="preserve"><value>It appears with its first daily close.</value></data>
-  <data name="Heading" xml:space="preserve"><value>Is the market up or down?</value></data>
+  <data name="Heading" xml:space="preserve"><value>Gear sets</value></data>
+  <data name="Lead" xml:space="preserve"><value>What a whole set costs, and how that changed this week.</value></data>
 </root>

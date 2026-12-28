@@ -1,0 +1,116 @@
+/* Sets of items (_GearSets.cshtml): one line each. */
+
+.gear-sets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-header + .gear-sets {
+  margin-block-start: calc(var(--spacing) * 7);
+}
+
+.gear-sets li {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.gear-sets li:last-child {
+  border-block-end: 1px solid var(--color-border);
+}
+
+.gear-sets a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 3);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.gear-sets__name b {
+  display: block;
+  font-size: var(--text-lead);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.gear-sets__name small {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+}
+
+.gear-sets a:hover b {
+  text-decoration: underline;
+}
+
+.gear-sets__pictures {
+  display: flex;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.gear-sets__pictures .item-image {
+  width: 48px;
+  height: 48px;
+  padding: 3px;
+  border-radius: var(--radius-medium);
+  background: color-mix(in oklab, var(--game, var(--color-ink)) var(--game-tile-share), var(--game-base));
+}
+
+.gear-sets__line {
+  display: none;
+  width: 120px;
+  height: 40px;
+}
+
+.gear-sets__line polyline {
+  fill: none;
+  stroke: var(--color-ink-secondary);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.gear-sets__value {
+  display: grid;
+  justify-items: end;
+}
+
+.gear-sets__value strong {
+  font-size: var(--text-lead);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.gear-sets-note {
+  margin-block-start: calc(var(--spacing) * 6);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.gear-sets-note a {
+  color: inherit;
+}
+
+@media (width >= 48rem) {
+  .gear-sets a {
+    grid-template-columns: minmax(0, 1fr) auto 120px 10rem;
+    column-gap: calc(var(--spacing) * 8);
+  }
+
+  .gear-sets__pictures {
+    grid-area: auto;
+  }
+
+  .gear-sets__line {
+    display: block;
+    grid-column: 3;
+  }
+
+  .gear-sets__value {
+    grid-column: 4;
+  }
+}

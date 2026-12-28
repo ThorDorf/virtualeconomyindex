@@ -28,9 +28,8 @@
 .page-section.exchange-board > :is(h1, h2) {
   max-width: 48rem;
   margin: 0;
-  font-size: clamp(2rem, 9vw, 3.5rem);
-  line-height: 1.02;
-  font-weight: 650;
+  font-size: var(--text-heading-1);
+  line-height: 1.12;
   text-wrap: balance;
 }
 

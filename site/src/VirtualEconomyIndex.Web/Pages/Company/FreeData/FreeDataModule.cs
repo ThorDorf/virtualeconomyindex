@@ -1,7 +1,5 @@
 using VirtualEconomyIndex.Data.Composition;
 using VirtualEconomyIndex.Web.Components.Navigation;
-using VirtualEconomyIndex.Web.Pages.Home.Shell;
-using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 
 namespace VirtualEconomyIndex.Web.Pages.Company.FreeData;
@@ -13,7 +11,6 @@ public sealed class FreeDataModule : IFeatureModule
     {
         services.AddLocalization();
         services.AddScoped<INavigationEntryProvider, FreeDataNavigationEntryProvider>();
-        services.AddScoped<IPageSection<HomePageContext>, HomeFreeDataSection>();
         services.AddScoped<IStaticSitemapPathSource, FreeDataSitemapPathSource>();
     }
 }

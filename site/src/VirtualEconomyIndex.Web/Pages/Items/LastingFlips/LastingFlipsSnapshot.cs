@@ -11,5 +11,8 @@ public sealed record LastingFlipsSnapshot(DateTime EndUtc, IReadOnlyDictionary<s
 /// <summary>An item whose flip kept its profit.</summary>
 public sealed record LastingFlip(string Name, string PagePath, FlipRecord Record, decimal Profit, int BuyLimit)
 {
+    /// <summary>The picture of the item, or null.</summary>
+    public string? ImageKey { get; init; }
+
     public decimal ProfitPerBuyLimit => Profit * BuyLimit;
 }

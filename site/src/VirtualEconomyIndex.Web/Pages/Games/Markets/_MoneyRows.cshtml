@@ -1,0 +1,14 @@
+@model IEnumerable<VirtualEconomyIndex.Web.Pages.Games.Markets.MoneyRow>
+<require-style name="money-rows" />
+<ul class="money-rows">
+  @foreach (var row in Model)
+  {
+    <li>
+      <a href="@row.Path">
+        <span class="money-rows__picture"><item-image image-key="@row.ImageKey" alt="" size="128" /></span>
+        <span class="money-rows__words"><b>@row.Name</b>@if (row.Detail is not null){<small>@row.Detail</small>}<span>@row.How</span></span>
+        <strong class="numeric" data-direction="@(row.IsProfit ? "gain" : "neutral")">@row.Gain</strong>
+      </a>
+    </li>
+  }
+</ul>

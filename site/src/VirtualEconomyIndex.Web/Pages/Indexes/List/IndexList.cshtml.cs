@@ -18,7 +18,7 @@ namespace VirtualEconomyIndex.Web.Pages.Indexes.List;
 [OutputCache(PolicyName = OutputCachePolicyNames.Index)]
 public sealed class IndexListModel(
     IIndexListQuery indexListQuery,
-    IndexTexts indexTexts,
+    GearSetReader gearSetReader,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
     IOptions<IndexPageOptions> indexOptions,
@@ -27,7 +27,7 @@ public sealed class IndexListModel(
     private const string ListPath = "/indexes/";
 
     /// <summary>Every index with a value; an index appears with its first close.</summary>
-    public IReadOnlyList<IndexPanel> Panels { get; private set; } = [];
+    public IReadOnlyList<GearSet> Sets { get; private set; } = [];
 
     public string MethodologyPath => indexOptions.Value.IndexMethodologyPath;
 
@@ -39,13 +39,13 @@ public sealed class IndexListModel(
             Metadata.CacheTags.Add(CacheTags.Index(index.Identifier));
         }
 
-        Panels = await indexTexts.PanelsOfAsync(read.Indexes, cancellationToken);
+        Sets = [.. (await gearSetReader.ReadAsync(cancellationToken)).GroupBy(set => set.GameSlug).SelectMany(game => game)];
 
         this.SetPageType(WebPageTypes.IndexList);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value);
         Metadata.Description = text["Description"].Value;
         Metadata.CanonicalPath = ListPath;
-        Metadata.IndexState = Panels.Count > 0 ? IndexState.Indexable : IndexState.NoIndex;
+        Metadata.IndexState = Sets.Count > 0 ? IndexState.Indexable : IndexState.NoIndex;
         Metadata.ContentModifiedAtUtc = read.Indexes.Max(index => index.CurrentValueAtUtc);
         Metadata.Breadcrumb =
         [
@@ -53,7 +53,7 @@ public sealed class IndexListModel(
             new BreadcrumbEntry(text["BreadcrumbIndexes"].Value, null),
         ];
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata, description: Metadata.Description));
-        Metadata.OpenGraph.Card = new PageShareCard(text["Heading"].Value, Panels.SelectMany(panel => panel.Pictures.Take(1).Select(picture => new PageShareCardTile(picture, panel.Number))));
+        Metadata.OpenGraph.Card = new PageShareCard(text["Heading"].Value, Sets.SelectMany(set => set.Pictures.Take(1).Select(picture => new PageShareCardTile(picture, set.LevelText))));
         return Page();
     }
 }

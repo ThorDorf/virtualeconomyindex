@@ -7,7 +7,7 @@
   display: grid;
   gap: calc(var(--spacing) * 3) calc(var(--spacing) * 10);
   margin-inline: calc(50% - 50vw);
-  padding: calc(var(--spacing) * 4) max(var(--spacing) * 4, 50vw - var(--container-page) / 2 + var(--spacing) * 4) calc(var(--spacing) * 6);
+  padding: calc(var(--spacing) * 4) var(--page-edge) calc(var(--spacing) * 6);
 }
 
 .item-front > * {

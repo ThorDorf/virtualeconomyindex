@@ -21,6 +21,7 @@ public static class IndexPageServiceCollectionExtensions
         services.TryAddScoped<IndexChartDataFactory>();
         services.TryAddScoped<IndexPageBodyBuilder>();
         services.TryAddScoped<IndexTexts>();
+        services.TryAddScoped<GearSetReader>();
         return services;
     }
 }

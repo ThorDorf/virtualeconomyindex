@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Data.Queries.Pricing;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using VirtualEconomyIndex.Web.Seo.Sitemaps.StaticPages;
 
@@ -15,6 +16,7 @@ public static class HomeShellServiceCollectionExtensions
             .Bind(configuration.GetSection(HomeShellOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        services.AddWeeklyMovesQuery(configuration);
         services.TryAddScoped<HomeStageBuilder>();
         services.AddLocalization();
         services.AddScoped<IStaticSitemapPathSource, HomeStaticSitemapPathSource>();

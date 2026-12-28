@@ -14,7 +14,6 @@ namespace VirtualEconomyIndex.Web.Pages.Indexes.Index;
 /// <param name="Game">The game.</param>
 /// <param name="Lead">One sentence on what it holds.</param>
 /// <param name="Trail">The breadcrumb.</param>
-/// <param name="Tint">The hue step of the ground.</param>
 /// <param name="Pictures">The items it holds, the heaviest first; each is a link.</param>
 /// <param name="Level">The value, such as "3.93B gp" or "1,000.86 points"; null before the first value.</param>
 /// <param name="IsLevelFirst">True when the level is an amount of money and stands large; points mean little by themselves, so the change does.</param>
@@ -31,7 +30,6 @@ public sealed record IndexStage(
     string? Game,
     string Lead,
     IReadOnlyList<BreadcrumbItem> Trail,
-    int Tint,
     IReadOnlyList<ItemGridEntry> Pictures,
     string? Level,
     bool IsLevelFirst,
@@ -41,7 +39,17 @@ public sealed record IndexStage(
     DateTimeOffset? UpdatedAt,
     IReadOnlyList<ChartPoint> Points,
     StageNumberFormat PointFormat,
-    IReadOnlyList<ChoiceItem> Choices);
+    IReadOnlyList<ChoiceItem> Choices)
+{
+    /// <summary>At the top of the start page of a game: that game. Null on the page of the index itself.</summary>
+    public IndexStageHost? Host { get; init; }
+}
+
+/// <summary>The start page of a game on which a set stands.</summary>
+/// <param name="Heading">The heading of that page.</param>
+/// <param name="Detail">What the page has, such as "4,682 items", or null.</param>
+/// <param name="SetPath">The page of the set.</param>
+public sealed record IndexStageHost(string Heading, string? Detail, string SetPath);
 
 /// <summary>Everything the view of the index page prints, already formatted.</summary>
 /// <param name="Name">The name of the index.</param>
@@ -73,5 +81,5 @@ public sealed record IndexPageBodyModel(
     string MethodologySummary,
     string? CitationText,
     string? DownloadUrl,
-    IReadOnlyList<IndexPanel> OtherIndexes,
+    IReadOnlyList<GearSet> OtherIndexes,
     IReadOnlyList<RenderedPageSection> Sections);

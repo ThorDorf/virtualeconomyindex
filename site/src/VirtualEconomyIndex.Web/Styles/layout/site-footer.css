@@ -6,7 +6,7 @@
 .site-footer {
   border-block-start: 1px solid var(--color-border);
   padding-block: calc(var(--spacing) * 12) calc(var(--spacing) * 10);
-  padding-inline: max(calc(var(--spacing) * 5), calc((100% - var(--container-page)) / 2 + var(--spacing) * 6));
+  padding-inline: var(--page-edge);
   /* The footer closes a short page at the bottom of the window; the page keeps the space above it. */
   margin-block-start: auto;
   color: var(--color-ink-secondary);

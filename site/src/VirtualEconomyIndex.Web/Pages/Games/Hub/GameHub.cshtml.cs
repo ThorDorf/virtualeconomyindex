@@ -4,12 +4,16 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Indexes;
+using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.PriceTape;
+using VirtualEconomyIndex.Web.Components.PriceChart;
+using VirtualEconomyIndex.Web.Components.GamesMenu;
+using VirtualEconomyIndex.Web.Pages.Indexes;
+using VirtualEconomyIndex.Web.Pages.Indexes.Index;
 using VirtualEconomyIndex.Web.Pages.ColourWalls;
-using VirtualEconomyIndex.Web.Pages.Home.Shell;
+using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 using VirtualEconomyIndex.Web.Pages.RouteMaps;
 using VirtualEconomyIndex.Web.Pages.Games.Markets;
@@ -23,8 +27,8 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
 namespace VirtualEconomyIndex.Web.Pages.Games.Hub;
 
 /// <summary>
-/// The start page of a game, <c>/{game}/</c> (task WEB-017): its best known item on a stage with the line of its price, the items
-/// every player knows, games to play, what moved, and what only this game has. The host of the sections of other features.
+/// The start page of a game, <c>/{game}/</c> (task WEB-017): what a set of its best gear costs, what moved
+/// this week, how to gain, the items every player knows, and what only this game has. The host of the sections of other features.
 /// </summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.GameHub)]
 public sealed class GameHubModel(
@@ -32,10 +36,12 @@ public sealed class GameHubModel(
     IGameListQuery gameListQuery,
     IIndexPageQuery indexPageQuery,
     IMarketMapQuery marketMapQuery,
-    HomeStageBuilder stageBuilder,
+    IndexChartDataFactory chartDataFactory,
+    IndexPageBodyBuilder indexBodyBuilder,
+    GearSetReader gearSetReader,
+    GameFaces gameFaces,
     GameHubItemReader itemReader,
-    GameHubPlayBuilder playBuilder,
-    MarketsReader marketsReader,
+    MoneyReader moneyReader,
     GameHubMoreBuilder moreBuilder,
     ColourWallReader colourWalls,
     RouteMapBuilder routeMaps,
@@ -46,27 +52,21 @@ public sealed class GameHubModel(
     IWebPageNodeBuilder webPageNodeBuilder,
     IDisplayFormatter formatter,
     IStringLocalizer<GameHubModel> text,
-    IOptions<GameHubOptions> options,
-    IOptions<MarketsOptions> marketsOptions) : PublicPageModel
+    IOptions<GameHubOptions> options) : PublicPageModel
 {
-    private const char NoBreakSpace = '\u00A0';
-
     /// <summary>The whole heading, such as "Counter-Strike 2 skin prices".</summary>
     public string Heading { get; private set; } = string.Empty;
-
-    /// <summary>The name of the game, which stands large at the start of <see cref="Heading"/>.</summary>
-    public string GameName { get; private set; } = string.Empty;
 
     public string GameSlug { get; private set; } = string.Empty;
 
     /// <summary>The short name that chooses the wording of the game.</summary>
     public string GameShortName { get; private set; } = string.Empty;
 
-    /// <summary>The game with its best known item, or null while the game is not released.</summary>
-    public HomeGame? Game { get; private set; }
+    /// <summary>The set of items that stands for the game, at the top of the page; null for a game without one.</summary>
+    public IndexStage? Stage { get; private set; }
 
-    /// <summary>The moving prices above the stage.</summary>
-    public IReadOnlyList<PriceTapeEntry> Tape { get; private set; } = [];
+    /// <summary>The other sets of the game.</summary>
+    public IReadOnlyList<GearSet> MoreSets { get; private set; } = [];
 
     /// <summary>The number of items as text, or null while the game is not released.</summary>
     public string? ItemCountText { get; private set; }
@@ -75,16 +75,14 @@ public sealed class GameHubModel(
 
     public IReadOnlyList<GameHubItem> KnownItems { get; private set; } = [];
 
-    /// <summary>The largest price gaps between marketplaces; empty for a game with one place to trade.</summary>
-    public IReadOnlyList<MarketGap> Gaps { get; private set; } = [];
+    /// <summary>How a player can gain in this game today, or null.</summary>
+    public MoneyList? Money { get; private set; }
 
     /// <summary>The categories that are chosen by picture.</summary>
     public IReadOnlyList<GameHubCategoryCard> Categories { get; private set; } = [];
 
     /// <summary>The other categories, by name; empty for most games.</summary>
     public IReadOnlyList<GameHubCategoryCard> MoreCategories { get; private set; } = [];
-
-    public IReadOnlyList<GameHubPlayPanel> PlayPanels { get; private set; } = [];
 
     public GameHubMoves? Moves { get; private set; }
 
@@ -118,23 +116,23 @@ public sealed class GameHubModel(
         var listEntry = games.Games.FirstOrDefault(game => game.GameIdentifier == hub.Game.Identifier);
         GameShortName = listEntry?.ShortName ?? hub.Game.Name;
         FillMetadata(hub, listEntry);
-        GameName = WithNumberInRow(hub.Game.Name);
-        Heading = Heading.Replace(hub.Game.Name, GameName, StringComparison.Ordinal);
-
         if (listEntry is not null)
         {
-            Game = (await stageBuilder.BuildGamesAsync([listEntry], cancellationToken))[0];
             ItemCountText = formatter.FormatCount(listEntry.ItemCount, CountContext.Table);
         }
 
-        KnownItems = await itemReader.ReadKnownAsync(GameSlug, Game?.Star?.Path, cancellationToken);
-        Gaps = await marketsReader.ReadAsync(GameSlug, cancellationToken) is { } markets
-            ? [.. (markets.Trades.Count > 0 ? markets.Trades : markets.Differences).Take(marketsOptions.Value.HubItemCount)]
-            : [];
+        var sets = (await gearSetReader.ReadAsync(cancellationToken)).Where(set => set.GameSlug == GameSlug).ToList();
+        if (sets.Find(gearSetReader.IsLeading) is { } leading)
+        {
+            Stage = await BuildStageAsync(leading, cancellationToken);
+            sets.Remove(leading);
+        }
+
+        MoreSets = sets;
+        KnownItems = await itemReader.ReadKnownAsync(GameSlug, cancellationToken);
+        Money = await moneyReader.ReadAsync(GameSlug, hub.Game.Name, options.Value.MoneyCount, cancellationToken);
         Moves = await itemReader.ReadMovesAsync(GameSlug, cancellationToken);
         MoversPath = await indexStates.ResolveAsync(MoversPaths.Gainers(GameSlug), cancellationToken) == IndexState.Hidden ? null : MoversPaths.Gainers(GameSlug);
-        Tape = BuildTape();
-        PlayPanels = await playBuilder.BuildAsync(GameSlug, KnownItems, cancellationToken);
 
         var categories = await BuildCategoriesAsync(hub, cancellationToken);
         Categories = [.. categories.Take(options.Value.CategoryPictureCount)];
@@ -145,34 +143,35 @@ public sealed class GameHubModel(
         var sections = await sectionLoader.LoadAsync(new GameHubContext(hub), cancellationToken);
         Sections = [.. sections.Where(section => !GameHubMoreBuilder.IsListOfPages(section))];
         More = await moreBuilder.BuildAsync(
-            hub, sections, Moves is null ? MoversPath : null, await ReadIndexAsync(hub, cancellationToken), KnownItems.Count > 0 ? KnownItems[^1].ImageKey : null, cancellationToken);
+            hub, sections, Moves is null ? MoversPath : null, index: null, KnownItems.Count > 0 ? KnownItems[^1].ImageKey : null, cancellationToken);
+        var star = (await gameFaces.GetAsync(cancellationToken)).GetValueOrDefault(GameSlug)?.Showpiece;
         Metadata.OpenGraph.Card = new PageShareCard(
             Heading,
-            KnownItems.Select(item => new PageShareCardTile(item.ImageKey, item.CardPriceText)).Prepend(new PageShareCardTile(Game?.Star?.ImageKey, Game?.Star?.CardPriceText)));
+            KnownItems.Select(item => new PageShareCardTile(item.ImageKey, item.CardPriceText)).Prepend(new PageShareCardTile(ItemDrawing.RealPicture(star?.ImageSourceUrl), star is null ? null : formatter.FormatCardPrice(star.Price, star.CurrencyCode))));
         return Page();
+    }
+
+    private async Task<IndexStage?> BuildStageAsync(GearSet set, CancellationToken cancellationToken)
+    {
+        if (await indexPageQuery.GetAsync(set.Slug, cancellationToken) is not { } page)
+        {
+            return null;
+        }
+
+        var chart = await chartDataFactory.CreateAsync(
+            page.Index.Identifier, set.Slug, page.Index.Name, ChartRangeLinks.Default, indexBodyBuilder.UnitOf(set.Slug), cancellationToken);
+        return indexBodyBuilder.BuildIndexStage(page, chart, [], []) with
+        {
+            Choices = [],
+            Host = new IndexStageHost(Heading, ItemCountText is null ? null : text["ItemCount", ItemCountText].Value, set.Url),
+        };
     }
 
     /// <summary>A number at the end of the name of a game does not start the next row.</summary>
     private static string WithNumberInRow(string gameName) =>
         gameName.LastIndexOf(' ') is var space and >= 0 && char.IsAsciiDigit(gameName[^1])
-            ? gameName[..space] + NoBreakSpace + gameName[(space + 1)..]
+            ? gameName[..space] + '\u00A0' + gameName[(space + 1)..]
             : gameName;
-
-    /// <summary>The best known items, with the largest moves of the week between them; empty when the same few would pass again and again.</summary>
-    private List<PriceTapeEntry> BuildTape()
-    {
-        var star = Game?.Star is { ChangePercent: not null } item ? new[] { new PriceTapeEntry(item.Name, item.Path, item.ImageKey, item.PriceText, item.ChangePercent) } : [];
-        var moves = Moves is { IsWeek: true } week ? week.Up.Zip(week.Down, (up, down) => new[] { up, down }).SelectMany(pair => pair) : [];
-        List<PriceTapeEntry> tape =
-        [
-            .. star,
-            .. KnownItems.Concat(moves)
-                .Where(known => known.ChangePercent is not null)
-                .DistinctBy(known => known.Name)
-                .Select(known => new PriceTapeEntry(known.Name, known.Path, known.ImageKey!, known.PriceText, known.ChangePercent)),
-        ];
-        return tape.Count >= options.Value.TapeMinimumItemCount ? tape : [];
-    }
 
     private void FillMetadata(GameHubReadModel hub, GameListEntryReadModel? listEntry)
     {
@@ -186,7 +185,7 @@ public sealed class GameHubModel(
             ["marketplaceCount"] = text["MarketplaceCountInWords"].Value,
         };
         var pattern = formatter.PricesAreConvertible ? PagePatternType.GameHub : PagePatternType.GameHubInGameCurrency;
-        Heading = pagePatternBuilder.BuildHeading(pattern, values);
+        Heading = pagePatternBuilder.BuildHeading(pattern, values).Replace(hub.Game.Name, WithNumberInRow(hub.Game.Name), StringComparison.Ordinal);
 
         this.SetPageType(WebPageTypes.GameHub);
         this.SetGame(hub.Game.Slug, hub.Game.Identifier);
@@ -201,13 +200,6 @@ public sealed class GameHubModel(
         ];
         Metadata.ContentModifiedAtUtc = NewestInstant(hub);
         Metadata.StructuredData.Add(webPageNodeBuilder.Build(Metadata));
-    }
-
-    /// <summary>The first index of the game that is counted in points and has a page, or null.</summary>
-    private async Task<GameHubIndexReadModel?> ReadIndexAsync(GameHubReadModel hub, CancellationToken cancellationToken)
-    {
-        var first = hub.Indexes.FirstOrDefault(index => index.Value is not null && index.Slug != options.Value.MarketCapitalisationIndexSlug);
-        return first is null || await indexPageQuery.GetAsync(first.Slug, cancellationToken) is not { } page || page.IndexState == IndexState.Hidden ? null : first;
     }
 
     /// <summary>The picture of a category is that of its item with the highest listed value, or of any item when none of those read is in it.</summary>

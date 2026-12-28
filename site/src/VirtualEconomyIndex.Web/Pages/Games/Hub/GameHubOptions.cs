@@ -23,11 +23,7 @@ public sealed class GameHubOptions
 
     /// <summary>The number of rises, and of falls.</summary>
     [Range(1, 20)]
-    public int MoveItemCount { get; set; } = 5;
-
-    /// <summary>With fewer items that moved, the bar of moving prices is left out.</summary>
-    [Range(1, 20)]
-    public int TapeMinimumItemCount { get; set; } = 4;
+    public int MoveItemCount { get; set; } = 8;
 
     /// <summary>With fewer rises or falls the two lists are left out.</summary>
     [Range(1, 20)]
@@ -52,6 +48,10 @@ public sealed class GameHubOptions
     /// <summary>The index whose value is a market value in dollars, not points, and that is therefore not shown as an index.</summary>
     [Required]
     public string MarketCapitalisationIndexSlug { get; set; } = "cs2-market-capitalisation";
+
+    /// <summary>The number of ways to make money.</summary>
+    [Range(1, 20)]
+    public int MoneyCount { get; set; } = 6;
 
     /// <summary>The page that names the source of every price.</summary>
     [Required]

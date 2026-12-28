@@ -1,148 +1,95 @@
 @page "/{gameSlug:game}/"
 @model VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.GamesMenu
 @using VirtualEconomyIndex.Web.Components.PictureNavigation
 @using VirtualEconomyIndex.Web.Pages.Games.Hub
-@using VirtualEconomyIndex.Web.Pages.Games.Markets
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel> Text
-@{
-  var light = Model.Game?.LightHue ?? GameFace.NeutralLightHue;
-  var star = Model.Game?.Star;
-
-  // "Counter-Strike 2" stands large, "skin prices" small behind it; a heading without the name is large as a whole.
-  var hasName = Model.Heading.StartsWith(Model.GameName, StringComparison.Ordinal);
-}
-<require-style name="home" />
 <require-style name="game-start" />
-<require-script name="home-stage" />
-<div class="home-stage game-start" data-enhance="home-stage" data-light="@light">
-  <vc:price-tape entries="Model.Tape" />
-  <div class="home-stage__scene">
-    <div class="home-stage__text">
-      <h1>@(hasName ? Model.GameName : Model.Heading)@if (hasName){<small>@Model.Heading[Model.GameName.Length..]</small>}</h1>
-      <vc:validation-slot name="hero-headline" />
-      <vc:search-box identifier="game-search" game-slug="@Model.GameSlug" placeholder="@(Model.ItemCountText is null ? null : Text["Search", Model.ItemCountText].Value)" />
-    </div>
-    @if (Model.Game is { } game)
-    {
-      <partial name="~/Pages/Home/Shell/_Star.cshtml" model="(game, true)" />
-      <span class="is-shown" data-game="@game.Slug" data-line="@(star is null ? null : string.Join(' ', star.Line))" data-days="@(star is null ? null : string.Join('|', star.DayPrices))" hidden></span>
-    }
-    <partial name="~/Pages/Home/Shell/_PriceLine.cshtml" model="star" />
-  </div>
-</div>
-<div class="game-start__part">
-  @if (Model.KnownItems.Count > 0)
-  {
-    <section aria-labelledby="known-heading">
-      <div class="game-start__head">
-        <h2 id="known-heading">@Text["KnownHeading"]</h2>
-        @if (Model.ItemCountText is not null)
-        {
-          <a class="game-start__button" href="@Model.AllItemsPath">@Text["AllItems", Model.ItemCountText]</a>
-        }
-      </div>
-      <ul class="game-start__shelf">
-        @foreach (var item in Model.KnownItems)
-        {
-          <li>
-            <a href="@item.Path">
-              <item-image image-key="@item.ImageKey" alt="" size="256" />
-              <span class="game-start__name">@item.Name</span>
-              @if (item.Detail is not null)
-              {
-                <small>@item.Detail</small>
-              }
-              <partial name="_ItemPrice" model="item" />
-            </a>
-          </li>
-        }
-      </ul>
-    </section>
-  }
-  @if (Model.Gaps.Count > 0)
-  {
-    <section aria-labelledby="gaps-heading">
-      <div class="game-start__head">
-        <h2 id="gaps-heading">@Text["GapsHeading"]</h2>
-        <a class="game-start__button" href="@MarketsPaths.Of(Model.GameSlug)">@Text["GapsLink"]</a>
-      </div>
-      <partial name="~/Pages/Games/Markets/_Gaps.cshtml" model="Model.Gaps" />
-    </section>
-  }
-  @if (Model.Categories.Count > 0)
-  {
-    <vc:picture-navigation label="@Text["CategoriesLabel"].Value" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
-  }
-  @if (Model.MoreCategories.Count > 0)
-  {
-    <require-style name="letter-group" />
-    <details class="more-categories">
-      <summary><h3>@Text.ForGame("MoreCategoriesHeading", Model.GameShortName)</h3><span class="more-categories__count numeric">@Model.MoreCategories.Count</span></summary>
-      @foreach (var group in GameHubCategoryGroup.From(Model.MoreCategories))
-      {
-        <div class="letter-group">
-          <h4 class="letter-group__letter">@group.Letter</h4>
-          <ul class="letter-group__list">
-            @foreach (var category in group.Categories)
-            {
-              <li><a class="letter-group__link" href="@category.Path">@category.Name</a></li>
-            }
-          </ul>
-        </div>
-      }
-    </details>
-  }
-</div>
-@if (Model.PlayPanels.Count > 0)
+@if (Model.Stage is not null)
 {
-  <section class="game-start__band" data-light="@light" aria-labelledby="play-heading">
-    <h2 id="play-heading">@Text["PlayHeading"]</h2>
-    <ul class="game-start__games">
-      @foreach (var panel in Model.PlayPanels)
+  <partial name="~/Pages/Indexes/Index/_IndexStage.cshtml" model="Model.Stage" />
+}
+else
+{
+  <header class="game-start__head" data-ground="game">
+    <h1>@Model.Heading</h1>
+    <vc:validation-slot name="hero-headline" />
+    @if (Model.ItemCountText is not null)
+    {
+      <p>@Text["ItemCount", Model.ItemCountText]</p>
+    }
+  </header>
+}
+@if (Model.Moves is { } moves)
+{
+  foreach (var (heading, identifier, items) in new[] { (moves.IsWeek ? "UpWeek" : "UpDay", "up-heading", moves.Up), (moves.IsWeek ? "DownWeek" : "DownDay", "down-heading", moves.Down) })
+  {
+    <section class="page-part" aria-labelledby="@identifier">
+      <h2 id="@identifier">@Text[heading]</h2>
+      <partial name="~/Pages/Support/_ItemShelf.cshtml" model="items" />
+      @if (Model.MoversPath is not null && items == moves.Down)
       {
-        <li>
-          <a href="@panel.Path">
-            <span class="game-start__things" data-count="@panel.Items.Count">@foreach (var item in panel.Items)
-            {<item-image image-key="@item.ImageKey" alt="" size="256" />}</span>
-            <strong>@panel.Question</strong>
-          </a>
-        </li>
+        <a class="text-link" href="@Model.MoversPath">@Text["MoversLink"]</a>
       }
-    </ul>
+    </section>
+  }
+}
+@if (Model.Money is { } money)
+{
+  <section class="page-part" aria-labelledby="money-heading">
+    <h2 id="money-heading">@money.Heading</h2>
+    <p>@money.Note</p>
+    <partial name="~/Pages/Games/Markets/_MoneyRows.cshtml" model="money.Rows" />
+    <a class="text-link" href="@money.AllPath">@Text["MoneyLink"]</a>
+  </section>
+}
+@if (Model.KnownItems.Count > 0)
+{
+  <section class="page-part" aria-labelledby="known-heading">
+    <h2 id="known-heading">@Text["KnownHeading"]</h2>
+    <partial name="~/Pages/Support/_ItemShelf.cshtml" model="Model.KnownItems" />
+    @if (Model.ItemCountText is not null)
+    {
+      <a class="text-link" href="@Model.AllItemsPath">@Text["AllItems", Model.ItemCountText]</a>
+    }
+  </section>
+}
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (Model.Categories.Count > 0)
+{
+  <section class="page-part" aria-labelledby="categories-heading">
+    <h2 id="categories-heading">@Text["CategoriesHeading"]</h2>
+    <vc:picture-navigation label="@Text["CategoriesLabel"].Value" items="@Model.Categories.Select(category => new PictureNavigationItem(category.Name, category.Path, category.ImageKey)).ToList()" />
+    @if (Model.MoreCategories.Count > 0)
+    {
+      <require-style name="letter-group" />
+      <details class="more-categories">
+        <summary><h3>@Text.ForGame("MoreCategoriesHeading", Model.GameShortName)</h3><span class="more-categories__count numeric">@Model.MoreCategories.Count</span></summary>
+        @foreach (var group in GameHubCategoryGroup.From(Model.MoreCategories))
+        {
+          <div class="letter-group">
+            <h4 class="letter-group__letter">@group.Letter</h4>
+            <ul class="letter-group__list">
+              @foreach (var category in group.Categories)
+              {
+                <li><a class="letter-group__link" href="@category.Path">@category.Name</a></li>
+              }
+            </ul>
+          </div>
+        }
+      </details>
+    }
+  </section>
+}
+@if (Model.MoreSets.Count > 0)
+{
+  <section class="page-part" aria-labelledby="sets-heading">
+    <h2 id="sets-heading">@Text["SetsHeading"]</h2>
+    <partial name="~/Pages/Indexes/_GearSets.cshtml" model="Model.MoreSets" />
   </section>
 }
 <div class="game-start__part">
-  @if (Model.Moves is { } moves)
-  {
-    <div class="game-start__moves">
-      @foreach (var (heading, identifier, items) in new[] { (moves.IsWeek ? "UpWeek" : "UpDay", "up-heading", moves.Up), (moves.IsWeek ? "DownWeek" : "DownDay", "down-heading", moves.Down) })
-      {
-        <section aria-labelledby="@identifier">
-          <h2 id="@identifier">@Text[heading]</h2>
-          <ul>
-            @foreach (var item in items)
-            {
-              <li>
-                <a href="@item.Path">
-                  <item-image image-key="@item.ImageKey" alt="" size="128" />
-                  <span><span class="game-start__name">@item.Name</span>@if (item.Detail is not null){<small>@item.Detail</small>}</span>
-                  <span class="game-start__numbers"><partial name="_ItemPrice" model="item" /></span>
-                </a>
-              </li>
-            }
-          </ul>
-        </section>
-      }
-    </div>
-    @if (Model.MoversPath is not null)
-    {
-      <p class="game-start__more"><a class="game-start__button" href="@Model.MoversPath">@Text["MoversLink"]</a></p>
-    }
-  }
-  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
   @if (Model.ColourWall is not null)
   {
     <vc:colour-wall content="@Model.ColourWall" />
@@ -154,7 +101,7 @@
   <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 1000)" />
   @if (Model.More.Count > 0)
   {
-    <section aria-labelledby="more-heading">
+    <section class="page-part" aria-labelledby="more-heading">
       <h2 id="more-heading">@Text["MoreHeading", Model.GameShortName]</h2>
       <ul class="game-start__pages">
         @foreach (var tile in Model.More)

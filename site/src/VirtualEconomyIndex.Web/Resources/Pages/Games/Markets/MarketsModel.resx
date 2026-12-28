@@ -4,7 +4,6 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="AfterFee" xml:space="preserve"><value>{0}, after fee</value></data>
   <data name="And" xml:space="preserve"><value>{0} and {1}</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BuyAt" xml:space="preserve"><value>Buy at {0}</value></data>
@@ -21,11 +20,19 @@
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="PageDescription" xml:space="preserve"><value>The same {0} item costs less on one marketplace than on another. See the largest price gaps now, after known seller fees, and which marketplace is cheapest most often.</value></data>
   <data name="PageTitle" xml:space="preserve"><value>{0} marketplace price comparison: biggest price gaps today</value></data>
-  <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="SellAt" xml:space="preserve"><value>{0} pays you</value></data>
   <data name="TradesHeading" xml:space="preserve"><value>Buy here, sell there</value></data>
   <data name="TradesNote" xml:space="preserve"><value>After the seller fee, if it sells at today's lowest price. Trade locks are not counted.</value></data>
   <data name="YouSave" xml:space="preserve"><value>You save</value></data>
   <data name="EveryGap" xml:space="preserve"><value>See every price gap</value></data>
   <data name="SharesNote" xml:space="preserve"><value>Traded items from {0} that two or more marketplaces offer, known buyer fees included.</value><comment>{0} the smallest price</comment></data>
+  <data name="TradeHow" xml:space="preserve"><value>Buy at {0} for {1}, get {3} at {2}</value></data>
+  <data name="DifferenceHow" xml:space="preserve"><value>{1} at {0}, {3} at {2}</value></data>
+  <data name="SaveAmount" xml:space="preserve"><value>Save {0}</value></data>
+  <data name="MoneyTradesNote" xml:space="preserve"><value>What is left after the seller fee, if it sells at that price.</value></data>
+  <data name="MoneyDifferencesNote" xml:space="preserve"><value>What you save by buying in the cheaper place.</value></data>
+  <data name="FlipsHeading" xml:space="preserve"><value>Flips that paid off today</value></data>
+  <data name="FlipsNote" xml:space="preserve"><value>Profit after tax on one buy limit, in at least {0} of the last 24 hours. Your own offers may fill at other prices.</value></data>
+  <data name="FlipHow" xml:space="preserve"><value>{0} gp each, in {1} of {2} hours</value></data>
+  <data name="FlipGain" xml:space="preserve"><value>{0} gp</value></data>
 </root>

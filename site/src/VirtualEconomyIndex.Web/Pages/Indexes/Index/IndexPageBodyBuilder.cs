@@ -133,7 +133,7 @@ public sealed class IndexPageBodyBuilder(
         IndexPageReadModel page,
         IndexChartData chart,
         IReadOnlyList<RenderedPageSection> sections,
-        IReadOnlyList<IndexPanel> otherIndexes,
+        IReadOnlyList<GearSet> otherIndexes,
         IReadOnlyList<string> borrowedPictures,
         IReadOnlyList<BreadcrumbItem> trail)
     {
@@ -173,6 +173,21 @@ public sealed class IndexPageBodyBuilder(
             Sections: sections);
     }
 
+    /// <summary>A set of items as it stands at the top of a page: its pieces with their prices, what all of it costs, and the line of that.</summary>
+    public IndexStage BuildIndexStage(
+        IndexPageReadModel page,
+        IndexChartData chart,
+        IReadOnlyList<string> borrowedPictures,
+        IReadOnlyList<BreadcrumbItem> trail)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(chart);
+        ArgumentNullException.ThrowIfNull(borrowedPictures);
+        var first = page.Constituents.Count == 0 ? null : page.Constituents[0];
+        var level = texts.LevelOf(page.Index.Slug, page.Index.Divisor, page.Constituents.Count, first?.SourceKey, first?.Units ?? 0m, page.Index.CurrencyCode);
+        return BuildIndexStage(page, chart, level, borrowedPictures, trail);
+    }
+
     private IndexStage BuildIndexStage(
         IndexPageReadModel page,
         IndexChartData chart,
@@ -191,7 +206,6 @@ public sealed class IndexPageBodyBuilder(
             index.GameName,
             Sentence(Definition(index.Slug)),
             trail,
-            texts.Tint(index.Slug),
             BuildPictures(page, borrowedPictures),
             value is { } known ? texts.LevelText(level, known) : null,
             IsLevelFirst: level.AmountPerPoint is not null || change is null,
@@ -216,7 +230,7 @@ public sealed class IndexPageBodyBuilder(
             .Where(constituent => constituent.ImageSourceUrl is { Length: > 0 })
             .DistinctBy(constituent => constituent.ImageSourceUrl)
             .Take(options.Value.CardCount)
-            .Select(constituent => new ItemGridEntry(NameOf(constituent), constituent.PagePath, constituent.ImageSourceUrl, null)),
+            .Select(constituent => new ItemGridEntry(GameHubItemReader.ShortName(constituent.ItemName), constituent.PagePath, constituent.ImageSourceUrl, constituent.ReferencePrice?.Amount, Note: VariantLabels.Shown(constituent.VariantLabel))),
     ];
 
     private static decimal? ChangePercent(decimal? current, decimal? previous) =>

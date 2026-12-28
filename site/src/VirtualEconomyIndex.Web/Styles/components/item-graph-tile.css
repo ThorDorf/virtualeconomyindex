@@ -8,7 +8,7 @@
   height: calc(var(--spacing) * 96);
   padding: calc(var(--spacing) * 6);
   overflow: hidden;
-  border-radius: calc(var(--spacing) * 7);
+  border-radius: var(--radius-large);
   background: var(--color-tint-stage);
   color: var(--color-ink);
   text-decoration: none;

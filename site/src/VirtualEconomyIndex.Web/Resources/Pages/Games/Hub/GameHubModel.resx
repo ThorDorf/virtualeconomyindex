@@ -29,7 +29,6 @@
   <data name="SourceNotice.Magic" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer. Virtual Economy Index is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast.</value><comment>The notice the Fan Content Policy asks for (docs/expansion/sources/scryfall.md, point 9).</comment></data>
   <data name="SourceNotice.Pokémon" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer.</value></data>
   <data name="SourceNotice.Yu-Gi-Oh!" xml:space="preserve"><value>This site uses TCGplayer data but is not endorsed or certified by TCGplayer.</value></data>
-  <data name="SourceMethod" xml:space="preserve"><value>How we price</value></data>
   <data name="MoreHeading" xml:space="preserve"><value>More {0} prices</value></data>
   <data name="MoreMovers" xml:space="preserve"><value>What moved</value></data>
   <data name="MoreTradeUp" xml:space="preserve"><value>Trade up calculator</value></data>
@@ -41,17 +40,16 @@
   <data name="MoreCategoriesHeading.Yu-Gi-Oh!" xml:space="preserve"><value>Older sets</value></data>
   <data name="Search" xml:space="preserve"><value>Search {0} items</value></data>
   <data name="KnownHeading" xml:space="preserve"><value>Best known</value></data>
-  <data name="AllItems" xml:space="preserve"><value>See all {0} items</value></data>
   <data name="CategoriesLabel" xml:space="preserve"><value>Categories</value></data>
-  <data name="PlayHeading" xml:space="preserve"><value>Play</value></data>
-  <data name="PlayMore" xml:space="preserve"><value>Which costs more?</value></data>
-  <data name="PlayLie" xml:space="preserve"><value>Which price is a lie?</value></data>
-  <data name="PlayTrade" xml:space="preserve"><value>Who wins the trade?</value></data>
-  <data name="UpWeek" xml:space="preserve"><value>Up this week</value></data>
-  <data name="DownWeek" xml:space="preserve"><value>Down this week</value></data>
-  <data name="UpDay" xml:space="preserve"><value>Up today</value></data>
-  <data name="DownDay" xml:space="preserve"><value>Down today</value></data>
-  <data name="MoversLink" xml:space="preserve"><value>See everything that moved</value></data>
-  <data name="GapsHeading" xml:space="preserve"><value>Same item, different price</value></data>
-  <data name="GapsLink" xml:space="preserve"><value>See every price gap</value></data>
+  <data name="ItemCount" xml:space="preserve"><value>{0} items</value></data>
+  <data name="AllItems" xml:space="preserve"><value>All {0} items</value></data>
+  <data name="UpWeek" xml:space="preserve"><value>Jumped this week</value></data>
+  <data name="DownWeek" xml:space="preserve"><value>Dropped this week</value></data>
+  <data name="UpDay" xml:space="preserve"><value>Jumped today</value></data>
+  <data name="DownDay" xml:space="preserve"><value>Dropped today</value></data>
+  <data name="MoversLink" xml:space="preserve"><value>Everything that went up and down</value></data>
+  <data name="MoneyLink" xml:space="preserve"><value>All of them</value></data>
+  <data name="CategoriesHeading" xml:space="preserve"><value>Browse</value></data>
+  <data name="SetsHeading" xml:space="preserve"><value>More gear sets</value></data>
+  <data name="SourceMethod" xml:space="preserve"><value>How we price</value></data>
 </root>

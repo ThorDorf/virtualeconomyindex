@@ -1,0 +1,9 @@
+@* A change in the colour of its direction; nothing without one. *@
+@model decimal?
+@using VirtualEconomyIndex.Web.Components.Formatting
+@inject IDisplayFormatter Format
+@if (Model is { } change)
+{
+  var direction = Format.GetChangeDirection(change);
+  <span class="week-change numeric" data-direction="@(direction == ChangeDirection.Gain ? "gain" : direction == ChangeDirection.Loss ? "loss" : "neutral")">@if (direction != ChangeDirection.Neutral){<icon name="@(direction == ChangeDirection.Gain ? "arrow-up" : "arrow-down")" size="16" />}@Format.FormatChangePercent(change)</span>
+}

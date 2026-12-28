@@ -10,7 +10,6 @@ using VirtualEconomyIndex.Web.Components.Stage;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Items.Worth;
-using VirtualEconomyIndex.Web.Pages.Support;
 
 namespace VirtualEconomyIndex.Web.Pages.Items.Analytics;
 
@@ -645,7 +644,7 @@ public sealed class ItemAnalyticsBuilder(IDisplayFormatter formatter, IStringLoc
         return format.IsCopper || price < 1e6 ? formatter.FormatCompactPrice((decimal)price) : new AnalyticsDrawing(format).ScaleText(price, price / 100) + format.Suffix;
     }
 
-    private string Signed(double percent) => (percent > 0 ? "+" : percent < 0 ? "−" : string.Empty) + Size(Math.Abs(percent));
+    private static string Signed(double percent) => (percent > 0 ? "+" : percent < 0 ? "−" : string.Empty) + Size(Math.Abs(percent));
 
     /// <summary>"8.6%" and "38%": a decimal on 38 says nothing more.</summary>
     private static string Size(double percent) => percent.ToString(percent >= 9.95 ? "N0" : "0.0", CultureInfo.InvariantCulture) + "%";

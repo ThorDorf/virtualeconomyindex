@@ -10,6 +10,24 @@
   | 1280 and above | 12      | 24     | 32           | 300 px, 32 px gap, when declared  |
 */
 
+/* What reaches from edge to edge of the window, such as the coloured top of a page, still starts its words where the page starts. */
+:root {
+  --page-gutter: calc(var(--spacing) * 4);
+  --page-edge: max(var(--page-gutter), 50vw - var(--container-page) / 2 + var(--page-gutter));
+}
+
+@media (width >= 48rem) {
+  :root {
+    --page-gutter: calc(var(--spacing) * 6);
+  }
+}
+
+@media (width >= 80rem) {
+  :root {
+    --page-gutter: calc(var(--spacing) * 8);
+  }
+}
+
 .page {
   width: 100%;
   max-width: var(--container-page);
@@ -75,7 +93,25 @@
 }
 
 @media (width >= 48rem) {
-  .page {
+  /* What reaches from edge to edge of the window, such as the coloured top of a page, still starts its words where the page starts. */
+:root {
+  --page-gutter: calc(var(--spacing) * 4);
+  --page-edge: max(var(--page-gutter), 50vw - var(--container-page) / 2 + var(--page-gutter));
+}
+
+@media (width >= 48rem) {
+  :root {
+    --page-gutter: calc(var(--spacing) * 6);
+  }
+}
+
+@media (width >= 80rem) {
+  :root {
+    --page-gutter: calc(var(--spacing) * 8);
+  }
+}
+
+.page {
     padding-inline: calc(var(--spacing) * 8);
   }
 

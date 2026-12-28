@@ -1,0 +1,30 @@
+@* Sets of items, one line each: the pictures, what all of it costs, and the week. *@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Indexes.GearSet>
+@using VirtualEconomyIndex.Web.Components.Formatting
+@using VirtualEconomyIndex.Web.Pages.Indexes
+@inject IDisplayFormatter Format
+@functions {
+  private const int PictureCount = 6;
+}
+<require-style name="gear-sets" />
+<ul class="gear-sets">
+  @foreach (var set in Model)
+  {
+    <li>
+      <a href="@set.Url" data-game-colour="@set.GameSlug">
+        <span class="gear-sets__name"><b>@set.Title</b><small>@set.GameName</small></span>
+        <span class="gear-sets__pictures" aria-hidden="true">
+          @foreach (var picture in set.Pictures.Take(PictureCount))
+          {
+            <item-image image-key="@picture" alt="" size="128" />
+          }
+        </span>
+        @if (set.Line is not null)
+        {
+          <svg class="gear-sets__line" viewBox="@GearSet.ViewBox" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline points="@set.Line" /></svg>
+        }
+        <span class="gear-sets__value">@if (set.IsCost){<strong class="numeric">@set.LevelText</strong>}<partial name="~/Pages/Support/_WeekChange.cshtml" model="set.ChangePercent" /></span>
+      </a>
+    </li>
+  }
+</ul>

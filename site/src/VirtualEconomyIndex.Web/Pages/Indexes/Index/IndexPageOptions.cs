@@ -48,7 +48,10 @@ public sealed class IndexPageOptions
 
     /// <summary>How many other indexes an index page ends with.</summary>
     [Range(0, 12)]
-    public int OtherIndexCount { get; set; } = 4;
+    public int OtherIndexCount { get; set; } = 6;
+
+    /// <summary>The set that stands for its game on the front page and at the top of the page of the game: one per game.</summary>
+    public List<string> LeadingSlugs { get; set; } = [];
 
     /// <summary>The index whose items an index without items of its own shows, by slug.</summary>
     public Dictionary<string, string> BorrowedPictures { get; set; } = [];

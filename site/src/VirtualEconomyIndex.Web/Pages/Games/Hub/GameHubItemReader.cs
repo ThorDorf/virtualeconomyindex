@@ -20,9 +20,9 @@ public sealed class GameHubItemReader(
 {
     /// <summary>
     /// The items named in the configuration, then the most valuable ones until there are enough. Only items with a real picture
-    /// and a price, without the one at <paramref name="pathOnStage"/>.
+    /// and a price.
     /// </summary>
-    public async Task<IReadOnlyList<GameHubItem>> ReadKnownAsync(string gameSlug, string? pathOnStage, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<GameHubItem>> ReadKnownAsync(string gameSlug, CancellationToken cancellationToken)
     {
         var chosen = await ReadChosenAsync(gameSlug, cancellationToken);
         if (chosen.Count <= options.Value.KnownItemCount)
@@ -40,16 +40,22 @@ public sealed class GameHubItemReader(
         return
         [
             .. chosen
-                .Select(item => new GameHubItem(
-                    ShortName(item.Name),
-                    DetailOf(item.VariantLabel),
-                    ItemPageBodyBuilder.ItemPath(gameSlug, item.Slug),
-                    item.ImageSourceUrl,
-                    formatter.FormatPrice(item.ReferencePrice!.Amount),
-                    Believable(item.ChangePercent7Days)) { CardPriceText = formatter.FormatCardPrice(item.ReferencePrice.Amount) })
-                .Where(item => item.Path != pathOnStage)
+                .Select(item => ItemOf(gameSlug, item))
                 .Take(options.Value.KnownItemCount),
         ];
+    }
+
+    /// <summary>The named items that have a picture and a price, in the order of the names.</summary>
+    /// <param name="gameSlug">The game.</param>
+    /// <param name="itemSlugs">The items.</param>
+    /// <param name="currencyCode">The currency of the game; null on the pages of the game itself, which know it.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
+    public async Task<IReadOnlyList<GameHubItem>> ReadNamedAsync(string gameSlug, IReadOnlyList<string> itemSlugs, string? currencyCode, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(itemSlugs);
+        var list = await itemListQuery.GetAsync(
+            gameSlug, null, new ItemListFilter(null, null, null) { ItemSlugs = itemSlugs, IsFixed = true }, ItemListSort.NameAscending, new PagedRequest(1, itemSlugs.Count), cancellationToken);
+        return [.. (list?.Items ?? []).Where(HasPictureAndPrice).OrderBy(item => itemSlugs.ToList().IndexOf(item.Slug)).Select(item => ItemOf(gameSlug, item, currencyCode))];
     }
 
     /// <summary>The largest moves of the week, or those of the day while the game has no week of prices yet; null with too few.</summary>
@@ -82,9 +88,21 @@ public sealed class GameHubItemReader(
                     DetailOf(row.VariantLabel),
                     MoversPaths.Mover(gameSlug, row, windowKey),
                     row.ImageSourceUrl,
-                    formatter.FormatPrice(row.Price.Amount),
+                    formatter.FormatShortPrice(row.Price.Amount),
                     row.ChangePercent) { CardPriceText = formatter.FormatCardPrice(row.Price.Amount) }),
         ];
+    }
+
+    private GameHubItem ItemOf(string gameSlug, ItemListItemReadModel item, string? currencyCode = null)
+    {
+        var price = item.ReferencePrice!.Amount;
+        return new GameHubItem(
+            ShortName(item.Name),
+            DetailOf(item.VariantLabel),
+            ItemPageBodyBuilder.ItemPath(gameSlug, item.Slug),
+            item.ImageSourceUrl,
+            formatter.FormatShortPrice(price, currencyCode),
+            Believable(item.ChangePercent7Days)) { CardPriceText = formatter.FormatCardPrice(price, currencyCode) };
     }
 
     private async Task<IReadOnlyList<ItemListItemReadModel>> ReadChosenAsync(string gameSlug, CancellationToken cancellationToken)

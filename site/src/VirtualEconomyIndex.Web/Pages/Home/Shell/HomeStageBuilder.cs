@@ -1,143 +1,134 @@
 using Microsoft.Extensions.Options;
-using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Domain.Catalogue;
+using VirtualEconomyIndex.Domain.Indexes;
+using VirtualEconomyIndex.Domain.Pricing;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
-using VirtualEconomyIndex.Web.Components.PriceTape;
 using VirtualEconomyIndex.Web.Features.ShareCards;
-using VirtualEconomyIndex.Web.Pages.Items.Item;
+using VirtualEconomyIndex.Web.Pages.Games.Hub;
+using VirtualEconomyIndex.Web.Pages.Games.Markets;
+using VirtualEconomyIndex.Web.Pages.Indexes;
 using VirtualEconomyIndex.Web.Pages.Items.Worth;
-using VirtualEconomyIndex.Web.Pages.Movers.List;
 
 namespace VirtualEconomyIndex.Web.Pages.Home.Shell;
 
-/// <summary>Reads what stands on the home page: the games with their best known items, the moving prices, and what a sum of money buys.</summary>
+/// <summary>Reads what stands on the home page: the games with their sets, famous items, the moves of the week and ways to make money.</summary>
 public sealed class HomeStageBuilder(
     GameFaces gameFaces,
-    IMoversOverviewQuery moversQuery,
-    IMarketMapQuery marketMapQuery,
+    GearSetReader gearSetReader,
+    GameHubItemReader itemReader,
+    MoneyReader moneyReader,
+    IWeeklyMovesQuery movesQuery,
     IDisplayFormatter formatter,
-    IOptions<MoversListOptions> moversOptions,
+    TimeProvider timeProvider,
     IOptions<HomeShellOptions> options)
 {
-    private const int DaysInWeek = 7;
-
     /// <summary>Every game in the order of <paramref name="games"/>.</summary>
     public async Task<IReadOnlyList<HomeGame>> BuildGamesAsync(IReadOnlyList<GameListEntryReadModel> games, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(games);
         var faces = await gameFaces.GetAsync(cancellationToken);
+        var sets = (await gearSetReader.ReadAsync(cancellationToken)).Where(gearSetReader.IsLeading).ToLookup(set => set.GameSlug, StringComparer.Ordinal);
         return [.. games.Select(game =>
         {
             var face = faces.GetValueOrDefault(game.Slug) ?? GameFace.None;
             var star = CreateStar(face.Showpiece);
-            return new HomeGame(game.Slug, game.Name, HomeModel.GameHubPath(game.Slug), face.ImageKey ?? star?.ImageKey, face.FillsTile, face.LightHue, star);
+            var set = sets[game.Slug].FirstOrDefault();
+            var position = options.Value.TilePicturePositions.GetValueOrDefault(game.Slug);
+            var picture = set is { Pictures.Count: > 0 } ? set.Pictures[Math.Min(position, set.Pictures.Count - 1)] : star?.ImageKey ?? face.ImageKey;
+            return new HomeGame(game.Slug, game.Name, HomeModel.GameHubPath(game.Slug), picture, set, star) { CurrencyCode = game.NativeCurrencyCode };
         })];
     }
 
-    /// <summary>The best known items, then the largest moves of this week, one game after the other.</summary>
-    public async Task<IReadOnlyList<PriceTapeEntry>> BuildTapeAsync(IReadOnlyList<HomeGame> games, CancellationToken cancellationToken)
+    /// <summary>The items every player knows, each with the name of its game.</summary>
+    public async Task<IReadOnlyList<GameHubItem>> BuildFamousAsync(IReadOnlyList<HomeGame> games, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(games);
-        var stars = games.Select(game => game.Star).OfType<HomeStar>().Where(star => star.ChangePercent is not null).ToList();
-        var starPaths = stars.Select(star => star.Path).ToHashSet(StringComparer.Ordinal);
-        var overview = await moversQuery.GetAsync(moversOptions.Value.OverviewItemsPerDirection, moversOptions.Value.OverviewWallItemCount, cancellationToken);
-        var moves = overview.Games
-            .Where(game => game.WindowKey == options.Value.TapeWindowKey)
-            .SelectMany(game => game.Gainers.Take(1).Concat(game.Losers.Take(1)).Select((item, rank) => (Game: game, Item: item, Rank: rank)))
-            .Where(move => ItemDrawing.RealPicture(move.Item.ImageSourceUrl) is { Length: > 0 } && move.Item.ItemName.Length <= options.Value.TapeNameMaximumLength)
-            .Where(move => !starPaths.Contains(move.Item.ContainerPagePath ?? HomeModel.ItemPath(move.Game.Slug, move.Item.ItemSlug)))
-            .OrderBy(move => move.Rank)
-            .Select(move => new PriceTapeEntry(
-                KnownItemName.Of(move.Item.ItemName),
-                ItemPageBodyBuilder.VersionPath(move.Item.ContainerPagePath ?? HomeModel.ItemPath(move.Game.Slug, move.Item.ItemSlug), move.Item.VariantLabel, move.Item.VariantSlug, move.Game.WindowKey),
-                move.Item.ImageSourceUrl!,
-                formatter.FormatShortPrice(move.Item.Price, move.Game.NativeCurrencyCode),
-                move.Item.ChangePercent));
-        return
-        [
-            .. stars
-                .Select(star => new PriceTapeEntry(star.Name, star.Path, star.ImageKey, star.PriceText, star.ChangePercent))
-                .Concat(moves)
-                .DistinctBy(entry => entry.Path),
-        ];
-    }
-
-    /// <summary>For every game priced in dollars, items over the whole range of prices, so that any sum finds one.</summary>
-    public async Task<IReadOnlyList<HomeBudgetGame>> BuildBudgetAsync(IReadOnlyList<GameListEntryReadModel> games, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(games);
-        var result = new List<HomeBudgetGame>();
-        foreach (var game in games.Where(game => game.NativeCurrencyCode is null))
+        var result = new List<GameHubItem>();
+        foreach (var entry in options.Value.FamousItems.Select(entry => entry.Split('/')))
         {
-            var items = (await marketMapQuery.GetAsync(game.Slug, options.Value.BudgetCandidateCount, cancellationToken))
-                .Where(item => ItemDrawing.RealPicture(item.ImageSourceUrl) is { Length: > 0 }
-                    && KnownItemName.Of(item.Name).Length <= options.Value.BudgetNameMaximumLength
-                    && item.Price.Amount >= options.Value.BudgetMinimumPrice)
-                .ToList();
-            var chosen = SpreadOverPrices(items);
-            if (chosen.Count == 0)
+            if (games.FirstOrDefault(game => game.Slug == entry[0]) is { } game
+                && (await itemReader.ReadNamedAsync(game.Slug, [entry[1]], game.CurrencyCode ?? CurrencyCode.UnitedStatesDollar.Value, cancellationToken)) is [var item, ..])
             {
-                continue;
+                result.Add(item with { Detail = game.Name, GameSlug = game.Slug });
             }
-
-            var shown = chosen.LastOrDefault(item => item.Price.Amount <= options.Value.BudgetStartAmount);
-            result.Add(new HomeBudgetGame(game.Name, [.. chosen.Select(item => new HomeBudgetItem(
-                KnownItemName.Of(item.Name),
-                item.PagePath,
-                item.ImageSourceUrl!,
-                item.Price.Amount,
-                formatter.FormatPrice(item.Price.Amount, item.Price.CurrencyCode),
-                ReferenceEquals(item, shown) ? (int)(options.Value.BudgetStartAmount / item.Price.Amount) : 0))]));
         }
 
         return result;
     }
 
-    /// <summary>The items come by listed value; of each step of prices the first is the one players know best.</summary>
-    private List<MarketMapItemReadModel> SpreadOverPrices(List<MarketMapItemReadModel> items) =>
-        [.. items
-            .GroupBy(item => (int)Math.Floor(Math.Log10((double)item.Price.Amount) * options.Value.BudgetStepsPerTenfold))
-            .Select(step => step.First())
-            .OrderBy(item => item.Price.Amount)];
-
-    private HomeStar? CreateStar(GameShowpieceReadModel? showpiece)
+    /// <summary>The largest rise and the largest fall of every game in a week, without what costs next to nothing.</summary>
+    public async Task<GameHubMoves?> BuildMovesAsync(IReadOnlyList<HomeGame> games, CancellationToken cancellationToken)
     {
-        if (showpiece is null || ItemDrawing.RealPicture(showpiece.ImageSourceUrl) is not { Length: > 0 } picture)
+        ArgumentNullException.ThrowIfNull(games);
+        var settings = options.Value;
+        var names = games.ToDictionary(game => game.Slug, game => game.Name, StringComparer.Ordinal);
+        var moves = (await movesQuery.GetAsync(timeProvider.GetUtcNow().UtcDateTime.AddHours(-settings.MoveMaximumAgeHours), cancellationToken))
+            .Where(move => names.ContainsKey(move.GameSlug) && Math.Abs(move.ChangePercent) <= settings.MoveMaximumChangePercent)
+            .GroupBy(move => move.GameSlug)
+            .SelectMany(Notable)
+            .ToList();
+        var up = Largest(MoversDirection.Gainers);
+        var down = Largest(MoversDirection.Losers);
+        return up.Count == 0 || down.Count == 0 ? null : new GameHubMoves(IsWeek: true, up, down);
+
+        IEnumerable<WeeklyMoveReadModel> Notable(IGrouping<string, WeeklyMoveReadModel> game)
         {
-            return null;
+            if (game.First().CurrencyCode == CurrencyCode.UnitedStatesDollar.Value)
+            {
+                return game.Where(move => move.Price >= settings.MoveMinimumPrice);
+            }
+
+            var byValue = game.OrderBy(move => move.ListedValue).ToList();
+            return byValue.Skip((int)(byValue.Count * settings.MoveMinimumRank));
         }
 
-        var days = EveryDay(showpiece.Closes);
-        var lowest = days.Count == 0 ? 0m : days.Min();
-        var highest = days.Count == 0 ? 0m : days.Max();
-        var moved = days.Count > DaysInWeek && lowest > 0m && highest / lowest >= options.Value.LineMinimumRatio;
-        var weekAgo = days.Count > DaysInWeek ? days[^(DaysInWeek + 1)] : 0m;
-        return new HomeStar(
-            KnownItemName.Of(showpiece.ItemName),
-            showpiece.IsItemPageServed ? HomeModel.ItemPath(showpiece.GameSlug, showpiece.ItemSlug) : HomeModel.GameHubPath(showpiece.GameSlug),
-            picture,
-            formatter.FormatPrice(showpiece.Price, showpiece.CurrencyCode),
-            weekAgo > 0m ? (showpiece.Price - weekAgo) / weekAgo * 100m : null,
-            moved ? [.. days.Select(price => (int)Math.Round((price - lowest) / (highest - lowest) * 100m))] : [],
-            moved ? [.. days.Select(price => formatter.FormatPrice(price, showpiece.CurrencyCode))] : [])
-        {
-            CardPriceText = formatter.FormatCardPrice(showpiece.Price, showpiece.CurrencyCode),
-        };
+        List<GameHubItem> Largest(MoversDirection direction) =>
+            [.. moves
+                .Where(move => move.Direction == direction)
+                .GroupBy(move => move.GameSlug)
+                .Select(game => game.MaxBy(move => Math.Abs(move.ChangePercent))!)
+                .OrderByDescending(move => Math.Abs(move.ChangePercent))
+                .Take(settings.MoveCount)
+                .Select(move => new GameHubItem(
+                    KnownItemName.Of(move.ItemName),
+                    names[move.GameSlug],
+                    move.PagePath,
+                    move.ImageSourceUrl,
+                    formatter.FormatShortPrice(move.Price, move.CurrencyCode),
+                    move.ChangePercent)
+                {
+                    CardPriceText = formatter.FormatCardPrice(move.Price, move.CurrencyCode),
+                    GameSlug = move.GameSlug,
+                })];
     }
 
-    /// <summary>One price for every day: a day without a close keeps the price of the day before.</summary>
-    private static List<decimal> EveryDay(IReadOnlyList<SparklinePointReadModel> closes)
+    /// <summary>What a player can gain with today.</summary>
+    public async Task<IReadOnlyList<MoneyList>> BuildMoneyAsync(IReadOnlyList<HomeGame> games, CancellationToken cancellationToken)
     {
-        var days = new List<decimal>();
-        for (var index = 0; index < closes.Count; index++)
+        ArgumentNullException.ThrowIfNull(games);
+        var result = new List<MoneyList>();
+        foreach (var slug in options.Value.MoneyGames)
         {
-            var next = index + 1 < closes.Count ? closes[index + 1].Date.DayNumber : closes[index].Date.DayNumber + 1;
-            days.AddRange(Enumerable.Repeat(closes[index].Value, next - closes[index].Date.DayNumber));
+            if (games.FirstOrDefault(game => game.Slug == slug) is { } game
+                && await moneyReader.ReadAsync(slug, game.Name, options.Value.MoneyCount, cancellationToken) is { } list)
+            {
+                result.Add(list);
+            }
         }
 
-        return days;
+        return result;
     }
+
+    private HomeStar? CreateStar(GameShowpieceReadModel? showpiece) =>
+        showpiece is null || ItemDrawing.RealPicture(showpiece.ImageSourceUrl) is not { Length: > 0 } picture
+            ? null
+            : new HomeStar(
+                KnownItemName.Of(showpiece.ItemName),
+                showpiece.IsItemPageServed ? HomeModel.ItemPath(showpiece.GameSlug, showpiece.ItemSlug) : HomeModel.GameHubPath(showpiece.GameSlug),
+                picture,
+                formatter.FormatPrice(showpiece.Price, showpiece.CurrencyCode),
+                formatter.FormatCardPrice(showpiece.Price, showpiece.CurrencyCode));
 }

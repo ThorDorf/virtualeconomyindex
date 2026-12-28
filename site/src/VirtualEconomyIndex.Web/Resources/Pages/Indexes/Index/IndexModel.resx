@@ -46,7 +46,6 @@
   <data name="ShowAllConstituents" xml:space="preserve"><value>Show the other {0}</value><comment>{0} the number of folded constituents</comment></data>
   <data name="MethodologyHeading" xml:space="preserve"><value>How it is calculated</value></data>
   <data name="CitationHeading" xml:space="preserve"><value>Quote it</value></data>
-  <data name="OtherIndexesHeading" xml:space="preserve"><value>Other markets</value></data>
   <data name="AllDailyCloses" xml:space="preserve"><value>All daily closes of this range</value></data>
   <data name="Title.cs2-100" xml:space="preserve"><value>Skins, knives and gloves</value></data>
   <data name="Title.cs2-case-index" xml:space="preserve"><value>Cases</value></data>
@@ -122,4 +121,6 @@
   <data name="Title.albion-mounts" xml:space="preserve"><value>The stable</value></data>
   <data name="Definition.albion-mounts" xml:space="preserve"><value>what a stable of eight mounts costs</value></data>
   <data name="MethodologySummary.albion-mounts" xml:space="preserve"><value>One of each of eight mounts, at the median of the lowest offers in the cities. The index starts at 1,000 points and moves exactly as that cost does. A price far from the days before counts only when a second day confirms it.</value></data>
+  <data name="ThisWeek" xml:space="preserve"><value>this week</value></data>
+  <data name="OtherIndexesHeading" xml:space="preserve"><value>More gear sets</value></data>
 </root>

@@ -5,11 +5,7 @@
 
 .live-exchange,
 .live-band {
-  /* The gold of the coins, the same in the light and the dark theme. */
-  --live-hue: 78;
-  --live-ground:
-    radial-gradient(ellipse 60% 62% at 50% 42%, oklch(0.8 0.15 var(--live-hue)), oklch(0.56 0.128 var(--live-hue)) 46%, transparent),
-    oklch(0.28 0.07 var(--live-hue));
+  --live-ground: color-mix(in oklab, var(--game, #3a4048) 82%, #000);
 }
 
 .live-exchange {
