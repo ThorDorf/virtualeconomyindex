@@ -58,48 +58,6 @@
   object-fit: contain;
 }
 
-/* Everything we offer, one tile each. */
-.home-map {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: calc(var(--spacing) * 3);
-  margin-block-start: calc(var(--spacing) * 5);
-}
-
-.home-map a {
-  display: grid;
-  justify-items: center;
-  gap: calc(var(--spacing) * 2.5);
-  padding: calc(var(--spacing) * 4) calc(var(--spacing) * 2);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-size: var(--text-data);
-  text-align: center;
-  text-decoration: none;
-  transition: background var(--duration-base) var(--ease-standard);
-}
-
-.home-map svg {
-  width: 44px;
-  height: 44px;
-  fill: currentcolor;
-}
-
-.home-map [data-tile="indexes"] svg,
-.home-map [data-tile="marketplaces"] svg,
-.home-map [data-tile="live"] svg {
-  color: var(--color-gain);
-}
-
-.home-map b {
-  font-weight: 600;
-}
-
-.home-map a:is(:hover, :focus-visible) {
-  background: var(--color-raised);
-}
-
 .home-heading {
   margin: calc(var(--spacing) * 24) 0 calc(var(--spacing) * 7);
   font-size: clamp(2.125rem, 4.4vw, 3.5rem);
@@ -335,15 +293,6 @@
 }
 
 @media (width >= 64rem) {
-  .home-map {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: calc(var(--spacing) * 5);
-  }
-
-  .home-map a {
-    font-size: var(--text-lead);
-  }
-
   .home-heading {
     margin-block: calc(var(--spacing) * 32) calc(var(--spacing) * 10);
   }

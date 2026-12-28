@@ -9,6 +9,7 @@
 @inject IEnumerable<VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.DailyGame> DailyGames
 @inject Microsoft.Extensions.Options.IOptions<HomeShellOptions> Shell
 <require-style name="home" />
+<require-style name="tile-map" />
 <require-style name="home-return" />
 <require-script name="daily-game" />
 <div class="home-opening">
@@ -33,7 +34,7 @@
         }
     </div>
 </div>
-<nav class="home-map" aria-label="@Text["MapLabel"]">
+<nav class="tile-map" aria-label="@Text["MapLabel"]">
     <a href="@(Shell.Value.AnalyzePath)" data-tile="analyze"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="3" width="5" height="5" rx="1.5"/><rect x="11.5" y="3" width="5" height="5" rx="1.5" opacity=".45"/><rect x="20" y="3" width="5" height="5" rx="1.5"/><rect x="3" y="11.5" width="5" height="5" rx="1.5" opacity=".45"/><rect x="11.5" y="11.5" width="5" height="5" rx="1.5"/><rect x="20" y="11.5" width="5" height="5" rx="1.5" opacity=".7"/><rect x="3" y="20" width="5" height="5" rx="1.5"/><rect x="11.5" y="20" width="5" height="5" rx="1.5" opacity=".7"/><rect x="20" y="20" width="5" height="5" rx="1.5" opacity=".45"/></svg><b>@Text["Map.Analyze"]</b></a>
     <a href="@(Shell.Value.IndexesPath)" data-tile="indexes"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M3 21 10 12l5 4 10-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>@Text["Map.Indexes"]</b></a>
     <a href="@(Shell.Value.MarketplacesPath)" data-tile="marketplaces"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="5" width="15" height="4" rx="2"/><rect x="3" y="12" width="20" height="4" rx="2" opacity=".5"/><rect x="3" y="19" width="22" height="4" rx="2" opacity=".5"/></svg><b>@Text["Map.Marketplaces"]</b></a>

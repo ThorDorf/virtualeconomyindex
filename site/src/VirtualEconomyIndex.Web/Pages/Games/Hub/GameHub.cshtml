@@ -6,6 +6,32 @@
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubModel> Text
 <require-style name="game-start" />
+<require-style name="tile-map" />
+<div class="game-find">
+  <vc:search-box identifier="game-search" game-slug="@Model.GameSlug" placeholder="@(Model.ItemCountText is null ? Text["SearchGame", Model.GameShortName].Value : Text["SearchItems", Model.ItemCountText, Model.GameShortName].Value)" />
+  <nav class="tile-map" aria-label="@Text["MapLabel", Model.GameShortName]">
+    @if (Model.Stage is not null)
+    {
+      <a href="#chart" data-tile="indexes"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M3 21 10 12l5 4 10-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>@Text[Model.MoreSets.Count > 0 ? "Map.Indexes" : "Map.Index"]</b></a>
+    }
+    @if (Model.ItemCountText is not null)
+    {
+      <a href="@Model.AllItemsPath" data-tile="items"><strong class="numeric">@Model.ItemCountText</strong><b>@Text["Map.AllItems"]</b></a>
+    }
+    @if (Model.Moves is not null)
+    {
+      <a href="#up-heading" data-tile="movers"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M8 22V6m0 0-5 5m5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6v16m0 0-5-5m5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/></svg><b>@Text["Map.Movers"]</b></a>
+    }
+    @if (Model.Money is not null)
+    {
+      <a href="#money-heading" data-tile="money"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M4 9h17m0 0-4-4m4 4-4 4M24 19H7m0 0 4-4m-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>@Text["Map.Money"]</b></a>
+    }
+    @if (Model.KnownItems.Count > 0)
+    {
+      <a href="@(Model.KnownItems[0].Path)analytics/" data-tile="analyze"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="3" width="5" height="5" rx="1.5"/><rect x="11.5" y="3" width="5" height="5" rx="1.5" opacity=".45"/><rect x="20" y="3" width="5" height="5" rx="1.5"/><rect x="3" y="11.5" width="5" height="5" rx="1.5" opacity=".45"/><rect x="11.5" y="11.5" width="5" height="5" rx="1.5"/><rect x="20" y="11.5" width="5" height="5" rx="1.5" opacity=".7"/><rect x="3" y="20" width="5" height="5" rx="1.5"/><rect x="11.5" y="20" width="5" height="5" rx="1.5" opacity=".7"/><rect x="20" y="20" width="5" height="5" rx="1.5" opacity=".45"/></svg><b>@Text["Map.Analyze"]</b></a>
+    }
+  </nav>
+</div>
 @if (Model.Stage is not null)
 {
   <partial name="~/Pages/Indexes/Index/_IndexStage.cshtml" model="Model.Stage" />
