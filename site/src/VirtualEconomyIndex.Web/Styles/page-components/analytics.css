@@ -795,3 +795,8 @@
     height: 14rem;
   }
 }
+
+/* An item without a picture: words and chart take the whole width. */
+.analytics__panel--first:not(:has(> .analytics__picture)) {
+  display: block;
+}
