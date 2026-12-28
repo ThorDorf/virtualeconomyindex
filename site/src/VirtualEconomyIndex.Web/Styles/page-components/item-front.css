@@ -22,7 +22,7 @@
   max-height: none;
   box-sizing: border-box;
   padding: calc(var(--spacing) * 5);
-  border-radius: calc(var(--spacing) * 3);
+  border-radius: var(--radius-large);
   background: radial-gradient(circle at 50% 45%, var(--color-picture-light), var(--color-picture) 75%);
   object-fit: contain;
 }

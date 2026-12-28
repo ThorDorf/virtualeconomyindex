@@ -144,11 +144,16 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
             {
                 database is null ? null : new SiteHeaderLink(localizer["Database"].Value, database.Path, IsInDatabase(hub!, requestPath), IconNames.List),
                 LinkTo("Movers", MoversOverviewModel.PagePath, MoversOverviewModel.PagePath, IconNames.TrendingUp),
-                hub is null ? LinkTo("Indexes", IndexListPath, IndexListPath, IconNames.Star) : null,
+                hub is null ? LinkTo("Indexes", IndexListPath, IndexListPath, IconNames.Star) : IndexesOfTheSite(),
                 LinkTo("Markets", MarketsPaths.Section, MarketplaceProfileModel.MarketplaceListPath, IconNames.Scale),
                 LinkTo("Play", PlayOverviewModel.PagePath, PlayOverviewModel.PagePath, IconNames.Gamepad),
             }.OfType<SiteHeaderLink>(),
         ];
+
+        // No game has a list of its own indexes, so in a game the word leads to the list of all games.
+        SiteHeaderLink? IndexesOfTheSite() => headerEntries.Any(entry => entry.Path == IndexListPath)
+            ? new SiteHeaderLink(localizer["Indexes"].Value, IndexListPath, false, IconNames.Star)
+            : null;
 
         SiteHeaderLink? LinkTo(string word, string section, string sitePath, string icon)
         {
@@ -169,7 +174,7 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
         var database = hub is null ? null : DatabaseOf(hub, gamePages);
         var ofGame = gamePages.Where(entry => entry.Path != hub && entry != database && !IsInTheBar(entry.InPlaceOf));
         var ofSite = headerEntries.Where(entry => PageInPlaceOf(entry.Path, gamePages) is null
-            && (hub is null ? !IsInTheBar(entry.Path) : entry.Path is not (MarketplaceProfileModel.MarketplaceListPath or PlayOverviewModel.PagePath)));
+            && (hub is null ? !IsInTheBar(entry.Path) : entry.Path is not (MarketplaceProfileModel.MarketplaceListPath or PlayOverviewModel.PagePath or IndexListPath)));
         return BuildLinks([.. ofGame.Concat(ofSite)], requestPath);
 
         static bool IsInTheBar(string? sitePath) =>
