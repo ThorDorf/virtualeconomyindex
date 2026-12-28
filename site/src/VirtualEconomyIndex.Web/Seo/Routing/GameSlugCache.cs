@@ -7,7 +7,7 @@ namespace VirtualEconomyIndex.Web.Seo.Routing;
 /// Keeps the released game slugs, with the currency of each game, in an ordinal map. The map is read again through <see cref="IGameListQuery"/> when the
 /// copy is older than <see cref="RoutingOptions.GameSlugCacheSeconds"/>. A failed read keeps the previous map; the failed
 /// attempt also counts as the last attempt, so a failing database is asked at most once per interval. Until a first read
-/// succeeds every slug is let through.
+/// succeeds every slug is let through, and a currency is never guessed: it is read at once, or the page fails.
 /// </summary>
 public sealed partial class GameSlugCache(
     IServiceScopeFactory serviceScopeFactory,
@@ -33,7 +33,27 @@ public sealed partial class GameSlugCache(
         return currencyCodesBySlug?.ContainsKey(slug) ?? true;
     }
 
-    public string? GetCurrencyCode(string slug) => Contains(slug) ? currencyCodesBySlug?.GetValueOrDefault(slug) : null;
+    public string? GetCurrencyCode(string slug)
+    {
+        ArgumentNullException.ThrowIfNull(slug);
+
+        if (IsStale())
+        {
+            Reload();
+        }
+
+        // Without any map, null would mean dollars: gold of a game stood as dollars in the output cache after a start on which the first
+        // read failed. An error is not cached.
+        return (currencyCodesBySlug ?? LoadMissingMap()).GetValueOrDefault(slug);
+    }
+
+    private Dictionary<string, string?> LoadMissingMap()
+    {
+        lock (loadGate)
+        {
+            return currencyCodesBySlug ??= LoadSlugsAsync(CancellationToken.None).GetAwaiter().GetResult();
+        }
+    }
 
     private bool IsStale()
     {
