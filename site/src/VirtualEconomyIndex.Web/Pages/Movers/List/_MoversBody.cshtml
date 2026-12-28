@@ -1,52 +1,42 @@
 @model VirtualEconomyIndex.Web.Pages.Movers.List.MoversPageModelBase
-@using Microsoft.AspNetCore.Html
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-@using VirtualEconomyIndex.Web.Components.DataTable
-@using VirtualEconomyIndex.Web.Pages.Movers.List
-@using VirtualEconomyIndex.Web.Pages.Support
-@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Formatter
 @{
-    var text = Model.Text;
-    var rows = new List<DataTableRow>();
-    foreach (var row in Model.Rows)
+  var text = Model.Text;
+}
+<require-style name="overview" />
+<header class="page-head" data-ground="game">
+  <div>
+    <h1>@Model.Heading</h1>
+    @if (Model.Largest is { } largest)
     {
-        var calculatedAt = row.Price.ObservedAtUtc is { } instant ? new DateTimeOffset(instant) : (DateTimeOffset?)null;
-        rows.Add(new DataTableRow(new Dictionary<string, IHtmlContent>
-        {
-            [MoversPageModelBase.RankColumn] = new HtmlContentBuilder().Append(Formatter.FormatCount(row.Position, VirtualEconomyIndex.Web.Components.Formatting.CountContext.Table)),
-            [MoversPageModelBase.ImageColumn] = await Html.PartialAsync("_MoversImage", row),
-            [MoversPageModelBase.NameColumn] = await Html.PartialAsync("_MoversName", (Model.NameOf(row), Model.PathOf(row))),
-            [MoversPageModelBase.PriceColumn] = await Component.InvokeAsync("PriceDisplay", new { amount = (decimal?)row.Price.Amount, observedAt = calculatedAt, source = text["ReferencePriceSource"].Value, currencyCode = Model.Read.Game.NativeCurrencyCode }),
-            [MoversPageModelBase.ChangeColumn] = new HtmlContentBuilder().Append(Formatter.FormatChangePercent(row.ChangePercent)),
-            [MoversPageModelBase.PreviousPriceColumn] = await Component.InvokeAsync("PriceDisplay", new { amount = (decimal?)row.PreviousPrice, source = text["ReferencePriceSource"].Value, currencyCode = Model.Read.Game.NativeCurrencyCode }),
-            [MoversPageModelBase.LiquidityColumn] = row.LiquidityScore is { } score
-                ? new HtmlContentBuilder().Append(Formatter.FormatCount(score, VirtualEconomyIndex.Web.Components.Formatting.CountContext.Table))
-                : Formatter.MissingValueHtml(),
-        }));
+      <div class="page-head__facts">
+        <a class="page-head__leading" href="@largest.Path"><span>@largest.Name@(largest.Detail is null ? null : ", " + largest.Detail)</span> <strong class="numeric">@Model.LargestChangeText</strong></a>
+        <p><span>@text["PriceNow"]</span> <strong class="numeric"><coin-text>@largest.PriceText</coin-text></strong></p>
+      </div>
     }
-}
-<vc:stage content="@Model.Stage" />
-@if (Model.Cards.Count > 0)
+  </div>
+  @if (Model.Largest?.ImageKey is { } picture)
+  {
+    <a class="page-head__picture" href="@Model.Largest.Path" tabindex="-1" aria-hidden="true"><item-image image-key="@picture" alt="" size="512" priority="true" /></a>
+  }
+</header>
+@if (Model.WindowChoices.Count > 1)
 {
-    <vc:item-grid items="@Model.Cards" heading="@Model.CardsHeading" maximum-columns="4" />
+  <div class="movers-choices"><vc:choice-control label="@text["WindowTabsLabel"].Value" items="@Model.WindowChoices" /></div>
 }
-@if (Model.Rows.Count == 0)
+@if (Model.Others.Count > 0)
 {
-    <vc:game-tiles heading="@text["EmptyHeading"].Value" />
+  <partial name="~/Pages/Support/_ItemShelf.cshtml" model="Model.Others" />
 }
-else
+@if (Model.Rows.Count > 0)
 {
-    <section class="page-section" aria-labelledby="movers-table-heading">
-        <h2 id="movers-table-heading">@Model.TableHeading</h2>
-        <vc:data-table caption="@Model.TableCaption" columns="@Model.Columns" rows="@rows" caption-hidden="true" />
-        <p class="mt-4 text-data text-ink-secondary">@Model.EligibilityText <a href="@Model.Settings.MethodologyPath">@text["MethodologyMovers"]</a></p>
-    </section>
+  <p class="hub-source">@Model.EligibilityText <a href="@Model.Settings.MethodologyPath">@text["MethodologyMovers"]</a></p>
 }
-<ul class="page-section flex list-none flex-wrap justify-center gap-3 p-0">
-    <li><a button-variant="Secondary" href="@Model.OppositePath">@Model.OppositeLinkText</a></li>
-    <li><a button-variant="Secondary" href="@VirtualEconomyIndex.Web.Pages.Movers.Overview.MoversOverviewModel.PagePath">@text["OverviewLink"]</a></li>
-</ul>
+<div class="overview-links">
+  <a class="text-link" href="@Model.OppositePath">@Model.OppositeLinkText</a>
+  <a class="text-link" href="@VirtualEconomyIndex.Web.Pages.Movers.Overview.MoversOverviewModel.PagePath">@text["OverviewLink"]</a>
+</div>
 <vc:validation-slot name="movers-page-footer" />
 <vc:related-articles />
-<partial name="~/Pages/Support/_WhereNext.cshtml" model="@(new[] { WhereNextPlace.Indexes, WhereNextPlace.Game })" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
+<vc:other-games />

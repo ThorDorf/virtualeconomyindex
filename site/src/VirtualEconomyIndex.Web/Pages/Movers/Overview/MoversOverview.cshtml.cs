@@ -1,3 +1,4 @@
+using VirtualEconomyIndex.Web.Pages.Games.Hub;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
@@ -39,25 +40,14 @@ public sealed class MoversOverviewModel(
 {
     public const string PagePath = "/movers/";
 
-    private const string NameBar = " | ";
-
     /// <summary>A game with fewer moves than this is left out.</summary>
     private const int FewestTiles = 2;
-
-    /// <summary>The items of each direction that a phone shows.</summary>
-    private const int TilesPerDirectionOnPhone = 2;
 
     private const string MixedWindows = "Mixed";
 
     public string Heading { get; private set; } = string.Empty;
 
     public IReadOnlyList<MoversOverviewGame> Games { get; private set; } = [];
-
-    /// <summary>The first rise with a picture, for the stage; null without one.</summary>
-    public MoversOverviewTile? Lead { get; private set; }
-
-    /// <summary>The light of the game of <see cref="Lead"/>.</summary>
-    public int LightHue { get; private set; } = GameFace.NeutralLightHue;
 
     /// <summary>The games as icons, each leading to its part of the page.</summary>
     public IReadOnlyList<GamesMenuGame> GameIcons { get; private set; } = [];
@@ -76,18 +66,13 @@ public sealed class MoversOverviewModel(
                 game.Slug,
                 game.Name,
                 text["Window." + game.WindowKey].Value,
-                [.. ShownItemsOf(game).GroupBy(item => item.ChangePercent > 0m).SelectMany(direction => direction.Select((item, index) => TileOf(game, item, index >= TilesPerDirectionOnPhone)))],
+                [.. ShownItemsOf(game).Select(item => ItemOf(game, item))],
                 await LinksOfAsync(game, cancellationToken)));
         }
 
         Games = games;
         var faces = await gameFaces.GetAsync(cancellationToken);
         GameIcons = [.. games.Select(game => IconOf(game, faces.GetValueOrDefault(game.Slug) ?? GameFace.None))];
-        if (games.Find(game => game.Tiles.Any(IsForStage)) is { } leading)
-        {
-            Lead = leading.Tiles.First(IsForStage);
-            LightHue = (faces.GetValueOrDefault(leading.Slug) ?? GameFace.None).LightHue;
-        }
 
         Heading = text[HeadingKey(overview)].Value;
         Metadata.OpenGraph.Card = new PageShareCard(
@@ -103,12 +88,10 @@ public sealed class MoversOverviewModel(
     private static string PathOf(MoversOverviewGameReadModel game, MoversOverviewItemReadModel item) =>
         item.ContainerPagePath ?? ItemPageBodyBuilder.ItemPath(game.Slug, item.ItemSlug);
 
-    private static bool IsForStage(MoversOverviewTile tile) => tile.HasRisen && tile.ImageKey is not null;
-
     private static GamesMenuGame IconOf(MoversOverviewGame game, GameFace face)
     {
         var target = "#" + game.SectionIdentifier;
-        return new GamesMenuGame(game.Slug, game.Name, target, face.ImageKey, face.Tint, face.FillsTile, face.LightHue);
+        return new GamesMenuGame(game.Slug, game.Name, target, face.ImageKey, face.Tint, face.FillsTile);
     }
 
     /// <summary>The rises, then the falls, as many of each as there are; in both those with a picture first, then by money.</summary>
@@ -120,22 +103,13 @@ public sealed class MoversOverviewModel(
         return [.. items[true].Take(count - falls.Count), .. falls];
     }
 
-    private MoversOverviewTile TileOf(MoversOverviewGameReadModel game, MoversOverviewItemReadModel item, bool isFurther)
-    {
-        var name = item.ItemName.TrimStart('★', ' ');
-        var bar = name.IndexOf(NameBar, StringComparison.Ordinal);
-        var kind = string.Join(", ", new[] { bar > 0 ? name[..bar] : null, VariantLabels.Shown(item.VariantLabel) }.OfType<string>());
-        var hasPicture = imageUrls.HasPicture(item.ImageSourceUrl);
-        return new MoversOverviewTile(
-            kind.Length == 0 ? null : kind,
-            bar > 0 ? name[(bar + NameBar.Length)..].Replace(NameBar, ", ", StringComparison.Ordinal) : name,
-            ItemPageBodyBuilder.VersionPath(PathOf(game, item), item.VariantLabel, item.VariantSlug, game.WindowKey),
-            hasPicture ? item.ImageSourceUrl : null,
-            item.ChangePercent > 0m,
-            displayFormatter.FormatChangePercent(item.ChangePercent),
-            displayFormatter.FormatShortPrice(item.Price, game.NativeCurrencyCode),
-            isFurther);
-    }
+    private GameHubItem ItemOf(MoversOverviewGameReadModel game, MoversOverviewItemReadModel item) => new(
+        GameHubItemReader.ShortName(item.ItemName),
+        VariantLabels.Shown(item.VariantLabel),
+        ItemPageBodyBuilder.VersionPath(PathOf(game, item), item.VariantLabel, item.VariantSlug, game.WindowKey),
+        imageUrls.HasPicture(item.ImageSourceUrl) ? item.ImageSourceUrl : null,
+        displayFormatter.FormatShortPrice(item.Price, game.NativeCurrencyCode),
+        item.ChangePercent) { CardPriceText = displayFormatter.FormatCardPrice(item.Price, game.NativeCurrencyCode) };
 
     /// <summary>The window of the page: that of its games, or <see cref="MixedWindows"/> when they differ, so that "today" is never untrue.</summary>
     private static string WindowOf(MoversOverviewReadModel overview) =>

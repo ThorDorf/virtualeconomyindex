@@ -10,7 +10,6 @@
 @inject IDisplayFormatter Formatter
 <require-style name="markets" />
 <require-style name="overview" />
-<require-style name="cheapest-places" />
 @{
   // A column that is mostly dashes says nothing: the seller fee appears with its first confirmed value, the buyer fee once most rows have one.
   var hasSellerFee = Model.Rows.Any(row => row.Marketplace.Fees is { IsConfirmed: true, Schedule.SellerFeePercent: not null });
@@ -78,103 +77,69 @@
     }));
   }
 }
-@{
-  (string, IReadOnlyList<GamesMenuGame>) stageGames = (Text["GamesLabel"].Value, [.. Model.ComparedGames.Select(game => game.Icon)]);
+<div class="page-header"><h1>@Model.Heading</h1><p>@Text["Lead"]</p></div>
+@if (Model.ComparedGames.Count > 0)
+{
+  <div class="overview-parts overview-parts--two">
+    @foreach (var game in Model.ComparedGames)
+    {
+      <section class="page-part" id="@game.Slug" aria-labelledby="@(game.Slug)-heading" data-game-colour="@game.Slug">
+        <h2 id="@(game.Slug)-heading">@game.Name</h2>
+        <ol class="markets__cheapest" aria-label="@Text["BarsLabel"]">
+          @foreach (var place in game.Places)
+          {
+            <li>
+              @if (place.Path is null)
+              {
+                <span>@place.Name</span>
+              }
+              else
+              {
+                <a href="@place.Path">@place.Name</a>
+              }
+              <svg aria-hidden="true" height="16" width="100%"><rect height="16" rx="4" width="@(place.SharePercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%" /></svg>
+              <strong class="numeric">@place.ShareText</strong>
+            </li>
+          }
+        </ol>
+        @if (game.GapsPath is not null)
+        {
+          <a class="text-link" href="@game.GapsPath">@Text["Gaps"]</a>
+        }
+      </section>
+    }
+  </div>
+  <p class="markets__note">@Model.SharesNote</p>
 }
-<div class="markets" data-light="@(Model.ComparedGames is [var leading, ..] ? leading.Icon.LightHue : GameFace.NeutralLightHue)">
-  <section class="markets__lead">
-    <div>
-      <h1>@Model.Heading</h1>
-      @if (Model.ComparedGames is [var first, ..])
-      {
-        <div class="markets__trade">
-          <p><span>@first.Name</span> <strong>@first.Places[0].Name</strong></p>
-          <p class="markets__left"><span>@Text["LeaderNote"]</span> <strong class="numeric">@Text["LeaderShare", first.Places[0].ShareText]</strong></p>
-        </div>
-        @if (first.GapsPath is not null)
-        {
-          <p class="markets__buy"><a href="@first.GapsPath">@Text["Gaps"]</a></p>
-        }
-      }
-    </div>
-    @if (Model.ComparedGames is [{ Icon.ImageKey: { } picture }, ..])
-    {
-      <div class="markets__item"><item-image image-key="@picture" alt="" size="512" priority="true" /></div>
-    }
-    @if (Model.ComparedGames.Count > 1)
-    {
-      <partial name="/Components/GamesMenu/_GamesOnStage.cshtml" model="stageGames" />
-    }
-  </section>
-  <div class="markets__body">
-    @if (Model.ComparedGames.Count > 0)
-    {
-      <div class="cheapest-places">
-        @foreach (var game in Model.ComparedGames)
-        {
-          <section id="@game.Slug" aria-labelledby="@(game.Slug)-heading" data-light="@game.Icon.LightHue">
-            <div class="overview-head">
-              <h2 id="@(game.Slug)-heading">@game.Name</h2>
-              @if (game.GapsPath is not null)
-              {
-                <a class="overview-button" href="@game.GapsPath">@Text["Gaps"]</a>
-              }
-            </div>
-            <ol class="markets__cheapest" aria-label="@Text["BarsLabel"]">
-              @foreach (var place in game.Places)
-              {
-                <li>
-                  @if (place.Path is null)
-                  {
-                    <span>@place.Name</span>
-                  }
-                  else
-                  {
-                    <a href="@place.Path">@place.Name</a>
-                  }
-                  <svg aria-hidden="true" height="16" width="100%"><rect height="16" rx="8" width="@(place.SharePercent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))%" /></svg>
-                  <strong class="numeric">@place.ShareText</strong>
-                </li>
-              }
-            </ol>
-          </section>
-        }
-        <p class="markets__note">@Model.SharesNote</p>
-      </div>
-    }
-    <section aria-labelledby="marketplace-list-heading">
-      <h2 id="marketplace-list-heading">@Text["ListHeading", Model.MainGameName]</h2>
-      @if (rows.Count == 0)
-      {
-        <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
-      }
-      else
-      {
-        <vc:data-table caption="@Text["ListHeading", Model.MainGameName].Value" columns="@columns" rows="@rows" sort="@Model.TableSort" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
-      }
-      <p class="markets__note">@if (hasUnknownFee){<span data-unknown-fee>@Text["UnknownFee"]</span>@(" ")}@Text["Excluded"] <a href="@Model.FeeMethodologyPath">@Text["FeeMethodology"]</a></p>
-    </section>
-    <partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
-  </div>
-  @if (Model.Comparisons.Count > 0)
+<section class="page-part" aria-labelledby="marketplace-list-heading">
+  <h2 id="marketplace-list-heading">@Text["ListHeading", Model.MainGameName]</h2>
+  @if (rows.Count == 0)
   {
-    <section class="overview-band" aria-labelledby="marketplace-comparisons-heading">
-      <h2 id="marketplace-comparisons-heading">@Text["ComparisonsHeading"]</h2>
-      <ul class="overview-cards overview-cards--pairs">
-        @foreach (var comparison in Model.Comparisons)
-        {
-          <li>
-            <a class="overview-card overview-card--pair" href="@comparison.Path">
-              <span>@comparison.First.Name <strong class="numeric">@comparison.First.ShareText</strong></span>
-              <span>@comparison.Second.Name <strong class="numeric">@comparison.Second.ShareText</strong></span>
-            </a>
-          </li>
-        }
-      </ul>
-    </section>
+    <vc:empty-state title="@Text["EmptyTitle"].Value" text="@Text["EmptyText"].Value" />
   }
-  <div class="markets__body">
-    <vc:related-articles />
-  </div>
-</div>
+  else
+  {
+    <vc:data-table caption="@Text["ListHeading", Model.MainGameName].Value" columns="@columns" rows="@rows" sort="@Model.TableSort" show-all-columns="@Model.Sort.ShowAllColumns" caption-hidden="true" />
+  }
+  <p class="markets__note">@if (hasUnknownFee){<span data-unknown-fee>@Text["UnknownFee"]</span>@(" ")}@Text["Excluded"] <a href="@Model.FeeMethodologyPath">@Text["FeeMethodology"]</a></p>
+</section>
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
+@if (Model.Comparisons.Count > 0)
+{
+  <section class="page-part" aria-labelledby="marketplace-comparisons-heading">
+    <h2 id="marketplace-comparisons-heading">@Text["ComparisonsHeading"]</h2>
+    <ul class="overview-pairs">
+      @foreach (var comparison in Model.Comparisons)
+      {
+        <li>
+          <a href="@comparison.Path">
+            <span>@comparison.First.Name <strong class="numeric">@comparison.First.ShareText</strong></span>
+            <span>@comparison.Second.Name <strong class="numeric">@comparison.Second.ShareText</strong></span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
+<vc:related-articles />
 <vc:other-games />

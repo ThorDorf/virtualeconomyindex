@@ -3,9 +3,17 @@
 @using VirtualEconomyIndex.Web.Components.Formatting
 @inject IDisplayFormatter Format
 <require-style name="database" />
+<require-style name="item-shelf" />
+<require-script name="picture-morph" />
 <div class="database">
-  <header class="database__head" data-light="@Model.LightHue">
-    <h1>@Model.TextOf("Database")<small>@Model.TextOf("Heading")@(Model.CountText.Length > 0 ? ": " + Model.CountText : null)</small></h1>
+  <header class="page-head database__head" data-ground="game">
+    <div>
+      <h1>@Model.TextOf("Heading")</h1>
+      @if (Model.CountText.Length > 0)
+      {
+        <p class="numeric">@Model.CountText</p>
+      }
+    </div>
     <vc:search-box identifier="database-search" game-slug="@Model.Read!.Game.Slug" placeholder="@Model.TextOf("Search")" />
   </header>
   @if (Model.Read.TotalCount == 0 && !Model.IsFiltered)
@@ -58,20 +66,24 @@
           {
             <h2 id="@group.Anchor">@group.Text</h2>
           }
-          <ul class="database__rows">
+          <ul class="item-shelf">
             @foreach (var row in group.Rows)
             {
               <li data-watch-card="@row.Url" data-watch-name="@row.Name">
                 <a href="@row.Url">
-                  <item-image image-key="@row.ImageKey" alt="" size="128" />
-                  <span class="database__name">@row.Name@if (row.Detail is not null){<small>@row.Detail</small>}</span>
+                  <span class="item-shelf__picture">@if (row.ImageKey is null){<span class="item-shelf__letter" aria-hidden="true">@row.Name[..1]</span>}else{<item-image image-key="@row.ImageKey" alt="" size="256" />}</span>
+                  <span class="item-shelf__name">@row.Name</span>
+                  @if (row.Detail is not null)
+                  {
+                    <small>@row.Detail</small>
+                  }
                   @if (row.PriceText is not null)
                   {
                     <strong class="numeric"><coin-text>@row.PriceText</coin-text></strong>
                   }
                   @if (Format.GetChangeDirection(row.ChangePercent) is ChangeDirection.Gain or ChangeDirection.Loss)
                   {
-                    <span class="database__change numeric" data-direction="@(row.ChangePercent < 0 ? "loss" : "gain")"><icon name="@(row.ChangePercent < 0 ? "arrow-down" : "arrow-up")" size="16" />@Format.FormatChangePercent(row.ChangePercent)</span>
+                    <partial name="~/Pages/Support/_WeekChange.cshtml" model="row.ChangePercent" />
                   }
                 </a>
               </li>

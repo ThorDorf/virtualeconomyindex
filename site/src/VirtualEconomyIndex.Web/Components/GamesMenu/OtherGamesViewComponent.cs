@@ -20,7 +20,7 @@ public sealed class OtherGamesViewComponent(INavigationService navigationService
             .Select(entry => (Entry: entry, Slug: entry.Path.Trim('/')))
             .Select(game => (Game: game, Face: faces.GetValueOrDefault(game.Slug) ?? GameFace.None))
             .Select(game => (
-                new GamesMenuGame(game.Game.Slug, NavigationLabel.Resolve(game.Game.Entry, localizerFactory), game.Game.Entry.Path, game.Face.ImageKey, game.Face.Tint, game.Face.FillsTile, game.Face.LightHue),
+                new GamesMenuGame(game.Game.Slug, NavigationLabel.Resolve(game.Game.Entry, localizerFactory), game.Game.Entry.Path, game.Face.ImageKey, game.Face.Tint, game.Face.FillsTile),
                 changes.GetValueOrDefault(game.Game.Slug)))
             .ToList();
 

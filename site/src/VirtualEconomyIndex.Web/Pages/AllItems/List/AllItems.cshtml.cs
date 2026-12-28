@@ -9,7 +9,6 @@ using VirtualEconomyIndex.Data.Queries;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ChoiceControl;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -28,7 +27,6 @@ public sealed class AllItemsModel(
     ICanonicalPathBuilder canonicalPathBuilder,
     IItemListNodeBuilder itemListNodeBuilder,
     AllItemsListBuilder list,
-    GameFaces gameFaces,
     IDisplayFormatter formatter,
     IOptions<AllItemsListOptions> options,
     IStringLocalizer<AllItemsModel> text) : PublicPageModel
@@ -59,9 +57,6 @@ public sealed class AllItemsModel(
 
     /// <summary>The address of the whole list.</summary>
     public string BarePath { get; private set; } = string.Empty;
-
-    /// <summary>The hue of the head: the light of the game.</summary>
-    public int LightHue { get; private set; } = GameFace.NeutralLightHue;
 
     /// <summary>The URL path of the game hub, which the empty state links to.</summary>
     public string GameHubPath { get; private set; } = string.Empty;
@@ -100,7 +95,6 @@ public sealed class AllItemsModel(
         CountText = everyCount == 0 ? string.Empty
             : filter.IsActive ? text["CountOf", formatter.FormatCount(page.TotalCount, CountContext.Table), formatter.FormatCount(everyCount, CountContext.Table)].Value
             : formatter.FormatCount(everyCount, CountContext.Table);
-        LightHue = (await gameFaces.GetAsync(cancellationToken)).GetValueOrDefault(gameSlug)?.LightHue ?? GameFace.NeutralLightHue;
         Groups = list.BuildGroups(page, order, choices);
         Choices = list.BuildChoices(choices, filter, choice => AllItemsAddress.Write(barePath, order, choice));
         Jumps = list.BuildJumps(page, number => number == 1

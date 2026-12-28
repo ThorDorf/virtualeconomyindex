@@ -4,67 +4,50 @@
 @using VirtualEconomyIndex.Web.Pages.Play.MySteamItems
 @inject Microsoft.Extensions.Options.IOptions<MySteamItemsOptions> SteamItems
 @inject Microsoft.Extensions.Localization.IStringLocalizer<MySteamItemsModel> SteamItemsText
-<require-style name="markets" />
 <require-style name="overview" />
-<div class="markets" data-light="@GameFace.NeutralLightHue">
-  <section class="markets__lead tools-lead">
+<div class="page-header"><h1>@Model.Heading</h1></div>
+@if (SteamItems.Value.IsListed)
+{
+  <section class="page-part overview-invite">
     <div>
-      <h1>@Model.Heading</h1>
-      @if (SteamItems.Value.IsListed)
-      {
-        <p class="markets__note markets__note--stage">@SteamItemsText["InviteLead"]</p>
-        <p class="markets__buy"><a href="@MySteamItemsPaths.Page">@SteamItemsText["Submit"]</a></p>
-      }
+      <p>@SteamItemsText["InviteLead"]</p>
+      <a class="text-link" href="@MySteamItemsPaths.Page">@SteamItemsText["Submit"]</a>
     </div>
-    @if (SteamItems.Value.IsListed)
-    {
-      <a class="markets__item" href="@MySteamItemsPaths.Page" aria-label="@SteamItemsText["Heading"]"><img class="overview-poster" src="@MySteamItemsPaths.ExamplePicture" width="@MySteamItemsPicture.Width" height="@MySteamItemsPicture.Height" alt="" /></a>
-    }
+    <a href="@MySteamItemsPaths.Page" aria-label="@SteamItemsText["Heading"]"><img src="@MySteamItemsPaths.ExamplePicture" width="@MySteamItemsPicture.Width" height="@MySteamItemsPicture.Height" alt="" /></a>
   </section>
-  @if (Model.InEveryGame.Count > 0)
-  {
-    <div class="markets__body">
-      @foreach (var shared in Model.InEveryGame)
+}
+@foreach (var game in Model.OfOneGame)
+{
+  <section class="page-part" aria-labelledby="tools-@game.Slug">
+    <h2 id="tools-@game.Slug">@game.Name</h2>
+    <ul class="overview-tools">
+      @foreach (var (index, card) in game.Cards.Index())
       {
-        <section aria-labelledby="tool-@shared.ToolSlug">
-          <h2 id="tool-@shared.ToolSlug">@shared.Title</h2>
-          <partial name="/Components/GamesMenu/_GamesOnStage.cshtml" model="(shared.Title, shared.Games)" />
-        </section>
-      }
-    </div>
-  }
-  @foreach (var game in Model.OfOneGame)
-  {
-    <section class="overview-band" data-light="@game.LightHue" aria-labelledby="tools-@game.Slug">
-      <h2 id="tools-@game.Slug">@game.Name</h2>
-      <ul class="overview-cards">
-        @foreach (var (index, card) in game.Cards.Index())
-        {
-          <li>
-            <a class="overview-card" data-light="@game.CardLights[index]" href="@card.Url">
-              @if (card.ImageKey is not null)
+        <li>
+          <a href="@card.Url" data-game-colour="@game.CardGameSlugs[index]">
+            <span class="overview-tools__picture">@if (card.ImageKey is not null){<item-image image-key="@card.ImageKey" alt="" size="128" />}</span>
+            <div>
+              <h3>@card.Title</h3>
+              @if (card.Highlight is { } highlight)
               {
-                <item-image image-key="@card.ImageKey" alt="" size="256" />
+                <p>@highlight.Label <strong class="numeric">@highlight.Value</strong></p>
               }
-              <span class="overview-card__words">
-                <h3>@card.Title</h3>
-                @if (card.Highlight is { } highlight)
-                {
-                  <small>@highlight.Label</small>
-                  <strong class="numeric">@highlight.Value</strong>
-                }
-                else
-                {
-                  <small>@card.Summary</small>
-                }
-              </span>
-            </a>
-          </li>
-        }
-      </ul>
-    </section>
-  }
-  <div class="markets__body markets__body--after-band">
-    <partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />
-  </div>
-</div>
+              else
+              {
+                <p>@card.Summary</p>
+              }
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}
+@foreach (var shared in Model.InEveryGame)
+{
+  <section class="page-part" aria-labelledby="tool-@shared.ToolSlug">
+    <h2 id="tool-@shared.ToolSlug">@shared.Title</h2>
+    <partial name="/Components/GamesMenu/_GamesOnStage.cshtml" model="(shared.Title, shared.Games)" />
+  </section>
+}
+<partial name="~/Pages/Tools/Shared/_ToolDisclaimer.cshtml" />

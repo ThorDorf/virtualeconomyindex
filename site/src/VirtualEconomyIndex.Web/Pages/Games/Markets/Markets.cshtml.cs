@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.Extensions.Localization;
 using VirtualEconomyIndex.Domain.Site;
-using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Features.Affiliates.Links;
 using VirtualEconomyIndex.Web.Features.Affiliates.Redirect;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
@@ -18,7 +17,6 @@ namespace VirtualEconomyIndex.Web.Pages.Games.Markets;
 [OutputCache(PolicyName = OutputCachePolicyNames.ItemList)]
 public sealed class MarketsModel(
     MarketsReader reader,
-    GameFaces gameFaces,
     IOutboundMarketplaceLinkBuilder linkBuilder,
     IPagePatternBuilder pagePatternBuilder,
     IWebPageNodeBuilder webPageNodeBuilder,
@@ -39,8 +37,6 @@ public sealed class MarketsModel(
 
     public string HubPath { get; private set; } = "/";
 
-    public int LightHue { get; private set; } = GameFace.NeutralLightHue;
-
     public async Task<IActionResult> OnGetAsync(string gameSlug, CancellationToken cancellationToken)
     {
         if ((await reader.GetGamesAsync(cancellationToken)).FirstOrDefault(game => game.Slug == gameSlug) is not { } game)
@@ -49,7 +45,6 @@ public sealed class MarketsModel(
         }
 
         HubPath = GameHubPaths.Hub(gameSlug);
-        LightHue = (await gameFaces.GetAsync(cancellationToken)).GetValueOrDefault(gameSlug)?.LightHue ?? GameFace.NeutralLightHue;
         Gaps = await reader.ReadAsync(gameSlug, cancellationToken);
         Lead = Gaps is null ? null : Gaps.Trades.Count > 0 ? Gaps.Trades[0] : Gaps.Differences[0];
         LeadLink = Lead is null ? null : linkBuilder.Build(Lead.LowMarketplaceSlug, Lead.ItemSlug, Lead.VariantSlug, AffiliatePlacement.Tool);

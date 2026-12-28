@@ -10,7 +10,7 @@
     Microsoft.AspNetCore.Html.IHtmlContent? games = null;
     try
     {
-        games = await Component.InvokeAsync("GameTiles", new { heading = Text["GamesHeading"].Value });
+        games = await Component.InvokeAsync("OtherGames");
     }
     catch (Exception exception) when (exception is System.Data.Common.DbException or InvalidOperationException or TimeoutException)
     {

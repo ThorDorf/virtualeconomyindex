@@ -10,8 +10,8 @@
   <data name="PageTitle.Mixed" xml:space="preserve"><value>What Moved: Biggest Game Item Price Changes</value></data>
   <data name="Heading.24-hours" xml:space="preserve"><value>What moved today</value></data>
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
-  <data name="Window.24-hours" xml:space="preserve"><value>today</value></data>
-  <data name="Window.7-days" xml:space="preserve"><value>this week</value></data>
+  <data name="Window.24-hours" xml:space="preserve"><value>Today</value></data>
+  <data name="Window.7-days" xml:space="preserve"><value>This week</value></data>
   <data name="Heading.7-days" xml:space="preserve"><value>What moved this week</value></data>
   <data name="PageTitle.7-days" xml:space="preserve"><value>What Moved This Week: Game Item Prices</value></data>
   <data name="ItemWithVariant" xml:space="preserve"><value>{0} ({1})</value></data>
@@ -20,7 +20,7 @@
   <data name="RulesText" xml:space="preserve"><value>Only items that trade often.</value></data>
   <data name="RulesLink" xml:space="preserve"><value>How we choose price movers</value></data>
   <data name="GamesLabel" xml:space="preserve"><value>Go to a game</value></data>
-  <data name="Window.30-days" xml:space="preserve"><value>this month</value></data>
+  <data name="Window.30-days" xml:space="preserve"><value>This month</value></data>
   <data name="Heading.30-days" xml:space="preserve"><value>What moved this month</value></data>
   <data name="PageTitle.30-days" xml:space="preserve"><value>What Moved This Month: Game Item Prices</value></data>
   <data name="EmptyHeading" xml:space="preserve"><value>Pick a game</value></data>

@@ -199,7 +199,7 @@ public sealed partial class SiteHeaderViewComponent : ViewComponent
         var gameSlug = entry.Path.Trim('/');
         var face = faces.GetValueOrDefault(gameSlug) ?? GameFace.None;
         var name = NavigationLabel.Resolve(entry, localizerFactory);
-        return new GamesMenuGame(gameSlug, name, entry.Path, face.ImageKey, face.Tint, face.FillsTile, face.LightHue);
+        return new GamesMenuGame(gameSlug, name, entry.Path, face.ImageKey, face.Tint, face.FillsTile);
     }
 
     /// <summary>

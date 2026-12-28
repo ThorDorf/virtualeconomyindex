@@ -11,9 +11,9 @@
 
 /* Nine of three, never a row that is not full. */
 @media (width < 48rem) {
-  .item-shelf > li:nth-child(3n + 1):last-child,
-  .item-shelf > li:nth-child(3n + 1):nth-last-child(2),
-  .item-shelf > li:nth-child(3n + 2):last-child {
+  .item-shelf:not(.database *) > li:nth-child(3n + 1):last-child,
+  .item-shelf:not(.database *) > li:nth-child(3n + 1):nth-last-child(2),
+  .item-shelf:not(.database *) > li:nth-child(3n + 2):last-child {
     display: none;
   }
 }

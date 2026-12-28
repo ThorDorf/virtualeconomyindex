@@ -224,7 +224,7 @@ public sealed class MarketplaceListModel(
             comparedGames.Add(new MarketplaceListGame(
                 game.GameSlug,
                 game.GameName,
-                new GamesMenuGame(game.GameSlug, game.GameName, "#" + game.GameSlug, face.ImageKey, face.Tint, face.FillsTile, face.LightHue),
+                new GamesMenuGame(game.GameSlug, game.GameName, "#" + game.GameSlug, face.ImageKey, face.Tint, face.FillsTile),
                 await indexStates.ResolveAsync(gapsPath, cancellationToken) == IndexState.Hidden ? null : gapsPath,
                 places));
         }

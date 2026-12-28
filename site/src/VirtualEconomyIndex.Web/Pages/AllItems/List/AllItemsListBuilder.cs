@@ -12,6 +12,7 @@ public sealed class AllItemsListBuilder(
     IDisplayFormatter formatter, IItemImageUrlProvider imageUrls, IStringLocalizer<AllItemsModel> text, IOptions<AllItemsListOptions> options)
 {
     private const string OtherLetter = "#";
+    private const int FewestKindsToName = 4;
     private const string NameBar = " | ";
     private const char CategorySeparator = '/';
 
@@ -126,8 +127,10 @@ public sealed class AllItemsListBuilder(
 
         var price = item.Price is not { } amount ? null
             : formatter.PricesAreConvertible || amount < ShortPriceStart ? formatter.FormatPrice(amount)
-            : WithoutZeroes(formatter.FormatCompactPrice(amount));
-        return new AllItemsRow(name, kind, item.UrlPath, imageUrls.HasPicture(item.ImageSourceUrl) ? item.ImageSourceUrl : null, price, item.ChangePercent7Days);
+            : formatter.FormatShortPrice(amount);
+
+        // Where a game has two or three kinds, such as "Members items", the line under nearly every name would be the same.
+        return new AllItemsRow(name, kinds.Count < FewestKindsToName ? null : kind, item.UrlPath, imageUrls.HasPicture(item.ImageSourceUrl) ? item.ImageSourceUrl : null, price, item.ChangePercent7Days);
     }
 
     /// <summary>

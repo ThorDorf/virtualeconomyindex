@@ -21,7 +21,6 @@
   <data name="OrderPrice" xml:space="preserve"><value>Highest price</value></data>
   <data name="OrderName" xml:space="preserve"><value>A to Z</value></data>
   <data name="OrderPriceLow" xml:space="preserve"><value>Lowest price</value></data>
-  <data name="Database" xml:space="preserve"><value>Database</value></data>
   <data name="CountOf" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="Search" xml:space="preserve"><value>Search {0}</value></data>
   <data name="Filter" xml:space="preserve"><value>Filter</value></data>

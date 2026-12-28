@@ -13,59 +13,55 @@
 }
 else
 {
-  <div class="markets" data-light="@Model.LightHue">
-    <section class="markets__lead">
-      <div>
-        <h1>@text["Heading"]</h1>
-        <div class="markets__trade">
-          <p><span>@(lead.IsTrade ? text["BuyAt", lead.LowMarketplace].Value : lead.LowMarketplace)</span> <strong class="numeric">@lead.LowPrice</strong></p>
-          <p><span>@(lead.IsTrade ? text["SellAt", lead.HighMarketplace].Value : lead.HighMarketplace)</span> <strong class="numeric">@lead.HighPrice</strong></p>
-          <p class="markets__left"><span>@text[lead.IsTrade ? "LeftOver" : "YouSave"]</span> <strong class="numeric">@lead.Gap</strong></p>
-        </div>
-        @if (Model.LeadLink is { } link)
-        {
-          <p class="markets__buy">
-            <a href="@link.Url" rel="@link.Rel" target="_blank">@text["OpenAt", lead.LowMarketplace]<span class="visually-hidden">@text["OpensInNewTab"]</span></a>
-            @if (link.LabelText is not null)
-            {
-              <span class="affiliate-label">@link.LabelText</span>
-            }
-          </p>
-        }
+  <header class="page-head" data-ground="game">
+    <div>
+      <h1>@text["Heading"]</h1>
+      <div class="page-head__facts markets__trade">
+        <p><span>@(lead.IsTrade ? text["BuyAt", lead.LowMarketplace].Value : lead.LowMarketplace)</span> <strong class="numeric">@lead.LowPrice</strong></p>
+        <p><span>@(lead.IsTrade ? text["SellAt", lead.HighMarketplace].Value : lead.HighMarketplace)</span> <strong class="numeric">@lead.HighPrice</strong></p>
+        <p class="page-head__leading"><span>@text[lead.IsTrade ? "LeftOver" : "YouSave"]</span> <strong class="numeric">@lead.Gap</strong></p>
       </div>
-      <a class="markets__item" href="@lead.Path"><item-image image-key="@lead.ImageKey" alt="" size="512" priority="true" /><span>@lead.Name@(lead.Detail is null ? null : ", " + lead.Detail)</span></a>
-    </section>
-    <div class="markets__body">
-      @if (content.Trades.Count > 0)
+      @if (Model.LeadLink is { } link)
       {
-        <section aria-labelledby="trades-heading">
-          <h2 id="trades-heading">@text["TradesHeading"]</h2>
-          <p class="markets__note">@text["TradesNote"]@if (content.BuyerFeeUnknown.Count > 0){@(" ")@text["BuyerFeeNote", Model.InWords(content.BuyerFeeUnknown)]}</p>
-          <partial name="_Gaps" model="content.Trades" />
-        </section>
-      }
-      @if (content.Differences.Count > 0)
-      {
-        <section aria-labelledby="differences-heading">
-          <h2 id="differences-heading">@text["DifferencesHeading"]</h2>
-          @if (content.Trades.Count == 0 && content.BuyerFeeUnknown.Count > 0)
+        <p class="markets__buy">
+          <a href="@link.Url" rel="@link.Rel" target="_blank">@text["OpenAt", lead.LowMarketplace]<span class="visually-hidden">@text["OpensInNewTab"]</span></a>
+          @if (link.LabelText is not null)
           {
-            <p class="markets__note">@text["BuyerFeeNote", Model.InWords(content.BuyerFeeUnknown)]</p>
+            <span class="affiliate-label">@link.LabelText</span>
           }
-          <partial name="_Gaps" model="content.Differences" />
-        </section>
+        </p>
       }
-      <section aria-labelledby="cheapest-heading">
-        <h2 id="cheapest-heading">@text["CheapestHeading"]</h2>
-        <ul class="markets__cheapest">
-          @foreach (var (name, percent) in content.Cheapest)
-          {
-            <li><span>@name</span><svg aria-hidden="true" height="16" width="100%"><rect height="16" rx="8" width="@percent%" /></svg><strong class="numeric">@percent%</strong></li>
-          }
-        </ul>
-        <p class="markets__note">@text["SharesNote", Model.SmallestPriceText]</p>
-      </section>
     </div>
-  </div>
+    <a class="page-head__picture page-head__facts" href="@lead.Path"><item-image image-key="@lead.ImageKey" alt="" size="512" priority="true" /><span>@lead.Name@(lead.Detail is null ? null : ", " + lead.Detail)</span></a>
+  </header>
+  @if (content.Trades.Count > 0)
+  {
+    <section class="page-part" aria-labelledby="trades-heading">
+      <h2 id="trades-heading">@text["TradesHeading"]</h2>
+      <p>@text["TradesNote"]@if (content.BuyerFeeUnknown.Count > 0){@(" ")@text["BuyerFeeNote", Model.InWords(content.BuyerFeeUnknown)]}</p>
+      <partial name="_Gaps" model="content.Trades" />
+    </section>
+  }
+  @if (content.Differences.Count > 0)
+  {
+    <section class="page-part" aria-labelledby="differences-heading">
+      <h2 id="differences-heading">@text["DifferencesHeading"]</h2>
+      @if (content.Trades.Count == 0 && content.BuyerFeeUnknown.Count > 0)
+      {
+        <p>@text["BuyerFeeNote", Model.InWords(content.BuyerFeeUnknown)]</p>
+      }
+      <partial name="_Gaps" model="content.Differences" />
+    </section>
+  }
+  <section class="page-part" aria-labelledby="cheapest-heading">
+    <h2 id="cheapest-heading">@text["CheapestHeading"]</h2>
+    <p>@text["SharesNote", Model.SmallestPriceText]</p>
+    <ul class="markets__cheapest">
+      @foreach (var (name, percent) in content.Cheapest)
+      {
+        <li><span>@name</span><svg aria-hidden="true" height="16" width="100%"><rect height="16" rx="4" width="@percent%" /></svg><strong class="numeric">@percent%</strong></li>
+      }
+    </ul>
+  </section>
   <vc:other-games />
 }

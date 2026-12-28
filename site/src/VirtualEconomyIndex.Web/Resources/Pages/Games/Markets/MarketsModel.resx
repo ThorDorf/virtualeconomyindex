@@ -15,7 +15,7 @@
   <data name="EmptyTitle" xml:space="preserve"><value>No price gaps right now</value></data>
   <data name="Heading" xml:space="preserve"><value>Same item, different price</value></data>
   <data name="LeftOver" xml:space="preserve"><value>Left over</value></data>
-  <data name="LinkText" xml:space="preserve"><value>Markets</value></data>
+  <data name="LinkText" xml:space="preserve"><value>Where to buy</value></data>
   <data name="OpenAt" xml:space="preserve"><value>See it at {0}</value></data>
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="PageDescription" xml:space="preserve"><value>The same {0} item costs less on one marketplace than on another. See the largest price gaps now, after known seller fees, and which marketplace is cheapest most often.</value></data>

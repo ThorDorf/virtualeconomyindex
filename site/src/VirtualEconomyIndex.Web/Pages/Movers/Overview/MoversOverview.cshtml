@@ -1,81 +1,40 @@
 @page "/movers/"
 @model VirtualEconomyIndex.Web.Pages.Movers.Overview.MoversOverviewModel
 @using VirtualEconomyIndex.Web.Components.AdvertisingSlot
-<require-style name="markets" />
 <require-style name="overview" />
-<require-style name="movers" />
-<require-script name="picture-morph" />
+<div class="page-header"><h1>@Model.Heading</h1></div>
 @if (Model.Games.Count == 0)
 {
-  <div class="page-opening"><h1>@Model.Heading</h1></div>
-  <vc:game-tiles heading="@Model.Text["EmptyHeading"].Value" />
+  <vc:other-games />
 }
 else
 {
-  var stageGames = (Model.Text["GamesLabel"].Value, Model.GameIcons);
-  <div class="markets" data-light="@Model.LightHue">
-    <section class="markets__lead">
-      <div>
-        <h1>@Model.Heading</h1>
-        @if (Model.Lead is { } lead)
+  var games = (Model.Text["GamesLabel"].Value, Model.GameIcons);
+  @if (Model.GameIcons.Count > 1)
+  {
+    <partial name="/Components/GamesMenu/_GamesOnStage.cshtml" model="games" />
+  }
+  <div class="overview-parts">
+    @foreach (var game in Model.Games)
+    {
+      <section class="page-part" data-game-colour="@game.Slug" aria-labelledby="@game.SectionIdentifier">
+        <h2 id="@game.SectionIdentifier">@game.Name</h2>
+        <p>@game.WindowText</p>
+        <partial name="~/Pages/Support/_ItemShelf.cshtml" model="game.Items" />
+        @if (game.Links.Count > 0)
         {
-          <div class="markets__trade">
-            <p><span>@lead.FullName</span> <strong class="numeric"><coin-text>@lead.PriceText</coin-text></strong></p>
-            <p class="markets__left"><span>@Model.Games.First(game => game.Tiles.Contains(lead)).WindowText</span> <strong class="numeric">@lead.ChangeText</strong></p>
+          <div class="overview-links">
+            @foreach (var link in game.Links)
+            {
+              <a class="text-link" href="@link.Path">@link.Text</a>
+            }
           </div>
         }
-      </div>
-      @if (Model.Lead is { } shown)
-      {
-        <a class="markets__item" href="@shown.Url" aria-label="@shown.FullName"><item-image image-key="@shown.ImageKey" alt="" size="512" priority="true" /></a>
-      }
-      @if (Model.GameIcons.Count > 1)
-      {
-        <partial name="/Components/GamesMenu/_GamesOnStage.cshtml" model="stageGames" />
-      }
-    </section>
-    <div class="markets__body">
-      @foreach (var game in Model.Games)
-      {
-        <section aria-labelledby="@game.SectionIdentifier">
-          <div class="overview-head">
-            <h2 id="@game.SectionIdentifier">@game.Name <span class="movers__window">@game.WindowText</span></h2>
-            @if (game.Links.Count > 0)
-            {
-              <ul class="overview-head__links">
-                @foreach (var link in game.Links)
-                {
-                  <li><a class="overview-button" href="@link.Path">@link.Text</a></li>
-                }
-              </ul>
-            }
-          </div>
-          <ul class="movers">
-            @foreach (var tile in game.Tiles)
-            {
-              <li class="@(tile.IsFurther ? "movers__further" : null)">
-                <a class="mover" href="@tile.Url">
-                  @if (tile.ImageKey is not null)
-                  {
-                    <item-image image-key="@tile.ImageKey" alt="" size="256" />
-                  }
-                  <span class="mover__name">@tile.Name</span>
-                  @if (tile.Kind is not null)
-                  {
-                    <small>@tile.Kind</small>
-                  }
-                  <span class="mover__change numeric" data-direction="@(tile.HasRisen ? "gain" : "loss")"><icon name="@(tile.HasRisen ? "arrow-up" : "arrow-down")" size="20" />@tile.ChangeText</span>
-                  <span class="mover__price numeric"><coin-text>@tile.PriceText</coin-text></span>
-                </a>
-              </li>
-            }
-          </ul>
-        </section>
-      }
-      <p class="text-data text-ink-secondary">@Model.Text["RulesText"] <a href="@Model.MethodologyPath">@Model.Text["RulesLink"]</a></p>
-      <vc:newsletter-link />
-      <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
-    </div>
+      </section>
+    }
   </div>
+  <p class="hub-source">@Model.Text["RulesText"] <a href="@Model.MethodologyPath">@Model.Text["RulesLink"]</a></p>
+  <vc:newsletter-link />
+  <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
   <vc:other-games />
 }
