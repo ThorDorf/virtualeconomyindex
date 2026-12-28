@@ -9,7 +9,7 @@
 .home-round__side {
   display: grid;
   justify-items: center;
-  align-content: end;
+  grid-template-rows: auto auto 1fr auto;
   gap: calc(var(--spacing) * 1);
   padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
   border: 2px solid transparent;
