@@ -7,6 +7,7 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel> Text
 @inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Format
 @inject IEnumerable<VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.DailyGame> DailyGames
+@inject Microsoft.Extensions.Options.IOptions<HomeShellOptions> Shell
 <require-style name="home" />
 <require-style name="home-return" />
 <require-script name="daily-game" />
@@ -15,6 +16,11 @@
         <h1>@Text["Heading"]</h1>
         <p>@Text["Lead", Model.Games.Count]</p>
     </div>
+    <vc:search-box identifier="home-search" placeholder="@Text["Search"].Value" />
+    @if (Model.Games.FirstOrDefault(game => game.ImageKey is not null) is { } first)
+    {
+        <a class="home-opening__picture" href="@first.Path" aria-label="@first.Name"><item-image image-key="@first.ImageKey" alt="" size="512" /></a>
+    }
     @* For someone who has been here before; daily-game.js fills it from what this browser keeps. *@
     <div class="home-return" data-return data-new-round-hour="@Model.NewRoundHourUtc" hidden>
         <h2 data-return-heading data-many="@Text["Return.DaysInARow"]">@Text["Return.Heading"]</h2>
@@ -26,26 +32,17 @@
             <a href="@game.Path" data-daily-game="@game.Key" hidden>@Text["Return.Play"] <span>@game.Name</span></a>
         }
     </div>
-    <vc:search-box identifier="home-search" placeholder="@Text["Search"].Value" />
 </div>
-@if (Model.Offers.Count > 0)
-{
-    <nav class="home-offers" aria-label="@Text["OffersLabel"]">
-        @foreach (var offer in Model.Offers)
-        {
-            <a href="@offer.Path">
-                <span>@offer.Label</span>
-                <strong class="numeric" data-direction="@(offer.IsGain ? "gain" : null)">@offer.Answer</strong>
-                <small>@offer.Detail</small>
-                @if (offer.ImageKey is not null)
-                {
-                    <item-image image-key="@offer.ImageKey" alt="" size="128" />
-                }
-            </a>
-        }
-    </nav>
-}
+<nav class="home-map" aria-label="@Text["MapLabel"]">
+    <a href="@(Shell.Value.AnalyzePath)" data-tile="analyze"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="3" width="5" height="5" rx="1.5"/><rect x="11.5" y="3" width="5" height="5" rx="1.5" opacity=".45"/><rect x="20" y="3" width="5" height="5" rx="1.5"/><rect x="3" y="11.5" width="5" height="5" rx="1.5" opacity=".45"/><rect x="11.5" y="11.5" width="5" height="5" rx="1.5"/><rect x="20" y="11.5" width="5" height="5" rx="1.5" opacity=".7"/><rect x="3" y="20" width="5" height="5" rx="1.5"/><rect x="11.5" y="20" width="5" height="5" rx="1.5" opacity=".7"/><rect x="20" y="20" width="5" height="5" rx="1.5" opacity=".45"/></svg><b>@Text["Map.Analyze"]</b></a>
+    <a href="@(Shell.Value.IndexesPath)" data-tile="indexes"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M3 21 10 12l5 4 10-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>@Text["Map.Indexes"]</b></a>
+    <a href="@(Shell.Value.MarketplacesPath)" data-tile="marketplaces"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="5" width="15" height="4" rx="2"/><rect x="3" y="12" width="20" height="4" rx="2" opacity=".5"/><rect x="3" y="19" width="22" height="4" rx="2" opacity=".5"/></svg><b>@Text["Map.Marketplaces"]</b></a>
+    <a href="@(VirtualEconomyIndex.Web.Pages.Movers.Overview.MoversOverviewModel.PagePath)" data-tile="movers"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M8 22V6m0 0-5 5m5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6v16m0 0-5-5m5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".5"/></svg><b>@Text["Map.Movers"]</b></a>
+    <a href="@(Shell.Value.LivePath)" data-tile="live"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="4.5"/><circle cx="14" cy="14" r="10" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".45"/></svg><b>@Text["Map.Live"]</b></a>
+    <a href="@(VirtualEconomyIndex.Web.Pages.Play.Overview.PlayOverviewModel.PagePath)" data-tile="play"><svg viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="6" width="10" height="16" rx="3"/><rect x="15" y="6" width="10" height="16" rx="3" opacity=".5"/></svg><b>@Text["Map.Play"]</b></a>
+</nav>
 <div class="home-choose">
+    <h2 class="home-heading" id="games">@Text["GamesHeading"]</h2>
     <fieldset class="home-days">
         <legend class="visually-hidden">@Text["DaysLabel"]</legend>
         @foreach (var span in GearSet.Spans)
@@ -59,6 +56,10 @@
             <a href="@game.Path">
                 <span class="home-games__picture">@if (game.ImageKey is not null){<item-image image-key="@game.ImageKey" alt="" size="256" />}</span>
                 <b>@game.Name</b>
+                @if (game.Set is { } named)
+                {
+                    <small class="home-games__index">@named.Title <span class="numeric">@named.LevelText</span></small>
+                }
                 @if (game.Set is { Moves.Count: > 0 } set)
                 {
                     for (var place = 0; place < set.Moves.Count; place++)
@@ -82,9 +83,28 @@
         }
     </nav>
 </div>
+@if (Model.Offers.Count > 0)
+{
+    <h2 class="home-heading" id="offers-heading">@Text["OffersHeading"]</h2>
+    <nav class="home-offers" aria-label="@Text["OffersLabel"]">
+        @foreach (var offer in Model.Offers)
+        {
+            <a href="@offer.Path">
+                <span>@offer.Label</span>
+                <strong class="numeric" data-direction="@(offer.IsGain ? "gain" : null)">@offer.Answer</strong>
+                <small>@offer.Detail</small>
+                @if (offer.ImageKey is not null)
+                {
+                    <item-image image-key="@offer.ImageKey" alt="" size="128" />
+                }
+            </a>
+        }
+    </nav>
+}
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, HomeModel.FirstSectionOrder, 0)" />
 @if (Model.Moves is { } moves)
 {
+    <h2 class="home-heading" id="moves">@Text["MovesHeading"]</h2>
     <div class="move-pair">
         @foreach (var (heading, identifier, items) in new[] { ("UpHeading", "up-heading", moves.Up), ("DownHeading", "down-heading", moves.Down) })
         {

@@ -10,6 +10,22 @@ public sealed class HomeShellOptions
     /// <summary>Which picture of its set stands on the tile of a game, counted from 0 at the heaviest item; the first when a game is not named.</summary>
     public Dictionary<string, int> TilePicturePositions { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The page the "Analyze" tile of the front page opens: the charts of one well-known item.</summary>
+    [Required]
+    public string AnalyzePath { get; set; } = "/cs2/items/awp-dragon-lore/analytics/";
+
+    /// <summary>The page the "Live" tile of the front page opens.</summary>
+    [Required]
+    public string LivePath { get; set; } = "/osrs/live/";
+
+    /// <summary>The page the "Indexes" tile of the front page opens.</summary>
+    [Required]
+    public string IndexesPath { get; set; } = "/indexes/";
+
+    /// <summary>The page the "Where to buy" tile of the front page opens.</summary>
+    [Required]
+    public string MarketplacesPath { get; set; } = "/marketplaces/";
+
     /// <summary>The game whose largest price difference shows that marketplaces ask different prices.</summary>
     [Required]
     public string PayLessGame { get; set; } = "cs2";
