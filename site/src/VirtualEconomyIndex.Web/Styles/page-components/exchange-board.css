@@ -6,15 +6,15 @@
 .exchange-board {
   position: relative;
   isolation: isolate;
-  padding-block: calc(var(--spacing) * 12) calc(var(--spacing) * 10);
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 5);
   color: var(--color-ink);
 }
 
-/* The ground reaches the edges of the window whatever the width of the column; the body clips it. */
+/* The ground is one tile in the column, like every other part of the page. */
 .exchange-board::before {
   position: absolute;
-  inset-block: 0;
-  inset-inline: calc(50% - 50vw);
+  inset: 0;
+  border-radius: var(--radius-large);
   z-index: -1;
   background: var(--color-board);
   content: "";

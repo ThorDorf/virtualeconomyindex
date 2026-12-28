@@ -310,7 +310,7 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   gap: 8px 24px;
   padding: 24px;
   border-radius: var(--radius-large);
-  background: var(--live-ground);
+  background: var(--color-night-behind-text);
   color: #fff;
   text-decoration: none;
 }
