@@ -1,0 +1,123 @@
+/* "Which costs more?" on the home page (_HomeRound.cshtml): two tiles to choose from; the choice shows both prices. */
+
+.home-round__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 4);
+}
+
+.home-round__side {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 6) calc(var(--spacing) * 4);
+  border: 2px solid transparent;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--duration-base) var(--ease-standard);
+}
+
+.home-round__side:hover {
+  background: var(--color-raised);
+}
+
+.home-round__side .item-image {
+  width: 100%;
+  max-width: 20rem;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin-block-end: calc(var(--spacing) * 3);
+  background: transparent;
+}
+
+.home-round__side b {
+  font-size: var(--text-heading-3);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.home-round__side small {
+  min-height: 1.4em;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.home-round__side strong {
+  margin-block-start: calc(var(--spacing) * 2);
+  font-size: var(--text-heading-2);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  visibility: hidden;
+}
+
+.home-round__answer {
+  display: none;
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--text-lead);
+}
+
+.home-round__answer a {
+  margin-inline-start: calc(var(--spacing) * 2);
+  color: var(--color-ink);
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+
+/* After the choice: both prices, a green edge around the dearer one, a red one around a wrong choice. */
+.home-round__pair:has(:checked) .home-round__side {
+  cursor: default;
+  pointer-events: none;
+}
+
+.home-round__pair:has(:checked) .home-round__side strong {
+  visibility: visible;
+}
+
+.home-round__pair:has(:checked) .home-round__side[data-right="true"] {
+  border-color: var(--color-gain);
+}
+
+.home-round__pair:has(#home-round-first:checked) .home-round__side[data-side="first"][data-right="false"],
+.home-round__pair:has(#home-round-second:checked) .home-round__side[data-side="second"][data-right="false"] {
+  border-color: var(--color-loss);
+}
+
+.home-round__pair:has([data-right="true"]:checked) .home-round__answer[data-answer="right"],
+.home-round__pair:has([data-right="false"]:checked) .home-round__answer[data-answer="wrong"] {
+  display: block;
+}
+
+.home-round__answer[data-answer="right"] b {
+  color: var(--color-gain);
+}
+
+.home-round__answer[data-answer="wrong"] b {
+  color: var(--color-loss);
+}
+
+.home-round__pair:has(:focus-visible) .home-round__side {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (width < 40rem) {
+  .home-round__pair {
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .home-round__side {
+    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 2);
+  }
+
+  .home-round__side b {
+    font-size: var(--text-lead);
+  }
+
+  .home-round__side strong {
+    font-size: var(--text-heading-3);
+  }
+}

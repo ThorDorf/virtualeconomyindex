@@ -1,0 +1,27 @@
+@* "Which costs more?" on the home page. Two radio buttons hold the choice, so the prices and the answer show without a script. *@
+@model VirtualEconomyIndex.Web.Pages.Play.HigherOrLower.HomeRound
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Play.HigherOrLower.HigherOrLowerModel> Text
+<require-style name="home-round" />
+<section class="home-round" aria-labelledby="round-heading">
+  <h2 class="home-heading" id="round-heading">@Text["HomeHeading"]</h2>
+  <form class="home-round__pair">
+    @foreach (var (side, place) in new[] { (Model.First, "first"), (Model.Second, "second") })
+    {
+      <input class="visually-hidden" type="radio" name="home-round" id="home-round-@place" data-right="@(side.IsDearer ? "true" : "false")" />
+    }
+    @foreach (var (side, place) in new[] { (Model.First, "first"), (Model.Second, "second") })
+    {
+      <label class="home-round__side" for="home-round-@place" data-side="@place" data-right="@(side.IsDearer ? "true" : "false")">
+        @if (side.ImageKey is not null)
+        {
+          <item-image image-key="@side.ImageKey" alt="" size="512" />
+        }
+        <b>@side.Name</b>
+        <small>@side.Kind</small>
+        <strong class="numeric">@side.PriceText</strong>
+      </label>
+    }
+    <p class="home-round__answer" data-answer="right"><b>@Text["HomeRight"]</b> <a href="@Model.GamePath">@Text["HomePlayOn"]</a></p>
+    <p class="home-round__answer" data-answer="wrong"><b>@Text["HomeWrong"]</b> <a href="@Model.GamePath">@Text["HomePlayOn"]</a></p>
+  </form>
+</section>

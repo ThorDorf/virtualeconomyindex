@@ -9,7 +9,7 @@
   padding: calc(var(--spacing) * 6);
   overflow: hidden;
   border-radius: var(--radius-large);
-  background: var(--color-tint-stage);
+  background: var(--color-surface);
   color: var(--color-ink);
   text-decoration: none;
 }

@@ -4,6 +4,10 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="HomeHeading" xml:space="preserve"><value>Which costs more?</value></data>
+  <data name="HomeRight" xml:space="preserve"><value>Right.</value></data>
+  <data name="HomeWrong" xml:space="preserve"><value>Wrong.</value></data>
+  <data name="HomePlayOn" xml:space="preserve"><value>Play the whole round</value></data>
   <data name="PageTitle.cs2" xml:space="preserve"><value>Higher or Lower: Guess CS2 Skin Prices</value></data>
   <data name="PageDescription.cs2" xml:space="preserve"><value>Two Counter-Strike 2 items, one price shown. Does the other cost more or less? A new round every day, the same for everybody, and free games after that.</value></data>
   <data name="PageTitle" xml:space="preserve"><value>Higher or Lower: Guess {0} Item Prices</value></data>
