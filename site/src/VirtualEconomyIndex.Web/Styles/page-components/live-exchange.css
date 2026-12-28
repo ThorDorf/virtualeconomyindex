@@ -204,15 +204,15 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
 .live-exchange[data-ready] li[data-shown] {
   position: absolute;
   display: block;
-  width: 8.25rem;
+  width: 7.5rem;
   translate: -50% -50%;
-  animation: live-exchange-pass 8s both;
+  animation: live-exchange-pass var(--live-seconds, 5s) both;
 }
 
 .live-exchange[data-ready] li[data-shown="large"] {
   inset: 50% auto auto 50%;
   width: min(92vw, 40rem);
-  animation-duration: 5.2s;
+  animation-duration: 4.2s;
 }
 
 .live-exchange[data-ready] li[data-shown="large"] a {
@@ -230,11 +230,18 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
   animation: none;
 }
 
+/* A sale under the pointer waits, so that it can be opened; the large ones go on, because a resting pointer lies in their way. */
+@media (hover: hover) {
+  .live-exchange[data-ready] li[data-shown="small"]:hover {
+    animation-play-state: paused;
+  }
+}
+
 @keyframes live-exchange-pass {
   0% { opacity: 0; scale: 0.5; }
   6% { opacity: 1; scale: 1.06; }
   10% { scale: 1; }
-  82% { opacity: 1; }
+  88% { opacity: 1; }
   100% { opacity: 0; scale: 0.96; }
 }
 
@@ -247,7 +254,6 @@ body:has(.consent-banner:not([hidden])) .live-exchange {
 @media (min-width: 50rem) {
   .live-exchange[data-ready] li[data-shown]:not([data-shown="large"]) {
     width: 12.25rem;
-    animation-duration: 13s;
   }
 
   .live-exchange__field a {

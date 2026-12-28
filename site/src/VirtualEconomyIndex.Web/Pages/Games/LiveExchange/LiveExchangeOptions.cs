@@ -24,11 +24,23 @@ public sealed class LiveExchangeOptions
 
     /// <summary>The number of items that pass by: those on which the most coins were spent.</summary>
     [Range(10, 1000)]
-    public int MaximumSaleCount { get; set; } = 220;
+    public int MaximumSaleCount { get; set; } = 300;
 
     /// <summary>With fewer items than this the page says that it is quiet.</summary>
     [Range(1, 1000)]
     public int MinimumSaleCount { get; set; } = 20;
+
+    /// <summary>The fastest pace at which sales appear, however large the screen is.</summary>
+    [Range(10, 1000)]
+    public int MaximumSalesPerMinute { get; set; } = 240;
+
+    /// <summary>The shortest time that a sale stays on the screen. With the places on the screen it gives the pace.</summary>
+    [Range(1, 60)]
+    public double SaleSecondsOnScreen { get; set; } = 3.8;
+
+    /// <summary>An item that was sold many times passes by in at most this many parts, which add up to the real number.</summary>
+    [Range(1, 100)]
+    public int MaximumPartsPerItem { get; set; } = 10;
 
     /// <summary>An item with at least this price fills the screen.</summary>
     [Range(1, double.MaxValue)]

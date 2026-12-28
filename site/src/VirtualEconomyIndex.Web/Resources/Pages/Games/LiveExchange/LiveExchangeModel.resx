@@ -21,12 +21,12 @@
   <data name="JustSold" xml:space="preserve"><value>{0} just sold for</value></data>
   <data name="Watch" xml:space="preserve"><value>Watch it live</value></data>
   <data name="ShareCardTitle" xml:space="preserve"><value>What RuneScape players just paid</value></data>
-  <data name="MinutesAgo" xml:space="preserve"><value>A replay of real sales, {0} minutes old.</value></data>
-  <data name="HoursAgo" xml:space="preserve"><value>A replay of real sales, {0} hours old.</value></data>
+  <data name="MinutesAgo" xml:space="preserve"><value>Replayed from the real totals, {0} minutes old.</value></data>
+  <data name="HoursAgo" xml:space="preserve"><value>Replayed from the real totals, {0} hours old.</value></data>
   <data name="Between" xml:space="preserve"><value>Real sales, {0} to {1} UTC.</value></data>
   <data name="HowLink" xml:space="preserve"><value>How it works</value></data>
   <data name="Coins" xml:space="preserve"><value>{0} coins</value></data>
   <data name="HowHeading" xml:space="preserve"><value>How it works</value></data>
-  <data name="HowSales" xml:space="preserve"><value>Jagex, the maker of the game, passes on every trade on its market, the Grand Exchange. The RuneScape Wiki publishes the average price and the number sold of each item every five minutes. You see those five minutes here in the next five, in random order.</value></data>
+  <data name="HowSales" xml:space="preserve"><value>Jagex, the maker of the game, passes on every trade on its market, the Grand Exchange. The RuneScape Wiki publishes the average price and the number sold of each item every five minutes. You see those five minutes here in the next five. Nobody publishes the single trades, so the order is random, and we split large numbers into smaller sales that add up to the real one.</value></data>
   <data name="HowDollars" xml:space="preserve"><value>Players trade in coins, not dollars. The dollars are what the same coins cost if you buy bonds: Jagex sells one for ${0}, and players buy it from each other for {1} coins.</value></data>
 </root>
