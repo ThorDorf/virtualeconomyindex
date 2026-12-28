@@ -16,27 +16,30 @@
   --spacing: 0.25rem;
 
   /* Background layers */
-  --color-canvas: #101214;
-  --color-surface: #1b1e22;
-  --color-raised: #25292e;
-  --color-overlay: #2f343a;
+  --color-canvas: #0e1013;
+  --color-surface: #1c2026;
+  --color-raised: #272c34;
+  --color-overlay: #333943;
+  /* Under pictures: light enough for black weapons, dark enough for white pets. */
+  --color-picture: #3c4552;
+  --color-picture-light: #586374;
 
   /* Foreground */
-  --color-ink: #eceef0;
-  --color-ink-secondary: #c3c8cd;
-  --color-ink-muted: #a3aab2;
+  --color-ink: #ffffff;
+  --color-ink-secondary: #c3cad4;
+  --color-ink-muted: #a3abb7;
   --color-ink-disabled: #5c5c60;
-  --color-border: #33383e;
+  --color-border: #2f353f;
   --color-border-strong: #7c7c80;
-  --color-accent: #2997ff;
-  --color-accent-hover: #5cb0ff;
+  --color-accent: #6cb4ff;
+  --color-accent-hover: #9accff;
   --color-on-accent: #000000;
-  --color-action: #eceef0;
-  --color-action-hover: #d2d2d7;
-  --color-on-action: #15181c;
-  --color-gain: #30d158;
-  --color-loss: #ff6961;
-  --color-neutral: var(--color-ink-secondary);
+  --color-action: #ffffff;
+  --color-action-hover: #d8dce2;
+  --color-on-action: #0e1013;
+  --color-gain: #2fe07a;
+  --color-loss: #ff6670;
+  --color-neutral: var(--color-ink-muted);
   --color-warning: #ffb340;
   --color-information: var(--color-accent);
   --color-focus: #5cb0ff;
@@ -138,13 +141,6 @@
 
 :root {
   color-scheme: dark;
-
-  /* What the colour of a game is mixed with on its own pages, and how much of it (game-colour.css). */
-  --game-base: #0e1012;
-  --game-canvas-share: 20%;
-  --game-surface-share: 34%;
-  --game-tile-share: 42%;
-  --game-border-share: 50%;
 }
 
 @media (prefers-reduced-motion: reduce) {

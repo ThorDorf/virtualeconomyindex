@@ -14,7 +14,7 @@
   height: 38px;
   overflow: hidden;
   border-radius: var(--radius-small);
-  background: var(--game, var(--color-raised));
+  background: var(--color-picture);
 }
 
 .game-icon .item-image {
@@ -79,8 +79,8 @@
     min-height: 52px;
     padding: 4px 8px;
     border-radius: var(--radius-medium);
-    background: var(--game, var(--color-surface));
-    color: var(--color-on-game);
+    background: var(--color-surface);
+    color: var(--color-ink);
     font-size: 0.875rem;
     font-weight: 650;
     line-height: 1.2;

@@ -23,7 +23,7 @@
     }
     var singles = Model.List.Departures.Where(departure => departure.Items.Count == 1).ToList();
 }
-<div class="left-the-armory" data-colour-ink="dark" data-item-tint="@ItemTintColour.AttributeValue(Model.TintOf(item))">
+<div class="left-the-armory" data-item-tint="@ItemTintColour.AttributeValue(Model.TintOf(item))">
     <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
     <item-image class="left-the-armory__picture" image-key="@item.Picture" alt="@item.Name" size="512" priority="true" />
     <div class="left-the-armory__words">

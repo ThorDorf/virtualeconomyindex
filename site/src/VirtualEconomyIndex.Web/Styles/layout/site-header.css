@@ -1,6 +1,5 @@
 /*
-  The bar of every page (design document section 3.2): the mark, the games, the words, the search, the watchlist and the profile. Outside
-  a game it is the page; in a game it is the colour of the game (tokens/game-colour.css). Breakpoint: large 64rem (media queries cannot
+  The bar of every page (design document section 3.2): the mark, the games, the words, the search, the watchlist and the profile. Breakpoint: large 64rem (media queries cannot
   read custom properties). Below it the first words stand at the foot of the window.
 */
 
@@ -22,10 +21,6 @@
   border-block-end: 1px solid var(--color-border);
   background: var(--color-canvas);
   color: var(--color-ink);
-}
-
-body:not([data-game-colour=""]) .site-header {
-  border-color: transparent;
 }
 
 /* The page made darker behind an open sheet. */
@@ -240,6 +235,13 @@ body:not([data-game-colour=""]) .site-header {
 
   .site-name__text {
     display: inline;
+  }
+}
+
+/* In a game its own name and pages need the room first. */
+@media (80rem <= width < 90rem) {
+  .site-header--in-game .site-name__text {
+    display: none;
   }
 }
 

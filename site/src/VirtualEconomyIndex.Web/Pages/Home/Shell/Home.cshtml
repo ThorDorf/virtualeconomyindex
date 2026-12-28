@@ -5,6 +5,7 @@
 @using VirtualEconomyIndex.Web.Pages.Indexes
 @using VirtualEconomyIndex.Web.Pages.Support
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Home.Shell.HomeModel> Text
+@inject VirtualEconomyIndex.Web.Components.Formatting.IDisplayFormatter Format
 @inject IEnumerable<VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice.DailyGame> DailyGames
 <require-style name="home" />
 <require-style name="home-return" />
@@ -12,10 +13,6 @@
 <div class="home-opening">
     <div class="home-opening__title">
         <h1>@Text["Heading"]</h1>
-        @if (Model.CountsText is not null)
-        {
-            <p class="home-opening__lead numeric">@Model.CountsText</p>
-        }
     </div>
     @* For someone who has been here before; daily-game.js fills it from what this browser keeps. *@
     <div class="home-return" data-return data-new-round-hour="@Model.NewRoundHourUtc" hidden>
@@ -29,71 +26,57 @@
     </div>
     <vc:search-box identifier="home-search" placeholder="@Text["Search"].Value" />
 </div>
-<nav class="home-games" aria-label="@Text["GamesLabel"]">
-    @foreach (var game in Model.Games)
-    {
-        <a href="@game.Path" data-game-colour="@game.Slug" data-ground="game">
-            <span class="home-games__picture">@if (game.ImageKey is not null){<item-image image-key="@game.ImageKey" alt="" size="256" />}</span>
-            <b>@game.Name</b>
-            @if (game.Set is { } set)
-            {
-                <span>@set.Title</span>
-                @if (set.IsCost)
+<div class="home-choose">
+    <fieldset class="home-days">
+        <legend class="visually-hidden">@Text["DaysLabel"]</legend>
+        @foreach (var span in GearSet.Spans)
+        {
+            <label><input class="visually-hidden" type="radio" name="days" value="@span" checked="@(span == GearSet.Spans[^1])" /><span>@Text["Days", span]</span></label>
+        }
+    </fieldset>
+    <nav class="home-games" aria-label="@Text["GamesLabel"]">
+        @foreach (var game in Model.Games)
+        {
+            <a href="@game.Path">
+                <span class="home-games__picture">@if (game.ImageKey is not null){<item-image image-key="@game.ImageKey" alt="" size="256" />}</span>
+                <b>@game.Name</b>
+                @if (game.Set is { Moves.Count: > 0 } set)
                 {
-                    <strong class="numeric">@set.LevelText</strong>
+                    for (var place = 0; place < set.Moves.Count; place++)
+                    {
+                        var move = set.Moves[place];
+                        <span class="home-games__move" data-days="@GearSet.Spans[place]" data-direction="@(move.ChangePercent < 0m ? "loss" : "gain")">
+                            <strong class="numeric">@Format.FormatChangePercent(move.ChangePercent)</strong>
+                            @if (move.IsShort)
+                            {
+                                <small>@Text["Days", move.Days]</small>
+                            }
+                            <svg viewBox="@GearSet.ViewBox" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polygon points="0,@GearSet.LineHeight @move.Line @GearSet.LineWidth,@GearSet.LineHeight" /><path d="M0 @(move.StartHeight)H@(GearSet.LineWidth)" /><polyline points="@move.Line" /></svg>
+                        </span>
+                    }
                 }
-                @if (set.ChangePercent is not null)
+                else if (game.Star is { } star)
                 {
-                    <small><partial name="~/Pages/Support/_WeekChange.cshtml" model="set.ChangePercent" /> @Text["ThisWeek"]</small>
+                    <span class="home-games__move"><strong class="numeric">@star.CardPriceText</strong></span>
                 }
-                @if (set.Line is not null)
-                {
-                    <svg viewBox="@GearSet.ViewBox" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline points="@set.Line" /></svg>
-                }
-            }
-            else if (game.Star is { } star)
-            {
-                <span>@star.Name</span>
-                <strong class="numeric">@star.PriceText</strong>
-            }
-        </a>
-    }
-</nav>
-@if (Model.Famous.Count > 0)
-{
-    <section class="page-part" aria-labelledby="famous-heading">
-        <h2 id="famous-heading">@Text["FamousHeading"]</h2>
-        <partial name="~/Pages/Support/_ItemShelf.cshtml" model="Model.Famous" />
-    </section>
-}
+            </a>
+        }
+    </nav>
+</div>
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, HomeModel.FirstSectionOrder, 0)" />
 @if (Model.Moves is { } moves)
 {
-    <section class="page-part" aria-labelledby="up-heading">
-        <h2 id="up-heading">@Text["UpHeading"]</h2>
-        <p>@Text["UpNote"]</p>
-        <partial name="~/Pages/Support/_ItemShelf.cshtml" model="moves.Up" />
-    </section>
-    <section class="page-part" aria-labelledby="down-heading">
-        <h2 id="down-heading">@Text["DownHeading"]</h2>
-        <partial name="~/Pages/Support/_ItemShelf.cshtml" model="moves.Down" />
-        <a class="text-link" href="@VirtualEconomyIndex.Web.Pages.Movers.Overview.MoversOverviewModel.PagePath">@Text["MoversLink"]</a>
-    </section>
-}
-<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
-@if (Model.Money.Count > 0)
-{
-    <div class="home-money">
-        @foreach (var list in Model.Money)
+    <div class="move-pair">
+        @foreach (var (heading, identifier, items) in new[] { ("UpHeading", "up-heading", moves.Up), ("DownHeading", "down-heading", moves.Down) })
         {
-            <section class="page-part" data-game-colour="@list.GameSlug" aria-labelledby="money-@list.GameSlug">
-                <h2 id="money-@list.GameSlug">@list.GameName: @(char.ToLowerInvariant(list.Heading[0]) + list.Heading[1..])</h2>
-                <p>@list.Note</p>
-                <partial name="~/Pages/Games/Markets/_MoneyRows.cshtml" model="list.Rows" />
-                <a class="text-link" href="@list.AllPath">@Text["MoneyLink"]</a>
+            <section class="page-part" aria-labelledby="@identifier">
+                <h2 id="@identifier">@Text[heading]</h2>
+                <partial name="~/Pages/Support/_MoveBars.cshtml" model="items" />
             </section>
         }
     </div>
+    <a class="text-link" href="@VirtualEconomyIndex.Web.Pages.Movers.Overview.MoversOverviewModel.PagePath">@Text["MoversLink"]</a>
 }
+<partial name="_AdvertisingSlot" model="AdvertisingSlotName.InContent" />
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 0, 700)" />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />

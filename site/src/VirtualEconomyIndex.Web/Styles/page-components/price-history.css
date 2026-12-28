@@ -1,7 +1,7 @@
-/* Price history: one item on one flat colour, its years along the lower edge, and below it tiles in the colours of other items. */
+/* Price history: one item on the dark ground, its years along the lower edge, and below it tiles of other items. */
 .price-history {
-  --price-history-colour: oklch(0.86 0.085 var(--tint-hue));
-  --price-history-ground: oklch(0.79 0.1 var(--tint-hue));
+  --price-history-colour: var(--color-surface);
+  --price-history-ground: var(--color-overlay);
   --price-history-bleed: calc(50% - 50vw);
 
   position: relative;
@@ -12,12 +12,6 @@
   grid-template-rows: auto auto auto minmax(7rem, 1fr) auto;
   padding-block: calc(var(--spacing) * 2) 0;
   text-align: center;
-}
-
-.price-history[data-item-tint="none"],
-.price-history-tile[data-item-tint="none"] {
-  --price-history-colour: oklch(0.88 0 0);
-  --price-history-ground: oklch(0.81 0 0);
 }
 
 .price-history::before {
@@ -102,14 +96,14 @@
   padding: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4);
   border-radius: var(--radius-full);
   background: rgb(0 0 0 / 0.12);
-  color: #000000;
+  color: var(--color-ink);
   font-weight: 600;
   text-decoration: none;
 }
 
 .price-history__units a[aria-current] {
-  background: #17171a;
-  color: #ffffff;
+  background: var(--color-action);
+  color: var(--color-on-action);
 }
 
 .price-history__graph {
@@ -136,14 +130,14 @@
 
 .price-history__plot polyline {
   fill: none;
-  stroke: #17171a;
+  stroke: var(--color-ink);
   stroke-width: 2.5;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
 .price-history__marks circle {
-  fill: #17171a;
+  fill: var(--color-ink);
 }
 
 .price-history__marks line {
@@ -168,12 +162,12 @@
   flex: 0 1 8rem;
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 1);
   border-block-end: 3px solid transparent;
-  color: #000000;
+  color: var(--color-ink);
   text-decoration: none;
 }
 
 .price-history__periods a[aria-current] {
-  border-block-end-color: #17171a;
+  border-block-end-color: var(--color-ink);
 }
 
 .price-history__periods strong {
@@ -222,7 +216,7 @@
 }
 
 .price-history-tile {
-  --price-history-colour: oklch(0.86 0.085 var(--tint-hue));
+  --price-history-colour: var(--color-surface);
 
   position: relative;
   display: flex;
@@ -230,7 +224,7 @@
   align-items: center;
   padding: calc(var(--spacing) * 5) calc(var(--spacing) * 2);
   background: var(--price-history-colour);
-  color: #17171a;
+  color: var(--color-ink);
   text-align: center;
 }
 
@@ -265,15 +259,15 @@
 }
 
 .price-history-line {
-  --price-history-colour: oklch(0.86 0.085 var(--tint-hue));
+  --price-history-colour: var(--color-surface);
 
   display: flex;
   align-items: center;
   gap: calc(var(--spacing) * 3);
   margin-block-start: calc(var(--spacing) * 6);
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
-  background: #17171a;
-  color: #ffffff;
+  background: var(--color-action);
+  color: var(--color-on-action);
   text-decoration: none;
 }
 

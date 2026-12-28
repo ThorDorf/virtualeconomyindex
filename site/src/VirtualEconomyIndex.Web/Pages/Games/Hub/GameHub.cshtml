@@ -12,7 +12,7 @@
 }
 else
 {
-  <header class="game-start__head" data-ground="game">
+  <header class="game-start__head">
     <h1>@Model.Heading</h1>
     <vc:validation-slot name="hero-headline" />
     @if (Model.ItemCountText is not null)
@@ -23,16 +23,18 @@ else
 }
 @if (Model.Moves is { } moves)
 {
-  foreach (var (heading, identifier, items) in new[] { (moves.IsWeek ? "UpWeek" : "UpDay", "up-heading", moves.Up), (moves.IsWeek ? "DownWeek" : "DownDay", "down-heading", moves.Down) })
+  <div class="move-pair">
+  @foreach (var (heading, identifier, items) in new[] { (moves.IsWeek ? "UpWeek" : "UpDay", "up-heading", moves.Up), (moves.IsWeek ? "DownWeek" : "DownDay", "down-heading", moves.Down) })
   {
     <section class="page-part" aria-labelledby="@identifier">
       <h2 id="@identifier">@Text[heading]</h2>
-      <partial name="~/Pages/Support/_ItemShelf.cshtml" model="items" />
-      @if (Model.MoversPath is not null && items == moves.Down)
-      {
-        <a class="text-link" href="@Model.MoversPath">@Text["MoversLink"]</a>
-      }
+      <partial name="~/Pages/Support/_MoveBars.cshtml" model="items" />
     </section>
+  }
+  </div>
+  @if (Model.MoversPath is not null)
+  {
+    <a class="text-link" href="@Model.MoversPath">@Text["MoversLink"]</a>
   }
 }
 @if (Model.Money is { } money)
@@ -134,4 +136,3 @@ else
   <vc:validation-slot name="hub-footer" />
   <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
 </div>
-<vc:other-games />

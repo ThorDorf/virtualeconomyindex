@@ -1,19 +1,10 @@
-@* Items as pictures: name, price and the change of a week. On a page of several games each picture stands on the colour of its game. *@
+@* Items as pictures: name, price and the change of a week. *@
 @model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubItem>
 <require-style name="item-shelf" />
 <require-script name="picture-morph" />
 <ul class="item-shelf">
   @foreach (var item in Model)
   {
-    <li>
-      @if (item.GameSlug is null)
-      {
-        <a href="@item.Path"><partial name="~/Pages/Support/_ItemShelfWords.cshtml" model="item" /></a>
-      }
-      else
-      {
-        <a href="@item.Path" data-game-colour="@item.GameSlug"><partial name="~/Pages/Support/_ItemShelfWords.cshtml" model="item" /></a>
-      }
-    </li>
+    <li><a href="@item.Path"><partial name="~/Pages/Support/_ItemShelfWords.cshtml" model="item" /></a></li>
   }
 </ul>

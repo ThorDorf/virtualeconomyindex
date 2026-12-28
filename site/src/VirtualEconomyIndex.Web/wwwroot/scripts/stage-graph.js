@@ -12,7 +12,7 @@ const enhance = (graph) => {
   const values = graph.dataset.values.split(" ").map(Number);
   const firstDay = Date.parse(graph.dataset.firstDay);
   const points = graph.querySelector("polyline").getAttribute("points").split(" ").map((pair) => Number(pair.split(",")[1]));
-  const height = graph.querySelector("svg").viewBox.baseVal.height;
+  const view = graph.querySelector(".stage-graph__plot").viewBox.baseVal;
   const right = parseFloat(dot.getAttribute("cx"));
   const current = [price.innerHTML, note.textContent];
 
@@ -33,7 +33,7 @@ const enhance = (graph) => {
 
   const show = (index, priceText, noteText) => {
     const left = (right * index) / (values.length - 1) + "%";
-    const top = (points[index] / height) * 100 + "%";
+    const top = ((points[index] - view.y) / view.height) * 100 + "%";
     dot.setAttribute("cx", left);
     dot.setAttribute("cy", top);
     rule.setAttribute("x1", left);

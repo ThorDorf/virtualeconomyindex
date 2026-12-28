@@ -1,13 +1,8 @@
-/* LeftTheArmory: one item on one flat colour with its graph along the lower edge, and below it a tile for every item. */
+/* LeftTheArmory: one item on the dark ground with its graph along the lower edge, and below it a tile for every item. */
 .left-the-armory,
 .left-the-armory-tile {
-  --armory-colour: oklch(0.86 0.085 var(--tint-hue));
-  --armory-ground: oklch(0.79 0.1 var(--tint-hue));
-}
-
-:is(.left-the-armory, .left-the-armory-tile)[data-item-tint="none"] {
-  --armory-colour: oklch(0.88 0 0);
-  --armory-ground: oklch(0.81 0 0);
+  --armory-colour: var(--color-surface);
+  --armory-ground: var(--color-overlay);
 }
 
 .left-the-armory {
@@ -102,20 +97,20 @@
 
 :is(.left-the-armory__plot, .left-the-armory-tile) polyline {
   fill: none;
-  stroke: #17171a;
+  stroke: var(--color-ink);
   stroke-width: 2.5;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
 :is(.left-the-armory__marks, .left-the-armory-tile) line {
-  stroke: #17171a;
+  stroke: var(--color-ink);
   stroke-dasharray: 2 5;
   vector-effect: non-scaling-stroke;
 }
 
 .left-the-armory__marks :is(circle, text) {
-  fill: #17171a;
+  fill: var(--color-ink);
 }
 
 .left-the-armory__marks text {
@@ -161,7 +156,7 @@
   align-items: center;
   padding-block-start: calc(var(--spacing) * 3);
   background: var(--armory-colour);
-  color: #17171a;
+  color: var(--color-ink);
   text-align: center;
 }
 

@@ -8,7 +8,7 @@
     var total = Model.Ahead.Count + Model.Behind.Count;
     var bond = Model.Snapshot.Bond;
 }
-<div class="price-history price-history--wall" data-colour-ink="dark" data-item-tint="@Model.Tint">
+<div class="price-history price-history--wall" data-item-tint="@Model.Tint">
     <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
     <div class="price-history__pictures price-history__pictures--1">
         <item-image class="price-history__picture" image-key="@bond.PictureKey" alt="@bond.Name" size="256" priority="true" />

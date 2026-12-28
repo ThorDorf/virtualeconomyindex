@@ -2,13 +2,6 @@
   "ItemAnalytics": {
     "MaximumDays": 365,
     "UnreadDays": [ "2026-12-23", "2026-12-25", "2026-12-26", "2026-12-27" ],
-    "StillPercent": 1,
-    "SmallestStoryPercent": 6,
-    "RecordFewestDays": 45,
-    "FewestWeeksInARow": 5,
-    "JumpPercent": 12,
-    "RoundTripPercent": 18,
-    "FewestDaysForPatterns": 45,
     "FewestDaysForWeekdays": 150,
     "WeekdayAgreement": 0.66,
     "WeekdayFewestPercent": 0.4,

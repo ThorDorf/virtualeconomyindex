@@ -1,4 +1,4 @@
-/* The pages about every game at once: a part per game, side by side where they are small, each in the colour of its game. */
+/* The pages about every game at once: a part per game, side by side where they are small. */
 
 .overview-parts {
   display: grid;
@@ -84,7 +84,7 @@
   height: 72px;
   overflow: hidden;
   border-radius: var(--radius-large);
-  background: color-mix(in oklab, var(--game, var(--color-ink)) var(--game-tile-share), var(--game-base));
+  background: var(--color-picture);
 }
 
 .overview-tools .item-image {

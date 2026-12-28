@@ -4,8 +4,6 @@
 */
 
 .my-items {
-  --my-items-ink: #17171a;
-
   display: grid;
   align-content: center;
   justify-items: center;
@@ -13,8 +11,8 @@
   box-sizing: border-box;
   min-height: calc(100svh - var(--header-height));
   padding: 16px 16px 28px;
-  background: oklch(0.84 0.105 var(--tint-hue));
-  color: var(--my-items-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
 }
 
 /* The colour reaches the edges of the screen; what follows keeps the width of the site. */
@@ -61,8 +59,8 @@
   padding-inline: 22px;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--my-items-ink);
-  color: #fff;
+  background: var(--color-action);
+  color: var(--color-on-action);
   font: inherit;
   font-size: 1.0625rem;
   font-weight: 600;
@@ -82,14 +80,14 @@
 
 @media (hover: hover) {
   .my-items__button:hover {
-    background: #3a3a41;
+    background: var(--color-action-hover);
   }
 }
 
 .my-items__button:focus-visible,
 .my-items__field:focus-visible,
 .my-items__link:focus-visible {
-  outline: 3px solid var(--my-items-ink);
+  outline: 3px solid var(--color-ink);
   outline-offset: 3px;
 }
 
@@ -139,8 +137,8 @@
   padding-inline: 20px;
   border: 0;
   border-radius: var(--radius-full);
-  background: #fff;
-  color: var(--my-items-ink);
+  background: var(--color-raised);
+  color: var(--color-ink);
   font: inherit;
   font-size: 1.0625rem;
 }
@@ -171,7 +169,7 @@
 }
 
 .my-items__field::placeholder {
-  color: #63636b;
+  color: var(--color-ink-muted);
   opacity: 1;
 }
 
@@ -193,8 +191,6 @@
 
 /* The way in from other pages. */
 .my-items-invite {
-  --my-items-ink: #17171a;
-
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 24px;
@@ -205,8 +201,8 @@
   padding: 24px;
   overflow: hidden;
   border-radius: var(--radius-large);
-  background: oklch(0.84 0.105 var(--tint-hue));
-  color: var(--my-items-ink);
+  background: var(--color-surface);
+  color: var(--color-ink);
 }
 
 .my-items-invite h2,

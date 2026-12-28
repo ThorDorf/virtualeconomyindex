@@ -8,18 +8,15 @@ using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Features.ShareCards;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
-using VirtualEconomyIndex.Web.Pages.Games.Markets;
 using VirtualEconomyIndex.Web.Pages.Indexes;
 using VirtualEconomyIndex.Web.Pages.Items.Worth;
 
 namespace VirtualEconomyIndex.Web.Pages.Home.Shell;
 
-/// <summary>Reads what stands on the home page: the games with their sets, famous items, the moves of the week and ways to make money.</summary>
+/// <summary>Reads what stands on the home page: the games with their sets and the moves of the week.</summary>
 public sealed class HomeStageBuilder(
     GameFaces gameFaces,
     GearSetReader gearSetReader,
-    GameHubItemReader itemReader,
-    MoneyReader moneyReader,
     IWeeklyMovesQuery movesQuery,
     IDisplayFormatter formatter,
     TimeProvider timeProvider,
@@ -40,23 +37,6 @@ public sealed class HomeStageBuilder(
             var picture = set is { Pictures.Count: > 0 } ? set.Pictures[Math.Min(position, set.Pictures.Count - 1)] : star?.ImageKey ?? face.ImageKey;
             return new HomeGame(game.Slug, game.Name, HomeModel.GameHubPath(game.Slug), picture, set, star) { CurrencyCode = game.NativeCurrencyCode };
         })];
-    }
-
-    /// <summary>The items every player knows, each with the name of its game.</summary>
-    public async Task<IReadOnlyList<GameHubItem>> BuildFamousAsync(IReadOnlyList<HomeGame> games, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(games);
-        var result = new List<GameHubItem>();
-        foreach (var entry in options.Value.FamousItems.Select(entry => entry.Split('/')))
-        {
-            if (games.FirstOrDefault(game => game.Slug == entry[0]) is { } game
-                && (await itemReader.ReadNamedAsync(game.Slug, [entry[1]], game.CurrencyCode ?? CurrencyCode.UnitedStatesDollar.Value, cancellationToken)) is [var item, ..])
-            {
-                result.Add(item with { Detail = game.Name, GameSlug = game.Slug });
-            }
-        }
-
-        return result;
     }
 
     /// <summary>The largest rise and the largest fall of every game in a week, without what costs next to nothing.</summary>
@@ -101,25 +81,7 @@ public sealed class HomeStageBuilder(
                     move.ChangePercent)
                 {
                     CardPriceText = formatter.FormatCardPrice(move.Price, move.CurrencyCode),
-                    GameSlug = move.GameSlug,
                 })];
-    }
-
-    /// <summary>What a player can gain with today.</summary>
-    public async Task<IReadOnlyList<MoneyList>> BuildMoneyAsync(IReadOnlyList<HomeGame> games, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(games);
-        var result = new List<MoneyList>();
-        foreach (var slug in options.Value.MoneyGames)
-        {
-            if (games.FirstOrDefault(game => game.Slug == slug) is { } game
-                && await moneyReader.ReadAsync(slug, game.Name, options.Value.MoneyCount, cancellationToken) is { } list)
-            {
-                result.Add(list);
-            }
-        }
-
-        return result;
     }
 
     private HomeStar? CreateStar(GameShowpieceReadModel? showpiece) =>

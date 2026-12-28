@@ -1,60 +1,41 @@
-@* A set of items on the colour of its game: the pieces with their prices, what all of it costs, and the line of that. *@
+@* A set of items: its number, the graph of it, and the pieces as pictures. At the top of its own page and of the page of its game. *@
 @model VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexStage
 @using VirtualEconomyIndex.Web.Components.Formatting
 @inject IDisplayFormatter Format
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Indexes.Index.IndexModel> Text
 <require-style name="index-stage" />
-<div class="index-stage" id="chart" data-stage data-ground="game">
+<div class="index-stage" id="chart" data-stage>
   @if (Model.Host is { } host)
   {
     <div class="index-stage__host">
-      <h1>@host.Heading</h1>
-      @if (host.Detail is not null)
+      @if (Model.Pictures.Count > 0)
       {
-        <p>@host.Detail</p>
+        <item-image image-key="@Model.Pictures[0].ImageKey" alt="" size="256" priority="true" />
       }
+      <h1>@host.Heading</h1>
       <vc:validation-slot name="hero-headline" />
-    </div>
-    <div class="index-stage__heading">
-      <h2><a href="@host.SetPath">@Model.Title</a></h2>
-      <p>@Model.Lead</p>
     </div>
   }
   else
   {
     <vc:breadcrumb trail="@Model.Trail" />
-    <div class="index-stage__heading">
-      <h1>@Model.Title</h1>
-      <p>@Model.Lead</p>
-    </div>
-  }
-  @if (Model.Pictures.Count > 0)
-  {
-    <ul class="index-stage__pieces" data-count="@Model.Pictures.Count">
-      @foreach (var piece in Model.Pictures)
-      {
-        <li>
-          @if (piece.Url is null)
-          {
-            <item-image image-key="@piece.ImageKey" alt="@piece.Name" size="256" />
-          }
-          else
-          {
-            <a href="@piece.Url"><item-image image-key="@piece.ImageKey" alt="" size="256" /><span>@piece.Name</span>@if (piece.Note is not null){<small>@piece.Note</small>}@if (piece.Price is { } price){<strong class="numeric">@Format.FormatShortPrice(price)</strong>}</a>
-          }
-        </li>
-      }
-    </ul>
+    <h1>@Model.Title</h1>
   }
   <div class="index-stage__number">
-    @if (Model.Level is null)
-    {
-      <p>@Text["NoValue"]</p>
-    }
-    else
-    {
-      <p><strong class="price-display__value numeric">@Model.Level</strong> <span class="index-stage__change numeric">@if (Model.ChangeIcon is not null) {<icon name="@Model.ChangeIcon" size="16" />}@Model.Change @Model.ChangeWindow</span><span class="index-stage__day" data-stage-note></span></p>
-    }
+    <div>
+      @if (Model.Host is not null)
+      {
+        <h2><a href="@Model.Host.SetPath">@Model.Title</a></h2>
+      }
+      @if (Model.Level is null)
+      {
+        <p>@Text["NoValue"]</p>
+      }
+      else
+      {
+        <p><strong class="price-display__value numeric">@Model.Level</strong> <span class="index-stage__change numeric" data-direction="@(Model.ChangeIcon switch { "arrow-up" => "gain", "arrow-down" => "loss", _ => null })">@Model.Change <small>@Model.ChangeWindow</small></span><span class="index-stage__day" data-stage-note></span></p>
+      }
+    </div>
     @if (Model.Choices.Count > 0)
     {
       <vc:choice-control label="@Text["RangeLabel"].Value" items="@Model.Choices" />
@@ -63,6 +44,23 @@
   @if (Model.Change is not null)
   {
     <div class="index-stage__graph"><vc:stage-graph points="@Model.Points" format="@Model.PointFormat" extreme-text="@(value => Model.IsLevelFirst ? Format.FormatCompactPrice(value) : Format.FormatIndexValue(value))" /></div>
-    <p class="index-stage__dates" aria-hidden="true"><span>@Model.Points[0].Date.ToString("d MMM", System.Globalization.CultureInfo.InvariantCulture)</span><span>@Model.Points[^1].Date.ToString("d MMM", System.Globalization.CultureInfo.InvariantCulture)</span></p>
+  }
+  @if (Model.Pictures.Count > 0)
+  {
+    <ul class="index-stage__pieces">
+      @foreach (var piece in Model.Pictures)
+      {
+        <li>
+          @if (piece.Url is null)
+          {
+            <span><item-image image-key="@piece.ImageKey" alt="@piece.Name" size="128" /></span>
+          }
+          else
+          {
+            <a href="@piece.Url" title="@piece.Name"><span><item-image image-key="@piece.ImageKey" alt="@piece.Name" size="128" /></span>@if (piece.Price is { } price){<strong class="numeric">@Format.FormatShortPrice(price)</strong>}</a>
+          }
+        </li>
+      }
+    </ul>
   }
 </div>

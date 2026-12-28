@@ -20,7 +20,7 @@ public sealed class GameHubOptions
 
     /// <summary>The number of rises, and of falls.</summary>
     [Range(1, 20)]
-    public int MoveItemCount { get; set; } = 8;
+    public int MoveItemCount { get; set; } = 6;
 
     /// <summary>With fewer rises or falls the two lists are left out.</summary>
     [Range(1, 20)]

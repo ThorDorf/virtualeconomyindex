@@ -83,7 +83,7 @@
   <div class="overview-parts overview-parts--two">
     @foreach (var game in Model.ComparedGames)
     {
-      <section class="page-part" id="@game.Slug" aria-labelledby="@(game.Slug)-heading" data-game-colour="@game.Slug">
+      <section class="page-part" id="@game.Slug" aria-labelledby="@(game.Slug)-heading">
         <h2 id="@(game.Slug)-heading">@game.Name</h2>
         <ol class="markets__cheapest" aria-label="@Text["BarsLabel"]">
           @foreach (var place in game.Places)
@@ -142,4 +142,3 @@
   </section>
 }
 <vc:related-articles />
-<vc:other-games />

@@ -4,7 +4,7 @@
   var text = Model.Text;
 }
 <require-style name="overview" />
-<header class="page-head" data-ground="game">
+<header class="page-head">
   <div>
     <h1>@Model.Heading</h1>
     @if (Model.Largest is { } largest)
@@ -26,7 +26,7 @@
 }
 @if (Model.Others.Count > 0)
 {
-  <partial name="~/Pages/Support/_ItemShelf.cshtml" model="Model.Others" />
+  <div class="move-columns"><partial name="~/Pages/Support/_MoveBars.cshtml" model="Model.Others" /></div>
 }
 @if (Model.Rows.Count > 0)
 {
@@ -39,4 +39,3 @@
 <vc:validation-slot name="movers-page-footer" />
 <vc:related-articles />
 <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
-<vc:other-games />

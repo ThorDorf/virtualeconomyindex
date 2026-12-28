@@ -11,7 +11,7 @@
   @foreach (var set in Model)
   {
     <li>
-      <a href="@set.Url" data-game-colour="@set.GameSlug">
+      <a href="@set.Url">
         <span class="gear-sets__name"><b>@set.Title</b><small>@set.GameName</small></span>
         <span class="gear-sets__pictures" aria-hidden="true">
           @foreach (var picture in set.Pictures.Take(PictureCount))

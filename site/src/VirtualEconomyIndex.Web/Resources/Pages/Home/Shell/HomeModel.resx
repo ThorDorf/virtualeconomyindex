@@ -13,14 +13,10 @@
   <data name="Return.Play" xml:space="preserve"><value>Play</value></data>
   <data name="ShareCardTitle" xml:space="preserve"><value>What are game items worth?</value></data>
   <data name="Heading" xml:space="preserve"><value>What game items are worth</value></data>
-  <data name="Counts" xml:space="preserve"><value>{0} games, {1} items</value></data>
   <data name="Search" xml:space="preserve"><value>Find an item, like Twisted bow</value></data>
-  <data name="ThisWeek" xml:space="preserve"><value>this week</value></data>
-  <data name="FamousHeading" xml:space="preserve"><value>Famous items</value></data>
-  <data name="UpHeading" xml:space="preserve"><value>Jumped this week</value></data>
-  <data name="UpNote" xml:space="preserve"><value>The biggest jump in each game. Cheap items are left out.</value></data>
-  <data name="DownHeading" xml:space="preserve"><value>Dropped this week</value></data>
+  <data name="Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="DaysLabel" xml:space="preserve"><value>Days</value></data>
+  <data name="UpHeading" xml:space="preserve"><value>Up this week</value></data>
+  <data name="DownHeading" xml:space="preserve"><value>Down this week</value></data>
   <data name="MoversLink" xml:space="preserve"><value>Everything that went up and down</value></data>
-  <data name="MoneyHeading" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="MoneyLink" xml:space="preserve"><value>All of them</value></data>
 </root>

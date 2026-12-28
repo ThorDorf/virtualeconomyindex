@@ -43,10 +43,10 @@
   <data name="CategoriesLabel" xml:space="preserve"><value>Categories</value></data>
   <data name="ItemCount" xml:space="preserve"><value>{0} items</value></data>
   <data name="AllItems" xml:space="preserve"><value>All {0} items</value></data>
-  <data name="UpWeek" xml:space="preserve"><value>Jumped this week</value></data>
-  <data name="DownWeek" xml:space="preserve"><value>Dropped this week</value></data>
-  <data name="UpDay" xml:space="preserve"><value>Jumped today</value></data>
-  <data name="DownDay" xml:space="preserve"><value>Dropped today</value></data>
+  <data name="UpWeek" xml:space="preserve"><value>Up this week</value></data>
+  <data name="DownWeek" xml:space="preserve"><value>Down this week</value></data>
+  <data name="UpDay" xml:space="preserve"><value>Up today</value></data>
+  <data name="DownDay" xml:space="preserve"><value>Down today</value></data>
   <data name="MoversLink" xml:space="preserve"><value>Everything that went up and down</value></data>
   <data name="MoneyLink" xml:space="preserve"><value>All of them</value></data>
   <data name="CategoriesHeading" xml:space="preserve"><value>Browse</value></data>

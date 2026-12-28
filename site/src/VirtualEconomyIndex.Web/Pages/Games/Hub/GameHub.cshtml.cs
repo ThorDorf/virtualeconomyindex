@@ -8,12 +8,14 @@ using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.ColourWall;
 using VirtualEconomyIndex.Web.Components.Formatting;
-using VirtualEconomyIndex.Web.Components.PriceChart;
 using VirtualEconomyIndex.Web.Components.GamesMenu;
 using VirtualEconomyIndex.Web.Pages.Indexes;
 using VirtualEconomyIndex.Web.Pages.Indexes.Index;
 using VirtualEconomyIndex.Web.Pages.ColourWalls;
 using VirtualEconomyIndex.Web.Features.ShareCards;
+using VirtualEconomyIndex.Web.Components.ChartRendering;
+using VirtualEconomyIndex.Web.Pages.Home.Shell;
+using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Movers.List;
 using VirtualEconomyIndex.Web.Pages.RouteMaps;
 using VirtualEconomyIndex.Web.Pages.Games.Markets;
@@ -103,8 +105,13 @@ public sealed class GameHubModel(
 
     public string SourceMethodologyPath => options.Value.SourceMethodologyPath;
 
-    public async Task<IActionResult> OnGetAsync(string gameSlug, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(string gameSlug, string? range, CancellationToken cancellationToken)
     {
+        if (!ItemPageContextFactory.TryParseRange(range, out var chartRange))
+        {
+            return NotFound();
+        }
+
         var hub = await gameHubQuery.GetAsync(gameSlug, cancellationToken);
         if (hub is null)
         {
@@ -124,7 +131,7 @@ public sealed class GameHubModel(
         var sets = (await gearSetReader.ReadAsync(cancellationToken)).Where(set => set.GameSlug == GameSlug).ToList();
         if (sets.Find(gearSetReader.IsLeading) is { } leading)
         {
-            Stage = await BuildStageAsync(leading, cancellationToken);
+            Stage = await BuildStageAsync(leading, chartRange, cancellationToken);
             sets.Remove(leading);
         }
 
@@ -151,7 +158,7 @@ public sealed class GameHubModel(
         return Page();
     }
 
-    private async Task<IndexStage?> BuildStageAsync(GearSet set, CancellationToken cancellationToken)
+    private async Task<IndexStage?> BuildStageAsync(GearSet set, ChartRange range, CancellationToken cancellationToken)
     {
         if (await indexPageQuery.GetAsync(set.Slug, cancellationToken) is not { } page)
         {
@@ -159,10 +166,11 @@ public sealed class GameHubModel(
         }
 
         var chart = await chartDataFactory.CreateAsync(
-            page.Index.Identifier, set.Slug, page.Index.Name, ChartRangeLinks.Default, indexBodyBuilder.UnitOf(set.Slug), cancellationToken);
-        return indexBodyBuilder.BuildIndexStage(page, chart, [], []) with
+            page.Index.Identifier, set.Slug, page.Index.Name, range, indexBodyBuilder.UnitOf(set.Slug), cancellationToken);
+        var stage = indexBodyBuilder.BuildIndexStage(page, chart, [], []);
+        return stage with
         {
-            Choices = [],
+            Choices = [.. stage.Choices.Select(choice => choice with { Url = choice.Url.Replace(set.Url, HomeModel.GameHubPath(GameSlug), StringComparison.Ordinal) })],
             Host = new IndexStageHost(Heading, ItemCountText is null ? null : text["ItemCount", ItemCountText].Value, set.Url),
         };
     }

@@ -14,7 +14,7 @@
       @foreach (var (index, card) in game.Cards.Index())
       {
         <li>
-          <a href="@card.Url" data-game-colour="@game.CardGameSlugs[index]">
+          <a href="@card.Url">
             <span class="overview-tools__picture">@if (card.ImageKey is not null){<item-image image-key="@card.ImageKey" alt="" size="128" />}</span>
             <div>
               <h3>@card.Title</h3>

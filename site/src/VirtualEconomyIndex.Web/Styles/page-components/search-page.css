@@ -1,32 +1,12 @@
-/* SearchPage: one large field, the best result large on its own colour, the others as pictures beside it. */
+/* SearchPage: one large field, the best result large, the others as pictures beside it. */
 
 /* This page has the field itself. */
 body:has(.search-page) .header-search {
   display: none;
 }
 
-/* Stronger grounds than elsewhere, with ink on them in both themes. */
-.search-page {
-  --search-ground-lightness: 0.85;
-}
-
-[data-theme="dark"] .search-page {
-  --search-ground-lightness: 0.76;
-}
-
-@media (prefers-color-scheme: dark) {
-  [data-theme="system"] .search-page {
-    --search-ground-lightness: 0.76;
-  }
-}
-
 .search-page [data-item-tint] {
-  --search-ground: oklch(var(--search-ground-lightness) 0.1 var(--tint-hue));
-  --color-ink: #17171a;
-}
-
-.search-page [data-item-tint="none"] {
-  --search-ground: oklch(var(--search-ground-lightness) 0.012 250);
+  --search-ground: var(--color-picture);
 }
 
 .search-page__form {

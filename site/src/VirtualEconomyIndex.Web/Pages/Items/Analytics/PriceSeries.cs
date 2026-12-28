@@ -20,23 +20,12 @@ public sealed record MonthChange(DateOnly Month, double From, double To)
     public double Percent => (To / From - 1) * 100;
 }
 
-/// <summary>What stands out in a price: a sentence in the texts, how striking it is from 0 to 100, and the days it speaks of.</summary>
-/// <param name="TextKey">The key of the sentence.</param>
-/// <param name="Score">How striking it is.</param>
-/// <param name="From">The first day it speaks of.</param>
-/// <param name="To">The last day.</param>
-/// <param name="Amount">The number in the sentence: percent, times or weeks.</param>
-public sealed record PriceFinding(string TextKey, double Score, int From, int To, double Amount);
-
 /// <summary>
 /// The daily prices of one item and everything that can be read out of them. It only counts; the words and drawings are made elsewhere.
 /// </summary>
 public sealed class PriceSeries
 {
     private const int DaysOfWeek = 7;
-
-    /// <summary>A price that takes longer to come back tells of the year, not of a crash.</summary>
-    private const int LongestRoundTripDays = 120;
 
     /// <summary>Changes smaller than this are rounding.</summary>
     private const double Nothing = 1e-6;
@@ -46,8 +35,6 @@ public sealed class PriceSeries
         ArgumentNullException.ThrowIfNull(days);
         Days = days;
         Changes = [.. CountChanges(days)];
-        // The price of a day that only one odd offer made is not the price of its week.
-        Calm = [.. days.Select((_, index) => Median(days.Skip(Math.Max(0, index - 1)).Take(index == 0 || index == days.Count - 1 ? 2 : 3).Select(day => day.Price)))];
         HighestIndex = IndexOfExtreme(highest: true);
         LowestIndex = IndexOfExtreme(highest: false);
     }
@@ -55,9 +42,6 @@ public sealed class PriceSeries
     public IReadOnlyList<PriceDay> Days { get; }
 
     public IReadOnlyList<DayChange> Changes { get; }
-
-    /// <summary>The middle price of each day and the days beside it.</summary>
-    public IReadOnlyList<double> Calm { get; }
 
     public int HighestIndex { get; }
 
@@ -74,14 +58,6 @@ public sealed class PriceSeries
 
     /// <summary>The series without its first days, so that it covers <paramref name="count"/> days up to today.</summary>
     public PriceSeries Newest(int count) => Days.Count <= count + 1 ? this : new PriceSeries([.. Days.TakeLast(count + 1)]);
-
-    /// <summary>The change over seven days, for every day that has both ends.</summary>
-    public IReadOnlyList<double> WeekChanges() =>
-    [
-        .. Enumerable.Range(DaysOfWeek, Math.Max(0, Days.Count - DaysOfWeek))
-            .Where(index => Days[index].IsRead && Days[index - DaysOfWeek].IsRead)
-            .Select(index => (Days[index].Price / Days[index - DaysOfWeek].Price - 1) * 100),
-    ];
 
     /// <summary>The change of every month; a first month with few days is left out.</summary>
     public IReadOnlyList<MonthChange> Months(int fewestDaysOfFirst)
@@ -127,172 +103,6 @@ public sealed class PriceSeries
 
     /// <summary>The place of a day in a week that starts on Monday.</summary>
     public static int Place(DateOnly date) => ((int)date.DayOfWeek + DaysOfWeek - 1) % DaysOfWeek;
-
-    /// <summary>The longest run of days that all went one way: positive for up, negative for down.</summary>
-    public (int Length, int LastIndex) LongestRun()
-    {
-        var best = (Length: 0, LastIndex: 0);
-        var run = 0;
-        foreach (var change in Changes)
-        {
-            var way = Math.Abs(change.Percent) < Nothing ? 0 : Math.Sign(change.Percent);
-            run = way == 0 || change.Days > 1 ? 0 : Math.Sign(run) == way ? run + way : way;
-            if (Math.Abs(run) > Math.Abs(best.Length))
-            {
-                best = (run, change.Index);
-            }
-        }
-
-        return best;
-    }
-
-    /// <summary>The number of weeks in a row, up to today, that went one way: positive for up, negative for down.</summary>
-    public int WeeksInARow()
-    {
-        var weeks = 0;
-        for (var end = LastIndex; end - DaysOfWeek >= 0; end -= DaysOfWeek)
-        {
-            var way = Math.Sign(Math.Round((Calm[end] / Calm[end - DaysOfWeek] - 1) * 100, 1));
-            if (way == 0 || (weeks != 0 && Math.Sign(weeks) != way))
-            {
-                break;
-            }
-
-            weeks += way;
-        }
-
-        return weeks;
-    }
-
-    /// <summary>The most striking thing about the line, by the rules in the settings; there always is one.</summary>
-    public PriceFinding Strongest(ItemAnalyticsOptions options)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        return Findings(options).MaxBy(finding => finding.Score)!;
-    }
-
-    private IEnumerable<PriceFinding> Findings(ItemAnalyticsOptions options)
-    {
-        var whole = ChangeSince(0);
-        yield return Math.Abs(whole) < options.StillPercent
-            ? new PriceFinding("Still", 8, 0, LastIndex, whole)
-            : new PriceFinding(whole > 0 ? "UpOver" : "DownOver", 10 + Math.Min(20, Math.Abs(whole) / 2), 0, LastIndex, Math.Abs(whole));
-
-        var highest = Calm.Max();
-        var lowest = Calm.Min();
-        var height = (highest / lowest - 1) * 100;
-        if (height < options.SmallestStoryPercent)
-        {
-            yield break;
-        }
-
-        // A record is only a record when the price has seen something else for a while.
-        if (Days.Count > options.RecordFewestDays)
-        {
-            if (Last <= Days[LowestIndex].Price * 1.002)
-            {
-                yield return new PriceFinding("LowestNow", 58 + Math.Min(30, height / 4), HighestIndex, LastIndex, 0);
-            }
-            else if (Last >= Days[HighestIndex].Price * 0.998)
-            {
-                yield return new PriceFinding("HighestNow", 58 + Math.Min(30, height / 4), LowestIndex, LastIndex, 0);
-            }
-        }
-
-        // How many times the price of its best and its worst day.
-        var top = LastPlaceOf(highest);
-        var bottom = LastPlaceOf(lowest);
-        if (Last < highest && LastIndex - top >= DaysOfWeek)
-        {
-            yield return new PriceFinding("DownSince", Strength(highest / Last), top, LastIndex, Last / highest);
-        }
-
-        if (Last > lowest && LastIndex - bottom >= DaysOfWeek)
-        {
-            yield return new PriceFinding("UpSince", Strength(Last / lowest), bottom, LastIndex, Last / lowest);
-        }
-
-        foreach (var finding in Jumps(options).Concat(RoundTrips(options)))
-        {
-            yield return finding;
-        }
-
-        var weeks = WeeksInARow();
-        if (Math.Abs(weeks) >= options.FewestWeeksInARow)
-        {
-            yield return new PriceFinding(weeks > 0 ? "WeeksUp" : "WeeksDown", 40 + 4 * Math.Abs(weeks), LastIndex - Math.Abs(weeks) * DaysOfWeek, LastIndex, Math.Abs(weeks));
-        }
-    }
-
-    /// <summary>The largest move of a single day that stayed: a day later the price had not gone back.</summary>
-    private IEnumerable<PriceFinding> Jumps(ItemAnalyticsOptions options)
-    {
-        var jump = Changes
-            .Where(change => change.Days == 1 && change.Index >= 3 && change.Index <= LastIndex - 2)
-            .Select(change => (Change: change, Kept: Kept(change)))
-            .Where(candidate => candidate.Kept)
-            .Select(candidate => candidate.Change)
-            .MaxBy(change => Math.Abs(Math.Log(1 + change.Percent / 100)));
-        if (jump is null || Math.Abs(jump.Percent) < options.JumpPercent)
-        {
-            yield break;
-        }
-
-        // On an item that jumps every week one more jump is no news.
-        var usual = Median(Changes.Select(change => Math.Abs(change.Percent)));
-        var rarity = Math.Min(1, Math.Abs(jump.Percent) / Math.Max(0.5, usual * 8));
-        yield return new PriceFinding(jump.Percent > 0 ? "JumpedInADay" : "FellInADay", (8 + Strength(1 + Math.Abs(jump.Percent) / 100)) * rarity, jump.Index - 1, jump.Index, Math.Abs(jump.Percent));
-
-        bool Kept(DayChange change)
-        {
-            var before = Median(Days.Skip(change.Index - 3).Take(3).Select(day => day.Price));
-            var after = Median(Days.Skip(change.Index).Take(3).Select(day => day.Price));
-            var move = Days[change.Index].Price - Days[change.Index - 1].Price;
-            return Math.Sign(after - before) == Math.Sign(move) && Math.Abs(after - before) >= Math.Abs(move) * 0.6;
-        }
-    }
-
-    /// <summary>A fall that was made good again, or a rise that was lost again.</summary>
-    private IEnumerable<PriceFinding> RoundTrips(ItemAnalyticsOptions options)
-    {
-        foreach (var isFall in new[] { true, false })
-        {
-            PriceFinding? best = null;
-            var start = 0;
-            for (var index = 1; index <= LastIndex; index++)
-            {
-                var isBack = isFall ? Calm[index] >= Calm[start] : Calm[index] <= Calm[start];
-                if (!isBack)
-                {
-                    continue;
-                }
-
-                if (index - start is > 3 and <= LongestRoundTripDays)
-                {
-                    var between = Calm.Skip(start).Take(index - start + 1).ToList();
-                    var turn = isFall ? between.Min() : between.Max();
-                    var size = Math.Abs(turn / Calm[start] - 1) * 100;
-                    var score = 24 + Math.Min(60, size * (isFall ? 1.1 : 0.55));
-                    if (size >= options.RoundTripPercent && (best is null || score > best.Score))
-                    {
-                        best = new PriceFinding(isFall ? "FellAndCameBack" : "RoseAndLostIt", score, start, index, size);
-                    }
-                }
-
-                start = index;
-            }
-
-            if (best is not null)
-            {
-                yield return best;
-            }
-        }
-    }
-
-    /// <summary>From 0 for no change to 75 for twice the price and 95 at most.</summary>
-    private static double Strength(double times) => Math.Min(95, 20 + 55 * Math.Log2(Math.Max(1, times)));
-
-    private int LastPlaceOf(double price) => Enumerable.Range(0, Calm.Count).Last(index => Math.Abs(Calm[index] - price) < Nothing * price);
 
     private int IndexOfExtreme(bool highest)
     {

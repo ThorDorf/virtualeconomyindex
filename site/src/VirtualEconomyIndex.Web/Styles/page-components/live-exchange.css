@@ -5,7 +5,7 @@
 
 .live-exchange,
 .live-band {
-  --live-ground: color-mix(in oklab, var(--game, #3a4048) 82%, #000);
+  --live-ground: var(--color-night);
 }
 
 .live-exchange {

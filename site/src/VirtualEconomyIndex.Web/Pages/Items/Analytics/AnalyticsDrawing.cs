@@ -12,9 +12,6 @@ public sealed record PlotLine(string Style, IReadOnlyList<double> Values, IReadO
 /// <summary>A text at a point of a plot.</summary>
 public sealed record PlotMark(int Index, double Value, string Text, bool IsAbove, string Style = "");
 
-/// <summary>Days a finding speaks of, lit in the plot.</summary>
-public sealed record PlotBand(int From, int To);
-
 /// <summary>One upright bar: its name, its value, the text on it and what it says when it is touched.</summary>
 public sealed record PlotBar(string Name, double Value, string? Text, string Reading, bool IsLit = false, string? Style = null);
 
@@ -36,30 +33,24 @@ public sealed class AnalyticsDrawing(StageNumberFormat format)
     /// <summary>A text this close to a side, in percent, starts or ends at its point.</summary>
     private const double SideShare = 14;
 
-    /// <summary>A line plot: grid, lit days, lines, points with texts. The script reads the numbers from its data attributes.</summary>
-    public IHtmlContent Lines(IReadOnlyList<PlotLine> lines, DateOnly firstDay, string label, bool isPercent = false, IReadOnlyList<PlotMark>? marks = null, PlotBand? band = null, double? floor = null, double? ceiling = null, string? area = null)
+    /// <summary>A line plot: grid, lines, points with texts. The script reads the numbers from its data attributes.</summary>
+    public IHtmlContent Lines(IReadOnlyList<PlotLine> lines, DateOnly firstDay, string label, bool isPercent = false, IReadOnlyList<PlotMark>? marks = null)
     {
         ArgumentNullException.ThrowIfNull(lines);
         var all = lines.SelectMany(line => line.Values).ToList();
-        var (low, high) = Room(floor ?? all.Min(), ceiling ?? all.Max(), isPercent, isFixedTop: ceiling is not null);
+        var (low, high) = Room(all.Min(), all.Max(), isPercent);
         var last = lines[0].Values.Count - 1;
         var html = Open("lines", low, high, firstDay, isPercent)
             .Append("<svg class=\"plot__lines\" viewBox=\"0 0 1000 1000\" preserveAspectRatio=\"none\" role=\"img\" aria-label=\"").Append(Encode(label)).Append("\">");
-        if (band is not null)
-        {
-            var from = Across(band.From, last) * 10;
-            html.Append(Text($"<rect class=\"plot__band\" x=\"{from:0.#}\" y=\"0\" width=\"{Math.Max(3, Across(band.To, last) * 10 - from):0.#}\" height=\"1000\"/>"));
-        }
-
         foreach (var tick in Ticks(low, high))
         {
             html.Append(Text($"<path class=\"plot__grid{(isPercent && Math.Abs(tick) < 1e-9 ? " plot__grid--zero" : "")}\" d=\"M0 {Down(tick, low, high) * 10:0.#}H1000\"/>"));
         }
 
-        if (area is not null)
+        if (!isPercent)
         {
-            var bottom = area == "down" ? Down(Math.Min(high, 0), low, high) * 10 : 1000;
-            html.Append(Text($"<path class=\"plot__area plot__area--{area}\" d=\"M0 {bottom:0.#}L{Points(lines[0].Values, low, high)}L1000 {bottom:0.#}Z\"/>"));
+            var start = Down(lines[0].Values[0], low, high) * 10;
+            html.Append(Text($"<path class=\"plot__area plot__area--{lines[0].Style}\" d=\"M0 1000L{Points(lines[0].Values, low, high)}L1000 1000Z\"/><path class=\"plot__start\" d=\"M0 {start:0.#}H1000\"/>"));
         }
 
         // The line of the item itself lies on top.
@@ -82,53 +73,17 @@ public sealed class AnalyticsDrawing(StageNumberFormat format)
         html.Append("<g data-plot-reading></g></svg>");
         for (var index = 0; index < lines.Count; index++)
         {
-            if (lines[index].Style != "average")
-            {
-                html.Append("<data hidden value=\"").Append(Numbers(lines[index].Values)).Append("\"></data>");
-            }
+            html.Append("<data hidden value=\"").Append(Numbers(lines[index].Values)).Append("\"></data>");
         }
 
         return Close(html, Dates(firstDay, last));
     }
 
-    /// <summary>A candle for every few days: from its first to its last price, with a thin line to the highest and the lowest.</summary>
-    public IHtmlContent Candles(PriceSeries series, int daysPerCandle, string label, Func<int, int, string> reading)
-    {
-        ArgumentNullException.ThrowIfNull(series);
-        ArgumentNullException.ThrowIfNull(reading);
-        var candles = new List<(int From, int To)>();
-        for (var to = series.LastIndex; to > 0; to -= daysPerCandle)
-        {
-            candles.Insert(0, (Math.Max(0, to - daysPerCandle), to));
-        }
-
-        var (low, high) = Room(series.Days.Min(day => day.Price), series.Days.Max(day => day.Price), isPercent: false, isFixedTop: false);
-        var wide = 100.0 / candles.Count;
-        var html = Open("bars", low, high, series.Days[0].Date, isPercent: false).Append("<svg class=\"plot__texts\" role=\"img\" aria-label=\"").Append(Encode(label)).Append("\">");
-        foreach (var tick in Ticks(low, high))
-        {
-            html.Append(Text($"<line class=\"plot__grid\" x1=\"0\" x2=\"100%\" y1=\"{Down(tick, low, high):0.##}%\" y2=\"{Down(tick, low, high):0.##}%\"/>"));
-        }
-
-        AppendScale(html, low, high, isPercent: false);
-        for (var place = 0; place < candles.Count; place++)
-        {
-            var (from, to) = candles[place];
-            var prices = series.Days.Skip(from).Take(to - from + 1).Select(day => day.Price).ToList();
-            double open = Down(prices[0], low, high), close = Down(prices[^1], low, high);
-            var middle = (place + 0.5) * wide;
-            html.Append(Text($"<g class=\"{(prices[^1] >= prices[0] ? "up" : "down")}\" data-say=\"")).Append(Encode(reading(from, to)))
-                .Append(Text($"\"><rect class=\"plot__touch\" x=\"{place * wide:0.###}%\" width=\"{wide:0.###}%\" height=\"100%\"/><line x1=\"{middle:0.###}%\" x2=\"{middle:0.###}%\" y1=\"{Down(prices.Max(), low, high):0.##}%\" y2=\"{Down(prices.Min(), low, high):0.##}%\"/><rect x=\"{middle - wide * 0.34:0.###}%\" y=\"{Math.Min(open, close):0.##}%\" width=\"{wide * 0.68:0.###}%\" height=\"{Math.Max(0.6, Math.Abs(open - close)):0.##}%\"/></g>"));
-        }
-
-        return Close(html.Append("</svg>"), Dates(series.Days[0].Date, series.LastIndex));
-    }
-
     /// <summary>Upright bars from a line at zero, or from the foot when none is below it.</summary>
-    public static IHtmlContent Bars(IReadOnlyList<PlotBar> bars, string label, IReadOnlyList<string>? foot = null)
+    public static IHtmlContent Bars(IReadOnlyList<PlotBar> bars, string label)
     {
         ArgumentNullException.ThrowIfNull(bars);
-        const double Room = 12;
+        const double Room = 14;
         double most = Math.Max(0, bars.Max(bar => bar.Value)), least = Math.Min(0, bars.Min(bar => bar.Value));
         var height = Math.Max(1e-9, most - least);
         var zero = Room + most / height * (100 - (least < 0 ? 2 : 1) * Room);
@@ -152,8 +107,8 @@ public sealed class AnalyticsDrawing(StageNumberFormat format)
         }
 
         html.Append(Text($"<line class=\"plot__grid plot__grid--zero\" x1=\"0\" x2=\"100%\" y1=\"{zero:0.##}%\" y2=\"{zero:0.##}%\"/></svg></div>"));
-        html.Append(foot is null ? "<p class=\"plot__names\" aria-hidden=\"true\">" : "<p class=\"plot__dates\" aria-hidden=\"true\">");
-        foreach (var name in foot ?? [.. bars.Select(bar => bar.Name)])
+        html.Append("<p class=\"plot__names\" aria-hidden=\"true\">");
+        foreach (var name in bars.Select(bar => bar.Name))
         {
             html.Append("<span>").Append(Encode(name)).Append("</span>");
         }
@@ -161,86 +116,22 @@ public sealed class AnalyticsDrawing(StageNumberFormat format)
         return new HtmlString(html.Append("</p>").ToString());
     }
 
-    /// <summary>A square for every day: a column is a week, a row a day of the week. The stronger the colour, the larger the change.</summary>
-    /// <param name="series">The prices.</param>
-    /// <param name="strongest">The change that has the full colour.</param>
-    /// <param name="label">What the picture shows, for those who hear the page.</param>
-    /// <param name="reading">What a day says when it is touched.</param>
-    /// <param name="lit">The days a headline speaks of.</param>
-    public static IHtmlContent Calendar(PriceSeries series, double strongest, string label, Func<PriceDay, DayChange?, string> reading, PlotBand? lit = null)
-    {
-        ArgumentNullException.ThrowIfNull(series);
-        ArgumentNullException.ThrowIfNull(reading);
-        const int Step = 20;
-        const int Square = 17;
-        const int Steps = 4;
-        var first = series.Days[0].Date;
-        var before = PriceSeries.Place(first);
-        var weeks = (series.LastIndex + before) / 7 + 1;
-        var changes = series.Changes.ToDictionary(change => change.Index);
-        var html = new StringBuilder(Text($"<div class=\"calendar calendar--{(weeks > 30 ? "year" : weeks > 12 ? "months" : "weeks")}\" data-plot=\"cells\"><svg viewBox=\"0 -18 {weeks * Step} {7 * Step + 16}\" role=\"img\" aria-label=\"")).Append(Encode(label)).Append("\">");
-        var month = 0;
-        for (var index = 0; index <= series.LastIndex; index++)
-        {
-            var day = series.Days[index];
-            var column = (index + before) / 7;
-            if (day.Date.Month != month && (index + before) % 7 == 0)
-            {
-                // A month whose name would run out of the picture, or into the next one, has none.
-                if (column < weeks - 1 && (month != 0 || day.Date.Day < 15))
-                {
-                    html.Append(Text($"<text x=\"{column * Step}\" y=\"-6\">{day.Date:MMM}</text>"));
-                }
-
-                month = day.Date.Month;
-            }
-
-            changes.TryGetValue(index, out var change);
-            var strength = change is null ? 0 : Math.Min(Steps, (int)Math.Ceiling(Math.Abs(change.Percent) / strongest * Steps - 0.15));
-            var style = index == 0 ? null : change is null ? "is-unread" : strength == 0 ? "is-still" : (change.Percent > 0 ? "up-" : "down-") + strength.ToString(CultureInfo.InvariantCulture);
-            if (style is not null)
-            {
-                html.Append(Text($"<rect class=\"{style}{(lit is not null && index > lit.From && index <= lit.To ? " is-lit" : "")}\" x=\"{column * Step}\" y=\"{(index + before) % 7 * Step}\" width=\"{Square}\" height=\"{Square}\" data-say=\""))
-                    .Append(Encode(reading(day, change))).Append("\"/>");
-            }
-        }
-
-        return new HtmlString(html.Append("</svg></div>").ToString());
-    }
-
-    /// <summary>Bars that lie on their side, each with a name, a second line and a value.</summary>
+    /// <summary>A bar that lies on its side, with a name and a value.</summary>
     /// <param name="Name">The name.</param>
-    /// <param name="Note">The second line, or null.</param>
-    /// <param name="From">Where the bar begins, in percent.</param>
     /// <param name="Size">How long it is, in percent.</param>
     /// <param name="Value">The value beside it.</param>
     /// <param name="ValueNote">The second line of the value, or null.</param>
     /// <param name="Style">The name of its colour.</param>
-    /// <param name="Url">Where its name leads, or null.</param>
-    public sealed record Row(string Name, string? Note, double From, double Size, string Value, string? ValueNote, string Style, string? Url = null);
+    public sealed record Row(string Name, double Size, string Value, string? ValueNote, string Style);
 
-    public static IHtmlContent Rows(IReadOnlyList<Row> rows, string style)
+    public static IHtmlContent Rows(IReadOnlyList<Row> rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        var html = new StringBuilder("<ul class=\"rows rows--").Append(style).Append("\">");
+        var html = new StringBuilder("<ul class=\"rows\">");
         foreach (var row in rows)
         {
-            html.Append("<li class=\"").Append(row.Style).Append("\"><span class=\"rows__name\">");
-            if (row.Url is not null)
-            {
-                html.Append("<a href=\"").Append(Encode(row.Url)).Append("\">").Append(Encode(row.Name)).Append("</a>");
-            }
-            else
-            {
-                html.Append(Encode(row.Name));
-            }
-
-            if (row.Note is not null)
-            {
-                html.Append("<small>").Append(Encode(row.Note)).Append("</small>");
-            }
-
-            html.Append(Text($"</span><svg aria-hidden=\"true\"><rect class=\"rows__track\" y=\"50%\" width=\"100%\" height=\"1\"/><rect class=\"rows__bar\" x=\"{row.From:0.##}%\" y=\"15%\" width=\"{Math.Max(0.4, row.Size):0.##}%\" height=\"70%\"/></svg><span class=\"rows__value\">")).Append(Encode(row.Value));
+            html.Append("<li class=\"").Append(row.Style).Append("\"><span class=\"rows__name\">").Append(Encode(row.Name))
+                .Append(Text($"</span><svg aria-hidden=\"true\"><rect width=\"{Math.Max(1, row.Size):0.##}%\" height=\"100%\" rx=\"4\"/></svg><span class=\"rows__value\">")).Append(Encode(row.Value));
             if (row.ValueNote is not null)
             {
                 html.Append("<small>").Append(Encode(row.ValueNote)).Append("</small>");
@@ -252,9 +143,16 @@ public sealed class AnalyticsDrawing(StageNumberFormat format)
         return new HtmlString(html.Append("</ul>").ToString());
     }
 
-    /// <summary>The range between two prices with the place of today's.</summary>
-    public static IHtmlContent Range(double share) =>
-        new HtmlString(Text($"<svg class=\"analytics__range\" aria-hidden=\"true\"><rect y=\"9\" width=\"100%\" height=\"8\" rx=\"4\"/><circle cx=\"{2 + share * 96:0.##}%\" cy=\"13\" r=\"9\"/></svg>"));
+    /// <summary>The way from the lowest to the highest price with the place of today's.</summary>
+    public static IHtmlContent Range(double share, string now, string lowest, string highest)
+    {
+        const double Ends = 1.5;
+        var place = Ends + share * (100 - 2 * Ends);
+        var side = place < SideShare ? "start" : place > 100 - SideShare ? "end" : "middle";
+        return new HtmlString(new StringBuilder("<div class=\"range\"><svg aria-hidden=\"true\"><defs><linearGradient id=\"range-colours\"><stop class=\"range__low\"/><stop class=\"range__middle\" offset=\".5\"/><stop class=\"range__high\" offset=\"1\"/></linearGradient></defs>")
+            .Append(Text($"<rect fill=\"url(#range-colours)\" y=\"44\" width=\"100%\" height=\"14\" rx=\"7\"/><svg x=\"{place:0.##}%\" overflow=\"visible\"><rect class=\"range__now\" x=\"-6\" y=\"35\" width=\"12\" height=\"32\" rx=\"6\"/></svg><text x=\"{place:0.##}%\" y=\"22\" text-anchor=\"{side}\">"))
+            .Append(Encode(now)).Append("</text></svg><p><span>").Append(Encode(lowest)).Append("</span><span>").Append(Encode(highest)).Append("</span></p></div>").ToString());
+    }
 
     /// <summary>A price on the scale of a chart: "1.40B" beside "1.45B", with as many decimals as the step between them needs.</summary>
     public string ScaleText(double value, double step)
@@ -289,20 +187,20 @@ public sealed class AnalyticsDrawing(StageNumberFormat format)
 
     private static double TickStep(double low, double high)
     {
-        var rough = (high - low) / 4;
+        var rough = (high - low) / 3;
         var power = Math.Pow(10, Math.Floor(Math.Log10(rough)));
         return new[] { 1, 2, 2.5, 5, 10 }.First(times => times * power >= rough * 0.8) * power;
     }
 
     /// <summary>The lowest and highest value of the scale. A small change must not look like a crash: the scale covers at least a few percent.</summary>
-    private static (double Low, double High) Room(double low, double high, bool isPercent, bool isFixedTop)
+    private static (double Low, double High) Room(double low, double high, bool isPercent)
     {
         var smallest = isPercent ? 4 : Math.Abs(high) * 0.05;
         var missing = Math.Max(0, smallest - (high - low)) / 2;
         low -= missing;
-        high += isFixedTop ? 0 : missing;
+        high += missing;
         var edge = (high - low) * Edge;
-        return (low - edge, isFixedTop ? high : high + edge);
+        return (low - edge * 1.6, high + edge);
     }
 
     private StringBuilder Open(string kind, double low, double high, DateOnly firstDay, bool isPercent) =>

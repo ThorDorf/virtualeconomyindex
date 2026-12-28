@@ -1,4 +1,4 @@
-/* The front page: what the site is, a field to find an item, and sixteen tiles, each the colour of its game. */
+/* The front page: what the site is, a field to find an item, and sixteen tiles: each game with what its items did. */
 
 .home-opening {
   display: grid;
@@ -10,11 +10,6 @@
   margin: 0;
   font-size: clamp(1.875rem, 4.4vw, var(--text-display));
   line-height: 1.1;
-}
-
-.home-opening__lead {
-  margin: calc(var(--spacing) * 1.5) 0 0;
-  color: var(--color-ink-secondary);
 }
 
 .home-opening > .search-box {
@@ -35,6 +30,50 @@
   color: var(--color-ink);
 }
 
+.home-choose {
+  position: relative;
+}
+
+.home-days {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+  min-inline-size: 0;
+  margin: 0 0 calc(var(--spacing) * 4);
+  padding: 0;
+  border: 0;
+}
+
+.home-days label {
+  flex: 1;
+}
+
+.home-days label > span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: calc(var(--spacing) * 4);
+  border-radius: var(--radius-medium);
+  color: var(--color-ink-secondary);
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.home-days label:hover > span {
+  color: var(--color-ink);
+}
+
+.home-days :checked + span,
+.home-days label:hover :checked + span {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.home-days :focus-visible + span {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
 .home-games {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -42,97 +81,124 @@
 }
 
 .home-games > a {
-  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  min-height: 15.5rem;
-  padding: calc(var(--spacing) * 3);
   overflow: hidden;
-  border-radius: var(--radius-large);
-  font-size: var(--text-label);
-  line-height: 1.35;
+  border-radius: calc(var(--spacing) * 2.5);
+  background: var(--color-surface);
+  color: var(--color-ink);
   text-decoration: none;
+  transition: translate var(--duration-base) var(--ease-standard);
 }
 
 .home-games__picture {
   display: grid;
-  flex: 1;
   place-items: center;
-  width: 100%;
-  min-height: 0;
-  padding-block-end: calc(var(--spacing) * 2);
+  height: 8.5rem;
+  background: radial-gradient(circle at 50% 45%, var(--color-picture-light), var(--color-picture) 75%);
 }
 
 .home-games__picture .item-image {
-  width: 100%;
-  height: 8rem;
+  width: 76%;
+  height: 7rem;
   background: transparent;
-  transition: transform var(--duration-base) var(--ease-standard);
 }
 
 .home-games b {
-  font-size: var(--text-body);
+  margin: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3) 0;
+  overflow: hidden;
+  font-size: var(--text-data);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-games__move {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: calc(var(--spacing) * 1.5);
+  padding-inline-start: calc(var(--spacing) * 3);
+}
+
+.home-games strong {
+  font-size: 1.5rem;
   font-stretch: var(--font-stretch-heading);
   font-weight: 750;
   line-height: 1.2;
 }
 
-.home-games strong {
-  font-size: var(--text-body);
-  font-stretch: var(--font-stretch-heading);
-  font-weight: 750;
-  line-height: 1.3;
-}
-
 .home-games small {
-  display: flex;
-  gap: 0.3em;
-  font-size: inherit;
+  overflow: hidden;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.home-games .week-change {
-  color: inherit;
-  font-size: inherit;
+.home-games svg {
+  max-width: none;
+  grid-column: 1 / -1;
+  align-self: end;
+  width: calc(100% + var(--spacing) * 3);
+  height: 48px;
+  margin-inline-start: calc(var(--spacing) * -3);
 }
 
-.home-games svg:not(.icon) {
-  display: none;
+.home-games [data-direction="gain"] {
+  color: var(--color-gain);
 }
 
-.home-games polyline {
+.home-games [data-direction="loss"] {
+  color: var(--color-loss);
+}
+
+.home-games :is(polyline, path) {
   fill: none;
   stroke: currentcolor;
-  stroke-width: 2;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
 
+.home-games path {
+  stroke: var(--color-ink-muted);
+  stroke-dasharray: 2 5;
+  stroke-width: 1.5;
+}
+
+.home-games polygon {
+  fill: currentcolor;
+  opacity: 0.16;
+}
+
+.home-choose:has([value="7"]:checked) [data-days]:not([data-days="7"]),
+.home-choose:has([value="30"]:checked) [data-days]:not([data-days="30"]),
+.home-choose:has([value="90"]:checked) [data-days]:not([data-days="90"]) {
+  display: none;
+}
+
 .home-games > a:focus-visible {
   outline: 3px solid var(--color-ink);
-  outline-offset: -5px;
+  outline-offset: 2px;
 }
 
 @media (hover: hover) {
-  .home-games > a:hover .item-image {
-    transform: scale(1.07);
-  }
-
-  .home-games > a:hover b {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
+  .home-games > a:hover {
+    translate: 0 -4px;
   }
 }
 
 @media (width >= 64rem) {
   .home-opening {
     grid-template-columns: minmax(0, 1fr) auto;
-    padding-block: calc(var(--spacing) * 9) calc(var(--spacing) * 8);
+    padding-block: calc(var(--spacing) * 10) calc(var(--spacing) * 6);
   }
 
   .home-opening > .search-box {
     grid-column: 1;
+    width: 40rem;
   }
 
   .home-opening > .home-return {
@@ -140,37 +206,44 @@
     align-self: end;
   }
 
-  .home-games {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: calc(var(--spacing) * 3);
+  /* The days stand beside the search field. */
+  .home-days {
+    position: absolute;
+    inset-block-end: calc(100% + var(--spacing) * 6);
+    inset-inline-end: 0;
+    margin: 0;
   }
 
-  .home-games > a {
-    min-height: 20rem;
-    padding: calc(var(--spacing) * 4.5);
-    font-size: var(--text-data);
+  .home-games {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 4);
+  }
+
+  .home-games__picture {
+    height: 13.5rem;
   }
 
   .home-games__picture .item-image {
-    height: 11.5rem;
+    height: 11rem;
   }
 
-  .home-games :is(b, strong) {
-    font-size: var(--text-heading-3);
+  .home-games b {
+    margin: calc(var(--spacing) * 3.5) calc(var(--spacing) * 4.5) 0;
+    font-size: var(--text-lead);
   }
 
-  .home-games svg:not(.icon) {
-    position: absolute;
-    inset: auto calc(var(--spacing) * 4.5) calc(var(--spacing) * 5) auto;
-    display: block;
-    width: 38%;
-    height: 40px;
-    opacity: 0.85;
+  .home-games__move {
+    gap: calc(var(--spacing) * 2);
+    padding-inline-start: calc(var(--spacing) * 4.5);
   }
 
-  .home-money {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: calc(var(--spacing) * 12);
+  .home-games strong {
+    font-size: 2rem;
+  }
+
+  .home-games svg {
+    width: calc(100% + var(--spacing) * 4.5);
+    height: 64px;
+    margin-inline-start: calc(var(--spacing) * -4.5);
   }
 }

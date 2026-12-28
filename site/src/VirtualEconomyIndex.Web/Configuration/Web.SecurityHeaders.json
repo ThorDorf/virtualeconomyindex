@@ -36,7 +36,7 @@
     },
     "ContentSecurityPolicy": {
       "ScriptHashes": [
-        "sha256-20Mc+H5vN1O6AlnF3crFNL4d7k3yyKiksT5Na2hV/tc="
+        "sha256-GLfg5toddZm1f9u/WEOWz8++D/NN59a/uc4saF7GxsQ="
       ],
       "AdditionalScriptSources": [ "'unsafe-inline'", "'unsafe-eval'", "https:" ],
       "AdditionalStyleSources": [ "'unsafe-inline'", "https:" ],

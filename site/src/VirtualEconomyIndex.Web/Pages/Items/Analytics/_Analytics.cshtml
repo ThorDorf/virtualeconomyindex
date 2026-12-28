@@ -7,31 +7,22 @@
 <require-style name="analytics" />
 <require-script name="analytics" />
 <div class="analytics" data-enhance="analytics">
-  <div class="analytics__head" data-ground="game">
-    <item-image image-key="@picture" alt="" size="64" />
+  <div class="analytics__head">
     <h1>@Model.Name <span class="visually-hidden">@Text["Heading"]</span>@if (Model.Version is not null)
       {<small>@Model.Version</small>}</h1>
     <strong class="numeric">@Model.PriceText</strong>
     <a class="analytics__close" href="@Model.ItemPath" data-close><icon name="x" size="24" /><span class="visually-hidden">@Text["Close", Model.Name]</span></a>
   </div>
   <div class="analytics__panels">
-    @for (var place = 0; place < Model.Panels.Count; place++)
+    @foreach (var panel in Model.Panels)
     {
-      var panel = Model.Panels[place];
-      <section class="analytics__panel@(place == 0 ? " analytics__panel--first" : panel.IsWide ? " analytics__panel--wide" : null)" id="@panel.Key" aria-labelledby="@(panel.Key)-heading">
-        @if (place == 0)
-        {
-          <item-image class="analytics__picture item-image--sharp" image-key="@picture" alt="" size="512" priority="true" />
-        }
+      <section class="analytics__panel" id="@panel.Key" aria-labelledby="@(panel.Key)-heading">
         <div class="analytics__words">
-          <h2 id="@(panel.Key)-heading">@if (place == 0 && !panel.Heading.Contains(Model.Name, StringComparison.Ordinal))
-            {<span class="analytics__name">@Model.Name<span class="visually-hidden">: </span></span>}@panel.Heading</h2>
-          <p class="analytics__caption" data-caption aria-live="off">@panel.Caption@foreach (var line in panel.Legend)
-            {<span class="analytics__line analytics__line--@line.Style">@line.Text</span>}</p>
+          <item-image class="analytics__picture" image-key="@picture" alt="" size="256" priority="@(panel == Model.Panels[0])" />
+          <h2 id="@(panel.Key)-heading"><strong class="numeric" data-direction="@panel.Direction">@panel.Finding</strong> <span data-caption aria-live="off">@panel.Words</span></h2>
           @if (panel.Choices.Count > 0)
           {
-            <div class="analytics__choices">@foreach (var choices in panel.Choices)
-              {<vc:choice-control label="@Text["Choices"].Value" items="@choices" />}</div>
+            <vc:choice-control label="@Text["Choices"].Value" items="@panel.Choices" />
           }
           @if (panel.Partners.Count > 1)
           {
@@ -45,35 +36,20 @@
             </nav>
           }
         </div>
-        <div class="analytics__chart">@panel.Chart@if (panel.Pieces is { } pieces)
+        <div class="analytics__chart">
+          @if (panel.Legend.Count > 0)
           {
-            <div class="analytics__trade">
-              @if (place > 0)
-              {<div class="analytics__one"><item-image class="item-image--sharp" image-key="@pieces.OneImageKey" alt="" size="256" /></div>}
-              <a class="analytics__pieces" href="@pieces.Url" data-count="@(pieces.Count <= 12 ? "few" : pieces.Count <= 40 ? "some" : "many")">@for (var piece = 0; piece < pieces.Count; piece++)
-                {<item-image image-key="@pieces.ImageKey" alt="" size="64" />}</a>
-            </div>
-          }</div>
-        <p class="analytics__source"><span>@Model.Name@(Model.Version is null ? null : ", " + Model.Version)<span class="analytics__game"> · @item.Game.Name</span></span><span>@Model.Address</span></p>
-      </section>
-      if (place == 0 && Model.Range is not null)
-      {
-        <section class="analytics__between" aria-label="@Text["RangeLabel"]">
-          <p><span><b>@Model.LowestText</b> @Model.LowestDay</span><span>@Model.RangeText</span><span>@Model.HighestDay <b>@Model.HighestText</b></span></p>
-          @Model.Range
-        </section>
-      }
-    }
-    @if (Model.Neighbours.Count > 0)
-    {
-      <section class="analytics__panel analytics__panel--wide" aria-labelledby="same-price-heading">
-        <h2 id="same-price-heading">@Text["SamePrice"]</h2>
-        <ul class="analytics__neighbours">
-          @foreach (var neighbour in Model.Neighbours)
-          {
-            <li><a href="@neighbour.Url"><item-image image-key="@neighbour.ImageKey" alt="" size="128" /><b>@neighbour.Name</b><span class="numeric">@neighbour.PriceText</span></a></li>
+            <p class="analytics__legend">@foreach (var line in panel.Legend)
+              {<span class="analytics__line analytics__line--@line.Style">@line.Text</span>}</p>
           }
-        </ul>
+          @panel.Chart
+          @if (panel.Pieces is { } pieces)
+          {
+            <a class="analytics__pieces" href="@pieces.Url" data-count="@(pieces.Count <= 12 ? "few" : pieces.Count <= 40 ? "some" : "many")">@for (var piece = 0; piece < pieces.Count; piece++)
+              {<item-image image-key="@pieces.ImageKey" alt="" size="64" />}</a>
+          }
+        </div>
+        <p class="analytics__source"><span>@Model.Name@(Model.Version is null ? null : ", " + Model.Version)<span class="analytics__game"> · @item.Game.Name</span></span><span>@Model.Address</span></p>
       </section>
     }
     <p class="analytics__note">@Model.Note</p>

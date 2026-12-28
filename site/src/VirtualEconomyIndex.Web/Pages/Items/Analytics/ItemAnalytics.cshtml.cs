@@ -30,9 +30,6 @@ public sealed class ItemAnalyticsModel(
     IOptions<ItemAnalyticsOptions> options,
     TimeProvider timeProvider) : PublicPageModel
 {
-    /// <summary>The parameter that chooses lines or candles.</summary>
-    public const string KindParameter = "kind";
-
     public ItemAnalytics Analytics { get; private set; } = null!;
 
     public async Task<IActionResult> OnGetAsync(
@@ -41,11 +38,10 @@ public sealed class ItemAnalyticsModel(
         string? variantSlug,
         string? range,
         CancellationToken cancellationToken,
-        [FromQuery(Name = KindParameter)] string? kind = null,
         [FromQuery(Name = ItemPageContextFactory.CompareParameter)] string? compare = null,
         [FromQuery(Name = ItemPageContextFactory.VariantParameter)] string? variant = null)
     {
-        if (!ItemPageContextFactory.TryParseItemRange(range, out var chartRange) || kind is not (null or "candles"))
+        if (!ItemPageContextFactory.TryParseItemRange(range, out var chartRange))
         {
             return NotFound();
         }
@@ -93,7 +89,7 @@ public sealed class ItemAnalyticsModel(
             ChartRange.NinetyDays => 90,
             _ => null,
         };
-        Analytics = builder.Build(context, series, new AnalyticsChoice(days, kind is not null), partners, line);
+        Analytics = builder.Build(context, series, days, partners, line);
         if (Analytics.Panels.Count == 0)
         {
             return NotFound();
@@ -101,7 +97,7 @@ public sealed class ItemAnalyticsModel(
 
         var item = context.Item;
         Metadata.Title = text["Title", Analytics.Name, item.Game.ShortName].Value;
-        Metadata.Description = text["Description", Analytics.Name, Analytics.Panels[0].Heading].Value;
+        Metadata.Description = text["Description", Analytics.Name, Analytics.Panels[0].Sentence].Value;
         Metadata.CanonicalPath = ItemPageBodyBuilder.AnalyticsPath(context).Split('?')[0];
         Metadata.IndexState = IndexState.NoIndex;
         Metadata.CacheTags.Add(CacheTags.Item(item.Item.Identifier));

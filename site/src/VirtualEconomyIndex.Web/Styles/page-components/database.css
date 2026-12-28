@@ -15,7 +15,7 @@
 }
 
 .database__head .search-suggestions {
-  background: color-mix(in oklab, var(--game) 80%, #000);
+  background: var(--color-raised);
 }
 
 .database__body {

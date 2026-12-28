@@ -19,7 +19,7 @@
 }
 
 .markets__cheapest rect {
-  fill: var(--game, var(--color-ink));
+  fill: var(--color-ink);
 }
 
 .markets__cheapest strong {

@@ -340,16 +340,16 @@
   font: inherit;
 }
 
-/* The price since the purchase; the item stands on it. */
+/* The price since the purchase. */
 .tool-graph {
-  position: relative;
-  height: 8.5rem;
+  --stage-graph-scaled-height: 14rem;
+
   margin-block-start: calc(var(--spacing) * 3);
 }
 
 .tool-graph .stage-graph {
-  inset: 0;
-  height: auto;
+  position: relative;
+  inset: auto;
 }
 
 .tool-graph .stage-graph::after {

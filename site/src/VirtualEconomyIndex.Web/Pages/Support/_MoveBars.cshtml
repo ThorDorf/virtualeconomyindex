@@ -1,0 +1,28 @@
+@* What went up or down, as bars: the longest is the largest move of the list. *@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Games.Hub.GameHubItem>
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Components.Formatting
+@inject IDisplayFormatter Format
+@functions {
+  /// <summary>The rest of the row is for the percent and the price.</summary>
+  private const decimal LongestBar = 46m;
+  private const decimal ShortestBar = 1.5m;
+}
+@{
+  var largest = Model.Count == 0 ? 1m : Math.Max(0.1m, Model.Max(item => Math.Abs(item.ChangePercent ?? 0m)));
+}
+<require-style name="move-bars" />
+<ul class="move-bars">
+  @foreach (var item in Model)
+  {
+    var change = item.ChangePercent ?? 0m;
+    var width = Math.Max(ShortestBar, Math.Abs(change) / largest * LongestBar).ToString("0.#", CultureInfo.InvariantCulture) + "%";
+    <li>
+      <a href="@item.Path">
+        <span class="move-bars__picture">@if (item.ImageKey is null){<b aria-hidden="true">@item.Name[..1]</b>}else{<item-image image-key="@item.ImageKey" alt="" size="128" />}</span>
+        <span class="move-bars__name"><b>@item.Name</b>@if (item.Detail is not null){<small> @item.Detail</small>}</span>
+        <span class="move-bars__move" data-direction="@(change < 0m ? "loss" : "gain")"><svg width="@width" height="18" aria-hidden="true"><rect width="100%" height="100%" rx="3" /></svg><strong class="numeric">@Format.FormatChangePercent(change)</strong><small class="numeric">@item.PriceText</small></span>
+      </a>
+    </li>
+  }
+</ul>

@@ -20,7 +20,8 @@
 
 .item-shelf a {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto;
+  align-content: start;
   height: 100%;
   color: var(--color-ink);
   font-size: var(--text-data);
@@ -39,7 +40,7 @@
   margin-block-end: calc(var(--spacing) * 2);
   overflow: hidden;
   border-radius: var(--radius-large);
-  background: color-mix(in oklab, var(--game, var(--color-ink)) var(--game-tile-share), var(--game-base));
+  background: var(--color-picture);
 }
 
 .item-shelf__picture .item-image {

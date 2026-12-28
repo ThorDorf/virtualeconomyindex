@@ -1,5 +1,5 @@
 /*
-  Story: an article told in pictures. Flat grounds from edge to edge of the window, one thing on each: its real picture, a line
+  Story: an article told in pictures. Grounds from edge to edge of the window, one thing on each: its real picture, a line
   of words and a large number. The text between them stays in reading width.
 */
 
@@ -29,22 +29,6 @@
   padding-block-start: 0;
 }
 
-/* The colours of "Higher or lower": bright in both themes, with dark words. */
-.article-layout {
-  --story-lightness: 0.85;
-  --story-ink: #17171a;
-}
-
-[data-theme="dark"] .article-layout {
-  --story-lightness: 0.74;
-}
-
-@media (prefers-color-scheme: dark) {
-  [data-theme="system"] .article-layout {
-    --story-lightness: 0.74;
-  }
-}
-
 /* The grounds reach both edges; the body clips what is too much. */
 .article-layout > .prose > :is(.story-panels, .case-wall, .story-board) {
   width: 100vw;
@@ -64,6 +48,7 @@
 
 .story-panels {
   display: grid;
+  gap: 2px;
   grid-auto-rows: minmax(14rem, calc((100svh - 11.5rem - var(--foot-inset, 0px)) / 2));
 }
 
@@ -73,8 +58,8 @@
   grid-auto-rows: auto;
   justify-items: center;
   padding: calc(var(--spacing) * 5) var(--spacing-page, 1rem) calc(var(--spacing) * 5);
-  background: oklch(var(--story-lightness) 0.105 var(--tint-hue));
-  color: var(--story-ink);
+  background: radial-gradient(circle at 50% 45%, var(--color-picture-light), var(--color-picture) 75%);
+  color: var(--color-ink);
   text-align: center;
   text-decoration: none;
 }
@@ -231,8 +216,8 @@
 
 .case-wall__row {
   padding: calc(var(--spacing) * 5) var(--spacing-page, 1rem);
-  background: oklch(var(--story-lightness) 0.105 var(--tint-hue));
-  color: var(--story-ink);
+  background: radial-gradient(circle at 50% 45%, var(--color-picture-light), var(--color-picture) 75%);
+  color: var(--color-ink);
 }
 
 .prose .case-wall__caption {
@@ -315,8 +300,8 @@
   flex-direction: column;
   align-items: center;
   padding: calc(var(--spacing) * 4) calc(var(--spacing) * 2);
-  background: oklch(var(--story-lightness) 0.105 var(--tint-hue));
-  color: var(--story-ink);
+  background: radial-gradient(circle at 50% 45%, var(--color-picture-light), var(--color-picture) 75%);
+  color: var(--color-ink);
   text-align: center;
   text-decoration: none;
 }

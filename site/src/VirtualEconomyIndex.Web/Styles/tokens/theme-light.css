@@ -1,33 +1,29 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --game-base: #ffffff;
-  --game-canvas-share: 7%;
-  --game-surface-share: 13%;
-  --game-tile-share: 17%;
-  --game-border-share: 22%;
-
   --color-canvas: #ffffff;
-  --color-surface: #f5f7f8;
-  --color-raised: #eceff1;
-  --color-overlay: #e5e5ea;
+  --color-surface: #f3f4f6;
+  --color-raised: #e9ebef;
+  --color-overlay: #e1e4e9;
+  --color-picture: #e9ebef;
+  --color-picture-light: #f3f4f6;
 
-  --color-ink: #15181c;
+  --color-ink: #0c0e12;
   --color-ink-secondary: #3c4248;
   --color-ink-muted: #5d646b;
   --color-ink-disabled: #a1a1a6;
   --color-border: #e0e4e7;
   --color-border-strong: #7c7c80;
-  --color-accent: #0062c4;
-  --color-accent-hover: #004a94;
+  --color-accent: #1546ff;
+  --color-accent-hover: #0c30bd;
   --color-on-accent: #ffffff;
-  --color-action: #15181c;
-  --color-action-hover: #424245;
+  --color-action: #1546ff;
+  --color-action-hover: #0c30bd;
   --color-on-action: #ffffff;
-  --color-gain: #0f7033;
+  --color-gain: #007a3d;
   --color-loss: #c8102e;
   --color-warning: #8a5300;
-  --color-focus: #0062c4;
+  --color-focus: #1546ff;
   --color-on-loss: #ffffff;
 
   --color-gain-tint: #e6f4ea;

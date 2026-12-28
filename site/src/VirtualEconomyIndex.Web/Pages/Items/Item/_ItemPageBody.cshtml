@@ -12,7 +12,6 @@
   /// <summary>Above this many characters the name is set one size smaller.</summary>
   private const int LongNameLength = 28;
 
-  private string Day(DateOnly date) => Format.FormatAxisDate(new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
 }
 @{
   var item = Model.Context.Item;
@@ -52,7 +51,7 @@
 }
 <require-style name="item-front" />
 <div class="item-page" data-item-tint="@Model.Tint">
-<div class="item-front@(Model.HasPicture || Model.Card is not null || Model.Colour is not null ? null : " item-front--without-picture")@(Model.LongNumberClass is null ? null : " item-front--long-number")" id="chart" data-stage data-ground="game">
+<div class="item-front@(Model.HasPicture || Model.Card is not null || Model.Colour is not null ? null : " item-front--without-picture")@(Model.LongNumberClass is null ? null : " item-front--long-number")" id="chart" data-stage>
   <vc:breadcrumb trail="@trail" />
   @if (Model.Card is not null)
   {
@@ -113,8 +112,7 @@
   {
     <div class="item-front__ranges"><vc:choice-control label="@Text["RangeLabel"].Value" items="@Model.Ranges" /></div>
   }
-  <div class="item-front__graph"><vc:stage-graph points="@(Model.LastDay is null ? Model.History : null)" hours="@Model.LastDay?.Hours" format="@Model.HistoryFormat" extreme-text="@(price => Format.FormatCompactPrice(price))" />@if (Model.LastDay is null && VirtualEconomyIndex.Web.Components.Stage.PeriodChange.IsLine(Model.History))
-    {<p class="item-front__dates" aria-hidden="true"><span>@Day(Model.History[0].Date)</span><span>@Day(Model.History[^1].Date)</span></p>}</div>
+  <div class="item-front__graph"><vc:stage-graph points="@(Model.LastDay is null ? Model.History : null)" hours="@Model.LastDay?.Hours" format="@Model.HistoryFormat" extreme-text="@(price => Format.FormatCompactPrice(price))" /></div>
   <div class="item-front__action">
     @if (Model.EbayLink is not null)
     {

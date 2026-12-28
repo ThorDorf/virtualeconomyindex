@@ -40,7 +40,7 @@ const enhance = (panel) => {
     plot.querySelector("[data-plot-reading]").innerHTML =
       `<line class="plot__rule" x1="${left}%" x2="${left}%" y1="0" y2="100%"/>` +
       lines.map((line, place) => `<circle class="plot__point${place ? " plot__point--other" : ""}" cx="${left}%" cy="${top(line[index])}%" r="5"/>`).join("");
-    const names = [...new DOMParser().parseFromString(usual, "text/html").querySelectorAll(".analytics__line")].map((name) => name.textContent.replace(/ [+−]?[\d.,]+%$/, ""));
+    const names = [...panel.querySelectorAll(".analytics__line")].map((name) => name.textContent.replace(/ [+−]?[\d.,]+%$/, ""));
     const own = lines[0];
     caption.textContent =
       day(firstDay, index) + ": " +
@@ -73,10 +73,10 @@ const enhance = (panel) => {
 
 root.querySelectorAll(".analytics__panel").forEach(enhance);
 
-// Other days, candles or another item: only the chart changes, and the address with it.
+// Other days or another item: only the chart changes, and the address with it.
 let asked = 0;
 root.addEventListener("click", async (event) => {
-  const link = event.target.closest(".analytics__choices a, .analytics__partners a");
+  const link = event.target.closest(".choice-control a, .analytics__partners a");
   if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();
   const own = ++asked;

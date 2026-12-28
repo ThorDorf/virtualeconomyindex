@@ -6,9 +6,7 @@ using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Catalogue;
 using VirtualEconomyIndex.Domain.Site;
 using VirtualEconomyIndex.Web.Components.Navigation;
-using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Games.Hub;
-using VirtualEconomyIndex.Web.Pages.Games.Markets;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 using VirtualEconomyIndex.Web.Pages.Support;
 using VirtualEconomyIndex.Web.Seo;
@@ -19,8 +17,8 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.Organization;
 namespace VirtualEconomyIndex.Web.Pages.Home.Shell;
 
 /// <summary>
-/// The home page <c>/</c> (design document section 11.2): the visitor chooses a game. Every game is a tile of its own
-/// colour with what a set of its gear costs; below them stand famous items, the moves of the week and ways to make money. Sections of other features are hosted through
+/// The home page <c>/</c> (design document section 11.2): the visitor chooses a game. Every game is a tile
+/// with what its set of gear did in 7, 30 or 90 days; below them stand the moves of the week. Sections of other features are hosted through
 /// <see cref="IPageSectionLoader{TContext}"/>. A game is listed only while its hub answers, that is while a
 /// <see cref="NavigationArea.HeaderGameMenu"/> entry links to it (owner report 2026-12-20: the link to <c>/cs2/</c> answered
 /// 404 before the game hub was built); the sections still receive every released game.
@@ -33,7 +31,6 @@ public sealed class HomeModel(
     IPageSectionLoader<HomePageContext> sectionLoader,
     IPagePatternBuilder pagePatternBuilder,
     IOrganizationNodeBuilder organizationNodeBuilder,
-    IDisplayFormatter formatter,
     IStringLocalizer<HomeModel> text,
     IOptions<HigherOrLowerOptions> gameOptions) : PublicPageModel
 {
@@ -52,17 +49,8 @@ public sealed class HomeModel(
     /// <summary>The games to choose from, in the order of the game list.</summary>
     public IReadOnlyList<HomeGame> Games { get; private set; } = [];
 
-    /// <summary>What the site has, such as "16 games, 115,620 items"; null before the first items.</summary>
-    public string? CountsText { get; private set; }
-
-    /// <summary>The items every player knows.</summary>
-    public IReadOnlyList<GameHubItem> Famous { get; private set; } = [];
-
     /// <summary>The largest move of each game this week, or null without any.</summary>
     public GameHubMoves? Moves { get; private set; }
-
-    /// <summary>What a player can gain with today.</summary>
-    public IReadOnlyList<MoneyList> Money { get; private set; } = [];
 
     public IReadOnlyList<RenderedPageSection> Sections { get; private set; } = [];
 
@@ -77,12 +65,7 @@ public sealed class HomeModel(
         var context = new HomePageContext((await gameListQuery.GetAsync(cancellationToken)).Games);
         var games = await SelectGamesWithHubAsync(context.Games, cancellationToken);
         Games = await stageBuilder.BuildGamesAsync(games, cancellationToken);
-        CountsText = games.Count > 1
-            ? text["Counts", games.Count, formatter.FormatCount(games.Sum(game => (long)game.ItemCount), CountContext.Table)].Value
-            : null;
-        Famous = await stageBuilder.BuildFamousAsync(Games, cancellationToken);
         Moves = await stageBuilder.BuildMovesAsync(Games, cancellationToken);
-        Money = await stageBuilder.BuildMoneyAsync(Games, cancellationToken);
         Sections = await sectionLoader.LoadAsync(context, cancellationToken);
 
         this.SetPageType(WebPageTypes.Home);

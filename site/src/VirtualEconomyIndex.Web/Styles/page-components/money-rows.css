@@ -32,7 +32,7 @@
   height: 56px;
   overflow: hidden;
   border-radius: var(--radius-large);
-  background: color-mix(in oklab, var(--game, var(--color-ink)) var(--game-tile-share), var(--game-base));
+  background: var(--color-picture);
 }
 
 .money-rows__picture .item-image {

@@ -14,30 +14,6 @@ public sealed class ItemAnalyticsOptions
     /// <summary>Days on which our prices of whole games stood still. A price that only repeats that of the day before is not drawn as a price of such a day.</summary>
     public IReadOnlyList<DateOnly> UnreadDays { get; set; } = [];
 
-    /// <summary>Below this change in percent the price hardly moved.</summary>
-    [Range(0.1, 10)]
-    public double StillPercent { get; set; } = 1;
-
-    /// <summary>Below this distance between its lowest and highest price in percent an item has no story of falls and records.</summary>
-    [Range(1, 50)]
-    public double SmallestStoryPercent { get; set; } = 6;
-
-    [Range(7, 365)]
-    public int RecordFewestDays { get; set; } = 45;
-
-    [Range(2, 52)]
-    public int FewestWeeksInARow { get; set; } = 5;
-
-    [Range(1, 100)]
-    public double JumpPercent { get; set; } = 12;
-
-    [Range(1, 100)]
-    public double RoundTripPercent { get; set; } = 18;
-
-    /// <summary>With fewer days there is no chart of the months, the weeks or the prices it stood at.</summary>
-    [Range(7, 365)]
-    public int FewestDaysForPatterns { get; set; } = 45;
-
     [Range(30, 365)]
     public int FewestDaysForWeekdays { get; set; } = 150;
 

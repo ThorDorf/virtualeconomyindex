@@ -1,9 +1,5 @@
 {
   "HomeShell": {
-    "TilePicturePositions": { "rust": 4, "tf2": 2, "rs3": 2, "gw2": 4, "poe": 3, "poe2": 3, "warframe": 1, "ffxiv": 2, "eve": 1, "hypixel-skyblock": 3, "yu-gi-oh": 1, "albion": 2 },
-    "FamousItems": [
-      "cs2/awp-dragon-lore", "osrs/twisted-bow", "pokemon/charizard-004-102-base-set", "poe/mirror-of-kalandra", "yu-gi-oh/dark-magician-lob-005", "rust/big-grin", "tf2/earbuds", "gw2/eternity"
-    ],
-    "MoneyGames": ["cs2", "osrs"]
+    "TilePicturePositions": { "rust": 4, "tf2": 2, "rs3": 2, "gw2": 4, "poe": 3, "poe2": 3, "warframe": 1, "ffxiv": 2, "eve": 1, "hypixel-skyblock": 3, "yu-gi-oh": 1, "albion": 2 }
   }
 }

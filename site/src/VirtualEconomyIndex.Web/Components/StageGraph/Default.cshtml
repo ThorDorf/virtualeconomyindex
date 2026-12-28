@@ -1,6 +1,12 @@
 @model VirtualEconomyIndex.Web.Components.StageGraph.StageGraphViewModel
 <require-script name="stage-graph" />
-<div class="stage-graph" aria-hidden="true" data-enhance="stage-graph" data-first-day="@Model.FirstDay" data-values="@Model.Values" data-prefix="@Model.Prefix" data-suffix="@Model.Suffix" data-decimals="@Model.Decimals" data-copper="@Model.IsCopper" data-by-hour="@Model.IsByHour">
+<div class="stage-graph stage-graph--@Model.Direction@(Model.PriceSteps.Count > 0 ? " stage-graph--scaled" : null)" aria-hidden="true" data-enhance="stage-graph" data-first-day="@Model.FirstDay" data-values="@Model.Values" data-prefix="@Model.Format.Prefix" data-suffix="@Model.Format.Suffix" data-decimals="@Model.Format.Decimals" data-copper="@Model.Format.IsCopper" data-by-hour="@Model.IsByHour">
+  @if (Model.PriceSteps.Count > 0)
+  {
+    <svg class="stage-graph__scale" focusable="false">@foreach (var step in Model.PriceSteps)
+      {<g><line x1="0" x2="100%" y1="@step.Top" y2="@step.Top" /><text class="stage-graph__price" x="100%" y="@step.Top">@step.Text</text></g>}@foreach (var date in Model.Dates)
+      {<g><text class="stage-graph__date" x="@date.Left" y="100%" text-anchor="@date.Side">@date.Text</text></g>}</svg>
+  }
   <svg class="stage-graph__plot" viewBox="@Model.ViewBox" preserveAspectRatio="none" focusable="false"><polygon class="stage-graph__ground" points="@Model.GroundPoints" /><line class="stage-graph__start" x1="0" x2="100%" y1="@Model.StartTop" y2="@Model.StartTop" /><polyline class="stage-graph__line" points="@Model.LinePoints" /></svg>
   <svg class="stage-graph__marker" focusable="false"><line class="stage-graph__rule" x1="100%" x2="100%" y1="@Model.DotTop" y2="100%" /><circle class="stage-graph__dot" cx="100%" cy="@Model.DotTop" r="7" /></svg>
   @if (Model.Marks.Count > 0)

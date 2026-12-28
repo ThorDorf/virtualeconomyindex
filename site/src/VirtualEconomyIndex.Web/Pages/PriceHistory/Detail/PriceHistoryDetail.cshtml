@@ -18,7 +18,7 @@
     string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
     string Left(int week) => Number(100d * (week - Model.FirstWeek) / Math.Max(1, last - Model.FirstWeek)) + "%";
 }
-<div class="price-history" data-enhance="price-history" data-colour-ink="dark" data-item-tint="@ItemTintColour.AttributeValue(Model.Tint)"
+<div class="price-history" data-enhance="price-history" data-item-tint="@ItemTintColour.AttributeValue(Model.Tint)"
      data-first-week="@start" data-coins="@PriceHistoryDetailModel.ValuesOf(Model.Series)" data-bonds="@(Model.CanBeInBonds ? PriceHistoryDetailModel.ValuesOf(Model.Bonds) : null)"
      data-has-price="@(item is null ? "false" : "true")" data-text-coins="@text["Coins", "{0}"].Value" data-text-bonds="@text["Bonds", "{0}"].Value" data-text-per-bond="@text["PerBond", "{0}"].Value">
     <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />

@@ -14,7 +14,7 @@
           <ul class="games-menu__all">
             @foreach (var game in Model.Header.Games)
             {
-                <li><a href="@game.Path" data-game-colour="@game.Slug" aria-current="@(game == Model.Header.CurrentGame ? "true" : null)"><partial name="/Components/GamesMenu/_GameIcon.cshtml" model="game" /><span>@game.Name</span></a></li>
+                <li><a href="@game.Path" aria-current="@(game == Model.Header.CurrentGame ? "true" : null)"><partial name="/Components/GamesMenu/_GameIcon.cshtml" model="game" /><span>@game.Name</span></a></li>
             }
           </ul>
         </nav>

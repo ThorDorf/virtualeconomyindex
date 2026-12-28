@@ -23,7 +23,7 @@
   padding: 0 calc(var(--spacing) * 3.5);
   color: var(--color-ink-secondary);
   font-size: var(--text-data);
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
 }
@@ -36,16 +36,16 @@ button.choice-control__link {
 }
 
 .choice-control__link:is([aria-current], [aria-pressed="true"]) {
-  color: var(--color-canvas);
+  color: var(--color-on-action);
 }
 
 .choice-control__link:is([aria-current], [aria-pressed="true"])::before {
   content: "";
   position: absolute;
-  inset: 5px 0;
+  inset: 3px 0;
   z-index: -1;
   border-radius: var(--radius-full);
-  background: var(--color-ink);
+  background: var(--color-action);
 }
 
 /* A row that does not fit starts scrolled to the current choice; browsers without this start at the left. */

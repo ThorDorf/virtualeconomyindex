@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Indexes;
 using VirtualEconomyIndex.Domain.Site;
@@ -53,6 +54,25 @@ public sealed class GearSetReader(IIndexListQuery indexListQuery, IndexTexts ind
             indexTexts.LevelText(level, index.CurrentValue!.Value),
             index.Change7DaysPercent,
             line.IsEmpty ? null : line.PolylinePoints,
-            level.AmountPerPoint is not null);
+            level.AmountPerPoint is not null)
+        {
+            Moves = [.. GearSet.Spans.Select(span => Move(days, span)).OfType<GearSetSpan>()],
+        };
+    }
+
+    private static GearSetSpan? Move(IReadOnlyList<ChartPoint> days, int span)
+    {
+        const double Edge = 3;
+        const double SpanIsShortBelow = 0.8;
+        var part = days.TakeLast(span + 1).Select(point => (double)point.Value).ToList();
+        if (part.Count < 3 || part[0] <= 0)
+        {
+            return null;
+        }
+
+        double low = part.Min(), high = part.Max();
+        string Height(double value) => (high > low ? Edge + (high - value) / (high - low) * (GearSet.LineHeight - 2 * Edge) : GearSet.LineHeight / 2.0).ToString("0.#", CultureInfo.InvariantCulture);
+        var line = string.Join(' ', part.Select((value, index) => ((double)index / (part.Count - 1) * GearSet.LineWidth).ToString("0.#", CultureInfo.InvariantCulture) + "," + Height(value)));
+        return new GearSetSpan(part.Count - 1, part.Count - 1 < span * SpanIsShortBelow, (decimal)((part[^1] / part[0] - 1) * 100), line, Height(part[0]));
     }
 }

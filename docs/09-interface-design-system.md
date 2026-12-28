@@ -60,7 +60,9 @@ Per-page share cards are in section 4.11.
 
 ### 2.2 Colour
 
-Values follow the visitor's device (`data-theme="system"`, TECH-5) unless the visitor chose a theme; the dark values sit on `:root`, the light values under `[data-theme="light"]` and, inside `@media (prefers-color-scheme: light)`, under `[data-theme="system"]` (section 9.5). Contrast ratios were calculated with the relative-luminance formula of the Web Content Accessibility Guidelines; the four numbers are against canvas / surface / raised / overlay of the same theme.
+Since 28 December 2026 the owner's choice "Night" is the look of every page: without a choice of the visitor the page is dark (`data-theme="dark"`), pictures stand on the lighter ground `--color-picture`, no game has a colour of its own, and a change or a graph is green when it went up and red when it went down. Graphs have a price scale, few dates, the highest and the lowest named, and a dotted line at the first price; lists of what moved are bars (`_MoveBars.cshtml`). Where the tables below differ, `Styles/tokens/tokens.css` and `theme-light.css` hold the current values.
+
+A visitor can choose light, or to follow the device (`data-theme="system"`); the dark values sit on `:root`, the light values under `[data-theme="light"]` and, inside `@media (prefers-color-scheme: light)`, under `[data-theme="system"]` (section 9.5). Contrast ratios were calculated with the relative-luminance formula of the Web Content Accessibility Guidelines; the four numbers are against canvas / surface / raised / overlay of the same theme.
 
 Background layers:
 
@@ -821,9 +823,9 @@ Create a new component (view component, CSS file, style guide example, in one ta
 
 ### 9.5 Theming
 
-- `<html data-theme="dark|light|system">`; the server renders `system` (TECH-5). Dark values are on `:root`. Light values apply to `[data-theme="light"]` and, inside `@media (prefers-color-scheme: light)`, to `[data-theme="system"]`. `theme-light.css` writes the light declarations once as a mixin-free block repeated under both selectors by the build target (the token file is the single source; the repeat is generated).
+- `<html data-theme="dark|light|system">`; the server renders `dark` (Night, section on colours). Dark values are on `:root`. Light values apply to `[data-theme="light"]` and, inside `@media (prefers-color-scheme: light)`, to `[data-theme="system"]`. `theme-light.css` writes the light declarations once as a mixin-free block repeated under both selectors by the build target (the token file is the single source; the repeat is generated).
 - `color-scheme: dark` on `:root`, `light` under the light selectors (including `system` on a light device), so native controls and scrollbars match.
-- Cookie `theme` (values `dark`, `light`, `system`; one year; `SameSite=Lax`; not `HttpOnly`). No cookie means the device setting (TECH-5). The cookie is a preference cookie set only by the visitor's action.
+- Cookie `theme` (values `dark`, `light`, `system`; one year; `SameSite=Lax`; not `HttpOnly`). No cookie means dark. The cookie is a preference cookie set only by the visitor's action.
 - No flash: the server always renders `data-theme="system"`, because HTML is cached by the in-process output cache and is identical for every visitor (HOST-2). The first element in `<head>` is an inline script of under 400 bytes that reads the `theme` and `change-palette` cookies and sets both attributes before first paint. It is the only inline script and the only render-blocking script.
 - Without JavaScript the visitor sees the theme of their device. The cache never varies on the `theme` cookie (HOST-2).
 - Images and charts take colours from tokens; the share card is always dark.

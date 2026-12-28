@@ -17,10 +17,10 @@ else
   <div class="overview-parts">
     @foreach (var game in Model.Games)
     {
-      <section class="page-part" data-game-colour="@game.Slug" aria-labelledby="@game.SectionIdentifier">
+      <section class="page-part" aria-labelledby="@game.SectionIdentifier">
         <h2 id="@game.SectionIdentifier">@game.Name</h2>
         <p>@game.WindowText</p>
-        <partial name="~/Pages/Support/_ItemShelf.cshtml" model="game.Items" />
+        <div class="move-columns"><partial name="~/Pages/Support/_MoveBars.cshtml" model="@(game.Items.OrderByDescending(item => item.ChangePercent).ToList())" /></div>
         @if (game.Links.Count > 0)
         {
           <div class="overview-links">
@@ -36,5 +36,4 @@ else
   <p class="hub-source">@Model.Text["RulesText"] <a href="@Model.MethodologyPath">@Model.Text["RulesLink"]</a></p>
   <vc:newsletter-link />
   <partial name="_AdvertisingSlot" model="AdvertisingSlotName.AfterContent" />
-  <vc:other-games />
 }

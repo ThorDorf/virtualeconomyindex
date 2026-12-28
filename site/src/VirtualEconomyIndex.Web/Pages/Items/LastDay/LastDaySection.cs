@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Extensions.Options;
 using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.ChartRendering;
@@ -20,10 +19,6 @@ public sealed class LastDaySection(
     TimeProvider timeProvider) : IPageSection<ItemPageContext>
 {
     private const int HoursShown = 24;
-    private const int HoursBetweenTimes = 6;
-
-    /// <summary>A time this close to an edge would be cut off on a phone.</summary>
-    private const int HoursWithoutTime = 2;
 
     /// <summary>Right below the first screen: whoever looks up a price of today asks next where it is going.</summary>
     public int Order => 305;
@@ -52,10 +47,6 @@ public sealed class LastDaySection(
             return null;
         }
 
-        var times = points.Select((point, index) => (point.PeriodStartUtc, Index: index))
-            .Where(hour => hour.PeriodStartUtc.Hour % HoursBetweenTimes == 0 && hour.Index >= HoursWithoutTime && hour.Index < HoursShown - 1 - HoursWithoutTime)
-            .ToList();
-
         // The page says one price: the graph ends in the one at the top.
         var prices = points.Select(point => point.Close).ToList();
         prices[^1] = price;
@@ -64,7 +55,6 @@ public sealed class LastDaySection(
             new HourlyPrices(points[0].PeriodStartUtc, prices),
             (price - prices[0]) / prices[0] * 100m,
             traded > 0 ? formatter.FormatCount(traded.Value, CountContext.Tile) : null,
-            [.. times.Select(hour => new LastDayTime(hour.PeriodStartUtc.ToString("HH:mm", CultureInfo.InvariantCulture) + (hour == times[^1] ? " UTC" : string.Empty), (hour.Index * 100m / (HoursShown - 1)).ToString("0.##", CultureInfo.InvariantCulture) + "%"))],
             ItemTintColour.AttributeValue(pictureColour.GetHueStep(item.Item.ImageSourceUrl, item.Game.Slug)),
             formatter.PageNumberFormat);
     }

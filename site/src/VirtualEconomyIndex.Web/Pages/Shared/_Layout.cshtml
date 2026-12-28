@@ -2,10 +2,9 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<Shared> SharedText
 @{
     var hasRail = IsSectionDefined("Rail");
-    var gameSlug = ViewData[VirtualEconomyIndex.Web.Components.Layout.LayoutViewDataKeys.CurrentGameSlug] is string { Length: > 0 } slug ? slug : null;
 }
 <!DOCTYPE html>
-<html lang="en" data-theme="system">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="utf-8">
     <theme-head-script />
@@ -19,7 +18,7 @@
     <seo-head />
     @await RenderSectionAsync("Head", required: false)
 </head>
-<body data-game-colour="@gameSlug">
+<body>
     <a class="skip-link" href="#main">@SharedText["SkipToMainContent"]</a>
     <partial name="_Header" />
     <partial name="_AdvertisingSlot" model="AdvertisingSlotName.Leaderboard" /><div class="@(hasRail ? "page page--with-rail" : "page")">
