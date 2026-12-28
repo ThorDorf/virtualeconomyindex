@@ -16,29 +16,29 @@
   --spacing: 0.25rem;
 
   /* Background layers */
-  --color-canvas: #0e1013;
-  --color-surface: #1c2026;
-  --color-raised: #272c34;
-  --color-overlay: #333943;
+  --color-canvas: #07080a;
+  --color-surface: #15171c;
+  --color-raised: #1f2229;
+  --color-overlay: #2c313a;
   /* Under pictures: light enough for black weapons, dark enough for white pets. */
   --color-picture: #3c4552;
   --color-picture-light: #586374;
 
   /* Foreground */
-  --color-ink: #ffffff;
+  --color-ink: #f5f6f8;
   --color-ink-secondary: #c3cad4;
-  --color-ink-muted: #a3abb7;
+  --color-ink-muted: #9ba3af;
   --color-ink-disabled: #5c5c60;
-  --color-border: #2f353f;
+  --color-border: #262a32;
   --color-border-strong: #7c7c80;
   --color-accent: #6cb4ff;
   --color-accent-hover: #9accff;
   --color-on-accent: #000000;
   --color-action: #ffffff;
   --color-action-hover: #d8dce2;
-  --color-on-action: #0e1013;
-  --color-gain: #2fe07a;
-  --color-loss: #ff6670;
+  --color-on-action: #0a0b0d;
+  --color-gain: #32d880;
+  --color-loss: #ff626d;
   --color-neutral: var(--color-ink-muted);
   --color-warning: #ffb340;
   --color-information: var(--color-accent);
@@ -82,32 +82,32 @@
   --text-lead--letter-spacing: 0;
   --text-heading-4: 1rem;
   --text-heading-4--line-height: 1.375rem;
-  --text-heading-4--font-weight: 650;
-  --text-heading-4--letter-spacing: 0;
-  --text-heading-3: 1.125rem;
-  --text-heading-3--line-height: 1.5rem;
-  --text-heading-3--font-weight: 700;
-  --text-heading-3--letter-spacing: 0;
-  --text-heading-2: 1.5rem;
-  --text-heading-2--line-height: 1.875rem;
-  --text-heading-2--font-weight: 750;
-  --text-heading-2--letter-spacing: 0;
-  --text-heading-1: 2.25rem;
-  --text-heading-1--line-height: 2.625rem;
-  --text-heading-1--font-weight: 750;
-  --text-heading-1--letter-spacing: 0;
-  --text-display: 2.75rem;
-  --text-display--line-height: 3.125rem;
-  --text-display--font-weight: 750;
-  --text-display--letter-spacing: 0;
+  --text-heading-4--font-weight: 600;
+  --text-heading-4--letter-spacing: -0.01em;
+  --text-heading-3: 1.3125rem;
+  --text-heading-3--line-height: 1.625rem;
+  --text-heading-3--font-weight: 650;
+  --text-heading-3--letter-spacing: -0.018em;
+  --text-heading-2: 1.75rem;
+  --text-heading-2--line-height: 2rem;
+  --text-heading-2--font-weight: 650;
+  --text-heading-2--letter-spacing: -0.026em;
+  --text-heading-1: 2.5rem;
+  --text-heading-1--line-height: 2.75rem;
+  --text-heading-1--font-weight: 650;
+  --text-heading-1--letter-spacing: -0.028em;
+  --text-display: 3.5rem;
+  --text-display--line-height: 3.625rem;
+  --text-display--font-weight: 650;
+  --text-display--letter-spacing: -0.03em;
 
   /* Radius, border, shadow */
-  --radius-small: 0.25rem;
-  --radius-medium: 0.3125rem;
-  --radius-large: 0.375rem;
-  --radius-full: 0.3125rem;
+  --radius-small: 0.625rem;
+  --radius-medium: 0.875rem;
+  --radius-large: 1.75rem;
+  --radius-full: 9999px;
   --radius-round: 9999px;
-  --font-stretch-heading: 112%;
+  --font-stretch-heading: 100%;
   --border-width: 1px;
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.5);
@@ -118,7 +118,7 @@
   --breakpoint-large: 64rem;
   --breakpoint-wide: 80rem;
 
-  --container-page: 76rem;
+  --container-page: 80rem;
   --container-prose: 42.5rem;
   --container-form: 30rem;
   --container-rail: 18.75rem;
