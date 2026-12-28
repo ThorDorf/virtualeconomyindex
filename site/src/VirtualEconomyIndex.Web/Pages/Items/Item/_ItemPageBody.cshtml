@@ -169,6 +169,11 @@
     }
   </p>
 }
+<partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 250, 300)" />
+@if (Model.Sections.Select(section => section.Model).OfType<VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsModel>().FirstOrDefault() is { Shelf.Count: > 0 } related)
+{
+  <partial name="~/Pages/Items/Related/_NextItems.cshtml" model="related" />
+}
 <partial name="~/Pages/Support/_PageSections.cshtml" model="new PageSectionRange(Model.Sections, 300, 400)" />
 @if (Model.HasMarketplaceComparison && Model.Offers.Count > 0)
 {

@@ -98,9 +98,9 @@ public sealed class RelatedItemsSection(
             }
 
             var steps = candidates
-                .Select(candidate => (Amount: candidate.Related.ReferencePrice!.Amount, Entry: Step(candidate.Related.Name, candidate.Entry.Path, candidate.Related.ImageSourceUrl, candidate.Related.ReferencePrice.Amount, Card(item.Game.Slug, candidate.Related), isCurrent: false)))
+                .Select(candidate => (Amount: candidate.Related.ReferencePrice!.Amount, Entry: Step(candidate.Related.Name, candidate.Entry.Path, candidate.Related.ImageSourceUrl, candidate.Related.ReferencePrice.Amount, candidate.Related.ChangePercent7Days, isCurrent: false)))
                 // Without a price of its own the item stands in the middle.
-                .Append((Amount: price ?? candidates.Select(candidate => candidate.Related.ReferencePrice!.Amount).Order().ElementAt(candidates.Count / 2), Entry: Step(item.Item.Name, ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug), item.Item.ImageSourceUrl, price, Card(item.Game.Slug, item), isCurrent: true)))
+                .Append((Amount: price ?? candidates.Select(candidate => candidate.Related.ReferencePrice!.Amount).Order().ElementAt(candidates.Count / 2), Entry: Step(item.Item.Name, ItemPageBodyBuilder.ItemPath(item.Game.Slug, item.Item.Slug), item.Item.ImageSourceUrl, price, change: null, isCurrent: true)))
                 .OrderBy(step => step.Amount)
                 .Select(step => step.Entry)
                 .ToList();
@@ -110,20 +110,14 @@ public sealed class RelatedItemsSection(
         return null;
     }
 
-    private ItemShelfEntry Step(string name, string path, string? imageKey, decimal? amount, TradingCardContent? card, bool isCurrent) => new(
+    private ItemShelfEntry Step(string name, string path, string? imageKey, decimal? amount, decimal? change, bool isCurrent) => new(
         ItemPageBodyModel.KindOf(name),
         ItemPageBodyModel.NameOf(name),
         path,
         imageKey,
         amount is { } known ? formatter.FormatPrice(known) : null,
         isCurrent,
-        card);
-
-    private TradingCardContent? Card(string gameSlug, ItemPageRelatedItemReadModel related) =>
-        tradingCards.Create(gameSlug, related.AttributesJson, [], itemName: related.Name, imageSourceUrl: related.ImageSourceUrl);
-
-    private TradingCardContent? Card(string gameSlug, ItemPageReadModel item) =>
-        tradingCards.Create(gameSlug, item.Item.AttributesJson, [], itemName: item.Item.Name, imageSourceUrl: item.Item.ImageSourceUrl);
+        change);
 
     /// <summary>The page of the deepest category that has one, which the breadcrumb holds just before the item itself.</summary>
     private LinkModuleEntry? All(ItemPageReadModel item) =>

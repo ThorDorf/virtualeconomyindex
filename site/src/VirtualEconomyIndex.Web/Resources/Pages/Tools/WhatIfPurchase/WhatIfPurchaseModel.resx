@@ -32,5 +32,6 @@
   <data name="DateLabel" xml:space="preserve"><value>Or on this day</value></data>
   <data name="VariantsHeading" xml:space="preserve"><value>Which version</value></data>
   <data name="Show" xml:space="preserve"><value>Show</value></data>
+  <data name="CardGrowth" xml:space="preserve"><value>{0}, since {1}</value></data>
   <data name="CardAnswer" xml:space="preserve"><value>{0} of {1} on {2} is now</value></data>
 </root>

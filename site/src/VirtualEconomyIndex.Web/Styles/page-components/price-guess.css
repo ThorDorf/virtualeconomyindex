@@ -1,0 +1,77 @@
+/* The guess about the price of today (_PriceGuess.cshtml): a question and two buttons; beside each other where there is room. */
+
+.price-guess {
+  display: grid;
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 6);
+  align-items: center;
+  margin-block: calc(var(--spacing) * 2) calc(var(--spacing) * 10);
+  padding: calc(var(--spacing) * 5);
+  border-radius: calc(var(--spacing) * 3);
+  background: var(--color-surface);
+}
+
+.price-guess[hidden],
+.price-guess [hidden] {
+  display: none;
+}
+
+.price-guess h2 {
+  margin: 0;
+  font-size: var(--text-heading-3);
+  line-height: 1.2;
+}
+
+.price-guess h2:focus {
+  outline: none;
+}
+
+.price-guess p {
+  grid-column: 1;
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.price-guess__buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--spacing) * 2);
+}
+
+.price-guess button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 2);
+  min-height: 52px;
+  border: 2px solid currentcolor;
+  border-radius: var(--radius-medium);
+  background: transparent;
+  color: var(--color-gain);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.price-guess button + button {
+  color: var(--color-loss);
+}
+
+.price-guess button:hover {
+  background: color-mix(in oklch, currentcolor 14%, transparent);
+}
+
+.price-guess button:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (width >= 48rem) {
+  .price-guess {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+  }
+
+  .price-guess__buttons {
+    grid-area: 1 / 2 / span 2;
+  }
+}

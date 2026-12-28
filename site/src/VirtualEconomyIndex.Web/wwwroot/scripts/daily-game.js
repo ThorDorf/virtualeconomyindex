@@ -201,6 +201,14 @@ const welcome = async (place) => {
       price.textContent += " → " + answer.dataset.nextPrice;
       answer.querySelectorAll(".price-game__answer, .price-game__before").forEach((part) => part.remove());
       place.querySelector("[data-return-answer]").replaceChildren(answer);
+      // A guess on the page of an item goes on there.
+      const { itemPage } = answer.dataset;
+      const again = place.querySelector("[data-return-again]");
+      if (itemPage) {
+        place.querySelectorAll("[data-daily-game]").forEach((link) => (link.hidden = true));
+        again.href = itemPage;
+        again.hidden = false;
+      }
       place.hidden = false;
     }),
     list.length && showItems(place.querySelector("[data-return-items]"), list),

@@ -13,12 +13,14 @@
 <div class="home-opening">
     <div class="home-opening__title">
         <h1>@Text["Heading"]</h1>
+        <p>@Text["Lead", Model.Games.Count]</p>
     </div>
     @* For someone who has been here before; daily-game.js fills it from what this browser keeps. *@
     <div class="home-return" data-return data-new-round-hour="@Model.NewRoundHourUtc" hidden>
         <h2 data-return-heading data-many="@Text["Return.DaysInARow"]">@Text["Return.Heading"]</h2>
         <div data-return-answer></div>
         <div data-return-items data-address="@VirtualEconomyIndex.Web.Pages.Account.Watchlist.IndexModel.SinceAddress"></div>
+        <a data-return-again hidden>@Text["Return.Again"]</a>
         @foreach (var game in DailyGames.OrderBy(game => game.Order))
         {
             <a href="@game.Path" data-daily-game="@game.Key" hidden>@Text["Return.Play"] <span>@game.Name</span></a>
@@ -26,6 +28,23 @@
     </div>
     <vc:search-box identifier="home-search" placeholder="@Text["Search"].Value" />
 </div>
+@if (Model.Offers.Count > 0)
+{
+    <nav class="home-offers" aria-label="@Text["OffersLabel"]">
+        @foreach (var offer in Model.Offers)
+        {
+            <a href="@offer.Path">
+                <span>@offer.Label</span>
+                <strong class="numeric" data-direction="@(offer.IsGain ? "gain" : null)">@offer.Answer</strong>
+                <small>@offer.Detail</small>
+                @if (offer.ImageKey is not null)
+                {
+                    <item-image image-key="@offer.ImageKey" alt="" size="128" />
+                }
+            </a>
+        }
+    </nav>
+}
 <div class="home-choose">
     <fieldset class="home-days">
         <legend class="visually-hidden">@Text["DaysLabel"]</legend>

@@ -32,23 +32,12 @@ public sealed partial class LastingFlipsFeed(
     public async Task<LastingFlipsSnapshot?> GetAsync(string gameSlug, CancellationToken cancellationToken)
     {
         var settings = options.Value;
-        if (!settings.Games.TryGetValue(gameSlug, out var game) || !connectorOptions.Get(game.ConnectorName).Enabled)
+        if (Start(gameSlug) is not { } day)
         {
             return null;
         }
 
-        var day = days.GetOrAdd(gameSlug, _ => new Day());
-
-        Task refresh;
-        lock (day.Gate)
-        {
-            if (day.Running.IsCompleted && NowUtc >= day.NextFetchUtc)
-            {
-                day.Running = Task.Run(() => RefreshAsync(gameSlug, game, day), CancellationToken.None);
-            }
-
-            refresh = day.Running;
-        }
+        var refresh = day.Running;
 
         if (day.Current is null)
         {
@@ -56,6 +45,29 @@ public sealed partial class LastingFlipsFeed(
         }
 
         return day.Current is { } snapshot && NowUtc - snapshot.EndUtc <= TimeSpan.FromHours(settings.MaximumAgeHours) ? snapshot : null;
+    }
+
+    /// <summary>Whether prices are here already, for a page that must not wait. Without them they are asked for, so that a later look finds them.</summary>
+    public bool IsReady(string gameSlug) => Start(gameSlug)?.Current is not null;
+
+    /// <summary>Fetches the hours that are missing in the background; null for a game without hours.</summary>
+    private Day? Start(string gameSlug)
+    {
+        if (!options.Value.Games.TryGetValue(gameSlug, out var game) || !connectorOptions.Get(game.ConnectorName).Enabled)
+        {
+            return null;
+        }
+
+        var day = days.GetOrAdd(gameSlug, _ => new Day());
+        lock (day.Gate)
+        {
+            if (day.Running.IsCompleted && NowUtc >= day.NextFetchUtc)
+            {
+                day.Running = Task.Run(() => RefreshAsync(gameSlug, game, day), CancellationToken.None);
+            }
+        }
+
+        return day;
     }
 
     private async Task RefreshAsync(string gameSlug, LastingFlipsGame game, Day day)

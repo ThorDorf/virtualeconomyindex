@@ -124,18 +124,12 @@
 }
 
 .item-front .watch-button {
-  width: 48px;
+  flex: 1;
+  width: auto;
+  min-width: 9.5rem;
+  border-radius: var(--radius-medium);
   min-height: 48px;
   background: var(--color-raised);
-}
-
-/* The star says it alone here; its word is for those who hear the page. */
-.item-front .watch-button__label {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
 }
 
 .item-front__price {

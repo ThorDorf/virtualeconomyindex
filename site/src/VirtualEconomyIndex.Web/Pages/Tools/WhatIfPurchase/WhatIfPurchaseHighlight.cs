@@ -41,11 +41,13 @@ internal sealed class WhatIfPurchaseHighlight(
 
             var amountCents = game.DefaultAmountCents ?? options.Value.DefaultAmountCents;
             var result = WhatIfPurchaseCalculator.Calculate(amountCents, days.First(day => day.Date == start).Close, days[^1].Close);
-            return new ToolHighlight(
-                text["CardAnswer", formatter.FormatPrice(amountCents / 100m).Replace(".00", string.Empty, StringComparison.Ordinal), item.Item.Name, formatter.FormatDate(WhatIfPurchaseModel.AsMoment(start))].Value,
-                formatter.FormatPrice(result.WorthCents / 100m))
+            var amount = formatter.FormatPrice(amountCents / 100m).Replace(".00", string.Empty, StringComparison.Ordinal);
+            var worth = formatter.FormatPrice(result.WorthCents / 100m);
+            var day = formatter.FormatDate(WhatIfPurchaseModel.AsMoment(start));
+            return new ToolHighlight(text["CardAnswer", amount, item.Item.Name, day].Value, worth)
             {
                 ImageKey = item.Item.ImageSourceUrl,
+                Growth = (amount + " → " + worth, text["CardGrowth", item.Item.Name, day].Value),
             };
         }
 

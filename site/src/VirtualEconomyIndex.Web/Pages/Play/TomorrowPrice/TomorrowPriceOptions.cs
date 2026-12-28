@@ -19,6 +19,10 @@ public sealed class TomorrowPriceOptions
     [Range(1, 1000)]
     public decimal MaximumMovePercent { get; set; } = 25m;
 
+    /// <summary>On the page of an item the question is asked when its price moved on at least this many of the days.</summary>
+    [Range(1, 30)]
+    public int MinimumMoveCountOfItem { get; set; } = 2;
+
     /// <summary>The question is drawn from this many items that moved on the most days.</summary>
     [Range(1, 400)]
     public int LiveliestItemCount { get; set; } = 30;
