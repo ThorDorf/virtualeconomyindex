@@ -1,0 +1,27 @@
+@* Every game to play as a tile with the items of its first question of today; the whole tile is the link. *@
+@model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Play.Overview.PlayTile>
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Play.Overview.PlayOverviewModel> Text
+<ul class="play-overview__games">
+    @foreach (var tile in Model)
+    {
+        <li>
+            <a class="play-tile" href="@tile.Path">
+                <span class="play-tile__sides play-tile__sides--@tile.Sides.Count">
+                    @foreach (var side in tile.Sides)
+                    {
+                        <span class="price-game__panel play-tile__side" data-item-tint="@side.Hue">
+                            @foreach (var picture in side.Pictures)
+                            {
+                                <partial name="~/Pages/Play/HigherOrLower/_HigherOrLowerPicture.cshtml" model="picture" />
+                            }
+                        </span>
+                    }
+                </span>
+                <span class="play-tile__text">
+                    <strong>@Text[tile.Key + "Name"]</strong>
+                </span>
+                <span class="price-game__button">@Text[tile.Key == "LiveExchange" ? "Watch" : "Play"]</span>
+            </a>
+        </li>
+    }
+</ul>

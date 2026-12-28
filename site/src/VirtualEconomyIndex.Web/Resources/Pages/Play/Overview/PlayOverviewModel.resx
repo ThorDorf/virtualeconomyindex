@@ -13,6 +13,7 @@
   <data name="ThisOrThatName" xml:space="preserve"><value>This or that</value></data>
   <data name="OnePriceIsALieName" xml:space="preserve"><value>One price is a lie</value></data>
   <data name="LiveExchangeName" xml:space="preserve"><value>Live Grand Exchange</value></data>
+  <data name="HomeHeading" xml:space="preserve"><value>Play and watch.</value></data>
   <data name="Play" xml:space="preserve"><value>Play</value></data>
   <data name="Watch" xml:space="preserve"><value>Watch</value></data>
   <data name="Economies" xml:space="preserve"><value>Pick your game</value></data>
