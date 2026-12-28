@@ -109,7 +109,8 @@ public sealed class MoversOverviewModel(
         ItemPageBodyBuilder.VersionPath(PathOf(game, item), item.VariantLabel, item.VariantSlug, game.WindowKey),
         imageUrls.HasPicture(item.ImageSourceUrl) ? item.ImageSourceUrl : null,
         displayFormatter.FormatShortPrice(item.Price, game.NativeCurrencyCode),
-        item.ChangePercent) { CardPriceText = displayFormatter.FormatCardPrice(item.Price, game.NativeCurrencyCode) };
+        item.ChangePercent)
+    { CardPriceText = displayFormatter.FormatCardPrice(item.Price, game.NativeCurrencyCode) };
 
     /// <summary>The window of the page: that of its games, or <see cref="MixedWindows"/> when they differ, so that "today" is never untrue.</summary>
     private static string WindowOf(MoversOverviewReadModel overview) =>

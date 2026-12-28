@@ -1,24 +1,14 @@
 /*
-  Someone who has been here before sees what waits for them instead of the title. The head script sets data-returning before the
-  first paint, so the place is kept free.
+  Someone who has been here before also sees what waits for them: beside the title, on a phone below it. The head script sets
+  data-returning before the first paint, so on a phone the line is kept free.
 */
-[data-returning] .home-opening__title > :is(h1, .home-opening__lead) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-[data-returning] .home-opening__title {
-  display: grid;
-  align-content: end;
-  min-height: 2.75rem;
-}
-
-@media (min-width: 64rem) {
+@media (max-width: 63.99rem) {
   [data-returning] .home-opening__title {
-    min-height: 12rem;
+    padding-block-end: calc(2.75rem + var(--spacing) * 5);
+  }
+
+  [data-returning] .home-return {
+    margin-block-start: calc((2.75rem + var(--spacing) * 5) * -1);
   }
 }
 
@@ -36,9 +26,8 @@
 
 .home-return h2 {
   margin: 0;
-  font-size: clamp(2.25rem, 4.6vw, 4rem);
-  font-weight: 650;
-  line-height: 1;
+  font-size: var(--text-heading-2);
+  line-height: 1.2;
 }
 
 .home-return h3,

@@ -178,7 +178,8 @@ public abstract class MoversPageModelBase(
         PathOf(row),
         string.IsNullOrWhiteSpace(row.ImageSourceUrl) ? null : row.ImageSourceUrl,
         displayFormatter.FormatShortPrice(row.Price.Amount, currencyCode),
-        row.ChangePercent) { CardPriceText = displayFormatter.FormatCardPrice(row.Price.Amount, currencyCode) };
+        row.ChangePercent)
+    { CardPriceText = displayFormatter.FormatCardPrice(row.Price.Amount, currencyCode) };
 
     /// <summary>The name of the variant: the item name, followed by the variant label when there is one.</summary>
     public string NameOf(MoversRowReadModel row)

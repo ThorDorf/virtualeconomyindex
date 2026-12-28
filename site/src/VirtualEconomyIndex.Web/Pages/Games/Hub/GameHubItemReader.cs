@@ -102,7 +102,8 @@ public sealed class GameHubItemReader(
             ItemPageBodyBuilder.ItemPath(gameSlug, item.Slug),
             item.ImageSourceUrl,
             formatter.FormatShortPrice(price, currencyCode),
-            Believable(item.ChangePercent7Days)) { CardPriceText = formatter.FormatCardPrice(price, currencyCode) };
+            Believable(item.ChangePercent7Days))
+        { CardPriceText = formatter.FormatCardPrice(price, currencyCode) };
     }
 
     private async Task<IReadOnlyList<ItemListItemReadModel>> ReadChosenAsync(string gameSlug, CancellationToken cancellationToken)
