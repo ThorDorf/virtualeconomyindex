@@ -25,6 +25,7 @@ public sealed class PriceGuessAnswerModel(IItemPageQuery itemPageQuery, Tomorrow
         [FromQuery] string? round,
         [FromQuery] int item,
         [FromQuery] string? says,
+        [FromQuery] decimal price,
         [FromQuery] bool first,
         CancellationToken cancellationToken)
     {
@@ -42,7 +43,7 @@ public sealed class PriceGuessAnswerModel(IItemPageQuery itemPageQuery, Tomorrow
             return NotFound();
         }
 
-        var answer = await prices.GetAnswerOfAsync(PriceGuessItem.Of(read, version), PriceGuessPaths.Of(gameSlug, itemSlug), priceDate, says == HigherOrLowerModel.SaysMore, cancellationToken);
+        var answer = await prices.GetAnswerOfAsync(PriceGuessItem.Of(read, version, Math.Max(price, 0m)), PriceGuessPaths.Of(gameSlug, itemSlug), priceDate, says == HigherOrLowerModel.SaysMore, cancellationToken);
         if (answer is null)
         {
             return new NoContentResult();

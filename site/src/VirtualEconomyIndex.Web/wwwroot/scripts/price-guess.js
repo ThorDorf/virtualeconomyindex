@@ -3,7 +3,7 @@
 // front page has the answer. Nothing is stored before a button is pressed.
 const key = "daily-game";
 const place = document.querySelector("[data-price-guess]");
-const { path, item, prices, day, answerAt } = place.dataset;
+const { path, item, prices, price, day, answerAt } = place.dataset;
 const ask = place.querySelector("[data-ask]");
 const note = place.querySelector("[data-note]");
 
@@ -37,7 +37,7 @@ place.addEventListener("click", (event) => {
   if (!says) return;
   const kept = read() ?? { version: 1, days: [], right: 0, total: 0 };
   if (!kept.days.includes(day)) kept.days = [...kept.days, day].sort();
-  kept.guess = { day, path, item: Number(item), prices, says };
+  kept.guess = { day, path, item: Number(item), prices, price, says };
   try {
     localStorage.setItem(key, JSON.stringify(kept));
   } catch {

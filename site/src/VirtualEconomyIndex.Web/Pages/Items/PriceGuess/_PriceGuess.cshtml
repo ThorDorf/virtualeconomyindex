@@ -5,7 +5,7 @@
 @inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.PriceGuess.PriceGuessSection> Text
 <require-style name="price-guess" />
 <require-script name="price-guess" />
-<section class="price-guess" data-price-guess data-path="@Model.Question.PagePath" data-item="@Model.Question.Item.VariantIdentifier" data-prices="@Model.Question.PriceDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" data-day="@Model.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" data-answer-at="@Model.AnswerAtUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)" aria-labelledby="price-guess-heading" hidden>
+<section class="price-guess" data-price-guess data-path="@Model.Question.PagePath" data-item="@Model.Question.Item.VariantIdentifier" data-prices="@Model.Question.PriceDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" data-price="@Model.Question.Item.ClosePrice.ToString(CultureInfo.InvariantCulture)" data-day="@Model.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" data-answer-at="@Model.AnswerAtUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)" aria-labelledby="price-guess-heading" hidden>
   <h2 id="price-guess-heading" data-ask data-more="@Text["SaidAbove", Model.Question.PriceText]" data-less="@Text["SaidBelow", Model.Question.PriceText]" tabindex="-1">@Text["Ask", Model.Question.PriceText]</h2>
   <div class="price-guess__buttons" data-buttons>
     <button type="button" data-says="@HigherOrLowerModel.SaysMore"><icon name="arrow-up" size="20" />@Text["Above"]</button>

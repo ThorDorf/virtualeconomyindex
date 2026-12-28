@@ -73,7 +73,7 @@ public sealed class TomorrowPrices(
     }
 
     /// <summary>The question about an item on its own page, or null when its price hardly moves, jumps too far or has no newest close.</summary>
-    /// <param name="item">The item; its price is read here.</param>
+    /// <param name="item">The item with the price its page shows, which is the price asked about.</param>
     /// <param name="answerPath">The address that gives the answer.</param>
     /// <param name="cancellationToken">Stops the reading.</param>
     public async Task<TomorrowPriceQuestion?> GetQuestionOfAsync(HigherOrLowerItemReadModel item, string answerPath, CancellationToken cancellationToken)
@@ -87,18 +87,24 @@ public sealed class TomorrowPrices(
         }
 
         var moves = closes.Zip(closes.Skip(1), (before, after) => Math.Abs(after.Price - before.Price) / before.Price * 100m).ToList();
-        return moves.Max() > options.Value.MaximumMovePercent || moves.Count(move => move >= options.Value.MinimumMovePercent) < options.Value.MinimumMoveCountOfItem
+        var sinceClose = Math.Abs(item.ClosePrice - closes[^1].Price) / closes[^1].Price * 100m;
+        return item.ClosePrice <= 0m || sinceClose > options.Value.MaximumMovePercent || moves.Max() > options.Value.MaximumMovePercent || moves.Count(move => move >= options.Value.MinimumMovePercent) < options.Value.MinimumMoveCountOfItem
             ? null
-            : CreateQuestion(answerPath, item with { ClosePrice = closes[^1].Price }, priceDate);
+            : CreateQuestion(answerPath, item, priceDate);
     }
 
     /// <summary>The answer to a guess on the page of an item, or null while the next price is not there or when the day is unknown.</summary>
+    /// <param name="item">The item with the price the visitor was asked about, or 0 for a guess about the close of <paramref name="priceDate"/>.</param>
+    /// <param name="answerPath">The address that gives the answer.</param>
+    /// <param name="priceDate">The day before the day of the guess.</param>
+    /// <param name="saidMore">What the visitor said.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
     public async Task<TomorrowPriceAnswer?> GetAnswerOfAsync(HigherOrLowerItemReadModel item, string answerPath, DateOnly priceDate, bool saidMore, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(item);
         return IsKnownDay(priceDate)
             && await closesQuery.GetAsync([item.VariantIdentifier], priceDate, priceDate, cancellationToken) is { Count: 1 } closes
-            ? await AnswerAsync(CreateQuestion(answerPath, item with { ClosePrice = closes[0].Price }, priceDate), saidMore, cancellationToken)
+            ? await AnswerAsync(CreateQuestion(answerPath, item.ClosePrice > 0m ? item : item with { ClosePrice = closes[0].Price }, priceDate), saidMore, cancellationToken)
             : null;
     }
 
