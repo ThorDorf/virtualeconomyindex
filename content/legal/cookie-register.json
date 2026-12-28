@@ -57,7 +57,7 @@
   },
   {
     "name": "daily-game (browser storage, not a cookie)",
-    "purpose": "Keeps your guess about tomorrow's price, the days you played a daily round, how many guesses were right and your best points in each game, so you get the answer, your days in a row and your record. Set only when you press a guess.",
+    "purpose": "Keeps your guess about a price, the days you guessed or played a daily round, how many guesses were right and your best points in each game, so you get the answer, your days in a row and your record. Set only when you press a guess.",
     "duration": "Until you clear your browser data",
     "provider": "virtualeconomyindex.com (this site)",
     "category": "necessary"

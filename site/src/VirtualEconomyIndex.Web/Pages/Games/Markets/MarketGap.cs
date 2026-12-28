@@ -29,4 +29,8 @@ public sealed record MarketGap(
     string HighMarketplace,
     string HighPrice,
     string Gap,
-    bool IsTrade);
+    bool IsTrade)
+{
+    /// <summary>The lowest price as a number, to choose by.</summary>
+    public required decimal LowAmount { get; init; }
+}

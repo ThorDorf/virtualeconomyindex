@@ -28,7 +28,7 @@ When you press the star on an item, your browser remembers it so that you can fo
 
 ## The daily games
 
-When you guess tomorrow's price after a round, your browser remembers the guess, the days you played, how many guesses were right and your best points in each game. That is how you get the answer the next day and see your days in a row and your record. If you switch the sound of the games off, your browser remembers that too. This is browser storage too, and nothing is stored before you press a guess. When you come back, your browser sends us the item, the day and your guess to get the answer, and we do not keep them; we only count how many answers were asked for. Clearing your browser data for this site deletes it all.
+When you guess a price after a round or on the page of an item, your browser remembers the guess, the days you played, how many guesses were right and your best points in each game. That is how you get the answer the next day and see your days in a row and your record. If you switch the sound of the games off, your browser remembers that too. This is browser storage too, and nothing is stored before you press a guess. When you come back, your browser sends us the item, the day and your guess to get the answer, and we do not keep them; we only count how many answers were asked for. Clearing your browser data for this site deletes it all.
 
 ## Google Analytics
 

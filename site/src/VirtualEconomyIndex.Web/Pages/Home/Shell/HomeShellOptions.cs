@@ -10,6 +10,26 @@ public sealed class HomeShellOptions
     /// <summary>Which picture of its set stands on the tile of a game, counted from 0 at the heaviest item; the first when a game is not named.</summary>
     public Dictionary<string, int> TilePicturePositions { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The game whose largest price difference shows that marketplaces ask different prices.</summary>
+    [Required]
+    public string PayLessGame { get; set; } = "cs2";
+
+    /// <summary>The game whose best flip of the day is shown.</summary>
+    [Required]
+    public string FlipGame { get; set; } = "osrs";
+
+    /// <summary>The number of flips that are read; the first is shown.</summary>
+    [Range(2, 20)]
+    public int FlipRowCount { get; set; } = 3;
+
+    /// <summary>The game whose "what if you had bought it" is shown.</summary>
+    [Required]
+    public string WhatIfGame { get; set; } = "dota2";
+
+    /// <summary>Which picture of the set of <see cref="PayLessGame"/> stands for the Steam items, counted from 0.</summary>
+    [Range(0, 20)]
+    public int SteamItemsPicturePosition { get; set; } = 3;
+
     /// <summary>The number of moves in each direction.</summary>
     [Range(1, 32)]
     public int MoveCount { get; set; } = 6;

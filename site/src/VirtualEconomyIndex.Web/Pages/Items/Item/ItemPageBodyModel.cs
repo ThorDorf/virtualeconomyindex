@@ -101,4 +101,4 @@ public sealed record ItemPageBodyModel(
 public sealed record ItemVersionCell(string Text, string? PriceText, string Url, bool IsCurrent);
 
 /// <summary>One step of the row of neighbours by price: the item itself and those around it, from cheap to expensive.</summary>
-public sealed record ItemShelfEntry(string? Kind, string Name, string Url, string? ImageKey, string? PriceText, bool IsCurrent, TradingCardContent? Card = null);
+public sealed record ItemShelfEntry(string? Kind, string Name, string Url, string? ImageKey, string? PriceText, bool IsCurrent, decimal? ChangePercent = null);

@@ -1,0 +1,10 @@
+@* The likes of the item right below its graph: the next thing to look at. *@
+@model VirtualEconomyIndex.Web.Pages.Items.Related.RelatedItemsModel
+<section class="page-section next-items" aria-labelledby="next-items-heading">
+  <h2 id="next-items-heading">@Model.Ladder!.Heading</h2>
+  <partial name="~/Pages/Support/_ItemShelf.cshtml" model="Model.Shelf" />
+  @if (Model.Ladder.All is { } all)
+  {
+    <a class="text-link" href="@all.Path">@all.Text</a>
+  }
+</section>

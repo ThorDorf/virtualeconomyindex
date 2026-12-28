@@ -28,6 +28,7 @@ public sealed class HomeModel(
     IGameListQuery gameListQuery,
     INavigationService navigationService,
     HomeStageBuilder stageBuilder,
+    HomeOfferReader offerReader,
     IPageSectionLoader<HomePageContext> sectionLoader,
     IPagePatternBuilder pagePatternBuilder,
     IOrganizationNodeBuilder organizationNodeBuilder,
@@ -49,6 +50,9 @@ public sealed class HomeModel(
     /// <summary>The games to choose from, in the order of the game list.</summary>
     public IReadOnlyList<HomeGame> Games { get; private set; } = [];
 
+    /// <summary>What a visitor can do here, each with a result of today.</summary>
+    public IReadOnlyList<HomeOffer> Offers { get; private set; } = [];
+
     /// <summary>The largest move of each game this week, or null without any.</summary>
     public GameHubMoves? Moves { get; private set; }
 
@@ -65,6 +69,7 @@ public sealed class HomeModel(
         var context = new HomePageContext((await gameListQuery.GetAsync(cancellationToken)).Games);
         var games = await SelectGamesWithHubAsync(context.Games, cancellationToken);
         Games = await stageBuilder.BuildGamesAsync(games, cancellationToken);
+        Offers = await offerReader.ReadAsync(Games, cancellationToken);
         Moves = await stageBuilder.BuildMovesAsync(Games, cancellationToken);
         Sections = await sectionLoader.LoadAsync(context, cancellationToken);
 

@@ -18,8 +18,8 @@
   <data name="HeadingWithoutItems.Yu-Gi-Oh!" xml:space="preserve"><value>Find another card</value></data>
   <data name="Heading.Pokémon.Sealed" xml:space="preserve"><value>Related products and cards</value></data>
   <data name="HeadingWithoutItems.Pokémon.Sealed" xml:space="preserve"><value>Find something else</value></data>
-  <data name="SimilarFromCheapToExpensive" xml:space="preserve"><value>Similar items from cheap to expensive</value></data>
-  <data name="FromCheapToExpensive" xml:space="preserve"><value>{0} from cheap to expensive</value></data>
+  <data name="SimilarFromCheapToExpensive" xml:space="preserve"><value>Similar items</value></data>
+  <data name="FromCheapToExpensive" xml:space="preserve"><value>More {0}</value></data>
   <data name="All" xml:space="preserve"><value>All {0}</value></data>
   <data name="More" xml:space="preserve"><value>More similar items</value></data>
 </root>

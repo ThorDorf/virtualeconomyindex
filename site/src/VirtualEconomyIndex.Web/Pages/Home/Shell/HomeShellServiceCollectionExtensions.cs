@@ -18,6 +18,7 @@ public static class HomeShellServiceCollectionExtensions
             .ValidateOnStart();
         services.AddWeeklyMovesQuery(configuration);
         services.TryAddScoped<HomeStageBuilder>();
+        services.TryAddScoped<HomeOfferReader>();
         services.AddLocalization();
         services.AddScoped<IStaticSitemapPathSource, HomeStaticSitemapPathSource>();
         return services;

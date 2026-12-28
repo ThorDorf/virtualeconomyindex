@@ -78,5 +78,8 @@ public sealed class MarketsReader(
         gap.HighMarketplace.Name,
         formatter.FormatPrice(gap.HighPrice),
         isTrade ? formatter.FormatSignedAmount(gap.Gap) : formatter.FormatPrice(gap.Gap),
-        isTrade);
+        isTrade)
+    {
+        LowAmount = gap.LowPrice,
+    };
 }

@@ -1,0 +1,15 @@
+@* The guess about the price of today. price-guess.js shows it; without the script there is nowhere to keep the guess. *@
+@model VirtualEconomyIndex.Web.Pages.Items.PriceGuess.PriceGuessModel
+@using System.Globalization
+@using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower
+@inject Microsoft.Extensions.Localization.IStringLocalizer<VirtualEconomyIndex.Web.Pages.Items.PriceGuess.PriceGuessSection> Text
+<require-style name="price-guess" />
+<require-script name="price-guess" />
+<section class="price-guess" data-price-guess data-path="@Model.Question.PagePath" data-item="@Model.Question.Item.VariantIdentifier" data-prices="@Model.Question.PriceDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" data-day="@Model.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" data-answer-at="@Model.AnswerAtUtc.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)" aria-labelledby="price-guess-heading" hidden>
+  <h2 id="price-guess-heading" data-ask data-more="@Text["SaidAbove", Model.Question.PriceText]" data-less="@Text["SaidBelow", Model.Question.PriceText]" tabindex="-1">@Text["Ask", Model.Question.PriceText]</h2>
+  <div class="price-guess__buttons" data-buttons>
+    <button type="button" data-says="@HigherOrLowerModel.SaysMore"><icon name="arrow-up" size="20" />@Text["Above"]</button>
+    <button type="button" data-says="@HigherOrLowerModel.SaysLess"><icon name="arrow-down" size="20" />@Text["Below"]</button>
+  </div>
+  <p data-note data-today="@Text["AnswerToday"]" data-tomorrow="@Text["AnswerTomorrow"]" data-blocked="@Text["Blocked"]">@Text["Note"]</p>
+</section>

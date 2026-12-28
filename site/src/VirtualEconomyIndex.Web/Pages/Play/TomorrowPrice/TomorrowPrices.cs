@@ -5,6 +5,7 @@ using VirtualEconomyIndex.Data.Queries.Pricing;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Components.ItemTint;
 using VirtualEconomyIndex.Web.Features.Images;
+using VirtualEconomyIndex.Web.Pages.Items.PriceGuess;
 using VirtualEconomyIndex.Web.Pages.Play.HigherOrLower;
 
 namespace VirtualEconomyIndex.Web.Pages.Play.TomorrowPrice;
@@ -68,36 +69,76 @@ public sealed class TomorrowPrices(
         }
 
         var chosen = candidates[priceDate.DayNumber % candidates.Count];
-        return items.FirstOrDefault(item => item.VariantIdentifier == chosen) is { } item ? CreateQuestion(slug, item, priceDate) : null;
+        return items.FirstOrDefault(item => item.VariantIdentifier == chosen) is { } item ? CreateQuestion(PathOf(slug), item, priceDate) : null;
+    }
+
+    /// <summary>The question about an item on its own page, or null when its price hardly moves, jumps too far or has no newest close.</summary>
+    /// <param name="item">The item; its price is read here.</param>
+    /// <param name="answerPath">The address that gives the answer.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
+    public async Task<TomorrowPriceQuestion?> GetQuestionOfAsync(HigherOrLowerItemReadModel item, string answerPath, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var priceDate = roundReader.NewestPriceDate;
+        var closes = await closesQuery.GetAsync([item.VariantIdentifier], priceDate.AddDays(-options.Value.MovementDays), priceDate, cancellationToken);
+        if (closes.Count < 2 || closes[^1].Date != priceDate)
+        {
+            return null;
+        }
+
+        var moves = closes.Zip(closes.Skip(1), (before, after) => Math.Abs(after.Price - before.Price) / before.Price * 100m).ToList();
+        return moves.Max() > options.Value.MaximumMovePercent || moves.Count(move => move >= options.Value.MinimumMovePercent) < options.Value.MinimumMoveCountOfItem
+            ? null
+            : CreateQuestion(answerPath, item with { ClosePrice = closes[^1].Price }, priceDate);
+    }
+
+    /// <summary>The answer to a guess on the page of an item, or null while the next price is not there or when the day is unknown.</summary>
+    public async Task<TomorrowPriceAnswer?> GetAnswerOfAsync(HigherOrLowerItemReadModel item, string answerPath, DateOnly priceDate, bool saidMore, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return IsKnownDay(priceDate)
+            && await closesQuery.GetAsync([item.VariantIdentifier], priceDate, priceDate, cancellationToken) is { Count: 1 } closes
+            ? await AnswerAsync(CreateQuestion(answerPath, item with { ClosePrice = closes[0].Price }, priceDate), saidMore, cancellationToken)
+            : null;
     }
 
     /// <summary>The answer to a guess, or null while the next price is not there, or when the item or the day is unknown.</summary>
     public async Task<TomorrowPriceAnswer?> GetAnswerAsync(string gameSlug, int variantIdentifier, DateOnly priceDate, bool saidMore, CancellationToken cancellationToken)
     {
-        if (priceDate < roundReader.OldestPriceDate || priceDate >= roundReader.NewestPriceDate)
+        if (!IsKnownDay(priceDate))
         {
             return null;
         }
 
         var items = await roundReader.ReadItemsAsync(gameSlug, priceDate, cancellationToken);
-        if (items.FirstOrDefault(candidate => candidate.VariantIdentifier == variantIdentifier) is not { } item)
-        {
-            return null;
-        }
+        return items.FirstOrDefault(candidate => candidate.VariantIdentifier == variantIdentifier) is { } item
+            ? await AnswerAsync(CreateQuestion(PathOf(gameSlug), item, priceDate), saidMore, cancellationToken)
+            : null;
+    }
 
-        var lastDate = priceDate.AddDays(options.Value.MaximumDaysToAnswer);
-        var closes = await closesQuery.GetAsync([variantIdentifier], priceDate.AddDays(1), lastDate < roundReader.NewestPriceDate ? lastDate : roundReader.NewestPriceDate, cancellationToken);
+    /// <summary>A day whose prices are still kept and whose next day may be over.</summary>
+    private bool IsKnownDay(DateOnly priceDate) => priceDate >= roundReader.OldestPriceDate && priceDate < roundReader.NewestPriceDate;
+
+    private string PathOf(string gameSlug) => HigherOrLowerPaths.For(gameSlug, gameOptions.Value.GameSlug);
+
+    private async Task<TomorrowPriceAnswer?> AnswerAsync(TomorrowPriceQuestion question, bool saidMore, CancellationToken cancellationToken)
+    {
+        var lastDate = question.PriceDate.AddDays(options.Value.MaximumDaysToAnswer);
+        var closes = await closesQuery.GetAsync(
+            [question.Item.VariantIdentifier],
+            question.PriceDate.AddDays(1),
+            lastDate < roundReader.NewestPriceDate ? lastDate : roundReader.NewestPriceDate,
+            cancellationToken);
         if (closes.Count == 0)
         {
             return null;
         }
 
-        var question = CreateQuestion(gameSlug, item, priceDate);
         var next = closes[0].Price;
         var nextText = displayFormatter.FormatPrice(next);
 
         // What the visitor reads decides: two prices that print the same are the same.
-        return new TomorrowPriceAnswer(question, saidMore, nextText, nextText == question.PriceText ? null : next > item.ClosePrice == saidMore);
+        return new TomorrowPriceAnswer(question, saidMore, nextText, nextText == question.PriceText ? null : next > question.Item.ClosePrice == saidMore);
     }
 
     /// <summary>
@@ -126,13 +167,16 @@ public sealed class TomorrowPrices(
         ];
     }
 
-    private TomorrowPriceQuestion CreateQuestion(string gameSlug, HigherOrLowerItemReadModel item, DateOnly priceDate) => new(
+    private TomorrowPriceQuestion CreateQuestion(string answerPath, HigherOrLowerItemReadModel item, DateOnly priceDate) => new(
         item,
         priceDate,
-        HigherOrLowerPaths.For(gameSlug, gameOptions.Value.GameSlug),
-        new HigherOrLowerPicture(item.ImageSourceUrl, pictureEdges.GetBox(item.ImageSourceUrl).ToViewBox(PictureSize), PictureSize, gameOptions.Value.Games.GetValueOrDefault(gameSlug)?.PicturesHaveBackground ?? false),
+        answerPath,
+        new HigherOrLowerPicture(item.ImageSourceUrl, pictureEdges.GetBox(item.ImageSourceUrl).ToViewBox(PictureSize), PictureSize, PicturesHaveBackground(answerPath)),
         pictureColour.GetHueStep(item.ImageSourceUrl) ?? item.VariantIdentifier % ItemTintColour.HueCount,
         displayFormatter.FormatPrice(item.ClosePrice));
+
+    private bool PicturesHaveBackground(string answerPath) =>
+        gameOptions.Value.Games.Any(game => game.Value.PicturesHaveBackground && (answerPath == PathOf(game.Key) || answerPath.StartsWith(PriceGuessPaths.OfGame(game.Key), StringComparison.Ordinal)));
 
     private sealed record Liveliest(IReadOnlyList<int> VariantIdentifiers);
 }
