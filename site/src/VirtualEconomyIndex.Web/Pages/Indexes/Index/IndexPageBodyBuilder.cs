@@ -230,7 +230,7 @@ public sealed class IndexPageBodyBuilder(
             .Where(constituent => constituent.ImageSourceUrl is { Length: > 0 })
             .DistinctBy(constituent => constituent.ImageSourceUrl)
             .Take(options.Value.CardCount)
-            .Select(constituent => new ItemGridEntry(GameHubItemReader.ShortName(constituent.ItemName), constituent.PagePath, constituent.ImageSourceUrl, constituent.ReferencePrice?.Amount, Note: VariantLabels.Shown(constituent.VariantLabel))),
+            .Select(constituent => new ItemGridEntry(GameHubItemReader.ShortName(constituent.ItemName), constituent.PagePath, constituent.ImageSourceUrl, constituent.ReferencePrice?.Amount, Note: VariantLabels.Telling(constituent.VariantLabel))),
     ];
 
     private static decimal? ChangePercent(decimal? current, decimal? previous) =>

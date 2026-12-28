@@ -85,7 +85,7 @@ public sealed class GameHubItemReader(
                 .Take(options.Value.MoveItemCount)
                 .Select(row => new GameHubItem(
                     ShortName(row.ItemName),
-                    DetailOf(row.VariantLabel),
+                    VariantLabels.Telling(row.VariantLabel),
                     MoversPaths.Mover(gameSlug, row, windowKey),
                     row.ImageSourceUrl,
                     formatter.FormatShortPrice(row.Price.Amount),
@@ -98,7 +98,7 @@ public sealed class GameHubItemReader(
         var price = item.ReferencePrice!.Amount;
         return new GameHubItem(
             ShortName(item.Name),
-            DetailOf(item.VariantLabel),
+            VariantLabels.Telling(item.VariantLabel),
             ItemPageBodyBuilder.ItemPath(gameSlug, item.Slug),
             item.ImageSourceUrl,
             formatter.FormatShortPrice(price, currencyCode),
@@ -120,10 +120,6 @@ public sealed class GameHubItemReader(
 
     private static bool HasPictureAndPrice(ItemListItemReadModel item) =>
         item.ReferencePrice is not null && ItemDrawing.RealPicture(item.ImageSourceUrl) is { Length: > 0 };
-
-    /// <summary>A label every item of the game has, such as "Normal quality", tells a player nothing.</summary>
-    private string? DetailOf(string? variantLabel) =>
-        options.Value.OrdinaryVariantLabels.Contains(variantLabel, StringComparer.Ordinal) ? null : VariantLabels.Shown(variantLabel);
 
     /// <summary>A change that would print as zero says nothing, and one above the limit is more often an odd offer than news.</summary>
     private decimal? Believable(decimal? change) =>

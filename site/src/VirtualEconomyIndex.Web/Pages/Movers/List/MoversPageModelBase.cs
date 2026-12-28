@@ -174,7 +174,7 @@ public abstract class MoversPageModelBase(
 
     private GameHubItem ItemOf(MoversRowReadModel row, string? currencyCode) => new(
         GameHubItemReader.ShortName(row.ItemName),
-        VariantLabels.Shown(row.VariantLabel),
+        VariantLabels.Telling(row.VariantLabel),
         PathOf(row),
         string.IsNullOrWhiteSpace(row.ImageSourceUrl) ? null : row.ImageSourceUrl,
         displayFormatter.FormatShortPrice(row.Price.Amount, currencyCode),

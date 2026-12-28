@@ -105,7 +105,7 @@ public sealed class MoversOverviewModel(
 
     private GameHubItem ItemOf(MoversOverviewGameReadModel game, MoversOverviewItemReadModel item) => new(
         GameHubItemReader.ShortName(item.ItemName),
-        VariantLabels.Shown(item.VariantLabel),
+        VariantLabels.Telling(item.VariantLabel),
         ItemPageBodyBuilder.VersionPath(PathOf(game, item), item.VariantLabel, item.VariantSlug, game.WindowKey),
         imageUrls.HasPicture(item.ImageSourceUrl) ? item.ImageSourceUrl : null,
         displayFormatter.FormatShortPrice(item.Price, game.NativeCurrencyCode),

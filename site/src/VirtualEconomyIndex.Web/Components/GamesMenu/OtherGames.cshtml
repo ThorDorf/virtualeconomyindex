@@ -6,7 +6,7 @@
 {
     <require-style name="other-games" />
     <nav class="other-games" aria-labelledby="other-games-heading">
-        <h2 id="other-games-heading">@Text["ChooseAnother"]</h2>
+        <h2 id="other-games-heading">@Text[ViewData[VirtualEconomyIndex.Web.Components.Layout.LayoutViewDataKeys.CurrentGameSlug] is null ? "AllGames" : "ChooseAnother"]</h2>
         <ul>
             @foreach (var (game, change) in Model)
             {

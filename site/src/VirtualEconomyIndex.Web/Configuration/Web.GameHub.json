@@ -1,6 +1,5 @@
 {
   "GameHub": {
-    "OrdinaryVariantLabels": ["Normal quality"],
     "KnownItemSlugs": {
       "cs2": ["awp-dragon-lore", "butterfly-knife-fade", "ak-47-fire-serpent", "sport-gloves-vice", "m4a4-howl", "ak-47-case-hardened", "awp-asiimov", "desert-eagle-blaze", "karambit-doppler", "ak-47-redline"],
       "yu-gi-oh": ["blue-eyes-white-dragon-lob-001", "dark-magician-lob-005", "exodia-the-forbidden-one-lob-124", "red-eyes-black-dragon-lob-en070", "dark-magician-girl-mfc-000", "black-luster-soldier-envoy-of-the-beginning-ioc-025", "mirror-force-mrd-138", "jinzo-psv-000", "summoned-skull-mrd-003", "borreload-liberator-dragon-gmr-mams-en016"],

@@ -71,8 +71,7 @@
   max-width: 60rem;
   margin-block-start: calc(var(--spacing) * 1);
   color: var(--color-ink-muted);
-  font-size: var(--text-caption);
-  line-height: var(--text-caption--line-height);
+  font-size: var(--text-label);
 }
 
 /* The types of items, from the left, on the start page of a game. */

@@ -18,9 +18,6 @@ public sealed class GameHubOptions
     [Range(1, 200)]
     public int KnownItemCandidateCount { get; set; } = 40;
 
-    /// <summary>The labels of ordinary variants that are left out, because they tell a player nothing.</summary>
-    public IReadOnlyList<string> OrdinaryVariantLabels { get; set; } = [];
-
     /// <summary>The number of rises, and of falls.</summary>
     [Range(1, 20)]
     public int MoveItemCount { get; set; } = 8;

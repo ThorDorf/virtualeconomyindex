@@ -6,6 +6,7 @@ using VirtualEconomyIndex.Domain.Catalogue;
 using VirtualEconomyIndex.Web.Components.Formatting;
 using VirtualEconomyIndex.Web.Pages.Containers.Case;
 using VirtualEconomyIndex.Web.Pages.Containers.Contents;
+using VirtualEconomyIndex.Web.Pages.Indexes;
 using VirtualEconomyIndex.Web.Pages.Items.Item;
 using VirtualEconomyIndex.Web.Pages.Support;
 
@@ -23,6 +24,7 @@ public sealed class ContainedInSection(
     ItemChanceFormatter chanceFormatter,
     IDisplayFormatter formatter,
     ToolCatalogue tools,
+    IndexTexts indexTexts,
     IOptions<TradeUpCalculatorOptions> tradeUpOptions,
     IOptions<ItemsProvenanceOptions> options,
     IStringLocalizer<ContainedInSection> text) : IPageSection<ItemPageContext>
@@ -62,7 +64,7 @@ public sealed class ContainedInSection(
             .GroupBy(membership => membership.IndexSlug, StringComparer.Ordinal)
             .Select(memberships => memberships.MaxBy(membership => membership.Weight)!)
             .Select(membership => new ContainedInCard(
-                membership.IndexName,
+                indexTexts.Title(membership.IndexSlug, membership.IndexName),
                 membership.IsPageServed ? $"/indexes/{membership.IndexSlug}/" : null,
                 text["Weight", formatter.FormatSharePercent(membership.Weight * PercentFactor)].Value,
                 null,
