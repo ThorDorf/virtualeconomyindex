@@ -36,7 +36,9 @@ public sealed class PriceDayRecoveryJob(
             return JobStepResult.Completed(0, 0, "The days were recovered before.");
         }
 
-        var lastDay = options.Value.LastDay!.Value;
+        // The day that is running gets its hours from HourlyRollupJob, which works again when this job is there.
+        var yesterday = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime).AddDays(-1);
+        var lastDay = options.Value.LastDay!.Value < yesterday ? options.Value.LastDay.Value : yesterday;
         var state = context.SavedState is null
             ? new PriceDayRecoveryJobState(options.Value.FirstDay!.Value, 1, 0)
             : JsonSerializer.Deserialize<PriceDayRecoveryJobState>(context.SavedState)
@@ -50,7 +52,7 @@ public sealed class PriceDayRecoveryJob(
         else
         {
             await dailyRollupRecomputer.RecomputeAsync(state.Day, state.Day, cancellationToken).ConfigureAwait(false);
-            if (state.Day == lastDay)
+            if (state.Day >= lastDay)
             {
                 return JobStepResult.Completed(state.WrittenCount, 0, Summary(state));
             }

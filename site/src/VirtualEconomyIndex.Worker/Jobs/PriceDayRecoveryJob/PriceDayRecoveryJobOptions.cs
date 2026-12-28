@@ -11,7 +11,7 @@ public sealed class PriceDayRecoveryJobOptions : IValidatableObject
     [Required]
     public DateOnly? FirstDay { get; set; }
 
-    /// <summary>The last such day.</summary>
+    /// <summary>The last such day at most: the job stops at the day before it runs, because the repaired version may go live on any day up to this one.</summary>
     [Required]
     public DateOnly? LastDay { get; set; }
 

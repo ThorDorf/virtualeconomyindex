@@ -7,7 +7,7 @@
   },
   "PriceDayRecovery": {
     "FirstDay": "2026-12-25",
-    "LastDay": "2026-12-27",
+    "LastDay": "2027-01-03",
     "ExcludedGames": [ "albion", "ffxiv", "poe", "poe2" ],
     "MarketplaceMaximumSilenceHours": 6,
     "VariantsPerStatement": 2000
