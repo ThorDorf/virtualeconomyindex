@@ -1,5 +1,3 @@
-using VirtualEconomyIndex.Web.Pages.Tools.Shared;
-
 namespace VirtualEconomyIndex.Web.Pages.Tools.TradeUpCalculator;
 
 /// <summary>The contracts listed below the calculator, the best first.</summary>
