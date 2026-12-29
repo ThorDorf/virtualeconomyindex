@@ -1122,6 +1122,10 @@
   .tool-shops {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .tool-shop--small > svg {
+    display: none;
+  }
 }
 
 @media (width < 48rem) {
