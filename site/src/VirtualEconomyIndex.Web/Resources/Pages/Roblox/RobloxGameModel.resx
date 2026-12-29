@@ -20,4 +20,10 @@
   <data name="MoneyNote" xml:space="preserve"><value>Money is what the fruit dealer asks in the game, from the Blox Fruits Wiki, 29 December 2026.</value></data>
   <data name="Source" xml:space="preserve"><value>Prices and pictures come from the game's own list on Roblox. A thing on that list may not be on offer in the game today. Dollars: what that many Robux cost to buy. Not affiliated with Roblox Corporation or the makers of the game.</value></data>
   <data name="UpdatedPrefix" xml:space="preserve"><value>Read</value></data>
+  <data name="PageTitle.pet-simulator-99" xml:space="preserve"><value>{0} values: Huge, Titanic and Gargantuan pets</value></data>
+  <data name="PageDescription.pet-simulator-99" xml:space="preserve"><value>What players paid for Huge, Titanic and Gargantuan pets in {0} lately, in diamonds, and what the game passes cost in Robux.</value></data>
+  <data name="SumNote.pet-simulator-99" xml:space="preserve"><value>Robux for every game pass, about {0}</value></data>
+  <data name="SourceAddress.pet-simulator-99" xml:space="preserve"><value>https://www.biggames.io/</value></data>
+  <data name="SourceLink" xml:space="preserve"><value>BIG Games</value></data>
+  <data name="Source.pet-simulator-99" xml:space="preserve"><value>Pets: the recent average price in diamonds from Pet Simulator 99 by BIG Games. Passes: the game's own list on Roblox; dollars are what that many Robux cost to buy. Not affiliated with Roblox Corporation or BIG Games.</value></data>
 </root>

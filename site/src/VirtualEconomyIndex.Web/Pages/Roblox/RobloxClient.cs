@@ -58,6 +58,27 @@ public sealed class RobloxClient(IHttpClientFactory clients)
         return prices;
     }
 
+    /// <summary>
+    /// The recent average price of every normal pet in Pet Simulator 99 by its name, in diamonds. BIG Games allows us to show
+    /// these with its name, read a few times a day at most.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, long>> GetPetAveragesAsync(CancellationToken cancellationToken)
+    {
+        using var answer = await ReadAsync("https://ps99.biggamesapi.io/api/rap", cancellationToken);
+        var averages = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var entry in answer.RootElement.GetProperty("data").EnumerateArray())
+        {
+            // A golden, rainbow or shiny pet has more in its description than its name.
+            var description = entry.GetProperty("configData");
+            if (entry.GetProperty("category").GetString() == "Pet" && description.EnumerateObject().Count() == 1 && AmountOf(entry, "value") is { } average)
+            {
+                averages[description.GetProperty("id").GetString()!] = average;
+            }
+        }
+
+        return averages;
+    }
+
     /// <summary>The addresses of up to 100 pictures by their number.</summary>
     public Task<IReadOnlyDictionary<long, string>> GetPicturesAsync(IEnumerable<long> icons, CancellationToken cancellationToken) =>
         ReadPicturesAsync($"assets?assetIds={string.Join(',', icons.Select(Text))}", cancellationToken);

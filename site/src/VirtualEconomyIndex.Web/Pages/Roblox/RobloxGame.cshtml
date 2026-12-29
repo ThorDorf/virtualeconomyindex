@@ -7,7 +7,7 @@
   <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
   <div class="roblox-top__line">
     <h1 id="roblox-heading">@text["Heading", Model.Game.Name]</h1>
-    <p class="roblox-top__sum"><strong class="numeric">@Model.Sum</strong> <span>@text["SumNote", Model.SumInDollars]</span></p>
+    <p class="roblox-top__sum"><strong class="numeric">@Model.Sum</strong> <span>@Model.SumNote</span></p>
   </div>
 </section>
 @for (var number = 0; number < Model.Groups.Count; number++)
@@ -24,5 +24,10 @@
   {
     <p class="roblox-source">@text["MoneyNote"]</p>
   }
-  <p class="roblox-source">@text["Source"] <time relative-prefix="@text["UpdatedPrefix"].Value" relative-to="@Model.UpdatedAt"></time></p>
+  <p class="roblox-source">@Model.Source
+    @if (Model.SourceAddress is not null)
+    {
+      <a href="@Model.SourceAddress" rel="noopener">@text["SourceLink"]</a>
+    }
+    <time relative-prefix="@text["UpdatedPrefix"].Value" relative-to="@Model.UpdatedAt"></time></p>
 </section>

@@ -35,6 +35,7 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
         try
         {
             await ReadGamesAsync(due, changed, deadline.Token);
+            await ReadPetsAsync(due, changed, deadline.Token);
             await ReadLimitedItemsAsync(due, changed, deadline.Token);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -73,7 +74,7 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
             changed.AddRange(games.Select(game => Renew(game, null, pictures)));
         }
 
-        foreach (var sold in due.Where(item => item.Kind is not RobloxItemKinds.Game and not RobloxItemKinds.Limited).GroupBy(item => item.Kind))
+        foreach (var sold in due.Where(item => item.Unit is null && item.Kind is not RobloxItemKinds.Game and not RobloxItemKinds.Limited).GroupBy(item => item.Kind))
         {
             if (!options.Value.Games.TryGetValue(sold.Key, out var universeIdentifier))
             {
@@ -93,6 +94,29 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
             {
                 // The game keeps its last prices.
             }
+        }
+    }
+
+    private async Task ReadPetsAsync(List<RobloxItem> due, List<RobloxItem> changed, CancellationToken cancellationToken)
+    {
+        var pets = due.Where(item => item.Unit is not null).ToList();
+        if (pets.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var averages = await client.GetPetAveragesAsync(cancellationToken);
+            if (averages.Count > 0)
+            {
+                var pictures = await ReadPicturesAsync(pets, cancellationToken);
+                changed.AddRange(pets.Select(pet => Renew(pet, averages.TryGetValue(pet.Name, out var average) ? average : null, pictures)));
+            }
+        }
+        catch (Exception exception) when (ConcernsOnlyOne(exception))
+        {
+            // The pets keep their last prices.
         }
     }
 

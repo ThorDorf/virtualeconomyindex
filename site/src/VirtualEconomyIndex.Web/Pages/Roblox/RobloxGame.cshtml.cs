@@ -35,10 +35,15 @@ public sealed class RobloxGameModel(
 
     public IReadOnlyList<RobloxTile> OtherGames { get; private set; } = [];
 
-    /// <summary>What everything on the page costs together, in Robux.</summary>
+    /// <summary>What everything with a price in Robux costs together, in Robux.</summary>
     public string Sum { get; private set; } = string.Empty;
 
-    public string SumInDollars { get; private set; } = string.Empty;
+    public string SumNote { get; private set; } = string.Empty;
+
+    public string Source { get; private set; } = string.Empty;
+
+    /// <summary>The page of the source, where its owner asks for a link.</summary>
+    public string? SourceAddress { get; private set; }
 
     public bool HasMoney { get; private set; }
 
@@ -59,14 +64,17 @@ public sealed class RobloxGameModel(
         Groups = [.. sold.GroupBy(item => item.Group!).Select(group => new RobloxGroup(group.Key, [.. group.OrderByDescending(item => item.Price).Select(TileOf)]))];
         OtherGames = [.. games.Where(item => item.Slug != game).Take(OtherGamesShown).Select(item => RobloxTile.OfGame(item, store, text["Prices"].Value))];
         HasMoney = sold.Exists(item => item.Money is not null);
-        var sum = sold.Sum(item => item.Price!.Value);
+        var inRobux = sold.Where(item => item.Unit is null).ToList();
+        var sum = inRobux.Sum(item => item.Price!.Value);
         Sum = RobloxItem.Robux(sum);
-        SumInDollars = formatter.FormatRobuxInDollars(sum, options.Value);
+        SumNote = TextOf("SumNote", game, formatter.FormatRobuxInDollars(sum, options.Value));
+        Source = TextOf("Source", game);
+        SourceAddress = text[$"SourceAddress.{game}"] is { ResourceNotFound: false } address ? address.Value : null;
         UpdatedAt = new DateTimeOffset(DateTime.SpecifyKind(sold.Min(item => item.ReadAtUtc), DateTimeKind.Utc));
 
         this.SetPageType(RobloxModel.PageType);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(TextOf("PageTitle", game, found.Name));
-        Metadata.Description = TextOf("PageDescription", game, found.Name, sold.Count, RobloxItem.Robux(sold.Min(item => item.Price!.Value)), RobloxItem.Robux(sold.Max(item => item.Price!.Value)));
+        Metadata.Description = TextOf("PageDescription", game, found.Name, sold.Count, RobloxItem.Robux(inRobux.Min(item => item.Price!.Value)), RobloxItem.Robux(inRobux.Max(item => item.Price!.Value)));
         Metadata.CanonicalPath = found.Path;
         Metadata.IndexState = IndexState.Indexable;
         Metadata.ContentModifiedAtUtc = UpdatedAt.UtcDateTime;
@@ -85,6 +93,11 @@ public sealed class RobloxGameModel(
 
     private RobloxTile TileOf(RobloxItem item)
     {
+        if (item.Unit is { } unit)
+        {
+            return new RobloxTile(item.Name, null, item.Picture, $"{RobloxItem.AsPlayersSay(item.Price!.Value)} {unit}", [RobloxItem.Robux(item.Price.Value)]);
+        }
+
         var dollars = text["About", formatter.FormatRobuxInDollars(item.Price!.Value, options.Value)].Value;
         return new RobloxTile(
             item.Name,
