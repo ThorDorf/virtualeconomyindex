@@ -539,7 +539,7 @@
   box-sizing: border-box;
   height: 100%;
   min-height: 72px;
-  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   border-radius: 1.25rem;
   background: var(--color-overlay);
   color: var(--color-ink);
@@ -555,8 +555,9 @@
   grid-column: 1;
 }
 
+/* The arrow stands beside the name, so that a long price has the whole width. */
 .tool-shop > svg {
-  grid-area: 1 / 2 / span 2;
+  grid-area: 1 / 2;
 }
 
 .tool-shop__name {
@@ -564,6 +565,7 @@
 }
 
 .tool-shop strong {
+  grid-column: 1 / -1;
   font-size: var(--text-heading-3);
   line-height: 1.25;
 }
@@ -891,6 +893,8 @@
 
 .trade-up__wear {
   justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 0;
   margin: 0;
   font-size: var(--text-data);
 }
@@ -1108,6 +1112,13 @@
 @media (hover: hover) {
   .tool-card:hover .tool-card__image {
     transform: scale(1.06);
+  }
+}
+
+/* On the narrowest phones two shops side by side leave no room for a price in the thousands. */
+@media (width < 22.5rem) {
+  .tool-shops {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
