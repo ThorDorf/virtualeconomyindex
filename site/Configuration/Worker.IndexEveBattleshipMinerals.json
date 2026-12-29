@@ -1,0 +1,27 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "eve-battleship-minerals": {
+        "Name": "VEI EVE Battleship Minerals Index",
+        "GameSlug": "eve",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 7,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "34": 5200000,
+            "35": 2600000,
+            "36": 390000,
+            "37": 130000,
+            "38": 15600,
+            "39": 3900,
+            "40": 1950
+          }
+        }
+      }
+    }
+  }
+}

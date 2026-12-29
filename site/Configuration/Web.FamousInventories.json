@@ -1,0 +1,265 @@
+{
+  "FamousInventories": {
+    "GameSlug": "cs2",
+    "RefreshEnabled": true,
+    "RefreshHours": 24,
+    "MinutesBetweenReads": 10,
+    "CacheMinutes": 15,
+    "MaximumDayChangePercent": 40,
+    "MinimumKnownPercent": 50,
+    "MinimumGraphPercent": 50,
+    "GraphDays": 90,
+    "MinimumGraphDays": 6,
+    "MaximumListedItems": 48,
+    "SkinCategories": [
+      "knives",
+      "gloves",
+      "rifles",
+      "pistols",
+      "heavy",
+      "smgs"
+    ],
+    "People": [
+      {
+        "Slug": "ohnepixel",
+        "Name": "ohnePixel",
+        "Kind": "Streamer",
+        "SteamIdentifier": "76561198045277210"
+      },
+      {
+        "Slug": "twistzz",
+        "Name": "Twistzz",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198016255205"
+      },
+      {
+        "Slug": "m0nesy",
+        "Name": "m0NESY",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198074762801"
+      },
+      {
+        "Slug": "donk",
+        "Name": "donk",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198386265483"
+      },
+      {
+        "Slug": "b1t",
+        "Name": "b1t",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198246607476"
+      },
+      {
+        "Slug": "molodoy",
+        "Name": "molodoy",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198200982290"
+      },
+      {
+        "Slug": "device",
+        "Name": "device",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561197987713664"
+      },
+      {
+        "Slug": "ropz",
+        "Name": "ropz",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561197991272318"
+      },
+      {
+        "Slug": "im",
+        "Name": "iM",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198050250233"
+      },
+      {
+        "Slug": "flamez",
+        "Name": "flameZ",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561197978835160"
+      },
+      {
+        "Slug": "spinx",
+        "Name": "Spinx",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198063336407"
+      },
+      {
+        "Slug": "kscerato",
+        "Name": "KSCERATO",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198058500492"
+      },
+      {
+        "Slug": "xertion",
+        "Name": "xertioN",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198193174134"
+      },
+      {
+        "Slug": "malbsmd",
+        "Name": "malbsMd",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198080703143"
+      },
+      {
+        "Slug": "niko",
+        "Name": "NiKo",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198041683378"
+      },
+      {
+        "Slug": "jimpphat",
+        "Name": "Jimpphat",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198855375325"
+      },
+      {
+        "Slug": "apex",
+        "Name": "apEX",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561197989744167"
+      },
+      {
+        "Slug": "w0nderful",
+        "Name": "w0nderful",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561199063068840"
+      },
+      {
+        "Slug": "nertz",
+        "Name": "NertZ",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198053126645"
+      },
+      {
+        "Slug": "karrigan",
+        "Name": "karrigan",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561197989430253"
+      },
+      {
+        "Slug": "magisk",
+        "Name": "Magisk",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561197983956651"
+      },
+      {
+        "Slug": "torzsi",
+        "Name": "torzsi",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198355739212"
+      },
+      {
+        "Slug": "fallen",
+        "Name": "FalleN",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561197960690195"
+      },
+      {
+        "Slug": "xantares",
+        "Name": "XANTARES",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198044118796"
+      },
+      {
+        "Slug": "naf",
+        "Name": "NAF",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198001151695"
+      },
+      {
+        "Slug": "zywoo",
+        "Name": "ZywOo",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198113666193"
+      },
+      {
+        "Slug": "mezii",
+        "Name": "mezii",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561197973140692"
+      },
+      {
+        "Slug": "jame",
+        "Name": "Jame",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198036125584"
+      },
+      {
+        "Slug": "frozen",
+        "Name": "frozen",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198068422762"
+      },
+      {
+        "Slug": "hunter",
+        "Name": "huNter-",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198012872053"
+      },
+      {
+        "Slug": "elige",
+        "Name": "EliGE",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198066693739"
+      },
+      {
+        "Slug": "electronic",
+        "Name": "electroNic",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198044045107"
+      },
+      {
+        "Slug": "jl",
+        "Name": "jL",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198176878303"
+      },
+      {
+        "Slug": "yuurih",
+        "Name": "yuurih",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198164970560"
+      },
+      {
+        "Slug": "chopper",
+        "Name": "chopper",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198045898864"
+      },
+      {
+        "Slug": "tabsen",
+        "Name": "tabseN",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561197961491680"
+      },
+      {
+        "Slug": "brollan",
+        "Name": "Brollan",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198138828475"
+      },
+      {
+        "Slug": "blamef",
+        "Name": "blameF",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198028458803"
+      },
+      {
+        "Slug": "stavn",
+        "Name": "stavn",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198022365638"
+      },
+      {
+        "Slug": "jabbi",
+        "Name": "jabbi",
+        "Kind": "ProfessionalPlayer",
+        "SteamIdentifier": "76561198120557348"
+      }
+    ]
+  }
+}

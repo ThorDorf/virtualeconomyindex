@@ -1,0 +1,63 @@
+{
+  "ItemPage": {
+    "GameTints": {
+      "albion": 3
+    },
+    "PriceSourceUrls": {
+      "albion": "https://www.albion-online-data.com/"
+    }
+  },
+  "RouteMaps": {
+    "Games": {
+      "albion": {
+        "SaleTaxPercent": 10.5,
+        "MinimumQuantity": 0,
+        "SellsByOffer": true,
+        "MaximumPriceRatio": 1.5,
+        "MinimumTradedDays": 25,
+        "FaintAfterMinutes": 720,
+        "Currency": "silver",
+        "FractionDigits": 0,
+        "Width": 800,
+        "Height": 720,
+        "Hubs": {
+          "AlbionThetford": {
+            "Name": "Thetford",
+            "X": 165,
+            "Y": 60
+          },
+          "AlbionFortSterling": {
+            "Name": "Fort Sterling",
+            "X": 409,
+            "Y": 123
+          },
+          "AlbionLymhurst": {
+            "Name": "Lymhurst",
+            "X": 563,
+            "Y": 427
+          },
+          "AlbionBridgewatch": {
+            "Name": "Bridgewatch",
+            "X": 261,
+            "Y": 592
+          },
+          "AlbionMartlock": {
+            "Name": "Martlock",
+            "X": 60,
+            "Y": 330
+          },
+          "AlbionCaerleon": {
+            "Name": "Caerleon",
+            "X": 294,
+            "Y": 355
+          },
+          "AlbionBrecilien": {
+            "Name": "Brecilien",
+            "X": 563,
+            "Y": 640
+          }
+        }
+      }
+    }
+  }
+}

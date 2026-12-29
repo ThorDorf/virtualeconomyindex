@@ -1,0 +1,71 @@
+{
+  "Features": {
+    "MySteamItems": true
+  },
+  "MySteamItems": {
+    "IsListed": true,
+    "GameSlugs": [ "cs2", "rust", "dota2", "tf2" ],
+    "KeepMinutes": 60,
+    "MaximumKeptResults": 500,
+    "AskSeconds": 5,
+    "ExpectedReads": 3,
+    "AwaySeconds": 90,
+    "MaximumLineLength": 40,
+    "GameFromSeconds": 12,
+    "OwnItemsFromSeconds": 60,
+    "MaximumRefusals": 3,
+    "MaximumPictures": 9,
+    "MaximumListedItems": 48,
+    "StartDays": 7,
+    "MinimumComparedPercent": 40,
+    "MinimumBestKeepPrice": 1,
+    "MaximumBestKeepPercent": 1000,
+    "ExampleItems": [
+      {
+        "GameSlug": "cs2",
+        "Name": "★ Butterfly Knife | Freehand (Minimal Wear)",
+        "Quantity": 1
+      },
+      {
+        "GameSlug": "cs2",
+        "Name": "★ Sport Gloves | Big Game (Field-Tested)",
+        "Quantity": 1
+      },
+      {
+        "GameSlug": "cs2",
+        "Name": "AWP | Oni Taiji (Minimal Wear)",
+        "Quantity": 1
+      },
+      {
+        "GameSlug": "cs2",
+        "Name": "Desert Eagle | Mecha Industries (Factory New)",
+        "Quantity": 1
+      },
+      {
+        "GameSlug": "cs2",
+        "Name": "Glock-18 | Dragon Tattoo (Factory New)",
+        "Quantity": 1
+      },
+      {
+        "GameSlug": "cs2",
+        "Name": "AK-47 | Asiimov (Field-Tested)",
+        "Quantity": 1
+      },
+      {
+        "GameSlug": "cs2",
+        "Name": "Kilowatt Case",
+        "Quantity": 120
+      },
+      {
+        "GameSlug": "rust",
+        "Name": "Alien Red",
+        "Quantity": 1
+      },
+      {
+        "GameSlug": "dota2",
+        "Name": "Dragonclaw Hook",
+        "Quantity": 1
+      }
+    ]
+  }
+}

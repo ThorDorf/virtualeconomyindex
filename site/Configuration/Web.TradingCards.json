@@ -1,0 +1,60 @@
+{
+  "TradingCards": {
+    "Games": {
+      "pokemon": {
+        "ShowsPictures": true,
+        "Colours": {
+          "Psychic": { "Hue": 10 },
+          "Water": { "Hue": 8 },
+          "Fire": { "Hue": 1 },
+          "Lightning": { "Hue": 3, "Tone": "Light" },
+          "Grass": { "Hue": 5 },
+          "Fighting": { "Hue": 2 },
+          "Dragon": { "Hue": 9 },
+          "Fairy": { "Hue": 11, "Tone": "Light" },
+          "Darkness": { "Tone": "Dark" },
+          "Metal": { "Tone": "Rich" },
+          "Colorless": { "Hue": 7, "Tone": "Light" },
+          "Supporter": { "Hue": 6 },
+          "Trainer": { "Hue": 6 },
+          "Item": { "Hue": 6 },
+          "Stadium": { "Hue": 6 },
+          "Tool": { "Hue": 6 }
+        },
+        "OtherColour": { "Tone": "Rich" },
+        "Foils": {
+          "Common": "None",
+          "Uncommon": "None",
+          "Rare": "None",
+          "Promo": "Soft",
+          "Holo Rare": "Soft",
+          "Double Rare": "Soft",
+          "Classic Collection": "Soft",
+          "Shiny Rare": "Strong",
+          "Shiny Holo Rare": "Strong",
+          "Ultra Rare": "Strong",
+          "Illustration Rare": "Strong",
+          "Radiant Rare": "Strong",
+          "Amazing Rare": "Strong",
+          "Prism Rare": "Strong",
+          "ACE SPEC Rare": "Strong",
+          "Secret Rare": "Full",
+          "Special Illustration Rare": "Full",
+          "Shiny Ultra Rare": "Full",
+          "Rainbow Rare": "Full",
+          "Hyper Rare": "Full",
+          "Mega Hyper Rare": "Full",
+          "Black White Rare": "Full"
+        },
+        "OtherFoil": "Soft",
+        "Frames": {
+          "Secret Rare": "Silver",
+          "Special Illustration Rare": "Silver",
+          "Hyper Rare": "Gold",
+          "Mega Hyper Rare": "Gold"
+        },
+        "OtherFrame": "Tinted"
+      }
+    }
+  }
+}

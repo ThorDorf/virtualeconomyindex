@@ -1,0 +1,35 @@
+{
+  "WearPages": {
+    "GameSlug": "cs2",
+    "ExampleItemSlug": "ak-47-asiimov",
+    "ExamplePictures": {
+      "factory-new": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSIeOaB2qf19F6ueZhW2e2wEt-t2jcytf6dymSO1JxA5oiRecLsRa5kIfkYr-241aLgotHz3-rkGoXuUp8oX57",
+      "minimal-wear": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSIeOaB2qf19F6ueZhW2e2wEt-t2jcytf6dymSO1JxA5oiRecLsRa5kIfkYr-241aLgotHz3-rkGoXuUp8oX57",
+      "field-tested": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSIeOaB2qf19F7teVgWiT9x01x623cmd2rcXKQbw4oA8dzReEK5EK6kNO2NOO04FeIjYJCmyr4jzQJsHiu1I77Gg",
+      "well-worn": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSIeOaB2qf19F7teVgWiT9x01x623cmd2rcXKQbw4oA8dzReEK5EK6kNO2NOO04FeIjYJCmyr4jzQJsHiu1I77Gg",
+      "battle-scarred": "https://community.akamai.steamstatic.com/economy/image/i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGIGz3UqlXOLrxM-vMGmW8VNxu5Dx60noTyLwlcK3wiFO0POlPPNSIeOaB2qf19F-teB_VmfkwRwit2qAm9v4J3-Ta1QpC5AlEeZfsUK_wdK0N-_qtVSLiYtCmy_4kGoXucB0LywN"
+    },
+    "ItemSlugs": [
+      "ak-47-redline",
+      "ak-47-crane-flight",
+      "ak-47-vulcan",
+      "ak-47-case-hardened",
+      "awp-asiimov",
+      "awp-printstream",
+      "awp-dragon-lore",
+      "m4a1-s-printstream",
+      "desert-eagle-printstream",
+      "usp-s-printstream",
+      "karambit-case-hardened",
+      "sport-gloves-vice"
+    ],
+    "MinimumPrice": 5,
+    "MinimumSkinCount": 50,
+    "CategoryPaths": [
+      "rifles",
+      "pistols",
+      "knives",
+      "gloves"
+    ]
+  }
+}

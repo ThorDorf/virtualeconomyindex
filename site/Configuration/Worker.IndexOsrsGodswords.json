@@ -1,0 +1,25 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "osrs-godswords": {
+        "Name": "VEI OSRS Godswords Index",
+        "GameSlug": "osrs",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 5,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "11802": 1,
+            "11804": 1,
+            "11806": 1,
+            "11808": 1,
+            "26233": 1
+          }
+        }
+      }
+    }
+  }
+}

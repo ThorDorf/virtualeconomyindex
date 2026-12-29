@@ -1,0 +1,25 @@
+{
+  "MoveEmails": {
+    "MinimumChangePercent": 10,
+    "HoursBetweenEmails": 24,
+    "MaximumPriceAgeHours": 6,
+    "MaximumEmailsPerDay": 40,
+    "ItemsPerEmail": 5,
+    "MinimumPricePercentOfMovers": 10,
+    "ConfirmedByOffersAbovePercent": 20,
+    "SteadyOffers": { "RecentHours": 3, "HoursAroundDayStart": 3, "DaysAroundOlderStarts": 1 },
+    "OtherGames": {
+      "MinimumPrice": 1,
+      "MinimumMarketplaces": 1,
+      "MinimumLiquidityScore": 0,
+      "MinimumTradedDays": 25,
+      "SteadyPrices": { "RecentHours": 3, "HoursAroundDayStart": 6, "DaysAroundOlderStarts": 1 }
+    }
+  },
+  "Jobs": {
+    "MoveEmailJob": {
+      "Enabled": true,
+      "IntervalSeconds": 1800
+    }
+  }
+}

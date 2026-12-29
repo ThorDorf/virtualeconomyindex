@@ -1,0 +1,8 @@
+{
+  "Seo": {
+    "PublicOrigin": "https://virtualeconomyindex.com",
+    "SiteName": "Virtual Economy Index",
+    "ForceNoIndex": false,
+    "DefaultSocialImagePath": "/images/brand/social-default.png"
+  }
+}

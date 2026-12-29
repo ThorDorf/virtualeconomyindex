@@ -1,0 +1,28 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "gw2-legendary-materials": {
+        "Name": "VEI GW2 Legendary Materials Index",
+        "GameSlug": "gw2",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 8,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "24295": 250,
+            "24358": 250,
+            "24351": 250,
+            "24357": 250,
+            "24289": 250,
+            "24300": 250,
+            "24283": 250,
+            "24277": 250
+          }
+        }
+      }
+    }
+  }
+}

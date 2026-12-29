@@ -1,0 +1,32 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "osrs-raid-gear": {
+        "Name": "VEI OSRS Raid Gear Index",
+        "GameSlug": "osrs",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 12,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "20997": 1,
+            "22486": 1,
+            "27277": 1,
+            "26382": 1,
+            "26384": 1,
+            "26386": 1,
+            "27235": 1,
+            "27238": 1,
+            "27241": 1,
+            "21018": 1,
+            "21021": 1,
+            "21024": 1
+          }
+        }
+      }
+    }
+  }
+}

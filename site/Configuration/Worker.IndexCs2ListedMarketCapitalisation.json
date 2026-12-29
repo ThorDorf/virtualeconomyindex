@@ -1,0 +1,20 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "cs2-market-capitalisation": {
+        "Name": "CS2 listed market capitalisation",
+        "GameSlug": "cs2",
+        "SelectionRule": "Cs2ListedMarketCapitalisation",
+        "ConstituentCount": 0,
+        "Weighting": "DirectValue",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 0,
+        "BaseDateUtc": "",
+        "FirstCloseDate": "2026-12-23",
+        "Rule": {
+          "MaximumAgeHours": 2
+        }
+      }
+    }
+  }
+}

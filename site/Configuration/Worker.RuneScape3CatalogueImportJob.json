@@ -1,0 +1,20 @@
+{
+  "Jobs": {
+    "RuneScape3CatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 14400,
+      "RunAtStartup": true
+    }
+  },
+  "CatalogueImport": {
+    "RuneScape3": {
+      "ConnectorName": "RuneScape3Wiki",
+      "GameSlug": "rs3",
+      "ItemClassKey": "Item",
+      "MarketplaceSlug": "runescape-3-grand-exchange",
+      "PictureAddressPattern": "https://secure.runescape.com/m=itemdb_rs/obj_big.gif?id={0}",
+      "MinimumItems": 3000,
+      "BatchSize": 200
+    }
+  }
+}

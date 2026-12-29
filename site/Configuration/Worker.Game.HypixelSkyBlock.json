@@ -1,0 +1,20 @@
+{
+  "IndexationGate": {
+    "SingleSourceGames": {
+      "hypixel-skyblock": { "MinimumHistoryDays": 0, "RequiresImage": false, "CohortNumber": 98 }
+    }
+  },
+  "GameRelease": {
+    "Games": {
+      "hypixel-skyblock": {
+        "MinimumPricedItems": 500,
+        "MaximumPriceAgeMinutes": 120,
+        "PlausiblePrices": {
+          "Booster Cookie": { "Minimum": 1000000, "Maximum": 200000000 },
+          "Recombobulator 3000": { "Minimum": 1000000, "Maximum": 100000000 },
+          "Enchanted Diamond": { "Minimum": 100, "Maximum": 20000 }
+        }
+      }
+    }
+  }
+}

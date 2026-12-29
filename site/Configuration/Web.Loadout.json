@@ -1,0 +1,25 @@
+{
+  "Loadout": {
+    "GameSlug": "cs2",
+    "MinimumMarketplaceCount": 2,
+    "MaximumPriceAgeHours": 48,
+    "VariantSlugs": ["factory-new", "minimal-wear", "field-tested", "standard"],
+    "Colours": ["red", "orange", "gold", "lime", "green", "blue", "purple", "pink", "black", "white"],
+    "DefaultColour": "red",
+    "Budgets": [10, 15, 20, 30, 40, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 600, 750, 1000, 1250, 1500, 2000, 2500, 3500, 5000, 7500, 10000],
+    "DefaultBudget": 500,
+    "ListedBudgets": [50, 100, 250, 500, 1000, 2500],
+    "MatchWeight": 4,
+    "PlainSkinPriceWeight": 0.01,
+    "BudgetSteps": 400,
+    "Slots": [
+      { "Key": "rifle", "PriceWeight": 0.55 },
+      { "Key": "awp", "PriceWeight": 0.5 },
+      { "Key": "m4", "PriceWeight": 0.45 },
+      { "Key": "knife", "PriceWeight": 0.95, "LeavingOutWeight": 5 },
+      { "Key": "gloves", "PriceWeight": 0.8, "LeavingOutWeight": 4.5 },
+      { "Key": "deagle", "PriceWeight": 0.35 },
+      { "Key": "pistol", "PriceWeight": 0.3 }
+    ]
+  }
+}

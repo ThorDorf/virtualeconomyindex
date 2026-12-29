@@ -1,0 +1,36 @@
+{
+  "Jobs": {
+    "GuildWars2CatalogueImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 604800,
+      "RunAtStartup": true
+    },
+    "GuildWars2HistoryImportJob": {
+      "Enabled": true,
+      "IntervalSeconds": 86400,
+      "RunAtStartup": true,
+      "TimeoutSeconds": 60
+    }
+  },
+  "CatalogueImport": {
+    "GuildWars2": {
+      "GameSlug": "gw2",
+      "PictureAddressPattern": "{0}",
+      "ItemClassKey": "Item",
+      "MarketplaceSlug": "guild-wars-2-trading-post",
+      "MaximumItems": 1500,
+      "MinimumItems": 1000,
+      "BatchSize": 200
+    }
+  },
+  "DailySeriesImport": {
+    "GuildWars2": {
+      "MarketplaceSlug": "guild-wars-2-trading-post",
+      "SourceName": "DataWars2",
+      "LaterDaysSourceName": "DataWars2LaterDays",
+      "MaximumDays": 365,
+      "ItemsPerRequest": 10,
+      "SecondsPerStep": 15
+    }
+  }
+}

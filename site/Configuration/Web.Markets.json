@@ -1,0 +1,15 @@
+{
+  "Markets": {
+    "GameSlugs": [ "cs2", "rust", "dota2", "tf2" ],
+    "MinimumPrice": 2.00,
+    "MinimumQuantity": 3,
+    "MinimumTotalQuantity": 25,
+    "MinimumGapPercent": 4,
+    "MaximumGapPercent": 50,
+    "MaximumReferenceDistancePercent": 30,
+    "MaximumSaleAboveReferencePercent": 8,
+    "MaximumAgeMinutes": 360,
+    "ItemCount": 12,
+    "HubItemCount": 4
+  }
+}

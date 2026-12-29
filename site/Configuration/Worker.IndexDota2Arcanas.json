@@ -1,0 +1,30 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "dota2-arcanas": {
+        "Name": "VEI Dota 2 Arcana Index",
+        "GameSlug": "dota2",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 10,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "Inscribed Blades of Voth Domosh": 1,
+            "Fractal Horns of Inner Abysm": 1,
+            "The Magus Cypher": 1,
+            "Flockheart's Gamble": 1,
+            "Tempest Helm of the Thundergod": 1,
+            "Fiery Soul of the Slayer": 1,
+            "Manifold Paradox": 1,
+            "Bladeform Legacy": 1,
+            "Frost Avalanche": 1,
+            "Inscribed Demon Eater": 1
+          }
+        }
+      }
+    }
+  }
+}

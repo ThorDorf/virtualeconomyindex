@@ -1,0 +1,26 @@
+{
+  "LastingFlips": {
+    "MinimumPricedHours": 12,
+    "MinimumProfitableHours": 20,
+    "MinimumProfit": 3,
+    "MinimumDailyBuyLimits": 6,
+    "ListedCount": 20,
+    "ExcerptCount": 5,
+    "PublishDelaySeconds": 90,
+    "RetrySeconds": 60,
+    "FirstVisitWaitSeconds": 5,
+    "MaximumAgeHours": 3,
+    "Games": {
+      "osrs": {
+        "ConnectorName": "RuneScapeWiki",
+        "MarketplaceSlug": "grand-exchange",
+        "LeftOutItems": [ "old-school-bond" ]
+      },
+      "rs3": {
+        "ConnectorName": "RuneScape3Wiki",
+        "MarketplaceSlug": "runescape-3-grand-exchange",
+        "LeftOutItems": [ "bond" ]
+      }
+    }
+  }
+}

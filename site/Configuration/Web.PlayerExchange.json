@@ -1,0 +1,96 @@
+{
+  "PlayerExchange": {
+    "MaximumFlipSharePercent": 25,
+    "MinimumAlchemySharePercent": 60,
+    "MaximumPieces": 100,
+    "WorthInCurrencies": [
+      "Divine Orb",
+      "Exalted Orb",
+      "Chaos Orb",
+      "Mirror of Kalandra"
+    ],
+    "Games": {
+      "osrs": {
+        "TaxPercent": 2,
+        "TaxStartPrice": 50,
+        "MaximumTax": 5000000,
+        "IsTaxRoundedDown": true,
+        "UntaxedItems": [
+          "ardougne-teleport-tablet",
+          "bass",
+          "bread",
+          "bronze-arrow",
+          "bronze-dart",
+          "cake",
+          "camelot-teleport-tablet",
+          "chisel",
+          "civitas-illa-fortis-teleport",
+          "cooked-chicken",
+          "cooked-meat",
+          "energy-potion-1",
+          "energy-potion-2",
+          "energy-potion-3",
+          "energy-potion-4",
+          "falador-teleport-tablet",
+          "games-necklace-8",
+          "gardening-trowel",
+          "glassblowing-pipe",
+          "hammer",
+          "herring",
+          "iron-arrow",
+          "iron-dart",
+          "kourend-castle-teleport-tablet",
+          "lobster",
+          "lumbridge-teleport-tablet",
+          "mackerel",
+          "meat-pie",
+          "mind-rune",
+          "needle",
+          "old-school-bond",
+          "pestle-and-mortar",
+          "pike",
+          "rake",
+          "ring-of-dueling-8",
+          "salmon",
+          "saw",
+          "secateurs",
+          "seed-dibber",
+          "shears",
+          "shrimps",
+          "spade",
+          "steel-arrow",
+          "steel-dart",
+          "teleport-to-house-tablet",
+          "tuna",
+          "varrock-teleport-tablet",
+          "watering-can"
+        ]
+      },
+      "rs3": {
+        "TaxPercent": 2,
+        "TaxStartPrice": 50,
+        "IsTaxRoundedDown": true,
+        "UntaxedItems": [
+          "bond"
+        ]
+      },
+      "gw2": {
+        "TaxPercent": 15,
+        "MaximumPieces": 250
+      },
+      "hypixel-skyblock": {
+        "TaxPercent": 1.25,
+        "MaximumPieces": 640
+      },
+      "warframe": {
+        "TaxPercent": 0,
+        "MaximumPieces": 10
+      },
+      "eve": {
+        "TaxPercent": 7.5,
+        "OrderFeePercent": 3,
+        "MaximumPieces": 500
+      }
+    }
+  }
+}

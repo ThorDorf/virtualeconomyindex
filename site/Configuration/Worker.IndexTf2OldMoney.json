@@ -1,0 +1,24 @@
+{
+  "Indexes": {
+    "Definitions": {
+      "tf2-old-money": {
+        "Name": "VEI TF2 Old Money Index",
+        "GameSlug": "tf2",
+        "SelectionRule": "ConfiguredItems",
+        "ConstituentCount": 4,
+        "Weighting": "BasketCost",
+        "RebalanceDayOfMonth": 1,
+        "BaseValue": 1000,
+        "BaseDateUtc": "2026-12-23",
+        "Rule": {
+          "Quantities": {
+            "Mann Co. Supply Crate Key": 1,
+            "Bill's Hat": 1,
+            "Earbuds": 1,
+            "Max's Severed Head": 1
+          }
+        }
+      }
+    }
+  }
+}

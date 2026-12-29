@@ -1,0 +1,372 @@
+{
+  "Jobs": {
+    "SteamTradingCardPriceJob": {
+      "Enabled": true,
+      "IntervalSeconds": 300,
+      "RunAtStartup": true
+    }
+  },
+  "SteamTradingCards": {
+    "SourceGameKey": "753",
+    "PriceFile": "App_Data/steam-trading-cards/prices.json",
+    "RefreshMinutes": 180,
+    "BadgeExperience": 100,
+    "EarlyDays": 4,
+    "Sales": [
+      {
+        "ApplicationIdentifier": 5612210,
+        "Slug": "winter-sale-2026",
+        "Name": "Winter Sale 2026",
+        "StartsOn": "2026-12-17",
+        "EndsOn": "2027-01-04",
+        "CardsExpireOn": "2027-02-04",
+        "Cards": [
+          {
+            "Name": "Snow Pines",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NwJxXEOmT4QPivs0XEwVutjL4D2yQv-sqSEEXXwbWqTLiTdTg49G-FeN2CI_WCi4unAFDDKSe0uFQwBLvBQ8m1LOZ-BOxI4yt1LrCO6mFZ5GwQXe8hHdwrmn3AQYO1xmnIRdJxRmnfxIsLdgl4za0c_DOqyUu2QbNeilS9wVRNvFr5aOtyD_ijuBcRb1Ds"
+          },
+          {
+            "Name": "Flurry Friends",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NwJxXEOmT4QPivs0XEwQ-l5KtnfiyPpqOeDGGexYTrFKCSEH11tTuZYZzzfr2f3seySRTrIRrl-QQANe_cB82NLNM2Pa0Y01YQDqCuyh0M7HBk6dsBUTwa2y3MWbOghy3BCcZlRyiX3JZeKhFs0bEFrC7vmA-qQOoX0wixyWh9nS6gTbIKL-Hu77tH8aLBmCEKp"
+          },
+          {
+            "Name": "Snow Dragon",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NwJxXEOmT4QPivs0XEwVutjL4Di0gT8ruzLFXn2bzKZKyOAS19sReZbYDvbqGeg5L7FFjjOQLl6RwFSevEE8TFPac2IaUc_1plRu2L-lUtvGhM6TcxLcQi-lyEXMux1nHNBJppVmiejJ5CPgVhjOUVrD-61A7iTPYLzlyokCRJuF6kEJNXCrmPh-kbyH9h2"
+          },
+          {
+            "Name": "Winter Retreat",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NwJxXEOmT4QPivs0XEwUuxiLM7Uizf-tfCIHWCxYTrFKCSESgkxTbBXMDvf_TGl4-zGFGqaRO5_Fl0NevdR8GAfb8_bahtphodf-iuyh0M7HBk6dsBUTwa2y3MWbOghy3BCcZlRyiX3JZeKhFs0bEFrC7vmA-qQOoX0wixyWh9nS6gTbIKL-Hu77tH8aObKXX1g"
+          },
+          {
+            "Name": "Warm Lights",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NwJxXEOmT4QPivs0XEwUuR-NYDqyQLztfHLFXn2bzKZd3mKRFxrTbVbNG3fqjan7OydSj2bF-4pFw0DLqFVozdAPsGLOEFv0plRu2L-lUtvGhM6TcxLcQi-lyEXMux1nHNBJppVmiejJ5CPgVhjOUVrD-61A7iTPYLzlyokCRJuF6kEJNXCrmPh-kDuGGjj"
+          },
+          {
+            "Name": "Frosty Fellows",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NwJxXEOmT4QPivs0XEwQ_djK9_fiyP-re6CC2exYTrFKCSEGQ1pTbMIPG-K-2ei5eqVE27MErwsEV0BeKoD8WAYbsjfaxY8h4BY-yuyh0M7HBk6dsBUTwa2y3MWbOghy3BCcZlRyiX3JZeKhFs0bEFrC7vmA-qQOoX0wixyWh9nS6gTbIKL-Hu77tH8aDoPX7VZ"
+          },
+          {
+            "Name": "Moonlit Cabin",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NwJxXEOmT4QPivs0XEwSOpjNsfP1E7YoOCEEjL-ZTbDKnzdTVttGecLY2_a_WCi5--QEGnJR-AoFQ1XeKBX-2dNbM-POUA-0oZY5W-okAJ_EQQsd9d5eQK6zXFOZLkmmXFGd5gBmCPzJcfYgQlmb0c7WbmyAO6Xa9D3k3kjWBozF6kSbZXV5nL6vprztmievi8"
+          },
+          {
+            "Name": "Fir Friends",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NwJxXEOmT4QPivs0XEwQ-x-c-3UyQD1pfHLFXn2bzKZKnGMGg5uH-JaNG3Y-zuhsOvCQDzKFe0pF1wEfKpRoTdPO8uIOBFs1plRu2L-lUtvGhM6TcxLcQi-lyEXMux1nHNBJppVmiejJ5CPgVhjOUVrD-61A7iTPYLzlyokCRJuF6kEJNXCrmPh-isumhA8"
+          },
+          {
+            "Name": "Snowdrift",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NwJxXEOmT4QPivs0XEwVutjL8_UyQPv5-uAHXPyNTWcdnSKTggwGLdaMzyIrWb2tuqTFmyaE-wuQ18BdPQGpjFLa86NahYjjsdc7We3hUB4DCkhf8RBdVLuzndCYel3myJDcphRyiX0cJDehA5haRM8CO3jB-7BOYagkHssVBJuAeBEM53TtSdcMOIJZA"
+          },
+          {
+            "Name": "Snow Glow",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NwJxXEOmT4QPivs0XEwVutjL4DhzArs5-uAHXPyNWWcKXOPRAg6HLVWMz6K_zCn5-6UFDzJRbsoEl9VfqBQ82VJbJiMNhAjjsdc7We3hUB4DCkhf8RBdVLuzndCYel3myJDcphRyiX0cJDehA5haRM8CO3jB-7BOYagkHssVBJuAeBEM53TtScvMy1Dsw"
+          }
+        ]
+      },
+      {
+        "ApplicationIdentifier": 4761370,
+        "Slug": "summer-sale-2026",
+        "Name": "Summer Sale 2026",
+        "StartsOn": "2026-06-25",
+        "EndsOn": "2026-07-09",
+        "CardsExpireOn": "2026-08-10",
+        "Cards": [
+          {
+            "Name": "Beach Waves",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2N0IwnIPnz4QPivs0XEwR-BtO8ON9wTtpPHLFXn2bzKZLHiPGgY7TLVaMD3c_jOm4-_GFDmcSeF9RVgGL_QH9TYdOMmKahs63JlRu2L-lUtvGhM6TcxLcQi-lyxHM-VzkCRCJ5gByy31Jp2Ph1gxbkJuU-zvArrBZomhkiogD0sxSvUEJNXCrmPh-rAfM4Op"
+          },
+          {
+            "Name": "Fishing Fowl",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2N0IwnIPnz4QPivs0XEwQ-x_MMLIx07drvWBWn36aTDBciSKT18-H-dbN22KqzSntr6RQDnPQ-EsRwwGLKQA8jBJNc2OOhtoho8VoXW_0UZyDBItYPpPfQ68zylLZb99nnkXdclRynb5I5TQ011lO0BuXrGzXujEbIitlC0hWUg2SfVPesvL7zOq9ZWxlOydVg"
+          },
+          {
+            "Name": "Drift Map",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2N0IwnIPnz4QPivs0XEwQfdlPt-N7QTr5-uAHXPyNW6ReXOASwdsReZYY2nY-zHw7OTGQm6YEOt-EQkELKpQ9WQYbJuBbBIjjsdc7We3hUB4DCkhf8RBdVLjnnZLZ-UgmCNBJslbnCT5cJbe1llmbE8-UuzhVbXKa4OglH11C08yAeBEM53TtSd9LBUcfw"
+          },
+          {
+            "Name": "Perched Pair",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2N0IwnIPnz4QPivs0XEwVeB-O8PDxE7LoOufWn36aTDBcniBS1pqSrQKMD6PrWCn5b6USzjBEu0kRggBeKUDoTVOOc_YOBJugo8VoXW_0UZyDBItYPpPfQ68zylLZb99nnkXdclRynb5I5TQ011lO0BuXrGzXujEbIitlC0hWUg2SfVPesvL7zOq9ZVgFbW_pg"
+          },
+          {
+            "Name": "Crabby Catch",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2N0IwnIPnz4QPivs0XEwRvdtOsnfiyb6teGFWn36aTDBcnKIHgo4TLIMPDnQ_zWi7OSUEWnIEOEqFQ1VKapQ92ZNb8CPORtsgdEVoXW_0UZyDBItYPpPfQ68zylLZb99nnkXdclRynb5I5TQ011lO0BuXrGzXujEbIitlC0hWUg2SfVPesvL7zOq9ZXJ9QAJQg"
+          },
+          {
+            "Name": "Rapid Retreat",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2N0IwnIPnz4QPivs0XEwV-R8Mc-N8gDvs-eMCDL-ZTbDKnyLTAhqGLBfMmCK_Gf24OSVQmvBQrp5SghRfqNQpmNBNZrfOUY6goFY5W-okAJ_EQQsd9d5eQK6zXFOaeknkHdKIJsAmneiL5HZjAlgbxVsXrzuArSWaYKsmCsmWB41TvZPMZXV5nL6vprzLfU9rcw"
+          },
+          {
+            "Name": "Hasty Exit",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2N0IwnIPnz4QPivs0XEwTeR_LNKN5R3ytaSEEXXwbWqdK3HfSA1tTbNcNTraqDTwt-qdSmzBELwuFg0GfKZQ82xMbMjfOxM-yt1LrCO6mFZ5GwQXe8hHdwrmkiARaet9zXEQdsgAkCHwL8LbggxkbEJjDrCzUL_LZ4WnlSt2DEwySr5aOtyD_ijuVFS5MnA"
+          },
+          {
+            "Name": "Sea Swim",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2N0IwnIPnz4QPivs0XEwVuBtc_jRyQi9qO-MG3GqbjHHdnmNSF04SLMIZzyM_Tak5uSREzjAQewtQQgHeaEM9WFPO86KPgxnlNAdqWqqk0FvIR8lc8JDLVfvyCxFabh1ynIRJ5JXmS2mJJOKg1tmYRJiDr7kX7TGbYShwn5yCE95X_5Ncs2YulfUiKjj"
+          },
+          {
+            "Name": "Deep Diver",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2N0IwnIPnz4QPivs0XEwQeBpKIDiyRP-s6SEEXXwbWqUd3eATw4-RbQPM2mK-Gen7eudFzHKEuB4EghXeqAA9GZBbsuAP0E7yt1LrCO6mFZ5GwQXe8hHdwrmkiARaet9zXEQdsgAkCHwL8LbggxkbEJjDrCzUL_LZ4WnlSt2DEwySr5aOtyD_ijuKcF0n7I"
+          },
+          {
+            "Name": "Silver Tide",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2N0IwnIPnz4QPivs0XEwVuxgLs7UizHypefLFXn2bzKZLSeLHw84RedeM2_R_Dum4urAQj_IFO96FQoEeKMHp2NNb5iIPEY-0ZlRu2L-lUtvGhM6TcxLcQi-lyxHM-VzkCRCJ5gByy31Jp2Ph1gxbkJuU-zvArrBZomhkiogD0sxSvUEJNXCrmPh-k3pMhpF"
+          }
+        ]
+      },
+      {
+        "ApplicationIdentifier": 3558940,
+        "Slug": "winter-sale-2025",
+        "Name": "Winter Sale 2025",
+        "StartsOn": "2025-12-18",
+        "EndsOn": "2026-01-05",
+        "CardsExpireOn": "2026-02-05",
+        "Cards": [
+          {
+            "Name": "Machine Assembler",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFnD4QPivs0XEwSORvMMLIxU7asvGIEXb7bSWCJizYG1s1H-JZYWmKqGKst76UQTyYQ-95Sw1RdaAGpmIcOsuIORc1gIII_Ge7wQp3DhFucMpUdAqp9X0eMLoglXVKcZJannH0IcXQ1lkza0djXr2zUrvKb4j0lSZ1CRliS_ZIMNrA6yTyuMmmfLGLL1VQltKi"
+          },
+          {
+            "Name": "Assembly Buddy",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFnD4QPivs0XEwRPZ_PcbEzBywg_eJGG2xYTrFKCSETQw_G7NbNDzd-DKt576TFzHOQ-14Ql0FLKUEp2NLbsvYOhY41dRYqCuyh0M7HBk6dsBUTwa2y3MWbOl9nHhKcs5WnnX5dZKIhl5rbEM-Xr_vVrWTaoj0xCwhCUw1S_FPN4qL-Hu77tH8aN5qhsUD"
+          },
+          {
+            "Name": "Behemoth Bot",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFnD4QPivs0XEwR-BkPcbJ1A2wg-2ZWn36aTDBcnGNRQ0xSuYIMmCIrGXz4eyRFDuYRe4lQAoGeaAC8WdJPcCOaRA8gtYVoXW_0UZyDBItYPpPfQ68zylHael8kHYXcZwDkHf2d5fYjFtnPEJtUrjuB7nLPtWmlXtyD042SvMbesvL7zOq9ZXLKGHzXg"
+          },
+          {
+            "Name": "Vessel",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFnD4QPivs0XEwU-B_K87Khgz2oOWIQXehPmPBeHKJGg45S-EMZzzb9jqk7L7GQzvJF7klQQwEefdQ8zZNac6XZVJqwtVUuWG9hXt0Excvd5gSKFvikiMWZeokkSJEJJhTkCD1cpDejV9rOUNjC-zkU-iUPdX0xXwlQ1o5SLZcaYmF95Z-tw"
+          },
+          {
+            "Name": "Special Delivery",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFnD4QPivs0XEwVvVpO8LHzE7fpO6ECnHlcXHNIiDeGQNuS-ILMWrcqmDxtOSdRzCdErl_SgtWK6VV-2xNP8GKOhQ60NMI_TLu2U5tGVAqfddCdR2Ew3kSNrh4nHlGfJNVzCD3d52Kgw5haU9uX-zjUbTCZtCgmX5wXh8zSfJONd7GuTuspsDnLPqE95EqIg8"
+          },
+          {
+            "Name": "Beverage Dispense",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFnD4QPivs0XEwR-B6PdnHxwCwheueDHH5ezKCJizYG1s1S7AKYznY_Dak5evBEDubEux9RVsGLqBWpjBAb53cOkM80IRf8zbpxgp3DhFucMpUdAqp9X0eMLoglXVKcZJannH0IcXQ1lkza0djXr2zUrvKb4j0lSZ1CRliS_ZIMNrA6yTyuMmmfLGLL_iUkmtV"
+          },
+          {
+            "Name": "Bustling Bot",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFnD4QPivs0XEwR_B_LMfPzgKwg-2ZWn36aTDBcifcHV09ReVbPDzcqDLw5LydRzibQ-96Sg4AfqsF9TZOOc6KbEdrhocVoXW_0UZyDBItYPpPfQ68zylHael8kHYXcZwDkHf2d5fYjFtnPEJtUrjuB7nLPtWmlXtyD042SvMbesvL7zOq9ZUxgU2DUQ"
+          },
+          {
+            "Name": "Mechanics Monitor",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFnD4QPivs0XEwSOBvMMrIyQbo6s-CEn3jZyWCJizYG1s1HrsPMGnfrzKgt-vGFj-aQr0vEl8Ne_AF8mRKaMraOEM0gtVZqTzpxQp3DhFucMpUdAqp9X0eMLoglXVKcZJannH0IcXQ1lkza0djXr2zUrvKb4j0lSZ1CRliS_ZIMNrA6yTyuMmmfLGLL8UoglWo"
+          },
+          {
+            "Name": "Resting Robot",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFnD4QPivs0XEwV-B_LMLIx07JruCCCDL-ZTbDKnzfRF1uG7daM2_ZqGCt5emVEG6cQux-QgpSfKRX8zZOO8iLbkM70tMO5W-okAJ_EQQsd9d5eQK6zXFOZeVxkXlFIJ9VyC2jIMXahFZmbRJuXbDnX-3HZtDxkypwC0gzTvVJZZXV5nL6vprzuZChSR4"
+          },
+          {
+            "Name": "Fantastic Forge",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFnD4QPivs0XEwQ-RiLMrV1Az46sSCDnPyLj7JLibcQVpuRLVbND7a-zun4uTFSjCYReB_FwpRefAD8GMcbpuPPRNv0dMM-Tf2nVR6WBQnYMFDYjCyx3UUNOBxkHVLfZwHnSOhL8ff1FxjYUJvDrzgXrzLPoSswXsnWE4xTfRLMdiUpmWyr4G3Z_UOLGsGCg"
+          }
+        ]
+      },
+      {
+        "ApplicationIdentifier": 3558920,
+        "Slug": "summer-sale-2025",
+        "Name": "Summer Sale 2025",
+        "StartsOn": "2025-06-26",
+        "EndsOn": "2025-07-10",
+        "CardsExpireOn": "2025-08-12",
+        "Cards": [
+          {
+            "Name": "Discovery",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFmj4QPivs0XEwQex_O8TQxRfi5-uAHXPyNWCWenfcSAdsRbYMNGncqmfw7byWQj-YSeF-FV9WefME9GEaOpyJOUAjjsdc7We3hUB4DCkhf8RBdVLvn3JLN-h3znJHIMlRz3H3I5Pb1F0zORNqD7ziVOiXbIKixStwVBs1AeBEM53TtSf1KzbEMQ"
+          },
+          {
+            "Name": "Emerging",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFmj4QPivs0XEwQOhpKszPzgK9qO-MG3GqPTKcK3eORFg9G7sLNjndqGGh4OTAEz7MQL54FVoFdaYE8mwYNMvbNwxnlNAdqWqqk0FvIR8lc8JDLVvuzCwVZO8jm3QXJ5gEzCP1IZaIhw4zPUY_Xr3lAunBbIbwlHstXEh5X_5Ncs2Yup1vPn3i"
+          },
+          {
+            "Name": "Lurking",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFmj4QPivs0XEwSfB-M8LIx0PyrOOKGSnya2CXfHTYSAw9TOEMYG3Q-zOnsOSVFzrBE-t9RAgEK_AF9mdKOs7bIUh9g5FZpHe8klZCFxspdcAbJFq9knJGY7t2nSQQds0HniH3JMXb1A43aBNuX7qzA7_BaNShxCYlDwQnQfcMIoaXPynwbTg"
+          },
+          {
+            "Name": "Sorcery",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFmj4QPivs0XEwVup-O87U2UPyrOOKGSmkaTXHenbdHg88S-VdYzrY-DOh4bnFQTGdQL0pFQ0HK6QMoWNPO8GLIUh9g5FZpHe8klZCFxspdcAbJFq9knJGY7t2nSQQds0HniH3JMXb1A43aBNuX7qzA7_BaNShxCYlDwQnQfcMIoaX0R30aBQ"
+          },
+          {
+            "Name": "Gathering",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFmj4QPivs0XEwQuR4MM7UyQv85-uAHXPyNTTHLXCNHQo4RLpYNz6P_mKssOqTQTnPRrsrQwAHeKZS-zAaOsHYP0Yjjsdc7We3hUB4DCkhf8RBdVLvn3JLN-h3znJHIMlRz3H3I5Pb1F0zORNqD7ziVOiXbIKixStwVBs1AeBEM53TtSf1ceC7aQ"
+          },
+          {
+            "Name": "Greetings",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFmj4QPivs0XEwQvdpPd_PzgLo5-uAHXPyNWDGeHWLT1tqTbVaZDyN-jrwtOqTFD-YSO8rQA5Se6YDoDAfNcCAPxsjjsdc7We3hUB4DCkhf8RBdVLvn3JLN-h3znJHIMlRz3H3I5Pb1F0zORNqD7ziVOiXbIKixStwVBs1AeBEM53TtSf2utaZpQ"
+          },
+          {
+            "Name": "Ascension",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFmj4QPivs0XEwRPZvPcXVyQr15-uAHXPyNTSRdyfcSlxqSuBZZz7Z_TOs5O6dED3IEL0tQg0BKfEEoWUYPJ-NPBIjjsdc7We3hUB4DCkhf8RBdVLvn3JLN-h3znJHIMlRz3H3I5Pb1F0zORNqD7ziVOiXbIKixStwVBs1AeBEM53TtSe2I8Rsvg"
+          },
+          {
+            "Name": "Watcher",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFmj4QPivs0XEwUuR4O8PD0kPyrOOKGSmjbDKWd3CAHg05HLNXYWGM_WGn7O2TEG3AROksEFoBLqIH9mAdaMiMIUh9g5FZpHe8klZCFxspdcAbJFq9knJGY7t2nSQQds0HniH3JMXb1A43aBNuX7qzA7_BaNShxCYlDwQnQfcMIoaXLvyihpw"
+          },
+          {
+            "Name": "Ceremony",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFmj4QPivs0XEwRuB-PcbJzhy9qO-MG3GqbDTGKSCIRFoxSecPZmiL-jej7O-VS2yaSe9-RV0NdaIF8mFNNMuOPgxnlNAdqWqqk0FvIR8lc8JDLVvuzCwVZO8jm3QXJ5gEzCP1IZaIhw4zPUY_Xr3lAunBbIbwlHstXEh5X_5Ncs2YuoDVs5Ew"
+          },
+          {
+            "Name": "Celebration",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NoKwXsFmj4QPivs0XEwRuBgPcnUwRHyruzLFXn2bzKZeHCORVwwT7BYNmvaqjf37OmdQzCaRO0sSwoCfqpR8jcab8uNa0Q70plRu2L-lUtvGhM6TcxLcQi-lyBGN-UjnXMUdp4Hyyemc5Pcgl0zahc7D7iyUrnAO9SmkyhxWU5uHvIEJNXCrmPh-pCxEve3"
+          }
+        ]
+      },
+      {
+        "ApplicationIdentifier": 2861720,
+        "Slug": "winter-sale-2024",
+        "Name": "Winter Sale 2024",
+        "StartsOn": "2024-12-19",
+        "EndsOn": "2025-01-02",
+        "CardsExpireOn": "2025-02-03",
+        "Cards": [
+          {
+            "Name": "Potted Plants",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnILmj4QPivs0XEwVep4LM7CizX3oOyZDzL-ZTbDKnyPTQk9SbdbMWCL_GH27O-XS23MEr5-QFsFefcH8TYfOsqLPBM00o8O5W-okAJ_EQQsd9d5eQK6zXFOYuR3nHFFc5tWmnXyL53QjF9jbRJrX-2xVO7HOdL0xip1DB0xGadJMZXV5nL6vprzQqUaHZ8"
+          },
+          {
+            "Name": "Plushies",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnILmj4QPivs0XEwVel5K8PPxRa9qO-MG3GqPGKQKnGNS1tpSeZeZG_aqDen4r6QQG3ASel6FgxVLKEApGwbOZiPOwxnlNAdqWqqk0FvIR8lc8JDLVzimCBDZut1nHITd5JbkC3wJ5GNhFo3PkQ4X-60B-rHPtCixikjDk95X_5Ncs2Yum3s9f4m"
+          },
+          {
+            "Name": "Biscuits",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnILmj4QPivs0XEwR-x_O97P1Ba9qO-MG3GqbjKXLXndTQs9TbVdYWvQ-jf05LuUQm7BEuEpFgxVe6tVo2wdbMzdPwxnlNAdqWqqk0FvIR8lc8JDLVzimCBDZut1nHITd5JbkC3wJ5GNhFo3PkQ4X-60B-rHPtCixikjDk95X_5Ncs2YunY_-cnU"
+          },
+          {
+            "Name": "Slumber",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnILmj4QPivs0XEwVul5NcnD0kPyrOOKGSmnPjSRfnTfS1huHLFZYGHe_mat4umQS2vLE-EsElwCL6JSo2BBOJvdIUh9g5FZpHe8klZCFxspdcAbI1bpniREZ-1xmyBAfJJbkCTxI8DYgAo0ahRvDOu2ALmTPobzlih3CAQnQfcMIoaXyDqkzos"
+          },
+          {
+            "Name": "Unwind",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnILmj4QPivs0XEwUOt7McXChgz2oOWIQSzyPTGRfiKKTwc4SbZcNWqL-DL057_BRm6bQewpSggFKaYGp2YabsyXZVJqwtVUuWG9hXt0Excvd5gVKV3vmiNFYel2yXNLfJJbmSX1cpXc0AlgOkM8CemxU-2TaNejl3xxQ1o5SLZcaYmRmLtgEQ"
+          },
+          {
+            "Name": "Subtleties",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnILmj4QPivs0XEwVvBuLMfD1Az-sqSEEXXwbWqWeHKMRVg9SrQNZ2mK9jun5-WXFm7MQu4pSw8BePcHpmwdaJqNbURuyt1LrCO6mFZ5GwQXe8hHdwrmmS1BZe1ynnFGdspQkC35L5TYgAtjbRM8WOriAO-TOYT0wShyWx00Sr5aOtyD_ijuEMCS_1o"
+          },
+          {
+            "Name": "Sweet Dreams",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnILmj4QPivs0XEwVvJpPd-N5Bf-oO-eWn36aTDBciSIHgxuRLVdMz6P9jHx4uzASj3IELosEAgBK_AC9GBPa8yOPkA11o4VoXW_0UZyDBItYPpPfQ68zylAaO9xmHZEdZ9RyCb5L53QhV5nPEdvD-7lBLmUPNDzlX51WkxhGPNPesvL7zOq9ZUlSIj0sw"
+          },
+          {
+            "Name": "Doze",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnILmj4QPivs0XEwQep2PY3PzQT8pL-JGSKjbDPAfXHcHwc5T7ZZPGCLr2el5-mWQD7PEr4lEQFRKasCoWAYI5PJaARvi8VfrneHnkl8GRN1IZwUJF_snCRHYrx3kXhLfJtTnHDxI8GPhw1nPhU7DL22B7uUaYb2xTFkA01xWa0YRRXJsLI"
+          },
+          {
+            "Name": "Idle",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnILmj4QPivs0XEwTOFgPY3PzQT8pL_cHiWuMW6Rd3mNTg9uTrtdN27f9zen5evAEW3LEu0tEAoFLqYN-mJKI5PJaARvi8VfrneHnkl8GRN1IZwUJF_snCRHYrx3kXhLfJtTnHDxI8GPhw1nPhU7DL22B7uUaYb2xTFkA01xWa0YhpQ5N24"
+          },
+          {
+            "Name": "Cat Hat",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnILmj4QPivs0XEwRuR4c-PH1EPyrOOKGSmubmHALCCORQlqH7cKPTnQ-jTx4-uSQ2qfQe0pEglQK6QM9zBBPZ-AIUh9g5FZpHe8klZCFxspdcAbI1bpniREZ-1xmyBAfJJbkCTxI8DYgAo0ahRvDOu2ALmTPobzlih3CAQnQfcMIoaXSG31HUE"
+          }
+        ]
+      },
+      {
+        "ApplicationIdentifier": 2861690,
+        "Slug": "summer-sale-2024",
+        "Name": "Summer Sale 2024",
+        "StartsOn": "2024-06-27",
+        "EndsOn": "2024-07-11",
+        "CardsExpireOn": "2024-08-08",
+        "Cards": [
+          {
+            "Name": "Porch Seagull",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnIKkT4QPivs0XEwVep-O8ON8wD6pveBEDL-ZTbDKnyMTwlpGbYLN2rR9jeg4uTFFGrKFbwlSgtQL6UG9zBBP5jbahA00NZY5W-okAJ_EQQsd9d5eQK6zXFON7tzy3IWJs0HkCD1I8Ha010zbRNsW7C2X-6RPtf3k3osWxJjSvJIMpXV5nL6vprzjk7I2Ic"
+          },
+          {
+            "Name": "Happy Customer",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnIKkT4QPivs0XEwTeR8KNKN4xDote2AGWaxYTrFKCSET1swSLUIYWDdrDahtuWUQ23KFOx5EAAGfKIM9GBAO8iPNhU_3dNd_Suyh0M7HBk6dsBUTwa2y3MWbLsjniJBIcgEzC30I5GMhglgOUM_XLnvB7WQPNDzwixxVRxvG_VINt2L-Hu77tH8aKhGjMOt"
+          },
+          {
+            "Name": "Happy Moment",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnIKkT4QPivs0XEwTeR8KNKN7Qr2pOyZWn36aTDBciSPSFo6TeJaYDvdr2D25-mWSjmcQuB_SgAAeacG8WVMNJ_cPRFu144VoXW_0UZyDBItYPpPfQ68zykVN-smmyURI85bnSH1c5ePhw5nPUBrUunuBO-TOdOmxSciVR4yTfJMesvL7zOq9ZV3AgUdFA"
+          },
+          {
+            "Name": "Duo",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnIKkT4QPivs0XEwQfBjfsLLwQL-_LPYTHb2amKRfHmJHQs8T7teZjrc_mem7erGFjHNSL5_RAoNePcH-zFXZ4neKUBiltNeuVqxmkV6G0sudJNFIwu4zHFKZehwzXIUd8pXzCLxLsXQ1wwzPhRpD7DhXriXPdPzjm96CgwhEqIMfcyZQw"
+          },
+          {
+            "Name": "Playful Cat",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnIKkT4QPivs0XEwVeltIc3TzE7YoPbLFXn2bzKZdnSLH1s6H-FYPWjY-zOm4bycS23IRe99FloHf6sEpGVIO8DfNxo03ZlRu2L-lUtvGhM6TcxLcQi-l3IVZ752zCIUIJJWnCGlJcLb1Fo3bkdiC7G1Be2UPYLwmCksWU81TfYEJNXCrmPh-nNx7NW0"
+          },
+          {
+            "Name": "Beach",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnIKkT4QPivs0XEwR-BtO8OAyQj6pufQTiL2amadeCeLS18wRLAIYD2PrzD3t-3HRG7KQLssRA4MfqMH8TVLb9fTf0UrhthJr2CqqE1wHxEtL8NAJgzozncVNORxnXQXds1QyCGlIJXR1FYwOxc8CLuyXrrKa9T3wnk6HUQwCeYXZvDkXDiy"
+          },
+          {
+            "Name": "Sand Castle",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnIKkT4QPivs0XEwVuRiPIDlwRbvrefLFXn2bzKZeXHbH1o9TbRbNmvYrWH34uqQSmrNQu16RAtXeKVV9zJONMGOOxVv0plRu2L-lUtvGhM6TcxLcQi-l3IVZ752zCIUIJJWnCGlJcLb1Fo3bkdiC7G1Be2UPYLwmCksWU81TfYEJNXCrmPh-vUA6vhj"
+          },
+          {
+            "Name": "Thinking Seagull",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnIKkT4QPivs0XEwUe1lNsDPzgKwkueMG2H7ZHHNIiDeGQM6RLBbMGDb-TKl5-3GRDmcF-svQ1gFLPMN82UdP5yBbBI7h9IMqjy-2U5tGVAqfddCdR2Ew3kSNrh4zidEJpgGynKlL5DcgAphPkQ7X-3hV7STZtP2wXl2Xk9vGageMdnH7juspsDnLPqE7SZ1sqA"
+          },
+          {
+            "Name": "Snacking Seagull",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnIKkT4QPivs0XEwVuttO8DPzgKwkueMG2H7ZHHNIiDeGQMwTLZYPDyP-mLz5-WQEDHAFLsoFV1SL6sHoTdINc6BbBs114EN-T3h2U5tGVAqfddCdR2Ew3kSNrh4zidEJpgGynKlL5DcgAphPkQ7X-3hV7STZtP2wXl2Xk9vGageMdnH7juspsDnLPqEdGNDoT0"
+          },
+          {
+            "Name": "Existential Seagull",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsHwnIKkT4QPivs0XEwQP1lK9_DzhHyoO7GL3H2byLII2fQEV9vGL4INjrbqjSisO-WQDrPRu56Rl0HLvQC-jUcOcHYOxJu3NEO-ze-xxYpUBw4dYNEfx2_z2YsOLAkzyRPI81UyiekdcKMjFtnbRNpDLq2U-nEbon0mX13DEw1HPUSYoOR7Xe-romxNKCQa_U1Y7TdIcQ"
+          }
+        ]
+      },
+      {
+        "ApplicationIdentifier": 2640280,
+        "Slug": "winter-sale-2023",
+        "Name": "Winter Sale 2023",
+        "StartsOn": "2023-12-21",
+        "EndsOn": "2024-01-04",
+        "CardsExpireOn": "2024-02-04",
+        "Cards": [
+          {
+            "Name": "Penguin Glow",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsJwHMOkD4QPivs0XEwVeBiP97Pzk7cre2aWn36aTDBcnfcHVw_SLdePDnd_DKhtOjHSj7OQ7ktRlwHfqoEpmAbNZ3YPhc1hoMVoXW_0UZyDBItYPpPfQ68zykSYbwhn3VCfM9bnnL2J8XfgwllORNuUri2A7XBbNLxxX5yXE5gGvQSesvL7zOq9ZVZnasbuQ"
+          },
+          {
+            "Name": "Penguin Pals",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsJwHMOkD4QPivs0XEwVeBiP97Pzk7LoO6eWn36aTDBcnbfGlo-HrYLZj7d-zWg4bmUSznJQO4kEQkBLqpWoG1JPs2KbUFoh4cVoXW_0UZyDBItYPpPfQ68zykSYbwhn3VCfM9bnnL2J8XfgwllORNuUri2A7XBbNLxxX5yXE5gGvQSesvL7zOq9ZXj5Ets1g"
+          },
+          {
+            "Name": "Penguin Chill",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsJwHMOkD4QPivs0XEwVeBiP97Pzk7YqeuBEDL-ZTbDKnzaGloxGbYIZmzZ9jbw4uiREzjBROkrSw9XLqYDoWYaOM2AaRo03I5Y5W-okAJ_EQQsd9d5eQK6zXFOMO0kzHZGdZIGkCOmIJWIg1k0bxc_XrDnB-nLbIL2xHp1CxszGKVObJXV5nL6vprz7qzJeD8"
+          },
+          {
+            "Name": "Frosty Pane",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsJwHMOkD4QPivs0XEwQ_djK9_fizX6r-fLFXn2bzKZKXKNGQpsG7BaPDyL-TOh4uqRQ26fErokRQ4MfPdRoGQcacDfPkZu0plRu2L-lUtvGhM6TcxLcQi-l3VDMLlynHFLIZJVzyLxd5Lf01gzPUJiWumyX7_BPNXwwXklCR1iS6gEJNXCrmPh-nQ7VBgo"
+          },
+          {
+            "Name": "Chill City",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsJwHMOkD4QPivs0XEwRu1lNMeN4wzvuKSEEXXwbWqXKnKOGQg8RbVdM2Db9jKnt-XCFzHBQr1_QApVKaECp2xAO8_dPhVuyt1LrCO6mFZ5GwQXe8hHdwrmyyQSNepxmHgWfJwEnyWhIJKPgg43bE5qC-3uVb-RO9T0xi5wWh8zF75aOtyD_iju5Sath9s"
+          },
+          {
+            "Name": "Snowy Skyline",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsJwHMOkD4QPivs0XEwVutjL9KN8w7ireuDGTL-ZTbDKnzaGghrT-INPWiL-2Dw4e7HRmrPQrt9Sw4HdfQG8DIYOcCPNhA90NVZ5W-okAJ_EQQsd9d5eQK6zXFOMO0kzHZGdZIGkCOmIJWIg1k0bxc_XrDnB-nLbIL2xHp1CxszGKVObJXV5nL6vprzJMOKCLY"
+          },
+          {
+            "Name": "Winter Trove",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsJwHMOkD4QPivs0XEwUuxiLM7UizHprvSIWn36aTDBcnPaRQlpSeVcM2nY_WH2tuSQFD6bQewrEVoEeaMH9WRIOM6OOhtphtEVoXW_0UZyDBItYPpPfQ68zykSYbwhn3VCfM9bnnL2J8XfgwllORNuUri2A7XBbNLxxX5yXE5gGvQSesvL7zOq9ZW_6sJfyg"
+          },
+          {
+            "Name": "Bunny Glow",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsJwHMOkD4QPivs0XEwR_BiNtKN5wn0tqSEEXXwbWqUfSTaGFo5G7dbMzmM-TSg4uTAQ2vKEukkRl1QeaYD9jdONcqPOBE8yt1LrCO6mFZ5GwQXe8hHdwrmyyQSNepxmHgWfJwEnyWhIJKPgg43bE5qC-3uVb-RO9T0xi5wWh8zF75aOtyD_ijuGms9IQY"
+          },
+          {
+            "Name": "Winter Glow",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsJwHMOkD4QPivs0XEwUuxiLM7UiyL3rvXLFXn2bzKZfnfdHV9pTrJbNTrQ92Km57iUFj3LR7kkSwhQL6BX9zdLPc2LPRE705lRu2L-lUtvGhM6TcxLcQi-l3VDMLlynHFLIZJVzyLxd5Lf01gzPUJiWumyX7_BPNXwwXklCR1iS6gEJNXCrmPh-iACs6qM"
+          },
+          {
+            "Name": "Frozen Friends",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsJwHMOkD4QPivs0XEwQ_djIs7IiyPpqOeDGGexYTrFKCSERAowT7MMZm7e9mX34OuUQjqfEr14EQoCeaoEo2FLP8zfPRM61ocC_iuyh0M7HBk6dsBUTwa2y3MWbLx1ySVFcZtbzS33cJLY1FlkPkE7D7zvVu2XZoKmw3txDExmS6cfMIOL-Hu77tH8aFVaa8H2"
+          },
+          {
+            "Name": "Aurora Lights",
+            "Picture": "IzMF03bk9WpSBq-S-ekoE33L-iLqGFHVaU25ZzQNQcXdA3g5gMEPvUZZEfSMJ6dESN8p_2SVTY7V2NsJwHMOkD4QPivs0XEwRPB-N9nHiynypuqZDzL-ZTbDKnyORA1pTrILYWiL_Gf34OnGF2rIQrsoRVhQK6pWoWFJNZiPbBdv3IVa5W-okAJ_EQQsd9d5eQK6zXFOMO0kzHZGdZIGkCOmIJWIg1k0bxc_XrDnB-nLbIL2xHp1CxszGKVObJXV5nL6vprzTnTsX04"
+          }
+        ]
+      }
+    ]
+  }
+}

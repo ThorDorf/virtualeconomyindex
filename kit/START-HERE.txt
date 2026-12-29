@@ -1,0 +1,45 @@
+Publish virtualeconomyindex.com (Windows computer, a few minutes)
+
+THE FIRST TIME WITH THIS FOLDER
+1. Right-click the zip file, choose Properties, tick "Unblock" if it is there, press OK.
+2. Right-click the zip file, choose "Extract All", press Extract.
+3. Drag the folder "virtualeconomyindex" to your desktop. It stays there; you need no other zip after this one.
+4. Open it and double-click "Publish newest". If Windows shows a blue box, click "More info", then "Run anyway".
+   If it asks for the login: FTP server (usually ftp.simply.com), user name and password from the simply.com control
+   panel. Right-click pastes. Answer y to "Remember the login", and it never asks again.
+
+EVERY TIME AFTER THAT
+Double-click "Publish newest". It fetches the newest finished version from our GitHub repository, checks every file,
+and publishes it. It says "Done. The site is live" when the site answers.
+
+WHEN CLAUDE SENDS A FILE CALLED virtualeconomyindex-price-history
+Only download it. Do not open or move it. "Publish newest" finds it in Downloads and publishes the new price history with
+the version. After that you may delete it.
+
+IF THE NEW VERSION IS BAD
+Double-click "Go back". It publishes the version from before.
+
+If it stops with a red text, start it again. If it is red twice, or ends with a yellow text, send Claude the file
+"error log.txt" from this folder, or a picture of the window if there is no such file. The password is never in them.
+"Get error log" makes the file again at any time. "Publish site" publishes what is in this folder without fetching.
+
+To put the two DMarket keys on the server, double-click "Set marketplace keys" and paste them. Nothing is saved on
+this computer. Keep them as GitHub secrets too: automatic publishing writes the keys anew from there when it is back.
+
+"Set posting keys" asks for the logins of Bluesky, Telegram, Discord and X. Press Enter to skip a channel. Saving the keys
+of a channel starts its automatic posts, once the published version has them. "Stop all posts" stops every channel.
+
+What it does: it uploads the files that changed while the site keeps running, and takes the site offline only while it
+moves them into place. It does not touch web.config, the database or App_Data (except its own list and upload folder,
+and the price history).
+
+
+If "Publish site" does not work: with an FTP program such as FileZilla
+
+1. Connect with the same login (encryption: "Require explicit FTP over TLS"). Open the folder public_html.
+2. Upload app_offline.htm from this folder into public_html. Wait 10 seconds.
+3. Upload everything INSIDE the folder "site" into public_html and choose "Overwrite" for all files.
+4. In public_html on the server, delete msquic.dll, then App_Data/deploy-manifest.txt, then app_offline.htm.
+5. Open https://virtualeconomyindex.com/health. After up to two minutes it shows "healthy".
+
+Never delete or replace web.config or the folder App_Data on the server.

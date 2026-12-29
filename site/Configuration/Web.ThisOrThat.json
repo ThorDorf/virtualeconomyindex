@@ -1,0 +1,23 @@
+{
+  "ThisOrThat": {
+    "Games": {
+      "cs2": { "MinimumPrice": 5.00, "MinimumMarketplaceCount": 2 },
+      "rust": { "MinimumPrice": 5.00, "MinimumMarketplaceCount": 1 },
+      "tf2": { "MinimumPrice": 5.00, "MinimumMarketplaceCount": 1 }
+    },
+    "MaximumItemsPerGame": 500,
+    "QuestionCount": 10,
+    "RoundsPerDay": 3,
+    "MaximumPriceRatio": 1.06,
+    "MinimumSaleCountRatio": 1.3,
+    "MaximumSaleCountRatio": 12,
+    "SaleSourceName": "SteamListingHistory",
+    "SaleDayCount": 30,
+    "MinimumSaleCount": 10,
+    "MaximumSaleAgeDays": 45,
+    "MinimumItemsWithSales": 40,
+    "MinimumVoteCount": 20,
+    "NewRoundsFromHourUtc": 3,
+    "MaximumRoundCount": 60
+  }
+}

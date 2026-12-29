@@ -1,0 +1,15 @@
+{
+  "Jobs": {
+    "IndexCalculationJob": {
+      "Enabled": true,
+      "IntervalSeconds": 3600
+    }
+  },
+  "Indexes": {
+    "MinimumCoveragePercent": 90,
+    "DecimalPlaces": 2,
+    "MaximumCarryForwardDays": 7,
+    "MaximumUnconfirmedChangePercent": 25,
+    "MaximumComparableChangePercent": 8
+  }
+}
