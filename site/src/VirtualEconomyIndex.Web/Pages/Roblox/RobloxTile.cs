@@ -1,9 +1,20 @@
+using System.Globalization;
 using VirtualEconomyIndex.Web.Components.Formatting;
 
 namespace VirtualEconomyIndex.Web.Pages.Roblox;
 
 /// <summary>One item in a row of pictures.</summary>
-public sealed record RobloxTile(string Name, string? Path, string? Picture, string Price, IReadOnlyList<string> Lines);
+public sealed record RobloxTile(string Name, string? Path, string? Picture, string? Price, IReadOnlyList<string> Lines)
+{
+    /// <summary>A game with the number of prices on its page.</summary>
+    public static RobloxTile OfGame(RobloxItem game, RobloxPriceStore store, string countText)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(store);
+        var count = store.Items.Count(item => item.Kind == game.Slug && item.Price is not null);
+        return new RobloxTile(game.Name, game.Path, game.Picture, null, [string.Format(CultureInfo.InvariantCulture, countText, count)]);
+    }
+}
 
 /// <summary>What Robux cost in dollars.</summary>
 public static class RobloxDollars

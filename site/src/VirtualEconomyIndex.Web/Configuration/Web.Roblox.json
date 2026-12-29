@@ -10,7 +10,6 @@
     "PriceFile": "App_Data/roblox/prices.json",
     "RefreshMinutes": 720,
     "MillisecondsBetweenRequests": 350,
-    "BloxFruitsUniverseIdentifier": 994732206,
     "MaximumMultipleOfLastSales": 10,
     "DollarsPerRobux": 0.00999,
     "WellKnownItems": [
@@ -22,6 +21,20 @@
       "frozen-horns-of-the-frigid-planes",
       "traffic-cone",
       "telamons-chicken-suit"
-    ]
+    ],
+    "Games": {
+      "blox-fruits": 994732206,
+      "adopt-me": 383310974,
+      "brookhaven": 1686885941,
+      "steal-an-egg": 10563114921,
+      "anime-pixel-legends": 10774764208,
+      "rivals": 6035872082,
+      "steal-a-brainrot": 7709344486,
+      "99-nights": 7326934954,
+      "pet-simulator-99": 3317771874,
+      "fisch": 5750914919,
+      "dress-to-impress": 5203828273,
+      "bee-swarm": 601130232
+    }
   }
 }

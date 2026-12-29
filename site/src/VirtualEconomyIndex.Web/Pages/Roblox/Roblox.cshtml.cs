@@ -11,7 +11,7 @@ using VirtualEconomyIndex.Web.Seo.StructuredData.Core;
 
 namespace VirtualEconomyIndex.Web.Pages.Roblox;
 
-/// <summary><c>/roblox/</c>: well-known limited items, the dearest fruits of Blox Fruits and every limited item we follow.</summary>
+/// <summary><c>/roblox/</c>: well-known limited items, the games inside Roblox and every limited item we follow.</summary>
 [OutputCache(PolicyName = OutputCachePolicyNames.Tool)]
 public sealed class RobloxModel(
     RobloxPriceStore store,
@@ -24,15 +24,11 @@ public sealed class RobloxModel(
     public const string PagePath = "/roblox/";
     public const string PageType = "Tool";
 
-    private const int FruitsShown = 6;
-
     public IStringLocalizer<RobloxModel> Text => text;
 
     public IReadOnlyList<RobloxTile> WellKnown { get; private set; } = [];
 
-    public IReadOnlyList<RobloxTile> Fruits { get; private set; } = [];
-
-    public int FruitCount { get; private set; }
+    public IReadOnlyList<RobloxTile> Games { get; private set; } = [];
 
     public IReadOnlyList<RobloxTile> All { get; private set; } = [];
 
@@ -41,16 +37,14 @@ public sealed class RobloxModel(
     public void OnGet()
     {
         var limited = store.Items.Where(item => item is { Kind: RobloxItemKinds.Limited, Price: not null }).OrderByDescending(item => item.Price).ToList();
-        var fruits = store.Items.Where(item => item is { Kind: RobloxItemKinds.BloxFruit, Price: not null }).OrderByDescending(item => item.Price).ToList();
         WellKnown = [.. options.Value.WellKnownItems.Select(slug => limited.Find(item => item.Slug == slug)).OfType<RobloxItem>().Select(TileOf)];
-        Fruits = [.. fruits.Take(FruitsShown).Select(TileOf)];
-        FruitCount = fruits.Count;
+        Games = [.. store.Items.Where(item => item.Kind == RobloxItemKinds.Game).Select(game => RobloxTile.OfGame(game, store, text["Prices"].Value))];
         All = [.. limited.Select(TileOf)];
         UpdatedAt = new DateTimeOffset(DateTime.SpecifyKind(store.Items.Min(item => item.ReadAtUtc), DateTimeKind.Utc));
 
         this.SetPageType(PageType);
         Metadata.Title = pagePatternBuilder.FinishHandWrittenTitle(text["PageTitle"].Value);
-        Metadata.Description = text["PageDescription", limited.Count, RobloxItem.Robux(limited.Min(item => item.Price) ?? 0), RobloxItem.Robux(limited.Max(item => item.Price) ?? 0)].Value;
+        Metadata.Description = text["PageDescription", Games.Count, RobloxItem.Robux(limited.Min(item => item.Price) ?? 0), RobloxItem.Robux(limited.Max(item => item.Price) ?? 0)].Value;
         Metadata.CanonicalPath = PagePath;
         Metadata.IndexState = IndexState.Indexable;
         Metadata.ContentModifiedAtUtc = UpdatedAt.UtcDateTime;
@@ -61,7 +55,7 @@ public sealed class RobloxModel(
 
     private RobloxTile TileOf(RobloxItem item) => new(
         item.Name,
-        item.Kind == RobloxItemKinds.Limited ? item.Path : null,
+        item.Path,
         item.Picture,
         text["Robux", RobloxItem.Robux(item.Price!.Value)].Value,
         [text["About", formatter.FormatRobuxInDollars(item.Price.Value, options.Value)].Value]);

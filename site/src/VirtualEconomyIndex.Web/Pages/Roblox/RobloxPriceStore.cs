@@ -64,11 +64,11 @@ public sealed class RobloxPriceStore(IOptions<RobloxOptions> options, IWebHostEn
             var item = new RobloxItem(entry.Id, entry.Kind, entry.Name, entry.Slug, entry.Icon, entry.Picture, entry.Price)
             {
                 ReadAtUtc = shipped.ReadAtUtc,
-                Rarity = entry.Rarity,
+                Group = entry.Group,
                 Money = entry.Money,
                 CreatedOn = entry.CreatedOn,
                 Sales = [.. (entry.Sales ?? []).Select(ToMonth)],
-                Days = [new RobloxDay(DateOnly.FromDateTime(shipped.ReadAtUtc), entry.Price)],
+                Days = entry.Price is { } price ? [new RobloxDay(DateOnly.FromDateTime(shipped.ReadAtUtc), price)] : [],
             };
             return kept.TryGetValue(KeyOf(item), out var newer) && newer.ReadAtUtc > item.ReadAtUtc
                 ? item with { Price = newer.Price, ReadAtUtc = newer.ReadAtUtc, Picture = newer.Picture ?? item.Picture, Days = newer.Days }
@@ -85,7 +85,7 @@ public sealed class RobloxPriceStore(IOptions<RobloxOptions> options, IWebHostEn
     private sealed record ShippedFile(DateTime ReadAtUtc, IReadOnlyList<ShippedItem> Items);
 
     private sealed record ShippedItem(
-        long Id, string Kind, string Name, string Slug, long Icon, string? Picture, long Price, string? Rarity, long? Money, DateOnly? CreatedOn, IReadOnlyList<JsonElement[]>? Sales);
+        long Id, string Kind, string Name, string Slug, long Icon, string? Picture, long? Price, string? Group, long? Money, DateOnly? CreatedOn, IReadOnlyList<JsonElement[]>? Sales);
 
     private sealed record KeptPrice(long? Price, DateTime ReadAtUtc, string? Picture, IReadOnlyList<RobloxDay> Days);
 }

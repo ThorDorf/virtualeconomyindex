@@ -6,7 +6,7 @@ using VirtualEconomyIndex.Worker.Scheduling;
 
 namespace VirtualEconomyIndex.Web.Pages.Roblox;
 
-/// <summary>Reads the prices of the Roblox pages: first what Blox Fruits sells, then each limited item, the one read longest ago first.</summary>
+/// <summary>Reads the prices of the Roblox pages: first what each game sells, then each limited item, the one read longest ago first.</summary>
 public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, IOptions<RobloxOptions> options, TimeProvider timeProvider) : IBackgroundJob
 {
     private const int PicturesPerRequest = 50;
@@ -34,7 +34,7 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
         var failed = 0;
         try
         {
-            await ReadGameAsync(due, changed, deadline.Token);
+            await ReadGamesAsync(due, changed, deadline.Token);
             await ReadLimitedItemsAsync(due, changed, deadline.Token);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -56,22 +56,31 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
         return JobStepResult.Completed(changed.Count, failed, string.Create(CultureInfo.InvariantCulture, $"{changed.Count} of {due.Count} prices read.{stoppedBy}"));
     }
 
-    private async Task ReadGameAsync(List<RobloxItem> due, List<RobloxItem> changed, CancellationToken cancellationToken)
+    private async Task ReadGamesAsync(List<RobloxItem> due, List<RobloxItem> changed, CancellationToken cancellationToken)
     {
-        var sold = due.Where(item => item.Kind != RobloxItemKinds.Limited).ToList();
-        if (sold.Count == 0)
+        var games = due.Where(item => item.Kind == RobloxItemKinds.Game).ToList();
+        if (games.Count > 0)
         {
-            return;
+            var pictures = await client.GetGamePicturesAsync(games.Select(game => game.Id), cancellationToken);
+            changed.AddRange(games.Select(game => Renew(game, null, pictures)));
         }
 
-        var prices = await client.GetGamePricesAsync(options.Value.BloxFruitsUniverseIdentifier, cancellationToken);
-        if (prices.Count == 0)
+        foreach (var sold in due.Where(item => item.Kind is not RobloxItemKinds.Game and not RobloxItemKinds.Limited).GroupBy(item => item.Kind))
         {
-            throw new InvalidOperationException("Roblox named nothing that is for sale.");
-        }
+            if (!options.Value.Games.TryGetValue(sold.Key, out var universeIdentifier))
+            {
+                continue;
+            }
 
-        var pictures = await ReadPicturesAsync(sold, cancellationToken);
-        changed.AddRange(sold.Select(item => Renew(item, prices.TryGetValue(item.Id, out var price) ? price : null, pictures)));
+            var prices = await client.GetGamePricesAsync(universeIdentifier, cancellationToken);
+            if (prices.Count == 0)
+            {
+                throw new InvalidOperationException($"Roblox named nothing that {sold.Key} sells.");
+            }
+
+            var pictures = await ReadPicturesAsync([.. sold], cancellationToken);
+            changed.AddRange(sold.Select(item => Renew(item, prices.TryGetValue(item.Id, out var price) ? price : null, pictures)));
+        }
     }
 
     private async Task ReadLimitedItemsAsync(List<RobloxItem> due, List<RobloxItem> changed, CancellationToken cancellationToken)
@@ -117,6 +126,6 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
         return pictures;
     }
 
-    private RobloxItem Renew(RobloxItem item, long? price, Dictionary<long, string> pictures) =>
+    private RobloxItem Renew(RobloxItem item, long? price, IReadOnlyDictionary<long, string> pictures) =>
         item.WithPrice(price, timeProvider.GetUtcNow().UtcDateTime, options.Value.MaximumMultipleOfLastSales) with { Picture = pictures.GetValueOrDefault(item.Icon, item.Picture!) };
 }

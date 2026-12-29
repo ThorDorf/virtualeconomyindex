@@ -18,9 +18,9 @@ public sealed class RobloxOptions
     [Range(100, 10000)]
     public int MillisecondsBetweenRequests { get; set; }
 
-    /// <summary>The number of Blox Fruits in the addresses of Roblox.</summary>
-    [Range(1, long.MaxValue)]
-    public long BloxFruitsUniverseIdentifier { get; set; }
+    /// <summary>The number of each game in the addresses of Roblox, by its name in ours. A game left out is not read any more.</summary>
+    [MinLength(1)]
+    public Dictionary<string, long> Games { get; set; } = [];
 
     /// <summary>An offer above this many times the last known sales is a joke and no price.</summary>
     [Range(2, 1000)]

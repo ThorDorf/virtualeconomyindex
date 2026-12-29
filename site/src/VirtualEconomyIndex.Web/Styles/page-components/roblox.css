@@ -105,20 +105,6 @@ a.roblox-shelf__name::after {
   font-size: var(--text-label);
 }
 
-.roblox-more {
-  margin-block: calc(var(--spacing) * 7) 0;
-}
-
-.roblox-more a {
-  display: inline-block;
-  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 6);
-  border-radius: var(--radius-full);
-  background: var(--color-action);
-  color: var(--color-on-action);
-  font-weight: 600;
-  text-decoration: none;
-}
-
 .roblox-source {
   max-width: 48rem;
   margin-block: calc(var(--spacing) * 6) 0;
@@ -171,9 +157,5 @@ a.roblox-shelf__name::after {
 @media (width >= 64rem) {
   .roblox-shelf {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .roblox-top .roblox-shelf {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

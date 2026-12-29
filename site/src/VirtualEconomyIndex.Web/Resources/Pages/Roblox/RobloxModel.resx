@@ -7,16 +7,16 @@
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="Name" xml:space="preserve"><value>Roblox</value></data>
   <data name="Heading" xml:space="preserve"><value>Roblox item prices</value></data>
-  <data name="PageTitle" xml:space="preserve"><value>Roblox item prices: limiteds and Blox Fruits</value></data>
-  <data name="PageDescription" xml:space="preserve"><value>What {0} well-known Roblox limiteds are offered for today, from {1} to {2} Robux, and the Robux price of every permanent fruit in Blox Fruits.</value></data>
   <data name="Robux" xml:space="preserve"><value>{0} Robux</value></data>
-  <data name="FruitsHeading" xml:space="preserve"><value>Blox Fruits</value></data>
-  <data name="FruitsNote" xml:space="preserve"><value>{0} permanent fruits, straight from the shop</value></data>
-  <data name="FruitsLink" xml:space="preserve"><value>See every fruit</value></data>
   <data name="AllHeading" xml:space="preserve"><value>{0} limited items</value></data>
   <data name="AllNote" xml:space="preserve"><value>The cheapest offer for each, dearest first</value></data>
   <data name="Source" xml:space="preserve"><value>Prices and pictures from Roblox. Dollars: what that many Robux cost to buy. Not affiliated with Roblox Corporation.</value></data>
   <data name="UpdatedPrefix" xml:space="preserve"><value>Read</value></data>
   <data name="ShareCardTitle" xml:space="preserve"><value>Roblox item prices</value></data>
   <data name="About" xml:space="preserve"><value>about {0}</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>Roblox prices: Blox Fruits, Adopt Me and limiteds</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>What things cost in {0} big Roblox games, and what 100 limited items are offered for today, from {1} to {2} Robux.</value></data>
+  <data name="Prices" xml:space="preserve"><value>{0} prices</value></data>
+  <data name="KnownHeading" xml:space="preserve"><value>The famous limited items</value></data>
+  <data name="KnownNote" xml:space="preserve"><value>What the cheapest seller asks today</value></data>
 </root>

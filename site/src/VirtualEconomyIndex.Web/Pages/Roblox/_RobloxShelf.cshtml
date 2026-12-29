@@ -1,10 +1,11 @@
-@* Items of Roblox as pictures: name, price in Robux and quiet lines below. *@
+@* Items of Roblox as pictures: name, price in Robux and quiet lines below. ViewData["IsFirst"]: the pictures at the top of a page load at once. *@
 @model IReadOnlyList<VirtualEconomyIndex.Web.Pages.Roblox.RobloxTile>
 <ul class="roblox-shelf">
-  @foreach (var tile in Model)
+  @for (var number = 0; number < Model.Count; number++)
   {
+    var tile = Model[number];
     <li>
-      <span class="roblox-shelf__picture"><item-image image-key="@tile.Picture" alt="" size="256" /></span>
+      <span class="roblox-shelf__picture"><item-image image-key="@tile.Picture" alt="" size="256" priority="@(ViewData["IsFirst"] is true && number < 6)" /></span>
       @if (tile.Path is null)
       {
         <span class="roblox-shelf__name">@tile.Name</span>
@@ -13,7 +14,10 @@
       {
         <a class="roblox-shelf__name" href="@tile.Path">@tile.Name</a>
       }
-      <strong class="numeric">@tile.Price</strong>
+      @if (tile.Price is not null)
+      {
+        <strong class="numeric">@tile.Price</strong>
+      }
       @foreach (var line in tile.Lines)
       {
         <small class="numeric">@line</small>

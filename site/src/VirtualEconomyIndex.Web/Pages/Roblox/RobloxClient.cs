@@ -59,9 +59,16 @@ public sealed class RobloxClient(IHttpClientFactory clients)
     }
 
     /// <summary>The addresses of up to 100 pictures by their number.</summary>
-    public async Task<IReadOnlyDictionary<long, string>> GetPicturesAsync(IEnumerable<long> icons, CancellationToken cancellationToken)
+    public Task<IReadOnlyDictionary<long, string>> GetPicturesAsync(IEnumerable<long> icons, CancellationToken cancellationToken) =>
+        ReadPicturesAsync($"assets?assetIds={string.Join(',', icons.Select(Text))}", cancellationToken);
+
+    /// <summary>The addresses of the pictures of up to 100 games by their number.</summary>
+    public Task<IReadOnlyDictionary<long, string>> GetGamePicturesAsync(IEnumerable<long> universeIdentifiers, CancellationToken cancellationToken) =>
+        ReadPicturesAsync($"games/icons?returnPolicy=PlaceHolder&universeIds={string.Join(',', universeIdentifiers.Select(Text))}", cancellationToken);
+
+    private async Task<IReadOnlyDictionary<long, string>> ReadPicturesAsync(string request, CancellationToken cancellationToken)
     {
-        using var answer = await ReadAsync($"https://thumbnails.roblox.com/v1/assets?assetIds={string.Join(',', icons.Select(Text))}&size=420x420&format=Webp", cancellationToken);
+        using var answer = await ReadAsync($"https://thumbnails.roblox.com/v1/{request}&size=420x420&format=Webp", cancellationToken);
         return answer.RootElement.GetProperty("data").EnumerateArray()
             .Where(picture => picture.GetProperty("state").GetString() == "Completed")
             .ToDictionary(picture => picture.GetProperty("targetId").GetInt64(), picture => picture.GetProperty("imageUrl").GetString()!);

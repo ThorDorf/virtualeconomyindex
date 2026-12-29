@@ -1,0 +1,28 @@
+@page "/roblox/{game}/"
+@model VirtualEconomyIndex.Web.Pages.Roblox.RobloxGameModel
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+<require-style name="roblox" />
+@{ var text = Model.Text; }
+<section class="roblox-top" aria-labelledby="roblox-heading">
+  <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
+  <div class="roblox-top__line">
+    <h1 id="roblox-heading">@text["Heading", Model.Game.Name]</h1>
+    <p class="roblox-top__sum"><strong class="numeric">@Model.Sum</strong> <span>@text["SumNote", Model.SumInDollars]</span></p>
+  </div>
+</section>
+@for (var number = 0; number < Model.Groups.Count; number++)
+{
+  <section class="page-section roblox-group" aria-labelledby="roblox-group-@number">
+    <h2 id="roblox-group-@number">@Model.Groups[number].Name</h2>
+    <partial name="_RobloxShelf" model="Model.Groups[number].Items" view-data="@(new ViewDataDictionary(ViewData) { ["IsFirst"] = number == 0 })" />
+  </section>
+}
+<section class="page-section" aria-labelledby="roblox-games-heading">
+  <h2 id="roblox-games-heading">@text["OtherGames"]</h2>
+  <partial name="_RobloxShelf" model="Model.OtherGames" />
+  @if (Model.HasMoney)
+  {
+    <p class="roblox-source">@text["MoneyNote"]</p>
+  }
+  <p class="roblox-source">@text["Source"] <time relative-prefix="@text["UpdatedPrefix"].Value" relative-to="@Model.UpdatedAt"></time></p>
+</section>

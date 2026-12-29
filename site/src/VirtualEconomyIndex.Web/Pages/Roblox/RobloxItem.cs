@@ -8,11 +8,8 @@ public static class RobloxItemKinds
     /// <summary>An item of Roblox itself that players resell. Its price is the cheapest offer.</summary>
     public const string Limited = "limited";
 
-    /// <summary>A permanent fruit of Blox Fruits. Its price is that of the shop in the game.</summary>
-    public const string BloxFruit = "blox-fruits";
-
-    /// <summary>A game pass of Blox Fruits.</summary>
-    public const string BloxFruitsPass = "blox-fruits-pass";
+    /// <summary>A game inside Roblox, without a price. What it sells has the address name of the game as its kind.</summary>
+    public const string Game = "game";
 }
 
 /// <summary>What was paid for an item in one month: the middle sale, in Robux.</summary>
@@ -26,7 +23,8 @@ public sealed record RobloxItem(long Id, string Kind, string Name, string Slug, 
 {
     public DateTime ReadAtUtc { get; init; }
 
-    public string? Rarity { get; init; }
+    /// <summary>The heading under which its game's page shows it.</summary>
+    public string? Group { get; init; }
 
     /// <summary>What a fruit costs in the money of the game.</summary>
     public long? Money { get; init; }
@@ -39,7 +37,7 @@ public sealed record RobloxItem(long Id, string Kind, string Name, string Slug, 
     /// <summary>Our own daily prices, oldest first.</summary>
     public IReadOnlyList<RobloxDay> Days { get; init; } = [];
 
-    public string Path => $"{RobloxModel.PagePath}limiteds/{Slug}/";
+    public string Path => Kind == RobloxItemKinds.Game ? $"{RobloxModel.PagePath}{Slug}/" : $"{RobloxModel.PagePath}limiteds/{Slug}/";
 
     /// <summary>The item with a price read now. An offer far above the last known sales counts as none.</summary>
     public RobloxItem WithPrice(long? offered, DateTime readAtUtc, int maximumMultipleOfLastSales)
