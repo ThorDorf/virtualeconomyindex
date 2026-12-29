@@ -988,6 +988,7 @@
 }
 
 .trade-up-list__money {
+  white-space: normal;
   color: var(--color-ink-secondary);
 }
 
