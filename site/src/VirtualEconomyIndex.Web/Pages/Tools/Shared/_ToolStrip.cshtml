@@ -2,7 +2,7 @@
 @model ToolStrip
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ToolShared> Text
 <div class="tool-strip__head">
-  <h2 class="tool-strip__label">@Model.Label</h2>
+  <h2 class="visually-hidden">@Model.Label</h2>
   @if (Model.Groups.Count > 1)
   {
     <div class="tool-strip__groups" id="tool-strip-groups" data-part data-keep-scroll>
@@ -27,11 +27,11 @@
   }
 </div>
 <div id="tool-strip-items" data-part>
-  @if (Model.Items.Count == 0)
+  @if (Model.Items.Count == 0 && Model.Search is not null)
   {
     <p class="tool-strip__empty">@Text["NothingFound"]</p>
   }
-  else
+  else if (Model.Items.Count > 0)
   {
     <ul class="tool-strip__items" id="tool-strip-row" data-keep-scroll="@Model.ListKey">
       @foreach (var item in Model.Items)

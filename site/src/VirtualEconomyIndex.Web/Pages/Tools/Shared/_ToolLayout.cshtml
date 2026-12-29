@@ -1,7 +1,6 @@
 @using VirtualEconomyIndex.Web.Components.ItemTint
 @using VirtualEconomyIndex.Web.Pages.Tools.Shared
-@inject Microsoft.Extensions.Localization.IStringLocalizer<ToolShared> Text
-@* The frame of every tool: one coloured screen with the answer, the item it is about and a strip of pictures to choose from. *@
+@* The frame of every tool: a shelf of pictures to choose from, and below it one panel with the item, the answer and what a visitor can change. *@
 @{
     Layout = "_Layout";
     var frame = ViewData[ToolFrame.ViewDataKey] as ToolFrame
@@ -10,11 +9,9 @@
 <require-style name="tools" />
 <require-script name="calculator" />
 <div class="tool">
-  <div class="tool__ground" id="tool-ground" data-part data-item-tint="@ItemTintColour.AttributeValue(frame.Tint)"></div>
   <div class="tool__heading">
     <vc:breadcrumb trail="@frame.Trail" />
     <h1>@frame.Heading</h1>
-    <p>@frame.Purpose</p>
     @if (IsSectionDefined("Choice"))
     {
       <div class="tool__choice" id="tool-choice" data-part>
@@ -22,26 +19,44 @@
       </div>
     }
   </div>
-  <div class="tool__answer" id="tool-answer" data-part>
-    @RenderSection("Answer")
-  </div>
-  <div class="tool__object">
-    @RenderSection("Object")
+  @if (IsSectionDefined("Strip"))
+  {
+    <div class="tool__strip">
+      @RenderSection("Strip")
+    </div>
+  }
+  <div class="tool__panel">
+    <div class="tool__object" id="tool-object" data-part data-item-tint="@ItemTintColour.AttributeValue(frame.Tint)">
+      @RenderSection("Object")
+    </div>
+    <div class="tool__side">
+      <div class="tool__answer" id="tool-answer" data-part>
+        @RenderSection("Answer")
+      </div>
+      @if (IsSectionDefined("Controls"))
+      {
+        <div class="tool__controls">
+          @RenderSection("Controls")
+        </div>
+      }
+    </div>
+    @if (IsSectionDefined("Wide"))
+    {
+      <div class="tool__wide" id="tool-wide" data-part>
+        @RenderSection("Wide")
+      </div>
+    }
+    <div class="tool__shops" id="tool-shops" data-part>
+      @if (frame.Shops is { } shops)
+      {
+        <partial name="~/Pages/Tools/Shared/_ToolShops.cshtml" model="shops" />
+      }
+    </div>
   </div>
   @if (IsSectionDefined("Results"))
   {
     <div class="tool__results" id="tool-results" data-part>
       @RenderSection("Results")
-    </div>
-  }
-  @if (IsSectionDefined("Strip"))
-  {
-    <div class="tool__strip">
-      @if (frame.Answer is { } answer)
-      {
-        <p class="tool__reminder" id="tool-reminder" aria-hidden="true"><span id="tool-reminder-label" data-part>@(answer.ShortLabel ?? answer.Label)</span><strong class="numeric" id="tool-reminder-value" data-part>@answer.Value</strong></p>
-      }
-      @RenderSection("Strip")
     </div>
   }
 </div>

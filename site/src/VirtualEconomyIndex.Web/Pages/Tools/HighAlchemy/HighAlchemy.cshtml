@@ -16,14 +16,13 @@
   var answer = Model.Best is not { } best
     ? new ToolAnswer(Text["NoItem"].Value, Text["NoItemValue"].Value, [])
     : new ToolAnswer(
-      Text["AnswerLabel"].Value,
-      "+" + Formatter.FormatPrice(best.Item.ProfitPerCast),
+      Text["AnswerLabel", Model.Casts.ToString("N0", CultureInfo.InvariantCulture)].Value,
+      "+" + Formatter.FormatPrice(best.Item.ProfitPerCast * Model.Casts),
       [
+        new(Text["PerCastLabel"].Value, "+" + Formatter.FormatPrice(best.Item.ProfitPerCast), 1),
         new(Text["PriceLabel"].Value, Formatter.FormatPrice(best.Item.Price)),
         new(Text["AlchemyValueLabel"].Value, Formatter.FormatPrice(best.Item.AlchemyValue)),
-        new(Text["BuyLimitProfitLabel", hours!].Value, Formatter.FormatPrice(best.Item.ProfitPerCast * best.Casts)),
       ],
-      Text["RuneNote", Model.Ranking!.Rules.RuneName.ToLowerInvariant(), Formatter.FormatPrice(Model.Ranking.Alchemy.RunePrice)].Value,
       Direction: 1);
   ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(PictureColour.GetHueStep(Model.Best?.Item.ImageSourceUrl), answer);
 
@@ -63,6 +62,24 @@
   @if (Model.Best is { } item)
   {
     <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="@(new ToolPicture(item.Item.Name, item.Item.ImageSourceUrl, item.Item.ItemPagePath))" />
+  }
+}
+@section Controls {
+  @if (Model.Best is { } chosen)
+  {
+    <form class="tool-form" id="tool-form" method="get" data-enhance="calculator" data-part>
+      <input type="hidden" name="@ToolItemPicker.ItemField" value="@HighAlchemyModel.SlugOf(chosen.Item)">
+      <label class="tool-form__float" for="casts">@Text["CastsLabel"]</label>
+      <input class="slider tool-price__range" id="casts" name="@HighAlchemyModel.CastsField" type="range" min="1" max="@chosen.Casts" value="@Model.Casts">
+      <p class="tool__note">@Text["CastsNote", chosen.Casts.ToString("N0", CultureInfo.InvariantCulture), hours!]</p>
+      <noscript><button class="item-stage__button" type="submit">@Text["Show"]</button></noscript>
+    </form>
+  }
+}
+@section Strip {
+  @if (Model.Strip is { } strip)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolStrip.cshtml" model="strip" />
   }
 }
 @if (rows.Count > 0)

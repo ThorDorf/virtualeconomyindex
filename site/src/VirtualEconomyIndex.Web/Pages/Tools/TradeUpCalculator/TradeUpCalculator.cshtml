@@ -27,12 +27,12 @@
         new(Text["ExpectedValueLabel"].Value, Dollars(result.ExpectedValueCents!.Value)),
         new(Text["ChanceLabel"].Value, Formatter.FormatSharePercent(result.ChanceOfProfitPercent!.Value)),
       ],
-      null,
-      Direction(profit)),
+      Direction: Direction(profit)),
     _ => new ToolAnswer(costLabel, Dollars(result.CostCents), [], Text["Unpriced", result.UnpricedOutcomeCount].Value),
   };
   ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(Model.Tint, answer);
-  var results = new ToolResults((Model.Outcomes.Count == 1 ? Text["CardsHeadingOne"] : Text["CardsHeading", Model.Outcomes.Count]).Value, Model.Outcomes
+  const int ShownKnifeContracts = 8;
+  var results = new ToolResults(Model.Outcomes
     .OrderByDescending(row => row.Outcome.PriceCents)
     .Select(row => new ToolStripItem(
       row.Outcome.ItemKey,
@@ -41,11 +41,13 @@
       row.ImageKey,
       row.Outcome.PriceCents is { } cents ? Dollars(cents) : null,
       Detail: row.Outcome is { WearBand: { } wearBand, OutputFloat: { } outputFloat }
-        ? Text["CardNoteWithFloat", Formatter.FormatSharePercent(row.Outcome.ProbabilityPercent), ExteriorFloatBands.GetLabel((Exterior)(int)wearBand), Formatter.FormatFloatValue(Math.Round(outputFloat, 3))].Value
-        : Text["CardNote", Formatter.FormatSharePercent(row.Outcome.ProbabilityPercent)].Value,
-      Gain: row.Outcome.PriceCents is { } worth ? new(Text["GainLabel"].Value, Formatter.FormatSignedAmount((worth - result!.CostCents) / 100m), Direction(worth - result.CostCents)) : null))
-    .ToList(), IsWindow: true);
+        ? Text["WearAndFloat", ExteriorFloatBands.GetLabel((Exterior)(int)wearBand), Formatter.FormatFloatValue(Math.Round(outputFloat, 3))].Value
+        : null,
+      Gain: row.Outcome.PriceCents is { } worth ? new(Text["GainLabel"].Value, Formatter.FormatSignedAmount((worth - result!.CostCents) / 100m), Direction(worth - result.CostCents)) : null,
+      Chance: new ToolChance(row.Outcome.ProbabilityPercent, Text["CardNote", Formatter.FormatSharePercent(row.Outcome.ProbabilityPercent)].Value)))
+    .ToList());
 }
+<require-script name="trade-up" />
 @section Choice {
   <vc:choice-control label="@Text["ChoiceLabel"].Value" items="@(new List<ChoiceItem> { new(Text["ChoiceSkin"].Value, Model.AddressForSkin, !Model.IsForKnife, "nofollow"), new(Text["ChoiceKnife"].Value, Model.AddressForKnife, Model.IsForKnife, "nofollow") })" />
 }
@@ -53,12 +55,6 @@
   @if (answer is not null)
   {
     <partial name="~/Pages/Tools/Shared/_ToolAnswer.cshtml" model="answer" />
-    <p class="trade-up__sale">@Text["FeeChoiceLabel"]</p>
-    <vc:choice-control label="@Text["FeeChoiceLabel"].Value" items="@Model.Sales.Select(sale => new ChoiceItem(SaleName(sale), Model.AddressWithSale(sale), sale == Model.Sale, "nofollow")).ToList()" />
-    @if (Model.SurpriseAddress is not null)
-    {
-      <p class="tool__action"><a class="item-stage__button" id="trade-up-surprise" href="@Model.SurpriseAddress" rel="nofollow">@Text[Model.IsForKnife ? "SurpriseKnife" : "Surprise"]</a></p>
-    }
   }
   else
   {
@@ -73,7 +69,7 @@
   }
 }
 @section Object {
-  <ol class="trade-up__slots" id="trade-up-slots" data-part aria-label="@Text["SlotsLabel"]">
+  <ol class="trade-up__slots" aria-label="@Text["SlotsLabel"]">
     @foreach (var group in Model.Groups)
     {
       @for (var place = 0; place < group.Count; place++)
@@ -82,7 +78,29 @@
       }
     }
   </ol>
-  <form class="trade-up__skins" id="trade-up-skins" method="get" data-enhance="calculator" data-part>
+}
+@section Controls {
+  @if (answer is not null)
+  {
+    <div class="trade-up__sale" id="trade-up-sale" data-part>
+      <span>@Text["FeeChoiceLabel"]</span>
+      <vc:choice-control label="@Text["FeeChoiceLabel"].Value" items="@Model.Sales.Select(sale => new ChoiceItem(SaleName(sale), Model.AddressWithSale(sale), sale == Model.Sale, "nofollow")).ToList()" />
+    </div>
+  }
+  <div class="trade-up__actions" id="trade-up-actions" data-part data-contract="@(string.Join('&', Model.Groups.Select(group => group.Compact)) + Model.Sale.Key)">
+    @if (results.Items.Count > 0)
+    {
+      <button class="item-stage__button" type="button" data-trade-up data-text-result="@Text["LuckResult"]" data-text-total="@Text["LuckTotal"]" data-text-total-one="@Text["LuckTotalOne"]" hidden>@Text["Luck"]</button>
+    }
+    @if (Model.SurpriseAddress is not null)
+    {
+      <a class="tool-button" id="trade-up-surprise" href="@Model.SurpriseAddress" rel="nofollow">@Text[Model.IsForKnife ? "SurpriseKnife" : "Surprise"]</a>
+    }
+  </div>
+  <div class="trade-up__luck" aria-live="polite"></div>
+}
+@section Wide {
+  <form class="trade-up__skins" id="trade-up-skins" method="get" data-enhance="calculator">
     @if (Model.Sale != TradeUpSale.Steam)
     {
       <input type="hidden" name="@TradeUpCalculatorModel.SaleField" value="@Model.Sale.Key">
@@ -95,7 +113,8 @@
       <div class="trade-up__skin">
         <input type="hidden" name="@row.VariantField" value="@row.DisplayName">
         <input type="hidden" name="@row.CountField" value="@group.Count">
-        <div class="trade-up__line" id="trade-up-skin-@row.Number" data-part>
+        <div class="trade-up__line">
+          <a class="trade-up__name" href="/@Model.GameSlug/items/@item.ItemSlug/">@row.DisplayName</a>
           @if (Model.Groups.Count > 1)
           {
             <a class="trade-up__step" id="less-@place" href="@Model.AddressWithOneLess(group)" rel="nofollow" aria-label="@Text["OneLess", row.DisplayName]">&minus;</a>
@@ -105,22 +124,28 @@
           {
             <a class="trade-up__step" id="more-@place" href="@Model.AddressWithOneMore(group)" rel="nofollow" aria-label="@Text["OneMore", row.DisplayName]">+</a>
           }
-          <a class="trade-up__name" href="/@Model.GameSlug/items/@item.ItemSlug/">@row.DisplayName</a>
-          <span class="numeric">@Text["WearAndFloat", ExteriorFloatBands.GetLabel(item.Exterior), row.FloatText]</span>
         </div>
         <partial name="~/Pages/Tools/Shared/_ToolWearSlider.cshtml" model="@(new ToolWearSlider(row.FloatField, Text["FloatLabel", row.DisplayName].Value, item.MinimumFloat, item.MaximumFloat, decimal.Parse(row.FloatText.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture)))" />
-        <div class="trade-up__below">
-          <span id="trade-up-limit-@row.Number" data-part>@if (group.HighestFloat is { } highest)
-          {
-            <text>@Text["HighestFloat", Formatter.FormatFloatValue(highest)]</text>
-          }</span>
-          <label class="trade-up__price">@Text["OwnPrice"] <span>$<input id="@row.PriceField" name="@row.PriceField" type="text" inputmode="decimal" autocomplete="off" maxlength="10" value="@(row.OwnPriceCents / 100m)" placeholder="@(item.ReferencePrice is { } price ? Formatter.FormatInvariantAmount(price.Amount) : null)"></span></label>
-        </div>
-        @if (group.BuyLink is { } buy)
+        <p class="trade-up__wear numeric"><span>@Text["WearAndFloat", ExteriorFloatBands.GetLabel(item.Exterior), row.FloatText]</span>@if (group.HighestFloat is { } highest)
         {
-          <p class="trade-up__buy" id="trade-up-buy-@row.Number" data-part><a href="@buy.Url" rel="@buy.Rel" target="_blank">@Text["BuyAt", Formatter.FormatPrice(group.CheapestOffer!.TotalBuyerPrice!.Amount), group.CheapestOffer.MarketplaceName]<span class="visually-hidden">@Text["OpensInNewTab"]</span></a>@if (buy.LabelText is not null)
-          { <span class="affiliate-label">@buy.LabelText</span>}</p>
-        }
+          <span>@Text["HighestFloat", Formatter.FormatFloatValue(highest)]</span>
+        }</p>
+        <div class="trade-up__below">
+          <label class="trade-up__price"><span>@Text["OwnPrice"]</span> $<input id="@row.PriceField" name="@row.PriceField" type="text" inputmode="decimal" autocomplete="off" maxlength="10" value="@(row.OwnPriceCents / 100m)" placeholder="@(item.ReferencePrice is { } price ? Formatter.FormatInvariantAmount(price.Amount) : null)"></label>
+          @if (group.BuyLink is { } buy)
+          {
+            <a class="tool-shop tool-shop--small" href="@buy.Url" rel="@buy.Rel" target="_blank">
+              <span class="tool-shop__name">@group.CheapestOffer!.MarketplaceName</span>
+              <strong class="numeric">@Formatter.FormatPrice(group.CheapestOffer.TotalBuyerPrice!.Amount)</strong>
+              @if (buy.LabelText is not null)
+              {
+                <span class="tool-shop__label">@buy.LabelText</span>
+              }
+              <icon name="external-link" size="16" />
+              <span class="visually-hidden">@Text["OpensInNewTab"]</span>
+            </a>
+          }
+        </div>
       </div>
     }
     <noscript><button class="item-stage__button" type="submit">@Text["Calculate"]</button></noscript>
@@ -129,6 +154,7 @@
 @section Results {
   @if (results.Items.Count > 0)
   {
+    <h2>@(results.Items.Count == 1 ? Text["CardsHeadingOne"] : Text["CardsHeading", results.Items.Count])</h2>
     <partial name="~/Pages/Tools/Shared/_ToolResults.cshtml" model="results" />
   }
 }
@@ -143,7 +169,6 @@
 {
   <section class="page-section" aria-labelledby="best-trade-ups">
     <h2 id="best-trade-ups">@Text["BestHeading"]</h2>
-    <p>@Text["BestNote", fee]</p>
     <partial name="_TradeUpContracts" model="best" />
   </section>
 }
@@ -156,20 +181,21 @@
       {
         <text>@Text["KnifeCheapest", cheapest.Offer.Skin.ItemName, ExteriorFloatBands.GetLabel(cheapest.Offer.Skin.Exterior), Dollars(cheapest.Offer.CostCents)]</text>
       }
-      @Text[knives.Contracts.Any(contract => contract.Offer.ReturnPercent > 0m) ? "KnifeSomePay" : "KnifeNonePays", fee]
+      @if (knives.Contracts.All(contract => contract.Offer.ReturnPercent <= 0m))
+      {
+        <text>@Text["KnifeNonePays", fee]</text>
+      }
     </p>
-    <partial name="_TradeUpContracts" model="knives" />
+    <partial name="_TradeUpContracts" model="@(new TradeUpContractList([.. knives.Contracts.Take(ShownKnifeContracts)]))" />
   </section>
 }
 <section class="page-section trade-up-rules" aria-labelledby="trade-up-rules">
   <h2 id="trade-up-rules">@Text["RulesHeading"]</h2>
-  <div class="trade-up-rules__list">
-    @foreach (var rule in new[] { "Knife", "Odds", "Float", "Mix", "Pay", "Csgo" })
-    {
-      <div>
-        <h3>@Text["Rule" + rule]</h3>
-        <p>@Text["Rule" + rule + "Text"]</p>
-      </div>
-    }
-  </div>
+  @foreach (var rule in new[] { "Knife", "Odds", "Float", "Mix", "Pay", "Csgo" })
+  {
+    <details>
+      <summary>@Text["Rule" + rule]</summary>
+      <p>@Text["Rule" + rule + "Text"]</p>
+    </details>
+  }
 </section>

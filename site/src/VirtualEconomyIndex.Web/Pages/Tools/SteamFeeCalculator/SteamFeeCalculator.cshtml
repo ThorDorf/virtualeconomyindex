@@ -41,10 +41,10 @@
 @section Object {
   @if (Model.Item is { } item)
   {
-    <div id="tool-item" data-part>
-      <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="ToolPicture.Of(item)" />
-    </div>
+    <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="ToolPicture.Of(item)" />
   }
+}
+@section Controls {
   <form class="tool-form" id="tool-form" method="get" data-enhance="calculator" data-part>
     @if (Model.Item is not null)
     {
@@ -61,19 +61,32 @@
     <vc:choice-control label="@Text["ModeLabel"].Value" items="modes" />
   </div>
 }
-@section Results {
+@section Wide {
   @if (Model.Result is { } split)
   {
-    decimal Share(long cents) => cents * 100m / split.Split.BuyerPaysCents;
-    var rows = new ToolRows(
-      Text["RowsHeading", Dollars(split.Split.BuyerPaysCents)].Value,
-      [
-        new(Text["SellerLine"].Value, Dollars(split.Split.SellerReceivesCents), Share(split.Split.SellerReceivesCents)),
-        new(Text["SteamLine"].Value, Dollars(split.Split.SteamFeeCents), Share(split.Split.SteamFeeCents), Detail: Rate(Model.Rates.SteamFeePercent)),
-        new(Text["PublisherLine"].Value, Dollars(split.Split.PublisherFeeCents), Share(split.Split.PublisherFeeCents), Detail: Rate(Model.Rates.PublisherFeePercent)),
-      ]);
-    <partial name="~/Pages/Tools/Shared/_ToolRows.cshtml" model="rows" />
-    <p class="tool__note">@Text["WalletNote"]</p>
+    var parts = new[]
+    {
+      (Text: Text["SellerLine"].Value, Rate: null as string, Cents: split.Split.SellerReceivesCents),
+      (Text: Text["SteamLine"].Value, Rate: Rate(Model.Rates.SteamFeePercent), Cents: split.Split.SteamFeeCents),
+      (Text: Text["PublisherLine"].Value, Rate: Rate(Model.Rates.PublisherFeePercent), Cents: split.Split.PublisherFeeCents),
+    };
+    string Share(long cents) => (cents * 100m / split.Split.BuyerPaysCents).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+    <h2 class="visually-hidden">@Text["RowsHeading", Dollars(split.Split.BuyerPaysCents)]</h2>
+    <svg class="fee-split" aria-hidden="true">
+      @foreach (var (index, part) in parts.Index())
+      {
+        <rect class="fee-split__part fee-split__part--@index" x="@Share(parts.Take(index).Sum(before => before.Cents))" width="@Share(part.Cents)" height="100%" />
+      }
+    </svg>
+    <dl class="fee-split__list">
+      @foreach (var (index, part) in parts.Index())
+      {
+        <div class="fee-split__entry fee-split__entry--@index">
+          <dt>@part.Text @part.Rate</dt>
+          <dd class="numeric" data-roll>@Dollars(part.Cents)</dd>
+        </div>
+      }
+    </dl>
   }
 }
 @section Strip {

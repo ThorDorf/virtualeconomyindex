@@ -35,7 +35,7 @@ public sealed class CaseExpectedValueModel(
     private const int MaximumQuantity = 10_000;
 
     /// <summary>How many of the contents are shown, the ones that add most to the value first; the case page has them all.</summary>
-    private const int MaximumContents = 40;
+    private const int MaximumContents = 16;
 
     public override string ToolSlug => Slug;
 
@@ -148,6 +148,11 @@ public sealed class CaseExpectedValueModel(
             DescribePage(reference.ObservedAtUtc);
         }
 
+        if (Container.DefaultVariant is { } variant)
+        {
+            Shops = await Context.Shops.FindAsync(GameSlug, Container.Container.Slug, variant.Identifier, variant.Slug, Container.ReferencePrice?.Amount, cancellationToken);
+        }
+
         return Page();
     }
 
@@ -215,7 +220,7 @@ public sealed class CaseExpectedValueModel(
                     $"/{GameSlug}/items/{item.Slug}/",
                     item.ImageSourceUrl,
                     formatter.FormatPrice(contribution.Value!.Value),
-                    Detail: Localise("ChanceOf", formatter.FormatSharePercent(contribution.Probability * 100m)));
+                    Chance: new ToolChance(contribution.Probability * 100m, Localise("ChanceOf", formatter.FormatSharePercent(contribution.Probability * 100m))));
             })
             .ToList();
     }

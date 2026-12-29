@@ -14,7 +14,8 @@ public sealed class ToolPageContext(
     IStringLocalizerFactory localizerFactory,
     IStringLocalizer<ToolShared> sharedLocalizer,
     IWebPageNodeBuilder webPageNodeBuilder,
-    ToolCards cards)
+    ToolCards cards,
+    ToolShopFinder shops)
 {
     public ToolCatalogue Catalogue { get; } = catalogue;
 
@@ -27,4 +28,6 @@ public sealed class ToolPageContext(
     public IWebPageNodeBuilder WebPageNodeBuilder { get; } = webPageNodeBuilder;
 
     public ToolCards Cards { get; } = cards;
+
+    public ToolShopFinder Shops { get; } = shops;
 }

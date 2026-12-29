@@ -9,11 +9,9 @@
   <data name="Heading" xml:space="preserve"><value>High alch calculator</value></data>
   <data name="Purpose" xml:space="preserve"><value>Every item the spell pays more for than players ask.</value></data>
   <data name="Earns" xml:space="preserve"><value>{0} a cast</value></data>
-  <data name="AnswerLabel" xml:space="preserve"><value>You keep on each cast</value></data>
+  <data name="AnswerLabel" xml:space="preserve"><value>You earn with {0} casts</value></data>
   <data name="PriceLabel" xml:space="preserve"><value>You pay</value></data>
   <data name="AlchemyValueLabel" xml:space="preserve"><value>The spell pays</value></data>
-  <data name="BuyLimitProfitLabel" xml:space="preserve"><value>In {0} hours</value></data>
-  <data name="RuneNote" xml:space="preserve"><value>The {0} is paid: {1}.</value></data>
   <data name="Players" xml:space="preserve"><value>Which items</value></data>
   <data name="AllItems" xml:space="preserve"><value>All items</value></data>
   <data name="FreeToPlay" xml:space="preserve"><value>Free-to-play</value></data>
@@ -28,4 +26,9 @@
   <data name="ColumnDailyVolume" xml:space="preserve"><value>Traded a day</value></data>
   <data name="NoItem" xml:space="preserve"><value>No item pays right now</value></data>
   <data name="NoItemValue" xml:space="preserve"><value>0 gp</value></data>
+  <data name="PerCastLabel" xml:space="preserve"><value>Each cast</value></data>
+  <data name="CastsLabel" xml:space="preserve"><value>Casts</value></data>
+  <data name="CastsNote" xml:space="preserve"><value>{0} is the most in {1} hours. The rune is paid.</value></data>
+  <data name="StripLabel" xml:space="preserve"><value>Pick an item</value></data>
+  <data name="Show" xml:space="preserve"><value>Show</value></data>
 </root>

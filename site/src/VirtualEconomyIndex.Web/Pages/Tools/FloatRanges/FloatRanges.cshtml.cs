@@ -56,6 +56,11 @@ public sealed class FloatRangesModel(ToolPageContext context, IItemPageQuery ite
             AddFieldError(ToolItemPicker.ItemField, "ItemUnknown");
         }
 
+        if (Item is not null && Interval is not null)
+        {
+            await FindShopsAsync(Item, VariantOf(Item, Interval.WearBand), cancellationToken);
+        }
+
         Strip = await itemPicker.GetStripAsync(new ToolItemChoice(GameSlug, Item?.Item.Slug, [], Groups), Request.Query, cancellationToken);
         return Page();
     }
@@ -64,10 +69,11 @@ public sealed class FloatRangesModel(ToolPageContext context, IItemPageQuery ite
     public PriceReadModel? PriceOf(WearBand band) => Item is null ? null : PriceOf(Item, band);
 
     /// <summary>The same for any skin.</summary>
-    internal static PriceReadModel? PriceOf(ItemPageReadModel item, WearBand band) => item.Variants
+    internal static PriceReadModel? PriceOf(ItemPageReadModel item, WearBand band) => VariantOf(item, band)?.ReferencePrice;
+
+    private static ItemPageVariantReadModel? VariantOf(ItemPageReadModel item, WearBand band) => item.Variants
         .FirstOrDefault(variant => GameAttributeSerializer.Deserialize<CounterStrike2VariantAttributes>(variant.AttributesJson)
-            is { IsStatTrak: false, IsSouvenir: false, Exterior: { } exterior } && (int)exterior == (int)band)
-        ?.ReferencePrice;
+            is { IsStatTrak: false, IsSouvenir: false, Exterior: { } exterior } && (int)exterior == (int)band);
 
     /// <summary>The same skin with a float in the middle of an exterior.</summary>
     public string AddressOf(WearBandInterval interval) => ToolItemPicker.Address(

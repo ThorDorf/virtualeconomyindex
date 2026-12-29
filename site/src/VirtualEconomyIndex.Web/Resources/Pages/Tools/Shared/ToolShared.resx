@@ -7,7 +7,7 @@
   <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
   <data name="BreadcrumbTools" xml:space="preserve"><value>Tools</value></data>
   <data name="DisclaimerText" xml:space="preserve"><value>Informational only, not financial, investment or tax advice. Virtual items are not regulated financial instruments; they can lose all value and the publisher of the game can change or remove them at any time. Past prices do not indicate future prices.</value></data>
-  <data name="OtherToolsHeading" xml:space="preserve"><value>More tools</value></data>
+  <data name="OtherToolsHeading" xml:space="preserve"><value>More calculators</value></data>
   <data name="NothingFound" xml:space="preserve"><value>Nothing found. Try another name.</value></data>
   <data name="StripLabel" xml:space="preserve"><value>Pick an item</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Find</value></data>
@@ -29,4 +29,6 @@
   <data name="Linked:game-kit:Summary" xml:space="preserve"><value>Pick each part and see the total.</value></data>
   <data name="Linked:hero-outfits:Title" xml:space="preserve"><value>Dress a hero</value></data>
   <data name="Linked:hero-outfits:Summary" xml:space="preserve"><value>Whole sets and what they cost.</value></data>
+  <data name="ShopsLabel" xml:space="preserve"><value>Buy it now</value></data>
+  <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
 </root>

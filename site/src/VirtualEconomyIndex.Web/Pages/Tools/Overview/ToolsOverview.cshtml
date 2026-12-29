@@ -10,27 +10,7 @@
 {
   <section class="page-part" aria-labelledby="tools-@game.Slug">
     <h2 id="tools-@game.Slug">@game.Name</h2>
-    <ul class="overview-tools">
-      @foreach (var (index, card) in game.Cards.Index())
-      {
-        <li>
-          <a href="@card.Url">
-            <span class="overview-tools__picture">@if (card.ImageKey is not null){<item-image image-key="@card.ImageKey" alt="" size="128" />}</span>
-            <div>
-              <h3>@card.Title</h3>
-              @if (card.Highlight is { } highlight)
-              {
-                <p>@highlight.Label <strong class="numeric">@highlight.Value</strong></p>
-              }
-              else
-              {
-                <p>@card.Summary</p>
-              }
-            </div>
-          </a>
-        </li>
-      }
-    </ul>
+    <partial name="~/Pages/Tools/Shared/_ToolCards.cshtml" model="game.Cards" />
   </section>
 }
 @if (SteamItems.Value.IsListed)

@@ -79,7 +79,7 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
         ];
         var cards = await Context.Cards.GetAsync(GameSlug, exceptToolSlug: null, cancellationToken);
         var own = cards.FirstOrDefault(card => card.Url == Metadata.CanonicalPath);
-        OtherTools = [.. cards.Where(card => card != own)];
+        OtherTools = [.. cards.Where(card => card != own).Select(card => card with { Summary = string.Empty })];
         Metadata.OpenGraph.Card = new PageShareCard(toolLocalizer["Heading"].Value, [new PageShareCardTile(own?.ImageKey)]);
         return null;
     }
@@ -105,16 +105,28 @@ public abstract class ToolPageModel(ToolPageContext context) : PublicPageModel
     /// <summary>The cards of the other tools of the game; set by <see cref="PrepareToolPageAsync"/>.</summary>
     public IReadOnlyList<ToolCard> OtherTools { get; private set; } = [];
 
-    /// <summary>What the tool layout prints around the tool: keys <c>Heading</c> and <c>Purpose</c>, the trail and the other tools.</summary>
+    /// <summary>The marketplaces that sell the item of the tool, or null.</summary>
+    protected ToolShops? Shops { get; set; }
+
+    /// <summary>Fills <see cref="Shops"/> with the cheapest marketplaces of a version of an item.</summary>
+    protected async Task FindShopsAsync(ItemPageReadModel item, ItemPageVariantReadModel? variant, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        Shops = variant is null
+            ? null
+            : await Context.Shops.FindAsync(GameSlug, item.Item.Slug, variant.Identifier, variant.Slug, variant.ReferencePrice?.Amount, cancellationToken);
+    }
+
+    /// <summary>What the tool layout prints around the tool: the heading, the trail, the marketplaces and the other tools.</summary>
     /// <param name="tint">The colour of the ground, usually that of the item on it; null for the colour of the tool.</param>
     /// <param name="answer">The answer, or null when a value is wrong.</param>
     public ToolFrame BuildFrame(int? tint, ToolAnswer? answer) => new(
         toolLocalizer!["Heading"].Value,
-        toolLocalizer["Purpose"].Value,
         Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList(),
         tint ?? Descriptor!.Tint,
         answer,
-        OtherTools);
+        OtherTools,
+        Shops);
 
     /// <summary>Forgets every recorded message, before a page tries its next example.</summary>
     protected void ForgetFieldErrors()

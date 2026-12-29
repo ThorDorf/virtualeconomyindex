@@ -58,9 +58,6 @@
   <data name="WithoutFee" xml:space="preserve">
     <value>No fee</value>
   </data>
-  <data name="CardNoteWithFloat" xml:space="preserve">
-    <value>{0} chance, {1} {2}</value>
-  </data>
   <data name="GainLabel" xml:space="preserve">
     <value>Against the cost:</value>
   </data>
@@ -85,7 +82,6 @@
   <data name="HighestFloat" xml:space="preserve">
     <value>Same results up to {0}</value>
   </data>
-  <data name="BuyAt" xml:space="preserve"><value>Buy for {0} at {1}</value></data>
   <data name="OpensInNewTab" xml:space="preserve"><value> (opens in a new tab)</value></data>
   <data name="OwnPrice" xml:space="preserve">
     <value>You pay</value>
@@ -93,11 +89,8 @@
   <data name="BestHeading" xml:space="preserve">
     <value>Best trade ups today</value>
   </data>
-  <data name="BestNote" xml:space="preserve">
-    <value>Average return {0}. Only prices that several marketplaces agree on.</value>
-  </data>
   <data name="KnifeHeading" xml:space="preserve">
-    <value>Knife and glove trade ups from every case</value>
+    <value>Best knife and glove trade ups</value>
   </data>
   <data name="KnifeCheapest" xml:space="preserve">
     <value>Cheapest today: five {0} ({1}) for {2}.</value>
@@ -105,20 +98,11 @@
   <data name="KnifeNonePays" xml:space="preserve">
     <value>On average every one of them loses money {0}.</value>
   </data>
-  <data name="KnifeSomePay" xml:space="preserve">
-    <value>Sorted by average return {0}.</value>
-  </data>
   <data name="ListedInput" xml:space="preserve">
     <value>{0} × {1}</value>
   </data>
-  <data name="ListedBest" xml:space="preserve">
-    <value>at best {0}</value>
-  </data>
   <data name="ListedMoney" xml:space="preserve">
-    <value>{0} → {1}</value>
-  </data>
-  <data name="ListedChance" xml:space="preserve">
-    <value>{0} chance of profit</value>
+    <value>{0} in, {1} out</value>
   </data>
   <data name="RulesHeading" xml:space="preserve">
     <value>How CS2 trade ups work</value>
@@ -165,7 +149,8 @@
   <data name="BeforeFees" xml:space="preserve">
     <value>before any fee</value>
   </data>
-  <data name="ListedGloves" xml:space="preserve">
-    <value>one of {0} pairs of gloves</value>
-  </data>
+  <data name="Luck" xml:space="preserve"><value>Trade up</value></data>
+  <data name="LuckResult" xml:space="preserve"><value>You got {0}</value></data>
+  <data name="LuckTotal" xml:space="preserve"><value>{0} trade ups: {1}</value></data>
+  <data name="LuckTotalOne" xml:space="preserve"><value>1 trade up: {1}</value></data>
 </root>

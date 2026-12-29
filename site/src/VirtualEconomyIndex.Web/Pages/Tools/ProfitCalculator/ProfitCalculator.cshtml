@@ -19,16 +19,11 @@
     answer = new ToolAnswer(
       Model.Unconfirmed.Count > 0 ? Text["ProfitLabelUnconfirmed", string.Join(Text["NameJoiner"].Value, Model.Unconfirmed)].Value : Text["ProfitLabel"].Value,
       Formatter.FormatSignedAmount(result.ProfitCents / 100m),
-      [
-        new(Text["CostLabel"].Value, Dollars(result.CostCents)),
-        new(Text["ProceedsLabel"].Value, Dollars(result.ProceedsCents)),
-        new(Text["ReturnLabel"].Value, Formatter.FormatChangePercent(result.ReturnOnInvestmentPercent)),
-      ],
+      [new(Text["ReturnLabel"].Value, Model.Unconfirmed.Count > 0 ? null : Formatter.FormatChangePercent(result.ReturnOnInvestmentPercent), Math.Sign(result.ProfitCents))],
       Model.Unconfirmed.Count > 0 ? Text["UnconfirmedNote"].Value
         : result.ProceedsAreSteamWalletBalance ? Text["WalletNote"].Value
         : Text["WithdrawalNote"].Value,
-      Model.Unconfirmed.Count > 0 ? 0 : Math.Sign(result.ProfitCents),
-      Text["ProfitLabelShort"].Value);
+      Model.Unconfirmed.Count > 0 ? 0 : Math.Sign(result.ProfitCents));
   }
 
   ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(PictureColour.GetHueStep(Model.Item?.Item.ImageSourceUrl), answer);
@@ -46,10 +41,10 @@
 @section Object {
   @if (Model.Item is { } item)
   {
-    <div id="tool-item" data-part>
-      <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="ToolPicture.Of(item, Model.Variant)" />
-    </div>
+    <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="ToolPicture.Of(item, Model.Variant)" />
   }
+}
+@section Controls {
   <form class="tool-form" id="tool-form" method="get" data-enhance="calculator" data-part>
     @if (Model.BuyMarketplace is { } buy && Model.SellMarketplace is { } sell)
     {
@@ -62,7 +57,7 @@
     }
   </form>
 }
-@section Results {
+@section Wide {
   @if (Model.BuyOffers.Count > 0)
   {
     string? FeeOf(ProfitOffer offer) => offer.Marketplace.Schedule switch
@@ -71,16 +66,14 @@
       { SellerFeePercent: { } percent } => Text["Fee", Percent(percent)].Value,
       _ => Text["FeeUnknown"].Value,
     };
-    var buying = new ToolRows(Text["BuyHeading"].Value, Model.BuyOffers
+    var buying = new ToolRows("tool-buy", Text["BuyHeading"].Value, Model.BuyOffers
       .Select(offer => new ToolRow(offer.Marketplace.Name, Dollars(offer.Cents), null, offer.Url, offer.IsCurrent))
       .ToList());
-    var selling = new ToolRows(Text["SellHeading"].Value, Model.SellOffers
+    var selling = new ToolRows("tool-sell", Text["SellHeading"].Value, Model.SellOffers
       .Select(offer => new ToolRow(offer.Marketplace.Name, Dollars(offer.Cents), null, offer.Url, offer.IsCurrent, FeeOf(offer)))
       .ToList());
-    <div class="tool-rows-pair">
-      <div><partial name="~/Pages/Tools/Shared/_ToolRows.cshtml" model="buying" /></div>
-      <div><partial name="~/Pages/Tools/Shared/_ToolRows.cshtml" model="selling" /></div>
-    </div>
+    <partial name="~/Pages/Tools/Shared/_ToolTiles.cshtml" model="buying" />
+    <partial name="~/Pages/Tools/Shared/_ToolTiles.cshtml" model="selling" />
   }
 }
 @section Strip {

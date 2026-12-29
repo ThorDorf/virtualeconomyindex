@@ -14,6 +14,10 @@ public sealed class ToolsOptions
     [Range(1, 50)]
     public int OfferedItems { get; set; } = 30;
 
+    /// <summary>How many marketplaces a tool offers to buy an item on.</summary>
+    [Range(1, 10)]
+    public int OfferedShops { get; set; } = 4;
+
     /// <summary>How far, in percent of the lower one, an ask may be from the reference price; one further away is a joke or a mistake and is left out.</summary>
     [Range(1, 1000)]
     public decimal MaximumAskDistancePercent { get; set; } = 100m;

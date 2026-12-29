@@ -1,42 +1,91 @@
-/* size-budget-bytes: 4096 */
+/* size-budget-bytes: 6144 */
 // A tool changes in place: a link to another state of the tool, or a field that changes, loads that state from the server and
-// swaps the parts of the page that carry an id and data-part. One change is loaded at a time, so that quick taps all count.
+// brings the parts of the page that carry an id and data-part up to date. What stays the same is not touched, so that columns grow,
+// numbers count and pictures don't flicker. One change is loaded at a time, so that quick taps all count.
 const waiting = [];
 let isRunning = false;
+const isStill = matchMedia("(prefers-reduced-motion: reduce)");
+const digits = /\d[\d,]*(?:\.\d+)?/;
 
-// A moved slider stays in the hand, so what stands beside it is brought up to date: where it stood when the server answered, and its price.
-const follow = (page, field, address) => {
-  const printed = field?.id && page.getElementById(field.id);
-  if (printed?.type !== "range") return;
-  const reading = printed.getAttribute("aria-valuetext");
-  if (reading) field.setAttribute("aria-valuetext", reading);
-  const former = field.previousElementSibling;
-  if (former?.type === "hidden") former.value = address.searchParams.get(field.name);
+// A number inside data-roll counts to its new value, from wherever it is now.
+const rolls = new WeakMap();
+const valueOf = (text) => (/^[−-]/.test(text) ? -1 : 1) * Number(text.match(digits)[0].replaceAll(",", ""));
+const shapeOf = (text) => text.replace(digits, "").replace(/^[+−-]/, "");
+const roll = (node, text) => {
+  cancelAnimationFrame(rolls.get(node));
+  const before = node.data;
+  if (isStill.matches || !digits.test(before) || !digits.test(text) || shapeOf(before) !== shapeOf(text)) {
+    node.data = text;
+    return;
+  }
+  const [from, to] = [valueOf(before), valueOf(text)];
+  const decimals = text.match(digits)[0].split(".")[1]?.length ?? 0;
+  const format = { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
+  const start = performance.now();
+  const step = (now) => {
+    const part = Math.min(1, Math.max(0, now - start) / 420);
+    if (part === 1) {
+      node.data = text;
+      return;
+    }
+    const value = to + (from - to) * (1 - part) ** 3;
+    const shown = text.replace(digits, Math.abs(value).toLocaleString("en-US", format));
+    node.data = /^[+−-]/.test(text) ? (value < 0 ? "−" : "+") + shown.slice(1) : shown;
+    rolls.set(node, requestAnimationFrame(step));
+  };
+  rolls.set(node, requestAnimationFrame(step));
 };
 
-const swap = (page, field, address) => {
-  follow(page, field, address);
+// Makes one element equal to its new version. The field in use stays as it is: a slider would drop out of the hand.
+const update = (old, next, field) => {
+  if (old === field) return;
+  if (old.nodeType !== next.nodeType || old.nodeName !== next.nodeName || (old.hasAttribute?.("data-replace") && !old.isEqualNode(next))) {
+    old.replaceWith(next);
+    next.dispatchEvent(new Event("calculator-answer", { bubbles: true }));
+    return;
+  }
+  if (old.nodeType !== Node.ELEMENT_NODE) {
+    if (old.data === next.data) return;
+    if (old.parentElement.closest("[data-roll]")) roll(old, next.data);
+    else old.data = next.data;
+    return;
+  }
+  for (const { name } of [...old.attributes]) if (!next.hasAttribute(name) && name !== "style") old.removeAttribute(name);
+  for (const { name, value } of next.attributes) if (old.getAttribute(name) !== value) old.setAttribute(name, value);
+  if (old.matches("input")) old.value = next.getAttribute("value") ?? "";
+  const children = [...old.childNodes];
+  const wanted = [...next.childNodes];
+  wanted.forEach((child, index) => (children[index] ? update(children[index], child, field) : old.append(child)));
+  children.slice(wanted.length).forEach((child) => child.remove());
+};
+
+// The part of a slider behind its handle is filled.
+const fill = (slider) => slider.style.setProperty("--filled", `${(100 * (slider.value - slider.min)) / (slider.max - slider.min || 1)}%`);
+const fillAll = () => document.querySelectorAll(".tool .slider").forEach(fill);
+
+// The price beside a slider moves with the finger; the same steps as ToolPriceScale on the server.
+const showPrice = (slider) => {
+  const cents = 3 * 100000 ** (slider.value / 200);
+  const step = cents < 100 ? 1 : cents < 1000 ? 5 : cents < 10000 ? 50 : cents < 100000 ? 500 : 5000;
+  document.getElementById(slider.name.replace(/-at$/, "")).value = ((Math.round(cents / step) * step) / 100).toFixed(2);
+};
+
+const swap = (page, field) => {
   const places = new Map([...document.querySelectorAll("[data-keep-scroll]")].map((row) => [row.id, [row.dataset.keepScroll, row.scrollLeft]]));
   const focused = document.activeElement;
   for (const part of document.querySelectorAll("[data-part]")) {
-    // The field in use stays as it is: a slider would drop out of the hand. The parts inside its part change by themselves.
-    if (!part.isConnected || (field && part.contains(field))) continue;
+    if (!part.isConnected) continue;
     const next = page.getElementById(part.id);
-    if (!next) {
-      part.replaceChildren();
-      continue;
-    }
-    part.replaceWith(next);
-    next.dispatchEvent(new Event("calculator-answer", { bubbles: true }));
+    if (next) update(part, next.cloneNode(true), field);
+    else part.replaceChildren();
   }
   for (const [id, [key, left]] of places) {
     const row = document.getElementById(id);
-    if (row?.dataset.keepScroll === key) row.scrollLeft = left;
+    if (row) row.scrollLeft = row.dataset.keepScroll === key ? left : 0;
   }
-  if (!focused.isConnected) {
-    const again = document.getElementById(focused.id) ?? [...document.querySelectorAll("[data-part] a")].find((link) => link.textContent === focused.textContent);
-    again?.focus({ preventScroll: true });
-  }
+  if (!focused.isConnected) document.getElementById(focused.id)?.focus({ preventScroll: true });
+  fillAll();
+  document.dispatchEvent(new Event("calculator-changed"));
   const status = document.querySelector("[data-status]");
   if (status) status.textContent = page.querySelector("[data-status]")?.textContent ?? "";
   document.title = page.title;
@@ -45,8 +94,15 @@ const swap = (page, field, address) => {
 const load = async (address, field) => {
   try {
     const response = await fetch(address);
+    // Too many changes in a minute: the last one is asked again a little later.
+    if (response.status === 429) {
+      await new Promise((resolve) => setTimeout(resolve, 4000));
+      if (!waiting.length) await load(address, field);
+      return;
+    }
     if (!response.ok) throw new Error(String(response.status));
-    swap(new DOMParser().parseFromString(await response.text(), "text/html"), field, address);
+    const page = new DOMParser().parseFromString(await response.text(), "text/html");
+    swap(page, field);
     // The address differs from the requested one when the server redirects to a shorter form.
     history.replaceState(history.state, "", response.url);
   } catch {
@@ -80,13 +136,22 @@ document.addEventListener("click", (event) => {
   run({ link: link.id, href: link.getAttribute("href") });
 });
 
+// A slider in the hand gets an answer on its way, three times a second; words and numbers once the typing stops.
 let timer;
+let last = 0;
 const formOf = (event) => event.target.closest?.("form[data-enhance='calculator'], .tool-strip__search");
 document.addEventListener("input", (event) => {
   const form = formOf(event);
   if (!form) return;
+  const field = event.target;
+  const isSlider = field.type === "range";
+  if (field.matches(".slider")) fill(field);
+  if (field.matches("[data-prices]")) showPrice(field);
   clearTimeout(timer);
-  timer = setTimeout(() => run({ form, field: event.target }), 120);
+  timer = setTimeout(() => {
+    last = performance.now();
+    run({ form, field });
+  }, isSlider ? Math.max(0, last + 330 - performance.now()) : 250);
 });
 document.addEventListener("submit", (event) => {
   const form = formOf(event);
@@ -96,12 +161,6 @@ document.addEventListener("submit", (event) => {
   run({ form, field: document.activeElement });
 });
 
+fillAll();
 // A page elsewhere links to a state behind #, so that search engines see one address.
 if (/^#i1=/.test(location.hash)) run({ href: "?" + location.hash.slice(1) });
-
-// On a phone the strip repeats the answer while the large one is out of view.
-const reminder = document.getElementById("tool-reminder");
-const heading = document.querySelector(".tool__heading");
-if (reminder && heading) {
-  new IntersectionObserver(([entry]) => reminder.toggleAttribute("data-shown", !entry.isIntersecting && entry.boundingClientRect.top < 0)).observe(heading);
-}

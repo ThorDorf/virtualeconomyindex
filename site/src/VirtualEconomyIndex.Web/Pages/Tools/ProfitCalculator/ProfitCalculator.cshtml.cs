@@ -93,6 +93,9 @@ public sealed class ProfitCalculatorModel(
         var (buying, selling, buy, sell) = trade;
         DescribePage(buying.Max(ask => ask.ObservedAtUtc));
         (BuyMarketplace, SellMarketplace) = (buy.Fee, sell.Fee);
+        ToolShop ShopOf(string labelKey, ProfitAsk ask) =>
+            Context.Shops.LinkTo(ask.Fee.Slug, Localise(labelKey, ask.Fee.Name), ask.Cents / 100m, GameSlug, Item!.Item.Slug, variant.Slug);
+        Shops = new ToolShops(Localise("ShopsLabel"), buy.Fee == sell.Fee ? [ShopOf("BuyPriceLabel", buy)] : [ShopOf("BuyPriceLabel", buy), ShopOf("SellPriceLabel", sell)]);
 
         BuyOffers = [.. buying.Select(ask => new ProfitOffer(ask.Fee, trades.Calculate(ask.Cents, ask.Cents, ask.Fee, ask.Fee).CostCents, AddressOf(ask.Fee, sell.Fee), ask.Fee == buy.Fee))];
         SellOffers = [.. selling.Select(ask => new ProfitOffer(ask.Fee, trades.Calculate(ask.Cents, ask.Cents, ask.Fee, ask.Fee).ProceedsCents, AddressOf(buy.Fee, ask.Fee), ask.Fee == sell.Fee))];

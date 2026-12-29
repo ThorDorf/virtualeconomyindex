@@ -1,0 +1,21 @@
+@using VirtualEconomyIndex.Web.Pages.Tools.Shared
+@model ToolShops
+@inject Microsoft.Extensions.Localization.IStringLocalizer<ToolShared> Text
+<h2 class="tool__small-heading">@Model.Label</h2>
+<ul class="tool-shops">
+  @foreach (var shop in Model.Shops)
+  {
+    <li>
+      <a class="tool-shop" href="@shop.Url" rel="@shop.Rel" target="_blank">
+        <span class="tool-shop__name">@shop.Name</span>
+        <strong class="numeric" data-roll>@shop.PriceText</strong>
+        @if (shop.LabelText is not null)
+        {
+          <span class="tool-shop__label">@shop.LabelText</span>
+        }
+        <icon name="external-link" size="16" />
+        <span class="visually-hidden">@Text["OpensInNewTab"]</span>
+      </a>
+    </li>
+  }
+</ul>

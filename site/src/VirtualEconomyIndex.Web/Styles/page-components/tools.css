@@ -1,23 +1,12 @@
 /*
-  Tools (decision TECH-15): one coloured screen. The answer is the largest thing on it, beside the item it is about, and below them
-  runs a strip of pictures to choose from. Nothing has to be typed and nothing is folded away.
+  Tools (decision TECH-15). On top a shelf of pictures to choose from, below it one panel: the item, the answer as the largest
+  thing, what a visitor can change, and the marketplaces that sell it. Nothing has to be typed and nothing is folded away.
 */
 
 .tool {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: calc(var(--spacing) * 6);
-  padding-block: calc(var(--spacing) * 5) calc(var(--spacing) * 6);
-}
+  --tool-space: calc(var(--spacing) * 6);
 
-.tool__ground {
-  position: absolute;
-  inset: 0 calc(50% - 50vw);
-  z-index: -1;
-  background: var(--color-tint-stage);
-  transition: background-color var(--duration-slow) var(--ease-standard);
+  padding-block: calc(var(--spacing) * 5) 0;
 }
 
 .tool__heading .breadcrumb {
@@ -25,135 +14,43 @@
 }
 
 .tool__heading h1 {
-  font-size: clamp(2rem, 4.2vw, 3.25rem);
-  line-height: 1;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.1;
   font-weight: 650;
 }
 
-.tool__heading p {
-  margin: calc(var(--spacing) * 2) 0 0;
-  font-size: 1.1875rem;
-}
-
-.tool__label,
-.tool__value,
-.tool__note,
-.tool__facts,
-.tool__facts dd {
-  margin: 0;
-}
-
-.tool__label {
-  font-weight: 500;
-}
-
-.tool__value {
-  margin-block-start: var(--spacing);
-  font-size: clamp(3.25rem, 7vw, 6rem);
-  line-height: 1;
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-
-.tool__value--gain {
-  color: var(--color-gain);
-}
-
-.tool__value--loss {
-  color: var(--color-loss);
-}
-
-.tool__note {
-  max-width: 28rem;
+.tool__choice {
   margin-block-start: calc(var(--spacing) * 3);
 }
 
-.tool__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
-  margin-block-start: calc(var(--spacing) * 5);
-}
-
-.tool__facts dt {
-  font-size: var(--text-data);
-}
-
-.tool__facts dd {
-  font-size: var(--text-heading-3);
-  line-height: var(--text-heading-3--line-height);
-  font-weight: 600;
-}
-
-.tool .choice-control {
-  margin-inline-start: calc(var(--spacing) * -2);
-}
-
-.tool__answer .choice-control {
-  margin-block-start: calc(var(--spacing) * 4);
-}
-
-.tool__action {
-  margin: calc(var(--spacing) * 4) 0 0;
-}
-
-.tool .choice-control__link:not([aria-current]) {
-  color: var(--color-ink);
-}
-
-.tool__errors {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-heading-3);
-  line-height: var(--text-heading-3--line-height);
-}
-
-.tool__reminder {
-  display: none;
-  justify-content: space-between;
-  margin: 0;
-  line-height: 32px;
-}
-
-.tool__reminder span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.tool__reminder strong {
-  font-size: var(--text-heading-3);
+/* The shelf. */
+.tool__strip {
+  margin-block-start: calc(var(--spacing) * 3);
 }
 
 .tool-strip__head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0 calc(var(--spacing) * 4);
-}
-
-.tool-strip__label {
-  font-size: var(--text-body);
-  line-height: 44px;
-  font-weight: 600;
+  gap: calc(var(--spacing) * 3);
 }
 
 /* The groups and the kinds beside them scroll sideways as one row. */
 .tool-strip__groups {
   display: flex;
+  flex: 1;
   min-width: 0;
-  max-width: 100%;
-  margin-inline-start: calc(var(--spacing) * -2);
   overflow-x: auto;
   scrollbar-width: none;
 }
 
-.tool .tool-strip__groups > .choice-control {
+.tool-strip__groups > .choice-control {
   flex: none;
-  margin-inline-start: 0;
   max-width: none;
   overflow: visible;
+}
+
+.tool-strip__search {
+  margin-inline-start: auto;
 }
 
 .tool-strip__search input {
@@ -162,7 +59,7 @@
   padding-inline: calc(var(--spacing) * 4);
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--color-canvas);
+  background: var(--color-surface);
   color: var(--color-ink);
   font: inherit;
 }
@@ -179,9 +76,9 @@
 .tool-strip__items {
   position: relative;
   display: flex;
-  gap: var(--spacing);
+  gap: calc(var(--spacing) * 2);
   margin: calc(var(--spacing) * 2) calc(50% - 50vw) 0;
-  padding: 0 calc(50vw - 50% - var(--spacing) * 2);
+  padding: 3px calc(50vw - 50%);
   overflow-x: auto;
   scrollbar-width: none;
   list-style: none;
@@ -189,89 +86,218 @@
 
 .tool-strip__items > li {
   flex: none;
-  width: 8.25rem;
+  width: 6.5rem;
 }
 
 .tool-strip__item {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
+  gap: var(--spacing);
+  box-sizing: border-box;
   height: 100%;
   padding: calc(var(--spacing) * 2);
-  border-radius: var(--radius-large);
-  color: var(--color-ink);
-  font-size: var(--text-data);
-  line-height: 1.15rem;
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+  line-height: 1.2;
   text-align: center;
   text-decoration: none;
+  transition: background-color var(--duration-base) var(--ease-standard);
 }
 
 .tool-strip__item[aria-current] {
-  background: color-mix(in oklch, var(--color-ink) 12%, transparent);
+  outline: 2px solid var(--color-ink);
+  outline-offset: 0;
+  background: var(--color-raised);
+  color: var(--color-ink);
 }
 
 .tool-strip__item .tool-strip__image {
   width: 100%;
-  height: 5rem;
+  height: 3.5rem;
   background: transparent;
   object-fit: contain;
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
 .tool-strip__item:active .tool-strip__image {
-  transform: scale(0.92);
+  transform: scale(0.88);
 }
 
+/* An item without a picture shows its name instead. */
 .tool-strip__name {
-  margin-block: var(--spacing) auto;
+  display: -webkit-box;
+  height: 3.5rem;
+  overflow: hidden;
+  color: var(--color-ink);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
-.tool-strip__price {
-  font-weight: 600;
+.tool-strip__item:has(.tool-strip__name) .tool-strip__image {
+  display: none;
 }
 
-/* The results stand beside the answer, so their row ends where the column ends. */
-.tool-results {
-  margin: 0 calc(var(--spacing) * -2);
-  padding: 0;
+.tool-strip__empty {
+  margin: calc(var(--spacing) * 2) 0 0;
 }
 
-.tool-results > li {
-  width: 7.25rem;
+/* The panel. */
+.tool__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tool-space);
+  margin-block-start: calc(var(--spacing) * 4);
+  padding: var(--tool-space) calc(var(--spacing) * 5);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
 }
 
-.tool-results .tool-strip__item .tool-strip__image {
-  padding: calc(var(--spacing) * 1.5);
-  border-radius: var(--radius-medium);
-  background: color-mix(in oklch, var(--color-ink) 7%, transparent);
+.tool__panel > :empty,
+.tool__shops:not(:has(a)) {
+  display: none;
 }
 
-.tool-results .numeric {
-  white-space: normal;
+/* The item stands in a light of its own colour. */
+.tool__object {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  background: radial-gradient(closest-side, oklch(0.5 0.13 var(--tint-hue, 0) / 0.42), transparent);
 }
 
-.tool-results .tool-strip__name {
-  margin-block-end: 0;
+[data-theme] .tool__object[data-item-tint="none"] {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-ink) 9%, transparent), transparent);
 }
 
 .tool-picture {
-  margin: 0 0 calc(var(--spacing) * 3);
+  margin: 0;
   text-align: center;
 }
 
 .tool-picture .tool-picture__image {
   width: 100%;
-  height: clamp(9rem, 26vw, 17rem);
+  height: clamp(9.5rem, 26vw, 19rem);
   background: transparent;
   object-fit: contain;
+  filter: drop-shadow(0 18px 18px rgb(0 0 0 / 0.35));
 }
 
-.tool-picture a {
+.tool-picture figcaption {
+  margin-block-start: calc(var(--spacing) * 2);
+  color: var(--color-ink-secondary);
+}
+
+.tool-picture :is(a, strong) {
   color: var(--color-ink);
   font-weight: 600;
   text-decoration: none;
 }
 
-/* A price: a large number that can be changed, on a slider. */
+.tool__side {
+  display: grid;
+  align-content: center;
+  gap: var(--tool-space);
+  min-width: 0;
+}
+
+.tool__label,
+.tool__value,
+.tool__note,
+.tool__facts,
+.tool__facts dd {
+  margin: 0;
+}
+
+.tool__label {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-lead);
+}
+
+.tool__value {
+  margin-block-start: var(--spacing);
+  font-size: clamp(3.5rem, 7vw, 6rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  transition: color var(--duration-slow) var(--ease-standard);
+}
+
+/* "+3,937,500 gp" stays in one row. */
+.tool__value--long {
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+}
+
+.tool__value--gain {
+  color: var(--color-gain);
+}
+
+.tool__value--loss {
+  color: var(--color-loss);
+}
+
+.tool__note {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.tool__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 7);
+  margin-block-start: calc(var(--spacing) * 4);
+}
+
+.tool__facts dt {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.tool__facts dd {
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+  font-weight: 600;
+}
+
+.tool__facts + .tool__note {
+  margin-block-start: calc(var(--spacing) * 3);
+}
+
+.tool__errors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-heading-3);
+  line-height: var(--text-heading-3--line-height);
+}
+
+.tool__small-heading {
+  margin: 0 0 calc(var(--spacing) * 2.5);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* What a visitor changes. */
+.tool__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 4);
+  min-width: 0;
+}
+
+.tool__controls:not(:has(> :not(:empty))) {
+  display: none;
+}
+
+.tool__controls .choice-control {
+  margin-inline-start: calc(var(--spacing) * -1);
+}
+
 .tool-form {
   display: grid;
   gap: calc(var(--spacing) * 3);
@@ -292,15 +318,15 @@
   align-items: center;
   padding-inline-start: calc(var(--spacing) * 3);
   border-radius: var(--radius-medium);
-  background: color-mix(in oklch, var(--color-ink) 7%, transparent);
-  font-size: var(--text-heading-2);
+  background: var(--color-raised);
+  font-size: var(--text-heading-3);
   font-weight: 650;
 }
 
 .tool-price__field input {
-  width: 5em;
+  width: 4.75em;
   height: 44px;
-  padding: 0 calc(var(--spacing) * 2) 0 0;
+  padding: 0 calc(var(--spacing) * 3) 0 0;
   border: 0;
   border-radius: var(--radius-medium);
   background: none;
@@ -317,17 +343,44 @@
   width: 100%;
 }
 
-.tool-form__ends {
+/* The part behind the handle is filled. */
+.tool .slider::-webkit-slider-runnable-track {
+  height: 8px;
+  background: linear-gradient(to right, var(--color-ink) var(--filled, 0%), color-mix(in oklch, var(--color-ink) 16%, transparent) var(--filled, 0%));
+}
+
+.tool .slider::-webkit-slider-thumb {
+  margin-block-start: -12px;
+  border-color: var(--color-surface);
+}
+
+.tool .slider::-moz-range-track {
+  height: 8px;
+}
+
+.tool .slider::-moz-range-progress {
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--color-ink);
+}
+
+.tool-form__float {
   display: flex;
   justify-content: space-between;
-  margin: calc(var(--spacing) * -4) 0 0;
-  font-size: var(--text-data);
+  margin: 0;
+  font-weight: 600;
+}
+
+.tool-form__float strong {
+  font-size: var(--text-heading-3);
 }
 
 .tool-form__date {
   display: flex;
   align-items: center;
   gap: calc(var(--spacing) * 3);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
 }
 
 .tool-form__date input {
@@ -335,16 +388,297 @@
   padding-inline: calc(var(--spacing) * 3);
   border: 0;
   border-radius: var(--radius-medium);
-  background: color-mix(in oklch, var(--color-ink) 7%, transparent);
+  background: var(--color-raised);
   color: var(--color-ink);
   font: inherit;
 }
 
+/* Choices with a price each: every one is a button, the chosen one is filled. */
+.tool-tiles {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  margin: 0 calc(var(--spacing) * -5);
+  padding: 0 calc(var(--spacing) * 5);
+  overflow-x: auto;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.tool-tiles + .tool__small-heading {
+  margin-block-start: calc(var(--spacing) * 5);
+}
+
+.tool-tiles > li {
+  flex: 1 0 7.5rem;
+}
+
+.tool-tile {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  align-content: end;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 64px;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: 1.25rem;
+  background: var(--color-raised);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: background-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard), scale var(--duration-base) var(--ease-standard);
+}
+
+.tool-tile:active {
+  scale: 0.96;
+}
+
+.tool-tile__label,
+.tool-tile__detail {
+  font-size: var(--text-data);
+  line-height: 1.3;
+  opacity: 0.78;
+}
+
+.tool-tile strong {
+  font-size: var(--text-lead);
+  line-height: 1.3;
+}
+
+.tool-tile[aria-current] {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.tool-tile__column {
+  width: 100%;
+  height: 5rem;
+  margin-block-end: calc(var(--spacing) * 2);
+  fill: color-mix(in oklch, var(--color-ink) 30%, transparent);
+}
+
+.tool-tile[aria-current] .tool-tile__column {
+  fill: var(--color-on-action);
+}
+
+.tool-tile__column rect,
+.fee-split__part {
+  transition: x var(--duration-slow) var(--ease-standard), y var(--duration-slow) var(--ease-standard), width var(--duration-slow) var(--ease-standard);
+}
+
+/* Where the money of a sale goes: one bar in three parts. */
+.fee-split {
+  display: block;
+  width: 100%;
+  height: 4rem;
+  border-radius: 1.25rem;
+}
+
+.fee-split__part--0,
+.fee-split__entry--0 {
+  --fee-split-colour: var(--color-gain);
+}
+
+.fee-split__part--1,
+.fee-split__entry--1 {
+  --fee-split-colour: var(--color-series-1);
+}
+
+.fee-split__part--2,
+.fee-split__entry--2 {
+  --fee-split-colour: var(--color-series-4);
+}
+
+.fee-split__part {
+  fill: var(--fee-split-colour);
+}
+
+.fee-split__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 8);
+  margin: calc(var(--spacing) * 4) 0 0;
+}
+
+.fee-split__entry dt {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.fee-split__entry dt::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: calc(var(--spacing) * 2);
+  border-radius: var(--radius-full);
+  background: var(--fee-split-colour);
+}
+
+.fee-split__entry dd {
+  margin: 0;
+  font-size: var(--text-heading-3);
+  font-weight: 600;
+}
+
+/* The marketplaces: the first button is the lowest price. */
+.tool-shops {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool-shop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: center;
+  column-gap: calc(var(--spacing) * 2);
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 72px;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+  border-radius: 1.25rem;
+  background: var(--color-overlay);
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard), scale var(--duration-base) var(--ease-standard);
+}
+
+.tool-shop:active {
+  scale: 0.97;
+}
+
+.tool-shop > * {
+  grid-column: 1;
+}
+
+.tool-shop > svg {
+  grid-area: 1 / 2 / span 2;
+}
+
+.tool-shop__name {
+  font-size: var(--text-data);
+}
+
+.tool-shop strong {
+  font-size: var(--text-heading-3);
+  line-height: 1.25;
+}
+
+.tool-shop__label {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-caption);
+}
+
+.tool-shops > li:first-child .tool-shop {
+  background: var(--color-gain);
+  color: var(--color-on-action);
+}
+
+.tool-shops > li:first-child .tool-shop__label {
+  color: inherit;
+}
+
+.tool-shop--small {
+  height: auto;
+  min-height: 52px;
+  padding-block: calc(var(--spacing) * 2);
+}
+
+.tool-shop--small strong {
+  font-size: var(--text-body);
+}
+
+/* A second button beside the solid one. */
+.tool-button {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding-inline: calc(var(--spacing) * 5);
+  border-radius: var(--radius-full);
+  background: var(--color-overlay);
+  color: var(--color-ink);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+/* What comes out, as pictures. */
+.tool__results {
+  margin-block-start: calc(var(--spacing) * 14);
+}
+
+.tool-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+  margin: calc(var(--spacing) * 5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool-result {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 2px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: calc(var(--spacing) * 4);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-data);
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+.tool-result .tool-result__image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin-block: calc(var(--spacing) * 5) calc(var(--spacing) * 2);
+  background: transparent;
+  object-fit: contain;
+}
+
+.tool-result__chance {
+  position: absolute;
+  inset: calc(var(--spacing) * 4) auto auto calc(var(--spacing) * 4);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+}
+
+.tool-result strong {
+  font-size: var(--text-heading-3);
+  line-height: 1.3;
+}
+
+.tool-result__detail {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-label);
+}
+
+.tool-result__gain {
+  font-weight: 600;
+}
+
+/* The one that came out of the last try. */
+.tool-results > [data-won] .tool-result {
+  outline: 2px solid var(--color-ink);
+  background: var(--color-raised);
+}
+
 /* The price since the purchase. */
 .tool-graph {
-  --stage-graph-scaled-height: 14rem;
-
-  margin-block-start: calc(var(--spacing) * 3);
+  --stage-graph-scaled-height: 15rem;
 }
 
 .tool-graph .stage-graph {
@@ -359,41 +693,7 @@
 .tool-graph__reading {
   display: flex;
   justify-content: space-between;
-  margin: calc(var(--spacing) * 2) 0 0;
-}
-
-.tool-rows-pair .tool-rows__detail {
-  display: block;
-  white-space: nowrap;
-}
-
-.tool-rows-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: calc(var(--spacing) * 8);
-}
-
-/* Lines with a bar each; a line can be a choice. */
-.tool-rows {
-  margin: 0 calc(var(--spacing) * -3);
-  padding: 0;
-  list-style: none;
-}
-
-.tool-rows__line {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--spacing) calc(var(--spacing) * 3);
-  align-content: center;
-  min-height: 44px;
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
-  border-radius: var(--radius-medium);
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-.tool-rows__line[aria-current] {
-  background: color-mix(in oklch, var(--color-ink) 12%, transparent);
+  margin: 0 0 calc(var(--spacing) * 3);
 }
 
 /* An item in a table: its picture before its name. */
@@ -411,38 +711,6 @@
   object-fit: contain;
 }
 
-.tool-rows__detail {
-  font-size: var(--text-data);
-}
-
-.tool-rows__value {
-  font-weight: 600;
-}
-
-.tool-rows__bar {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: color-mix(in oklch, var(--color-ink) 9%, transparent);
-  fill: var(--color-ink);
-}
-
-.tool-strip__empty {
-  margin: calc(var(--spacing) * 2) 0 0;
-}
-
-.tool :is(.tool-strip__item, .trade-up__step, .tool-rows__line):focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -2px;
-}
-
-@media (hover: hover) {
-  .tool-strip__item:hover .tool-strip__image {
-    transform: scale(1.1);
-  }
-}
-
 /* The bar of the exteriors, from unworn to worn, with the slider on top of it. */
 .wear-slider {
   position: relative;
@@ -457,11 +725,11 @@
   border-radius: var(--radius-full);
 }
 
-.wear-slider__band--0 { fill: color-mix(in oklch, var(--color-ink) 14%, var(--color-canvas)); }
-.wear-slider__band--1 { fill: color-mix(in oklch, var(--color-ink) 30%, var(--color-canvas)); }
-.wear-slider__band--2 { fill: color-mix(in oklch, var(--color-ink) 46%, var(--color-canvas)); }
-.wear-slider__band--3 { fill: color-mix(in oklch, var(--color-ink) 64%, var(--color-canvas)); }
-.wear-slider__band--4 { fill: color-mix(in oklch, var(--color-ink) 84%, var(--color-canvas)); }
+.wear-slider__band--0 { fill: oklch(0.78 0.17 155); }
+.wear-slider__band--1 { fill: oklch(0.82 0.17 125); }
+.wear-slider__band--2 { fill: oklch(0.85 0.16 95); }
+.wear-slider__band--3 { fill: oklch(0.76 0.16 60); }
+.wear-slider__band--4 { fill: oklch(0.66 0.19 30); }
 
 .wear-slider input {
   position: absolute;
@@ -504,39 +772,101 @@
 .trade-up__slot {
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   border-radius: var(--radius-medium);
-  background: var(--color-tint-ground, color-mix(in oklch, var(--color-ink) 7%, transparent));
+  background: color-mix(in oklch, var(--color-ink) 8%, transparent);
 }
 
 .trade-up__slot .trade-up__image {
-  width: 88%;
-  height: 88%;
+  width: 90%;
+  height: 90%;
   background: transparent;
   object-fit: contain;
 }
 
-.trade-up__skin {
-  margin-block-start: calc(var(--spacing) * 4);
-}
-
-.trade-up__line {
+.trade-up__sale {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 calc(var(--spacing) * 2);
-  min-height: 44px;
+  gap: 0 calc(var(--spacing) * 3);
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.trade-up__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.trade-up__actions [hidden] {
+  display: none;
+}
+
+/* What came out of the last try. Its room is kept, so that nothing below it jumps. */
+.trade-up__luck {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: calc(var(--spacing) * 4);
+  align-items: center;
+}
+
+.trade-up__luck .tool-result__image {
+  width: 100%;
+  height: 4.5rem;
+  background: none;
+  object-fit: contain;
+}
+
+.trade-up__luck p {
+  display: grid;
+  margin: 0;
+  font-size: var(--text-data);
+}
+
+.trade-up__luck strong {
+  font-size: var(--text-heading-2);
+  line-height: 1.15;
+}
+
+.trade-up__luck span:last-child {
+  color: var(--color-ink-secondary);
+}
+
+.trade-up__skins {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.trade-up__skin {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  align-content: start;
+  min-width: 0;
+  padding: calc(var(--spacing) * 4);
+  border-radius: 1.25rem;
+  background: var(--color-raised);
+}
+
+.trade-up__line,
+.trade-up__below,
+.trade-up__wear {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
 }
 
 .trade-up__name {
-  flex: 1 1 8rem;
+  flex: 1;
+  min-width: 0;
   color: var(--color-ink);
   font-weight: 600;
+  line-height: 1.25;
   text-decoration: none;
 }
 
 .trade-up__count {
-  min-width: 1.5rem;
+  min-width: 1.25rem;
   font-size: var(--text-heading-3);
   font-weight: 650;
   text-align: center;
@@ -545,134 +875,175 @@
 .trade-up__step {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  flex: none;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-full);
-  background: color-mix(in oklch, var(--color-ink) 9%, transparent);
+  background: var(--color-overlay);
   color: var(--color-ink);
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   text-decoration: none;
 }
 
-.trade-up__below {
-  display: flex;
+.trade-up__step:active {
+  scale: 0.9;
+}
+
+.trade-up__wear {
   justify-content: space-between;
-  align-items: center;
-  gap: calc(var(--spacing) * 3);
+  margin: 0;
   font-size: var(--text-data);
 }
 
+.trade-up__wear span + span {
+  color: var(--color-ink-secondary);
+}
+
+.trade-up__below {
+  align-items: stretch;
+  margin-block-start: calc(var(--spacing) * 3);
+}
+
+.trade-up__below > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .trade-up__price {
-  flex: none;
+  box-sizing: border-box;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  border-radius: 1.25rem;
+  background: color-mix(in oklch, var(--color-canvas) 45%, transparent);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .trade-up__price span {
-  display: inline-block;
-  margin-inline-start: var(--spacing);
-  padding-inline-start: calc(var(--spacing) * 2);
-  border-radius: var(--radius-medium);
-  background: color-mix(in oklch, var(--color-ink) 7%, transparent);
+  display: block;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  font-weight: 400;
 }
 
 .trade-up__price input {
   width: 4.5rem;
-  height: 36px;
+  padding: 0;
   border: 0;
   background: none;
   color: var(--color-ink);
   font: inherit;
-  font-weight: 600;
 }
 
 .trade-up__price input::placeholder {
   color: var(--color-ink);
-  opacity: 0.75;
+  opacity: 1;
 }
 
-.trade-up__buy {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 calc(var(--spacing) * 2);
-  align-items: center;
-  margin: 0;
-  font-size: var(--text-data);
-}
-
-.trade-up__buy a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--color-ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.trade-up__sale {
-  margin: calc(var(--spacing) * 5) 0 calc(var(--spacing) * -4);
-  font-size: var(--text-data);
-}
-
-.tool__choice {
-  margin-block-start: calc(var(--spacing) * 3);
-}
-
-/* The contracts below the calculator, one on a line. */
+/* Contracts to open in the calculator. */
 .trade-up-list {
-  margin: calc(var(--spacing) * 4) 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 3);
+  margin: calc(var(--spacing) * 5) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.trade-up-list__line {
+.trade-up-list__card {
   display: grid;
-  grid-template-columns: 5rem 1rem 5rem minmax(0, 1fr) auto 11rem;
-  align-items: center;
-  gap: calc(var(--spacing) * 3);
-  min-height: 4rem;
-  padding-block: calc(var(--spacing) * 2);
-  border-block-end: 1px solid var(--color-border);
+  align-content: start;
+  box-sizing: border-box;
+  height: 100%;
+  padding: calc(var(--spacing) * 4);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
   color: var(--color-ink);
+  font-size: var(--text-data);
+  line-height: 1.4;
   text-decoration: none;
 }
 
-.trade-up-list__line .trade-up-list__image {
+.trade-up-list__pictures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+  align-items: center;
+  color: var(--color-ink-secondary);
+}
+
+.trade-up-list__pictures .trade-up-list__image {
   width: 100%;
-  height: 3rem;
+  height: 4.5rem;
   background: none;
   object-fit: contain;
 }
 
-.trade-up-list__names,
-.trade-up-list__money {
-  display: grid;
-}
-
-.trade-up-list__names span,
-.trade-up-list__money span,
-.trade-up-list__chance {
-  color: var(--color-ink-secondary);
-  font-size: var(--text-data);
-}
-
-.trade-up-list__money,
-.trade-up-list__chance {
-  text-align: end;
-}
-
-.trade-up-rules__list {
-  display: grid;
-  gap: calc(var(--spacing) * 6) calc(var(--spacing) * 10);
-  margin-block-start: calc(var(--spacing) * 4);
-}
-
-.trade-up-rules__list :is(h3, p) {
-  margin: 0;
-}
-
-.trade-up-rules__list h3 {
-  margin-block-end: var(--spacing);
+.trade-up-list__return {
+  margin-block-start: calc(var(--spacing) * 2);
   font-size: var(--text-heading-3);
+}
+
+.trade-up-list__money {
+  color: var(--color-ink-secondary);
+}
+
+.trade-up-rules details {
+  border-block-end: 1px solid var(--color-border);
+}
+
+.trade-up-rules summary {
+  padding-block: calc(var(--spacing) * 4);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trade-up-rules p {
+  max-width: var(--container-prose);
+  margin: 0 0 calc(var(--spacing) * 5);
+  color: var(--color-ink-secondary);
+}
+
+.tool :is(.tool-strip__item, .trade-up__step, .tool-tile, .tool-shop, .tool-button, .tool-result):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .tool-strip__item:hover .tool-strip__image {
+    transform: scale(1.12);
+  }
+
+  :is(.tool-tile:not([aria-current]), .tool-strip__item, .tool-result, .trade-up-list__card):hover {
+    background: var(--color-overlay);
+  }
+
+  .tool-shop:hover {
+    background: color-mix(in oklch, var(--color-overlay) 80%, var(--color-ink));
+  }
+
+  .tool-shops > li:first-child .tool-shop:hover {
+    background: color-mix(in oklch, var(--color-gain) 85%, var(--color-ink));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trade-up__luck .tool-result__image {
+    animation: tool-arrive 0.5s var(--ease-standard);
+  }
+
+  .tool-results > [data-won] .tool-result__image {
+    animation: tool-arrive 0.5s var(--ease-standard);
+  }
+}
+
+@keyframes tool-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+
+  60% {
+    transform: scale(1.12);
+  }
 }
 
 /* Tools as cards: the item stands large above the name. */
@@ -692,7 +1063,7 @@
   height: 100%;
   padding: calc(var(--spacing) * 5);
   border-radius: var(--radius-large);
-  background: var(--color-tint-stage);
+  background: var(--color-surface);
   color: var(--color-ink);
   text-decoration: none;
 }
@@ -707,14 +1078,26 @@
 }
 
 .tool-card__title {
-  font-size: var(--text-heading-3);
-  line-height: 1.15;
+  margin: 0;
+  font-size: var(--text-lead);
+  line-height: 1.2;
+}
+
+.tool-card__answer {
+  margin-block-start: auto;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
 }
 
 .tool-card__answer strong {
+  color: var(--color-ink);
   display: block;
   font-size: var(--text-heading-2);
   line-height: 1.2;
+}
+
+.tool-card:hover {
+  background: var(--color-raised);
 }
 
 .tool-card:focus-visible {
@@ -728,99 +1111,9 @@
   }
 }
 
-/* On a phone the strip stays at the bottom of the screen while the tool is in view, so that a tap and its answer are seen together. */
 @media (width < 48rem) {
-  .tool {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .tool__strip {
-    position: sticky;
-    bottom: var(--foot-inset, 0px);
-    z-index: 2;
-    margin-inline: calc(50% - 50vw);
-    padding: var(--spacing) calc(50vw - 50%) calc(var(--spacing) * 2);
-    border-radius: var(--radius-large) var(--radius-large) 0 0;
-    background: var(--color-canvas);
-  }
-
-  .tool-strip__head {
-    flex-wrap: nowrap;
-  }
-
-  /* The answer in one line, once the large one has left the screen. */
-  .tool__reminder[data-shown] {
-    display: flex;
-  }
-
-  .trade-up__skin {
-    margin-block-start: calc(var(--spacing) * 2);
-  }
-
-  .trade-up-list__line {
-    grid-template-columns: 3.25rem 3.25rem minmax(0, 1fr) auto;
-    gap: 0 calc(var(--spacing) * 2);
-  }
-
-  /* Name and return on the first line; the lines below them run to the edge. */
-  .trade-up-list__names,
-  .trade-up-list__money {
-    display: contents;
-  }
-
-  .trade-up-list__line .trade-up-list__image {
-    grid-row: 1 / span 3;
-  }
-
-  .trade-up-list__names strong {
-    grid-area: 1 / 3;
-  }
-
-  .trade-up-list__money strong {
-    grid-area: 1 / 4;
-  }
-
-  .trade-up-list__names span {
-    grid-area: 2 / 3 / auto / -1;
-  }
-
-  .trade-up-list__money span {
-    grid-area: 3 / 3 / auto / -1;
-    text-align: start;
-  }
-
-  .trade-up-list__arrow,
-  .trade-up-list__chance {
-    display: none;
-  }
-
-  .trade-up__line {
-    gap: 0 calc(var(--spacing) * 1);
-    min-height: 40px;
-    font-size: var(--text-data);
-  }
-
-  .trade-up__name {
-    flex-basis: 0;
-    padding-inline-start: var(--spacing);
-  }
-
-  .trade-up__skin .wear-slider {
-    margin-block: calc(var(--spacing) * -1.5);
-  }
-
-  .tool-strip__label:has(~ .tool-strip__groups) {
-    display: none;
-  }
-
-  .tool-strip__groups {
-    flex: 1;
-  }
-
   .tool-strip__search input {
     width: 5.5rem;
-    background: color-mix(in oklch, var(--color-ink) 7%, transparent);
   }
 
   /* While it is written in, the field takes the place of the words beside it; afterwards it stays wide enough for its text. */
@@ -840,85 +1133,58 @@
     width: 100%;
   }
 
-  .tool-rows-pair {
-    gap: calc(var(--spacing) * 5);
+  .tool-strip__items > li {
+    width: 5.25rem;
   }
 
-  /* Two columns of names and prices are too narrow side by side: the price stands below the name. */
-  .tool-rows-pair .tool-rows__line {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .tool-rows-pair .tool-rows__detail {
-    display: inline;
-    white-space: normal;
-    color: var(--color-ink-secondary);
-  }
-
-  .tool__strip .tool-strip__items {
-    margin-block-start: 0;
-  }
-
-  .tool__strip .tool-strip__items > li {
-    width: 7.25rem;
-  }
-
-  .tool__strip .tool-strip__image {
-    height: 3rem;
-  }
-
-  .tool__strip .tool-strip__item {
-    padding-inline: 0;
+  .tool-strip__item .tool-strip__image {
+    height: 2.75rem;
   }
 }
 
 @media (width >= 48rem) {
-  .trade-up-rules__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .tool-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .tool {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
-    column-gap: calc(var(--spacing) * 14);
+    --tool-space: calc(var(--spacing) * 8);
   }
 
-  .tool__heading,
-  .tool__strip {
+  .tool__panel {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    column-gap: calc(var(--spacing) * 12);
+    padding: calc(var(--spacing) * 10);
+  }
+
+  .tool__wide,
+  .tool__shops {
     grid-column: 1 / -1;
   }
 
-  .tool__object {
-    grid-area: 2 / 1 / span 2;
+  .tool-tiles {
+    margin-inline: 0;
+    padding: 0;
   }
 
-  .tool__results {
-    grid-area: 3 / 2;
+  .tool-shops {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
   }
 
-  /* A knife contract has up to 65 results: they fill a window of their own instead of one long row. */
-  .tool__results:has(.tool-results--window) {
-    grid-area: 3 / 1 / auto / -1;
+  .tool-results,
+  .trade-up-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .tool__object:has(~ .tool__results .tool-results--window) {
-    grid-row: 2;
+  .tool-cards {
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
   }
 
-  .tool-results--window {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr));
-    max-height: 26rem;
-    overflow-y: auto;
-    scrollbar-width: thin;
+  /* Six stand in two rows of three, so that none is left alone. */
+  .tool-cards:has(> :nth-child(6):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .tool-results--window > li {
-    width: auto;
+  .trade-up__skins {
+    grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
   }
 }
 

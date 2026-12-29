@@ -1,0 +1,23 @@
+@using System.Globalization
+@model VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolRows
+@* Choices side by side, each with its price: a tap changes the answer above. *@
+<h2 class="tool__small-heading">@Model.Label</h2>
+<ul class="tool-tiles" id="@Model.Key" data-keep-scroll="@Model.Key">
+  @foreach (var row in Model.Rows)
+  {
+    <li>
+      <a class="tool-tile" href="@row.Url" rel="nofollow" aria-current="@(row.IsCurrent ? "true" : null)">
+        @if (row.SharePercent is { } share)
+        {
+          <svg class="tool-tile__column" aria-hidden="true"><rect y="@((100m - share).ToString("0.##", CultureInfo.InvariantCulture))%" width="100%" height="100%" rx="8" /></svg>
+        }
+        <span class="tool-tile__label">@row.Label</span>
+        <strong class="numeric">@row.Value</strong>
+        @if (row.Detail is not null)
+        {
+          <span class="tool-tile__detail">@row.Detail</span>
+        }
+      </a>
+    </li>
+  }
+</ul>

@@ -1,20 +1,20 @@
 @model VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolStripItem
 @{
-  var isChoice = Model.Url.StartsWith('?');
+  var name = VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolItemName.Shown(Model.Name);
 }
-<a class="tool-strip__item" id="@(isChoice ? $"pick-{Model.Key}" : null)" href="@Model.Url" rel="@(isChoice ? "nofollow" : null)" aria-current="@(Model.IsCurrent ? "true" : null)">
-  <item-image class="tool-strip__image" image-key="@Model.ImageKey" alt="" size="128" />
-  <span class="tool-strip__name"><item-name text="@VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolItemName.Shown(Model.Name)" /></span>
+@* The picture says enough on the shelf: the name stands large in the panel once it is chosen. *@
+<a class="tool-strip__item" id="pick-@Model.Key" href="@Model.Url" rel="nofollow" title="@name" aria-current="@(Model.IsCurrent ? "true" : null)">
+  <item-image class="tool-strip__image" image-key="@Model.ImageKey" alt="@name" size="128" />
+  @if (string.IsNullOrEmpty(Model.ImageKey))
+  {
+    <span class="tool-strip__name">@name</span>
+  }
   @if (Model.PriceText is not null)
   {
     <span class="tool-strip__price numeric">@Model.PriceText</span>
   }
-  @if (Model.Gain is { } gain)
-  {
-    <span class="numeric @(gain.Direction switch { > 0 => "tool__value--gain", < 0 => "tool__value--loss", _ => null })"><span class="visually-hidden">@gain.Label</span> @gain.Value</span>
-  }
   @if (Model.Detail is not null)
   {
-    <span class="numeric">@Model.Detail</span>
+    <span class="tool-strip__price">@Model.Detail</span>
   }
 </a>

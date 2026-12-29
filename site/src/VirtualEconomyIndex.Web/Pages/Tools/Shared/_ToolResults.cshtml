@@ -1,9 +1,29 @@
 @model VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolResults
-@* What comes out, as pictures beside the answer. *@
-<h2 class="tool-strip__label">@Model.Label</h2>
-<ul class="tool-strip__items tool-results@(Model.IsWindow ? " tool-results--window" : null)">
+@* What comes out, as pictures. *@
+<ul class="tool-results">
   @foreach (var item in Model.Items)
   {
-    <li><partial name="~/Pages/Tools/Shared/_ToolStripItem.cshtml" model="item" /></li>
+    <li data-chance="@item.Chance?.Percent.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-gain="@item.Gain?.Value">
+      <a class="tool-result" href="@item.Url">
+        <item-image class="tool-result__image" image-key="@item.ImageKey" alt="" size="256" />
+        @if (item.Chance is { } chance)
+        {
+          <span class="tool-result__chance numeric">@chance.Text</span>
+        }
+        <span class="tool-result__name"><item-name text="@VirtualEconomyIndex.Web.Pages.Tools.Shared.ToolItemName.Shown(item.Name)" /></span>
+        @if (item.PriceText is not null)
+        {
+          <strong class="numeric">@item.PriceText</strong>
+        }
+        @if (item.Detail is not null)
+        {
+          <span class="tool-result__detail numeric">@item.Detail</span>
+        }
+        @if (item.Gain is { } gain)
+        {
+          <span class="tool-result__gain numeric @(gain.Direction switch { > 0 => "tool__value--gain", < 0 => "tool__value--loss", _ => null })"><span class="visually-hidden">@gain.Label</span> @gain.Value</span>
+        }
+      </a>
+    </li>
   }
 </ul>

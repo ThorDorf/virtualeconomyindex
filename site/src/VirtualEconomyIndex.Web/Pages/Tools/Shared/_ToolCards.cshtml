@@ -15,9 +15,9 @@
         {
           <span class="tool-card__answer"><span>@highlight.Label</span> <strong>@highlight.Value</strong></span>
         }
-        else
+        else if (card.Summary.Length > 0)
         {
-          <span>@card.Summary</span>
+          <span class="tool-card__answer">@card.Summary</span>
         }
       </a>
     </li>

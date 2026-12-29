@@ -31,10 +31,9 @@
         new(Text["PriceThenLabel"].Value, Formatter.FormatPrice(outcome.Purchase.Close)),
         new(Text["PriceNowLabel"].Value, Formatter.FormatPrice(outcome.Latest.Close)),
       ],
-      !outcome.Purchase.IsReconstructed ? Text["FeesNotIncluded"].Value
-        : firstOwn is null ? Text["FeesNotIncludedEstimates"].Value
-        : Text["FeesNotIncludedEstimatesBefore", Date(firstOwn.Date)].Value,
-      ShortLabel: Text["AnswerLabelShort"].Value);
+      !outcome.Purchase.IsReconstructed ? null
+        : firstOwn is null ? Text["Estimates"].Value
+        : Text["EstimatesBefore", Date(firstOwn.Date)].Value);
   }
 
   ViewData[ToolFrame.ViewDataKey] = Model.BuildFrame(tint, answer);
@@ -60,42 +59,37 @@
   }
 }
 @section Object {
-  <div id="tool-item" data-part>
-    @if (Model.Item is { } item)
-    {
-      <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="ToolPicture.Of(item, Model.Variant)" />
-    }
-    @if (outcome is not null)
-    {
-      <div data-stage data-item-tint="@ItemTintColour.AttributeValue(tint)">
-        <div class="tool-graph"><vc:stage-graph points="@outcome.Days.Select(day => new ChartPoint(day.Date, outcome.WorthOn(day), false)).ToList()" format="Formatter.PageNumberFormat" extreme-text="@(price => Formatter.FormatCompactPrice(price))" /></div>
-        <p class="tool-graph__reading numeric"><span data-stage-note>@Date(outcome.Latest.Date)</span> <strong class="price-display__value">@Formatter.FormatPrice(outcome.WorthOn(outcome.Latest))</strong></p>
-      </div>
-    }
-  </div>
+  @if (Model.Item is { } item)
+  {
+    <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="ToolPicture.Of(item, Model.Variant)" />
+  }
 }
-@section Results {
+@section Controls {
   @if (outcome is not null)
   {
     <div id="what-if-choices" data-part>
-      <h2 class="tool-strip__label">@Text["AmountHeading"]</h2>
       <vc:choice-control label="@Text["AmountHeading"].Value" items="@Model.Amounts" />
-      <h2 class="tool-strip__label">@Text["PeriodHeading"]</h2>
       <vc:choice-control label="@Text["PeriodHeading"].Value" items="@Model.Periods" />
+      @if (Model.Variants.Count > 1)
+      {
+        <vc:choice-control label="@Text["VariantsHeading"].Value" items="@Model.Variants" />
+      }
     </div>
-    <form class="tool-form" id="tool-form" method="get" data-enhance="calculator">
+    <form class="tool-form" id="tool-form" method="get" data-enhance="calculator" data-part>
       <input type="hidden" name="@ToolItemPicker.ItemField" value="@Model.Item!.Item.Slug.@Model.Variant!.Slug">
       <input type="hidden" name="@WhatIfPurchaseModel.AmountField" value="@ToolPriceScale.TextOf(outcome.AmountCents)">
       <label class="tool-form__date">@Text["DateLabel"] <input type="date" id="@WhatIfPurchaseModel.DateField" name="@WhatIfPurchaseModel.DateField" value="@Model.Day.Value" min="@Model.Day.First" max="@Model.Day.Last"></label>
       <noscript><button class="item-stage__button" type="submit">@Text["Show"]</button></noscript>
     </form>
-    @if (Model.Variants.Count > 1)
-    {
-      <div id="what-if-variants" data-part>
-        <h2 class="tool-strip__label">@Text["VariantsHeading"]</h2>
-        <vc:choice-control label="@Text["VariantsHeading"].Value" items="@Model.Variants" />
-      </div>
-    }
+  }
+}
+@section Wide {
+  @if (outcome is not null)
+  {
+    <div data-stage data-replace data-item-tint="@ItemTintColour.AttributeValue(tint)">
+      <p class="tool-graph__reading numeric"><span data-stage-note>@Date(outcome.Latest.Date)</span> <strong class="price-display__value">@Formatter.FormatPrice(outcome.WorthOn(outcome.Latest))</strong></p>
+      <div class="tool-graph"><vc:stage-graph points="@outcome.Days.Select(day => new ChartPoint(day.Date, outcome.WorthOn(day), false)).ToList()" format="Formatter.PageNumberFormat" extreme-text="@(price => Formatter.FormatCompactPrice(price))" /></div>
+    </div>
   }
 }
 @section Strip {

@@ -11,17 +11,12 @@
   <data name="ExamplesHeading" xml:space="preserve"><value>{0} a month ago</value></data>
   <data name="RisenHeading" xml:space="preserve"><value>Worth more now</value></data>
   <data name="FallenHeading" xml:space="preserve"><value>Worth less now</value></data>
-  <data name="Purpose" xml:space="preserve"><value>Pick an item, a day and an amount.</value></data>
   <data name="ItemUnknown" xml:space="preserve"><value>We do not know this item. Pick one below.</value></data>
-  <data name="ItemWithoutHistory" xml:space="preserve"><value>We have no price history for {0} yet. Pick another item below.</value></data>
-  <data name="AnswerLabelShort" xml:space="preserve"><value>Now worth</value></data>
+  <data name="ItemWithoutHistory" xml:space="preserve"><value>We have no price history for {0} yet. Pick another item above.</value></data>
   <data name="AnswerLabel" xml:space="preserve"><value>{0} spent on {1} is now</value></data>
   <data name="ChangeLabel" xml:space="preserve"><value>Change</value></data>
   <data name="PriceThenLabel" xml:space="preserve"><value>Price then</value></data>
   <data name="PriceNowLabel" xml:space="preserve"><value>Price now</value></data>
-  <data name="FeesNotIncluded" xml:space="preserve"><value>Before any selling fee.</value></data>
-  <data name="FeesNotIncludedEstimates" xml:space="preserve"><value>Before any selling fee. Past prices are estimates from sales.</value></data>
-  <data name="FeesNotIncludedEstimatesBefore" xml:space="preserve"><value>Before any selling fee. Prices before {0} are estimates from sales.</value></data>
   <data name="AmountHeading" xml:space="preserve"><value>How much</value></data>
   <data name="PeriodHeading" xml:space="preserve"><value>When</value></data>
   <data name="Period30" xml:space="preserve"><value>1 month ago</value></data>
@@ -34,4 +29,7 @@
   <data name="Show" xml:space="preserve"><value>Show</value></data>
   <data name="CardGrowth" xml:space="preserve"><value>{0}, since {1}</value></data>
   <data name="CardAnswer" xml:space="preserve"><value>{0} of {1} on {2} is now</value></data>
+  <data name="Estimates" xml:space="preserve"><value>Past prices are estimates from sales.</value></data>
+  <data name="EstimatesBefore" xml:space="preserve"><value>Prices before {0} are estimates from sales.</value></data>
+  <data name="Purpose" xml:space="preserve"><value>Pick an item, a day and an amount.</value></data>
 </root>

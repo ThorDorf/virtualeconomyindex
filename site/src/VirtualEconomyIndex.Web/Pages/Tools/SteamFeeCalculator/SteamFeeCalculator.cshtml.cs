@@ -92,6 +92,11 @@ public sealed class SteamFeeCalculatorModel(
         }
 
         Price = new ToolPrice(AmountField, Localise(IsSellerAmount ? "SellerWants" : "BuyerPays"), text, ToolPriceScale.PositionOf(cents), FieldErrors.GetValueOrDefault(AmountField), ToolPriceScale.PositionOf(maximumCents));
+        if (Item is not null)
+        {
+            await FindShopsAsync(Item, Item.DefaultVariant(), cancellationToken);
+        }
+
         Strip = await itemPicker.GetStripAsync(new ToolItemChoice(GameSlug, Item?.Item.Slug, ModeFields(IsSellerAmount)), Request.Query, cancellationToken);
         return Page();
     }

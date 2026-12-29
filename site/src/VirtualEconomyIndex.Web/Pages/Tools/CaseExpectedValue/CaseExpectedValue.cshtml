@@ -24,7 +24,7 @@
         new(Text["ExpectedValueTile"].Value, Formatter.FormatPrice(Model.Quantity * expectedValue)),
         new(Text["ChanceTile"].Value, result.ChanceOfProfit is { } chance ? Formatter.FormatSharePercent(chance * 100m) : null),
       ],
-      Text["LongRunAverage"].Value,
+      null,
       Math.Sign(expectedValue - result.Cost));
   }
 
@@ -47,13 +47,16 @@
 @section Object {
   @if (container is not null)
   {
-    <div id="tool-item" data-part>
-      <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="@(new ToolPicture(container.Container.Name, container.Container.ImageSourceUrl, $"/{Model.GameSlug}/cases/{container.Container.Slug}/"))" />
-    </div>
+    <partial name="~/Pages/Tools/Shared/_ToolPicture.cshtml" model="@(new ToolPicture(container.Container.Name, container.Container.ImageSourceUrl, $"/{Model.GameSlug}/cases/{container.Container.Slug}/"))" />
+  }
+}
+@section Controls {
+  @if (container is not null)
+  {
     <div id="tool-openings" data-part>
       <vc:choice-control label="@Text["QuantityLabel"].Value" items="@Model.QuantityChoices.Select(count => new ChoiceItem(Text[count == 1 ? "OpenOne" : "Open", count.ToString("N0", CultureInfo.InvariantCulture)].Value, Model.AddressOfQuantity(count), count == Model.Quantity, "nofollow")).ToList()" />
     </div>
-    <form class="tool-form tool-form--pair" id="tool-form" method="get" data-enhance="calculator" data-part>
+    <form class="tool-form" id="tool-form" method="get" data-enhance="calculator" data-part>
       <input type="hidden" name="@CaseExpectedValueModel.CaseField" value="@Model.CaseSlug">
       <input type="hidden" name="@CaseExpectedValueModel.QuantityField" value="@Model.Quantity.ToString(CultureInfo.InvariantCulture)">
       <partial name="~/Pages/Tools/Shared/_ToolPrice.cshtml" model="Model.CasePriceField" />
@@ -68,7 +71,8 @@
 @section Results {
   @if (Model.Contents.Count > 0)
   {
-    <partial name="~/Pages/Tools/Shared/_ToolResults.cshtml" model="@(new ToolResults(Text["ContentsHeading"].Value, Model.Contents))" />
+    <h2>@Text["ContentsHeading"]</h2>
+    <partial name="~/Pages/Tools/Shared/_ToolResults.cshtml" model="@(new ToolResults(Model.Contents))" />
   }
 }
 @section Strip {

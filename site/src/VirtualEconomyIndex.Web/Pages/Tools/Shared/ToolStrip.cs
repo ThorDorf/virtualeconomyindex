@@ -26,7 +26,13 @@ public sealed record ToolStrip(
 /// <param name="IsCurrent">Whether the item is chosen now.</param>
 /// <param name="Detail">A few words below the price, such as the chance to get it, or null.</param>
 /// <param name="Gain">What it wins or loses, in its colour, or null.</param>
-public sealed record ToolStripItem(string Key, string Name, string Url, string? ImageKey, string? PriceText, bool IsCurrent = false, string? Detail = null, ToolFact? Gain = null);
+/// <param name="Chance">How likely it is to come out, or null.</param>
+public sealed record ToolStripItem(string Key, string Name, string Url, string? ImageKey, string? PriceText, bool IsCurrent = false, string? Detail = null, ToolFact? Gain = null, ToolChance? Chance = null);
+
+/// <summary>How likely a result is.</summary>
+/// <param name="Percent">The chance, 0 to 100.</param>
+/// <param name="Text">The chance as printed.</param>
+public sealed record ToolChance(decimal Percent, string Text);
 
 /// <summary>The search field of a strip.</summary>
 /// <param name="Label">What it finds, such as "Find a skin".</param>

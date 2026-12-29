@@ -111,6 +111,11 @@ public sealed class WhatIfPurchaseModel(
             await OpenAsync(amountCents, firstDay, today, cancellationToken);
         }
 
+        if (Item is not null)
+        {
+            await FindShopsAsync(Item, Variant, cancellationToken);
+        }
+
         IReadOnlyList<KeyValuePair<string, string>> kept = Request.Query.ContainsKey(DateField) || Request.Query.ContainsKey(AmountField)
             ? [.. Day.Value is null ? Array.Empty<KeyValuePair<string, string>>() : [new(DateField, Day.Value)], new(AmountField, FormatAmount(amountCents))]
             : [];
