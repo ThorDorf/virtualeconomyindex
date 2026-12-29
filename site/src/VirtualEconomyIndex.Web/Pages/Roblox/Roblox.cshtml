@@ -1,0 +1,22 @@
+@page "/roblox/"
+@model VirtualEconomyIndex.Web.Pages.Roblox.RobloxModel
+@using VirtualEconomyIndex.Web.Components.Breadcrumb
+<require-style name="roblox" />
+@{ var text = Model.Text; }
+<section class="roblox-top" aria-labelledby="roblox-heading">
+  <vc:breadcrumb trail="@Model.Metadata.Breadcrumb.Select(entry => new BreadcrumbItem(entry.Text, entry.Path)).ToList()" />
+  <h1 id="roblox-heading">@text["Heading"]</h1>
+  <partial name="_RobloxShelf" model="Model.WellKnown" />
+</section>
+<section class="page-section" aria-labelledby="roblox-fruits-heading">
+  <h2 id="roblox-fruits-heading">@text["FruitsHeading"]</h2>
+  <p class="roblox-note">@text["FruitsNote", Model.FruitCount]</p>
+  <partial name="_RobloxShelf" model="Model.Fruits" />
+  <p class="roblox-more"><a href="@VirtualEconomyIndex.Web.Pages.Roblox.BloxFruitsModel.PagePath">@text["FruitsLink"]</a></p>
+</section>
+<section class="page-section" aria-labelledby="roblox-all-heading">
+  <h2 id="roblox-all-heading">@text["AllHeading", Model.All.Count]</h2>
+  <p class="roblox-note">@text["AllNote"]</p>
+  <partial name="_RobloxShelf" model="Model.All" />
+  <p class="roblox-source">@text["Source"] <time relative-prefix="@text["UpdatedPrefix"].Value" relative-to="@Model.UpdatedAt"></time></p>
+</section>

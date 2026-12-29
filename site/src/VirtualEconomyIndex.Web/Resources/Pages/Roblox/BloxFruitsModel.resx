@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Roblox" xml:space="preserve"><value>Roblox</value></data>
+  <data name="Name" xml:space="preserve"><value>Blox Fruits</value></data>
+  <data name="Heading" xml:space="preserve"><value>Blox Fruits prices</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>Blox Fruits prices: every permanent fruit in Robux</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>What all {0} permanent fruits in Blox Fruits cost: from {1} to {2} Robux, in dollars, and what the fruit dealer asks in game money.</value></data>
+  <data name="Robux" xml:space="preserve"><value>{0} Robux</value></data>
+  <data name="AllNote" xml:space="preserve"><value>Robux for all {0} permanent fruits, about {1}</value></data>
+  <data name="Money" xml:space="preserve"><value>{0} money</value></data>
+  <data name="Legend" xml:space="preserve"><value>Large: the permanent fruit in Robux. Below: about how many dollars that is, and the price at the fruit dealer in game money.</value></data>
+  <data name="PassesHeading" xml:space="preserve"><value>Game passes</value></data>
+  <data name="Source" xml:space="preserve"><value>Robux prices and pictures from Roblox, money prices from the Blox Fruits Wiki, 29 December 2026. Not affiliated with Roblox Corporation or Gamer Robot.</value></data>
+  <data name="UpdatedPrefix" xml:space="preserve"><value>Robux read</value></data>
+  <data name="ShareCardTitle" xml:space="preserve"><value>Blox Fruits prices</value></data>
+  <data name="About" xml:space="preserve"><value>about {0}</value></data>
+</root>

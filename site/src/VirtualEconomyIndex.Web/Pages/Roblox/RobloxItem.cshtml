@@ -1,0 +1,23 @@
+@page "/roblox/limiteds/{slug}/"
+@model VirtualEconomyIndex.Web.Pages.Roblox.RobloxItemModel
+<require-style name="roblox" />
+@{ var text = Model.Text; }
+<vc:stage content="@Model.Stage" />
+@if (Model.Graph is { } graph)
+{
+  <section class="page-section" aria-labelledby="roblox-sales-heading">
+    <h2 id="roblox-sales-heading">@Model.Finding</h2>
+    <p class="roblox-note">@text["SalesNote", graph.LastMonth, graph.LastPrice]</p>
+    <figure class="roblox-graph">
+      <span class="roblox-graph__high numeric">@graph.Highest</span>
+      <svg viewBox="0 0 @VirtualEconomyIndex.Web.Pages.Roblox.RobloxSalesGraph.Width @VirtualEconomyIndex.Web.Pages.Roblox.RobloxSalesGraph.Height" preserveAspectRatio="none" role="img" aria-label="@text["GraphLabel", graph.FirstMonth, graph.LastMonth, graph.Lowest, graph.Highest]"><polyline points="@graph.LinePoints" /></svg>
+      <span class="roblox-graph__low numeric">@graph.Lowest</span>
+      <figcaption><span>@graph.FirstMonth</span><span>@graph.LastMonth</span></figcaption>
+    </figure>
+  </section>
+}
+<section class="page-section" aria-labelledby="roblox-near-heading">
+  <h2 id="roblox-near-heading">@text["NearHeading"]</h2>
+  <partial name="_RobloxShelf" model="Model.Near" />
+  <p class="roblox-source">@text["Source"]</p>
+</section>

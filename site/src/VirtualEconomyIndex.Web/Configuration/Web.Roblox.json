@@ -1,0 +1,27 @@
+{
+  "Jobs": {
+    "RobloxPriceJob": {
+      "Enabled": true,
+      "IntervalSeconds": 3600,
+      "RunAtStartup": true
+    }
+  },
+  "Roblox": {
+    "PriceFile": "App_Data/roblox/prices.json",
+    "RefreshMinutes": 720,
+    "MillisecondsBetweenRequests": 350,
+    "BloxFruitsUniverseIdentifier": 994732206,
+    "MaximumMultipleOfLastSales": 10,
+    "DollarsPerRobux": 0.00999,
+    "WellKnownItems": [
+      "dominus-rex",
+      "valkyrie-helm",
+      "bighead",
+      "dominus-aureus",
+      "rubber-duckie",
+      "frozen-horns-of-the-frigid-planes",
+      "traffic-cone",
+      "telamons-chicken-suit"
+    ]
+  }
+}

@@ -6,7 +6,8 @@
     "ExcludedPathPrefixes": [
       "/owner/",
       "/embed/",
-      "/style-guide/"
+      "/style-guide/",
+      "/roblox/"
     ]
   }
 }

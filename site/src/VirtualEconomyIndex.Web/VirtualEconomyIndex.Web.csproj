@@ -131,6 +131,7 @@
     <EmbeddedResource Include="Features/Images/item-picture-colours.txt" LogicalName="VirtualEconomyIndex.Web.Features.Images.item-picture-colours.txt" />
     <EmbeddedResource Include="Features/Images/item-picture-edges.txt" LogicalName="VirtualEconomyIndex.Web.Features.Images.item-picture-edges.txt" />
     <EmbeddedResource Include="Pages/SteamTradingCards/steam-trading-card-prices.json" LogicalName="VirtualEconomyIndex.Web.Pages.SteamTradingCards.steam-trading-card-prices.json" />
+    <EmbeddedResource Include="Pages/Roblox/roblox-prices.json" LogicalName="VirtualEconomyIndex.Web.Pages.Roblox.roblox-prices.json" />
     <EmbeddedResource Include="Pages/PokemonYear/pokemon-year-2026.json" LogicalName="VirtualEconomyIndex.Web.Pages.PokemonYear.pokemon-year-2026.json" />
     <EmbeddedResource Include="Pages/LeftTheArmory/left-the-armory.json" LogicalName="VirtualEconomyIndex.Web.Pages.LeftTheArmory.left-the-armory.json" />
     <EmbeddedResource Include="Pages/FamousInventories/famous-inventories.json" LogicalName="VirtualEconomyIndex.Web.Pages.FamousInventories.famous-inventories.json" />

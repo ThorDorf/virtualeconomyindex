@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="BreadcrumbHome" xml:space="preserve"><value>Home</value></data>
+  <data name="Roblox" xml:space="preserve"><value>Roblox</value></data>
+  <data name="PageTitle" xml:space="preserve"><value>{0} price in Robux</value></data>
+  <data name="PageDescription" xml:space="preserve"><value>{0} in Roblox is offered from {1} Robux, about {2}. See what players paid for it from {3} to {4}.</value></data>
+  <data name="Unit" xml:space="preserve"><value>Robux</value></data>
+  <data name="Note" xml:space="preserve"><value>cheapest offer, about {0}</value></data>
+  <data name="NoOffer" xml:space="preserve"><value>Nobody offers it at a believable price right now</value></data>
+  <data name="HigherHeading" xml:space="preserve"><value>The cheapest offer is {0}% above the last known sales</value></data>
+  <data name="LowerHeading" xml:space="preserve"><value>The cheapest offer is {0}% below the last known sales</value></data>
+  <data name="EqualHeading" xml:space="preserve"><value>The cheapest offer is close to the last known sales</value></data>
+  <data name="SalesHeading" xml:space="preserve"><value>What players paid</value></data>
+  <data name="SalesNote" xml:space="preserve"><value>Middle sale of each month. The public list we read ends in {0}, at {1} Robux.</value></data>
+  <data name="GraphLabel" xml:space="preserve"><value>Sales from {0} to {1}: lowest month {2} Robux, highest month {3} Robux</value></data>
+  <data name="NearHeading" xml:space="preserve"><value>Costs about the same</value></data>
+  <data name="Robux" xml:space="preserve"><value>{0} Robux</value></data>
+  <data name="Source" xml:space="preserve"><value>Prices and pictures from Roblox. Dollars: what that many Robux cost to buy. Not affiliated with Roblox Corporation.</value></data>
+  <data name="UpdatedPrefix" xml:space="preserve"><value>Read</value></data>
+  <data name="ShareCardTitle" xml:space="preserve"><value>{0}</value></data>
+  <data name="About" xml:space="preserve"><value>about {0}</value></data>
+</root>

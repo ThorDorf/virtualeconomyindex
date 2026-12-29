@@ -9,6 +9,9 @@ public static class ForbiddenAdvertisingPaths
 
         // The address holds what the visitor typed, and an advertisement would send it on.
         "/search/",
+
+        // Many players of Roblox are children.
+        "/roblox/",
     ];
 
     public static bool Contains(PathString path)

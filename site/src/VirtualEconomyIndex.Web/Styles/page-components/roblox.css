@@ -1,0 +1,179 @@
+/* Roblox: real pictures of the items, large, with the price in Robux below. */
+
+.roblox-top {
+  padding-block: calc(var(--spacing) * 5) 0;
+}
+
+.roblox-top .breadcrumb {
+  margin: 0;
+}
+
+.roblox-top h1 {
+  margin-block: calc(var(--spacing) * 5) calc(var(--spacing) * 7);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.02;
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.roblox-top__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  column-gap: calc(var(--spacing) * 10);
+}
+
+.roblox-top__sum {
+  margin-block: 0 calc(var(--spacing) * 7);
+}
+
+.roblox-top__sum strong {
+  display: block;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  line-height: 1;
+  font-weight: 650;
+}
+
+.roblox-group {
+  margin-block-start: calc(var(--spacing) * 10);
+}
+
+.roblox-note {
+  margin-block: 0 calc(var(--spacing) * 6);
+  color: var(--color-ink-secondary);
+}
+
+.roblox-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 7) calc(var(--spacing) * 4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roblox-shelf li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.roblox-shelf__picture {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin-block-end: calc(var(--spacing) * 3);
+  overflow: hidden;
+  border-radius: var(--radius-large);
+  background: var(--color-raised);
+}
+
+.roblox-shelf__picture .item-image {
+  width: 80%;
+  height: 80%;
+  background: transparent;
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.roblox-shelf__name {
+  overflow: hidden;
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The whole tile answers a tap, the picture included. */
+a.roblox-shelf__name::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: var(--radius-large);
+  content: "";
+}
+
+.roblox-shelf strong {
+  font-size: var(--text-heading-4);
+  font-weight: 650;
+}
+
+.roblox-shelf small {
+  color: var(--color-ink-muted);
+  font-size: var(--text-label);
+}
+
+.roblox-more {
+  margin-block: calc(var(--spacing) * 7) 0;
+}
+
+.roblox-more a {
+  display: inline-block;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 6);
+  border-radius: var(--radius-full);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.roblox-source {
+  max-width: 48rem;
+  margin-block: calc(var(--spacing) * 6) 0;
+  color: var(--color-ink-muted);
+  font-size: var(--text-label);
+}
+
+.roblox-graph {
+  margin: 0;
+}
+
+.roblox-graph svg {
+  display: block;
+  width: 100%;
+  height: clamp(10rem, 26vw, 18rem);
+  margin-block: calc(var(--spacing) * 2);
+}
+
+.roblox-graph polyline {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.roblox-graph span {
+  color: var(--color-ink-secondary);
+  font-size: var(--text-data);
+}
+
+.roblox-graph figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: calc(var(--spacing) * 3);
+}
+
+@media (hover: hover) {
+  .roblox-shelf li:has(a):hover .item-image {
+    transform: scale(1.08);
+  }
+}
+
+@media (width >= 40rem) {
+  .roblox-shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 64rem) {
+  .roblox-shelf {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .roblox-top .roblox-shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
