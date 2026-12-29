@@ -201,7 +201,9 @@ public sealed class CaseExpectedValueModel(
             AddFieldError(name, messageKey);
         }
 
-        return (isValid ? cents / 100m : null, new ToolPrice(name, Localise(labelKey), text, ToolPriceScale.PositionOf(cents), FieldErrors.GetValueOrDefault(name)));
+        var position = ToolPriceScale.PositionOf(cents);
+        var (lowest, highest) = ToolPriceScale.Around(current is { } known ? CentRounding.RoundHalfUp(known * 100m) : cents, position);
+        return (isValid ? cents / 100m : null, new ToolPrice(name, Localise(labelKey), text, position, FieldErrors.GetValueOrDefault(name), lowest, highest));
     }
 
     private List<ToolStripItem> BuildContents(ContainerPageReadModel container, CaseExpectedValueResult? result)

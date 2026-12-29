@@ -9,7 +9,10 @@ namespace VirtualEconomyIndex.Web.Pages.Tools.Shared;
 public static class ToolPriceScale
 {
     /// <summary>The number of steps of the slider.</summary>
-    public const int Steps = 200;
+    public const int Steps = 1000;
+
+    /// <summary>How far the slider of an item reaches to either side of its price: from about a fifth to about five times it.</summary>
+    private const int Reach = 140;
 
     private const decimal LowestCents = 3m;
     private const double Span = 100_000d;
@@ -26,13 +29,20 @@ public static class ToolPriceScale
     public static long CentsAt(int position)
     {
         var cents = LowestCents * (decimal)Math.Pow(Span, Math.Clamp(position, 0, Steps) / (double)Steps);
-        var step = cents switch { < 100m => 1m, < 1_000m => 5m, < 10_000m => 50m, < 100_000m => 500m, _ => 5_000m };
+        var step = cents switch { < 1_000m => 1m, < 10_000m => 10m, < 100_000m => 100m, _ => 1_000m };
         return (long)(Math.Round(cents / step, MidpointRounding.AwayFromZero) * step);
     }
 
     /// <summary>The place of the slider nearest to a price in cents.</summary>
     public static int PositionOf(long cents) =>
         cents <= LowestCents ? 0 : Math.Clamp((int)Math.Round(Math.Log((double)(cents / LowestCents)) / Math.Log(Span) * Steps), 0, Steps);
+
+    /// <summary>The first and last place of the slider of something with this price; a price entered outside them widens them.</summary>
+    public static (int Lowest, int Highest) Around(long currentCents, int position)
+    {
+        var middle = PositionOf(currentCents);
+        return (Math.Min(position, Math.Max(0, middle - Reach)), Math.Max(position, Math.Min(Steps, middle + Reach)));
+    }
 
     /// <summary>The text of a price in cents as a field takes it.</summary>
     public static string TextOf(long cents) => (cents / 100m).ToString("0.00", CultureInfo.InvariantCulture);

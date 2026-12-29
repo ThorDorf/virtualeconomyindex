@@ -65,9 +65,11 @@ const fillAll = () => document.querySelectorAll(".tool .slider").forEach(fill);
 
 // The price beside a slider moves with the finger; the same steps as ToolPriceScale on the server.
 const showPrice = (slider) => {
-  const cents = 3 * 100000 ** (slider.value / 200);
-  const step = cents < 100 ? 1 : cents < 1000 ? 5 : cents < 10000 ? 50 : cents < 100000 ? 500 : 5000;
-  document.getElementById(slider.name.replace(/-at$/, "")).value = ((Math.round(cents / step) * step) / 100).toFixed(2);
+  const cents = 3 * 100000 ** (slider.value / 1000);
+  const step = cents < 1000 ? 1 : cents < 10000 ? 10 : cents < 100000 ? 100 : 1000;
+  const price = ((Math.round(cents / step) * step) / 100).toFixed(2);
+  document.getElementById(slider.name.replace(/-at$/, "")).value = price;
+  slider.setAttribute("aria-valuetext", `$${price}`);
 };
 
 const swap = (page, field) => {
@@ -83,6 +85,9 @@ const swap = (page, field) => {
     const row = document.getElementById(id);
     if (row) row.scrollLeft = row.dataset.keepScroll === key ? left : 0;
   }
+  // A chosen item ends the search.
+  const search = document.getElementById("tool-strip-search");
+  if (search && search !== field) search.value = page.getElementById(search.id)?.value ?? "";
   if (!focused.isConnected) document.getElementById(focused.id)?.focus({ preventScroll: true });
   fillAll();
   document.dispatchEvent(new Event("calculator-changed"));

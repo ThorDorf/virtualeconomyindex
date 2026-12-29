@@ -143,7 +143,9 @@ public sealed class ProfitCalculatorModel(
             AddFieldError(name, "PriceInvalid", formatter.FormatPrice(minimumCents / 100m));
         }
 
-        return new ToolPrice(name, Localise(labelKey, marketplace.Name), text, ToolPriceScale.PositionOf(cents), FieldErrors.GetValueOrDefault(name));
+        var position = ToolPriceScale.PositionOf(cents);
+        var (lowest, highest) = ToolPriceScale.Around(currentCents, position);
+        return new ToolPrice(name, Localise(labelKey, marketplace.Name), text, position, FieldErrors.GetValueOrDefault(name), lowest, highest);
     }
 
     private string AddressOf(ToolMarketplaceFee buy, ToolMarketplaceFee sell) => ToolItemPicker.Address(TradeFields(buy, sell));
