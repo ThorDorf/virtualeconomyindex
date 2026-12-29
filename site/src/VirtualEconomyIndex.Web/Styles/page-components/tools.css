@@ -955,6 +955,7 @@
 
 .trade-up-list__card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   box-sizing: border-box;
   height: 100%;
