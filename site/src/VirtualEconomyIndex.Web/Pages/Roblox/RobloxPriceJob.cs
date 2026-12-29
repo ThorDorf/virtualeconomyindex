@@ -31,6 +31,7 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
         deadline.CancelAfter(remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero);
         var changed = new List<RobloxItem>();
         string? stoppedBy = null;
+        var failed = 0;
         try
         {
             await ReadGameAsync(due, changed, deadline.Token);
@@ -44,6 +45,7 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
         {
             // Roblox asks for a pause or has changed an answer: the next run goes on with the oldest price.
             stoppedBy = " Stopped: " + exception.Message;
+            failed = due.Count - changed.Count;
         }
 
         if (changed.Count > 0)
@@ -51,7 +53,7 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
             store.Save(changed);
         }
 
-        return JobStepResult.Completed(changed.Count, due.Count - changed.Count, string.Create(CultureInfo.InvariantCulture, $"{changed.Count} of {due.Count} prices read.{stoppedBy}"));
+        return JobStepResult.Completed(changed.Count, failed, string.Create(CultureInfo.InvariantCulture, $"{changed.Count} of {due.Count} prices read.{stoppedBy}"));
     }
 
     private async Task ReadGameAsync(List<RobloxItem> due, List<RobloxItem> changed, CancellationToken cancellationToken)
