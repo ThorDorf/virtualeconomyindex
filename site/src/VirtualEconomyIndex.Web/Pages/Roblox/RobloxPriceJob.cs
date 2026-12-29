@@ -35,6 +35,7 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
         try
         {
             await ReadGamesAsync(due, changed, deadline.Token);
+            await ReadPetsAsync(due, changed, deadline.Token);
             await ReadLimitedItemsAsync(due, changed, deadline.Token);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
@@ -56,6 +57,14 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
         return JobStepResult.Completed(changed.Count, failed, string.Create(CultureInfo.InvariantCulture, $"{changed.Count} of {due.Count} prices read.{stoppedBy}"));
     }
 
+    /// <summary>
+    /// A game or item that is gone or answers differently must not hold up those after it: it stays the oldest, so every
+    /// run would stop there. A request for a pause and a lost connection end the run.
+    /// </summary>
+    private static bool ConcernsOnlyOne(Exception exception) =>
+        exception is JsonException or KeyNotFoundException or InvalidOperationException
+        or HttpRequestException { StatusCode: not null and not HttpStatusCode.TooManyRequests };
+
     private async Task ReadGamesAsync(List<RobloxItem> due, List<RobloxItem> changed, CancellationToken cancellationToken)
     {
         var games = due.Where(item => item.Kind == RobloxItemKinds.Game).ToList();
@@ -65,21 +74,49 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
             changed.AddRange(games.Select(game => Renew(game, null, pictures)));
         }
 
-        foreach (var sold in due.Where(item => item.Kind is not RobloxItemKinds.Game and not RobloxItemKinds.Limited).GroupBy(item => item.Kind))
+        foreach (var sold in due.Where(item => item.Unit is null && item.Kind is not RobloxItemKinds.Game and not RobloxItemKinds.Limited).GroupBy(item => item.Kind))
         {
             if (!options.Value.Games.TryGetValue(sold.Key, out var universeIdentifier))
             {
                 continue;
             }
 
-            var prices = await client.GetGamePricesAsync(universeIdentifier, cancellationToken);
-            if (prices.Count == 0)
+            try
             {
-                throw new InvalidOperationException($"Roblox named nothing that {sold.Key} sells.");
+                var prices = await client.GetGamePricesAsync(universeIdentifier, cancellationToken);
+                if (prices.Count > 0)
+                {
+                    var pictures = await ReadPicturesAsync([.. sold], cancellationToken);
+                    changed.AddRange(sold.Select(item => Renew(item, prices.TryGetValue(item.Id, out var price) ? price : null, pictures)));
+                }
             }
+            catch (Exception exception) when (ConcernsOnlyOne(exception))
+            {
+                // The game keeps its last prices.
+            }
+        }
+    }
 
-            var pictures = await ReadPicturesAsync([.. sold], cancellationToken);
-            changed.AddRange(sold.Select(item => Renew(item, prices.TryGetValue(item.Id, out var price) ? price : null, pictures)));
+    private async Task ReadPetsAsync(List<RobloxItem> due, List<RobloxItem> changed, CancellationToken cancellationToken)
+    {
+        var pets = due.Where(item => item.Unit is not null).ToList();
+        if (pets.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var averages = await client.GetPetAveragesAsync(cancellationToken);
+            if (averages.Count > 0)
+            {
+                var pictures = await ReadPicturesAsync(pets, cancellationToken);
+                changed.AddRange(pets.Select(pet => Renew(pet, averages.TryGetValue(pet.Name, out var average) ? average : null, pictures)));
+            }
+        }
+        catch (Exception exception) when (ConcernsOnlyOne(exception))
+        {
+            // The pets keep their last prices.
         }
     }
 
@@ -94,7 +131,15 @@ public sealed class RobloxPriceJob(RobloxClient client, RobloxPriceStore store, 
         var pictures = await ReadPicturesAsync(limited, cancellationToken);
         foreach (var item in limited)
         {
-            changed.Add(Renew(item, await ReadOfferAsync(item, cancellationToken), pictures));
+            try
+            {
+                changed.Add(Renew(item, await ReadOfferAsync(item, cancellationToken), pictures));
+            }
+            catch (Exception exception) when (ConcernsOnlyOne(exception))
+            {
+                // The item keeps its last price.
+            }
+
             await Task.Delay(options.Value.MillisecondsBetweenRequests, cancellationToken);
         }
     }

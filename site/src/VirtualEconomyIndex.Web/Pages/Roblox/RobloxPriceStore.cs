@@ -65,6 +65,7 @@ public sealed class RobloxPriceStore(IOptions<RobloxOptions> options, IWebHostEn
             {
                 ReadAtUtc = shipped.ReadAtUtc,
                 Group = entry.Group,
+                Unit = entry.Unit,
                 Money = entry.Money,
                 CreatedOn = entry.CreatedOn,
                 Sales = [.. (entry.Sales ?? []).Select(ToMonth)],
@@ -85,7 +86,7 @@ public sealed class RobloxPriceStore(IOptions<RobloxOptions> options, IWebHostEn
     private sealed record ShippedFile(DateTime ReadAtUtc, IReadOnlyList<ShippedItem> Items);
 
     private sealed record ShippedItem(
-        long Id, string Kind, string Name, string Slug, long Icon, string? Picture, long? Price, string? Group, long? Money, DateOnly? CreatedOn, IReadOnlyList<JsonElement[]>? Sales);
+        long Id, string Kind, string Name, string Slug, long Icon, string? Picture, long? Price, string? Group, string? Unit, long? Money, DateOnly? CreatedOn, IReadOnlyList<JsonElement[]>? Sales);
 
     private sealed record KeptPrice(long? Price, DateTime ReadAtUtc, string? Picture, IReadOnlyList<RobloxDay> Days);
 }

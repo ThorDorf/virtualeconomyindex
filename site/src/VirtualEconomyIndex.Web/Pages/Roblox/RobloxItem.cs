@@ -26,6 +26,9 @@ public sealed record RobloxItem(long Id, string Kind, string Name, string Slug, 
     /// <summary>The heading under which its game's page shows it.</summary>
     public string? Group { get; init; }
 
+    /// <summary>The money of the game its price is in, such as diamonds; null for Robux. Such a price is an average of what players paid.</summary>
+    public string? Unit { get; init; }
+
     /// <summary>What a fruit costs in the money of the game.</summary>
     public long? Money { get; init; }
 
@@ -51,6 +54,14 @@ public sealed record RobloxItem(long Id, string Kind, string Name, string Slug, 
             Days = price is { } known ? [.. Days.Where(day => day.Date != today), new RobloxDay(today, known)] : Days,
         };
     }
+
+    /// <summary>A long amount as players say it: 19.5M or 54.9B.</summary>
+    public static string AsPlayersSay(long amount) => amount switch
+    {
+        >= 1_000_000_000 => (amount / 1_000_000_000m).ToString("#,##0.#", CultureInfo.InvariantCulture) + "B",
+        >= 1_000_000 => (amount / 1_000_000m).ToString("0.#", CultureInfo.InvariantCulture) + "M",
+        _ => Robux(amount),
+    };
 
     public static string Robux(long amount) => amount.ToString("N0", CultureInfo.InvariantCulture);
 }
